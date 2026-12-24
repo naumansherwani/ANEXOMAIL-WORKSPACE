@@ -1302,6 +1302,7 @@ src/components/app/TouchScrollbar.tsx
 src/components/app/WorkspaceLoader.tsx
 src/components/app/ZoomButtons.tsx
 src/components/app/account/00-FOUNDER-TECH-RULE.md
+src/components/app/account/ProfilePhotoDialog.tsx
 src/components/app/account/SignInNames.tsx
 src/components/app/account/TrustedDevicesLine.tsx
 src/components/app/ai/00-FOUNDER-TECH-RULE.md
@@ -1892,6 +1893,9 @@ src/lib/premium-look-prefs.ts
 src/lib/premium-look.test.ts
 src/lib/premium-skin-pure.test.ts
 src/lib/premium-skin-pure.ts
+src/lib/profile-photo-pure.test.ts
+src/lib/profile-photo-pure.ts
+src/lib/profile-photo.ts
 src/lib/promise-engine.ts
 src/lib/public-footer.test.ts
 src/lib/public-locale.ts

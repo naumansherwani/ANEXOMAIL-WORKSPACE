@@ -23477,6 +23477,34 @@
    "must": "family=Montserrat:wght@600&display=swap\" precedence=\"default\"",
    "status": "ok",
    "why": "settings head loads its own Ice caps face (his 24 Dec 2026 06:02 word: Settings Center same colours and side lines as every Max folder)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-563",
+   "file": "src/lib/profile-photo-pure.ts",
+   "must": "export function sniffMime(b: Uint8Array)",
+   "status": "ok",
+   "why": "first bytes decide the picture kind, pixel bomb refused (his 24 Dec 2026 06:22 word: copy the Hub photo upload and mould it for the awam site)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-564",
+   "file": "src/lib/profile-photo.ts",
+   "must": "export async function shrinkToDataUrl(bmp: ImageBitmap, crop: Crop)",
+   "status": "ok",
+   "why": "one 512 px copy made on the device, EXIF and location gone, fits the server rule (his 24 Dec 2026 06:22 word: copy the Hub photo upload and mould it for the awam site)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-565",
+   "file": "src/components/app/account/ProfilePhotoDialog.tsx",
+   "must": "export const PHOTO_STEPS",
+   "status": "ok",
+   "why": "Profile and photo, Move and zoom, Auto fit, four saving steps (his 24 Dec 2026 06:22 word: copy the Hub photo upload and mould it for the awam site)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-566",
+   "file": "src/routes/app.account.tsx",
+   "must": "<ProfilePhotoDialog",
+   "status": "ok",
+   "why": "Account page opens the photo dialog, old 130 KB box gone (his 24 Dec 2026 06:22 word: copy the Hub photo upload and mould it for the awam site)"
   }
  ]
 }

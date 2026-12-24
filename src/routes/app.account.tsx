@@ -3,7 +3,7 @@ import { changePassword as changePasswordDoor, recoveryState, saveRecoveryInbox,
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Eye, EyeOff, KeyRound, Laptop, Trash2 } from "lucide-react";
+import { Camera, Eye, EyeOff, KeyRound, Laptop, Trash2 } from "lucide-react";
 
 import { ListSkeleton } from "@/components/state/Skeletons";
 import { ErrorState, StateBlock } from "@/components/state/StateBlock";
@@ -20,6 +20,7 @@ import { enrolPasskey, PASSKEY_STATUS_KEY, regenerateRecoveryCodes, usePasskeySt
 import { RecoveryCodesPanel } from "@/components/app/security/RecoveryCodesPanel";
 import { SignInNamesSection } from "@/components/app/account/SignInNames";
 import { TrustedDevicesLine } from "@/components/app/account/TrustedDevicesLine";
+import { ProfilePhotoDialog } from "@/components/app/account/ProfilePhotoDialog";
 import { signalAcceptedPasskeys } from "@/lib/passkey-signal";
 
 export const Route = createFileRoute("/app/account")({
@@ -70,7 +71,7 @@ function AccountPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [displayName, setDisplayName] = useState("");
-  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   const [deleteConfirm, setDeleteConfirm] = useState("");
 
@@ -199,7 +200,7 @@ function AccountPage() {
         <h2 className="ax-heading text-foreground">Profile &amp; sessions</h2>
         <section className="rounded-xl border border-border bg-card p-ax-4">
           <div className="flex items-start gap-ax-3">
-            <div className="size-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary">
+            <button type="button" aria-label="Change profile photo" onClick={() => setPhotoOpen(true)} className="relative size-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary">
               {session?.user.avatar_url ? (
                 <img src={session.user.avatar_url} alt="" className="size-16 object-cover" />
               ) : (
@@ -207,7 +208,7 @@ function AccountPage() {
                   {(session?.user.display_name || session?.user.email || "?").slice(0, 1).toUpperCase()}
                 </span>
               )}
-            </div>
+            </button>
             <div className="min-w-0 flex-1">
               <h2 className="ax-label text-foreground">Your ANEXOMAIL address</h2>
               <p className="ax-body mt-1 break-all text-foreground">
@@ -243,48 +244,26 @@ function AccountPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="photo">Profile photo</Label>
-              <Input
-                id="photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={photoBusy}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (!file) return;
-                  if (file.size > 130_000) {
-                    notify.failed("Photo too large", { description: "Use a jpg or png under 130 KB." });
-                    return;
-                  }
-                  setPhotoBusy(true);
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    const avatar_url = String(reader.result || "");
-                    void updateProfile({ avatar_url })
-                      .then(() => {
-                        notify.done("Photo saved", "Your profile picture is on this account.");
-                        void refresh();
-                      })
-                      .catch((error: unknown) =>
-                        notify.failed("Photo not saved", {
-                          description: error instanceof Error ? error.message : "Try again.",
-                        }),
-                      )
-                      .finally(() => setPhotoBusy(false));
-                  };
-                  reader.onerror = () => {
-                    setPhotoBusy(false);
-                    notify.failed("Photo not read", { description: "Pick another image." });
-                  };
-                  reader.readAsDataURL(file);
-                }}
-              />
-              <p className="ax-caption">jpg / png / webp, under 130 KB. Optional.</p>
+              <Label>Profile photo</Label>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="outline" className="min-h-11" data-ax-photo-open="" onClick={() => setPhotoOpen(true)}>
+                  <Camera className="size-4" />
+                  {session?.user.avatar_url ? "Change profile photo" : "Upload a photo"}
+                </Button>
+              </div>
+              <p className="ax-caption">JPG, PNG or WebP. Made smaller on this device; the location data is removed. Optional.</p>
             </div>
             <Button type="submit">Save name</Button>
           </form>
         </section>
+
+        <ProfilePhotoDialog
+          open={photoOpen}
+          onOpenChange={setPhotoOpen}
+          name={session?.user.display_name || session?.user.name || session?.user.email?.split("@")[0] || ""}
+          avatarUrl={session?.user.avatar_url}
+          onSaved={() => refresh()}
+        />
 
         {session?.user.id ? <SignInNamesSection accountId={session.user.id} email={session.user.email} /> : null}
 

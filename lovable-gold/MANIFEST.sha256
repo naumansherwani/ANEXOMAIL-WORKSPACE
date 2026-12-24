@@ -264,6 +264,7 @@ c3dda5feaf32703e13d8fb4198897feb3600eb545a55a8de6d1df87025d0ecbf  awam/src/compo
 86d7f64b9e12ee9e52949e75d4333593fb68e27fef33736b4425ff6029810b90  awam/src/components/app/WorkspaceLoader.tsx
 bdf1578ebb91dcee178aa61286521b6bf1965331f5a0ef459b5ca57f34669d55  awam/src/components/app/ZoomButtons.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/account/00-FOUNDER-TECH-RULE.md
+9c6ac8bd434eb38978995b4a9c231f0a9e3b930d78128f1c77ddb98cdfe1adf1  awam/src/components/app/account/ProfilePhotoDialog.tsx
 7fdc37d9603c25056f0fa3285bc4895313dd3a75a632083dc2b24bcbf0ad619c  awam/src/components/app/account/SignInNames.tsx
 ccbc8742ddae48367fae8b608a51335b7df4aa06455bc5cb49983e71297c5198  awam/src/components/app/account/TrustedDevicesLine.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/ai/00-FOUNDER-TECH-RULE.md
@@ -864,6 +865,9 @@ ea3ffe10061338640e201e78fd8ed19105a5c617b6e292504808e4eea64d0ff3  awam/src/lib/p
 092e08a5c824c56c3ff4e7a57dbbcef0f7dedaeb857556af75ef01288e64f003  awam/src/lib/premium-look.test.ts
 18570a5731d499c02827cf344f3524a695255aad85a1f8f1df686f3782bf0c25  awam/src/lib/premium-skin-pure.test.ts
 fa26e1c2ea78feafdbd86197b2cd0a867356037b6f8665acf4d3a1e131726738  awam/src/lib/premium-skin-pure.ts
+ba240ab45a8c32a1a92aa3d454233b2e14e51119ba1ed30add65503f92a9626c  awam/src/lib/profile-photo-pure.test.ts
+fc70ed5512c833f63918e8369d45068d0e39f10a75a0464065687a52f414bcb2  awam/src/lib/profile-photo-pure.ts
+c7c36e8a1b8fc97ba3c363948a91c97090c261fa73bb38434a40529cf6a08f1d  awam/src/lib/profile-photo.ts
 576a054d6958c3743c4d241cd4b23a275de843ed22e3cc4accbdd46cadea0ff9  awam/src/lib/promise-engine.ts
 52027dfbced0e38e933df094386c5eed10754eeebd12cbe5d9bb3b4a3e31c449  awam/src/lib/public-footer.test.ts
 cd0e9df7f8616f12b9bd88e7fabe4c9f363f2d29bd822d3a153fd641e681e3ce  awam/src/lib/public-locale.ts
@@ -951,7 +955,7 @@ b230fe33ba66ab3883f4d6ed8a4af88ba6b48bddf16c530caaa25706c3b09be5  awam/src/route
 7c84de05263183d76eeb66447a64fcf08ec6b9ab124eeb7583a5a686339c8d1e  awam/src/routes/analytics.tsx
 86d32a0770c38ba80f38e41482688f7e920d8b9d9762617a08b851eeab83590d  awam/src/routes/anexochat.tsx
 69bf99045efbcc22501a448317fb5a052be2550210b3fb45afabcf3ffff348f3  awam/src/routes/anexovideocall.tsx
-6f1e48061036e180eb67a12161a1099627afb21e1262f86605a42c7f01f4b58c  awam/src/routes/app.account.tsx
+b0209e3f08c36f0f58295f42379e248d95d5b1f920cee05b53ffc99ac284e9a2  awam/src/routes/app.account.tsx
 cb8efe1f397d00f0b4469b3108e292aaec1112d3407b5210542915e918ca102f  awam/src/routes/app.admin.addresses.tsx
 31b3299fc47298409240f01df70832bf795aed19429c5da832ecb57350f0a971  awam/src/routes/app.admin.audit.tsx
 a2feaf0782722940fd77fa54dfc2b9d2a26e9308159ae27ec50caf43ea359826  awam/src/routes/app.admin.diagnostics.tsx
