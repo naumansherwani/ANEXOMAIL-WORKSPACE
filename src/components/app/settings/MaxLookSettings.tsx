@@ -1,7 +1,6 @@
-import { Gem } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Toggle } from "@/components/app/premium/PremiumBits";
+import { MaxSwitch } from "@/components/app/settings/MaxSwitch";
 import { MAX_LOOK_FEATURES, useMaxLook } from "@/lib/max-look-prefs";
 import { MAX_SKIN_ATTR, isMaxSkin } from "@/lib/max-skin-pure";
 
@@ -23,23 +22,19 @@ export function MaxLookSettings() {
   }, []);
 
   if (!isMax) return null;
+  // Demo v4: one card, the group heading inside it, one row per feature with the ONE Max switch (never the Premium toggle: Premium and Max are never mixed).
   return (
-    <section aria-labelledby="axmx-look-h" className="mt-ax-6" data-testid="max-look-settings">
-      <p className="ax-eyebrow inline-flex items-center gap-1.5">
-        <Gem className="size-3.5" aria-hidden="true" /> Business Max
-      </p>
-      <h2 id="axmx-look-h" className="ax-h2 mt-1 text-foreground">
-        Business Max look
-      </h2>
-      <p className="ax-caption mt-1 text-muted-foreground">
-        What makes your workspace feel like Business Max. Each one applies the moment you tap it, on this device only.
-        Your animation and graphics settings above always win.
-      </p>
-      <div className="mt-ax-4 grid gap-ax-2">
-        {MAX_LOOK_FEATURES.map((f) => (
-          <Toggle key={f.key} label={f.label} hint={f.hint} checked={look[f.key]} onChange={(v) => set({ [f.key]: v })} />
-        ))}
-      </div>
+    <section aria-labelledby="axmx-look-h" className="mxs-card mt-[14px]" data-testid="max-look-settings">
+      <h2 id="axmx-look-h" className="mxs-grp">Business Max look</h2>
+      {MAX_LOOK_FEATURES.map((f) => (
+        <div key={f.key} className="mxs-row">
+          <div className="mxs-text">
+            <p className="mxs-t">{f.label}</p>
+            <p className="mxs-d">{f.hint} This device only.</p>
+          </div>
+          <MaxSwitch label={f.label} on={look[f.key]} onChange={(v) => set({ [f.key]: v })} />
+        </div>
+      ))}
     </section>
   );
 }

@@ -1,7 +1,8 @@
 import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
 
 import { HScroll } from "@/components/app/HScroll";
-import { CENTER_TABS_STATIC, MaxSettingsCenter } from "@/components/app/settings/MaxSettingsCenter";
+import { CENTER_TABS_STATIC, MaxSettingsCenter, MaxSettingsHead } from "@/components/app/settings/MaxSettingsCenter";
+import { maxSettingsCss } from "@/lib/max-settings-look";
 import { OWN_PAGE } from "@/lib/max-settings-center";
 import { useAuth } from "@/lib/auth";
 import { isAiHost } from "@/lib/host";
@@ -116,26 +117,38 @@ function MaxCenterLayout({ pathname, hash }: { pathname: string; hash: string })
   const aiAddress = sub === "ai";
   const showCenter = onIndex || oldTab !== null || aiAddress;
   const active = showCenter ? known : own ?? "";
+  // Demo v4 (approved 24 Dec 2026), copied rule by rule in src/lib/max-settings-look.ts: one 1160px column for the
+  // head, the search, the tabs and the card; the open tab carries the Steel to Silver line of the Org tabs; the tab
+  // row scrolls sideways with no arrow chips and no scroll bar (the stray dot of the first page came from them).
+  const tabs = (
+    <nav role="tablist" aria-label="Settings sections" className="mxs-tabs" data-ax-max-tabs="">
+      {CENTER_TABS_STATIC.map((t) => {
+        const selected = active === t.tab;
+        const to = OWN_PAGE[t.tab];
+        return to ? (
+          <Link key={t.tab} to={to} role="tab" aria-selected={selected} className="mxs-tab ax-focus">{t.label}</Link>
+        ) : (
+          <Link key={t.tab} to="/app/settings" hash={t.tab} role="tab" aria-selected={selected} className="mxs-tab ax-focus">{t.label}</Link>
+        );
+      })}
+    </nav>
+  );
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 border-b border-border px-ax-5 pt-ax-4">
-        <p className="ax-eyebrow">Settings Center</p>
-        <HScroll as="nav" wrapperClassName="mt-ax-3" className="flex gap-1 overflow-x-auto">
-          {CENTER_TABS_STATIC.map((t) => {
-            const cls = cn(
-              "ax-press whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-[13px] font-semibold transition-colors max-lg:min-h-11",
-              active === t.tab ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-            );
-            const to = OWN_PAGE[t.tab];
-            return to ? (
-              <Link key={t.tab} to={to} className={cls}>{t.label}</Link>
-            ) : (
-              <Link key={t.tab} to="/app/settings" hash={t.tab} className={cls}>{t.label}</Link>
-            );
-          })}
-        </HScroll>
-      </header>
-      {showCenter ? <MaxSettingsCenter tab={known} /> : <Outlet />}
+    <div className="flex min-h-0 flex-1 flex-col" data-ax-max-settings="">
+      <style>{maxSettingsCss()}</style>
+      {showCenter ? (
+        <MaxSettingsCenter tab={known} tabs={tabs} />
+      ) : (
+        <>
+          <header className="shrink-0 pt-ax-4">
+            <div className="mxs-wrap">
+              <MaxSettingsHead />
+              {tabs}
+            </div>
+          </header>
+          <Outlet />
+        </>
+      )}
     </div>
   );
 }

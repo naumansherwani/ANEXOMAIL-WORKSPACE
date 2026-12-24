@@ -120,7 +120,7 @@ server/rust/cal_core.rs c26b1d9d6bc53dbe
 server/rust/cal_glue.rs 1b9885a7994aeebe
 AGENTS.md 0e5483d2f68a6621
 src/lib/use-drag-scroll.ts 28e2d575ab25a0aa
-src/routes/app.settings.tsx abef008bc8e4a706
+src/routes/app.settings.tsx 81b64fb4776d03e4
 docs/cursor-work/server/manifest-verify.py f6fa4b721cbac19a
 src/components/app/HScroll.tsx e34a9413af2e25dd
 docs/cursor-work/BASIC-AUDIT-DONE.md 7259bb42cd3a136a
@@ -139,7 +139,7 @@ docs/cursor-work/TECH-MAP.md 5e605e1317cfe024
 server/rust/export_core.rs 086ef9caf998828f
 server/rust/export_glue.rs e1aa78e116e2a353
 docs/cursor-work/sql/E44_account_export.sql 256fa217a12458e0
-docs/cursor-work/server/rust-engine-install.sh 2cb05dbbb310e7bd
+docs/cursor-work/server/rust-engine-install.sh 81807c78ef302559
 src/components/app/security/IntegrityGate.tsx 05dc58e611855298
 src/lib/account-export.ts 0f06184f8b7786c2
 docs/cursor-work/sql/E45_integrity_purge.sql 52b81aa0216ec1e7
@@ -1173,7 +1173,7 @@ eslint.config.js 7880b13681af1ac1
 bunfig.toml 95aa208a2e288cb8
 .prettierignore d139089165db2bf8
 lanes/FOUNDER-INDEX.md 7ad0448ed409c76f
-lovable-gold/MANIFEST.sha256 205a118f8ae6d672
+lovable-gold/MANIFEST.sha256 93d52b5586d7491e
 lovable-gold/awam/server/routes/auth.ts 6d3f02858729d31e
 lovable-gold/awam/src/lib/kernel/kernel.test.ts 15ef13d655f4121f
 lovable-gold/awam/src/lib/kernel/pin.gen.ts 21f0c9d1639ddf48
@@ -1187,12 +1187,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv d74b1ef939ee49c4
-lanes/awam.txt 8aa91df854a04dc0
+lanes/ALL-FILES.csv cde7384b2b35ccc4
+lanes/awam.txt dfbf2d6f12a9fa55
 lanes/docs.txt e4a2f0efbcd86ac7
 lanes/founder.txt 658bce9b9357a924
 lanes/shared.txt c5a1c43762fc7063
-lovable-gold/README.md e857f983e4edb467
+lovable-gold/README.md 07d53b39bce6edd3
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1258,7 +1258,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md ada89e61a0b67d06
 docs/claude/RESUME-POINT.md ab259b2270d57c6e
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 4c482217513df233
+docs/claude/TECH-LAW-GATE.json 0942def05d6db7bd
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1312,7 +1312,7 @@ server/founder/src/fmail_rich_ep.rs ad8e7243fdc1cbb3
 server/founder/src/fmail_mime.rs 1dc561dbd4284236
 docs/claude/QC3-PLAN-20NOV.md 36e90328e2420dae
 src/components/app/compose/emoji/sticker_toggle.test.ts d7f01cfe9262756b
-lanes/lovable-awam.txt d3c3e5b636ca93f1
+lanes/lovable-awam.txt 187ba19ce5899008
 lanes/lovable-founder.txt fed4cf55e1a215b6
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 6795487786c7aab5
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
@@ -1491,7 +1491,7 @@ src/components/app/MaxSkin.tsx 911d7d308c828656
 src/lib/max-skin-pure.test.ts ad142f059661688a
 src/lib/max-skin-pure.ts 8cd3916e9454ab3a
 src/lib/greeting-emoji-art.ts 2329335c4846a668
-src/components/app/settings/MaxLookSettings.tsx 1f42ce7f614dd34a
+src/components/app/settings/MaxLookSettings.tsx a7ee9af8267d2c71
 src/lib/max-look-prefs.test.ts f32113a8a6ca69af
 src/lib/max-look-prefs.ts 0538a4d94cd65ac5
 src/lib/brand-refresh-pure.test.ts dd673797b238c41b
@@ -1707,7 +1707,7 @@ src/lib/max-new-email-place.test.ts 880cafd7371221a1
 src/lib/message-menu-pure.ts d98985698270fdf9
 src/lib/message-menu-pure.test.ts f13b19c7bf064baf
 src/components/app/mail/MessageMoreMenu.tsx a6ee0b579c0204bf
-src/components/app/mailkey/MaxKeyDirectory.tsx 6c87d5a28350aef5
+src/components/app/mailkey/MaxKeyDirectory.tsx 695f4ab0f1d5dfc3
 src/lib/max-key-directory.test.ts 513bd2d58fb87be2
 src/lib/max-key-directory.ts 9362353a71c9054d
 src/lib/shell-one-scroll.test.ts 0b0da5932a8caa43
@@ -1744,7 +1744,7 @@ admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEMENTS-DEMO-V3-APPROVED-PRESERVE-24DEC.h
 docs/cursor-work/sql/E270_max_settings_center.sql 91168ef95f9617fa
 docs/cursor-work/sql/CHECK_E270.sql 24e27040b3f965a2
 src/routes/app.settings.health.tsx a88c3e19b65accf6
-src/components/app/settings/MaxSettingsCenter.tsx 23035ab2bbd3e892
+src/components/app/settings/MaxSettingsCenter.tsx 856f2089996e3bcb
 src/lib/max-settings-center.test.ts fa7484cf2fcd2d44
 src/lib/max-settings-center.ts 67987df2718daeda
 src/components/app/MaxMailAlerts.tsx 76caa863374e6211
@@ -1753,3 +1753,6 @@ src/lib/max-mail-alerts.test.ts 220fe617acb926fd
 src/lib/max-mail-alerts.ts 46897e6cf7c824f1
 docs/cursor-work/sql/E271_mail_retention_read_receipts.sql c8bab61000863c2c
 docs/cursor-work/sql/CHECK_E271.sql 0b3b7e3d226fb876
+src/components/app/settings/MaxSwitch.tsx cda9b07a5d823fef
+src/lib/max-settings-look.ts 63a56d0f12357ff8
+src/lib/max-settings-look.test.ts 73f442f08325ba9d

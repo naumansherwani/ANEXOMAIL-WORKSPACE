@@ -23089,14 +23089,14 @@
   {
    "id": "BL-AWAM-AUTH-507",
    "file": "src/components/app/settings/MaxSettingsCenter.tsx",
-   "must": "placeholder=\"Find a setting   /\"",
+   "must": "aria-label=\"Find a setting\" />",
    "status": "ok",
    "why": "Max Settings Center v4 V4-14 (his 24 Dec 2026 03:44 haan, page in one go)"
   },
   {
    "id": "BL-AWAM-AUTH-508",
    "file": "src/components/app/settings/MaxSettingsCenter.tsx",
-   "must": "placeholder=\"Why did you change it?\"",
+   "must": "placeholder=\"Why did you change it? (one line, written to your setting history)\"",
    "status": "ok",
    "why": "Max Settings Center v4 V4-15 (his 24 Dec 2026 03:44 haan, page in one go)"
   },
@@ -23194,7 +23194,7 @@
   {
    "id": "BL-AWAM-AUTH-522",
    "file": "src/components/app/settings/MaxSettingsCenter.tsx",
-   "must": "<p className=\"text-sm font-medium\">Who opened your account</p>",
+   "must": "<p className=\"mxs-t\">Who opened your account</p>",
    "status": "ok",
    "why": "Max Settings Center v4 V4-29 (his 24 Dec 2026 03:44 haan, page in one go)"
   },
@@ -23302,6 +23302,55 @@
    "must": "SKIP_MAIL_DELIVER",
    "status": "ok",
    "why": "the incoming mail program installs inside the ONE web line (tests, build, test mail, rollback) (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-538",
+   "file": "src/components/app/settings/MaxSwitch.tsx",
+   "must": "left: on ? s.onLeft : s.inset",
+   "status": "ok",
+   "why": "the ONE Max switch with the demo v4 .sw values, the knob placed by an explicit left so it never leaves the track (his 24 Dec 2026 05:01 word: sab jaga ek jaisa toggle, demo v4 ka ek ek code match)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-539",
+   "file": "src/lib/max-settings-look.ts",
+   "must": "max-width:1160px;margin:0 auto",
+   "status": "ok",
+   "why": "the Max settings look copied from the approved demo v4: one aligned 1160px column for head, search, tabs and card (his 24 Dec 2026 05:01 word: sab jaga ek jaisa toggle, demo v4 ka ek ek code match)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-540",
+   "file": "src/lib/max-settings-look.ts",
+   "must": ".mxs-tab[aria-selected=\"true\"]::after",
+   "status": "ok",
+   "why": "the open Settings tab carries the Steel to Silver line of the Org tabs (his 24 Dec 2026 05:01 word: sab jaga ek jaisa toggle, demo v4 ka ek ek code match)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-541",
+   "file": "src/routes/app.settings.tsx",
+   "must": "<style>{maxSettingsCss()}</style>",
+   "status": "ok",
+   "why": "the Max settings layout carries the scoped demo v4 rules; tab row without arrow chips (his 24 Dec 2026 05:01 word: sab jaga ek jaisa toggle, demo v4 ka ek ek code match)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-542",
+   "file": "src/components/app/settings/MaxLookSettings.tsx",
+   "must": "<MaxSwitch",
+   "status": "ok",
+   "why": "the Business Max look list uses the one Max switch, never the Premium toggle (his 24 Dec 2026 05:01 word: sab jaga ek jaisa toggle, demo v4 ka ek ek code match)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-543",
+   "file": "src/components/app/mailkey/MaxKeyDirectory.tsx",
+   "must": "<MaxSwitch",
+   "status": "ok",
+   "why": "the key directory uses the one Max switch (his 24 Dec 2026 05:01 word: sab jaga ek jaisa toggle, demo v4 ka ek ek code match)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-544",
+   "file": "src/lib/max-settings-look.test.ts",
+   "must": "py_compile",
+   "status": "ok",
+   "why": "the embedded Python patch of rust-engine-install.sh must compile (his 24 Dec 05:01 paste: rc=4, never again) (his 24 Dec 2026 05:01 word: sab jaga ek jaisa toggle, demo v4 ka ek ek code match)"
   }
  ]
 }

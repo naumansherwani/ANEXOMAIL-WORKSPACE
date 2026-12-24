@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { MaxSwitch } from "@/components/app/settings/MaxSwitch";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -81,17 +82,12 @@ export function MaxKeyDirectory() {
             <p className="mt-1 text-[13.5px] text-muted-foreground">{publishWords(s.publish)}</p>
             {!s.manager ? <p className="mt-1 text-[12px] text-muted-foreground">Only the owner or an admin of your company can change this.</p> : null}
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={s.publish}
-            aria-label="Let other mail systems find our keys"
+          <MaxSwitch
+            label="Let other mail systems find our keys"
+            on={s.publish}
             disabled={!s.manager || pub.isPending}
-            onClick={() => (s.publish ? setConfirmOff(true) : pub.mutate(true))}
-            className={`relative h-[30px] w-[52px] shrink-0 rounded-full border transition disabled:cursor-not-allowed disabled:opacity-45 ${s.publish ? "border-primary bg-primary" : "border-border bg-muted"}`}
-          >
-            <span className={`absolute top-[3px] left-[3px] size-[22px] rounded-full bg-white transition-transform ${s.publish ? "translate-x-[22px]" : ""}`} />
-          </button>
+            onChange={() => (s.publish ? setConfirmOff(true) : pub.mutate(true))}
+          />
         </div>
         {confirmOff ? (
           <div className="mt-4 rounded-xl border border-amber-400/45 bg-amber-400/10 p-4">

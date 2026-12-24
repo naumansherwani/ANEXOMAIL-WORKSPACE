@@ -53,3 +53,6 @@ Google Calendar settings, Huawei eye comfort and privacy pages, iPhone notificat
 | V4-37 | O-85 Read receipts sent only on request, only to the sender, only when on (E271, deliver_bin, mail.receipts.send) | CODE | BL-AWAM-AUTH-532..536 |
 | V4-38 | The incoming mail program installs inside the one web line | CODE | BL-AWAM-AUTH-537 |
 
+| V4-39 | One Max switch on every Max settings page, demo v4 .sw values, knob inside the track (MaxSwitch.tsx) | CODE | BL-AWAM-AUTH-538, 542, 543 |
+| V4-40 | Settings look = demo v4: one 1160px column, demo tabs with the Steel to Silver line, search with /, meaning line with Reset this tab, groups inside one card (max-settings-look.ts) | CODE | BL-AWAM-AUTH-539..541 |
+| V4-41 | The Rust installer patch script is compiled by a test before any push | CODE | BL-AWAM-AUTH-544 |

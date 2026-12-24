@@ -5,6 +5,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { MaxSwitch } from "@/components/app/settings/MaxSwitch";
 import { MaxLookSettings } from "@/components/app/settings/MaxLookSettings";
 import {
   PLACE_LINK,
@@ -44,27 +45,17 @@ export const CENTER_TABS_STATIC: { tab: string; label: string }[] = [
   { tab: "health", label: "Drift & schedule" },
 ];
 
-const box = "rounded-xl border border-border bg-card/70 p-4";
-const btn = "ax-press inline-flex min-h-9 items-center justify-center rounded-lg border border-border px-3 text-[13px] font-semibold hover:bg-muted/40 disabled:opacity-50 max-lg:min-h-11";
-const primary = "ax-press inline-flex min-h-9 items-center justify-center rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground disabled:opacity-50 max-lg:min-h-11";
+// Demo v4 classes (src/lib/max-settings-look.ts holds the rules, copied from the approved demo).
+const box = "mxs-card";
+const btn = "ax-press mxs-btn mxs-ghost";
+const primary = "ax-press mxs-btn";
 
-function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!on)}
-      className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50", on ? "bg-primary" : "bg-muted")}
-    >
-      <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform", on ? "translate-x-5" : "translate-x-0.5")} />
-    </button>
-  );
+// The ONE Max switch (demo v4 .sw values); the same component is used on every Max settings page.
+function Switch(props: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+  return <MaxSwitch {...props} />;
 }
 
-export function MaxSettingsCenter({ tab }: { tab: string }) {
+export function MaxSettingsCenter({ tab, tabs }: { tab: string; tabs?: React.ReactNode }) {
   const center = useCenter(true);
   const save = useCenterSave();
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -99,9 +90,23 @@ export function MaxSettingsCenter({ tab }: { tab: string }) {
     return [...m.entries()];
   }, [visible, query]);
 
-  if (center.isLoading) return <p className="px-ax-5 py-ax-5 text-sm text-muted-foreground">Loading your settings…</p>;
-  if (center.isError || !data?.ok) {
-    return <p className="px-ax-5 py-ax-5 text-sm text-muted-foreground">Data unavailable. Please try again in a moment.</p>;
+  const searchBox = (
+    <label className="mxs-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a setting" aria-label="Find a setting" />
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+  );
+  if (center.isLoading || center.isError || !data?.ok) {
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto pb-28 pt-ax-4">
+        <div className="mxs-wrap">
+          <MaxSettingsHead />
+          {tabs}
+          <p className="mxs-empty">{center.isLoading ? "Loading your settings…" : "Data unavailable. Please try again in a moment."}</p>
+        </div>
+      </div>
+    );
   }
 
   const doSave = async () => {
@@ -119,60 +124,62 @@ export function MaxSettingsCenter({ tab }: { tab: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto px-ax-5 pb-28 pt-ax-4">
-        <div className="mx-auto flex max-w-3xl flex-col gap-ax-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="min-w-0 flex-1 text-sm text-muted-foreground">{query ? `Results for “${query}” in every tab` : tabInfo?.meaning ?? ""}</p>
-            <label className="relative w-full sm:w-64">
-              <span className="sr-only">Find a setting</span>
-              <input
-                ref={search}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Find a setting   /"
-                className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm max-lg:h-11"
-              />
-            </label>
+      <div className="min-h-0 flex-1 overflow-y-auto pb-28 pt-ax-4">
+        <div className="mxs-wrap">
+          <MaxSettingsHead />
+          {searchBox}
+          {tabs}
+          <div className="mxs-meaning">
+            <span>{query ? `Results for “${query}” in every tab` : tabInfo?.meaning ?? ""}</span>
+            {tabInfo?.resettable && !query ? <ResetTab tab={tab} label={tabInfo.label} /> : null}
           </div>
 
-          {groups.map(([g, list]) => (
-            <section key={g} className={box}>
-              <h2 className="mb-2 text-[13px] font-semibold text-muted-foreground">{g.includes(":") ? g.split(":")[1] : g}</h2>
-              <div className="flex flex-col divide-y divide-border">
-                {list.map((r) => (
-                  <Row key={r.key} row={r} draft={draft} setDraft={setDraft} canChange={data.tabs.find((t) => t.tab === r.tab)?.can_change ?? false} />
-                ))}
-              </div>
+          {groups.length > 0 ? (
+            <section className={box} aria-label={query ? "Search results" : tabInfo?.label ?? "Settings"}>
+              {groups.map(([g, list]) => (
+                <div key={g}>
+                  <h2 className="mxs-grp">{g.includes(":") ? `${data.tabs.find((t) => t.tab === g.split(":")[0])?.label ?? ""} · ${g.split(":")[1]}` : g}</h2>
+                  {list.map((r) => (
+                    <Row key={r.key} row={r} draft={draft} setDraft={setDraft} canChange={data.tabs.find((t) => t.tab === r.tab)?.can_change ?? false} />
+                  ))}
+                </div>
+              ))}
             </section>
-          ))}
-          {query && groups.length === 0 ? <p className="text-sm text-muted-foreground">No setting matches “{query}”.</p> : null}
+          ) : null}
+          {query && groups.length === 0 ? <p className="mxs-empty">No setting matches “{query}”. Try another word.</p> : null}
 
           {tab === "appearance" && !query ? <MaxLookSettings /> : null}
-          {tabInfo?.resettable && !query ? <ResetTab tab={tab} label={tabInfo.label} /> : null}
           {!query ? <SignedHistory /> : null}
+
+          {pending.length > 0 || note ? (
+            <div className="sticky bottom-3 z-10 mt-4">
+              <div className="mxs-savebar">
+                {pending.length > 0 ? (
+                  <>
+                    <span className="text-[13px] font-semibold">{pending.length} change{pending.length === 1 ? "" : "s"}</span>
+                    <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="Why did you change it? (one line, written to your setting history)" aria-label="Why did you change it?" className="mxs-in" />
+                    <button type="button" className={primary} disabled={save.isPending || !reasonOk(reason)} onClick={() => void doSave()}>
+                      {save.isPending ? "Saving…" : "Save"}
+                    </button>
+                    <button type="button" className={btn} onClick={() => { setDraft({}); setNote(null); }}>Discard</button>
+                  </>
+                ) : null}
+                {note ? <p role="status" className="w-full text-[13px] text-[var(--mxs-mute)]">{note}</p> : null}
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
+    </div>
+  );
+}
 
-      {pending.length > 0 || note ? (
-        <div className="sticky bottom-0 z-10 border-t border-border bg-background/95 px-ax-5 py-3 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2">
-            {pending.length > 0 ? (
-              <>
-                <span className="text-[13px] font-semibold">{pending.length} change{pending.length === 1 ? "" : "s"}</span>
-                <label className="min-w-0 flex-1">
-                  <span className="sr-only">Why did you change it?</span>
-                  <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="Why did you change it?" className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm max-lg:h-11" />
-                </label>
-                <button type="button" className={btn} onClick={() => { setDraft({}); setNote(null); }}>Discard</button>
-                <button type="button" className={primary} disabled={save.isPending || !reasonOk(reason)} onClick={() => void doSave()}>
-                  {save.isPending ? "Saving…" : "Save"}
-                </button>
-              </>
-            ) : null}
-            {note ? <p role="status" className="w-full text-[13px] text-muted-foreground">{note}</p> : null}
-          </div>
-        </div>
-      ) : null}
+/** Demo v4 head: the page name and one line under it. */
+export function MaxSettingsHead() {
+  return (
+    <div>
+      <h1 className="mxs-h1">Settings</h1>
+      <p className="mxs-sub">Business Max · your own and your company&apos;s settings in one place.</p>
     </div>
   );
 }
@@ -181,10 +188,10 @@ function Row({ row, draft, setDraft, canChange }: { row: CenterRow; draft: Recor
   if (row.source === "place") {
     const p = PLACE_LINK[row.key];
     return (
-      <div className="flex items-center justify-between gap-3 py-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium">{p?.label ?? row.key}</p>
-          <p className="text-[12px] text-muted-foreground">{p?.hint}</p>
+      <div className="mxs-row">
+        <div className="mxs-text">
+          <p className="mxs-t">{p?.label ?? row.key}</p>
+          <p className="mxs-d">{p?.hint}</p>
         </div>
         {p ? <Link to={p.to} className={btn}>Open</Link> : null}
       </div>
@@ -197,13 +204,13 @@ function Row({ row, draft, setDraft, canChange }: { row: CenterRow; draft: Recor
   const set = (v: string) => setDraft((d) => ({ ...d, [row.key]: v }));
   const changed = draft[row.key] !== undefined && draft[row.key] !== (row.value ?? "");
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <div className="min-w-0 flex-1 basis-56">
-        <p className="text-sm font-medium">
+    <div className="mxs-row">
+      <div className="mxs-text">
+        <p className="mxs-t">
           {row.label}
-          {changed ? <span className="ml-2 text-[11px] font-semibold text-primary">Changed</span> : null}
+          {changed ? <span className="mxs-changed">Changed</span> : null}
         </p>
-        {row.help ? <p className="text-[12px] text-muted-foreground">{row.help}</p> : null}
+        {row.help ? <p className="mxs-d">{row.help}</p> : null}
       </div>
       <Control row={row} value={value} set={set} disabled={!canChange} />
     </div>
@@ -215,8 +222,8 @@ function Control({ row, value, set, disabled }: { row: CenterRow; value: string;
     const now = value === "on" ? "on" : value ? "until" : "off";
     return (
       <div className="flex flex-wrap items-center gap-2">
-        {now === "until" ? <span className="text-[12px] text-muted-foreground">Until {new Date(value).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span> : null}
-        <select aria-label={row.label ?? ""} disabled={disabled} value="" onChange={(e) => e.target.value && set(pauseValue(e.target.value as "off" | "1h" | "morning" | "on"))} className="h-9 rounded-lg border border-border bg-background px-2 text-sm max-lg:h-11">
+        {now === "until" ? <span className="mxs-d">Until {new Date(value).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span> : null}
+        <select aria-label={row.label ?? ""} disabled={disabled} value="" onChange={(e) => e.target.value && set(pauseValue(e.target.value as "off" | "1h" | "morning" | "on"))} >
           <option value="">{now === "off" ? "Not paused" : now === "on" ? "Paused" : "Paused"}</option>
           <option value="1h">For 1 hour</option>
           <option value="morning">Until 8 AM</option>
@@ -236,14 +243,14 @@ function Control({ row, value, set, disabled }: { row: CenterRow; value: string;
         onBlur={(e) => set(listToValue(row.rule, e.target.value))}
         placeholder={hint}
         rows={3}
-        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm sm:w-64"
+        className="w-full sm:w-64"
       />
     );
   }
   if (row.kind === "toggle") return <Switch on={isOnText(value)} onChange={(v) => set(v ? "true" : "false")} label={row.label ?? ""} disabled={disabled} />;
   if (row.kind === "choice" && row.options) {
     return (
-      <select aria-label={row.label ?? ""} disabled={disabled} value={value} onChange={(e) => set(e.target.value)} className="h-9 rounded-lg border border-border bg-background px-2 text-sm max-lg:h-11">
+      <select aria-label={row.label ?? ""} disabled={disabled} value={value} onChange={(e) => set(e.target.value)} >
         {row.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     );
@@ -251,14 +258,14 @@ function Control({ row, value, set, disabled }: { row: CenterRow; value: string;
   if (row.rule === "zone") {
     const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
     return (
-      <select aria-label={row.label ?? ""} disabled={disabled} value={value} onChange={(e) => set(e.target.value)} className="h-9 max-w-64 rounded-lg border border-border bg-background px-2 text-sm max-lg:h-11">
+      <select aria-label={row.label ?? ""} disabled={disabled} value={value} onChange={(e) => set(e.target.value)} className="max-w-64">
         <option value="">Use my device</option>
         {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
       </select>
     );
   }
   return (
-    <input aria-label={row.label ?? ""} disabled={disabled} value={value} inputMode={row.kind === "number" ? "numeric" : undefined} onChange={(e) => set(e.target.value)} className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm sm:w-56 max-lg:h-11" />
+    <input aria-label={row.label ?? ""} disabled={disabled} value={value} inputMode={row.kind === "number" ? "numeric" : undefined} onChange={(e) => set(e.target.value)} className="w-full sm:w-56" />
   );
 }
 
@@ -267,10 +274,10 @@ function DeviceRow({ k }: { k: string }) {
   const label = deviceLabel(k) ?? k;
   let control: React.ReactNode = null;
   if (k === "device.eye_comfort") control = <Switch on={p.eye_comfort} onChange={(v) => set("eye_comfort", v)} label={label} />;
-  else if (k === "device.eye_level") control = <input type="range" aria-label={label} min={10} max={90} step={10} value={p.eye_level} onChange={(e) => set("eye_level", Number(e.target.value))} className="w-40" />;
+  else if (k === "device.eye_level") control = <input type="range" aria-label={label} min={10} max={90} step={10} value={p.eye_level} onChange={(e) => set("eye_level", Number(e.target.value))} />;
   else if (k === "device.eye_schedule")
     control = (
-      <select aria-label={label} value={p.eye_schedule} onChange={(e) => set("eye_schedule", e.target.value as "always" | "evening")} className="h-9 rounded-lg border border-border bg-background px-2 text-sm max-lg:h-11">
+      <select aria-label={label} value={p.eye_schedule} onChange={(e) => set("eye_schedule", e.target.value as "always" | "evening")} >
         <option value="evening">7 PM to 7 AM</option>
         <option value="always">All day</option>
       </select>
@@ -278,7 +285,7 @@ function DeviceRow({ k }: { k: string }) {
   else if (k === "device.grey_after_hours") control = <Switch on={p.grey_after_hours} onChange={(v) => set("grey_after_hours", v)} label={label} />;
   else if (k === "device.text_size")
     control = (
-      <select aria-label={label} value={p.text_size} onChange={(e) => set("text_size", e.target.value as "small" | "normal" | "large")} className="h-9 rounded-lg border border-border bg-background px-2 text-sm max-lg:h-11">
+      <select aria-label={label} value={p.text_size} onChange={(e) => set("text_size", e.target.value as "small" | "normal" | "large")} >
         <option value="small">Small</option>
         <option value="normal">Normal</option>
         <option value="large">Large</option>
@@ -286,7 +293,7 @@ function DeviceRow({ k }: { k: string }) {
     );
   else if (k === "device.transitions")
     control = (
-      <select aria-label={label} value={p.transitions} onChange={(e) => set("transitions", e.target.value as "fast" | "normal" | "slow")} className="h-9 rounded-lg border border-border bg-background px-2 text-sm max-lg:h-11">
+      <select aria-label={label} value={p.transitions} onChange={(e) => set("transitions", e.target.value as "fast" | "normal" | "slow")} >
         <option value="fast">Fast</option>
         <option value="normal">Normal</option>
         <option value="slow">Slow</option>
@@ -294,10 +301,10 @@ function DeviceRow({ k }: { k: string }) {
     );
   else if (k === "device.slim_sidebar") control = <Switch on={p.slim_sidebar} onChange={(v) => set("slim_sidebar", v)} label={label} />;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <div className="min-w-0 flex-1 basis-56">
-        <p className="text-sm font-medium">{label}</p>
-        <p className="text-[12px] text-muted-foreground">{deviceHelp(k)} {control ? "This device only." : ""}</p>
+    <div className="mxs-row">
+      <div className="mxs-text">
+        <p className="mxs-t">{label}</p>
+        <p className="mxs-d">{deviceHelp(k)} {control ? "This device only." : ""}</p>
       </div>
       {control}
     </div>
@@ -308,9 +315,9 @@ function DoorRow({ k }: { k: string }) {
   if (k === "door.clock_check") return <ClockCheck />;
   if (k === "door.security_alerts")
     return (
-      <div className="py-3">
-        <p className="text-sm font-medium">Security alerts</p>
-        <p className="text-[12px] text-muted-foreground">Always shown, even in Focus or a pause. You can not turn them off.</p>
+      <div className="mxs-row mxs-col">
+        <p className="mxs-t">Security alerts</p>
+        <p className="mxs-d">Always shown, even in Focus or a pause. You can not turn them off.</p>
       </div>
     );
   if (k === "door.privacy_record") return <PrivacyRecord />;
@@ -330,10 +337,10 @@ function ClockCheck() {
     void run();
   }, []);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <div className="min-w-0 flex-1 basis-56">
-        <p className="text-sm font-medium">Device clock</p>
-        <p className={cn("text-[12px]", state && !state.ok ? "text-destructive" : "text-muted-foreground")}>{state?.words ?? "Checking your device clock…"}</p>
+    <div className="mxs-row">
+      <div className="mxs-text">
+        <p className="mxs-t">Device clock</p>
+        <p className={cn("mxs-d", state && !state.ok ? "mxs-bad" : "")}>{state?.words ?? "Checking your device clock…"}</p>
       </div>
       <button type="button" className={btn} disabled={busy} onClick={() => void run()}>Check again</button>
     </div>
@@ -344,16 +351,16 @@ function PrivacyRecord() {
   const q = usePrivacyRecord(true);
   const rows = q.data?.rows ?? [];
   return (
-    <div className="py-3">
-      <p className="text-sm font-medium">Who opened your account</p>
-      {q.isLoading ? <p className="text-[12px] text-muted-foreground">Loading…</p> : null}
-      {q.isError ? <p className="text-[12px] text-muted-foreground">Data unavailable.</p> : null}
-      {q.data && rows.length === 0 ? <p className="text-[12px] text-muted-foreground">Nothing recorded yet.</p> : null}
+    <div className="mxs-row mxs-col">
+      <p className="mxs-t">Who opened your account</p>
+      {q.isLoading ? <p className="mxs-d">Loading…</p> : null}
+      {q.isError ? <p className="mxs-d">Data unavailable.</p> : null}
+      {q.data && rows.length === 0 ? <p className="mxs-d">Nothing recorded yet.</p> : null}
       <ul className="mt-2 flex flex-col gap-1">
         {rows.slice(0, 20).map((r, i) => (
           <li key={i} className="flex flex-wrap justify-between gap-2 text-[12px]">
             <span>{r.what}{r.device ? ` · ${r.device}` : ""}</span>
-            <span className="text-muted-foreground">{new Date(r.at).toLocaleString()}</span>
+            <span className="text-[var(--mxs-mute)]">{new Date(r.at).toLocaleString()}</span>
           </li>
         ))}
       </ul>
@@ -366,15 +373,15 @@ function PrivacyTips() {
   const ignore = useTipIgnore();
   const tips = q.data?.tips ?? [];
   return (
-    <div className="py-3">
-      <p className="text-sm font-medium">Privacy tips</p>
-      {q.data && tips.length === 0 ? <p className="text-[12px] text-muted-foreground">No tips right now. Your settings look good.</p> : null}
-      {q.isError ? <p className="text-[12px] text-muted-foreground">Data unavailable.</p> : null}
+    <div className="mxs-row mxs-col">
+      <p className="mxs-t">Privacy tips</p>
+      {q.data && tips.length === 0 ? <p className="mxs-d">No tips right now. Your settings look good.</p> : null}
+      {q.isError ? <p className="mxs-d">Data unavailable.</p> : null}
       <ul className="mt-2 flex flex-col gap-2">
         {tips.map((t) => (
-          <li key={t.tip} className="rounded-lg border border-border p-3">
+          <li key={t.tip} className="rounded-[12px] border border-[var(--mxs-line)] p-3">
             <p className="text-[13px] font-semibold">{t.title}</p>
-            <p className="text-[12px] text-muted-foreground">{t.text}</p>
+            <p className="mxs-d">{t.text}</p>
             <div className="mt-2 flex gap-2">
               <Link to={t.to} className={btn}>Fix it</Link>
               <button type="button" className={btn} disabled={ignore.isPending} onClick={() => ignore.mutate(t.tip)}>Not now</button>
@@ -387,10 +394,15 @@ function PrivacyTips() {
 }
 
 function ResetTab({ tab, label }: { tab: string; label: string }) {
+  // Demo v4: "Reset this tab" is a link on the right of the meaning line; the confirm box opens under it, on this page.
   const reset = useCenterReset();
   const [preview, setPreview] = useState<{ key: string; from: string | null; to: string | null; label?: string }[] | null>(null);
   const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    setPreview(null);
+    setMsg(null);
+  }, [tab]);
   const look = async () => {
     setMsg(null);
     const r = await reset.mutateAsync({ tab, reason: "", apply: false }).catch(() => null);
@@ -404,29 +416,23 @@ function ResetTab({ tab, label }: { tab: string; label: string }) {
     setMsg(r?.ok ? "Done. This tab uses the defaults again." : r?.message ?? "Not reset. Nothing was changed.");
   };
   return (
-    <section className={box}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold">Reset this tab</h2>
-          <p className="text-[12px] text-muted-foreground">Puts every setting of {label} back to its default. You see what changes first.</p>
-        </div>
-        {!preview ? <button type="button" className={btn} disabled={reset.isPending} onClick={() => void look()}>Reset this tab</button> : null}
-      </div>
+    <>
+      {!preview ? <button type="button" className="mxs-link" disabled={reset.isPending} onClick={() => void look()}>Reset this tab</button> : null}
       {preview ? (
-        <div className="mt-3 rounded-lg border border-border p-3">
-          <p className="text-[13px] font-semibold">These go back to their default:</p>
-          <ul className="mt-1 list-disc pl-5 text-[12px] text-muted-foreground">
+        <div className="mxs-confirm" role="group" aria-label="Reset this tab">
+          <span>Every setting of {label} goes back to its default. These go back to their default:</span>
+          <ul className="list-disc pl-5 text-[12.5px] text-[var(--mxs-mute)]">
             {preview.map((p) => <li key={p.key}>{p.label ?? p.key}</li>)}
           </ul>
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why? (optional)" maxLength={500} className="mt-2 h-9 w-full rounded-lg border border-border bg-background px-3 text-sm max-lg:h-11" />
-          <div className="mt-2 flex gap-2">
-            <button type="button" className={primary} disabled={reset.isPending} onClick={() => void apply()}>Reset</button>
-            <button type="button" className={btn} onClick={() => setPreview(null)}>Cancel</button>
+          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why? (optional)" maxLength={500} aria-label="Why reset this tab?" className="mxs-in" />
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={primary} disabled={reset.isPending} onClick={() => void apply()}>Yes, reset</button>
+            <button type="button" className={btn} onClick={() => setPreview(null)}>Keep it</button>
           </div>
         </div>
       ) : null}
-      {msg ? <p role="status" className="mt-2 text-[12px] text-muted-foreground">{msg}</p> : null}
-    </section>
+      {msg ? <p role="status" className="basis-full text-[12.5px] text-[var(--mxs-mute)]">{msg}</p> : null}
+    </>
   );
 }
 
@@ -440,13 +446,13 @@ function SignedHistory() {
   }, [head?.root, head?.sig]);
   if (!head || !head.tree_size) return null;
   return (
-    <section className={box}>
-      <h2 className="text-sm font-semibold">Your setting history is signed</h2>
-      <p className="mt-1 text-[12px] text-muted-foreground">
+    <section className={cn(box, "mt-[14px] py-4")}>
+      <h2 className="mxs-t">Your setting history is signed</h2>
+      <p className="mxs-d mt-1">
         {head.tree_size} change{head.tree_size === 1 ? "" : "s"} recorded.{" "}
         {ok === null ? "Checking on this device…" : ok ? "Both signatures checked on this device." : "The check on this device did not pass, so no tick is shown."}
       </p>
-      <Link to="/app/settings/history" className={cn(btn, "mt-2")}>Open setting history</Link>
+      <Link to="/app/settings/history" className={cn(btn, "mt-3")}>Open setting history</Link>
     </section>
   );
 }

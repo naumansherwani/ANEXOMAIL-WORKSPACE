@@ -157,7 +157,7 @@ CFG={
            # E271 (24 Dec 2026): the mail retention timer (MAIL_RETENTION_TIMER=off switches it off); moves old conversations to Trash through ONE SQL door
            "late_replace": [
              ('    tokio::spawn(start_safety_worker());\n',
-              '    tokio::spawn(start_safety_worker());\n    // E271 — mail retention timer: the company owner's window, Trash only, through SQL E271\n    tokio::spawn(dnsauth_glue::retention_loop());\n',
+              '    tokio::spawn(start_safety_worker());\n    // E271 — mail retention timer: the window the company owner chose, Trash only, through SQL E271\n    tokio::spawn(dnsauth_glue::retention_loop());\n',
               'main: mail retention timer', 'dnsauth_glue::retention_loop')]},
  # security (E39): Security page sach — auth.sessions / device_vault / audit log / live TLS. Pehle E39 SQL chalayen.
  "security": {"public": False, "label": "security",  "procs": ['"security.dashboard"','"security.sessions"']},
