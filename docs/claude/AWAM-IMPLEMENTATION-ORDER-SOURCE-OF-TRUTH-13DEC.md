@@ -612,3 +612,7 @@ Open, never claimed: a real recovery run live (no one has recovered yet; recover
 
 ## 24 Dec 2026 06:0x: Settings Center package table
 The Settings Center features by package (Max built first, P10 restrictions later, his word per line): docs/claude/AWAM-SETTINGS-CENTER-PACKAGE-TABLE-24DEC.md. GREEN report: docs/claude/AWAM-SETTINGS-CENTER-GREEN-REPORT-24DEC.md.
+
+
+## MAX FIRST, PACKAGE MASTER TABLE (his 24 Dec 2026 07:26 word)
+The one table of every feature built for Business Max with who gets it (D decided, P proposal) and the card and footer line it matches: `docs/claude/AWAM-MAX-FIRST-PACKAGE-TABLE-24DEC.md`. P10 restrictions are applied from it, one package at a time, each row on his word, enforced in SQL, Rust and plan-surface.ts together.
