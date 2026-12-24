@@ -23724,6 +23724,27 @@
    "why": "P4-6 after his 20-site research: SHA-512 pin beside SHA-256 (ETSI TS 119 312: SHA-384/512 for hybrid signatures)"
   },
   {
+   "id": "BL-AWAM-AUTH-599",
+   "file": "src/lib/signin.ts",
+   "must": "throw new Error(SIGN_IN_NOT_READY);",
+   "status": "ok",
+   "why": "His 24 Dec 19:39 word: the two screen files leave the old Bun road; awam sign-in never falls to the old road (E269 passkey-only bypass closed)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-600",
+   "file": "src/lib/api.ts",
+   "must": "if (OLD_REFRESH_RETIRED) return false;",
+   "status": "ok",
+   "why": "The old Bun refresh is never asked (it skipped trusted devices and device binding)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-601",
+   "file": "src/lib/compose.ts",
+   "must": ": Promise.reject(new ApiError(\"Not available on this site.\", 404, \"not_on_this_site\")),",
+   "status": "ok",
+   "why": "The AI escalate route is AI product only (ai host); the awam site never calls it"
+  },
+  {
    "id": "BL-AWAM-AUTH-588",
    "file": "docs/cursor-work/server/caddy-mtasts.sh",
    "must": "OLD_HOST = \"\\t\\thost mta-sts.*\\n\"",

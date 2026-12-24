@@ -623,7 +623,7 @@ af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/a
 3f4ccfe557c6246bf4f9bc037f177155b9067375682653c492eaaa68966cfeab  awam/src/lib/answer-verify.test.ts
 a235962bb3c42254c3774217d196cace97a6f5e4f9c2bce911be2dd1ee7dc105  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
-940f92d67700a706f0baaacf5ef397c80c0d7be15b37714fc28a2964fa2edd71  awam/src/lib/api.ts
+8576f102765c8c41a1ada77888a39962c639b626404bfb9ea4854a683fab8392  awam/src/lib/api.ts
 08c83d162507e8a6c64843c83bcf8c202013bd357f51fe9f109acc27f3349dbe  awam/src/lib/appeal-evidence-core.test.ts
 ce9336ae3cd7e5f1facd072df0fe553e9555a54c600589bcb3837b9939d2b90a  awam/src/lib/appeal-evidence-core.ts
 0bdd2867ab46d13ed98fc5f874588c500d2ee43c2b9505a46650de2dcfc11207  awam/src/lib/appeal-evidence.ts
@@ -702,7 +702,7 @@ ea58ab40cfddadf8bebdbebc1cf98a45ba9d8fc5460b80d5836ed7afd8411d25  awam/src/lib/c
 603928bfa97fed8f994c2106d75cdde2aa6ac491e2b057ff67ffccfe0e2e5b02  awam/src/lib/compose-lock-empty.test.ts
 d7a7d5f38074d5cbe18e740616e6b3507cb07b468a7236c217f95ba6218a09ea  awam/src/lib/compose-lock.ts
 1e53d859ee93dfc9418f6ba5663e83ff6ab4ed269c9056461c82e5c5e3a2fc70  awam/src/lib/compose-look.test.ts
-1cce67b88702d4e4303cac69e7647071050eecf97b702439dea4d88bc144531d  awam/src/lib/compose.ts
+395c07e9586627a8e646933abe8040a05079ba6f510da6b50e5dba565d40aab4  awam/src/lib/compose.ts
 b0615264d021d4f1fa4f793731a0a461f63c2dbf6a8bdede26e9ff25aebbbd16  awam/src/lib/contacts-import.ts
 1921f286f06462693b7c268813194b0b4446c86c2960a657444b4cc206585c9d  awam/src/lib/contacts.ts
 8cd78e30a2d603546329557865b4cd6b1f5723e9586b6f95cd3d7e4d5080a51b  awam/src/lib/copy-guard.test.ts
@@ -908,8 +908,8 @@ bfebec3ad1579e97217eacca2cea9f4089a6c155fa06f1c327b831cf7ba48b40  awam/src/lib/s
 410d96c80d7dbb20bd6b65ade898195aab90abd8f1215d88cc5641db93c83517  awam/src/lib/sig-mode.ts
 6f235e7f2668ff5f66dbe5e48b4c6a3dca9c1216a9aeeb841509755b61acba90  awam/src/lib/signin-names-pure.test.ts
 b225ec9a7d1647063d805c62cc141925668cef6a555ddf208cbd072d012f721c  awam/src/lib/signin-names-pure.ts
-27f85666459e3a9a5fcbef216393ac8133a7ee3fff9afd7a71ec21e36ef20333  awam/src/lib/signin.test.ts
-4e7ff9e84e32174ed2fa1bbcb85d66187ac0b19e3085bad53dddf7ad2abf12f1  awam/src/lib/signin.ts
+9a75af1567f2d66ed08f286757c516860d31ea853a5583a09f3862730dd33d66  awam/src/lib/signin.test.ts
+5e08e6d2b35dea48f63e0dcc287e3a23d89fc24136e5ddb77050672aa678eaa7  awam/src/lib/signin.ts
 e4790f01c5617024d1ec80a6872f9bb1e5d1ff0d865864e000f83a3d75cc8a2f  awam/src/lib/signx.ts
 0db1e7f8eb27fe15f590d7c9d1f8bffdaabe8f275a5d868fd762da727cc605f4  awam/src/lib/site-i18n-rest.ts
 0a897723733bdc90c1f5b06ae7cf515193bdc827bb67a9cc78e2bf4a0d6e1eb8  awam/src/lib/site-lock.ts

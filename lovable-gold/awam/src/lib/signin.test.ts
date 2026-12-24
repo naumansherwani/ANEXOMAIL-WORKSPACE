@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { Kernel } from "./kernel/kernel";
 import { KERNEL_PIN } from "./kernel/pin.gen";
 import { PUBLIC_VERIFIED, resetAnswerKeys, rpcPublicVerifiedWith, SignInRoadNotReady, ANSWER_UNVERIFIED_STATUS, type PublicDeps } from "./answer-verify";
-import { COMPANY_NAME_NOT_READY, refreshViaRust, signInWith, type SignInRoads } from "./signin";
+import { COMPANY_NAME_NOT_READY, SIGN_IN_NOT_READY, refreshViaRust, signInWith, signOutServer, type SignInRoads } from "./signin";
 import { ApiError } from "./api";
 
 const V = Object.fromEntries(readFileSync("web-wasm/src/answer_vector_signin.txt", "utf8").trim().split("\n").map((l) => [l.slice(7, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
@@ -68,14 +68,34 @@ describe("S1b signed sign-in doors", () => {
     expect(await rpcPublicVerifiedWith(deps().d, "auth.session", {}).catch((x) => x)).toBeInstanceOf(SignInRoadNotReady);
   });
 
-  test("signInWith: Rust answer kept; not-ready goes to the old road; a refusal is shown; the founder page uses the old road only", async () => {
+  test("24 Dec 2026: the awam site never asks the old Bun roads (sign-out, refresh, AI escalate)", async () => {
+    let calls = 0;
+    const store = new Map<string, string>();
+    const g = globalThis as unknown as { window?: unknown };
+    const hadWindow = "window" in g;
+    if (!hadWindow) g.window = { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } };
+    const { sessionToken } = await import("./api");
+    sessionToken.set("tok");
+    await signOutServer(async () => { calls += 1; if (calls === 1) throw new Error("busy"); return { ok: true }; }, async () => {});
+    expect(calls).toBe(2);
+    const sig = readFileSync("src/lib/signin.ts", "utf8");
+    expect(sig).not.toContain('api("/api/auth/logout"');
+    expect(sig).toContain("throw new Error(SIGN_IN_NOT_READY);");
+    const apiSrc = readFileSync("src/lib/api.ts", "utf8");
+    expect(apiSrc).toContain("if (OLD_REFRESH_RETIRED) return false;");
+    const comp = readFileSync("src/lib/compose.ts", "utf8");
+    expect(comp).toContain('isAiHost()\n        ? api("/api/leo/escalate"');
+    if (!hadWindow) delete g.window;
+  });
+
+  test("signInWith: Rust answer kept; not-ready never goes to the old road for awam; a refusal is shown; the founder page uses the old road only", async () => {
     const seen: string[] = [];
     const mk = (rust: SignInRoads["rust"]): SignInRoads => ({ rust: async (p, i) => (seen.push(`rust ${p}`), rust(p, i)), old: async (p) => (seen.push(`old ${p}`), { token: "old-tok" }), keep: (r) => seen.push(`keep ${String(r)}`) });
     expect(await signInWith<{ token: string }>(mk(async () => ({ token: "rust-tok", refresh_token: "r9", expires_at: 1 })), "a", "b", false)).toEqual({ token: "rust-tok", refresh_token: "r9", expires_at: 1 });
     expect(seen).toEqual(["rust auth.login", "keep r9"]);
     seen.length = 0;
-    expect((await signInWith<{ token: string }>(mk(async () => { throw new SignInRoadNotReady("x"); }), "a", "b", false)).token).toBe("old-tok");
-    expect(seen).toEqual(["rust auth.login", "old /api/auth/login"]);
+    await expect(signInWith<{ token: string }>(mk(async () => { throw new SignInRoadNotReady("x"); }), "a", "b", false)).rejects.toThrow(SIGN_IN_NOT_READY);
+    expect(seen).toEqual(["rust auth.login"]);
     seen.length = 0;
     const refused = await signInWith(mk(async () => { throw new ApiError("That email and password did not match.", 401, "invalid_credentials"); }), "a", "b", false).catch((x) => x);
     expect((refused as ApiError).status).toBe(401);
@@ -122,9 +142,8 @@ describe("S5 TWO-ID: a company address and the old road", () => {
     };
     await expect(signInWith(r, "ali@example.com", "pw", false)).rejects.toThrow(COMPANY_NAME_NOT_READY);
     expect(old).toBe(0);
-    // name@anexomail.com keeps its safety net exactly as before
-    const b = await signInWith<{ token: string }>(r, "ali@anexomail.com", "pw", false);
-    expect(b.token).toBe("x");
-    expect(old).toBe(1);
+    // 24 Dec 2026: name@anexomail.com no longer falls to the old road either (E269 passkey-only, DBSC and trusted devices live only on the Rust road)
+    await expect(signInWith(r, "ali@anexomail.com", "pw", false)).rejects.toThrow(SIGN_IN_NOT_READY);
+    expect(old).toBe(0);
   });
 });

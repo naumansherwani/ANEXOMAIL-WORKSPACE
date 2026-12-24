@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, ApiError } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
+import { isAiHost } from "@/lib/host";
 
 export type ComposeTone = "warm" | "direct" | "formal" | "short" | "apologetic";
 
@@ -363,8 +364,12 @@ export function useAskJimmy() {
     ApiError,
     { thread_id?: string; to?: string; subject?: string; body?: string; question?: string }
   >({
+    // 24 Dec 2026: this is the ANEXOMAIL AI product (ai.anexomail.com, coming soon, its own phase); the awam site never calls it.
+    // The button is drawn only on the AI host already; this guard makes sure no awam page can reach the old route by any path.
     mutationFn: (payload) =>
-      api("/api/leo/escalate", { method: "POST", body: JSON.stringify(payload) }),
+      isAiHost()
+        ? api("/api/leo/escalate", { method: "POST", body: JSON.stringify(payload) })
+        : Promise.reject(new ApiError("Not available on this site.", 404, "not_on_this_site")),
   });
 }
 

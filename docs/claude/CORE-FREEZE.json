@@ -29,7 +29,7 @@
   "src/lib/calendar-subs.test.ts": "094dcfa56bace67ec1bc6f116ee83b9f2edf5af2c6075fcfb03f9ad1329f1c8e",
   "src/lib/calendar-subs.ts": "86d32b104ae6bd583bea590a30de63d24cf388f8c8ea1de85343db98c2a82824",
   "src/lib/calendar.ts": "0562ce86f6ed21b5ca4de3dd236cf8d5f313aaebd61698360eb69a42fb8a4c2f",
-  "src/lib/compose.ts": "1cce67b88702d4e4303cac69e7647071050eecf97b702439dea4d88bc144531d",
+  "src/lib/compose.ts": "395c07e9586627a8e646933abe8040a05079ba6f510da6b50e5dba565d40aab4",
   "src/lib/mail-attachments-core.test.ts": "518b83f98c69db874fdd1133ea2296fd80bfd63dd8873a19f3d81ebb56985d6d",
   "src/lib/mail-attachments-core.ts": "c3ee672255ba4fee6915143d36b2d1d26d421036a7ef1add74b6040c10d77898",
   "src/lib/mail-attachments.ts": "fa1bb494bf5ab5d1a98ea42110e8c1d2c30a9998c326cb2008906c61020ea060",

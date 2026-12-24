@@ -40,15 +40,22 @@ export async function signInWith<T>(r: SignInRoads, email: string, password: str
       if (!(e instanceof SignInRoadNotReady)) throw e;
       // S5 TWO-ID: the old road knows only name@anexomail.com and would read a company address as ANOTHER account's name, so it is never asked with one
       if (companyAddress(email)) throw new Error(COMPANY_NAME_NOT_READY);
+      // LOOPHOLE CLOSED (24 Dec 2026, his word: the whole site on the kernel road, finish the two screen files): the old road knows nothing
+      // of E269 passkey-only, of DBSC or of trusted devices, so a password could open a passkey-only account while the engine restarts.
+      // The awam page never asks it; the visitor gets a plain line and tries again in a minute.
+      throw new Error(SIGN_IN_NOT_READY);
     }
   }
-  // the old road stores the refresh token itself (api())
+  // the founder page only (founder code is never mixed); the old road stores the refresh token itself (api())
   return (await r.old("/api/auth/login", { email, password })) as T;
 }
 
 export function signIn<T>(email: string, password: string, founder: boolean): Promise<T> {
   return signInWith<T>(roads, email, password, founder);
 }
+
+/** The awam sign-in road is restarting (a minute at most); the old road is never asked for the awam page. */
+export const SIGN_IN_NOT_READY = "Sign-in is starting up. Please try again in a minute.";
 
 /** E269: the line shown under the sign-in button (his 24 Dec 2026 word: one professional line on the sign-in page). */
 export const PASSKEY_ONLY_NOTE = "After your first sign-in, you sign in with your passkey. Your password is kept only to recover your account.";
@@ -86,18 +93,16 @@ export async function refreshViaRust(rt: string, r: Pick<SignInRoads, "rust"> = 
   }
 }
 
-/** Sign out this device for real (Rust session.signout ends the sign-in session); on any failure the old sign-out is asked. */
-export async function signOutServer(rpcCall: (proc: string) => Promise<unknown>): Promise<void> {
+/** Sign out this device for real: Rust session.signout ends the sign-in session (WebTransport first, signed HTTP/3 fallback inside rpc).
+ *  24 Dec 2026: the old Bun sign-out is gone; one more try after a short wait, then the token is dropped in this browser regardless. */
+export async function signOutServer(rpcCall: (proc: string) => Promise<unknown>, wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))): Promise<void> {
   if (!sessionToken.get()) return;
-  try {
-    await rpcCall("session.signout");
-    return;
-  } catch {
-    /* fall through to the old road */
-  }
-  try {
-    await api("/api/auth/logout", { method: "POST" });
-  } catch {
-    /* the token is dropped in this browser regardless */
+  for (let i = 0; i < 2; i++) {
+    try {
+      await rpcCall("session.signout");
+      return;
+    } catch {
+      if (i === 0) await wait(800);
+    }
   }
 }

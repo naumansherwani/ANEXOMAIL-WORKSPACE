@@ -12,4 +12,7 @@ His words: "EK BAAT YAAD RAKHO MERI WEBSITE BUILTIIN WASM KERNEL HAI JIS MAIN HA
 ## Honest state on 24 Dec 2026 (read in code, not guessed)
 - ON THE ROAD: every area that has a Rust twin; the signed areas dashboard, org, mail, calendar, crm, work, people, analytics, team, security, contacts, workspace, storage, companies, search, file, settings (WT-ALL GREEN 13 Dec, seen live: signed WebTransport answers, signed HTTP 0).
 - NOT YET ON THE ROAD (Bun only, they move by the strict order): files 11 and Org export 1 (P7), ANEXOChat 141 (P11, MoQ), old trial 1 (rebuilt last). The Bun change-plan route is fallback only.
-- Two screen files still make one direct api() call each: src/lib/signin.ts (the old road only when the Rust sign-in road is not ready) and src/lib/compose.ts. Each is checked and moved when its area comes.
+- 24 Dec 2026 19:5x (his word "YEH NEXT HAI ... SIRF YEH DO SCREEN KA KAAM"): DONE IN CODE. src/lib/signin.ts: awam sign-in never falls to the old Bun road (it bypassed E269 passkey-only, DBSC and trusted devices), sign-out is Rust session.signout only with one retry; src/lib/api.ts: the old Bun refresh is never asked; src/lib/compose.ts: the AI escalate route is reached only on the AI host, never from the awam site. The founder sign-in page keeps its own old road (founder code is never mixed).
+
+## His word on SHA-512 and HMAC (24 Dec 2026 19:39, STANDING)
+SHA-512 and HMAC-SHA512 are heavy; they go only where the security is heavy (vault, keys, signed seals, ledgers, pins, recovery, money). Where they go is Claude's decision, applied by itself where needed; everything else of this law stays.

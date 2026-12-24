@@ -94,6 +94,8 @@ export function sessionExpiresAt(): number | null {
 }
 
 let refreshing: Promise<boolean> | null = null;
+/** 24 Dec 2026: the old Bun refresh is never asked by the awam site (his word: the whole site on the kernel road). */
+export const OLD_REFRESH_RETIRED = true;
 /** Ek hi refresh ek waqt (15 parallel 401 = ek call). true = naya token lag gaya. 401 par refresh token bhi saaf (asli logout). */
 export function refreshSessionOnce(): Promise<boolean> {
   if (refreshing) return refreshing;
@@ -118,6 +120,9 @@ export function refreshSessionOnce(): Promise<boolean> {
         storeRefresh(viaRust.refresh_token, viaRust.expires_at);
         return true;
       }
+      // 24 Dec 2026 (loophole closed): the old Bun refresh skipped the trusted-device rule and the device binding of the Rust refresh.
+      // Rust not ready = temporary: nothing is cleared, the next call tries again. The old path below is kept as text and never reached.
+      if (OLD_REFRESH_RETIRED) return false;
       const res = await fetch(`${BASE}/api/auth/refresh`, {
         method: "POST",
         headers: { "content-type": "application/json" },
