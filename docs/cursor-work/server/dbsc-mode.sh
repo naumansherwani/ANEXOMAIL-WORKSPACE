@@ -15,7 +15,11 @@ ENVF="${RUST_ENV:-/opt/anexomail-rust/.env}"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 if [ "$MODE" = "enforce" ]; then
   # 1) the database must have the door (SQL E273), asked through the engine's own REST key; 2) the installed page must send the bound cookie with the renewal
-  SBU="$(grep -E '^SUPABASE4?_URL=' "$ENVF" | head -1 | cut -d= -f2- | tr -d '"')"; SBK="$(grep -E '^SUPABASE4?_SERVICE_ROLE_KEY=' "$ENVF" | head -1 | cut -d= -f2- | tr -d '"')"
+  # the address and key the RUNNING engine uses: first its own process environment, then the env file (an "export " prefix or quotes allowed)
+  rd() { tr '\0' '\n' <"$1" 2>/dev/null | sed -E 's/^[[:space:]]*(export[[:space:]]+)?//' | grep -E "^$2=" | head -1 | cut -d= -f2- | tr -d "\"'"; }
+  EPID="$(pm2 pid anexomail-rust 2>/dev/null | tail -1)"; SBU=""; SBK=""
+  if [ -n "$EPID" ] && [ "$EPID" != "0" ] && [ -r "/proc/$EPID/environ" ]; then SBU="$(rd /proc/$EPID/environ SUPABASE4_URL)"; SBK="$(rd /proc/$EPID/environ SUPABASE4_SERVICE_ROLE_KEY)"; fi
+  [ -n "$SBU" ] || SBU="$(rd "$ENVF" 'SUPABASE4?_URL')"; [ -n "$SBK" ] || SBK="$(rd "$ENVF" 'SUPABASE4?_SERVICE_ROLE_KEY')"
   if [ -n "$SBU" ] && [ -n "$SBK" ]; then
     c="$(curl -s -o /tmp/dbsc-enf.$$ -w '%{http_code}' -X POST -H "apikey: $SBK" -H "authorization: Bearer $SBK" -H 'content-type: application/json' -d '{"p_sid":"00000000-0000-4000-8000-000000000000","p_cookie_bid":null,"p_from":null}' "$SBU/rest/v1/rpc/dbsc_enforce_check273" || true)"
     b="$(cut -c1-120 /tmp/dbsc-enf.$$ 2>/dev/null)"; rm -f /tmp/dbsc-enf.$$

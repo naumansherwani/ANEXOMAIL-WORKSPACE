@@ -157,6 +157,52 @@ pub async fn tls_ask_ok(base: &str) -> bool {
     matches!(crate::sb_rpc("mail_trust_domain_ok273", json!({ "p_domain": base })).await, Ok(Value::Bool(true)))
 }
 
+// ── Certificate warm-up: the AES-256 edge only serves a name whose certificate Caddy already holds. Caddy fetches it on demand when it is asked
+// on its own loopback port 18443 (it asks /wkd/tls-ask, which says yes only through mail_trust_domain_ok273), then the edge copy (every 10 minutes)
+// picks it up. Same way as wkd_glue::domain_one. anexomail.com first, then every verified company domain the database allows. ─────────────
+
+/// The policy URL of one domain (pure, tested): https://mta-sts.<d>[:port]/.well-known/mta-sts.txt
+pub fn mtasts_url(d: &str, port: Option<u16>) -> String {
+    match port { Some(p) => format!("https://mta-sts.{d}:{p}{}", c::POLICY_PATH), None => format!("https://mta-sts.{d}{}", c::POLICY_PATH) }
+}
+
+async fn warm_one(d: String) -> bool {
+    let name = format!("mta-sts.{d}");
+    if !crate::wkd_glue::plain_host(&name) || !tls_ask_ok(&d).await { return false; }
+    let url = mtasts_url(&d, None);
+    let mut code = crate::wkd_glue::curl_code(&["-s", "-m", "15", "-o", "/dev/null", "-w", "%{http_code}", "--max-redirs", "0", &url]).await;
+    if code == "200" { return true; }
+    if crate::wkd_glue::resolves_here(&name).await != Some(true) { return false; }
+    let local = mtasts_url(&d, Some(18443));
+    let pin = format!("{name}:18443:127.0.0.1");
+    let lc = crate::wkd_glue::curl_code(&["-sk", "-m", "35", "-o", "/dev/null", "-w", "%{http_code}", "--resolve", &pin, &local]).await;
+    code = crate::wkd_glue::curl_code(&["-s", "-m", "15", "-o", "/dev/null", "-w", "%{http_code}", "--max-redirs", "0", &url]).await;
+    if code != "200" {
+        eprintln!("[mtasts] warm-up {name}: Caddy loopback answered {lc}, public answer {code} (the edge copies new certificates every 10 minutes)");
+    }
+    code == "200"
+}
+
+async fn warm_round() -> usize {
+    let mut doms: Vec<String> = vec!["anexomail.com".to_string()];
+    if let Ok(Value::Array(rows)) = crate::sb_select("org_domains?select=domain&status=eq.verified&order=domain.asc&limit=500").await {
+        for r in rows {
+            if let Some(d) = r.get("domain").and_then(|x| x.as_str()).and_then(c::domain_norm) {
+                if !doms.contains(&d) { doms.push(d); }
+            }
+        }
+    }
+    let gate = std::sync::Arc::new(tokio::sync::Semaphore::new(8));
+    let mut set = tokio::task::JoinSet::new();
+    for d in doms {
+        let g = gate.clone();
+        set.spawn(async move { let _p = g.acquire_owned().await; warm_one(d).await });
+    }
+    let mut ready = 0;
+    while let Some(r) = set.join_next().await { if matches!(r, Ok(true)) { ready += 1; } }
+    ready
+}
+
 // ── Head signer: every new policy version gets a head signed with Ed25519 AND ML-DSA-65 (the same keys that sign the answers) ──────────────────
 
 async fn sign_round() -> bool {
@@ -300,6 +346,12 @@ pub async fn watch_loop() {
         if heads_on && sign_round().await {
             eprintln!("[mtasts] a mail trust head was signed");
         }
+        if tick % 10 == 0 {
+            let n = warm_round().await;
+            if tick % 360 == 0 {
+                eprintln!("[mtasts] policy file answers 200 publicly for {n} domain(s)");
+            }
+        }
         if watch_on && tick % 360 == 0 {
             key_round().await;
             let n = dane_round().await;
@@ -315,6 +367,12 @@ pub async fn watch_loop() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mtasts_url_shape() {
+        assert_eq!(mtasts_url("anexomail.com", None), "https://mta-sts.anexomail.com/.well-known/mta-sts.txt");
+        assert_eq!(mtasts_url("x.com", Some(18443)), "https://mta-sts.x.com:18443/.well-known/mta-sts.txt");
+    }
 
     #[test]
     fn names_and_words() {

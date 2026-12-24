@@ -266,13 +266,13 @@ pub fn plain_host(h: &str) -> bool {
     !h.is_empty() && h.len() <= 253 && h.contains('.') && !h.starts_with(['.', '-']) && !h.ends_with(['.', '-']) && h.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.' || b == b'-')
 }
 
-async fn resolves_here(name: &str) -> Option<bool> {
+pub(crate) async fn resolves_here(name: &str) -> Option<bool> {
     let ours: std::collections::HashSet<std::net::IpAddr> = tokio::net::lookup_host(("anexomail.com", 443)).await.ok()?.map(|x| x.ip()).collect();
     if ours.is_empty() { return None; }
     Some(match tokio::net::lookup_host((name, 443)).await { Ok(a) => a.map(|x| x.ip()).any(|ip| ours.contains(&ip)), Err(_) => false })
 }
 
-async fn curl_code(args: &[&str]) -> String {
+pub(crate) async fn curl_code(args: &[&str]) -> String {
     let out = tokio::time::timeout(Duration::from_secs(40), tokio::process::Command::new("curl").args(args).kill_on_drop(true).output()).await;
     match out { Ok(Ok(o)) => String::from_utf8_lossy(&o.stdout).trim().to_string(), _ => "000".into() }
 }
