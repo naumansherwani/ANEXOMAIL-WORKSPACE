@@ -25,7 +25,7 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | Ho chuka | P12 | Transport ka qanoon | E275, E276, HTTP/1.1 band | GREEN | Kuch nahi | L: AWL-8 (landing par AI ki jagah Coming soon) GREEN 22 Dec |
 | 1 | P7.1 | P7 wave D | Files ke 11 darwaze: WebTransport primary, HTTP/3 fallback; engine Rust + Tokio + Axum | GREEN (25 Dec 01:2x, aap ki paste aur meri live look) | Kuch nahi; Bun files.ts sirf lovable-gold archive | L: AWL-7 (files ka hissa) |
 | 2 | P7.2 | AW-DX | Org ka one-click export: WebTransport primary, HTTP/3 fallback; E277 + signed raseed (Ed25519 AND ML-DSA-65) | GREEN (25 Dec 02:1x, aap ki paste + meri live look) | Kuch nahi; Bun /org/export sirf archive | L: AWL-7 (Bun zero, Business 0) |
-| 3 | K1, K2 | Checklist theek | AUTH-65..72 aur AUTH-73 ki haalat records mein sahi likhna | Sirf records | Purani likhai | K1, K2 |
+| 3 | K1, K2 | Checklist theek | AUTH-65..72 aur AUTH-73 ki haalat records mein sahi likhna | GREEN (25 Dec 02:4x) | Kuch nahi; gate CHECKLIST GREEN STATE purani likhai wapis aane nahi deta | K1, K2 band |
 | 4 | P7.3 | ORG-S3 role button | Rust ka darwaza aur screen par button | Aadha bana | Demo pehle (aap ki haan) | K4 |
 | 5 | P7.4 | ORG-S3 P-lines ORG-138..146 | Signed head screen par, receipt viewer, since your last visit, key fingerprints, evidence pack, auditor view, public checker | Code mein nahi | ORG-S3 demo v4 (abhi manzoor nahi) | - |
 | 6 | P7.5 | P7 wave E | Mail ke hisse: Translate, filter rules, ek message delete, Mark unread, asli received bytes | Code mein nahi | Demo jahan screen badle | - |
@@ -41,7 +41,7 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | 16 | Trial | Trial zero se dobara | Bilkul aakhir | Code mein nahi | - | - |
 | Aap ka lafz | AWL-9 | SWISS program | Legal aur technical records | Aap ka faisla | - | L: AWL-9 |
 
-PEHLA KAAM AB (tarteeb 3): K1, K2 (checklist records AUTH-65..72, AUTH-73). P7.2 GREEN 25 Dec 02:1x.
+PEHLA KAAM AB (tarteeb 4): P7.3 ORG-S3 role button, demo pehle. K1, K2 GREEN 25 Dec 02:4x; P7.2 GREEN 25 Dec 02:1x.
 
 ## THE DETAILED TABLE = THE P SERIES BLUEPRINT, ONE TABLE WITH P7.1..P7.6 AND K1..K5 INSIDE (his 25 Dec 00:15 word: "P7.1 KO IS MAIN ADD KERO AUR KSERIES KO BHI PSERIES MAIN ADD KERO EK BANAO TAKAY MUJHE READ KERNE MAIN EASY HO"; his 25 Dec 00:01 word: "HAMESHA P SERIES BLUEPRINT KE NAAM SE MERE PASS SEND KIYA KERO"; audit docs/claude/AWAM-P7-P8-AUDIT-25DEC.md) (state 24 Dec 2026 22:2x PKT; his 22:13 word: "PSERIES YA AWAM KA BLUEPRINT MUJHE ISI TARAH SEND KERO, JIS MAIN KAAM HONE WALA HAI LOOPHOLE WALA BHI IS MAIN SHAMIL KERO ... GATE KO BATA DO JAB YEH UPDATE HOGA GATE KO BHI UPDATE DO")
 
@@ -72,14 +72,14 @@ THE FORMAT (STANDING, gate check P SERIES FORMAT; his 25 Dec 00:16 word: P7.1..P
 | P8 | Max aur Premium billing | NAHI | Polar engine, payment receipts | Raseed aur grace ki mails (Hub mailbox ke phase mein) | Payment ke baad customer ko abhi mail se raseed nahi jaati (Billing page par raseed hai) |
 | K5 | Khami (loophole): welcome mail hello@ se, hello@ ka mailbox nahi | NAHI | - | P8 mein band hogi | HIS WORD NEEDED: aap ka faisla |
 | P9 | Sign-up, log aur domain | NAHI | S1 company account (aap ke 22 Dec 09:21 lafz par), passkey vault (E269) | S2: company ka naam badalna (AW-RENAME); S3: Hub, madad aur chhote address; AUTH-76: aap ki apni company address se sign-in ki koshish (parked); naam ka label (Full legal name + Last name), demo pehle; password ki lambai 6 se 15, demo pehle; people phases AW-PEOPLE-A se D (banda jodna, CSV, passkey link se pehla sign-in, chhodne par mail sonpna) | Company owner abhi naya banda khud nahi jod sakta (O-L12, AW-PEOPLE-A); pehle sign-in par password diya jata hai, passkey link nahi (O-L10, AW-PEOPLE-B) |
-| K1 | Khami (loophole): checklist purani, AUTH-65 se 72 "install nahi hua" kehti hai jabke S1 GREEN | NAHI | - | P9 records mein band hogi (sirf records, code nahi) | - |
-| K2 | Khami (loophole): AUTH-73 (Hub option a) bina code ke sach, "NOT YET" likha | NAHI | - | P9 records mein band hogi (sirf records) | - |
+| K1 | Khami: checklist purani (AUTH-65 se 72 "install nahi hua") | GREEN (25 Dec 02:4x) | 63 lines ab GREEN, tareekh aur saboot ke saath; registry docs/claude/state/CHECKLIST-GREEN.json | Kuch nahi | Band; gate CHECKLIST GREEN STATE |
+| K2 | Khami: AUTH-73 "NOT YET" likha tha | GREEN (25 Dec 02:4x) | AUTH-73 GREEN 21 Dec 07:20 (AD23 9/9, Hub code zero) | Kuch nahi | Band |
 | K3 | Khami (loophole): chhote address ulte chalte hain (12 raaste /app par bhejte), /domains, /org, /safety nahi | NAHI | - | P9 S3 (AUTH-75) mein band hogi | Code ka kaam |
 | P10 | Premium, Business Pro, Business (restrictions aur skin) | GREEN (aap ke 24 Dec 09:30 lafz par) | Mail trust (MTA-STS public 200, DMARC p=reject), photo vault (E272) aur saathiyon ki list (24 Dec 08:58 aap ki paste), settings center, key directory (N5) | Translate (apne engine par); filter rules (naye mail par chalne wale qanoon); slow-down (100% transfer par bari files dheeme; attach_glue.rs CORE FREEZE, aap ki unfreeze line chahiye); Premium skin (apna demo pehle); AW-LIMITS (har package ki had, restrictions sab se aakhir) | HIS WORD NEEDED: slow-down ke bina 100% transfer ke baad bhi bari files poori raftar se jaati hain (attach_glue.rs freeze); Max aur Premium ki kuch had abhi Business Pro wale package se hain (O-L11, AW-LIMITS) |
 | P11 | MoQ aur ANEXOChat | NAHI | Abhi kuch nahi | Poora phase, sab se aakhir mein (ORG-S4 ke baad): ANEXOChat ke 141 endpoints Rust par, MoQ ke saath | ANEXOChat abhi har jagah "Coming soon" hai |
 | P12 | Transport ka qanoon | GREEN | E275 qanoon, E276 footer line, HTTP/1.1 band (24 Dec 21:16 aap ki paste aur meri live look) | Kuch nahi | Koi nahi |
-| K1 | Khami: checklist purani (AUTH-65 se 72 "install nahi hua", S1 GREEN hai) | NAHI | - | P9 mein sirf records theek karne hain | Khula |
-| K2 | Khami: AUTH-73 bina code ke sach, checklist mein "NOT YET" | NAHI | - | P9 mein sirf records | Khula |
+| K1 | Khami: checklist purani (AUTH-65 se 72 "install nahi hua") | GREEN (25 Dec 02:4x) | 63 lines ab GREEN, tareekh aur saboot ke saath; registry docs/claude/state/CHECKLIST-GREEN.json | Kuch nahi | Band; gate CHECKLIST GREEN STATE |
+| K2 | Khami: AUTH-73 "NOT YET" likha tha | GREEN (25 Dec 02:4x) | AUTH-73 GREEN 21 Dec 07:20 (AD23 9/9, Hub code zero) | Kuch nahi | Band |
 | K3 | Khami: chhote address ulte (12 raaste /app par bhejte hain), /domains, /org, /safety nahi | NAHI | - | P9 S3 (AUTH-75) mein code | Khula |
 | K4 | Khami: role button aadha bana | NAHI | - | P7.3 mein band hogi | Khula |
 | K5 | Khami: welcome mail hello@ se, hello@ ka mailbox nahi | NAHI | - | P8 | HIS WORD NEEDED |
@@ -117,8 +117,8 @@ Order reason: P7.1 and P7.2 first (12 darwaze jo Business Max par "Not available
 ### AUDIT KHAMIYAN (findings) in the P SERIES
 | No. | Khami | Kis phase mein band hogi | Haalat |
 |---|---|---|---|
-| K1 | Checklist purani: AUTH-65 se 72 "install nahi hua" kehti hai, S1 aap ke 22 Dec lafz se GREEN | P9 (records) | Khula, sirf records ka kaam |
-| K2 | AUTH-73 (Hub option a) bina code ke sach, checklist mein "NOT YET" | P9 (records) | Khula, sirf records ka kaam |
+| K1 | Checklist purani: AUTH-65 se 72 "install nahi hua" kehti thi | P9 (records) | GREEN 25 Dec 02:4x: 63 lines GREEN tareekh aur saboot ke saath; gate CHECKLIST GREEN STATE |
+| K2 | AUTH-73 checklist mein "NOT YET" tha | P9 (records) | GREEN 25 Dec 02:4x: AUTH-73 GREEN 21 Dec 07:20 (AD23 9/9) |
 | K3 | Chhote address ulte chalte hain (12 raaste /app par bhejte hain), /domains, /org, /safety nahi | P9 S3 (AUTH-75) | Khula, code |
 | K4 | Role button aadha bana | P7.3 | Khula, demo pehle |
 | K5 | Welcome mail hello@ se, hello@ ka mailbox nahi | P8 | HIS WORD NEEDED |

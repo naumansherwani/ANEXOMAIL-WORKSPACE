@@ -620,6 +620,44 @@ else:
     _iom = [k for k in ["| Tarteeb |", "| 1 | P7.1 |", "P7.2", "P7.3", "P7.4", "P7.5", "P7.6", "K1", "K2", "K3", "K4", "K5", "PEHLA KAAM"] + [f"AWL-{i}" for i in range(1, 13)] if k not in _io]
     if _iom:
         fail("AWAM BLUEPRINT IMPLEMENTATION ORDER", f"the implementation order table lost: {', '.join(_iom)} (his 25 Dec 00:16 word)")
+# CHECKLIST GREEN STATE (his 25 Dec 2026 02:28 word, K1 and K2, STANDING): a checklist line that the registry
+# docs/claude/state/CHECKLIST-GREEN.json records as GREEN must carry GREEN with its date in its state cell and may never
+# again say NOT INSTALLED, NOT YET, planned or IN CODE alone; the registry only grows (an id at HEAD may not be dropped).
+_cg_file = "docs/claude/state/CHECKLIST-GREEN.json"
+if not os.path.exists(_cg_file):
+    fail("CHECKLIST GREEN STATE", f"{_cg_file} is missing (his 25 Dec 02:28 word, K1 and K2)")
+else:
+    import json as _cgj, subprocess as _cgs
+    try:
+        _cg = _cgj.load(open(_cg_file))
+    except Exception as _e:
+        _cg = None
+        fail("CHECKLIST GREEN STATE", f"{_cg_file} does not parse: {_e}")
+    if _cg is not None:
+        try:
+            _cg_head = _cgj.loads(_cgs.run(["git", "show", f"HEAD:{_cg_file}"], capture_output=True, text=True).stdout or "{}")
+        except Exception:
+            _cg_head = {}
+        for _cf, _ids in _cg.items():
+            if _cf.startswith("_"):
+                continue
+            _lost = sorted(set((_cg_head.get(_cf) or {}).keys()) - set(_ids.keys()))
+            if _lost:
+                fail("CHECKLIST GREEN STATE", f"{_cg_file} dropped GREEN ids of {_cf}: {', '.join(_lost)} (the registry only grows)")
+            if not os.path.exists(_cf):
+                fail("CHECKLIST GREEN STATE", f"{_cf} named in the registry does not exist")
+                continue
+            _rows = {}
+            for _ln in open(_cf, encoding="utf-8"):
+                _m = re.match(r"\| ([A-Z][A-Z0-9-]*-\d+) \|", _ln)
+                if _m:
+                    _rows[_m.group(1)] = _ln.rstrip().rstrip("|").split("|")[-1].strip()
+            for _id, _meta in _ids.items():
+                _st = _rows.get(_id)
+                if _st is None:
+                    fail("CHECKLIST GREEN STATE", f"{_cf} lost the line {_id} that the registry records GREEN")
+                elif not _st.startswith("GREEN") or re.search(r"NOT INSTALLED|NOT YET|\bplanned\b", _st) or str(_meta.get("date", "x")).split(" ")[0] not in _st:
+                    fail("CHECKLIST GREEN STATE", f"{_cf} {_id} is GREEN in the registry ({_meta.get('date')}) but its state says: {_st[:90]} (his 25 Dec 02:28 word: no stale line)")
 # LOOPHOLE ZERO (his 24 Dec 2026 05:39 word, STANDING: "GATES KO SUPER DUPER ADVANCE LEVEL STRICT KERO TUMHAY COMMIT NAHI KERNE DAI JAB TAK LOOPHOLE FIX NAHI HO JAYE"):
 # (1) every awam test that belongs to a staged src file is RUN by the gate and must pass; (2) a NEW src/lib file needs a test that names it;
 # (3) from 24 Dec 05:00 the newest record carries LOOPHOLES: and it may not leave one open unless it says HIS WORD NEEDED. No commit otherwise.
@@ -686,7 +724,7 @@ if os.path.exists(_ps):
         if _need not in _pstx:
             fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
