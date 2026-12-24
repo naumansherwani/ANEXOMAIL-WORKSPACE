@@ -114,11 +114,9 @@ test("the NOW line ends above the hour labels with a soft light, its place acros
   expect(f).not.toContain('className="absolute inset-y-0 w-0.5"');
 });
 
-test("every hour word sits exactly under its hour point, inside an inner margin (his 24 Dec 2026 06:43 word)", () => {
+test("only the first hour word moves a little forward, under the soft light (his 24 Dec 2026 06:41 word)", () => {
   const f = readFileSync("src/components/app/dashboard/MaxDashTop.tsx", "utf8");
-  expect(f).toContain('className="absolute inset-y-0 left-[26px] right-[26px]"');
-  expect(f).toContain("style={{ left: `${l.pos}%` }}");
-  expect(f).not.toContain("Math.min(97, Math.max(3, l.pos))");
+  expect(f).toContain('left: l.pos < 3 ? "calc(3% + 16px)"');
   expect(f).toContain('data-mark="now-glow"');
 });
 

@@ -23516,9 +23516,9 @@
   {
    "id": "BL-AWAM-AUTH-568",
    "file": "src/components/app/dashboard/MaxDashTop.tsx",
-   "must": "className=\"absolute inset-y-0 left-[26px] right-[26px]\"",
+   "must": "left: l.pos < 3 ? \"calc(3% + 16px)\"",
    "status": "ok",
-   "why": "every hour word sits exactly under its hour point inside a 26 px inner margin; re-pointed openly by his 24 Dec 2026 06:43 word (06:41 nudge superseded)"
+   "why": "only the first hour word moves 16 px forward under the soft light; the 06:43 inner margin taken back by his 24 Dec 2026 06:45 word (the light had moved too far forward)"
   }
  ]
 }

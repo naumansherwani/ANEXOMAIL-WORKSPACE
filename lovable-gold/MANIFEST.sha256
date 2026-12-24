@@ -360,7 +360,7 @@ b5df10f127e2478568de49a78234865a54964cb3f4289d9cec9d8ac810052987  awam/src/compo
 e228d3a9d4ab6a4a7fecaacdf8e385afe6ab646780b41a30a38fc34f88f709a9  awam/src/components/app/dashboard/Greeting.tsx
 348bffc1d47931c92d70ce608b52d06c1e656f577cd4e16f0fcb8a1ac0943fd8  awam/src/components/app/dashboard/InstallHint.tsx
 fec7738ecbe7cc29990d9574ab5907cbe14ac416f3a135afe3c9d1e0246c74fb  awam/src/components/app/dashboard/MaxDashClock.tsx
-3c0e04f4cf1e9976591d3b3cfd84f1138679bc3505eeda255b25a114974b38fc  awam/src/components/app/dashboard/MaxDashTop.tsx
+fc0858b35925d76d5292c723a57c85ccc5bbf0232cfc0593bad3eae2779af821  awam/src/components/app/dashboard/MaxDashTop.tsx
 38423b0d1ff0944f29f363a4de8dd4271209261e16a74edc676006752120ded4  awam/src/components/app/dashboard/MaxLauncher.tsx
 5de2851f8bd3b36c2a6999460269dba04687e6f68bf2f77ad5c352c030891491  awam/src/components/app/dashboard/Panels.tsx
 0c163d1689866631aa7bbd6399b31b57ec52a83fbe576dcd122eb35976b244f4  awam/src/components/app/dashboard/PremiumDashClock.tsx
@@ -781,7 +781,7 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 2d7f04e1854a9a0a5946a156a3d02cda8b08e39f77d4e069698081ec627f31b5  awam/src/lib/max-compose-window.ts
 2b2cf77bd04ddce3183d0199cfb0566e14e2c082180e1b677c832c8d364b9a63  awam/src/lib/max-dashboard-pure.test.ts
 ef2a6755735c838bd6102b4248616d952a1455551d0f13212d54c2e9626802ce  awam/src/lib/max-dashboard-pure.ts
-0b6ce82a01f86a3ac78f1b9daded258570a73c6ca32200cb016c11868a2177b2  awam/src/lib/max-day-pure.test.ts
+7f8f232b864c51f6ce7b998568d0a77336cb6b0548ee2e14afc224b59fe92945  awam/src/lib/max-day-pure.test.ts
 2901387dbfc40d899f39e59b9965ba7a904530e1ab7dd63b21752f59e5a9e3a4  awam/src/lib/max-day-pure.ts
 d92bc43b313110441c1be615a4aa88c3a38e87ffffbac48a021d917c825a5fdf  awam/src/lib/max-day.ts
 513bd2d58fb87be2370f461b08ae020beedf5eb4849c1ce6d3f09033d0ffffe0  awam/src/lib/max-key-directory.test.ts
