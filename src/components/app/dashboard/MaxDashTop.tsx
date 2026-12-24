@@ -167,7 +167,7 @@ function DayLine({ data, failed }: { data: MaxDay | undefined; failed: boolean }
           <span
             key={l.text + l.pos}
             className={`absolute bottom-1.5 -translate-x-1/2 whitespace-nowrap text-[10.5px] font-medium leading-none text-[#8CA0C2] ${l.edge ? "max-sm:hidden" : ""}`}
-            style={{ left: `${Math.min(97, Math.max(3, l.pos))}%` }}
+            style={{ left: l.pos < 3 ? "calc(3% + 16px)" : `${Math.min(97, Math.max(3, l.pos))}%` }}
           >
             {l.text}
           </span>

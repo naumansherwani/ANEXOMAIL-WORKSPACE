@@ -23512,6 +23512,13 @@
    "must": "data-mark=\"now-glow\"",
    "status": "ok",
    "why": "NOW line ends above the hour label with a soft light where it ends (his 24 Dec 2026 06:36 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-568",
+   "file": "src/components/app/dashboard/MaxDashTop.tsx",
+   "must": "left: l.pos < 3 ? \"calc(3% + 16px)\"",
+   "status": "ok",
+   "why": "only the first hour word moves 16 px forward so its number sits under the soft light (his 24 Dec 2026 06:41 word)"
   }
  ]
 }
