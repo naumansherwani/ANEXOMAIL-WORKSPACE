@@ -23505,6 +23505,13 @@
    "must": "<ProfilePhotoDialog",
    "status": "ok",
    "why": "Account page opens the photo dialog, old 130 KB box gone (his 24 Dec 2026 06:22 word: copy the Hub photo upload and mould it for the awam site)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-567",
+   "file": "src/components/app/dashboard/MaxDashTop.tsx",
+   "must": "data-mark=\"now-glow\"",
+   "status": "ok",
+   "why": "NOW line ends above the hour label with a soft light where it ends (his 24 Dec 2026 06:36 word)"
   }
  ]
 }

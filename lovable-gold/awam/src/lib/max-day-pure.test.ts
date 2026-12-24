@@ -105,3 +105,12 @@ describe("wiring", () => {
     expect(s).toContain("value === null ? null");
   });
 });
+
+test("the NOW line ends above the hour labels with a soft light, its place across the track unchanged (his 24 Dec 2026 06:36 word)", () => {
+  const f = readFileSync("src/components/app/dashboard/MaxDashTop.tsx", "utf8");
+  expect(f).toContain('className="absolute top-0 bottom-[22px] w-0.5"');
+  expect(f).toContain("left: `calc(${at}% - 1px)`");
+  expect(f).toContain('data-mark="now-glow"');
+  expect(f).not.toContain('className="absolute inset-y-0 w-0.5"');
+});
+

@@ -184,11 +184,20 @@ function DayLine({ data, failed }: { data: MaxDay | undefined; failed: boolean }
         {marks ? <Moments list={marks.mail} top={31} color={MAX_CLOCK.amber} kind="mail" /> : null}
         {marks ? <Moments list={marks.work} top={43} color={WORK_GREEN} kind="work" square /> : null}
         {at === null ? null : (
-          <span
-            data-mark="now"
-            className="absolute inset-y-0 w-0.5"
-            style={{ left: `calc(${at}% - 1px)`, background: "linear-gradient(180deg,#FFAA46,rgba(255,170,70,.2))", boxShadow: "0 0 14px rgba(255,170,70,.6)" }}
-          />
+          <>
+            {/* his 24 Dec 2026 06:36 word: the line no longer cuts the hour label; it ends above the hours and a soft light falls where it ends.
+                The place across the track is unchanged (calc(at% - 1px)), only its lower end moved up. */}
+            <span
+              data-mark="now"
+              className="absolute top-0 bottom-[22px] w-0.5"
+              style={{ left: `calc(${at}% - 1px)`, background: "linear-gradient(180deg,#FFAA46,rgba(255,170,70,.55))", boxShadow: "0 0 14px rgba(255,170,70,.6)" }}
+            />
+            <span
+              data-mark="now-glow"
+              className="pointer-events-none absolute bottom-[10px] h-[18px] w-[34px] -translate-x-1/2"
+              style={{ left: `${at}%`, background: "radial-gradient(ellipse 50% 50% at 50% 30%, rgba(255,170,70,.45), rgba(255,170,70,.12) 55%, transparent 75%)" }}
+            />
+          </>
         )}
         {/* the yellow line stays where it always was; only the NOW word keeps its place inside the track (his 24 Dec 2026 01:31 word) */}
         {at === null ? null : (
