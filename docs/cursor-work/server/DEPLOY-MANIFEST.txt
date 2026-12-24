@@ -139,7 +139,7 @@ docs/cursor-work/TECH-MAP.md 5e605e1317cfe024
 server/rust/export_core.rs 086ef9caf998828f
 server/rust/export_glue.rs e1aa78e116e2a353
 docs/cursor-work/sql/E44_account_export.sql 256fa217a12458e0
-docs/cursor-work/server/rust-engine-install.sh 37bc19430c24fc44
+docs/cursor-work/server/rust-engine-install.sh e8a6454624db0dcb
 src/components/app/security/IntegrityGate.tsx 05dc58e611855298
 src/lib/account-export.ts 0f06184f8b7786c2
 docs/cursor-work/sql/E45_integrity_purge.sql 52b81aa0216ec1e7
@@ -279,8 +279,8 @@ docs/cursor-work/server/brain-mail-install.sh 58385c2820dcdd2b
 docs/cursor-work/sql/E54_mail_queue_claim.sql e55ffeccd733f9f9
 docs/cursor-work/sql/CHECK_E54.sql 093a683d5571eaf5
 src/lib/mail-rpc.test.ts d7eb203ea04402f0
-src/lib/live.ts b8c20e7504409ba7
-src/lib/live-core.ts 0376a86bb88a5f1e
+src/lib/live.ts 37bf586f087ff783
+src/lib/live-core.ts 447711c97f655afa
 src/lib/live-core.test.ts 836a79e2c4d846ec
 docs/MASTER-BUILD-PLAN.md 5e2523a935c3e008
 docs/cursor-work/server/events_patch.py 4cd2cb3d33aad7db
@@ -1173,7 +1173,7 @@ eslint.config.js 7880b13681af1ac1
 bunfig.toml 95aa208a2e288cb8
 .prettierignore d139089165db2bf8
 lanes/FOUNDER-INDEX.md 7ad0448ed409c76f
-lovable-gold/MANIFEST.sha256 fb9e2c94293b85a4
+lovable-gold/MANIFEST.sha256 91fa6b32f32fe64f
 lovable-gold/awam/server/routes/auth.ts 6d3f02858729d31e
 lovable-gold/awam/src/lib/kernel/kernel.test.ts 15ef13d655f4121f
 lovable-gold/awam/src/lib/kernel/pin.gen.ts 21f0c9d1639ddf48
@@ -1187,12 +1187,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv df67136e97c8158e
-lanes/awam.txt 53aeec5505d1169f
-lanes/docs.txt 7639fa27aa82f0c2
+lanes/ALL-FILES.csv 801c6f4ad8f42369
+lanes/awam.txt d1cc2b5b5cf3fefe
+lanes/docs.txt b2acf5ce0565a490
 lanes/founder.txt 658bce9b9357a924
 lanes/shared.txt c5a1c43762fc7063
-lovable-gold/README.md 25abd744d753808d
+lovable-gold/README.md 541ceff401e03b45
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1258,7 +1258,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md 795a71b310c4c1f0
 docs/claude/RESUME-POINT.md b040ab2f5da67f11
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 49f487bf16d96372
+docs/claude/TECH-LAW-GATE.json 435452ee2a11a3c9
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1312,7 +1312,7 @@ server/founder/src/fmail_rich_ep.rs ad8e7243fdc1cbb3
 server/founder/src/fmail_mime.rs 1dc561dbd4284236
 docs/claude/QC3-PLAN-20NOV.md 36e90328e2420dae
 src/components/app/compose/emoji/sticker_toggle.test.ts d7f01cfe9262756b
-lanes/lovable-awam.txt 4e72045e96091e33
+lanes/lovable-awam.txt 1dfdd065fea256ce
 lanes/lovable-founder.txt fed4cf55e1a215b6
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 6795487786c7aab5
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
@@ -1483,7 +1483,7 @@ founder-web/src/OwnMotion.tsx 718c5b2928973a68
 founder-web/src/own_motion_pure.test.ts c90391e5cffc19e2
 src/components/app/dashboard/MaxLauncher.tsx 38423b0d1ff0944f
 src/lib/max-dashboard-pure.test.ts 2b2cf77bd04ddce3
-src/lib/max-dashboard-pure.ts ef2a6755735c838b
+src/lib/max-dashboard-pure.ts dd1f335b28e51bf7
 src/lib/max-mode.ts 591276adcc9639fd
 src/routes/app.chat.tsx bab3692561998390
 src/components/app/chat/ChatRailLink.tsx a62f05a5c9cb79bb
@@ -1779,3 +1779,5 @@ src/lib/answer-key-pin.ts 645e54ec72b5fe4d
 src/lib/answer-key-pin.test.ts 69a88bc38420beea
 src/lib/max-mailbox-tablet.test.ts 2c856a84b0a45100
 src/lib/transport-law.test.ts 484f0b58727fda1c
+src/lib/live-sse.ts 842bb5686c67975a
+src/lib/live-sse.test.ts 37e93c60531a6cf0

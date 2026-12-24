@@ -23862,6 +23862,83 @@
    "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback\" },",
    "status": "ok",
    "why": "P6-16 footer Backend Engine line (his 20:47 word)"
+  },
+  {
+   "id": "BL-AWAM-P5-1",
+   "file": "server/rust/livesse_core.rs",
+   "must": "pub fn decide(last: Option<&str>, epoch: u64, oldest: Option<u64>, newest: u64) -> Resume {",
+   "status": "ok",
+   "why": "P5-1 resume decision by Last-Event-ID (replay from the ring, else one resync)"
+  },
+  {
+   "id": "BL-AWAM-P5-2",
+   "file": "server/rust/livesse_core.rs",
+   "must": "pub fn frame(id: Option<&str>, event: &str, data: &str) -> Option<String> {",
+   "status": "ok",
+   "why": "P5-2 SSE frame that cannot be split by a line break"
+  },
+  {
+   "id": "BL-AWAM-P5-3",
+   "file": "server/rust/livesse_glue.rs",
+   "must": "pub async fn stream(headers: HeaderMap) -> Resp {",
+   "status": "ok",
+   "why": "P5-3 GET /rpc/live.stream over HTTP/3, Bearer sign-in"
+  },
+  {
+   "id": "BL-AWAM-P5-4",
+   "file": "server/rust/events_glue.rs",
+   "must": "pub fn sse_join(org: &str) -> Option<SseSub> {",
+   "status": "ok",
+   "why": "P5-4 the stream joins the same org hub and listener cap"
+  },
+  {
+   "id": "BL-AWAM-P5-5",
+   "file": "server/rust/events_glue.rs",
+   "must": "    ring: Mutex<VecDeque<Ev>>,",
+   "status": "ok",
+   "why": "P5-5 hub keeps the last events for a resume"
+  },
+  {
+   "id": "BL-AWAM-P5-6",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"route_add\": '.route(\"/rpc/live.stream\", get(livesse_glue::stream))'",
+   "status": "ok",
+   "why": "P5-6 installer joins the route inside the ONE web line"
+  },
+  {
+   "id": "BL-AWAM-P5-7",
+   "file": "src/lib/live-sse.ts",
+   "must": "if (validEventId(lastId)) headers[\"last-event-id\"] = lastId;",
+   "status": "ok",
+   "why": "P5-7 browser resumes with Last-Event-ID"
+  },
+  {
+   "id": "BL-AWAM-P5-8",
+   "file": "src/lib/live-sse.ts",
+   "must": "const headers: Record<string, string> = { authorization: `Bearer ${token}`, accept: \"text/event-stream\" };",
+   "status": "ok",
+   "why": "P5-8 Bearer header, never a token in the URL, no EventSource"
+  },
+  {
+   "id": "BL-AWAM-P5-9",
+   "file": "src/lib/live.ts",
+   "must": "export const LIVE_WORDS = { live: \"Live\", updating: \"Updating\" } as const;",
+   "status": "ok",
+   "why": "P5-9 quiet plain words on screen, no technology name"
+  },
+  {
+   "id": "BL-AWAM-P5-10",
+   "file": "src/lib/live.ts",
+   "must": "  return wtLive ? \"webtransport\" : streamLive ? \"stream\" : \"poll\";",
+   "status": "ok",
+   "why": "P5-10 WebTransport first, HTTP/3 stream second, slow refresh last"
+  },
+  {
+   "id": "BL-AWAM-P5-11",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "  if (transport === \"poll\") return { text: \"Updating\", live: false };",
+   "status": "ok",
+   "why": "P5-11 Max chip says Updating, not a technology sentence"
   }
  ]
 }

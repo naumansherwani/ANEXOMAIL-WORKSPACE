@@ -53,7 +53,11 @@ export function isAuthError(code: string): boolean {
   return ["unauthorized", "session_ended", "token_required", "no_workspace", "too_many_listeners"].includes(code);
 }
 
-export type LiveState = { transport: "webtransport" | "poll"; detail: string };
+/**
+ * transport "webtransport" = a live push road is open (P5: WebTransport, or the HTTP/3 event stream when WebTransport cannot open;
+ * `road` says which). "poll" = only the normal slower refresh.
+ */
+export type LiveState = { transport: "webtransport" | "poll"; detail: string; road?: "webtransport" | "stream" | "poll" };
 
 export type WTLike = {
   ready: Promise<void>;

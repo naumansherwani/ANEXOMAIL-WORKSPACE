@@ -739,6 +739,8 @@ src/lib/kernel/rule52.test.ts
 src/lib/knowledge.ts
 src/lib/live-core.test.ts
 src/lib/live-core.ts
+src/lib/live-sse.test.ts
+src/lib/live-sse.ts
 src/lib/live.ts
 src/lib/locale-sync.ts
 src/lib/locales.ts

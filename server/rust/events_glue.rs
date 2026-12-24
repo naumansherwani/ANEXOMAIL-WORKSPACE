@@ -24,7 +24,7 @@ use axum::{
 };
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -34,6 +34,7 @@ const MAX_LISTENERS_PER_ORG: usize = 64;
 const RECONCILE: Duration = Duration::from_secs(2);
 const PING: Duration = Duration::from_secs(25);
 const RECHECK_EVERY_PINGS: u32 = 12; // 12 x 25 s = 5 min
+const SSE_RING: usize = 128; // equals livesse_core::RING (kept here so events_glue never needs livesse to compile)
 
 #[derive(Clone, Debug)]
 struct Ev {
@@ -47,6 +48,18 @@ struct OrgHub {
     stamp: Mutex<Option<(Instant, (i64, String))>>,
     last: Mutex<String>,
     watching: AtomicBool,
+    // P5 (24 Dec 2026): the HTTP/3 event stream resumes by "<epoch>.<seq>". epoch = random per hub birth, ring = the last events.
+    epoch: u64,
+    ring: Mutex<VecDeque<Ev>>,
+}
+
+fn new_epoch() -> u64 {
+    static N: AtomicU64 = AtomicU64::new(0);
+    let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0);
+    let n = N.fetch_add(1, Ordering::SeqCst);
+    let mut x = t ^ n.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (std::process::id() as u64).rotate_left(32);
+    x ^= x >> 33; // spread the bits; an epoch only has to differ from the last hub of this org
+    x.wrapping_mul(0xff51_afd7_ed55_8ccd) | 1
 }
 
 type Hubs = Mutex<HashMap<String, Arc<OrgHub>>>;
@@ -69,7 +82,15 @@ fn join(org: &str) -> Option<(Arc<OrgHub>, broadcast::Receiver<Ev>)> {
     let hub = map
         .entry(org.to_string())
         .or_insert_with(|| {
-            Arc::new(OrgHub { tx: broadcast::channel(256).0, seq: AtomicU64::new(0), stamp: Mutex::new(None), last: Mutex::new(String::new()), watching: AtomicBool::new(false) })
+            Arc::new(OrgHub {
+                tx: broadcast::channel(256).0,
+                seq: AtomicU64::new(0),
+                stamp: Mutex::new(None),
+                last: Mutex::new(String::new()),
+                watching: AtomicBool::new(false),
+                epoch: new_epoch(),
+                ring: Mutex::new(VecDeque::new()),
+            })
         })
         .clone();
     if hub.tx.receiver_count() >= MAX_LISTENERS_PER_ORG {
@@ -87,7 +108,67 @@ fn emit(hub: &OrgHub, topic: &'static str) {
         return;
     }
     let seq = hub.seq.fetch_add(1, Ordering::SeqCst) + 1;
+    if let Ok(mut r) = hub.ring.lock() {
+        r.push_back(Ev { topic, seq });
+        while r.len() > SSE_RING {
+            r.pop_front();
+        }
+    }
     let _ = hub.tx.send(Ev { topic, seq });
+}
+
+// ── P5: one HTTP/3 event stream (the same hub, the same listener cap) ───────
+pub struct SseSub {
+    pub epoch: u64,
+    pub org: String,
+    hub: Arc<OrgHub>,
+    rx: broadcast::Receiver<Ev>,
+}
+
+pub enum SseNext {
+    Event(&'static str, u64),
+    Lagged,
+    Closed,
+}
+
+/// Joins the org hub for an event stream. None = the org already has the maximum of listeners.
+pub fn sse_join(org: &str) -> Option<SseSub> {
+    let (hub, rx) = join(org)?;
+    Some(SseSub { epoch: hub.epoch, org: org.to_string(), hub, rx })
+}
+
+impl SseSub {
+    /// (oldest seq still in the ring, the hub's newest seq).
+    pub fn window(&self) -> (Option<u64>, u64) {
+        let oldest = self.hub.ring.lock().ok().and_then(|r| r.front().map(|e| e.seq));
+        (oldest, self.hub.seq.load(Ordering::SeqCst))
+    }
+    /// The events after `seq` that the ring still holds (topic, seq).
+    pub fn after(&self, seq: u64) -> Vec<(&'static str, u64)> {
+        self.hub.ring.lock().map(|r| r.iter().filter(|e| e.seq > seq).map(|e| (e.topic, e.seq)).collect()).unwrap_or_default()
+    }
+    pub async fn next(&mut self) -> SseNext {
+        match self.rx.recv().await {
+            Ok(e) => SseNext::Event(e.topic, e.seq),
+            Err(broadcast::error::RecvError::Lagged(_)) => SseNext::Lagged,
+            Err(broadcast::error::RecvError::Closed) => SseNext::Closed,
+        }
+    }
+    /// Events that are already waiting (a burst), without waiting.
+    pub fn drain(&mut self) -> Vec<(&'static str, u64)> {
+        let mut v = Vec::new();
+        while let Ok(e) = self.rx.try_recv() {
+            v.push((e.topic, e.seq));
+        }
+        v
+    }
+    /// The extra fields of a mail event (unread and the last message time), the same as the WebTransport frame.
+    pub async fn mail_extra(&self) -> String {
+        match stamp(&self.org, &self.hub).await {
+            Some((unread, at)) => format!("\"unread\":{unread},\"last_message_at\":{}", Value::String(at)),
+            None => String::new(),
+        }
+    }
 }
 
 /// Called after any change to `topic` in `org`. Free when nobody listens.

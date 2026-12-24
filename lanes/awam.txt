@@ -1126,6 +1126,8 @@ server/rust/inbound_attach.rs
 server/rust/j3_action_vectors.json
 server/rust/latency_core.rs
 server/rust/latency_glue.rs
+server/rust/livesse_core.rs
+server/rust/livesse_glue.rs
 server/rust/livex_core.rs
 server/rust/livex_glue.rs
 server/rust/locale_core.rs
@@ -1803,6 +1805,8 @@ src/lib/integrations.ts
 src/lib/knowledge.ts
 src/lib/live-core.test.ts
 src/lib/live-core.ts
+src/lib/live-sse.test.ts
+src/lib/live-sse.ts
 src/lib/live.ts
 src/lib/locale-sync.ts
 src/lib/locales.ts

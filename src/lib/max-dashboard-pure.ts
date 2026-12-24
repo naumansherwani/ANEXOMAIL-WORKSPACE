@@ -146,8 +146,9 @@ export function groupApps(apps: readonly AppDef[]): { group: AppDef["group"]; ap
 
 /** The honest live chip (B4): WebTransport or poll, never a false "live". */
 export function liveChip(transport: "webtransport" | "poll" | null | undefined): { text: string; live: boolean } {
-  if (transport === "webtransport") return { text: "Live over WebTransport", live: true };
-  if (transport === "poll") return { text: "Refreshing every 30 seconds", live: false };
+  // P5 (24 Dec 2026): plain words only, no technology name on a screen (his rule). Both live roads (WebTransport, the HTTP/3 stream) arrive here as webtransport and say Live.
+  if (transport === "webtransport") return { text: "Live", live: true };
+  if (transport === "poll") return { text: "Updating", live: false };
   return { text: "Connecting", live: false };
 }
 

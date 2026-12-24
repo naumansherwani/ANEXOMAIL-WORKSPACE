@@ -758,8 +758,10 @@ e5b885bb1f9e0ba817e836fb905cee66eae5f30fd702b3770d60d529cc769523  awam/src/lib/i
 60ace6e83788204a2ef93d90f6b081c720b1dbad903b2903e08107e95e9be4f5  awam/src/lib/kernel/rule52.test.ts
 f581c3bb16b5163449eae4a3f43055938d5f4499af3b658640a45b1ac837ea99  awam/src/lib/knowledge.ts
 836a79e2c4d846ec849adae8ff004ba1a7a8f00ec1fb672acd1929a8f19e0d06  awam/src/lib/live-core.test.ts
-0376a86bb88a5f1e17e2fa6d1e77ebbb68e5600d575d277d056d4096860216e6  awam/src/lib/live-core.ts
-b8c20e7504409ba72057e8dd1dd13da4e543256b38a259dbaccd4e91c6ddba52  awam/src/lib/live.ts
+447711c97f655afaa4502a6741e96c220b60631a47f7076c4e73a8bc019ddde2  awam/src/lib/live-core.ts
+37e93c60531a6cf0369b7302575abeb9f552fed974ef2dd6909b8abb18abdf6e  awam/src/lib/live-sse.test.ts
+842bb5686c67975a4dba9d34c028ec51b24fe5369a25c62a0eb6f3f40bda59cf  awam/src/lib/live-sse.ts
+37bf586f087ff783dcc6e432911b6b62353dbb8aebc04c001aa4cdb3595857d8  awam/src/lib/live.ts
 6115a54f0a3eecf793fdeb18273c19352b338085303d3fb947b1e982baea1e65  awam/src/lib/locale-sync.ts
 cca3e0bfde88ae0d0bc7d2fcffe089e6461908884688cba3d3924daee38a26f9  awam/src/lib/locales.ts
 7ee98a44727351427b0f7c365130d5e8e4567aac4084524640b23a6d0100f76f  awam/src/lib/lovable-fix-settings.test.ts
@@ -787,7 +789,7 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 1ddf64ae0acdc278dbbbe8fd0b02f33f82f2f70235a2f5fe5329e31da603bdb4  awam/src/lib/max-compose-window.test.ts
 2d7f04e1854a9a0a5946a156a3d02cda8b08e39f77d4e069698081ec627f31b5  awam/src/lib/max-compose-window.ts
 2b2cf77bd04ddce3183d0199cfb0566e14e2c082180e1b677c832c8d364b9a63  awam/src/lib/max-dashboard-pure.test.ts
-ef2a6755735c838bd6102b4248616d952a1455551d0f13212d54c2e9626802ce  awam/src/lib/max-dashboard-pure.ts
+dd1f335b28e51bf71099195b7da6d28329b35ea76e29070a520687784efa4f88  awam/src/lib/max-dashboard-pure.ts
 7f8f232b864c51f6ce7b998568d0a77336cb6b0548ee2e14afc224b59fe92945  awam/src/lib/max-day-pure.test.ts
 2901387dbfc40d899f39e59b9965ba7a904530e1ab7dd63b21752f59e5a9e3a4  awam/src/lib/max-day-pure.ts
 d92bc43b313110441c1be615a4aa88c3a38e87ffffbac48a021d917c825a5fdf  awam/src/lib/max-day.ts

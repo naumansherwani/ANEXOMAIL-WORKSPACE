@@ -67,9 +67,9 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
+extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -358,6 +358,13 @@ CFG={
               "route_marker": "attachup_glue::part",
               "route_after": '.route("/file/attach/get", get(attach_glue::download))',
               "route_add": '.route("/file/attach/part", post(attachup_glue::part))'},
+ # livesse (P5, his 24 Dec 2026 21:27 word): GET /rpc/live.stream = the HTTP/3 event stream used ONLY when WebTransport cannot open
+ # (old browser, UDP blocked). Same org hub as the WebTransport road (events_glue, brought as extras with its epoch + ring for resume by
+ # Last-Event-ID), Bearer sign-in (never a token in the URL), 25 s comment pings, resync frame on a gap. No proc, no SQL.
+ "livesse": {"public": False, "label": "livesse", "procs": [], "need_mods": ["events_core", "events_glue"],
+             "route_marker": "livesse_glue::stream",
+             "route_after": '.route("/rpc/health", get(health).post(health))',
+             "route_add": '.route("/rpc/live.stream", get(livesse_glue::stream))'},
  # attach (G38): bheji jane wali mail ke attachments (stream upload, org-ke-andar SHA-256 dedup, clamd, quota). SQL E48 PEHLE.
  # Routes: POST /file/attach (upload), GET /file/attach/get?id= (download). Thread read ka `url` (jo server ka disk_path de deta tha) band + `stored` flag.
  "attach": {"public": False, "label": "attach",    "procs": ['"mail.attach.limits"','"mail.attach.remove"'],
@@ -878,6 +885,14 @@ for m in $MODS; do
       case "$r3" in
         *'[HTTP 401]'*) echo "   -> attachup: Rust ne /file/attach/part pakda (nakli login 401 = theek).";;
         *) echo "   -> attachup: jawab upar dekhein";;
+      esac;;
+    livesse)
+      r4="$(curl -s -m 8 -w ' [HTTP %{http_code}]' -H 'authorization: Bearer not-a-real-token' "$RPC/rpc/live.stream" 2>/dev/null)"
+      echo "   GET /rpc/live.stream (nakli token): $r4"
+      case "$r4" in
+        *'[HTTP 401]'*) echo "   -> livesse: Rust ne /rpc/live.stream pakda (nakli login 401 = theek).";;
+        *'[HTTP 404]'*live_off*) echo "   -> livesse: route hai, lekin EVENTS=off hai (live updates band).";;
+        *) echo "   -> livesse: jawab upar dekhein";;
       esac;;
     mtasts)
       r="$(probe mail.trust.packages '{"input":{}}')"
