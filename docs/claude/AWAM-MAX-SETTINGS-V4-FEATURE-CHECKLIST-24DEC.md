@@ -58,3 +58,4 @@ Google Calendar settings, Huawei eye comfort and privacy pages, iPhone notificat
 | V4-41 | The Rust installer patch script is compiled by a test before any push | CODE | BL-AWAM-AUTH-544 |
 | V4-42 | Photos sent on Business Max lose location (and device details) by the two privacy settings, cleaned in the browser before upload (O-86) | CODE | BL-AWAM-AUTH-545..547 |
 | V4-43 | Shared switches outside Settings (World clocks, Domains sign-in, shared toggle) use the one Max switch on Business Max (O-87) | CODE | BL-AWAM-AUTH-548..551 |
+| V4-44 | iPhone HEIC, HEIF and AVIF photos cleaned in place; PNG and WebP location-only keep the device details; the gate refuses a commit that loses any of it | CODE | BL-AWAM-AUTH-552..554 |

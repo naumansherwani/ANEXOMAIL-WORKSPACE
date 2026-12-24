@@ -27,7 +27,7 @@ export function forgetPhotoSettings(): void {
 export async function cleanPhoto(file: File): Promise<File> {
   try {
     if (file.size > 64 * 1024 * 1024) return file; // a 64 MB photo is not a phone photo; never hold the page on it
-    const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    const head = new Uint8Array(await file.slice(0, 64).arrayBuffer());
     if (photoKind(head) === "other") return file;
     const want = await wanted();
     if (!want.location && !want.device) return file;

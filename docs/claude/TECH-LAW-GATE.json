@@ -23400,6 +23400,27 @@
    "must": "<MaxSwitch on={signin && switchUsable}",
    "status": "ok",
    "why": "Domains sign-in switch is the one Max switch on Business Max (his 24 Dec 2026 05:30 word: O-86 aur O-87 ONE GO MAIN GREEN, HAAN HAI MERI for mail-attachments.ts)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-552",
+   "file": "src/lib/photo-strip-pure.ts",
+   "must": "function stripHeif(input: Uint8Array, want: StripWant): Uint8Array | null {",
+   "status": "ok",
+   "why": "iPhone HEIC, HEIF and AVIF photos are cleaned in place through iinf and iloc (his 24 Dec 2026 05:41 word: HEIC aur PNG/WebP location-only wali kami FIX KERO, gates super strict)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-553",
+   "file": "src/lib/photo-strip-pure.ts",
+   "must": "if (!cleanTiff(c.subarray(8, 8 + len), want)) return null;",
+   "status": "ok",
+   "why": "PNG location-only keeps the device details, device blanks them in place with the CRC worked out again (his 24 Dec 2026 05:41 word: HEIC aur PNG/WebP location-only wali kami FIX KERO, gates super strict)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-554",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "must": "LOOPHOLE ZERO, photo details",
+   "status": "ok",
+   "why": "the gate refuses a commit if any phone photo kind or switch loses its cleaning or its real-photo test (his 24 Dec 2026 05:41 word: HEIC aur PNG/WebP location-only wali kami FIX KERO, gates super strict)"
   }
  ]
 }

@@ -838,9 +838,9 @@ a2997b155e68b6d764ff33ac969254e040de961c1bc832e4080aa01ba1b181fd  awam/src/lib/p
 ea8d4920f66bface6a60f20a9c9464aadbed76e496a626bfdbeb0465a87856cd  awam/src/lib/payment-receipt.test.ts
 9f98f383f54d968a072149b3060abfa129a6c03f64d92945f3e9a6935927ec09  awam/src/lib/payment-receipt.ts
 27cc4ad8f6fead5cac87514f47a99bdea224757f20507b84c993a34dac93f396  awam/src/lib/perf.ts
-7dc4c8eb99fc8cd45363c5d919acee384dce89aa5651175b29bac6c62c269499  awam/src/lib/photo-strip-pure.test.ts
-db90345680b9762a054195f671cc3a010bba330845afbf747b5a9a5be2b52cd3  awam/src/lib/photo-strip-pure.ts
-6aed40237476364ac2dd77df30b204e1e23cd7894e6e2794e02deea2f455a724  awam/src/lib/photo-strip.ts
+51ec2c66fcb89c1069312b3af9ba582de26d9b22e8162a0aee4fe96145a0277d  awam/src/lib/photo-strip-pure.test.ts
+39a83e186945e033106bdc4a14fe1e4476a4e28df97b67ca62821186d18478f7  awam/src/lib/photo-strip-pure.ts
+c7e3fc7a7e070bc16b017fc3f978a7e24e26a8ee301c14d70f6a0154e9217cb1  awam/src/lib/photo-strip.ts
 5ead6de1d9a9109be1bf70bc1ef8108824ea87c88acbf3daaf4b432c3b4a9ed4  awam/src/lib/places.test.ts
 5a22d3c8fab0f5ffa3970a9653e6a257c2cca8ee48c6387db6e8ab9ed85ef7dc  awam/src/lib/places.ts
 83c539a715c13af91d4848d8d346a0c31fe5df7ebc2c3ae06b3f8c74d370b77e  awam/src/lib/plain-words-2314.test.ts

@@ -557,8 +557,73 @@ else:
             fail("REPLY DETAIL SUMMARY", "the NEXT: part of the newest record names an install, a WEB line or a live look; NEXT lists only the code work that comes next (his 23 Dec 21:14 word)")
         if _miss or "SUMMARY:" not in _new:
             fail("REPLY DETAIL SUMMARY", f"the newest record of CLAUDE.md lacks the detail summary or the P series ({', '.join(_miss) or 'SUMMARY:'} missing): his 23 Dec 20:51 law, every reply carries the blueprint P1..P11 table and a detail summary")
+# LOOPHOLE ZERO (his 24 Dec 2026 05:39 word, STANDING: "GATES KO SUPER DUPER ADVANCE LEVEL STRICT KERO TUMHAY COMMIT NAHI KERNE DAI JAB TAK LOOPHOLE FIX NAHI HO JAYE"):
+# (1) every awam test that belongs to a staged src file is RUN by the gate and must pass; (2) a NEW src/lib file needs a test that names it;
+# (3) from 24 Dec 05:00 the newest record carries LOOPHOLES: and it may not leave one open unless it says HIS WORD NEEDED. No commit otherwise.
+_lz_src = [f for f in staged if re.match(r"src/.*\.(ts|tsx)$", f) and os.path.exists(f)]
+if _lz_src:
+    import shutil as _sh, subprocess as _sp
+    _lz_tests = set()
+    for _f in _lz_src:
+        if re.search(r"\.test\.tsx?$", _f):
+            _lz_tests.add(_f)
+        else:
+            _b = re.sub(r"\.tsx?$", "", _f)
+            for _e in (".test.ts", ".test.tsx"):
+                if os.path.exists(_b + _e):
+                    _lz_tests.add(_b + _e)
+    _bun = _sh.which("bun") or (os.path.expanduser("~/.bun/bin/bun") if os.path.exists(os.path.expanduser("~/.bun/bin/bun")) else None)
+    if _lz_tests and not _bun:
+        fail("LOOPHOLE ZERO", "bun is not here, so the tests of the staged src files can not be run; no commit without running them")
+    for _t in sorted(_lz_tests):
+        try:
+            _r = _sp.run([_bun, "test", _t], capture_output=True, text=True, timeout=240)
+            _o = _r.stdout + _r.stderr
+        except Exception as _x:
+            _o = f"1 fail (gate could not run it: {_x})"
+            _r = None
+        _nf = sum(int(n) for n in re.findall(r"(?m)^\s*(\d+) fail\b", _o))
+        if "Cannot find module '@tanstack" in _o and not re.search(r"\(fail\)", _o):
+            warn("LOOPHOLE ZERO", f"{_t}: could not load in this sandbox (router module missing); run it on a full install")
+        elif _nf > 0 or (_r is not None and _r.returncode != 0):
+            _first = (re.findall(r"(?m)^\(fail\) .*$", _o) or ["see bun test"])[0][:160]
+            fail("LOOPHOLE ZERO", f"{_t} fails ({_nf} fail; first: {_first}): fix the code, then commit (his 24 Dec 05:39 word)")
+    _lz_new = [f for f in sh("git", "diff", "--cached", "--name-only", "--diff-filter=A").splitlines() if re.match(r"src/lib/[^/]+\.ts$", f) and not f.endswith(".test.ts") and not f.endswith(".gen.ts")]
+    if _lz_new:
+        _alltests = ""
+        for _d, _dn, _fs in os.walk("src"):
+            for _x in _fs:
+                if re.search(r"\.test\.tsx?$", _x):
+                    _alltests += open(os.path.join(_d, _x), errors="ignore").read()
+        for _f in _lz_new:
+            _n = os.path.basename(_f)[:-3]
+            if _n not in _alltests:
+                fail("LOOPHOLE ZERO", f"new file {_f} has no test that names it: write its test first (his 24 Dec 05:39 word)")
+if "CLAUDE.md" in staged and os.path.exists("CLAUDE.md"):
+    _lzr = re.findall(r"(?m)^(\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d \d\d:\d[\dx]x? PKT .*)$", open("CLAUDE.md", errors="ignore").read())
+    _lzn = _lzr[0] if _lzr else ""
+    _lzs = re.match(r"(\d{1,2}) (Dec) (2026) (\d\d):", _lzn)
+    if (_lzs and (int(_lzs.group(1)), int(_lzs.group(4))) >= (24, 5)) or re.match(r"\d{1,2} \w{3} 20(2[7-9]|[3-9]\d)", _lzn):
+        if "LOOPHOLES:" not in _lzn:
+            fail("LOOPHOLE ZERO", "the newest record needs LOOPHOLES: (how many were found in this step and that each is fixed, or 'none found' with what was checked)")
+        else:
+            _lzp = re.split(r"REVIEW:|DONE:|NEXT:|SUMMARY:|TESTED:|P-SERIES:", _lzn.split("LOOPHOLES:", 1)[1], maxsplit=1)[0]
+            if re.search(r"(?i)\b(open|not fixed|unfixed|khula|later)\b", _lzp) and "HIS WORD NEEDED" not in _lzp:
+                fail("LOOPHOLE ZERO", "the newest record leaves a loophole open; fix it before the commit, or write HIS WORD NEEDED with the plain reason")
+# LOOPHOLE ZERO, photo details (his 24 Dec 2026 05:41 word: "iPhone ki HEIC photos saaf nahi hoti. YEH FIX KERO"): the photo cleaner must
+# cover every photo kind a phone sends (JPEG, PNG, WebP, HEIC/HEIF/AVIF) for BOTH switches, and its test must carry a real photo of each kind.
+_ps, _pst = "src/lib/photo-strip-pure.ts", "src/lib/photo-strip-pure.test.ts"
+if os.path.exists(_ps):
+    _psx = open(_ps, errors="ignore").read()
+    _pstx = open(_pst, errors="ignore").read() if os.path.exists(_pst) else ""
+    for _need in ("function stripJpeg(", "function stripPng(b: Uint8Array, want: StripWant)", "function stripWebp(b: Uint8Array, want: StripWant)", "function stripHeif(", "scrubDeviceTiff", "scrubGpsTiff", '"heif"'):
+        if _need not in _psx:
+            fail("LOOPHOLE ZERO", f"{_ps} lost {_need}: every phone photo kind must be cleaned for location AND device (his 24 Dec 05:41 word)")
+    for _need in ("const JPG", "const PNG", "const WEBP", "const HEIC", "const AVIF", "location: true, device: false", "location: true, device: true"):
+        if _need not in _pstx:
+            fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
