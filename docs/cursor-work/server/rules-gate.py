@@ -578,6 +578,14 @@ else:
     _p7m = [k for k in ["P7.1 | P7 wave D", "P7.2 | AW-DX", "P7.3 | ORG-S3 role button", "P7.4 | ORG-S3 P-lines", "P7.5 | P7 wave E", "P7.6 | ORG-S4", "| K1 |", "| K2 |", "| K3 |", "| K4 |", "| K5 |", "Role button aadha bana"] if k not in _p7]
     if _p7m:
         fail("P7 SUB-PHASES", f"the P7 sub-phase table or the audit findings lost: {', '.join(_p7m)} (his 25 Dec 00:12 word)")
+# AWAM BLUEPRINT IMPLEMENTATION ORDER (his 25 Dec 2026 00:16 word, STANDING): one table with P rows, P7.1..P7.6, K1..K5 and the L series, in order.
+if "## AWAM BLUEPRINT IMPLEMENTATION ORDER" not in _pst_txt:
+    fail("AWAM BLUEPRINT IMPLEMENTATION ORDER", f"{_pst_file} lost the AWAM BLUEPRINT IMPLEMENTATION ORDER table (his 25 Dec 00:16 word)")
+else:
+    _io = _pst_txt.split("## AWAM BLUEPRINT IMPLEMENTATION ORDER", 1)[1].split("\n## ", 1)[0]
+    _iom = [k for k in ["| Tarteeb |", "| 1 | P7.1 |", "P7.2", "P7.3", "P7.4", "P7.5", "P7.6", "K1", "K2", "K3", "K4", "K5", "PEHLA KAAM"] + [f"AWL-{i}" for i in range(1, 13)] if k not in _io]
+    if _iom:
+        fail("AWAM BLUEPRINT IMPLEMENTATION ORDER", f"the implementation order table lost: {', '.join(_iom)} (his 25 Dec 00:16 word)")
 # LOOPHOLE ZERO (his 24 Dec 2026 05:39 word, STANDING: "GATES KO SUPER DUPER ADVANCE LEVEL STRICT KERO TUMHAY COMMIT NAHI KERNE DAI JAB TAK LOOPHOLE FIX NAHI HO JAYE"):
 # (1) every awam test that belongs to a staged src file is RUN by the gate and must pass; (2) a NEW src/lib file needs a test that names it;
 # (3) from 24 Dec 05:00 the newest record carries LOOPHOLES: and it may not leave one open unless it says HIS WORD NEEDED. No commit otherwise.
@@ -644,7 +652,7 @@ if os.path.exists(_ps):
         if _need not in _pstx:
             fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

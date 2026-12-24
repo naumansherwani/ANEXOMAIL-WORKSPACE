@@ -10,6 +10,39 @@ His words: "YEH MUJHE LIST AB HER DAFA ANI CHAIYE HAIN YEH JAB TAK 100% GREEN NA
 4. The table below is the one source; it is updated in the same step in which a state changes (his paste or my live Chrome is the proof), then copied into the reply.
 5. Order of work stays the STATUS 22 Dec list in docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md; this table only reports the original phases P1..P11.
 
+## AWAM BLUEPRINT IMPLEMENTATION ORDER (his 25 Dec 2026 00:16 PKT word, STANDING, gate check AWAM BLUEPRINT IMPLEMENTATION ORDER)
+His words: "P7.1 KO IS MAIN ADD KERO AUR KSERIES KO BHI PSERIES MAIN ADD KERO EK BANAO TAKAY MUJHE READ KERNE MAIN EASY HO. AUR TARTEEB KA PEHLA BATO KAUN SA HAI. LOOPHOLE WALAY NUMBER BHI ADD KERO JO L SERIES KE HAIN YEH NAYA NAAM RAKHI AWAM BLUEPRINT IMPLEMENTATION ORDER. JO CODES LIKHE HAIN INTACT RAKHO."
+ONE table: the P series with the P7 sub-phases inside it, the audit findings (K) and the loophole phases (L = AWL-1..12 of docs/claude/AWAM-LOOPHOLE-PHASES-24NOV.md). Column Tarteeb = the order in which the open work goes GREEN one by one (1 = first); GREEN rows say Ho chuka. Every reply carries this table under this name.
+
+| Tarteeb | No. | Naam | Kaam | Haalat | Kya baqi hai / loophole | K / L |
+|---|---|---|---|---|---|---|
+| Ho chuka | P2 | Test kabhi real nahi (E222) | Money wall | GREEN | Kuch nahi | L: AWL-1 ka pehla qadam (E240) bhi GREEN |
+| Ho chuka | P3 | Sirf real views (E223) | Write band | GREEN | Kuch nahi | - |
+| Ho chuka | P4 | Kernel har jawab jaanche | Ed25519 aur ML-DSA-65, HMAC, pinned key, SHA-512 pin | GREEN | Kuch nahi | L: AWL-4 (passkey aur sign-in ledger) GREEN |
+| Ho chuka | P5 | WebTransport pehle, HTTP/3 khuli line doosri | Live updates | GREEN (24 Dec) | Kuch nahi | - |
+| Ho chuka | P6 | HTTP/3, AES-256, X25519MLKEM768 | Transport | GREEN | Kuch nahi | L: AWL-5 GREEN |
+| Ho chuka | P10 (hissa) | Mail trust, photo vault, settings, key directory | Premium aur Max ke hisse | GREEN (aap ka lafz) | Baqi neeche tarteeb 13 | L: AWL-3 (package code) GREEN |
+| Ho chuka | P12 | Transport ka qanoon | E275, E276, HTTP/1.1 band | GREEN | Kuch nahi | L: AWL-8 (landing par AI ki jagah Coming soon) GREEN 22 Dec |
+| 1 | P7.1 | P7 wave D | Files ke 11 darwaze Rust par | Code mein nahi (Bun) | Max par "Not available yet" | L: AWL-7 (Bun zero) |
+| 2 | P7.2 | AW-DX | Org ka purana one-click export, signed raseed ki technology par | Code mein nahi (Bun) | Max par "Not available yet" | L: AWL-7 (Bun zero) |
+| 3 | K1, K2 | Checklist theek | AUTH-65..72 aur AUTH-73 ki haalat records mein sahi likhna | Sirf records | Purani likhai | K1, K2 |
+| 4 | P7.3 | ORG-S3 role button | Rust ka darwaza aur screen par button | Aadha bana | Demo pehle (aap ki haan) | K4 |
+| 5 | P7.4 | ORG-S3 P-lines ORG-138..146 | Signed head screen par, receipt viewer, since your last visit, key fingerprints, evidence pack, auditor view, public checker | Code mein nahi | ORG-S3 demo v4 (abhi manzoor nahi) | - |
+| 6 | P7.5 | P7 wave E | Mail ke hisse: Translate, filter rules, ek message delete, Mark unread, asli received bytes | Code mein nahi | Demo jahan screen badle | - |
+| 7 | P7.6 | ORG-S4 (ORG-147) | Hub ke saath ek darwaza (Hub lane, apna install) | Code mein nahi | Hub ke demo bane hue | L: AWL-6 |
+| 8 | P9 S2 | AW-RENAME | Company ka naam badalna (AUTH-78..88, 90) | Code mein nahi | Nayi SQL agla khali number | - |
+| 9 | P9 S3 | Hub, madad, chhote address | AUTH-73, 74, 75, 89 | Hissa | Chhote address ulte, /domains /org /safety nahi | K3 |
+| 10 | P9 people | AW-PEOPLE-A..D | Banda jodna, CSV, passkey link se pehla sign-in, chhodne par mail sonpna | Code mein nahi | Owner khud banda nahi jod sakta; pehle sign-in par password | L: AWL-12, AWL-10, AWL-1 |
+| 11 | P9 baqi | Naam ka label, password 6 se 15, AUTH-76 | Demo pehle; AUTH-76 parked | Code mein nahi | Test domain aap ka faisla | - |
+| 12 | P8 | Raseed aur grace ki mails | Hub mailbox ke phase mein | Code mein nahi | Welcome mail hello@ se, mailbox nahi (aap ka faisla) | K5; L: AWL-2 |
+| 13 | P10 baqi | Translate engine, filter rules, slow-down, Premium skin, AW-LIMITS | Restrictions sab se aakhir | Code mein nahi | Slow-down ke liye aap ki unfreeze line | L: AWL-11 |
+| 14 | P1 | Max look | Aap ki apni 390/820 looks | Meri look ho chuki | Aap ki look | - |
+| 15 | P11 | MoQ aur ANEXOChat | ANEXOChat ke 141 darwaze Rust par, MoQ | Code mein nahi | "Coming soon" | - |
+| 16 | Trial | Trial zero se dobara | Bilkul aakhir | Code mein nahi | - | - |
+| Aap ka lafz | AWL-9 | SWISS program | Legal aur technical records | Aap ka faisla | - | L: AWL-9 |
+
+PEHLA KAAM (tarteeb 1): P7.1 P7 wave D, files ke 11 darwaze Rust par.
+
 ## THE DETAILED TABLE = THE P SERIES BLUEPRINT, ONE TABLE WITH P7.1..P7.6 AND K1..K5 INSIDE (his 25 Dec 00:15 word: "P7.1 KO IS MAIN ADD KERO AUR KSERIES KO BHI PSERIES MAIN ADD KERO EK BANAO TAKAY MUJHE READ KERNE MAIN EASY HO"; his 25 Dec 00:01 word: "HAMESHA P SERIES BLUEPRINT KE NAAM SE MERE PASS SEND KIYA KERO"; audit docs/claude/AWAM-P7-P8-AUDIT-25DEC.md) (state 24 Dec 2026 22:2x PKT; his 22:13 word: "PSERIES YA AWAM KA BLUEPRINT MUJHE ISI TARAH SEND KERO, JIS MAIN KAAM HONE WALA HAI LOOPHOLE WALA BHI IS MAIN SHAMIL KERO ... GATE KO BATA DO JAB YEH UPDATE HOGA GATE KO BHI UPDATE DO")
 
 THE FORMAT (STANDING, gate check P SERIES FORMAT; his 25 Dec 00:16 word: P7.1..P7.6 aur K1..K5 isi EK table mein, tarteeb ke number aur loophole ke number ke saath): every awam reply carries this table with exactly these six columns, P1 to P12, copied from here; every remaining item and every loophole that is still to be closed is written in full words; an item leaves only with its proof (his paste or my live Chrome) and the date; when the table changes, this file changes in the same commit and the gate reads it.
