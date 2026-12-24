@@ -36,3 +36,5 @@ P10-11 Read-only proof: PostgreSQL version, the package matrix, DNS, DNSSEC, TLS
 P10-12 Pricing page Feature Matrix by Plan: MTA-STS, DANE and DBSC rows package by package, Coming soon until seen live (BL-AWAM-AUTH-590).
 P10-13 Colleague list on the Members page: every active colleague with the kernel-checked photo and the designation, every package (BL-AWAM-AUTH-591).
 P10-14 Repo law: the awam footer promise is the most important thing after God; every line with its state and proof (BL-AWAM-AUTH-592).
+| P10-15 | DANE parked for every package by his 24 Dec 2026 09:30 final word (never part of Anexomail until his own Swiss server): docs/cursor-work/sql/E274_dane_parked_every_package.sql + CHECK_E274.sql; footer, sign-in panel and pricing row removed | in code |
+| P10-16 | Caddy MTA-STS handle: host line removed (Caddy's wildcard is one label), applied handle repaired by caddy-mtasts.sh | in code |

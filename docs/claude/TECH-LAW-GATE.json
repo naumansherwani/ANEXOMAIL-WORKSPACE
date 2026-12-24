@@ -23663,9 +23663,9 @@
   {
    "id": "BL-AWAM-AUTH-590",
    "file": "src/routes/plans.tsx",
-   "must": "Mail trust: DANE (DNSSEC and TLSA) for your mail server's key",
+   "must": "Mail trust: MTA-STS, the policy that makes other mail servers send to you only over checked TLS",
    "status": "ok",
-   "why": "the pricing matrix rows package by package"
+   "why": "the pricing matrix rows package by package; 24 Dec 2026 09:30 his final word: the DANE row is removed (DANE parked until his own Swiss server, SQL E274), the gate now holds the MTA-STS row"
   },
   {
    "id": "BL-AWAM-AUTH-591",
@@ -23684,9 +23684,9 @@
   {
    "id": "BL-AWAM-AUTH-588",
    "file": "docs/cursor-work/server/caddy-mtasts.sh",
-   "must": "host mta-sts.*",
+   "must": "OLD_HOST = \"\\t\\thost mta-sts.*\\n\"",
    "status": "in code",
-   "why": "P10-10: the Caddy handle that sends https://mta-sts.<domain>/.well-known/mta-sts.txt to the Rust engine; plan mode by default (his fresh ss paste 24 Dec 08:34, receipt 86)."
+   "why": "P10-10: the Caddy handle that sends https://mta-sts.<domain>/.well-known/mta-sts.txt to the Rust engine; plan mode by default (his fresh ss paste 24 Dec 08:34, receipt 86). 24 Dec 2026 09:30: his paste showed Caddy loopback 404: Caddy's host wildcard stands for one label, so the host line is removed and an applied handle is repaired (the engine checks the Host itself)."
   }
  ]
 }

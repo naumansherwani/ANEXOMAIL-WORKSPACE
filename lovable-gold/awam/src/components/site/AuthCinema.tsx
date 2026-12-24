@@ -25,7 +25,7 @@ const stack: string[] = [
   "Ed25519 + ML-DSA hybrid signatures",
   "OpenPGP PQC (RFC 9980)",
   "Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)",
-  "MTA-STS · DANE · DMARC (RFC 9989)",
+  "MTA-STS · DMARC (RFC 9989)",
   "Passkeys · DBSC device-bound sessions",
   "PostgreSQL 16 row-level security",
   "Hash chains · Merkle logs (RFC 9162)",

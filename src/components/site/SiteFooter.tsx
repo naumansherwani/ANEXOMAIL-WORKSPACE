@@ -66,7 +66,7 @@ const stack = [
   { where: "Signatures", what: "Ed25519 + ML-DSA hybrid signatures · OpenPGP PQC (RFC 9980)" },
   // His 22 Dec 2026 19:40 word (Rule B): a new technology in code goes straight into the stack (TECH-STACK-REGISTRY.json).
   { where: "Mail keys", what: "Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)" },
-  { where: "Mail trust", what: "MTA-STS · DANE · DMARC (RFC 9989)" },
+  { where: "Mail trust", what: "MTA-STS · DMARC (RFC 9989)" },
   { where: "Sessions", what: "Passkeys · DBSC device-bound sessions" },
   {
     where: "Data",

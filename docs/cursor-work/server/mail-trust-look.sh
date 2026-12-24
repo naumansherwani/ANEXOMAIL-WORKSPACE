@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ANEXOMAIL — READ ONLY proof of the footer promises "Mail trust: MTA-STS · DANE · DMARC (RFC 9989)" and "PostgreSQL 16" (his 24 Dec 2026 07:39 word: SABIT KERO).
+# ANEXOMAIL — READ ONLY proof of the footer promises "Mail trust: MTA-STS · DMARC (RFC 9989)" (DANE parked by his 24 Dec 2026 09:30 word) and "PostgreSQL 16" (his 24 Dec 2026 07:39 word: SABIT KERO).
 # Changes NOTHING. Prints: the PostgreSQL version of the live database, the E273 package matrix, what anexomail.com publishes in DNS (MTA-STS TXT, TLS-RPT TXT,
 # DMARC, MX), whether its answers are DNSSEC-validated (AD flag), the TLSA record of the mail server and whether it equals the key the mail server really uses,
 # and the policy file as a sending server would fetch it. Never a key, token or password.
@@ -15,13 +15,13 @@ else echo "   (WORKING_URL ya psql nahi mila)"; fi
 echo "== 2) DNS of $D (the server's own resolver)"
 for q in "_mta-sts.$D TXT" "_smtp._tls.$D TXT" "_dmarc.$D TXT" "$D MX" "mta-sts.$D A"; do set -- $q; printf '   %-28s %s\n' "$1 $2" "$(dig +short "$1" "$2" 2>/dev/null | tr '\n' ' ' | cut -c1-150)"; done
 ad="$(dig +dnssec "$D" MX 2>/dev/null | grep -E '^;; flags:' | grep -c ' ad')"; echo "   DNSSEC validated (AD flag on the MX answer): $( [ "$ad" -ge 1 ] && echo yes || echo no )"
-echo "== 3) DANE of $MX"
+echo "== 3) DANE of $MX (PARKED by his 24 Dec 2026 09:30 word until his own Swiss server; shown for the record only)"
 TL="$(dig +short "_25._tcp.$MX" TLSA 2>/dev/null | tr 'A-F' 'a-f' | tr -d ' ' )"; echo "   TLSA published: ${TL:-none}"
 CERT="$(postconf -h smtpd_tls_cert_file 2>/dev/null)"
 if [ -n "$CERT" ] && [ -r "$CERT" ]; then
   K="$(openssl x509 -in "$CERT" -pubkey -noout 2>/dev/null | openssl pkey -pubin -outform der 2>/dev/null | sha256sum | cut -c1-64)"
   echo "   the mail server's key now: 3 1 1 $K"
-  case "$TL" in *"311$K"*) echo "   => the published TLSA matches the live key";; "") echo "   => no TLSA yet (DANE waits for DNSSEC on $D and the TLSA record)";; *) echo "   !! the published TLSA does NOT match the live key";; esac
+  case "$TL" in *"311$K"*) echo "   => the published TLSA matches the live key";; "") echo "   => no TLSA yet (DANE is parked; nothing to do)";; *) echo "   !! the published TLSA does NOT match the live key";; esac
 else echo "   (postfix certificate not readable here)"; fi
 echo "== 4) the policy file, as a sending server fetches it (no redirect)"
 code="$(curl -s -m 10 -o /tmp/mtasts.$$ -w '%{http_code} %{content_type}' --max-redirs 0 "https://mta-sts.$D/.well-known/mta-sts.txt" 2>/dev/null)"; echo "   https://mta-sts.$D/.well-known/mta-sts.txt => ${code:-000}"

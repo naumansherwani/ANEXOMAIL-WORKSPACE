@@ -16,9 +16,14 @@ import sys
 s = open(sys.argv[1]).read()
 MARK = "# WKD company domains (AW-PQC N5)"
 HANDLE_MARK = "@mtasts"
+OLD_HOST = "\t\thost mta-sts.*\n"
 if MARK not in s:
     print("STOP: the repo-managed catch-all block (caddy-wkd-domains.sh, 23 Dec) is not in the Caddyfile; run that line first"); sys.exit(4)
 if HANDLE_MARK in s:
+    # 24 Dec 2026 09:30 (his paste: Caddy loopback 404): Caddy's host wildcard stands for ONE label, so "mta-sts.*" never matched mta-sts.anexomail.com.
+    # The path alone is enough here: the engine itself serves the policy only for a Host mta-sts.<allowed domain> (policy_host_domain + the database rule).
+    if OLD_HOST in s:
+        s = s.replace(OLD_HOST, "", 1); open(sys.argv[2], "w").write(s); print("FIX host matcher"); sys.exit(0)
     print("SAME"); open(sys.argv[2], "w").write(s); sys.exit(0)
 i = s.index(MARK)
 anchor = "\t@wkd path /.well-known/openpgpkey/*\n"
@@ -26,7 +31,7 @@ j = s.find(anchor, i)
 if j < 0:
     print("STOP: the @wkd line of the catch-all block was not found"); sys.exit(4)
 add = ("\t# mail trust (SQL E273): the MTA-STS policy of a verified company domain; the engine decides, no redirect (RFC 8461 3.3)\n"
-       "\t@mtasts {\n\t\thost mta-sts.*\n\t\tpath /.well-known/mta-sts.txt\n\t}\n"
+       "\t@mtasts {\n\t\tpath /.well-known/mta-sts.txt\n\t}\n"
        "\thandle @mtasts {\n\t\tlog_skip\n\t\treverse_proxy 127.0.0.1:3200\n\t}\n")
 s = s[:j] + add + s[j:]
 open(sys.argv[2], "w").write(s)

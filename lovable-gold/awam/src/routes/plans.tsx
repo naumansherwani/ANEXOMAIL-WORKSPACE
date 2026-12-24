@@ -277,16 +277,6 @@ const compare: { group: string; rows: Row[] }[] = [
         business_max: "Coming soon",
       },
       {
-        // SQL E273 (his 24 Dec 2026 07:45 table): DANE from Business Pro; Business Pro, Premium and Max with automatic key rollover (RFC 7671 8.1; his 08:17 word: automatic for Business Pro).
-        label: "Mail trust: DANE (DNSSEC and TLSA) for your mail server's key",
-        basic: "—",
-        pro: "—",
-        business: "—",
-        business_pro: "Coming soon · automatic key rollover",
-        business_premium: "Coming soon · automatic key rollover",
-        business_max: "Coming soon · automatic key rollover",
-      },
-      {
         // SQL E239 + E273 section 4j: the sign-in is bound to the device in Chrome (live since 14 Dec 2026); refusing a moved sign-in comes with the enforce step.
         label: "Sign-in bound to your device in Chrome (DBSC)",
         basic: "Included",

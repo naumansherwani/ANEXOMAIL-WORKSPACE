@@ -75,3 +75,7 @@
 "CHAIRMAN YANNI MAIN MERA HUKAM HAAN GATE KO SAMJHA DO MERA ORDER HAI. IJAZAT HAI."
 (answering: "Kya aap ijazat dete hain ke main gate line BL-AWAM-AUTH-76 ko aap ke 07:39 ke hukm ("ENFORCE IT NOW") ke mutabiq badal doon, aur dbsc-mode.sh mein MODE=enforce wala hissa repo mein daal doon?")
 Done: gate line BL-AWAM-AUTH-76 now checks his 07:39 word inside dbsc-mode.sh; MODE=enforce is in the script; the switch itself runs only when he runs the line on his server.
+
+## 24 Dec 2026 09:30 PKT, his verbatim order (footer and sign-in panel: DANE removed)
+"FOUNDER/CHAIRMAN MERAA FINAL FAISLA HAI KE DANE (TLSA record) KABHI BHI ANEXOMAIL KA HISA NAHI BANYE GA BIG NO. YEH SIRF JAB KHUD KA SERVER ANEXVIM JO KE SWITZERLAND KE BUNKER MAN PURCHASE HOHA TAB YEH DANE (TLSA record) INSTALL HOGA. YEH YEHI PE FOOTER PE HER JAGA PE DANE (TLSA record) KO REMOVE KERO."
+Done: SiteFooter.tsx and AuthCinema.tsx "MTA-STS · DANE · DMARC (RFC 9989)" -> "MTA-STS · DMARC (RFC 9989)"; pricing row removed; SQL E274 parks DANE in the package matrix. CHAIRMAN_FOOTER_OK=1 for this commit only.

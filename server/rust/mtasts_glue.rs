@@ -354,7 +354,8 @@ pub async fn watch_loop() {
         }
         if watch_on && tick % 360 == 0 {
             key_round().await;
-            let n = dane_round().await;
+            // DANE is parked by his 24 Dec 2026 09:30 word (never part of Anexomail until his own Swiss server); the look runs only with MAIL_TRUST_DANE=on
+            let n = if std::env::var("MAIL_TRUST_DANE").map(|v| v.eq_ignore_ascii_case("on")).unwrap_or(false) { dane_round().await } else { 0 };
             if n > 0 {
                 eprintln!("[mtasts] DANE look: {n} domain(s) read");
             }
