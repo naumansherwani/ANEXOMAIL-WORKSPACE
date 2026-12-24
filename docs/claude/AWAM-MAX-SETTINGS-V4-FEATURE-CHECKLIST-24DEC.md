@@ -59,3 +59,5 @@ Google Calendar settings, Huawei eye comfort and privacy pages, iPhone notificat
 | V4-42 | Photos sent on Business Max lose location (and device details) by the two privacy settings, cleaned in the browser before upload (O-86) | CODE | BL-AWAM-AUTH-545..547 |
 | V4-43 | Shared switches outside Settings (World clocks, Domains sign-in, shared toggle) use the one Max switch on Business Max (O-87) | CODE | BL-AWAM-AUTH-548..551 |
 | V4-44 | iPhone HEIC, HEIF and AVIF photos cleaned in place; PNG and WebP location-only keep the device details; the gate refuses a commit that loses any of it | CODE | BL-AWAM-AUTH-552..554 |
+| V4-45 | Time & clock: Automatic, 12 hour, 24 hour with the real time; city and area found by themselves; Detect my city | CODE | BL-AWAM-AUTH-555..557 |
+| V4-46 | Settings Center package table for P10 (docs/claude/AWAM-SETTINGS-CENTER-PACKAGE-TABLE-24DEC.md) | DOC | BL-AWAM-AUTH-558 |

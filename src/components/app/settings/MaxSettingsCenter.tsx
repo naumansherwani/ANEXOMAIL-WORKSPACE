@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MaxSwitch } from "@/components/app/settings/MaxSwitch";
 import { MaxLookSettings } from "@/components/app/settings/MaxLookSettings";
+import { MaxHomeCityRow, MaxTimeFormatRow } from "@/components/app/settings/MaxTimePlace";
 import {
   PLACE_LINK,
   type CenterRow,
@@ -185,6 +186,8 @@ export function MaxSettingsHead() {
 }
 
 function Row({ row, draft, setDraft, canChange }: { row: CenterRow; draft: Record<string, string>; setDraft: (f: (d: Record<string, string>) => Record<string, string>) => void; canChange: boolean }) {
+  if (row.key === "place.time_format") return <MaxTimeFormatRow />;
+  if (row.key === "place.home_city") return <MaxHomeCityRow />;
   if (row.source === "place") {
     const p = PLACE_LINK[row.key];
     return (

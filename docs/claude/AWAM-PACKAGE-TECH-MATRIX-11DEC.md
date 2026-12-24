@@ -1,3 +1,4 @@
+> SETTINGS CENTER BY PACKAGE (his 24 Dec 2026 05:55 word): docs/claude/AWAM-SETTINGS-CENTER-PACKAGE-TABLE-24DEC.md
 > BUSINESS MAX TABLE (his 11 Dec 2026 18:56 order): what makes Max itself (numbers, plan name in every list, look, extra layers, words) is in docs/claude/AWAM-MAX-TABLE-11DEC.md; any change to Max is compared with that table and with the code first.
 
 # AWAM PACKAGE TECHNOLOGY MATRIX: THE ONE STRICT TABLE (his order, 11 Dec 2026 00:45 PKT)

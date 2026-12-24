@@ -23421,6 +23421,34 @@
    "must": "LOOPHOLE ZERO, photo details",
    "status": "ok",
    "why": "the gate refuses a commit if any phone photo kind or switch loses its cleaning or its real-photo test (his 24 Dec 2026 05:41 word: HEIC aur PNG/WebP location-only wali kami FIX KERO, gates super strict)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-555",
+   "file": "src/components/app/settings/MaxTimePlace.tsx",
+   "must": "export function MaxTimeFormatRow() {",
+   "status": "ok",
+   "why": "Automatic, 12 hour, 24 hour inside Settings with the real device time shown (his 24 Dec 2026 05:55 word: 12 HOURS 24 HOURS, CITY AUR AREA AUTO DETECT, NO MOCK, NO FAKE TIME; package table)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-556",
+   "file": "src/components/app/settings/MaxTimePlace.tsx",
+   "must": "export function MaxHomeCityRow() {",
+   "status": "ok",
+   "why": "city and area found from the device time zone, Detect picks the nearest city on the device (his 24 Dec 2026 05:55 word: 12 HOURS 24 HOURS, CITY AUR AREA AUTO DETECT, NO MOCK, NO FAKE TIME; package table)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-557",
+   "file": "src/lib/max-time-place.ts",
+   "must": "export function detectPlace(",
+   "status": "ok",
+   "why": "the place is the saved home city or the device zone, never invented (his 24 Dec 2026 05:55 word: 12 HOURS 24 HOURS, CITY AUR AREA AUTO DETECT, NO MOCK, NO FAKE TIME; package table)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-558",
+   "file": "docs/claude/AWAM-SETTINGS-CENTER-PACKAGE-TABLE-24DEC.md",
+   "must": "## The table",
+   "status": "ok",
+   "why": "Settings Center features by package for the P10 restrictions, matched with cards and footer (his 24 Dec 2026 05:55 word: 12 HOURS 24 HOURS, CITY AUR AREA AUTO DETECT, NO MOCK, NO FAKE TIME; package table)"
   }
  ]
 }

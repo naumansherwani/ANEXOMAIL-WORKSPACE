@@ -609,3 +609,6 @@ Every package, not test accounts, after the first sign-in. His three Golden Rule
 Loopholes closed: L1 password opened every passkey account, L2 link and social sign-in opened it quietly, L3 reset left old passkeys, L4 no pause after recovery, L5 recovered session made new recovery codes.
 Live fixes on the way (never again, gate LIVE-TEXT EDIT, law SQL-SUPER-ADVANCE-LAW-12DEC.md section LIVE-TEXT EDIT RULES): guard functions open to client roles (rights pass 11b), owners' DDL guards refused the cooldown (their install switches opened locally), Windows line ends from the Supabase editor (pattern accepts CR).
 Open, never claimed: a real recovery run live (no one has recovered yet; recoveries 0), alert mail seen arriving.
+
+## 24 Dec 2026 06:0x: Settings Center package table
+The Settings Center features by package (Max built first, P10 restrictions later, his word per line): docs/claude/AWAM-SETTINGS-CENTER-PACKAGE-TABLE-24DEC.md. GREEN report: docs/claude/AWAM-SETTINGS-CENTER-GREEN-REPORT-24DEC.md.

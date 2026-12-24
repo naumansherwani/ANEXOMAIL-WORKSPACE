@@ -1486,6 +1486,7 @@ src/components/app/settings/HomePlace.tsx
 src/components/app/settings/MaxLookSettings.tsx
 src/components/app/settings/MaxSettingsCenter.tsx
 src/components/app/settings/MaxSwitch.tsx
+src/components/app/settings/MaxTimePlace.tsx
 src/components/app/settings/PremiumLookSettings.tsx
 src/components/app/settings/SettingsBits.tsx
 src/components/app/trial/00-FOUNDER-TECH-RULE.md
@@ -1829,6 +1830,8 @@ src/lib/max-settings-look.test.ts
 src/lib/max-settings-look.ts
 src/lib/max-skin-pure.test.ts
 src/lib/max-skin-pure.ts
+src/lib/max-time-place.test.ts
+src/lib/max-time-place.ts
 src/lib/meeting-record.test.ts
 src/lib/meeting-record.ts
 src/lib/message-menu-pure.test.ts
