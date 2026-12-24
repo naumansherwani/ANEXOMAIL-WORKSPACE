@@ -1,0 +1,4 @@
+# Lovable files RETIRED from the live tree on the founder's word. Their copy in lovable-gold/ stays for ever as the archive
+# (README: "Cutover T may delete a LIVE file only on the founder's word; the copy here stays."). lane-sync keeps each copy and
+# --check refuses a missing or changed copy. Format: <side> <path> <sha256 of the archived copy> <date and word>
+awam server/routes/files.ts 2813ab4e9ad5b7740a4116d0cbd7fda479e763701062766eb0ec8842679ca72f 25-Dec-2026 P7.1 his 00:44 word: file engine moved to Rust (filex), Bun fallback retired

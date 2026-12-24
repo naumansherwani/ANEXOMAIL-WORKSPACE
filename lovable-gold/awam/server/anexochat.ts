@@ -19,7 +19,6 @@
 // ============================================================================
 import express from "express";
 import chatRouter from "./routes/chat";
-import filesRouter from "./routes/files";
 
 const PORT = Number(process.env.ANEXOCHAT_PORT) || 3300;
 
@@ -35,8 +34,14 @@ app.get("/api/chat/health", (_req, res) =>
   res.json({ service: "anexochat", port: PORT, transport: "bun", ok: true }),
 );
 
-// PHASE 13/14/15 file engine — fallback only (PRIMARY Rust /rpc/file.* + /file/chunk)
-app.use("/api/chat/file", filesRouter);
+// PHASE 13/14/15 file engine: RETIRED from Bun (P7.1, his 25 Dec 2026 00:44 word). The file engine lives ONLY in the Rust
+// engine (filex: /rpc/file.*, WebTransport /wt/filechunk, POST /file/chunk, GET /file/download). The Lovable copy of
+// routes/files.ts stays in lovable-gold/awam/server/routes/files.ts as the archive. The file *context* routes
+// (/api/chat/file/context/*) belong to chat.ts and still pass through.
+app.use("/api/chat/file", (req, res, next) => {
+  if (req.path.startsWith("/context")) return next();
+  return res.status(410).json({ error: "moved_to_rust", message: "Files are handled by the main engine now." });
+});
 app.use("/api/chat", chatRouter);
 
 // 404 hamesha last

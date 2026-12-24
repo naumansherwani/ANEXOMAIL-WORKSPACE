@@ -1032,7 +1032,6 @@ server/routes/chat.ts
 server/routes/contacts.ts
 server/routes/crm.ts
 server/routes/dashboard.ts
-server/routes/files.ts
 server/routes/glitch.ts
 server/routes/handoff.ts
 server/routes/integrations.ts
@@ -1724,6 +1723,8 @@ src/lib/chat-continuity.ts
 src/lib/chat-decisions.ts
 src/lib/chat-email-bridge.ts
 src/lib/chat-file-context.ts
+src/lib/chat-files-road.ts
+src/lib/chat-files-rust-only.test.ts
 src/lib/chat-files.ts
 src/lib/chat-lightspeed.ts
 src/lib/chat-multitask.ts

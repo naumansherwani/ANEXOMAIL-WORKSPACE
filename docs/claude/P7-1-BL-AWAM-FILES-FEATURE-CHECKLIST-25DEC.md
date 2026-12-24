@@ -21,6 +21,13 @@ ten JSON doors before the old arms.
 | FILES-9 | Installer joins the module on the ONE web line and proves it (fake token answers "Please sign in again.") | docs/cursor-work/server/rust-engine-install.sh filex | BL-AWAM-FILES-9 |
 | FILES-10 | No technology or endpoint word on the file screen | src/components/app/chat/FileTransfers.tsx | BL-AWAM-FILES-10 |
 | FILES-11 | Endpoint map: the 11 files.ts rows RUST-FIRST with their Rust door | docs/claude/ENDPOINT-PACKAGE-MAP.csv | BL-AWAM-FILES-11 |
+| FILES-12 | Chunk road at the advanced level (his 25 Dec 00:44 word): SHA-256 required, index inside the file, exact planned length, a closed or finished transfer refused, a chunk already stored answered "done" and never counted twice, nothing stored before the hash matches | server/rust/filex_glue.rs chunk_on, filex_core.rs chunk_len, wanted, transfer_open | BL-AWAM-FILES-12 |
+| FILES-13 | WebTransport first (his 00:46 word): /wt/filechunk, one QUIC stream per chunk on Rust + Tokio, at most 6 streams at once, 120 s per stream; HTTP/3 POST /file/chunk only when it does not open | filex_glue.rs wt_serve, wt_stream; src/lib/chat-files.ts openChunkSession | BL-AWAM-FILES-13 |
+| FILES-14 | Download: every chunk checked against its SHA-256 before its bytes go out (a changed chunk stops the stream), stored html or svg served as a plain download, safe file name in two forms (RFC 6266), sandboxed and never cached | filex_glue.rs download_on, filex_core.rs served_type, disposition | BL-AWAM-FILES-14 |
+| FILES-15 | One middleware takes the two byte doors before the old main.rs handlers; the installer joins it and the WebTransport hook, idempotent | docs/cursor-work/server/rust-engine-install.sh filex late_replace | BL-AWAM-FILES-15 |
+| FILES-16 | Browser: every file door Rust only (no older road, so a refusal is never answered by old code) | src/lib/chat-files.ts fileCall | BL-AWAM-FILES-16 |
+| FILES-17 | Bun fallback RETIRED: server/routes/files.ts removed from the live tree, its mount answers 410, the file context routes of chat.ts still pass | server/anexochat.ts | BL-AWAM-FILES-17 |
+| FILES-18 | The Lovable files.ts stays for ever as the archive in lovable-gold/, kept by the retired list and checked by SHA-256 on every commit | lanes/retired-lovable.txt, lanes/lane-sync.py retired() | BL-AWAM-FILES-18 |
 
 Byte roads (POST /file/chunk, GET /file/download) stay in main.rs: they already check x-transfer-id, x-chunk-index and SHA-256 against the
 database and stream with backpressure (seen live: 400 without headers, 404 for a made-up version).

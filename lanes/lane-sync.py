@@ -133,10 +133,22 @@ def desk_isolation():
     return bad
 
 
+def retired():
+    """Lovable files retired from the live tree on the founder's word: (side, path, sha). Their archive copy stays."""
+    out = []
+    for line in (read("lanes/retired-lovable.txt") or "").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"): continue
+        parts = line.split()
+        if len(parts) >= 3 and parts[0] in ("awam", "founder") and re.fullmatch(r"[0-9a-f]{64}", parts[2]):
+            out.append((parts[0], parts[1], parts[2]))
+    return out
+
 def main():
     rows, out, gold = build()
     check = "--check" in sys.argv
+    ret = [r for r in retired() if not os.path.exists(r[1])]
     manifest = "".join(f"{sha(p)}  {sd}/{p}\n" for sd, p in gold)
+    manifest += "".join(f"{h}  {sd}/{p}\n" for sd, p, h in ret)
     ep = endpoint_split()
     manifest += "".join(f"{hashlib.sha256(v.encode()).hexdigest()}  {k}\n" for k, v in sorted(ep.items()))
     problems = []
@@ -154,11 +166,22 @@ def main():
             if not os.path.exists(q) or sha(q) != sha(p): problems.append(f"{q} differs from {p}")
         for k, v in ep.items():
             if read(f"{GOLD}/{k}") != v: problems.append(f"{GOLD}/{k} is stale")
+        for sd, p, h in ret:
+            q = f"{GOLD}/{sd}/{p}"
+            if not os.path.exists(q) or sha(q) != h: problems.append(f"{q} is a retired Lovable file: its archive copy is missing or changed")
         problems += cross_imports() + desk_isolation() + index_problems()
         for x in problems: print("FAIL [73 lanes]", x)
         print(f"lane-check: {len(rows)} files in lanes, {len(gold)} Lovable files frozen, {len(problems)} problem(s)")
         sys.exit(1 if problems else 0)
+    keep = {}
+    for sd, p, h in ret:
+        q = f"{GOLD}/{sd}/{p}"
+        if not os.path.exists(q) or sha(q) != h:
+            print(f"FAIL: {q} (retired) is missing or changed; nothing written"); sys.exit(1)
+        keep[q] = open(q, "rb").read()
     shutil.rmtree(GOLD, ignore_errors=True)
+    for q, data in keep.items():
+        os.makedirs(os.path.dirname(q), exist_ok=True); open(q, "wb").write(data)
     for sd, p in gold:
         os.makedirs(os.path.dirname(f"{GOLD}/{sd}/{p}"), exist_ok=True); shutil.copy2(p, f"{GOLD}/{sd}/{p}")
     for k, v in ep.items():

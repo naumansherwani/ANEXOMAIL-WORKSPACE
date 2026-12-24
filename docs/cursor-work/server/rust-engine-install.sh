@@ -237,7 +237,18 @@ CFG={
  "meterx": {"public": False, "label": "meterx", "procs": ['"dashboard.transfer"']},
  # filex (P7.1 P7 wave D, his 25 Dec 2026 00:27 word): the ten file.* doors, input checked before SQL, no raw database text, browser evidence only the human steps.
  # procs khaali JAAN-BOOJH kar (device/dnsauth jaisa): live main.rs ke chat arm mein wohi naam hain; yeh module unhein chat gate se PEHLE pakadta hai.
- "filex": {"public": False, "label": "filex", "procs": []},
+ "filex": {"public": False, "label": "filex", "procs": [],
+           # his 25 Dec 2026 00:44 word: the byte roads join Rust at the advanced level, then the Bun files.ts fallback is archived.
+           # ONE middleware layer (POST /file/chunk, GET /file/download answered before the old main.rs handlers, whose text stays) and
+           # the WebTransport road /wt/filechunk (one QUIC stream per chunk, Rust + Tokio).
+           "late_replace": [
+             ('        .layer(cors);\n',
+              '        .layer(axum::middleware::from_fn(filex_glue::mw))\n        .layer(cors);\n',
+              'router: file byte roads middleware cors se andar', 'filex_glue::mw'),
+             ('    let Ok(request) = incoming.await else { return };\n',
+              '    let Ok(request) = incoming.await else { return };\n    if filex_glue::wt_wants(request.path()) {\n        return filex_glue::wt_serve(request).await;\n    }\n',
+              'wt_session: /wt/filechunk ko filex_glue ko do', 'filex_glue::wt_wants(request.path())')
+           ]},
  # photox (SQL E272, his 24 Dec 2026 07:00 word): the profile photo vault at Hub level and above, every package and every member: two sizes (720 + 192) read again from their own
  # bytes, ClamAV on both (fail closed, Tokio join), SHA-256 AND SHA-512, the designation under the photo. me.* = signed, kernel-verified answers.
  "photox": {"public": False, "label": "photox", "procs": ['"me.photo.put"','"me.photo.remove"','"me.photo.get"','"me.photo.meta"','"me.photo.team"','"me.photo.receipt"','"me.photo.history"','"me.photo.export"','"me.designation.set"','"me.designation.history"']},

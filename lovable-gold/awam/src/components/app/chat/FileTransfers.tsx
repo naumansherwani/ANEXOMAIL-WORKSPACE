@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { Row, Stat } from "@/components/app/analytics/AnalyticsBits";
+import { fileRoadChip } from "@/lib/chat-files-road";
 import { Button } from "@/components/ui/button";
 import {
   EVIDENCE_STEPS,
@@ -146,11 +147,7 @@ function TransferRow({
         <span className="text-foreground">{STATE_COPY[t.state]}</span>
         <span className="text-muted-foreground">{t.detail}</span>
         <span className="text-steel">
-          {t.transport === "rust-quic"
-            ? "Fast path"
-            : t.transport === "bun-fallback"
-              ? "Backup path"
-              : "offline"}
+          {fileRoadChip(t.transport)}
         </span>
         {t.repaired > 0 && <span className="text-steel">{t.repaired} chunk repaired</span>}
         {t.state === "transferring" && (

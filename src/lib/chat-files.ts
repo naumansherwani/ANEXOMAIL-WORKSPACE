@@ -1,10 +1,11 @@
 /**
  * ANEXOChat · PHASE 13 + 14 + 15 — FILE ENGINE (browser side)
  *
- * TRANSPORT LOCK: PRIMARY Rust engine — `/rpc/file.*` (tRPC-style) + raw chunk
- * path `POST /file/chunk` Caddy HTTP/3 (QUIC) par. Bun `/api/chat/file/*` SIRF
- * fallback. TRUTH: progress, missing chunk list, pool, versions — sab Supabase #4
- * rows se. Yeh file kabhi apni marzi ka "100%" nahi dikhati.
+ * TRANSPORT LOCK (P7.1, his 25 Dec 2026 00:44 word): ONLY the Rust engine (Tokio). Doors `/rpc/file.*` (signed answers, the
+ * kernel checks both signatures), chunks over WebTransport `/wt/filechunk` (one QUIC stream per chunk) and `POST /file/chunk`
+ * (HTTP/3) only when WebTransport does not open, download `GET /file/download` (every chunk checked by SHA-256 on the server).
+ * The old Bun road `/api/chat/file/*` is RETIRED: never asked again (the Lovable copy lives only in lovable-gold/, archive).
+ * TRUTH: progress, missing chunk list, pool, versions — sab Supabase #4 rows se. Yeh file kabhi apni marzi ka "100%" nahi dikhati.
  *
  * PHASE 13 — storage (rakhi hui bytes) aur transfer (chali hui bytes) alag.
  *            Same naam dobara = nayi version, purani zinda.
@@ -18,8 +19,16 @@ import { kernelIfReady } from "@/lib/kernel/boot";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { ApiError, api, sessionToken } from "./api";
-import { chatCall } from "./chat-transport";
+import { ApiError, sessionToken } from "./api";
+import { rpc } from "./rpc";
+import { wtFrame } from "./chunked-upload-pure";
+import { wtBaseUrl } from "./wt-url";
+import { fileRoadWords, type FileRoad } from "./chat-files-road";
+
+/** Every file door goes to the Rust engine only (P7.1): no second road, so a refusal is never answered by older code. */
+function fileCall<T>(procedure: string, input: Record<string, unknown> = {}): Promise<T> {
+  return rpc<T>(procedure, input);
+}
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
@@ -95,7 +104,7 @@ export type TransferUi = {
     | "failed"
     | "rejected";
   detail: string;
-  transport: "rust-quic" | "bun-fallback" | "offline";
+  transport: FileRoad;
   transferId: string | null;
   versionId: string | null;
   resumed: boolean;
@@ -164,11 +173,7 @@ export function useFileTruth(versionId: string | null, live = true) {
     enabled: Boolean(versionId),
     refetchInterval: live ? 3000 : false,
     queryFn: () =>
-      chatCall<FileTruth>(
-        "file.truth",
-        { version_id: versionId },
-        { path: `/api/chat/file/truth?version=${encodeURIComponent(versionId!)}`, method: "GET" },
-      ),
+      fileCall<FileTruth>("file.truth", { version_id: versionId }),
   });
 }
 
@@ -178,22 +183,14 @@ export function useFileSafety() {
     queryKey: ["file-engine", "safety"],
     refetchInterval: 15000,
     queryFn: () =>
-      chatCall<FileSafety>(
-        "file.safety.state",
-        {},
-        { path: "/api/chat/file/safety", method: "GET" },
-      ),
+      fileCall<FileSafety>("file.safety.state", {}),
   });
 }
 
 /** Downloaded step: sirf asli download ke baad. Blocked file par server mana karta hai. */
 export async function ackDownload(versionId: string, bytes: number) {
   const body = { version_id: versionId, bytes, device: "browser" };
-  return chatCall<{ ok: boolean; reason?: string }>("file.download.ack", body, {
-    path: "/api/chat/file/download/ack",
-    method: "POST",
-    body,
-  }).catch(() => ({ ok: false, reason: "unreachable" }) as { ok: boolean; reason?: string });
+  return fileCall<{ ok: boolean; reason?: string }>("file.download.ack", body).catch(() => ({ ok: false, reason: "unreachable" }) as { ok: boolean; reason?: string });
 }
 
 export type DownloadOutcome =
@@ -201,10 +198,9 @@ export type DownloadOutcome =
   | { ok: false; reason: string; truth?: unknown };
 
 /**
- * PHASE 31C — asli download. PRIMARY Rust `GET {BASE}/file/download` (HTTP/3);
- * 404/502/offline par Bun `/api/chat/file/download`. Engine har chunk ka sha256
- * DB ke sabit hash se match karke hi bytes deta hai. Browser poore bytes milne
- * ke BAAD `file.download.ack` bhejta hai — "Downloaded" step kabhi pehle nahi.
+ * PHASE 31C — asli download, Rust only: `GET {BASE}/file/download` (HTTP/3). The engine checks every chunk's SHA-256 against the
+ * database before its bytes go out; a changed chunk stops the stream (the browser then has fewer bytes than promised and writes
+ * nothing as Downloaded). `file.download.ack` is sent only AFTER all bytes arrived.
  * File System Access API ho to disk par stream (5 GB safe), warna blob.
  */
 export async function downloadFile(
@@ -216,21 +212,11 @@ export async function downloadFile(
   const headers = { authorization: `Bearer ${token}` };
   const q = `version=${encodeURIComponent(versionId)}`;
 
-  let res: Response | null = null;
+  let res: Response;
   try {
     res = await fetch(`${BASE}/file/download?${q}`, { headers });
-    if ([404, 501, 502, 503, 504].includes(res.status) && !res.headers.get("x-file-version")) {
-      res = null;
-    }
   } catch {
-    res = null;
-  }
-  if (!res) {
-    try {
-      res = await fetch(`${BASE}/api/chat/file/download?${q}`, { headers });
-    } catch {
-      return { ok: false, reason: "unreachable" };
-    }
+    return { ok: false, reason: "unreachable" };
   }
   if (!res.ok) {
     let payload: unknown = null;
@@ -309,11 +295,7 @@ export async function downloadFile(
 }
 
 export async function fileTruth(versionId: string): Promise<FileTruth> {
-  return chatCall<FileTruth>(
-    "file.truth",
-    { version_id: versionId },
-    { path: `/api/chat/file/truth?version=${encodeURIComponent(versionId)}`, method: "GET" },
-  );
+  return fileCall<FileTruth>("file.truth", { version_id: versionId });
 }
 
 export function bytesLabel(n: number): string {
@@ -380,15 +362,11 @@ async function begin(input: {
   conversation_id: string | null;
   device: string;
 }): Promise<BeginResult> {
-  return chatCall<BeginResult>("file.begin", input, {
-    path: "/api/chat/file/begin",
-    method: "POST",
-    body: input,
-  });
+  return fileCall<BeginResult>("file.begin", input);
 }
 
 export async function transferState(transferId: string) {
-  return chatCall<{
+  return fileCall<{
     found: boolean;
     state: string;
     bytes_done: number;
@@ -396,11 +374,7 @@ export async function transferState(transferId: string) {
     percent: number;
     missing: number[];
     corrupt: number[];
-  }>(
-    "file.transfer.state",
-    { transfer_id: transferId },
-    { path: `/api/chat/file/transfer?id=${encodeURIComponent(transferId)}`, method: "GET" },
-  );
+  }>("file.transfer.state", { transfer_id: transferId });
 }
 
 async function mark(
@@ -410,16 +384,12 @@ async function mark(
   error?: string,
 ) {
   const body = { transfer_id: transferId, state, transport, error: error ?? null };
-  return chatCall<{ ok: boolean }>("file.transfer.mark", body, {
-    path: "/api/chat/file/mark",
-    method: "POST",
-    body,
-  }).catch(() => ({ ok: false }));
+  return fileCall<{ ok: boolean }>("file.transfer.mark", body).catch(() => ({ ok: false }));
 }
 
 async function commit(transferId: string, fingerprint: string) {
   const body = { transfer_id: transferId, file_sha256: fingerprint };
-  return chatCall<{
+  return fileCall<{
     ok: boolean;
     reason?: string;
     missing?: number[];
@@ -428,14 +398,14 @@ async function commit(transferId: string, fingerprint: string) {
     version_id?: string;
     safety?: string;
     available?: boolean;
-  }>("file.commit", body, { path: "/api/chat/file/commit", method: "POST", body });
+  }>("file.commit", body);
 }
 
 export function useFileEngine() {
   return useQuery<EngineState>({
     queryKey: ["file-engine", "state"],
     queryFn: () =>
-      chatCall<EngineState>("file.state", {}, { path: "/api/chat/file/state", method: "GET" }),
+      fileCall<EngineState>("file.state", {}),
     refetchInterval: 5000,
   });
 }
@@ -445,93 +415,83 @@ export function useFileVersions(fileId: string | null) {
     queryKey: ["file-engine", "versions", fileId],
     enabled: Boolean(fileId),
     queryFn: () =>
-      chatCall(
-        "file.versions",
-        { file_id: fileId },
-        { path: `/api/chat/file/versions?file=${encodeURIComponent(fileId!)}`, method: "GET" },
-      ),
+      fileCall<{ file_id: string; versions: FileVersion[] }>("file.versions", { file_id: fileId }),
   });
 }
 
-/**
- * Ek chunk bhejna. PRIMARY: Rust `POST {BASE}/file/chunk` (HTTP/3 · QUIC).
- * Rust reachable na ho to Bun `/api/chat/file/chunk`. 409 = server ka sha256
- * mismatch → chunk corrupt → wahi chunk dobara (recovery), poori file nahi.
- */
-/** Chunk ack ka asli shape — Rust primary aur Bun fallback, dono. */
+/** Chunk ack ka asli shape (Rust: {"result":{"data":{...}}}). */
 type ChunkAck = {
   bytes_done?: number | string;
   result?: { data?: { bytes_done?: number | string } };
 };
 
-async function putChunk(input: {
-  transferId: string;
-  idx: number;
-  blob: Blob;
-  sha: string;
-  signal: AbortSignal;
-}): Promise<{
-  ok: boolean;
-  bytes_done: number;
-  transport: "rust-quic" | "bun-fallback";
-  corrupt: boolean;
-}> {
+type ChunkOut = { ok: boolean; bytes_done: number; transport: FileRoad; corrupt: boolean };
+
+/** One WebTransport session per upload (Rust + Tokio on the server, QUIC in the browser). null = not open here. */
+async function openChunkSession(): Promise<any | null> {
+  const base = wtBaseUrl();
+  const Ctor = (globalThis as any).WebTransport;
+  if (!base || !Ctor) return null;
+  try {
+    const wt = new Ctor(`${base}/wt/filechunk`);
+    await Promise.race([wt.ready, new Promise((_, no) => setTimeout(() => no(new Error("wt timeout")), 4000))]);
+    return wt;
+  } catch {
+    return null;
+  }
+}
+
+function readAck(status: number, json: ChunkAck | null, road: FileRoad, idx: number): ChunkOut {
+  if (status === 409) return { ok: false, bytes_done: 0, transport: road, corrupt: true };
+  if (status >= 200 && status < 300) {
+    return { ok: true, bytes_done: Number(json?.result?.data?.bytes_done ?? json?.bytes_done ?? 0), transport: road, corrupt: false };
+  }
+  throw new ApiError(`chunk ${idx} reject (${status})`, status, "chunk_failed");
+}
+
+/**
+ * Ek chunk bhejna. Road 1: WebTransport `/wt/filechunk` (one bidirectional QUIC stream per chunk). Road 2: `POST {BASE}/file/chunk`
+ * (HTTP/3) only when the session cannot open or breaks. The SHA-256 of every chunk is required; the server computes its own and a
+ * difference (409) means only that chunk is sent again. A chunk the server already has is answered "done" and is never counted twice.
+ */
+async function putChunk(
+  input: { transferId: string; idx: number; blob: Blob; sha: string; signal: AbortSignal },
+  session: { wt: any | null },
+): Promise<ChunkOut> {
   const token = sessionToken.get();
-  const headers: Record<string, string> = {
-    "content-type": "application/octet-stream",
+  const header: Record<string, string> = {
     "x-transfer-id": input.transferId,
     "x-chunk-index": String(input.idx),
     "x-chunk-sha256": input.sha,
   };
-  if (token) headers["authorization"] = `Bearer ${token}`;
+  if (token) header["authorization"] = `Bearer ${token}`;
 
-  if (BASE) {
+  if (session.wt) {
     try {
-      const res = await fetch(`${BASE}/file/chunk`, {
-        method: "POST",
-        headers,
-        body: input.blob,
-        signal: input.signal,
-      });
-      if (res.status === 409) {
-        return { ok: false, bytes_done: 0, transport: "rust-quic", corrupt: true };
-      }
-      if (res.ok) {
-        const json = (await res.json().catch(() => null)) as ChunkAck | null;
-        return {
-          ok: true,
-          bytes_done: Number(json?.result?.data?.bytes_done ?? json?.bytes_done ?? 0),
-          transport: "rust-quic",
-          corrupt: false,
-        };
-      }
-      if (![404, 501, 502, 503, 504].includes(res.status)) {
-        throw new ApiError(`chunk ${input.idx} reject (${res.status})`, res.status, "chunk_failed");
-      }
+      const bytes = new Uint8Array(await input.blob.arrayBuffer());
+      const stream = await session.wt.createBidirectionalStream();
+      const writer = stream.writable.getWriter();
+      await writer.write(wtFrame(header, bytes));
+      await writer.close();
+      const text = await new Response(stream.readable).text();
+      const answer = JSON.parse(text) as { status: number; body: ChunkAck | null };
+      return readAck(answer.status, answer.body, "webtransport", input.idx);
     } catch (e) {
       if ((e as Error).name === "AbortError") throw e;
-      if (e instanceof ApiError && ![404, 501, 502, 503, 504].includes(e.status)) throw e;
+      if (e instanceof ApiError) throw e;
+      // a broken QUIC session falls to HTTP/3 for the rest of this upload
+      session.wt = null;
     }
   }
 
-  // FALLBACK — Bun 3300, same contract.
-  const res = await fetch(`${BASE}/api/chat/file/chunk`, {
+  const res = await fetch(`${BASE}/file/chunk`, {
     method: "POST",
-    headers,
+    headers: { "content-type": "application/octet-stream", ...header },
     body: input.blob,
     signal: input.signal,
   });
-  if (res.status === 409)
-    return { ok: false, bytes_done: 0, transport: "bun-fallback", corrupt: true };
-  if (!res.ok)
-    throw new ApiError(`chunk ${input.idx} reject (${res.status})`, res.status, "chunk_failed");
   const json = (await res.json().catch(() => null)) as ChunkAck | null;
-  return {
-    ok: true,
-    bytes_done: Number(json?.bytes_done ?? 0),
-    transport: "bun-fallback",
-    corrupt: false,
-  };
+  return readAck(res.status, json, "http3", input.idx);
 }
 
 /**
@@ -617,6 +577,8 @@ export function useFileTransfers(conversationId: string | null = null) {
           resumed = b.resumed;
         }
 
+        const session: { wt: any | null } = { wt: await openChunkSession() };
+        const road = (): FileRoad => (session.wt ? "webtransport" : "http3");
         patch(key, {
           transferId,
           state: "transferring",
@@ -625,9 +587,9 @@ export function useFileTransfers(conversationId: string | null = null) {
           percent: file.size ? Math.min((done / file.size) * 100, 100) : 0,
           detail: resumed
             ? `Connection restored. Resuming from ${Math.floor((done / Math.max(file.size, 1)) * 100)}%`
-            : "Transferring over HTTP/3",
+            : fileRoadWords(session.wt ? "webtransport" : "http3"),
         });
-        await mark(transferId!, "active", "rust-quic");
+        await mark(transferId!, "active", road());
 
         const queue = [...missing].sort((a, b) => a - b);
         const attempts = new Map<number, number>();
@@ -652,13 +614,10 @@ export function useFileTransfers(conversationId: string | null = null) {
             try {
               const buf = await blob.arrayBuffer();
               const sha = await sha256Hex(buf);
-              const out = await putChunk({
-                transferId: transferId!,
-                idx,
-                blob,
-                sha,
-                signal: abort.signal,
-              });
+              const out = await putChunk(
+                { transferId: transferId!, idx, blob, sha, signal: abort.signal },
+                session,
+              );
               if (out.corrupt) {
                 const tries = (attempts.get(idx) ?? 0) + 1;
                 attempts.set(idx, tries);
@@ -678,10 +637,7 @@ export function useFileTransfers(conversationId: string | null = null) {
                   bytesDone: done,
                   percent: file.size ? Math.min((done / file.size) * 100, 100) : 0,
                   transport: out.transport,
-                  detail:
-                    out.transport === "rust-quic"
-                      ? "Transferring over HTTP/3"
-                      : "Fallback path (HTTP/1.1)",
+                  detail: fileRoadWords(out.transport),
                 });
               }
             } catch (e) {
@@ -701,10 +657,15 @@ export function useFileTransfers(conversationId: string | null = null) {
         };
 
         await Promise.all(Array.from({ length: concurrency }, worker));
+        try {
+          session.wt?.close?.();
+        } catch {
+          /* already closed */
+        }
 
         const ctl = controls.current.get(key);
         if (!ctl || ctl.paused || ctl.abort.signal.aborted) {
-          await mark(transferId!, "paused", "rust-quic");
+          await mark(transferId!, "paused", road());
           patch(key, {
             state: "paused",
             detail: "Transfer paused — resume karne par yahin se chalega",
@@ -713,7 +674,7 @@ export function useFileTransfers(conversationId: string | null = null) {
         }
         const fatal = failure as Error | null;
         if (fatal) {
-          await mark(transferId!, "failed", "rust-quic", fatal.message);
+          await mark(transferId!, "failed", road(), fatal.message);
           patch(key, { state: "failed", detail: fatal.message });
           return;
         }
@@ -826,7 +787,7 @@ export function useFileTransfers(conversationId: string | null = null) {
             percent: 0,
             state: "preparing",
             detail: "Selected — resume identity ban rahi hai",
-            transport: "rust-quic",
+            transport: "webtransport",
             transferId: null,
             versionId: null,
             resumed: false,

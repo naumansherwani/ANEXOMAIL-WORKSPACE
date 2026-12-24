@@ -23999,9 +23999,9 @@
   {
    "id": "BL-AWAM-FILES-9",
    "file": "docs/cursor-work/server/rust-engine-install.sh",
-   "must": "\"filex\": {\"public\": False, \"label\": \"filex\", \"procs\": []},",
+   "must": " \"filex\": {\"public\": False, \"label\": \"filex\", \"procs\": [],",
    "status": "ok",
-   "why": "the installer joins filex on the web line"
+   "why": "the installer joins filex on the web line (re-pointed 25 Dec 2026 when the entry got its byte-road hooks; same entry, same strictness)"
   },
   {
    "id": "BL-AWAM-FILES-10",
@@ -24013,9 +24013,58 @@
   {
    "id": "BL-AWAM-FILES-11",
    "file": "docs/claude/ENDPOINT-PACKAGE-MAP.csv",
-   "must": "files.ts,GET,/api/versions,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.versions",
+   "must": "files.ts,GET,/api/versions,business,File engine (resumable big files; Business+),live storage page; Bun files.ts retired 25 Dec 2026 (archive lovable-gold); Rust only,RUST-FIRST,file.versions",
    "status": "ok",
-   "why": "the map says the file doors are on Rust"
+   "why": "the map says the file doors are on Rust and the Bun file is retired (re-pointed 25 Dec 2026 by his 00:44 word, same strictness)"
+  },
+  {
+   "id": "BL-AWAM-FILES-12",
+   "file": "server/rust/filex_glue.rs",
+   "must": "if !c::wanted(idx, &ids(&state, \"missing\"), &ids(&state, \"corrupt\")) {",
+   "status": "ok",
+   "why": "a chunk already stored is answered done and never written or counted twice"
+  },
+  {
+   "id": "BL-AWAM-FILES-13",
+   "file": "server/rust/filex_glue.rs",
+   "must": "pub async fn wt_serve(",
+   "status": "ok",
+   "why": "WebTransport chunk road /wt/filechunk on Rust + Tokio"
+  },
+  {
+   "id": "BL-AWAM-FILES-14",
+   "file": "server/rust/filex_glue.rs",
+   "must": ".header(\"content-security-policy\", \"sandbox; default-src 'none'\")",
+   "status": "ok",
+   "why": "download sandboxed, each chunk checked by SHA-256 before it goes out"
+  },
+  {
+   "id": "BL-AWAM-FILES-15",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "axum::middleware::from_fn(filex_glue::mw)",
+   "status": "ok",
+   "why": "installer joins the byte-road middleware"
+  },
+  {
+   "id": "BL-AWAM-FILES-16",
+   "file": "src/lib/chat-files.ts",
+   "must": "return rpc<T>(procedure, input);",
+   "status": "ok",
+   "why": "every file door Rust only"
+  },
+  {
+   "id": "BL-AWAM-FILES-17",
+   "file": "server/anexochat.ts",
+   "must": "moved_to_rust",
+   "status": "ok",
+   "why": "Bun file engine retired, 410"
+  },
+  {
+   "id": "BL-AWAM-FILES-18",
+   "file": "lanes/retired-lovable.txt",
+   "must": "awam server/routes/files.ts",
+   "status": "ok",
+   "why": "the Lovable files.ts archive copy is kept and checked"
   }
  ]
 }

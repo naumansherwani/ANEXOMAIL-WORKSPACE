@@ -100,6 +100,97 @@ pub fn error_text(s: Option<&str>) -> Option<String> {
     if t.is_empty() { None } else { Some(t) }
 }
 
+// ---- The byte roads (P7.1, his 25 Dec 2026 00:44 word: the Lovable fallback is archived only after the conversion is advanced) ----
+
+/// The WebTransport road for one chunk: one QUIC stream per chunk inside one session per upload.
+pub const WT_PATH: &str = "/wt/filechunk";
+pub const WT_STREAMS: usize = 6;
+pub const WT_HEADER_MAX: usize = 8 * 1024;
+
+pub fn wt_path(path: &str) -> bool {
+    path == WT_PATH
+}
+
+/// The exact length chunk `idx` must have: every chunk is `size` long except the last, which holds the rest.
+/// None = the index is outside the file (before, such a chunk was still written to storage and counted in the upload ledger).
+pub fn chunk_len(idx: i64, count: i64, size: i64, total: i64) -> Option<i64> {
+    if count <= 0 || size <= 0 || total <= 0 || idx < 0 || idx >= count {
+        return None;
+    }
+    if idx < count - 1 {
+        return Some(size);
+    }
+    let last = total - size * (count - 1);
+    if last > 0 && last <= size { Some(last) } else { None }
+}
+
+/// Only an open upload takes chunks.
+pub fn transfer_open(state: &str) -> bool {
+    matches!(state, "active" | "paused")
+}
+
+/// A chunk is written only while the server still wants it (missing or corrupt). A chunk that is already verified answers "done"
+/// without touching storage or the upload ledger (before, sending the same chunk again counted its bytes again).
+pub fn wanted(idx: i64, missing: &[i64], corrupt: &[i64]) -> bool {
+    missing.contains(&idx) || corrupt.contains(&idx)
+}
+
+/// The storage folder comes from the database only; this is a second lock on its shape: <workspace>/<file>/v<n>.
+pub fn prefix_ok(p: &str) -> bool {
+    let parts: Vec<&str> = p.split('/').collect();
+    parts.len() == 3
+        && uuid_ok(parts[0])
+        && uuid_ok(parts[1])
+        && parts[2].len() >= 2
+        && parts[2].len() <= 8
+        && parts[2].starts_with('v')
+        && parts[2][1..].bytes().all(|b| b.is_ascii_digit())
+}
+
+/// The media type a download is sent with. A type a browser could run (a page, a picture made of script, script itself) is sent as
+/// plain bytes; the download also carries nosniff and a sandbox, so a stored file can never act as a page of this site.
+pub fn served_type(stored: &str) -> String {
+    let t = content_type(stored);
+    let base = t.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    let active = [
+        "text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml", "text/javascript",
+        "application/javascript", "application/ecmascript", "text/ecmascript", "application/x-javascript", "text/xsl",
+        "application/wasm", "multipart/x-mixed-replace",
+    ];
+    if active.contains(&base.as_str()) { "application/octet-stream".to_string() } else { t }
+}
+
+/// RFC 6266 Content-Disposition: an ASCII fallback name and the real name in UTF-8 (filename*), so a name in Urdu, Arabic or Chinese
+/// is kept (before, every letter outside ASCII became "_").
+pub fn disposition(name: &str) -> String {
+    let clean: String = name.chars().filter(|ch| !ch.is_control() && !BIDI.contains(ch) && *ch != '/' && *ch != '\\').collect();
+    let clean = clean.trim();
+    let clean = if clean.is_empty() || clean == "." || clean == ".." { "file" } else { clean };
+    let ascii: String = clean
+        .chars()
+        .map(|ch| if ch.is_ascii_alphanumeric() || ".-_ ".contains(ch) { ch } else { '_' })
+        .collect();
+    let mut star = String::new();
+    for b in clean.bytes() {
+        if b.is_ascii_alphanumeric() || b"!#$&+-.^_`|~".contains(&b) {
+            star.push(b as char);
+        } else {
+            star.push_str(&format!("%{b:02X}"));
+        }
+    }
+    format!("attachment; filename=\"{ascii}\"; filename*=UTF-8''{star}")
+}
+
+const BIDI: [char; 11] = [
+    '\u{202A}', '\u{202B}', '\u{202C}', '\u{202D}', '\u{202E}', '\u{2066}', '\u{2067}', '\u{2068}', '\u{2069}', '\u{200E}', '\u{200F}',
+];
+
+/// A reason code from the database, kept only if it is a plain word (it travels back to the screen as a code, never as text).
+pub fn reason_code(s: &str) -> String {
+    let t: String = s.chars().take(40).filter(|ch| ch.is_ascii_alphanumeric() || *ch == '_').collect();
+    if t.is_empty() { "not_available".to_string() } else { t }
+}
+
 /// Plain words for every refusal; never a database message, never a technology word.
 pub fn words(code: &str) -> &'static str {
     match code {
@@ -115,6 +206,13 @@ pub fn words(code: &str) -> &'static str {
         "state_bad" => "This upload state is not known.",
         "detail_too_large" => "The upload note is too long.",
         "not_ready" => "File sharing is not ready yet. Please try again in a minute.",
+        "chunk_bad" => "A part of this file did not arrive correctly. It is being sent again.",
+        "chunk_index_bad" => "A part of this file does not belong to this upload.",
+        "transfer_closed" => "This upload is already finished or stopped. Please start it again.",
+        "too_large" => "This part of the file is too large.",
+        "not_found" => "This file could not be found.",
+        "not_available" => "This file is not ready to download yet.",
+        "blocked" => "This file was blocked by the safety check and cannot be downloaded.",
         _ => "Files could not be reached right now. Please try again.",
     }
 }
@@ -172,5 +270,42 @@ mod tests {
         }
         assert_eq!(PROCS.len(), 10);
         assert!(owns_name("file.versions") && !owns_name("file.context.card") && !owns_name("file."));
+    }
+
+    #[test]
+    fn byte_road_rules() {
+        assert!(wt_path("/wt/filechunk") && !wt_path("/wt/upload") && !wt_path("/wt/filechunks"));
+        let m = 8_388_608;
+        assert_eq!(chunk_len(0, 3, m, 2 * m + 5), Some(m));
+        assert_eq!(chunk_len(2, 3, m, 2 * m + 5), Some(5), "the last chunk holds the rest");
+        assert_eq!(chunk_len(3, 3, m, 2 * m + 5), None, "outside the file");
+        assert_eq!(chunk_len(-1, 3, m, 2 * m + 5), None);
+        assert_eq!(chunk_len(1, 2, m, 3 * m), None, "a last chunk longer than one chunk is a broken plan");
+        assert_eq!(chunk_len(0, 0, m, 0), None);
+        assert!(transfer_open("active") && transfer_open("paused") && !transfer_open("complete") && !transfer_open("failed"));
+        assert!(wanted(2, &[1, 2], &[]) && wanted(4, &[], &[4]) && !wanted(0, &[1], &[2]));
+        let w = "11111111-2222-4333-8444-555555555555";
+        assert!(prefix_ok(&format!("{w}/{w}/v3")));
+        assert!(!prefix_ok(&format!("{w}/../v3")) && !prefix_ok(&format!("/{w}/{w}/v3")) && !prefix_ok(&format!("{w}/{w}/v3/x")));
+        assert!(!prefix_ok(&format!("{w}/{w}/va")));
+    }
+
+    #[test]
+    fn download_headers_are_safe() {
+        assert_eq!(served_type("text/html"), "application/octet-stream");
+        assert_eq!(served_type("image/svg+xml"), "application/octet-stream");
+        assert_eq!(served_type("Text/HTML; charset=utf-8"), "application/octet-stream");
+        assert_eq!(served_type("application/pdf"), "application/pdf");
+        assert_eq!(served_type("nonsense"), "application/octet-stream");
+        let d = disposition("رپورٹ 2026.pdf");
+        assert!(d.starts_with("attachment; filename=\""), "{d}");
+        assert!(d.contains("filename*=UTF-8''%D8%B1"), "{d}");
+        assert!(!disposition("a\"b.pdf").contains("a\"b"), "a quote never breaks the header");
+        assert!(!disposition("x\r\nSet-Cookie: y").contains('\n'));
+        assert!(disposition("\u{202E}fdp.exe").contains("fdp.exe") && !disposition("\u{202E}fdp.exe").contains('\u{202E}'));
+        assert_eq!(disposition(".."), "attachment; filename=\"file\"; filename*=UTF-8''file");
+        assert_eq!(reason_code("blocked"), "blocked");
+        assert_eq!(reason_code("x\"; drop"), "xdrop");
+        assert_eq!(reason_code(""), "not_available");
     }
 }
