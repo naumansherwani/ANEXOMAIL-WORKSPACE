@@ -6,7 +6,7 @@ Web search (24 Dec 2026, honest count: 4 searches, 4 pages read): OONI HTTP/3 me
 
 Rule 52 technology: every road carries TLS 1.3 AES-256-GCM and X25519MLKEM768 first and the Rust WASM kernel check (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal); the law itself is in the database with a SHA-256 AND SHA-512 ledger, forced row level security, ENABLE ALWAYS walls and a DDL guard.
 
-Files of this phase: E275_transport_road_law.sql, CHECK_E275.sql, transport-law.test.ts, rules-gate.py, rules-read.py, AWAM-TRANSPORT-ROAD-LAW-24DEC.md.
+Files of this phase: E275_transport_road_law.sql, CHECK_E275.sql, E276_footer_engine_line_webtransport.sql, CHECK_E276.sql, server/awam-edge/src/main.rs, transport-law.test.ts, rules-gate.py, rules-read.py, AWAM-TRANSPORT-ROAD-LAW-24DEC.md.
 
 P6-1 E275 records WebTransport as the one primary road of the signed-in site (rank 1, UDP).
 P6-2 E275 records HTTP/3 as the fallback when WebTransport is missing (rank 2, UDP).
@@ -20,3 +20,9 @@ P6-9 A SHA-256 AND SHA-512 chained ledger, append-only, checked when written; an
 P6-10 A door for a future technology (transport_road_add275) so a later E-file adds a road without editing E275.
 P6-11 The site test keeps the footer and E275 equal and keeps WebSocket out of the site code.
 P6-12 The gate check TRANSPORT ROAD LAW (in GATE FOREVER) and rules-read.py print the law after every compaction.
+
+His 24 Dec 2026 20:47 PKT word (extension): "ROOT SE BAAND KERO ... FOUNDER KE HUKAM WEBTRANSPORT HAI SIRF FALLBACK HTTPS/3 ... FOOTER PE BHI PRIMARY WEBTRANSPORT LIKHO FALLBACK HTTPS/3"; 20:53: "E276 ... DUNIYA KA ADVANCE LIKHO, BAKI SQL SE CONNECT KERO".
+P6-13 The awam edge refuses HTTP/1.1 (and no-ALPN) for anexomail.com and www.anexomail.com at the root; machine names keep it (server/awam-edge/src/main.rs).
+P6-14 E276_footer_engine_line_webtransport.sql pins footer line 2 "Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback" through the E275 door, SHA-256 AND SHA-512, wall ENABLE ALWAYS, forced RLS, parity of every other line.
+P6-15 E276 transport_footer_roads_agree276: the footer agrees with the live E275 roads; self-audit joins E275 audit and the E225 ledger; DDL guard P0E77.
+P6-16 SiteFooter.tsx and AuthCinema.tsx carry the line word for word; transport-law.test.ts applies the E276 pin over the E275 rows.

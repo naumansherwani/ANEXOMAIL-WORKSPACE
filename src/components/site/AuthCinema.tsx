@@ -18,7 +18,7 @@ const taglines = [
 /* His approved demo (demo/awam-signin-24nov/demo.js), the seven lines exactly. */
 const stack: string[] = [
   "A Rust WebAssembly kernel verifies every answer",
-  "Rust + Tokio + Axum engine",
+  "Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback",
   "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE",
   "TLS 1.3 with AES-256-GCM",
   "X25519MLKEM768 post-quantum key exchange",

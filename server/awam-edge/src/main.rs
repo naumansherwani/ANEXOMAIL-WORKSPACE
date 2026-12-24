@@ -227,7 +227,7 @@ pub fn server_config(certs: Arc<HostCerts>) -> Result<Arc<ServerConfig>, String>
     Ok(Arc::new(c))
 }
 
-pub struct TunnelCfg { pub upstream: SocketAddr, pub px_in: bool, pub max_conn: usize, inner_h2: Arc<ClientConfig>, inner_h1: Arc<ClientConfig>, inner_none: Arc<ClientConfig> }
+pub struct TunnelCfg { pub upstream: SocketAddr, pub px_in: bool, pub max_conn: usize, inner_h2: Arc<ClientConfig>, inner_h1: Arc<ClientConfig>, inner_none: Arc<ClientConfig>, pub h2_only: Vec<String> }
 impl TunnelCfg {
     /// `upstream_root`: an extra trusted root for the inner leg (tests). In production Caddy's Let's Encrypt certificate verifies against the public roots.
     pub fn new(upstream: SocketAddr, px_in: bool, max_conn: usize, upstream_root: Option<CertificateDer<'static>>) -> Result<Self, String> {
@@ -241,8 +241,15 @@ impl TunnelCfg {
             c.alpn_protocols = alpn;
             Ok(Arc::new(c))
         };
-        Ok(TunnelCfg { upstream, px_in, max_conn: max_conn.max(1), inner_h2: mk(vec![b"h2".to_vec()])?, inner_h1: mk(vec![b"http/1.1".to_vec()])?, inner_none: mk(vec![])? })
+        Ok(TunnelCfg { upstream, px_in, max_conn: max_conn.max(1), inner_h2: mk(vec![b"h2".to_vec()])?, inner_h1: mk(vec![b"http/1.1".to_vec()])?, inner_none: mk(vec![])?, h2_only: Vec::new() })
     }
+    /// THE WEBSITE NEVER SPEAKS HTTP/1.1 (his 24 Dec 2026 20:47 PKT order: "ROOT SE BAAND KERO ... WEBTRANSPORT HAI SIRF FALLBACK HTTPS/3",
+    /// SQL E275 forbids http1_1). For the names in this list the TCP road accepts ONLY h2 (the HTTP/2 road of E275, used where UDP is blocked);
+    /// a client that offers http/1.1 or nothing is closed right after the handshake, the website is never served to it.
+    /// Machine doors on other names (mta-sts.<domain> policy fetchers, openpgpkey.<domain>, the payment notice host) keep http/1.1,
+    /// because mail servers and payment notice senders often speak only HTTP/1.1 and refusing them would break mail trust and payments.
+    pub fn with_h2_only(mut self, names: Vec<String>) -> Self { self.h2_only = names.into_iter().map(|n| n.trim().trim_end_matches('.').to_ascii_lowercase()).filter(|n| !n.is_empty()).collect(); self }
+    pub fn must_be_h2(&self, sni: &str, alpn: Option<&[u8]>) -> bool { alpn != Some(&b"h2"[..]) && self.h2_only.iter().any(|n| n == &sni.trim_end_matches('.').to_ascii_lowercase()) }
     fn inner_for(&self, alpn: Option<&[u8]>) -> &Arc<ClientConfig> { match alpn { Some(b"h2") => &self.inner_h2, Some(b"http/1.1") => &self.inner_h1, _ => &self.inner_none } }
 }
 
@@ -262,6 +269,12 @@ async fn tunnel_one(mut tcp: TcpStream, peer: SocketAddr, acceptor: TlsAcceptor,
     let mut inbound = tokio::time::timeout(Duration::from_secs(10), acceptor.accept(tcp)).await.map_err(|_| ())?.map_err(|_| ())?;
     let (alpn, sni) = { let c = inbound.get_ref().1; (c.alpn_protocol().map(|a| a.to_vec()), c.server_name().map(|s| s.to_string())) };
     let sni = sni.ok_or(())?;
+    if t.must_be_h2(&sni, alpn.as_deref()) {
+        static REFUSED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let r = REFUSED.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+        if r <= 5 || r % 1000 == 0 { eprintln!("awam-edge: refused #{r}: {sni} offered {} (the website is WebTransport, HTTP/3, or HTTP/2 where UDP is blocked; never HTTP/1.1)", alpn.as_deref().map(|a| String::from_utf8_lossy(a).into_owned()).unwrap_or_else(|| "no protocol".into())); }
+        return Err(());
+    }
     let name = ServerName::try_from(sni.clone()).map_err(|_| ())?;
     let mut up = tokio::time::timeout(Duration::from_secs(5), TcpStream::connect(t.upstream)).await.map_err(|_| ())?.map_err(|_| ())?;
     let _ = up.set_nodelay(true);
@@ -276,6 +289,11 @@ async fn tunnel_one(mut tcp: TcpStream, peer: SocketAddr, acceptor: TlsAcceptor,
         eprintln!("awam-edge: tunnel #{n}: {sni} client {client} {cipher} alpn {}", alpn.as_deref().map(|a| String::from_utf8_lossy(a).into_owned()).unwrap_or_else(|| "none".into()));
     }
     tokio::io::copy_bidirectional(&mut inbound, &mut outbound).await.map(|_| ()).map_err(|_| ())
+}
+
+/// The website names that never get HTTP/1.1: AWAM_EDGE_H2_ONLY_NAMES (comma list) or, unset, anexomail.com and www.anexomail.com.
+pub fn h2_only_names() -> Vec<String> {
+    std::env::var("AWAM_EDGE_H2_ONLY_NAMES").unwrap_or_else(|_| "anexomail.com,www.anexomail.com".into()).split(',').map(|s| s.to_string()).collect()
 }
 
 /// Every 10 minutes: re-read the directory. A refusal is logged once per distinct message; the old certificate of that host keeps serving.
@@ -307,7 +325,7 @@ pub fn from_env() -> Option<Result<Setup, String>> {
         let (n, bad) = certs.reload(&dir, now_unix())?;
         if !bad.is_empty() { eprintln!("awam-edge: TLS-256: {n} hosts loaded, REFUSED at start: {}", bad.join("; ")); }
         let cfg = server_config(certs.clone())?;
-        Ok(Setup { addr: addr.clone(), certs, cfg, tunnel: Arc::new(TunnelCfg::new(upstream, px, max, None)?), dir })
+        Ok(Setup { addr: addr.clone(), certs, cfg, tunnel: Arc::new(TunnelCfg::new(upstream, px, max, None)?.with_h2_only(h2_only_names())), dir })
     })())
 }
 
@@ -435,6 +453,43 @@ mod tests {
         let tcp = TcpStream::connect(t).await.unwrap();
         let c = client(a256, &[b"h2"], der(&d, "b.test")).connect(ServerName::try_from("b.test").unwrap(), tcp).await.unwrap();
         assert_eq!(c.get_ref().1.peer_certificates().unwrap()[0].as_ref(), der(&d, "b.test").as_ref());
+    }
+
+    #[tokio::test]
+    async fn the_website_name_refuses_http1_and_machine_names_keep_it() {
+        let d = tmp("h2o");
+        if !mkcert(&d, "a.test", "2") || !mkcert(&d, "b.test", "2") { eprintln!("openssl missing: skipped"); return; }
+        let (up, mut seen) = fake_caddy(&d).await;
+        let certs = Arc::new(HostCerts::default()); certs.reload(&d, now_unix()).unwrap();
+        let l = TcpListener::bind("127.0.0.1:0").await.unwrap(); let t = l.local_addr().unwrap();
+        let cfg = TunnelCfg::new(up, false, 100, Some(der(&d, "a.test"))).unwrap().with_h2_only(vec!["A.test.".into(), " ".into()]);
+        assert_eq!(cfg.h2_only, vec!["a.test".to_string()]);
+        tokio::spawn(serve_tunnel(l, server_config(certs).unwrap(), Arc::new(cfg)));
+        let a256 = vec![AES256];
+        // the website name over h2: served
+        let tcp = TcpStream::connect(t).await.unwrap();
+        let mut c = client(a256.clone(), &[b"h2", b"http/1.1"], der(&d, "a.test")).connect(ServerName::try_from("a.test").unwrap(), tcp).await.unwrap();
+        c.write_all(b"ok").await.unwrap(); let mut out = String::new(); let _ = c.read_to_string(&mut out).await; assert_eq!(out, "pong:ok");
+        assert_eq!(seen.recv().await.unwrap().1.as_deref(), Some(&b"h2"[..]));
+        // the website name over http/1.1 only: closed, nothing reaches Caddy
+        let tcp = TcpStream::connect(t).await.unwrap();
+        let mut c = client(a256.clone(), &[b"http/1.1"], der(&d, "a.test")).connect(ServerName::try_from("a.test").unwrap(), tcp).await.unwrap();
+        let _ = c.write_all(b"GET").await; let mut out = String::new(); let _ = tokio::time::timeout(Duration::from_secs(5), c.read_to_string(&mut out)).await;
+        assert_eq!(out, "", "the website was served over HTTP/1.1");
+        // the website name with no protocol at all: closed too
+        let tcp = TcpStream::connect(t).await.unwrap();
+        let mut c = client(a256.clone(), &[], der(&d, "a.test")).connect(ServerName::try_from("a.test").unwrap(), tcp).await.unwrap();
+        let _ = c.write_all(b"GET").await; let mut out = String::new(); let _ = tokio::time::timeout(Duration::from_secs(5), c.read_to_string(&mut out)).await;
+        assert_eq!(out, "");
+        // a machine name (mail policy, payment notices) keeps http/1.1: a second edge whose website name is b.test, asked for a.test
+        let certs = Arc::new(HostCerts::default()); certs.reload(&d, now_unix()).unwrap();
+        let l = TcpListener::bind("127.0.0.1:0").await.unwrap(); let t2 = l.local_addr().unwrap();
+        tokio::spawn(serve_tunnel(l, server_config(certs).unwrap(), Arc::new(TunnelCfg::new(up, false, 100, Some(der(&d, "a.test"))).unwrap().with_h2_only(vec!["b.test".into()]))));
+        let tcp = TcpStream::connect(t2).await.unwrap();
+        let mut c = client(a256, &[b"http/1.1"], der(&d, "a.test")).connect(ServerName::try_from("a.test").unwrap(), tcp).await.unwrap();
+        c.write_all(b"GET").await.unwrap(); let mut out = String::new(); let _ = c.read_to_string(&mut out).await; assert_eq!(out, "pong:GET");
+        assert_eq!(seen.recv().await.unwrap().1.as_deref(), Some(&b"http/1.1"[..]));
+        assert!(seen.try_recv().is_err(), "a refused connection reached Caddy");
     }
 
     #[tokio::test]

@@ -21,6 +21,15 @@ function e275Footer(): Array<[string, string]> {
   return out;
 }
 
+// E276 (his 24 Dec 2026 20:47 word) pins footer line 2 through the E275 door; the live footer = E275 rows with the E276 pin on top.
+const e276 = readFileSync("docs/cursor-work/sql/E276_footer_engine_line_webtransport.sql", "utf8");
+function lawFooter(): Array<[string, string]> {
+  const rows = e275Footer();
+  const pin = /select 2, '([^']+)', '([^']+)',/.exec(e276);
+  if (pin) rows[1] = [pin[1], pin[2]];
+  return rows;
+}
+
 function walk(dir: string, acc: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -34,7 +43,14 @@ describe("transport road law (E275)", () => {
   test("the footer of the site and the footer rows of E275 are word for word equal", () => {
     const site = footerStack();
     expect(site.length).toBe(11);
-    expect(e275Footer()).toEqual(site);
+    expect(lawFooter()).toEqual(site);
+  });
+
+  test("E276: the Backend Engine line says WebTransport primary, HTTP/3 fallback, on the footer and the sign-in panel", () => {
+    const line = "Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback";
+    expect(footerStack()[1]).toEqual(["Backend Engine", line]);
+    expect(readFileSync("src/components/site/AuthCinema.tsx", "utf8")).toContain(`"${line}"`);
+    expect(e276).toContain(`'${line}'`);
   });
 
   test("the HTTP/2 fallback is never written on the footer", () => {

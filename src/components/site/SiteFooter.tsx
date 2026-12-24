@@ -54,7 +54,7 @@ const groups = [
 // Wording decided by the founder (1 Nov 13:53). Technology names must stay true: do not add a name that is not in the code or on the server.
 const stack = [
   { where: "Built into your browser", what: "A Rust WebAssembly kernel verifies every answer" },
-  { where: "Backend Engine", what: "Rust + Tokio + Axum engine" },
+  { where: "Backend Engine", what: "Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback" },
   {
     where: "Advance Network Layer",
     what: "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE",

@@ -23824,9 +23824,9 @@
   {
    "id": "BL-AWAMTR-P6-11",
    "file": "src/lib/transport-law.test.ts",
-   "must": "    expect(e275Footer()).toEqual(site);",
+   "must": "    expect(lawFooter()).toEqual(site);",
    "status": "ok",
-   "why": "P6-11 transport road law (his 24 Dec 2026 20:08 word): footer and E275 equal"
+   "why": "P6-11 transport road law (his 24 Dec 2026 20:08 word): footer and E275 equal; re-pointed openly by his 20:47 word (footer line 2) to the E275 rows with the E276 pin on top, as strict as before"
   },
   {
    "id": "BL-AWAMTR-P6-12",
@@ -23834,6 +23834,34 @@
    "must": "            fail(\"TRANSPORT ROAD LAW\", f\"E275 lost a line of his road law: {_need[:80]}\")",
    "status": "ok",
    "why": "P6-12 transport road law (his 24 Dec 2026 20:08 word): gate reminder"
+  },
+  {
+   "id": "BL-AWAMTR-P6-13",
+   "file": "server/awam-edge/src/main.rs",
+   "must": "    pub fn must_be_h2(&self, sni: &str, alpn: Option<&[u8]>) -> bool {",
+   "status": "ok",
+   "why": "P6-13 HTTP/1.1 refused for the website name at the awam edge (his 24 Dec 2026 20:47 word)"
+  },
+  {
+   "id": "BL-AWAMTR-P6-14",
+   "file": "docs/cursor-work/sql/E276_footer_engine_line_webtransport.sql",
+   "must": "  constraint transport_footer_pin276_no_http2 check (what_text !~* 'http/2|http2|http/1'),",
+   "status": "ok",
+   "why": "P6-14 footer pin E276, never HTTP/2 (his 20:47 word)"
+  },
+  {
+   "id": "BL-AWAMTR-P6-15",
+   "file": "docs/cursor-work/sql/E276_footer_engine_line_webtransport.sql",
+   "must": "create or replace function public.transport_footer_roads_agree276() returns jsonb",
+   "status": "ok",
+   "why": "P6-15 the footer agrees with the live E275 roads"
+  },
+  {
+   "id": "BL-AWAMTR-P6-16",
+   "file": "src/components/site/SiteFooter.tsx",
+   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback\" },",
+   "status": "ok",
+   "why": "P6-16 footer Backend Engine line (his 20:47 word)"
   }
  ]
 }
