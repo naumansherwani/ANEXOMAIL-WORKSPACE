@@ -1119,6 +1119,8 @@ server/rust/evidence_core.rs
 server/rust/evidence_glue.rs
 server/rust/export_core.rs
 server/rust/export_glue.rs
+server/rust/filex_core.rs
+server/rust/filex_glue.rs
 server/rust/ics_core.rs
 server/rust/ics_glue.rs
 server/rust/imip_core.rs

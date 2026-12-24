@@ -316,17 +316,17 @@ dashboard.ts,GET,/api/dashboard/activity,basic,Account / auth / billing / People
 dashboard.ts,GET,/api/dashboard/ai-usage,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,dashboard.ai-usage
 dashboard.ts,GET,/api/dashboard/analytics,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,dashboard.analytics
 dashboard.ts,GET,/api/dashboard/calendar,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,dashboard.calendar
-files.ts,GET,/api/state,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,POST,/api/begin,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,POST,/api/chunk,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,GET,/api/transfer,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,POST,/api/mark,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,POST,/api/commit,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,GET,/api/versions,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,GET,/api/truth,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,GET,/api/safety,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,GET,/api/download,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
-files.ts,POST,/api/download/ack,business,File engine (resumable big files; Business+),live storage page,BUN-ONLY,
+files.ts,GET,/api/state,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.state
+files.ts,POST,/api/begin,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.begin
+files.ts,POST,/api/chunk,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,POST /file/chunk
+files.ts,GET,/api/transfer,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.transfer.state
+files.ts,POST,/api/mark,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.transfer.mark
+files.ts,POST,/api/commit,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.commit
+files.ts,GET,/api/versions,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.versions
+files.ts,GET,/api/truth,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.truth
+files.ts,GET,/api/safety,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.safety.state
+files.ts,GET,/api/download,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,GET /file/download
+files.ts,POST,/api/download/ack,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.download.ack
 founder.ts,GET,/api/founder/overview,founder,founder host only,PP1 #39,BUN-ONLY,
 founder.ts,GET,/api/founder/mailboxes,founder,founder host only,PP1 #39,BUN-ONLY,
 founder.ts,GET,/api/founder/ai-agents,founder,founder host only,PP1 #39,BUN-ONLY,

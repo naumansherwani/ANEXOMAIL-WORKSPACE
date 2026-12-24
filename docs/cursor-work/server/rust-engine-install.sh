@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -235,6 +235,9 @@ CFG={
              "public_call": "public(&proc, &input, &headers)"},
  # meterx (SQL E245, his 16 Dec 2026 06:30 word: O-59 close it now): the monthly transfer meter, read only, every package; dashboard.* = a signed and kernel-verified answer.
  "meterx": {"public": False, "label": "meterx", "procs": ['"dashboard.transfer"']},
+ # filex (P7.1 P7 wave D, his 25 Dec 2026 00:27 word): the ten file.* doors, input checked before SQL, no raw database text, browser evidence only the human steps.
+ # procs khaali JAAN-BOOJH kar (device/dnsauth jaisa): live main.rs ke chat arm mein wohi naam hain; yeh module unhein chat gate se PEHLE pakadta hai.
+ "filex": {"public": False, "label": "filex", "procs": []},
  # photox (SQL E272, his 24 Dec 2026 07:00 word): the profile photo vault at Hub level and above, every package and every member: two sizes (720 + 192) read again from their own
  # bytes, ClamAV on both (fail closed, Tokio join), SHA-256 AND SHA-512, the designation under the photo. me.* = signed, kernel-verified answers.
  "photox": {"public": False, "label": "photox", "procs": ['"me.photo.put"','"me.photo.remove"','"me.photo.get"','"me.photo.meta"','"me.photo.team"','"me.photo.receipt"','"me.photo.history"','"me.photo.export"','"me.designation.set"','"me.designation.history"']},
@@ -918,6 +921,16 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> maxday: Rust ne dashboard.max.day pakda (nakli login 401 = theek).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> maxday: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
         *) echo "   -> maxday: jawab upar dekhein";;
+      esac
+      ;;
+    filex)
+      r="$(probe file.versions '{"input":{}}')"
+      echo "   file.versions (nakli token): $r"
+      case "$r" in
+        *'Please sign in again.'*) echo "   -> filex: Rust ne file.* pakda (nakli login 401 = theek).";;
+        *'"unauthorized"'*) echo "   -> filex: purana chat arm ne jawab diya, filex NAHI juda — patch/build dobara dekhein";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> filex: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
+        *) echo "   -> filex: jawab upar dekhein";;
       esac
       ;;
     meterx)

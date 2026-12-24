@@ -23939,6 +23939,83 @@
    "must": "  if (transport === \"poll\") return { text: \"Updating\", live: false };",
    "status": "ok",
    "why": "P5-11 Max chip says Updating, not a technology sentence"
+  },
+  {
+   "id": "BL-AWAM-FILES-1",
+   "file": "server/rust/filex_glue.rs",
+   "must": "pub fn owns(proc: &str) -> bool {\n    c::owns_name(proc)\n}",
+   "status": "ok",
+   "why": "the ten file.* doors are owned by filex before the old chat arm"
+  },
+  {
+   "id": "BL-AWAM-FILES-2",
+   "file": "server/rust/filex_glue.rs",
+   "must": "if c::uuid_ok(v) { Ok(v.to_string()) } else { Err(code) }",
+   "status": "ok",
+   "why": "every id is a canonical UUID before SQL"
+  },
+  {
+   "id": "BL-AWAM-FILES-3",
+   "file": "server/rust/filex_glue.rs",
+   "must": "eprintln!(\"filex: door {door} failed: code {code}\");",
+   "status": "ok",
+   "why": "a database fault never reaches the screen"
+  },
+  {
+   "id": "BL-AWAM-FILES-4",
+   "file": "server/rust/filex_core.rs",
+   "must": "'\\u{202A}'..='\\u{202E}' | '\\u{2066}'..='\\u{2069}'",
+   "status": "ok",
+   "why": "file names refuse bidirectional override characters"
+  },
+  {
+   "id": "BL-AWAM-FILES-5",
+   "file": "server/rust/filex_core.rs",
+   "must": "pub const CHUNK_MAX: i64 = 16_777_216;",
+   "status": "ok",
+   "why": "chunk size has an upper bound"
+  },
+  {
+   "id": "BL-AWAM-FILES-6",
+   "file": "server/rust/filex_glue.rs",
+   "must": "pub const CLIENT_EVIDENCE: [&str; 2] = [\"selected\", \"uploading\"];",
+   "status": "ok",
+   "why": "a browser writes only the human evidence steps"
+  },
+  {
+   "id": "BL-AWAM-FILES-7",
+   "file": "server/rust/filex_glue.rs",
+   "must": "o.insert(\"_user\".into(), json!(me.id));",
+   "status": "ok",
+   "why": "the caller's ids come from the token only"
+  },
+  {
+   "id": "BL-AWAM-FILES-8",
+   "file": "server/rust/filex_core.rs",
+   "must": "\"not_in_plan\" => \"File sharing is not part of your plan.\",",
+   "status": "ok",
+   "why": "the plan refusal names no plan"
+  },
+  {
+   "id": "BL-AWAM-FILES-9",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"filex\": {\"public\": False, \"label\": \"filex\", \"procs\": []},",
+   "status": "ok",
+   "why": "the installer joins filex on the web line"
+  },
+  {
+   "id": "BL-AWAM-FILES-10",
+   "file": "src/components/app/chat/FileTransfers.tsx",
+   "must": "Files could not be reached right now. Please try again.",
+   "status": "ok",
+   "why": "no endpoint word on the file screen"
+  },
+  {
+   "id": "BL-AWAM-FILES-11",
+   "file": "docs/claude/ENDPOINT-PACKAGE-MAP.csv",
+   "must": "files.ts,GET,/api/versions,business,File engine (resumable big files; Business+),live storage page,RUST-FIRST,file.versions",
+   "status": "ok",
+   "why": "the map says the file doors are on Rust"
   }
  ]
 }

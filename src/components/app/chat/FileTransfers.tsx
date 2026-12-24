@@ -310,7 +310,7 @@ export function FileTransfers({ conversationId = null }: { conversationId?: stri
       {engine.error && (
         <Row>
           <span className="text-muted-foreground">
-            File engine reachable nahi — endpoint /api/chat/file/state.
+            Files could not be reached right now. Please try again.
           </span>
         </Row>
       )}
