@@ -252,6 +252,14 @@
   "AUTH-73": {
    "date": "21 Dec 2026 07:20 PKT",
    "proof": "his Hub SQL paste PROOF deliverability (AD23) CHECK 9 of 9 true and Hub install SAME: domain setup reaches the Hub as counts only, zero Hub code changed"
+  },
+  "AUTH-45": {
+   "date": "14 Dec 2026 05:15 PKT",
+   "proof": "his paste of signin-try.sh: RESULT 16 OK, 0 FAIL (row 1 sign-in try, gate id BL-AWAM-AUTH-78)"
+  },
+  "AUTH-47": {
+   "date": "14 Dec 2026 05:27 PKT",
+   "proof": "his paste: CHECK_E241 9 of 9 OK, archived rows restorable"
   }
  }
 }
