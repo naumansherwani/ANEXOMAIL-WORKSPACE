@@ -799,6 +799,9 @@ for _sf in _sqlnew:
     # 24 Dec 2026 20:29 (E275 on his server: "tuple concurrently updated" on a REVOKE): from E276 every rights statement goes through a retry helper.
     if int(_em.group(1)) >= 276 and re.search(r"\b(revoke|grant)\b[^;]*\bon\b", _lc) and "tuple concurrently updated" not in _lc:
         fail("LIVE-TEXT EDIT", f"{_sf}: grants or revokes rights without the catalog race retry helper (\"tuple concurrently updated\"); E275 stopped on his server on exactly this (24 Dec 2026)")
+    # 24 Dec 2026 21:16 (Gemini's advice on E275): the server's first key exchange is the column law kx_first = 'X25519MLKEM768', never the client helper alone.
+    if int(_em.group(1)) >= 277 and "transport_security_ok275" in _lc and "kx_first = 'x25519mlkem768'" not in _lc:
+        fail("TRANSPORT ROAD LAW", f"{_sf}: uses transport_security_ok275 (a client check that also accepts classic X25519) without the server column law kx_first = 'X25519MLKEM768'; SQL-SUPER-ADVANCE-LAW rule 7 (24 Dec 2026)")
     _cmm = re.search(r"-- CHECK-FILE: (\S+)", "\n".join(_ls))
     if _cmm and os.path.exists(_cmm.group(1)):
         _ct = open(_cmm.group(1), errors="ignore").read().upper()
