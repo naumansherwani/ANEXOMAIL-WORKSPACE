@@ -816,6 +816,7 @@ src/lib/no-two-step.test.ts
 src/lib/notify.ts
 src/lib/nudge-pure.ts
 src/lib/offline.ts
+src/lib/org-export.test.ts
 src/lib/org-export.ts
 src/lib/org-ledger-pure.test.ts
 src/lib/org-ledger-pure.ts

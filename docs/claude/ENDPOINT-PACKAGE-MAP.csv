@@ -433,7 +433,7 @@ org.ts,GET,/api/founder/org/state,founder,founder host only,PP1 #39,BUN-ONLY,
 org.ts,GET,/api/founder/org/list,founder,founder host only,PP1 #39,BUN-ONLY,
 org.ts,POST,/api/founder/org/kill-switch,founder,founder host only,PP1 #39,BUN-ONLY,
 org.ts,POST,/api/founder/org/impersonate,founder,founder host only,PP1 #39,BUN-ONLY,
-org.ts,GET,/api/org/export,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
+org.ts,GET,/api/org/export,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.export.ticket
 org.ts,GET,/api/org/mailboxes,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.mailboxes.create
 org.ts,POST,/api/org/mailboxes,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.mailboxes.create
 people-import.ts,POST,/api/contacts/import,basic,People import,PP1 #10,RUST-FIRST,people.import

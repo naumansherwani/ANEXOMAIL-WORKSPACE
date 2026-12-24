@@ -563,7 +563,10 @@ org.post("/founder/org/impersonate", founderGuard(async (req, res, c) => {
  * Owner only (CAPS: org.export = owner). Real rows from Supabase — jo table
  * nahi hai woh safe() se empty array, koi fake data nahi.
  */
-org.get("/org/export", guard(async (_req, res, c) => {
+// P7.2 AW-DX (SQL E277, his 25 Dec 2026 01:38 word): retired. The export runs on the engine: org.export.ticket (signed org. area,
+// WebTransport primary, HTTP/3 fallback) then GET /rpc/org.export.download. The old body below stays, never run; the Lovable copy is archived.
+org.get("/org/export", (_req, res) => { res.status(410).json({ error: "moved_to_rust" }); });
+org.get("/org/export-retired-p72", guard(async (_req, res, c) => {
   if (!c.org_id) return res.status(404).json({ error: "no_org" });
   if (!roleAllows(c.role, "org.export", c.founder)) {
     return res.status(403).json({ error: "owner_only" });

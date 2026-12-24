@@ -24065,6 +24065,97 @@
    "must": "awam server/routes/files.ts",
    "status": "ok",
    "why": "the Lovable files.ts archive copy is kept and checked"
+  },
+  {
+   "id": "BL-AWAM-DX-1",
+   "file": "docs/cursor-work/sql/E277_org_full_export.sql",
+   "must": "create table if not exists public.org_full_exports277",
+   "status": "ok",
+   "why": "job table append-only, forced RLS, RESTRICTIVE deny, ENABLE ALWAYS walls"
+  },
+  {
+   "id": "BL-AWAM-DX-2",
+   "file": "docs/cursor-work/sql/E277_org_full_export.sql",
+   "must": "create or replace function public.org_full_export_ticket277",
+   "status": "ok",
+   "why": "ticket: owner only, packages table brake, SHA-256 and SHA-512 only"
+  },
+  {
+   "id": "BL-AWAM-DX-3",
+   "file": "docs/cursor-work/sql/E277_org_full_export.sql",
+   "must": "create or replace function public.org_full_export_redeem277",
+   "status": "ok",
+   "why": "ticket used once, never answered back"
+  },
+  {
+   "id": "BL-AWAM-DX-4",
+   "file": "docs/cursor-work/sql/E277_org_full_export.sql",
+   "must": "create or replace function public.org_full_export_page277",
+   "status": "ok",
+   "why": "closed kinds, keyset paging, own company only"
+  },
+  {
+   "id": "BL-AWAM-DX-5",
+   "file": "docs/cursor-work/sql/E277_org_full_export.sql",
+   "must": "create or replace function public.org_full_export_finish277",
+   "status": "ok",
+   "why": "both hashes and hybrid signature shape before done"
+  },
+  {
+   "id": "BL-AWAM-DX-6",
+   "file": "docs/cursor-work/sql/E277_org_full_export.sql",
+   "must": "create event trigger org_fx_ddl_guard277",
+   "status": "ok",
+   "why": "DDL guard, census, selftest, install line, retry helper"
+  },
+  {
+   "id": "BL-AWAM-DX-7",
+   "file": "server/rust/orgexp_core.rs",
+   "must": "pub const RECEIPT_PATH: &str = \"/org/export/receipt\";",
+   "status": "ok",
+   "why": "pure rules with tests"
+  },
+  {
+   "id": "BL-AWAM-DX-8",
+   "file": "server/rust/orgexp_glue.rs",
+   "must": "if proc != \"org.export.ticket\" {",
+   "status": "ok",
+   "why": "signed org. door, WebTransport primary, HTTP/3 fallback"
+  },
+  {
+   "id": "BL-AWAM-DX-9",
+   "file": "server/rust/orgexp_glue.rs",
+   "must": "crate::ansign_glue::sign_statement(c::RECEIPT_PATH",
+   "status": "ok",
+   "why": "streaming ZIP with manifest and receipt signed Ed25519 AND ML-DSA-65"
+  },
+  {
+   "id": "BL-AWAM-DX-10",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "orgexp_glue::mw",
+   "status": "ok",
+   "why": "installer module orgexp, idempotent"
+  },
+  {
+   "id": "BL-AWAM-DX-11",
+   "file": "src/lib/org-export.ts",
+   "must": "const t = await rpc<Ticket>(\"org.export.ticket\", {});",
+   "status": "ok",
+   "why": "ticket through the kernel road, never Bun"
+  },
+  {
+   "id": "BL-AWAM-DX-12",
+   "file": "server/routes/org.ts",
+   "must": "org.get(\"/org/export\", (_req, res) => { res.status(410).json({ error: \"moved_to_rust\" }); });",
+   "status": "ok",
+   "why": "Bun export retired, Lovable copy kept"
+  },
+  {
+   "id": "BL-AWAM-DX-13",
+   "file": "docs/claude/ENDPOINT-PACKAGE-MAP.csv",
+   "must": "org.ts,GET,/api/org/export,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.export.ticket",
+   "status": "ok",
+   "why": "endpoint map RUST-FIRST"
   }
  ]
 }

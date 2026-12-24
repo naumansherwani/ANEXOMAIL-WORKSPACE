@@ -24,7 +24,7 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | Ho chuka | P10 (hissa) | Mail trust, photo vault, settings, key directory | Premium aur Max ke hisse | GREEN (aap ka lafz) | Baqi neeche tarteeb 13 | L: AWL-3 (package code) GREEN |
 | Ho chuka | P12 | Transport ka qanoon | E275, E276, HTTP/1.1 band | GREEN | Kuch nahi | L: AWL-8 (landing par AI ki jagah Coming soon) GREEN 22 Dec |
 | 1 | P7.1 | P7 wave D | Files ke 11 darwaze: WebTransport primary, HTTP/3 fallback; engine Rust + Tokio + Axum | GREEN (25 Dec 01:2x, aap ki paste aur meri live look) | Kuch nahi; Bun files.ts sirf lovable-gold archive | L: AWL-7 (files ka hissa) |
-| 2 | P7.2 | AW-DX | Org ka purana one-click export, signed raseed ki technology par | Code mein nahi (Bun) | Max par "Not available yet" | L: AWL-7 (Bun zero) |
+| 2 | P7.2 | AW-DX | Org ka one-click export: WebTransport primary, HTTP/3 fallback; E277 + signed raseed (Ed25519 AND ML-DSA-65) | Code mein, install baqi (25 Dec) | SQL aur WEB line, phir meri live look | L: AWL-7 (Bun zero) |
 | 3 | K1, K2 | Checklist theek | AUTH-65..72 aur AUTH-73 ki haalat records mein sahi likhna | Sirf records | Purani likhai | K1, K2 |
 | 4 | P7.3 | ORG-S3 role button | Rust ka darwaza aur screen par button | Aadha bana | Demo pehle (aap ki haan) | K4 |
 | 5 | P7.4 | ORG-S3 P-lines ORG-138..146 | Signed head screen par, receipt viewer, since your last visit, key fingerprints, evidence pack, auditor view, public checker | Code mein nahi | ORG-S3 demo v4 (abhi manzoor nahi) | - |
@@ -41,7 +41,7 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | 16 | Trial | Trial zero se dobara | Bilkul aakhir | Code mein nahi | - | - |
 | Aap ka lafz | AWL-9 | SWISS program | Legal aur technical records | Aap ka faisla | - | L: AWL-9 |
 
-PEHLA KAAM AB (tarteeb 2): P7.2 AW-DX, Org ka one-click export (P7.1 GREEN 25 Dec 01:2x).
+PEHLA KAAM AB (tarteeb 2): P7.2 AW-DX code mein (25 Dec 02:xx), install aur live look baqi; phir K1, K2.
 
 ## THE DETAILED TABLE = THE P SERIES BLUEPRINT, ONE TABLE WITH P7.1..P7.6 AND K1..K5 INSIDE (his 25 Dec 00:15 word: "P7.1 KO IS MAIN ADD KERO AUR KSERIES KO BHI PSERIES MAIN ADD KERO EK BANAO TAKAY MUJHE READ KERNE MAIN EASY HO"; his 25 Dec 00:01 word: "HAMESHA P SERIES BLUEPRINT KE NAAM SE MERE PASS SEND KIYA KERO"; audit docs/claude/AWAM-P7-P8-AUDIT-25DEC.md) (state 24 Dec 2026 22:2x PKT; his 22:13 word: "PSERIES YA AWAM KA BLUEPRINT MUJHE ISI TARAH SEND KERO, JIS MAIN KAAM HONE WALA HAI LOOPHOLE WALA BHI IS MAIN SHAMIL KERO ... GATE KO BATA DO JAB YEH UPDATE HOGA GATE KO BHI UPDATE DO")
 
@@ -57,14 +57,14 @@ THE FORMAT (STANDING, gate check P SERIES FORMAT; his 25 Dec 00:16 word: P7.1..P
 | P6 | HTTP/3, AES-256, X25519MLKEM768 | GREEN | Live | Kuch nahi | Koi nahi |
 | P7 | Migration (Lovable gold se Rust), sub-phases P7.1..P7.6 neeche | NAHI | Org, sign-in, Pro ke areas, settings, security, CRM (wave B); ORG-S1, ORG-S2 (saboot wale hisse), ORG-S3 B-lines | Files 11 (P7 wave D); Org export 1, yani one-click export (AW-DX); mail ke hisse (wave E, mailbox ke areas); ORG-S3 ka role button (SQL hai, Rust aur button nahi) aur ORG-138 se 146; ORG-S4 (Hub lane); ANEXOChat ke 141 P11 mein | Files ke darwaze Max par pehle se Rust par chalte hain (25 Dec live); Org export (1) abhi "Not available yet" (Bun fallback band) |
 | P7.1 | Tarteeb #1: P7 wave D, files ke 11 darwaze | GREEN (25 Dec 01:2x) | Aap ki WEB paste (engine 1aedad00d211, src same=867); meri live look Max par: WebTransport /wt/filechunk session 742 ms mein jud gaya aur tukde ki jaanch ka jawab aaya; file.state 200 h3 par; khali id 400 file_id_required; chunk aur download raste saada 400; purana Bun file raasta ab file data nahi deta (404) | Kuch nahi | 13 loophole band (pehle 6, phir 7) |
-| P7.2 | Tarteeb #2: AW-DX, Org ka purana one-click export Rust par (P8 ki signed raseed E250/E253 par) | NAHI | - | /api/org/export abhi Bun par | Max par "Not available yet"; screen nahi badalti |
+| P7.2 | Tarteeb #2: AW-DX, Org ka one-click export, WebTransport primary, HTTP/3 fallback (E277, signed raseed) | NAHI (code mein) | E277 selftest do bar, CHECK 18/18, reverse test, bun 4 pass | Install aur live look | Lovable loopholes L-a..L-h band; founder branch alag |
 | P7.3 | Tarteeb #3: ORG-S3 role button | NAHI (aadha bana) | SQL darwaza org_member_role_set232 | Rust ka darwaza aur screen par button | K4; pehle demo par aap ki haan |
 | P7.4 | Tarteeb #4: ORG-S3 P-lines ORG-138 se 146 (Premium aur Max) | NAHI | - | Signed head screen par, receipt viewer, since your last visit, late state, key fingerprints, evidence pack, password aur repeat export, auditor view, public checker | ORG-S3 demo v4 bana hai, manzoor nahi |
 | P7.5 | Tarteeb #5: P7 wave E, mail ke hisse | NAHI | Mail ke twins bane hue | Translate (apna engine), filter rules, ek message delete, doosre packages par Mark unread, asli received bytes | Jahan screen badle wahan pehle demo |
 | P7.6 | Tarteeb #6: ORG-S4 (ORG-147), Hub ke saath ek darwaza | NAHI | Hub ke demo bane: HUB-DOMAIN-SETUP-RENAME (manzoor), HUB-M5 | Hub lane ka code aur apna install | Kabhi mix nahi |
 | K4 | Khami (loophole): role button aadha bana | NAHI | - | P7.3 mein band hogi | Demo pehle |
 | P7.1 | P7 wave D: files ke 11 darwaze | GREEN | WebTransport primary, HTTP/3 fallback, live dekha (25 Dec 01:2x) | Kuch nahi | 13 loophole band |
-| P7.2 | AW-DX: Org ka purana one-click export, P8 ki signed raseed technology par | NAHI | Naya signed ledger export (E231) GREEN | /api/org/export Rust par; screen nahi badalti | Max par "Not available yet" |
+| P7.2 | AW-DX: Org ka one-click export, signed raseed technology par | NAHI (code mein, install baqi) | E231 signed ledger export GREEN; E277 scratch par GREEN | SQL aur WEB line, meri live look | Max par abhi "Not available yet" install tak |
 | P7.3 | ORG-S3 role button | NAHI (aadha bana) | SQL darwaza org_member_role_set232 | Rust ka darwaza aur screen par button; pehle demo par aap ki haan | K4 |
 | P7.4 | ORG-S3 P-lines ORG-138 se 146 | NAHI | - | Signed head screen par, receipt viewer, since your last visit, late state, key fingerprints, evidence pack, password aur repeat export, auditor view, public checker (Premium aur Max); ORG-S3 demo v4 bana hai, manzoor nahi | Koi nahi |
 | P7.5 | P7 wave E: mail ke hisse | NAHI | Mail twins bane hue | Translate (apna engine), filter rules, ek message delete, doosre packages par Mark unread, asli received bytes; jahan screen badle wahan demo pehle | Koi nahi |
@@ -105,7 +105,7 @@ His words: "AB YEH HAI KAAM KI TARTEEB YEH HAI DALO P SERIES MAIN YEH HAI FINAL 
 | No. | Original sub-phase | Kaam | Haalat | Demo / zaroorat | GREEN kab |
 |---|---|---|---|---|---|
 | P7.1 | P7 wave D | Files ke 11 darwaze (state, begin, chunk, transfer, mark, commit, versions, truth, safety, download, download/ack) | GREEN (25 Dec 01:2x) | Kuch nahi | Kuch nahi |
-| P7.2 | AW-DX | Org ka purana one-click export 1 Rust par, P8 ki signed raseed technology (E250/E253) ke saath | Code mein nahi (Bun) | Screen nahi badalti | Aap ki WEB line + meri live look |
+| P7.2 | AW-DX | Org ka one-click export, WebTransport primary, HTTP/3 fallback, E277 aur signed raseed | Code mein, install baqi | Screen nahi badalti | Aap ki SQL aur WEB line + meri live look |
 | P7.3 | ORG-S3 role button | Rust ka darwaza + screen par button (SQL org_member_role_set232 pehle se) | Aadha bana | Demo pehle (UI law); ORG-S3 demo v4 mojood hai par manzoor nahi | Aap ka demo par haan, phir code |
 | P7.4 | ORG-S3 P-lines ORG-138..146 | Signed head screen par, receipt viewer, since your last visit, late state, key fingerprints, evidence pack, password aur repeat export, auditor view, public checker (Premium aur Max) | Code mein nahi | Wohi ORG-S3 demo v4 | Ek ek line GREEN |
 | P7.5 | P7 wave E | Mail ke hisse: Translate (apna engine), filter rules, ek message delete, doosre packages par Mark unread, asli received bytes | Code mein nahi | Pehle demo jahan screen badle | Bari bari |

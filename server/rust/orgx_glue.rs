@@ -142,15 +142,15 @@ fn org_q(table: &str, select: &str, org: &str) -> String {
 
 /* ------------------------------------------------------------------ ctx */
 
-struct Ctx {
-    id: String,
+pub(crate) struct Ctx {
+    pub(crate) id: String,
     label: String,
-    org: String,
+    pub(crate) org: String,
     role: &'static str,
 }
 
 /// Who is asking, in which organisation, with which role. A revoked, removed or suspended membership does not count. No "first organisation" fallback.
-async fn ctx(token: &str, input: &Value) -> Result<Ctx, Resp> {
+pub(crate) async fn ctx(token: &str, input: &Value) -> Result<Ctx, Resp> {
     let (id, email) = match crate::auth_user(token).await {
         Some(x) => x,
         None => return Err(fail(StatusCode::UNAUTHORIZED, "unauthorized", "unauthorized")),
