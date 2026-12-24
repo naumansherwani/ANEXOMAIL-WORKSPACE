@@ -35,3 +35,13 @@ His words: "YAAD RAKHO PSERIES YA AWAM KA BLUEPRINT MUJHE ISI TARAH SEND KERO, J
 Every awam reply carries the P series with these six columns, P1 to P12, copied from docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md: Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai (detail) | Loophole aur hone wala kaam. Full words, nothing missing. When the table changes, that file changes in the same commit; the gate check P SERIES FORMAT refuses a commit whose table lost a column or a phase.
 
 NAME (his 25 Dec 2026 00:01 word: "HAMESHA P SERIES BLUEPRINT KE NAAM SE MERE PASS SEND KIYA KERO"): in every reply the table carries the heading P SERIES BLUEPRINT.
+
+## WEBTRANSPORT FIRST IN EVERY WORD (his 25 Dec 2026 01:18 PKT word, STANDING; his words: "MERA PURA SYSTEM RUST NAHI BALKAY WEBTRANSPORT HAIN AUR RUST TOKIO AXUM WEBTRANSPORT FALLBACK HTTPS 3 HAI ... MERE SAMNE RUST KA WORD TAB BOLO JAB IS KA LIKHNA HAI MAIN WEBTRANSPORT HAI REPEAT AFTER ME")
+The system is WEBTRANSPORT. The road of every awam answer is: WebTransport primary, HTTP/3 fallback (SQL E276, the footer line under Backend Engine).
+Rust + Tokio + Axum is the ENGINE that serves that road; it is never named as the road and never named first.
+So every reply and every record names the road first and the engine after it:
+  RIGHT: "Files ab WebTransport par hain (HTTP/3 sirf fallback); engine Rust + Tokio + Axum."
+  WRONG: "Files ab sirf Rust par hain." / "Rust par chalta hai."
+Rust is written only where the engine itself is the subject (a Rust file, a Rust test, the engine install line).
+Gate check WEBTRANSPORT FIRST (rules-gate.py): from 25 Dec 2026 01:2x the newest record of CLAUDE.md must say "WebTransport primary" and must not
+say "Rust par" / "on Rust" before it names WebTransport.

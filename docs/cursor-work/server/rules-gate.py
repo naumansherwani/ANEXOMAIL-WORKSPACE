@@ -557,6 +557,21 @@ else:
             fail("REPLY DETAIL SUMMARY", "the NEXT: part of the newest record names an install, a WEB line or a live look; NEXT lists only the code work that comes next (his 23 Dec 21:14 word)")
         if _miss or "SUMMARY:" not in _new:
             fail("REPLY DETAIL SUMMARY", f"the newest record of CLAUDE.md lacks the detail summary or the P series ({', '.join(_miss) or 'SUMMARY:'} missing): his 23 Dec 20:51 law, every reply carries the blueprint P1..P11 table and a detail summary")
+# WEBTRANSPORT FIRST (his 25 Dec 2026 01:18 word, STANDING): the system is WebTransport (primary) with HTTP/3 fallback; Rust + Tokio + Axum is the
+# engine. From 25 Dec 01:2x the newest record says "WebTransport primary" and never names Rust as the road before WebTransport.
+try:
+    _wl = open("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md", errors="ignore").read()
+    if "WEBTRANSPORT FIRST IN EVERY WORD" not in _wl:
+        fail("WEBTRANSPORT FIRST", "his 25 Dec 01:18 law (WebTransport first in every word) is missing from REPLY-DETAIL-SUMMARY-LAW-23DEC.md")
+    _wm = re.match(r"(\d{1,2}) Dec 2026 (\d\d):(\d)", _new or "")
+    if _wm and (int(_wm.group(1)), int(_wm.group(2)), int(_wm.group(3))) >= (25, 1, 2):
+        if "WebTransport primary" not in _new:
+            fail("WEBTRANSPORT FIRST", "the newest record must name the road as 'WebTransport primary' (HTTP/3 fallback), his 25 Dec 01:18 word")
+        _first_wt = _new.find("WebTransport"); _first_rust = min([i for i in (_new.find("Rust par"), _new.find("ON RUST"), _new.find("on Rust")) if i >= 0] or [10**9])
+        if _first_rust < (_first_wt if _first_wt >= 0 else 10**9):
+            fail("WEBTRANSPORT FIRST", "the newest record names Rust as the road before WebTransport; write 'WebTransport primary, HTTP/3 fallback; engine Rust + Tokio + Axum'")
+except NameError:
+    pass
 # P SERIES FORMAT (his 24 Dec 2026 22:13 word, STANDING): the one P series table keeps its six columns and P1..P12, and the law names it.
 _pst_file = "docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md"
 _pst_head = "| Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai (detail) | Loophole aur hone wala kaam |"
@@ -652,7 +667,7 @@ if os.path.exists(_ps):
         if _need not in _pstx:
             fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
