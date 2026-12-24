@@ -151,6 +151,8 @@ $f$;
 
 -- 3b) THE FOOTER MUST AGREE WITH THE LIVE ROADS (E275 data): the line says WebTransport primary, HTTP/3 fallback; the roads table and the
 --     signed-in surface must say the same, HTTP/1.1 and WebSocket must stay forbidden, and every allowed road keeps TLS 1.3 + AES-256 + X25519MLKEM768.
+--     transport_security_ok275 also accepts a client that negotiated classic X25519 (an old browser still connects); the server's FIRST
+--     group is checked here exactly (kx_first = X25519MLKEM768), the same as the E275 table constraint, so a later file can never read it looser.
 create or replace function public.transport_footer_roads_agree276() returns jsonb
 language sql stable security definer set search_path = pg_catalog, public as $f$
   with r as (select * from public.transport_roads275 where retired_at is null)
@@ -160,12 +162,12 @@ language sql stable security definer set search_path = pg_catalog, public as $f$
     'app_order', coalesce((select roads[1] = 'webtransport' and roads[2] = 'http3' from public.transport_surfaces275 where surface = 'app'), false),
     'http1_1_forbidden', not exists (select 1 from r where road = 'http1_1' and allowed),
     'websocket_forbidden', not exists (select 1 from r where road = 'websocket' and allowed),
-    'security_every_road', not exists (select 1 from r where allowed and not public.transport_security_ok275(tls_min, cipher, kx_first)),
+    'security_every_road', not exists (select 1 from r where allowed and not (public.transport_security_ok275(tls_min, cipher, kx_first) and kx_first = 'X25519MLKEM768')),
     'agree', exists (select 1 from r where road = 'webtransport' and allowed and use_when = 'primary' and carrier = 'udp' and rank = 1)
              and exists (select 1 from r where road = 'http3' and allowed and use_when = 'webtransport_missing' and carrier = 'udp' and rank = 2)
              and coalesce((select roads[1] = 'webtransport' and roads[2] = 'http3' from public.transport_surfaces275 where surface = 'app'), false)
              and not exists (select 1 from r where road in ('http1_1', 'websocket') and allowed)
-             and not exists (select 1 from r where allowed and not public.transport_security_ok275(tls_min, cipher, kx_first)))
+             and not exists (select 1 from r where allowed and not (public.transport_security_ok275(tls_min, cipher, kx_first) and kx_first = 'X25519MLKEM768')))
 $f$;
 
 -- 3c) SELF-AUDIT: walls ENABLE ALWAYS, forced RLS, RESTRICTIVE deny, drift EMPTY, roads agree, E275 audit, E225 ledger, the DDL guard.
