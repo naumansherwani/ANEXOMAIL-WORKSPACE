@@ -28,3 +28,8 @@ a WEB line or a live look as work (those are not code work), else no commit.
 ## LOOPHOLE MILE AUTOFIX KER KE EK CLEAN SAAFSUTHRA COMMIT PUSH ... AGAR COMPACT BHI HO JAYE TAB BHI TUM PUSH NAHI KER PAO GAY")
 10. Before every commit: one deep review of all the code of the step, as a user and as an engineer; every loophole found is fixed in the same commit.
 GATE: the newest record (from 23 Dec 2026 22:00) must carry "REVIEW:" with at least one sentence of what was checked and fixed, else no commit.
+
+
+## P SERIES FORMAT (his 24 Dec 2026 22:13 PKT word, STANDING)
+His words: "YAAD RAKHO PSERIES YA AWAM KA BLUEPRINT MUJHE ISI TARAH SEND KERO, JIS MAIN KAAM HONE WALA HAI LOOPHOLE WALA BHI IS MAIN SHAMIL KERO IS SE MALOOM HOTA HAI KE YEH KYA KAAM KERNA HAI BAQI REHTA HAI, YEH MUJHE ANA CHAIYE HAIN GATE KO BATA DO JAB YEH UPDATE HOGA GATE KO BHI UPDATE DO."
+Every awam reply carries the P series with these six columns, P1 to P12, copied from docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md: Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai (detail) | Loophole aur hone wala kaam. Full words, nothing missing. When the table changes, that file changes in the same commit; the gate check P SERIES FORMAT refuses a commit whose table lost a column or a phase.

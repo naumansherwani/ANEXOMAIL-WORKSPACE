@@ -557,6 +557,19 @@ else:
             fail("REPLY DETAIL SUMMARY", "the NEXT: part of the newest record names an install, a WEB line or a live look; NEXT lists only the code work that comes next (his 23 Dec 21:14 word)")
         if _miss or "SUMMARY:" not in _new:
             fail("REPLY DETAIL SUMMARY", f"the newest record of CLAUDE.md lacks the detail summary or the P series ({', '.join(_miss) or 'SUMMARY:'} missing): his 23 Dec 20:51 law, every reply carries the blueprint P1..P11 table and a detail summary")
+# P SERIES FORMAT (his 24 Dec 2026 22:13 word, STANDING): the one P series table keeps its six columns and P1..P12, and the law names it.
+_pst_file = "docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md"
+_pst_head = "| Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai (detail) | Loophole aur hone wala kaam |"
+_pst_txt = open(_pst_file, errors="ignore").read() if os.path.exists(_pst_file) else ""
+if _pst_head not in _pst_txt:
+    fail("P SERIES FORMAT", f"{_pst_file} lost the six-column P series header (Phase, Kaam, Haalat, GREEN hissa, Kya baqi hai, Loophole aur hone wala kaam): his 24 Dec 22:13 word")
+else:
+    _pst_body = _pst_txt.split(_pst_head, 1)[1].split("\n## ", 1)[0]
+    _pst_miss = [f"P{i}" for i in range(1, 13) if not re.search(rf"(?m)^\| P{i} \|(?:[^|]*\|){{5}}\s*$", _pst_body)]
+    if _pst_miss:
+        fail("P SERIES FORMAT", f"the P series table lacks a full six-column row for {', '.join(_pst_miss)}: his 24 Dec 22:13 word, every phase with its remaining work and its loopholes")
+if "P SERIES FORMAT" not in (open(_rlaw, errors="ignore").read() if os.path.exists(_rlaw) else ""):
+    fail("P SERIES FORMAT", f"{_rlaw} lost the P SERIES FORMAT section (his 24 Dec 22:13 word)")
 # LOOPHOLE ZERO (his 24 Dec 2026 05:39 word, STANDING: "GATES KO SUPER DUPER ADVANCE LEVEL STRICT KERO TUMHAY COMMIT NAHI KERNE DAI JAB TAK LOOPHOLE FIX NAHI HO JAYE"):
 # (1) every awam test that belongs to a staged src file is RUN by the gate and must pass; (2) a NEW src/lib file needs a test that names it;
 # (3) from 24 Dec 05:00 the newest record carries LOOPHOLES: and it may not leave one open unless it says HIS WORD NEEDED. No commit otherwise.
@@ -623,7 +636,7 @@ if os.path.exists(_ps):
         if _need not in _pstx:
             fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
