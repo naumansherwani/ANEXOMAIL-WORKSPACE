@@ -10,7 +10,26 @@ His words: "YEH MUJHE LIST AB HER DAFA ANI CHAIYE HAIN YEH JAB TAK 100% GREEN NA
 4. The table below is the one source; it is updated in the same step in which a state changes (his paste or my live Chrome is the proof), then copied into the reply.
 5. Order of work stays the STATUS 22 Dec list in docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md; this table only reports the original phases P1..P11.
 
-## THE TABLE (state 22 Dec 2026 06:5x PKT)
+## THE DETAILED TABLE (state 24 Dec 2026 21:5x PKT, his 21:46 word: "WORDS PURAY LIKHO MISSING WORDS BARDASHT NAHI HOGA ... YEH DETAIL MAIN DEKHO KYA BAQI HAI MUJHE DETAIL MAIN LIKHE DO")
+
+Every remaining item of every older table is kept here word for word; an item leaves this table only with its proof (his paste or my live Chrome) and the date.
+
+| # | Phase | Haalat | GREEN hissa (proof) | Kya baqi hai (detail) |
+|---|---|---|---|---|
+| P1 | Max look | NAHI | Max ka look (rang, aurora, upar ki chalti roshni), rangeen icons, ghari, settings center, tablet par mailbox (24 Dec meri live look 390 aur 820 iframe mein) | aap ki apni 390/820 looks (aap ke apne phone aur tablet par dekhna) |
+| P2 | Test kabhi real nahi (E222 money wall) | GREEN | E222 aap ke server par CHECK all OK | kuch nahi |
+| P3 | Sirf real views, write band (E223) | GREEN | E223 CHECK 13 of 13, readers | kuch nahi |
+| P4 | Kernel har jawab check kare | GREEN | signed answers (Ed25519 aur ML-DSA-65), HMAC, pinned key (24 Dec 11:1x meri live look), SHA-512 pin (24 Dec 19:5x aap ki paste, PROOF pin SAME) | kuch nahi (purani tables mein "pinned key" baqi likha tha; woh 24 Dec ko GREEN hua) |
+| P5 | WebTransport pehle | NAHI | WebTransport live (11 Dec se GREEN); HTTP/3 khuli line code mein (commit 53478fd09) | poll ki wording: code mein aa gayi (screen par sirf "Live" ya "Updating"), aap ki WEB line aur meri live look baqi; Rule 52 ke bache kaam |
+| P6 | HTTP/3, AES-256, X25519MLKEM768 | GREEN | live | kuch nahi |
+| P7 | Migration (Lovable gold se Rust) | NAHI | Org, sign-in, Pro ke areas, settings, security, CRM (wave B) | files 11 (P7 wave D), Org export 1 (AW-DX, one-click export), mail ke hisse (wave E, mailbox areas); ANEXOChat 141 P11 mein hai |
+| P8 | Max aur Premium billing | NAHI | Polar engine, raseedein (payment receipts) | raseed aur grace ki mails (Hub mailbox ke phase mein) |
+| P9 | Sign-up, log aur domain | NAHI | S1 (company account, aap ke 22 Dec 09:21 lafz par), passkey vault (E269) | S2 (company ka naam badalna, AW-RENAME), S3 (Hub, madad aur chhote address), AUTH-76 (aap ki apni company address se sign-in ki koshish, parked), naam ka label (Full legal name + Last name, demo pehle), password ki lambai 6 se 15 (demo pehle), people phases (AW-PEOPLE-A..D: banda jodna, CSV, passkey link se pehla sign-in, chhodne par mail sonpna) |
+| P10 | Premium, Business Pro, Business (restrictions aur skin) | GREEN (aap ke 24 Dec 09:30 lafz par) | mail trust (MTA-STS public 200, DMARC p=reject), photo vault (E272) aur saathiyon ki list (24 Dec 08:58 aap ki paste), settings center, key directory (N5) | Translate (apne engine par), filter rules (naye mail par chalne wale qanoon), slow-down (100% transfer par bari files dheeme, attach_glue.rs CORE FREEZE: aap ki unfreeze line chahiye), Premium skin (apna demo pehle), AW-LIMITS (har package ki had, restrictions sab se aakhir) |
+| P11 | MoQ aur ANEXOChat | NAHI | - | poora phase, sab se aakhir mein (ORG-S4 ke baad): ANEXOChat 141 endpoints Rust par, MoQ |
+| P12 | Transport ka qanoon | GREEN | E275 qanoon, E276 footer line, HTTP/1.1 band (24 Dec 21:16 aap ki paste aur meri live look) | kuch nahi |
+
+## THE OLDER TABLE (state 22 Dec 2026 06:5x PKT, kept as history)
 
 | # | Phase | 100% GREEN | Baqi (what remains) and its turn |
 |---|---|---|---|
