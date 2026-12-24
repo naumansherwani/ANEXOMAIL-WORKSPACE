@@ -4,6 +4,7 @@
  * decides alone. Device-only settings live in this browser (ax.maxdevice.v1) and are painted on <html>.
  * No Bun road: the doors are Rust only (rpc, never rpcOrRest). Awam code only; nothing of the Hub or Founder.
  */
+import { forgetPhotoSettings } from "@/lib/photo-strip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 
@@ -286,7 +287,10 @@ export function useCenterSave() {
   return useMutation({
     mutationFn: (v: { changes: { key: string; value: string }[]; reason: string }) =>
       rpc<{ ok: boolean; count: number; last_seq: number | null; message?: string; error?: string; key?: string }>("settings.centerSave", v),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["max-center"] }),
+    onSuccess: () => {
+      forgetPhotoSettings();
+      return qc.invalidateQueries({ queryKey: ["max-center"] });
+    },
   });
 }
 export function useCenterReset() {

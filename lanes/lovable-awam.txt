@@ -818,6 +818,9 @@ src/lib/passkey.ts
 src/lib/payment-receipt.test.ts
 src/lib/payment-receipt.ts
 src/lib/perf.ts
+src/lib/photo-strip-pure.test.ts
+src/lib/photo-strip-pure.ts
+src/lib/photo-strip.ts
 src/lib/places.test.ts
 src/lib/places.ts
 src/lib/plain-words-2314.test.ts

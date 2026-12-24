@@ -14,6 +14,7 @@ import { SNIFF } from "@/lib/kernel/kernel";
 import { chunkedUpload } from "@/lib/chunked-upload";
 import { PART_BYTES, useChunked } from "@/lib/chunked-upload-pure";
 import { attachErrorText, type AttachLimits } from "@/lib/mail-attachments-core";
+import { cleanPhoto } from "@/lib/photo-strip";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
@@ -39,9 +40,11 @@ export type UploadResult = { id: string; filename: string; size_bytes: number; d
 
 /** Ek file upload; progress 0..100. Reject par `ApiError` (message insaani, code server ka). */
 export async function uploadAttachment(
-  file: File,
+  chosen: File,
   opts: { onProgress?: (pct: number) => void; signal?: AbortSignal } = {},
 ): Promise<UploadResult> {
+  // O-86 (his 24 Dec 2026 05:30 word): on Business Max a photo loses its place and device details here, before it leaves.
+  const file = await cleanPhoto(chosen);
   // WASM kernel pre-flight (Rule 52): asli bytes dekho — exe / naam-bytes mismatch upload se PEHLE rok do. Server phir bhi akhri faisla karta hai.
   void getKernel(); // pehli file par kernel load shuru; tayyar na ho to seedha upload (kabhi rukawat nahi)
   const k = kernelIfReady();

@@ -42,6 +42,7 @@ import { checkCompanyReceipt, companyReceiptFile, companyReceiptWords, type Comp
 import { useLocale } from "@/lib/i18n";
 import { usePasskeyStatus } from "@/lib/passkey";
 import { notify } from "@/lib/notify";
+import { MaxSwitch, useMaxSkin } from "@/components/app/settings/MaxSwitch";
 
 function errWords(e: unknown): string {
   const x = e as Partial<ApiError> | null;
@@ -118,6 +119,7 @@ function CompanyForm({ onMade, only }: { onMade: (setupId: string) => void; only
   const [display, setDisplay] = useState(o.suggest_name ?? "");
   const [local, setLocal] = useState(suggestLocal(o.suggest_name));
   const [signin, setSignin] = useState(showSigninSwitch(o) && o.signin_ready === true);
+  const maxLook = useMaxSkin(); // O-87: the one Max switch on Business Max
   const [check, setCheck] = useState<CompanyCheck | null>(null);
   const [checking, setChecking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -246,6 +248,9 @@ function CompanyForm({ onMade, only }: { onMade: (setupId: string) => void; only
 
       {switchShown ? (
         <label className={`flex min-h-11 items-start gap-3 ${switchUsable ? "" : "opacity-60"}`}>
+          {maxLook ? (
+            <MaxSwitch on={signin && switchUsable} disabled={!switchUsable} onChange={setSignin} label={t("Use this address to sign in")} />
+          ) : (
           <input
             type="checkbox"
             role="switch"
@@ -254,6 +259,7 @@ function CompanyForm({ onMade, only }: { onMade: (setupId: string) => void; only
             disabled={!switchUsable}
             onChange={(e) => setSignin(e.target.checked)}
           />
+          )}
           <span className="min-w-0">
             <span className="ax-label block">{t("Use this address to sign in")}</span>
             <span className="ax-caption block">

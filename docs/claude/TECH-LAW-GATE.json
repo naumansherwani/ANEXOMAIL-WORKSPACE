@@ -23351,6 +23351,55 @@
    "must": "py_compile",
    "status": "ok",
    "why": "the embedded Python patch of rust-engine-install.sh must compile (his 24 Dec 05:01 paste: rc=4, never again) (his 24 Dec 2026 05:01 word: sab jaga ek jaisa toggle, demo v4 ka ek ek code match)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-545",
+   "file": "src/lib/photo-strip-pure.ts",
+   "must": "export function stripPhoto(input: Uint8Array, want: StripWant): StripResult {",
+   "status": "ok",
+   "why": "photo location and device details are removed in the browser before upload (JPEG, PNG, WebP), the picture bytes untouched (his 24 Dec 2026 05:30 word: O-86 aur O-87 ONE GO MAIN GREEN, HAAN HAI MERI for mail-attachments.ts)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-546",
+   "file": "src/lib/photo-strip.ts",
+   "must": "stripPhoto(new Uint8Array(await file.arrayBuffer()), want)",
+   "status": "ok",
+   "why": "the upload road cleans a photo only on Business Max by the two E270 privacy settings; any error sends the file unchanged (his 24 Dec 2026 05:30 word: O-86 aur O-87 ONE GO MAIN GREEN, HAAN HAI MERI for mail-attachments.ts)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-547",
+   "file": "src/lib/mail-attachments.ts",
+   "must": "const file = await cleanPhoto(chosen);",
+   "status": "ok",
+   "why": "every attachment upload passes through the photo cleaner first (his 24 Dec 2026 05:30 word: O-86 aur O-87 ONE GO MAIN GREEN, HAAN HAI MERI for mail-attachments.ts)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-548",
+   "file": "src/components/app/settings/MaxSwitch.tsx",
+   "must": "export function MaxSwitchTrack({ on }: { on: boolean }) {",
+   "status": "ok",
+   "why": "the one Max switch track for rows that are buttons themselves (his 24 Dec 2026 05:30 word: O-86 aur O-87 ONE GO MAIN GREEN, HAAN HAI MERI for mail-attachments.ts)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-549",
+   "file": "src/components/app/premium/PremiumBits.tsx",
+   "must": "<MaxSwitch on={checked} onChange={onChange} label={label} disabled={disabled} />",
+   "status": "ok",
+   "why": "shared toggle wears the one Max switch on Business Max, other packages unchanged (his 24 Dec 2026 05:30 word: O-86 aur O-87 ONE GO MAIN GREEN, HAAN HAI MERI for mail-attachments.ts)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-550",
+   "file": "src/components/app/calendar/WorldClocks.tsx",
+   "must": "<MaxSwitchTrack on={prefs.market} />",
+   "status": "ok",
+   "why": "calendar World clocks switch is the one Max switch on Business Max (his 24 Dec 2026 05:30 word: O-86 aur O-87 ONE GO MAIN GREEN, HAAN HAI MERI for mail-attachments.ts)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-551",
+   "file": "src/components/app/domains/CompanyAccountStep.tsx",
+   "must": "<MaxSwitch on={signin && switchUsable}",
+   "status": "ok",
+   "why": "Domains sign-in switch is the one Max switch on Business Max (his 24 Dec 2026 05:30 word: O-86 aur O-87 ONE GO MAIN GREEN, HAAN HAI MERI for mail-attachments.ts)"
   }
  ]
 }

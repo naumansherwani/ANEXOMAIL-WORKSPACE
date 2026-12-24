@@ -56,3 +56,5 @@ Google Calendar settings, Huawei eye comfort and privacy pages, iPhone notificat
 | V4-39 | One Max switch on every Max settings page, demo v4 .sw values, knob inside the track (MaxSwitch.tsx) | CODE | BL-AWAM-AUTH-538, 542, 543 |
 | V4-40 | Settings look = demo v4: one 1160px column, demo tabs with the Steel to Silver line, search with /, meaning line with Reset this tab, groups inside one card (max-settings-look.ts) | CODE | BL-AWAM-AUTH-539..541 |
 | V4-41 | The Rust installer patch script is compiled by a test before any push | CODE | BL-AWAM-AUTH-544 |
+| V4-42 | Photos sent on Business Max lose location (and device details) by the two privacy settings, cleaned in the browser before upload (O-86) | CODE | BL-AWAM-AUTH-545..547 |
+| V4-43 | Shared switches outside Settings (World clocks, Domains sign-in, shared toggle) use the one Max switch on Business Max (O-87) | CODE | BL-AWAM-AUTH-548..551 |

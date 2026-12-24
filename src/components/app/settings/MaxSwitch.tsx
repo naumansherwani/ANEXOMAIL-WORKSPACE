@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+
+import { MAX_SKIN_ATTR, isMaxSkin } from "@/lib/max-skin-pure";
 
 /**
  * The ONE switch of Business Max (his 24 Dec 2026 05:01 word: "sab jaga pe ek jaise toggle ... toggle ke codes copy
@@ -80,5 +82,32 @@ export function MaxSwitch({
     >
       <span aria-hidden="true" style={st.knob} />
     </button>
+  );
+}
+
+/** True while the page wears the Business Max look (MaxSkin sets the body attribute only for the Max plan). */
+export function useMaxSkin(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const check = () => setOn(isMaxSkin(document.body.getAttribute(MAX_SKIN_ATTR)));
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(document.body, { attributes: true, attributeFilter: [MAX_SKIN_ATTR] });
+    return () => mo.disconnect();
+  }, []);
+  return on;
+}
+
+/**
+ * The Max switch drawn inside a control that is itself the button (a whole row that toggles). Look only,
+ * aria-hidden; the row keeps its own role="switch" and aria-checked (O-87, his 24 Dec 2026 05:30 word).
+ */
+export function MaxSwitchTrack({ on }: { on: boolean }) {
+  const st = maxSwitchStyles(on);
+  return (
+    <span aria-hidden="true" data-ax-max-switch="" style={st.track}>
+      <span style={st.knob} />
+    </span>
   );
 }

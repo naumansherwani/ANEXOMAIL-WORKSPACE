@@ -32,7 +32,7 @@
   "src/lib/compose.ts": "1cce67b88702d4e4303cac69e7647071050eecf97b702439dea4d88bc144531d",
   "src/lib/mail-attachments-core.test.ts": "518b83f98c69db874fdd1133ea2296fd80bfd63dd8873a19f3d81ebb56985d6d",
   "src/lib/mail-attachments-core.ts": "c3ee672255ba4fee6915143d36b2d1d26d421036a7ef1add74b6040c10d77898",
-  "src/lib/mail-attachments.ts": "621cd30b6bbb8875e81bc4374dd741e7f778e0f904edf8b347a969c7c7c64a2f",
+  "src/lib/mail-attachments.ts": "fa1bb494bf5ab5d1a98ea42110e8c1d2c30a9998c326cb2008906c61020ea060",
   "src/lib/mail-identity.ts": "01ed0216e61fb610eb900de5fdb245555ce4dc4230078165cc80b8f979cfd2d5",
   "src/lib/mail-predict.ts": "338586f676d5dbe35800c4fb47df8a8ff70b80f6f491c885b95628e10e83c225",
   "src/lib/mail-rpc.test.ts": "d7eb203ea04402f08d14ffa976e788d7ca4fbdd8c76244e4761cf1e876766210",

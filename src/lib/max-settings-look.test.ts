@@ -99,3 +99,41 @@ describe("the Rust installer patch can never ship with a broken script again (hi
     execFileSync("python3", ["-I", "-m", "py_compile", f], { stdio: "pipe" });
   });
 });
+
+describe("O-87: the switches outside Settings wear the one Max switch on Business Max (his 24 Dec 2026 05:30 word)", () => {
+  test("every shared switch of the awam site uses the Max switch on Max and keeps its old look elsewhere", () => {
+    const worldClocks = read("src/components/app/calendar/WorldClocks.tsx");
+    expect(worldClocks).toContain("<MaxSwitchTrack on={prefs.market} />");
+    expect(worldClocks).toContain('"relative h-5 w-9 shrink-0 rounded-full transition-colors"');
+    const bits = read("src/components/app/premium/PremiumBits.tsx");
+    expect(bits).toContain("<MaxSwitch on={checked} onChange={onChange} label={label} disabled={disabled} />");
+    expect(bits).toContain("const maxLook = useMaxSkin();");
+    const company = read("src/components/app/domains/CompanyAccountStep.tsx");
+    expect(company).toContain("<MaxSwitch on={signin && switchUsable}");
+  });
+
+  test("no other switch is left in the awam screens", () => {
+    const out = execFileSync("grep", ["-rl", 'role="switch"', "src/components", "src/routes"], { encoding: "utf8" })
+      .split("\n")
+      .filter(Boolean)
+      .filter((f) => !f.endsWith(".test.ts") && !f.startsWith("src/routes/app.founder"))
+      .sort();
+    expect(out).toEqual([
+      "src/components/app/calendar/WorldClocks.tsx",
+      "src/components/app/domains/CompanyAccountStep.tsx",
+      "src/components/app/premium/PremiumBits.tsx",
+      "src/components/app/settings/MaxSwitch.tsx",
+    ]);
+  });
+});
+
+describe("O-86 is wired into the one upload road", () => {
+  test("uploadAttachment cleans a photo first; a save forgets the cached switches", () => {
+    const up = read("src/lib/mail-attachments.ts");
+    expect(up).toContain("const file = await cleanPhoto(chosen);");
+    expect(read("src/lib/max-settings-center.ts")).toContain("forgetPhotoSettings();");
+    const clean = read("src/lib/photo-strip.ts");
+    expect(clean).toContain("isMaxSkin(document.body.getAttribute(MAX_SKIN_ATTR))");
+    expect(clean).toContain("return file;");
+  });
+});

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { MaxSwitch, useMaxSkin } from "@/components/app/settings/MaxSwitch";
+
 /** Phase 29 — shared premium-experience primitives. Presentation only. */
 
 export function Toggle({
@@ -17,6 +19,8 @@ export function Toggle({
   disabled?: boolean;
   disabledNote?: string;
 }) {
+  // O-87: on Business Max this shared switch is the ONE Max switch (demo v4); every other package keeps it as before.
+  const maxLook = useMaxSkin();
   return (
     <div className="flex items-start gap-3 rounded-xl border border-border bg-card px-3 py-3">
       <span className="min-w-0 flex-1">
@@ -25,6 +29,9 @@ export function Toggle({
           {disabled && disabledNote ? disabledNote : hint}
         </span>
       </span>
+      {maxLook ? (
+        <MaxSwitch on={checked} onChange={onChange} label={label} disabled={disabled} />
+      ) : (
       <button
         type="button"
         role="switch"
@@ -46,6 +53,7 @@ export function Toggle({
           }
         />
       </button>
+      )}
     </div>
   );
 }

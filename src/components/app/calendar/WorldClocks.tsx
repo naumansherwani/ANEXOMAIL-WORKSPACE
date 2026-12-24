@@ -14,6 +14,7 @@ import { tripPhase } from "@/lib/travel";
 import { driftMatters, useClockHealth } from "@/lib/useClockHealth";
 import { cityOf, fmtTimeIn, useClockPref, zoneCity } from "@/lib/timeFormat";
 import { cn } from "@/lib/utils";
+import { MaxSwitchTrack, useMaxSkin } from "@/components/app/settings/MaxSwitch";
 
 const MAX_CLOCKS = 6;
 
@@ -76,6 +77,7 @@ function offsetWord(now: Date, tz: string): string {
 export function WorldClocks({ className }: { className?: string }) {
   useClockPref();
   const prefs = useCalPrefs();
+  const maxLook = useMaxSkin(); // O-87: the Max switch on Business Max, the old look elsewhere
   const save = useSaveCalPrefs();
   const [now, setNow] = useState<Date | null>(null);
   const [q, setQ] = useState("");
@@ -389,6 +391,9 @@ export function WorldClocks({ className }: { className?: string }) {
                   Tokyo. Regular weekday hours only; holidays are not checked.
                 </span>
               </span>
+              {maxLook ? (
+                <MaxSwitchTrack on={prefs.market} />
+              ) : (
               <span
                 aria-hidden="true"
                 className={cn(
@@ -403,6 +408,7 @@ export function WorldClocks({ className }: { className?: string }) {
                   )}
                 />
               </span>
+              )}
             </button>
             <BillingDeadline here={here} now={now} className="mt-2" />
             <TripCard here={here} className="mt-2" />
