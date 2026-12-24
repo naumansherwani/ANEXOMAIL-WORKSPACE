@@ -179,6 +179,7 @@ export function MaxSettingsCenter({ tab, tabs }: { tab: string; tabs?: React.Rea
 export function MaxSettingsHead() {
   return (
     <div>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap" precedence="default" />
       <h1 className="mxs-h1">Settings</h1>
       <p className="mxs-sub">Business Max · your own and your company&apos;s settings in one place.</p>
     </div>

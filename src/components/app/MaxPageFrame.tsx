@@ -28,6 +28,8 @@ export function MaxPageFrame({ frame }: { frame: MaxFrame }) {
   }, [frame]);
   return (
     <div ref={ref} data-ax-max-frame="" className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-ax-5 py-3">
+      {/* the Ice caps face loads here too, so a folder opened directly never falls back to another font */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap" precedence="default" />
       <p data-ax-max-title="">{frame.name}</p>
       <p data-ax-max-why="" title={frame.purpose}>
         <span className="sr-only">What this is for: </span>

@@ -137,3 +137,18 @@ describe("O-86 is wired into the one upload road", () => {
     expect(clean).toContain("return file;");
   });
 });
+
+test("the Settings Center name wears the Max folder look (Ice caps with the A logo side lines, his 24 Dec 06:02 word)", () => {
+  const css = maxSettingsCss();
+  expect(css).toContain("[data-ax-max-settings] .mxs-h1{display:flex");
+  expect(css).toContain("letter-spacing:.3em;text-transform:uppercase;color:var(--mxs-ice)");
+  expect(css).toContain("[data-ax-max-settings] .mxs-h1::before,[data-ax-max-settings] .mxs-h1::after{content:\"\"");
+  expect(css).toContain("linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat");
+});
+
+test("the Ice caps face is loaded by the folder frame and the settings head themselves", () => {
+  const frame = readFileSync("src/components/app/MaxPageFrame.tsx", "utf8");
+  const head = readFileSync("src/components/app/settings/MaxSettingsCenter.tsx", "utf8");
+  for (const f of [frame, head]) expect(f).toContain("family=Montserrat:wght@600&display=swap\" precedence=\"default\"");
+});
+

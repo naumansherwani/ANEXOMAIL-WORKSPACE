@@ -23449,6 +23449,34 @@
    "must": "## The table",
    "status": "ok",
    "why": "Settings Center features by package for the P10 restrictions, matched with cards and footer (his 24 Dec 2026 05:55 word: 12 HOURS 24 HOURS, CITY AUR AREA AUTO DETECT, NO MOCK, NO FAKE TIME; package table)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-559",
+   "file": "src/lib/max-settings-look.ts",
+   "must": "letter-spacing:.3em;text-transform:uppercase;color:var(--mxs-ice)",
+   "status": "ok",
+   "why": "Settings Center name in Max Ice caps (his 24 Dec 06:02 word) (his 24 Dec 2026 06:02 word: Settings Center same colours and side lines as every Max folder)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-560",
+   "file": "src/lib/max-settings-look.ts",
+   "must": ".mxs-h1::before,${S} .mxs-h1::after{content:\"\"",
+   "status": "ok",
+   "why": "A logo side lines on the Settings name (his 24 Dec 2026 06:02 word: Settings Center same colours and side lines as every Max folder)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-561",
+   "file": "src/components/app/MaxPageFrame.tsx",
+   "must": "family=Montserrat:wght@600&display=swap\" precedence=\"default\"",
+   "status": "ok",
+   "why": "folder frame loads its own Ice caps face (his 24 Dec 2026 06:02 word: Settings Center same colours and side lines as every Max folder)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-562",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "family=Montserrat:wght@600&display=swap\" precedence=\"default\"",
+   "status": "ok",
+   "why": "settings head loads its own Ice caps face (his 24 Dec 2026 06:02 word: Settings Center same colours and side lines as every Max folder)"
   }
  ]
 }

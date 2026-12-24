@@ -33,7 +33,12 @@ export function maxSettingsCss(): string {
     `${S}{--mxs-fg:${t.fg};--mxs-mute:${t.mute};--mxs-line:${t.line};--mxs-pri:${t.pri};--mxs-sky:${t.sky};--mxs-ice:${t.ice};--mxs-card:${t.card};color:var(--mxs-fg)}`,
     // .wrap{max-width:1160px;margin:0 auto} - the tabs, the meaning line and the card share ONE left edge.
     `${S} .mxs-wrap{box-sizing:border-box;width:100%;max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}`,
-    `${S} .mxs-h1{font:600 24px/1.25 "Space Grotesk",Inter,system-ui,sans-serif;margin:0;color:var(--mxs-fg)}`,
+    // HIS 24 Dec 2026 06:02 word: the Settings Center wears the same page name as every other Max folder (People, Org...):
+    // Ice caps letters with the A logo side lines, the very values of max-skin-pure.ts maxFrameCss (copied, not shared).
+    `${S} .mxs-h1{display:flex;align-items:center;gap:10px;margin:0;font:600 15px/1.3 Montserrat,Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--mxs-ice);white-space:nowrap}`,
+    `${S} .mxs-h1::before,${S} .mxs-h1::after{content:"";flex:none;width:22px;height:4px;background:linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat}`,
+    `${S} .mxs-h1::before{-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}`,
+    `${S} .mxs-h1::after{margin-left:-.3em;-webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}`,
     `${S} .mxs-sub{color:var(--mxs-mute);font-size:13px;margin:4px 0 14px}`,
     // .search
     `${S} .mxs-search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--mxs-card);border:1px solid var(--mxs-line);border-radius:12px;padding:0 12px;min-height:44px;color:var(--mxs-mute);margin-bottom:12px}`,
