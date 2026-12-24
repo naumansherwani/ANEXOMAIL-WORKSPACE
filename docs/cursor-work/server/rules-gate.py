@@ -449,6 +449,12 @@ if "--staged" in sys.argv:
     try:
         _r = _j3.load(open(".git/rules-read-receipt.json"))
         _age = _t3.time() - _r["time"]
+        import hashlib as _hw
+        _wl_sha = _hw.sha256(open("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md", "rb").read()).hexdigest() if os.path.exists("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md") else ""
+        if not _r.get("webtransport_law"):
+            fail("RULES NOT READ", "the receipt does not prove the WEBTRANSPORT FIRST law was read (his 25 Dec 01:18 word): run python3 docs/cursor-work/server/rules-read.py and READ it; the system is WebTransport primary, HTTP/3 fallback, Rust is only the engine")
+        elif _r["webtransport_law"] != _wl_sha and "docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md" not in staged:
+            fail("RULES NOT READ", "the reply law changed after the last rules-read: run rules-read.py again and READ it")
         if _age > 7200: fail("RULES NOT READ", "receipt is older than 2 hours: run python3 docs/cursor-work/server/rules-read.py and READ its output (RESUME-POINT, TECH-FIRST-PROTOCOL, CURRENT.md, open technologies)")
     except Exception:
         fail("RULES NOT READ", "no receipt: after a compaction or new chat run python3 docs/cursor-work/server/rules-read.py FIRST and READ its output; the phase technology in the blueprint is the founder's, not optional")
@@ -570,6 +576,15 @@ try:
         _first_wt = _new.find("WebTransport"); _first_rust = min([i for i in (_new.find("Rust par"), _new.find("ON RUST"), _new.find("on Rust")) if i >= 0] or [10**9])
         if _first_rust < (_first_wt if _first_wt >= 0 else 10**9):
             fail("WEBTRANSPORT FIRST", "the newest record names Rust as the road before WebTransport; write 'WebTransport primary, HTTP/3 fallback; engine Rust + Tokio + Axum'")
+    # added lines of the P series table and the resume files may never name Rust as the road before WebTransport
+    for _wf in ("docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md", "docs/claude/RESUME-POINT.md", "docs/claude/WORKING-NOW.md"):
+        if _wf in staged:
+            for _ln in sh("git", "diff", "--cached", "-U0", "--", _wf).splitlines():
+                if _ln.startswith("+") and not _ln.startswith("+++"):
+                    _ir = min([i for i in (_ln.find("Rust par"), _ln.find("on Rust"), _ln.find("ON RUST")) if i >= 0] or [10**9])
+                    _iw = _ln.find("WebTransport")
+                    if _ir < 10**9 and (_iw < 0 or _ir < _iw) and _ln[1:3] not in ("25", "24", "23", "22", "21", "20", "19", "18", "17", "16", "15", "14", "13", "12", "11", "10"):
+                        fail("WEBTRANSPORT FIRST", f"{_wf}: a new line names Rust as the road before WebTransport: {_ln[1:120]!r}; write 'WebTransport primary, HTTP/3 fallback; engine Rust + Tokio + Axum'")
 except NameError:
     pass
 # P SERIES FORMAT (his 24 Dec 2026 22:13 word, STANDING): the one P series table keeps its six columns and P1..P12, and the law names it.
