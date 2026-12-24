@@ -1,4 +1,6 @@
 # AWAM OPEN GAPS AND BUG LIST (his 11 Dec 2026 21:2x PKT word: "ITNAY BUGS HAIN ... YEH SARAY BUGS KI LIST REPO MAIN BANAO ... MUJHE LINE MILE KE AWAM KA MASLA TOP PRIORITY PE SOLVE HAI")
+> CURRENT STATE (25 Dec 2026 04:5x): docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md is the one list of what is still open (9 surprises S1..S9). This file below is the history log.
+
 THE RULE (standing, from this record on): this file is the ONE list of every known awam gap. Replies to him do NOT repeat a long "what is not in code and why" section. A reply says what was done, gives the install line, and ends with ONE line: "Open list: docs/claude/AWAM-OPEN-GAPS-BUG-LIST-11DEC.md (N open)". Awam problems are fixed first, in code, by Claude (AUTOFIX law); an item stays OPEN here only when it needs HIS word, HIS hands, HIS numbers, a later phase or a live event. Every fix is moved to the FIXED table with its proof. New gaps are appended here in the same step they are found. Keep this file the shortest honest list.
 
 ## FIXED (newest first)

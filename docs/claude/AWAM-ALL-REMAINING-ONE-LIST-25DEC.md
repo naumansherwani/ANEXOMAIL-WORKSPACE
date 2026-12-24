@@ -1,0 +1,39 @@
+
+# AWAM: SAB BAQI KAAM, EK HI LIST (25 Dec 2026 04:5x PKT)
+
+His 04:45 word: "MUJHE EK HI BAR MAIN BATAO KE KITNE SURPRISES MERE LIYE AUR HAIN".
+How it was made: every line of the awam footer (SiteFooter.tsx, printed by tech-first.sh) was matched against the code
+today, and every line of docs/claude/AWAM-OPEN-GAPS-BUG-LIST-11DEC.md was checked again. That old list is an append log
+with many closed lines in it; for the CURRENT state this file wins. ANEXOChat (and Media over QUIC) comes in its own
+turn (P11) by his word and is not counted as a surprise.
+
+## A. Footer ka vaada jo code mein abhi poora nahi (Claude ka kaam) = 6
+
+| No. | Kya | Asal haalat | Kab |
+|---|---|---|---|
+| S1 | K11: purane server ka raasta | 583 jagah, 119 files (gate count, sirf neeche ja sakta hai). Seedhi purani calls: sign-in session (auth.tsx /api/auth/session), checkout status (checkout.done.tsx), support access page (app.consent.tsx), glitch report | 3b, agla |
+| S2 | Files ka download WebTransport par nahi | Engine mein WebTransport download darwaza hi nahi hai. /file/download aur /file/attach/get dono HTTP/3 par hain. Upload: Business aur upar ki bari files WebTransport par (/wt/upload), ANEXOChat tukde WebTransport par (/wt/filechunk); lekin mail attachment ka seedha upload, chat attachment aur appeal evidence XHR se HTTP/3 par | K11 ke saath |
+| S3 | "Kernel har jawab jaanchta hai" har jawab par nahi | Signed: dashboard, org, mail, calendar, crm, work, people, analytics, team, security, contacts, workspace, storage, companies, search, file, session, me, settings, sign-in doors, 5 billing doors, movein. Bina signature: booking, account, caldav, signx, emoji, commit, locale, appeal, support, status, perf, aur baqi billing doors (state, invoices, methods, portal, intent, changePlan, tax) | K11 ke saath |
+| S4 | IETF WIMSE | Sirf do engines ke beech checkout call par, aur woh bhi observe mode mein (sirf likhta hai, rokta nahi) | K11 ke baad |
+| S5 | 100% transfer par slow-down | Meter live hai; 100% par bari files dheemi karna attach_glue.rs mein hai jo CORE FREEZE hai | Aap ki unfreeze line |
+| S6 | Lock wali mail device par kholna (N2) | Code install hai, live kabhi nahi dekha, kyun ke test account ke paas verified domain par company mailbox nahi | Pehli asli company mailbox par |
+
+## B. Chhoti screen ki baatein jo khuli hain = 3
+
+| No. | Kya | Kis par ruka |
+|---|---|---|
+| S7 | O-65: seat "held" ho to invite par saada jumla nahi, general error aata hai | Claude ka chhota kaam (P7.3 ke saath) |
+| S8 | O-50: Outbox ka jumla "until the server confirms delivery" | CORE FREEZE, aap ka lafz |
+| S9 | O-52: Security centre ka score 100 se shuru hota hai | Aap ka faisla |
+
+## C. Sirf aap ke haath = 4
+Firefox aur Safari ki look; aap ki apni 390/820 looks; Storage Box ke automatic snapshots (0 of 10); test account par passkey ka step (O-14, aap ka faisla).
+
+## D. Pehle se order mein (surprise nahi)
+P7.3 role button (demo v2 tayyar), P7.4, P7.5, P7.6, P9.2 to P9.4, P8 raseed aur grace mails, P10 baqi (Translate, filter rules, Premium skin, AW-LIMITS), P11 ANEXOChat aur MoQ.
+
+## E. Footer ki lines jo aaj sach hain (dekha hua)
+TLS 1.3 AES-256-GCM aur X25519MLKEM768 (P6); Ed25519 + ML-DSA (answers par, P4); OpenPGP PQC keys aur key log; MTA-STS aur DMARC; passkeys aur DBSC; PostgreSQL 16 (aap ka 17.6), RLS, hash chains, Merkle RFC 9162; website: React 19, TypeScript, TanStack Router, Vite 8, Tailwind 4, Radix, Framer Motion (12 files), GSAP (2 files), Three.js (11 files); Storage Box par attachments aur ClamAV.
+
+## Total
+Surprise (A + B) = 9. Is ke ilawa koi cheez baad mein nikli to woh Claude ki ghalti hai; S1 ka count gate har commit par ginta hai.
