@@ -12,11 +12,13 @@ turn (P11) by his word and is not counted as a surprise.
 | No. | Kya | Asal haalat | Kab |
 |---|---|---|---|
 | S1 | K11: purane server ka raasta | 583 jagah, 119 files (gate count, sirf neeche ja sakta hai). Seedhi purani calls: sign-in session (auth.tsx /api/auth/session), checkout status (checkout.done.tsx), support access page (app.consent.tsx), glitch report | 3b, agla |
-| S2 | Files ka download WebTransport par nahi | Engine mein WebTransport download darwaza hi nahi hai. /file/download aur /file/attach/get dono HTTP/3 par hain. Upload: Business aur upar ki bari files WebTransport par (/wt/upload), ANEXOChat tukde WebTransport par (/wt/filechunk); lekin mail attachment ka seedha upload, chat attachment aur appeal evidence XHR se HTTP/3 par | K11 ke saath |
+| S2 | BAND (25 Dec 09:2x live): files ka download ab WebTransport primary (/wt/attachdown), HTTP/3 fallback, har tukda SHA-256 AND SHA-512 aur RFC 9162 saboot ke saath (K11.1, meri live Chrome jaanch) | - | Ho gaya |
 | S3 | "Kernel har jawab jaanchta hai" har jawab par nahi | Signed: dashboard, org, mail, calendar, crm, work, people, analytics, team, security, contacts, workspace, storage, companies, search, file, session, me, settings, sign-in doors, 5 billing doors, movein. Bina signature: booking, account, caldav, signx, emoji, commit, locale, appeal, support, status, perf, aur baqi billing doors (state, invoices, methods, portal, intent, changePlan, tax) | K11 ke saath |
 | S4 | IETF WIMSE | Sirf do engines ke beech checkout call par, aur woh bhi observe mode mein (sirf likhta hai, rokta nahi) | K11 ke baad |
 | S5 | 100% transfer par slow-down | Meter live hai; 100% par bari files dheemi karna attach_glue.rs mein hai jo CORE FREEZE hai | Aap ki unfreeze line |
 | S6 | Lock wali mail device par kholna (N2) | Code install hai, live kabhi nahi dekha, kyun ke test account ke paas verified domain par company mailbox nahi | Pehli asli company mailbox par |
+
+| S10 | DELETE MEANS DELETE (his first-day promise, 25 Dec 09:41) | E24 request + 7 din + cancel live; asli mitana sirf founder haath se SQL Editor mein; files, Storage Box, backups nahi mitte; receipt nahi | K11.7, K11.1 ke foran baad |
 
 ## B. Chhoti screen ki baatein jo khuli hain = 3
 
@@ -36,7 +38,7 @@ P7.3 role button (demo v2 tayyar), P7.4, P7.5, P7.6, P9.2 to P9.4, P8 raseed aur
 TLS 1.3 AES-256-GCM aur X25519MLKEM768 (P6); Ed25519 + ML-DSA (answers par, P4); OpenPGP PQC keys aur key log; MTA-STS aur DMARC; passkeys aur DBSC; PostgreSQL 16 (aap ka 17.6), RLS, hash chains, Merkle RFC 9162; website: React 19, TypeScript, TanStack Router, Vite 8, Tailwind 4, Radix, Framer Motion (12 files), GSAP (2 files), Three.js (11 files); Storage Box par attachments aur ClamAV.
 
 ## Total
-Surprise (A + B) = 9. Is ke ilawa koi cheez baad mein nikli to woh Claude ki ghalti hai; S1 ka count gate har commit par ginta hai.
+Surprise (A + B) = 9 (S2 band hua, S10 delete means delete juda, 25 Dec 09:4x). Is ke ilawa koi cheez baad mein nikli to woh Claude ki ghalti hai; S1 ka count gate har commit par ginta hai.
 
 ## HIS 25 Dec 2026 05:19 WORD: EMAIL ATTACHMENT TECHNOLOGY (STANDING)
 "SQL MAIN YAAD KERO MERE WORDS EMAIL ATTACHMENT WEBTRANSPORT, TOKIO, AXUM, RUST, HASHES AUR JITNE BHI WEBSEARCH MAIN THAY SAB WOH USE PE EMAIL ATTACHMENT HOGA."
