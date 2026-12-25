@@ -91,8 +91,9 @@ function Benchmark({ c }: { c: Card }) {
   );
 }
 
-export function DeskKeyCopy() {
-  const [v, setV] = useState<View<Card> | null>(null); const alive = useRef(true);
+/** seed: only for the screen test, which draws the card from a real sealed answer at a real time; the live page never passes it. */
+export function DeskKeyCopy({ seed }: { seed?: View<Card> } = {}) {
+  const [v, setV] = useState<View<Card> | null>(seed ?? null); const alive = useRef(true);
   const load = useCallback(async () => { const r = await verifyAnswer(); if (alive.current) setV(r); }, []);
   useEffect(() => {
     alive.current = true; void load();

@@ -458,8 +458,8 @@
   "docs/claude/anexomail-command-center/admin-desk/server/src/keycopy.rs": "681d677c7bf912a17e50a98d4f9b2f345b2ea967640c630f5046344683182c78",
   "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql": "50dc097006b7e1f29818229f42b629d6567ef5a8dca60831e2ae0e1dbff89bd3",
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD85-check.sql": "fc94088ccb3f5a001c32e098205b7c4eafe3a6e2c5070fc6e05543817f06ddfb",
-  "founder-web/src/desk/DeskKeyCopy.tsx": "1218e2b062c231f85eb50297b9d2857a09cf5dc965b4f9eabc2f65a2c91a1fbc",
-  "founder-web/src/desk/desk_keycopy_pure.ts": "80d02d33895c83a862cc331f5592adbe6f2a3c3f82ad51c14072a681cb0f2bc7",
+  "founder-web/src/desk/DeskKeyCopy.tsx": "4f31cf8b7e00dba099378b61695be84eb6fb1717571ee35e9c27f8174080c396",
+  "founder-web/src/desk/desk_keycopy_pure.ts": "ebe5942f0dc7d1309d6ea07ab44d29cc1a468a3d50ba9cd9ed04b2aeb79218a4",
   "founder-web/src/desk/desk_keycopy_vector.json": "369792f096b2690d1e38b2a1516147cbef3c552b3b480523c7b65cfbafa623a1"
  }
 }

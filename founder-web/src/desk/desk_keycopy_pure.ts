@@ -74,6 +74,8 @@ export const UNTRUSTED = "The answer could not be verified in this browser, so n
 
 const rec = (x: unknown): Record<string, unknown> | null => (x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : null);
 const nat = (x: unknown): x is number => typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= 999_999_999;
+/** A true Unix time in seconds. Today is about 1.8 billion: the 999,999,999 cap of nat refused every real answer (seen live 26 Dec 2026), so a time has its own rule. */
+const epoch = (x: unknown): x is number => typeof x === "number" && Number.isInteger(x) && x > 1_600_000_000 && x < 10_000_000_000;
 const num = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x >= 0;
 const str = (x: unknown, max = 600): x is string => typeof x === "string" && x.length > 0 && x.length <= max;
 const isOutcome = (x: unknown): x is Outcome => typeof x === "string" && x in WORD;
@@ -87,7 +89,7 @@ export function parseCard(raw: unknown): View<Card> {
   const k = rec(raw); if (!k) return { state: "unavailable" };
   if (k.state === "refused" && str(k.why, 40)) return { state: "refused", why: k.why };
   const b = rec(k.body), c = rec(b?.card), ce = rec(c?.census), cl = rec(c?.clocks), bu = rec(c?.budget), ho = rec(c?.hold), le = rec(c?.ledger), al = rec(b?.alerts), ck = checkpoint(b?.checkpoint), reasons = words(c?.reasons);
-  if (k.state !== "verified" || !b || !c || !ce || !cl || !bu || !ho || !le || !al || !ck || !reasons || !isOutcome(c.outcome) || !str(c.as_of, 60) || !str(k.text, 131072) || !str(k.sha256, 64) || !str(k.sha512, 128) || !nat(k.answered_at) || !nat(k.proved_from)) return { state: "unavailable" };
+  if (k.state !== "verified" || !b || !c || !ce || !cl || !bu || !ho || !le || !al || !ck || !reasons || !isOutcome(c.outcome) || !str(c.as_of, 60) || !str(k.text, 131072) || !str(k.sha256, 64) || !str(k.sha512, 128) || !epoch(k.answered_at) || !nat(k.proved_from)) return { state: "unavailable" };
   if (![ce.copy_current, ce.machine_live, ce.vault_present, le.ok, ho.on_hold].every((x) => typeof x === "boolean") || !nat(ce.alerts_open) || !nat(bu.reads_left) || !nat(bu.reads_per_day) || !num(cl.rotate_after_days) || !num(cl.check_late_after_hours)) return { state: "unavailable" };
   const age = (x: unknown): number | null | undefined => (x === null ? null : num(x) ? x : undefined);
   const checkAge = age(cl.check_age_hours), testAge = age(cl.test_age_days), copyAge = age(cl.copy_age_days), hold = ho.usable_in_minutes === null ? null : nat(ho.usable_in_minutes) ? ho.usable_in_minutes : undefined;

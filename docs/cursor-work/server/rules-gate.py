@@ -904,6 +904,18 @@ if os.path.exists(_lv13):
 # LV13 DEMO V2 MATCH (his 26 Dec 2026 words: "YEH V2 KE SARAY CODES EK EK WORD EK EK DOT EK EK LINE GATES KO DO", "DEMO V2 MATCH KERNA CODES LAZMI HAI", "FOOTER TECHNOLOGY SE GATES MATCH KERAY GA", "LOOPHOLE AUTOFIX KA QANOON HAI"):
 # the approved demo file may not change, every visible line of it must stand in the real code (or be a named exception with a reason), every footer line the card stands on must be in the footer, in AD85 and in real code,
 # the card may hold no sample data, and no record calls LV-13 GREEN before the install proof.
+# LV13 ON THE SCREEN (his 26 Dec 2026 02:00 word: "DEMO V2 KA EK EK HISA UI UX SECREEN KE SAATH BANAO LIVE KERO ... YHE SCREEN PE EK EK WORD DEKHAY ABHI KE ABHI GATES KO BATAO"):
+# words in the code are not enough: the live card showed only "Data unavailable" because a real Unix time failed a 999,999,999 cap. The gate demands a screen
+# test that draws the real card from the real sealed answer at a real time of today, and refuses the capped time check coming back.
+_kp = "founder-web/src/desk/desk_keycopy_pure.ts"; _ks = "founder-web/src/desk/desk_keycopy_screen.test.tsx"
+if os.path.exists(_kp):
+    _kpt = open(_kp, encoding="utf-8").read()
+    if "nat(k.answered_at)" in _kpt or "!epoch(k.answered_at)" not in _kpt: fail("LV13 ON THE SCREEN", "the card must check answered_at as a real Unix time (epoch), never with the 999,999,999 cap that hid the whole card live")
+    if not os.path.exists(_ks): fail("LV13 ON THE SCREEN", f"{_ks} is missing: demo v2 must be proven ON THE SCREEN at a real time, not only in the code")
+    else:
+        _kst = open(_ks, encoding="utf-8").read()
+        for _need in ("renderToStaticMarkup", "REAL_NOW = 1_7", "Honest limits", "Compared with Bitcoin key custody", "<b>Data unavailable.</b>", "B-${i + 1}"):
+            if _need not in _kst: fail("LV13 ON THE SCREEN", f"{_ks} lost '{_need}': the screen test must draw every part of demo v2 at a real time")
 _dv = "docs/claude/state/LV13-DEMO-V2-LINES.json"; _fc = "docs/claude/state/LV13-FOOTER-CODE.json"
 if os.path.exists(_dv):
     try:

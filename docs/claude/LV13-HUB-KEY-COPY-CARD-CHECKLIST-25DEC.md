@@ -67,6 +67,7 @@ Approved demo kept word for word: docs/claude/anexomail-command-center/admin-des
 5. LV-13 is GREEN only after his SQL and WEB install pastes and Claude's live look; the line "LV-13 INSTALLED: no" below is changed to yes only with that proof, and no record may call LV-13 GREEN while it says no.
 
 LV-13 INSTALLED: yes
+LV-13 LIVE LOOK: FAILED 26 Dec 2026 01:4x PKT (vault opened by his passkey, the card drew only "Data unavailable": answered_at failed the 999,999,999 cap). Fix in code 02:0x; LV-13 is NOT GREEN until the card is seen whole live.
 PROOF (26 Dec 2026 01:2x PKT): his Hub SQL paste PROOF key copy card (AD85): cp.key_copy_card in the awam database, CHECK 20 of 20 true; AD84 18 of 18, AD83 10 of 10, every old awam proof true; Control Plane restarted on the fresh read-only login. His Hub WEB paste: build 67868d899, PROOF binary SAME (0c52c95d6abc), PROOF page SAME (desk-C74M4sbT.js), PROOF kernel SAME (wasm e13e24d4a27a). Claude's live look in his own new tab (closed after): /dashboard/security opens, served bundle desk-C74M4sbT.js carries the card (Attachment key copy, /desk/v1/vault/keycopy, record_shrank, record_rewritten, the browser head key), the door refuses an unsigned call (400 unsigned_request), no sideways scroll. HONEST: the inside of the card was not drawn for Claude, because the vault opens only with his passkey touch and Claude never uses a passkey. His word: "YEH HISA GREEN HAI".
 
 ### Card lines in code (gate ids BL-HUB-KEYCOPY-n in TECH-LAW-GATE.json)

@@ -7,7 +7,10 @@ const here = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
 const V = JSON.parse(here("./desk_keycopy_vector.json")) as { pub: string; pq_pub: string; now: number; answers: { ask: Record<string, number>; signed: { doc: string; ed: string; pq: string } }[] };
 initSync({ module: readFileSync(new URL("./kernel/anexomail_desk_kernel_bg.wasm", import.meta.url)) });
 const view = (i: number, days: number, prev = "", f: (s: any) => void = () => {}) => { const s = structuredClone(V.answers[i].signed); f(s); return JSON.parse(key_copy_view(V.pub, V.pq_pub, V.now + 5, days, JSON.stringify(s), prev)); };
-const card = () => { const v = K.parseCard(view(0, 0)); if (v.state !== "verified") throw new Error(JSON.stringify(v)); return v.v; };
+// The sealed vector was made with the clock at 1000 so the kernel freshness test is exact; the server stamps a real Unix time, so the parser is fed the real time of today (26 Dec 2026), as on the live Hub.
+const REAL_NOW = 1_798_230_000;
+const live = (x: any) => (x && x.state === "verified" ? { ...x, answered_at: REAL_NOW } : x);
+const card = () => { const v = K.parseCard(live(view(0, 0))); if (v.state !== "verified") throw new Error(JSON.stringify(v)); return v.v; };
 const repo = "../../../";
 describe("key copy card: the real kernel on a real database answer", () => {
   test("the card verifies and every number is the database's", () => {
@@ -27,11 +30,13 @@ describe("key copy card: the real kernel on a real database answer", () => {
     expect(first).toBeDefined();
     const same = JSON.stringify({ size: c.checkpoint.size, root256: c.checkpoint.root256 }); expect(view(0, 0, same).proved_from).toBe(c.checkpoint.size);
     expect(view(0, 0, JSON.stringify({ size: c.checkpoint.size, root256: "0".repeat(64) })).why).toBe("record_rewritten"); expect(view(0, 0, JSON.stringify({ size: c.checkpoint.size + 3, root256: c.checkpoint.root256 })).why).toBe("record_shrank");
-    expect(view(1, 0, JSON.stringify({ size: 1, root256: "0".repeat(64) })).why).toBe("record_rewritten"); expect(K.parseCard(view(0, 0, JSON.stringify({ size: 9, root256: c.checkpoint.root256 })))).toEqual({ state: "refused", why: "record_shrank" });
+    expect(view(1, 0, JSON.stringify({ size: 1, root256: "0".repeat(64) })).why).toBe("record_rewritten"); expect(K.parseCard(live(view(0, 0, JSON.stringify({ size: 9, root256: c.checkpoint.root256 }))))).toEqual({ state: "refused", why: "record_shrank" });
   });
   test("the look back verifies and shows the ledger of that day", () => { const p = K.parsePast(view(2, 1)); expect(p.state).toBe("verified"); if (p.state === "verified") { expect(p.v.outcome in K.WORD).toBe(true); expect(p.v.size).toBeGreaterThanOrEqual(0); } expect(view(2, 2).why).toBe("other_question"); });
   test("wrong shapes are nothing (fail closed)", () => {
-    const g = view(0, 0); for (const f of [(x: any) => (x.body.card.outcome = "superb"), (x: any) => delete x.body.checkpoint, (x: any) => (x.body.card.census.alerts_open = -1), (x: any) => (x.body.benchmark = x.body.benchmark.slice(0, 18)), (x: any) => (x.body.benchmark[0].state = "typed"), (x: any) => (x.body.benchmark[0].source = "javascript:x"), (x: any) => (x.body.card.budget.reads_left = "12"), (x: any) => (x.state = "ok")]) { const x = structuredClone(g); f(x); expect(K.parseCard(x)).toEqual({ state: "unavailable" }); }
+    const g = live(view(0, 0)); expect(K.parseCard(g).state).toBe("verified");   // each change below must be the only reason for refusal
+    expect(K.parseCard({ ...g, answered_at: 1000 })).toEqual({ state: "unavailable" }); expect(K.parseCard({ ...g, answered_at: 999_999_999 })).toEqual({ state: "unavailable" });   // not a real Unix time
+    for (const f of [(x: any) => (x.body.card.outcome = "superb"), (x: any) => delete x.body.checkpoint, (x: any) => (x.body.card.census.alerts_open = -1), (x: any) => (x.body.benchmark = x.body.benchmark.slice(0, 18)), (x: any) => (x.body.benchmark[0].state = "typed"), (x: any) => (x.body.benchmark[0].source = "javascript:x"), (x: any) => (x.body.card.budget.reads_left = "12"), (x: any) => (x.state = "ok")]) { const x = structuredClone(g); f(x); expect(K.parseCard(x)).toEqual({ state: "unavailable" }); }
     expect(K.parseCard(null)).toEqual({ state: "unavailable" }); expect(K.parseCard({ state: "refused", why: "<script>".repeat(9) })).toEqual({ state: "unavailable" }); expect(K.parseHead('{"size":0,"root256":"x"}')).toBeNull(); expect(K.parseHead("junk")).toBeNull();
   });
 });
