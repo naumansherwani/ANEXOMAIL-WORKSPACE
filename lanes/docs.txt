@@ -1069,6 +1069,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD83.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD84.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -1161,6 +1162,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD80-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD81-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD82-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD83-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD84-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
@@ -1179,6 +1181,7 @@ docs/claude/anexomail-command-center/admin-desk/tests/key-make-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/mail-install-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-auto.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam-movein.sql
+docs/claude/anexomail-command-center/admin-desk/tests/sim-awam-vault.sql
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-twice.sh
 docs/claude/anexomail-command-center/admin-desk/tests/wkd-caddy-sim.sh

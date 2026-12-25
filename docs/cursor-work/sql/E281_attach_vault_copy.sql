@@ -1048,17 +1048,20 @@ $st$;
 
 -- 15) INSTALL LINE (once per body of this file) on the E281 ledger and on the E225 system ledger --------------------------------------------------------------
 do $inst$
-declare h text := encode(sha256(convert_to(coalesce((select string_agg(p.proname || ':' || p.prosrc, E'\n' order by p.proname) from pg_proc p
+declare seen boolean; h text := encode(sha256(convert_to(coalesce((select string_agg(p.proname || ':' || p.prosrc, E'\n' order by p.proname) from pg_proc p
                    where p.pronamespace = 'public'::regnamespace and p.proname like 'attach_vault_%281'), ''), 'UTF8')), 'hex');
 begin
   if not exists (select 1 from public.attach_vault_ledger281 where kind = 'install' and detail ->> 'body256' = h) then
     perform public.attach_vault_note281('install', null, null, jsonb_build_object('file', 'E281', 'body256', h,
       'what', 'automatic key copy: server key, sealed copy on the Storage Box, lock key in Supabase Vault, device-bound HMAC-SHA512 read'));
   end if;
-  if to_regprocedure('public.org_ledger_append225(text,text,jsonb)') is not null
-     and not exists (select 1 from public.org_system_ledger225 where kind = 'attach.vault281' and payload ->> 'body256' = h) then
-    perform public.org_ledger_append225('attach.vault281', 'E281', jsonb_build_object('what', 'K11.1 ATT-40 automatic key copy (his 25 Dec 2026 19:45 haan)', 'body256', h,
-      'head256', public.attach_vault_verify281() ->> 'head256', 'head512', public.attach_vault_verify281() ->> 'head512'));
+  -- the E225 ledger is asked only when it exists; the query is dynamic so a database without E225 still parses this block
+  if to_regprocedure('public.org_ledger_append225(text,text,jsonb)') is not null and to_regclass('public.org_system_ledger225') is not null then
+    execute 'select exists (select 1 from public.org_system_ledger225 where kind = $1 and payload ->> ''body256'' = $2)' into seen using 'attach.vault281', h;
+    if not seen then
+      execute 'select public.org_ledger_append225($1, $2, $3)' using 'attach.vault281', 'E281', jsonb_build_object('what', 'K11.1 ATT-40 automatic key copy (his 25 Dec 2026 19:45 haan)',
+        'body256', h, 'head256', public.attach_vault_verify281() ->> 'head256', 'head512', public.attach_vault_verify281() ->> 'head512');
+    end if;
   end if;
 end
 $inst$;

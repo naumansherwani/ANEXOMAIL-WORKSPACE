@@ -24736,8 +24736,8 @@
   {
    "id": "BL-AWAM-ATT-51",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD84.sql",
-   "must": "",
-   "status": "planned",
+   "must": "create or replace function cp.attach_vault() returns jsonb",
+   "status": "ok",
    "why": "K11.1 ATT-51: Hub connected directly through Supabase: cp.attach_vault() on the awam database, counts and states only, only role cp_lo (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
   },
   {
