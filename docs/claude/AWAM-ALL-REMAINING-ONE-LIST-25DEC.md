@@ -37,3 +37,12 @@ TLS 1.3 AES-256-GCM aur X25519MLKEM768 (P6); Ed25519 + ML-DSA (answers par, P4);
 
 ## Total
 Surprise (A + B) = 9. Is ke ilawa koi cheez baad mein nikli to woh Claude ki ghalti hai; S1 ka count gate har commit par ginta hai.
+
+## HIS 25 Dec 2026 05:19 WORD: EMAIL ATTACHMENT TECHNOLOGY (STANDING)
+"SQL MAIN YAAD KERO MERE WORDS EMAIL ATTACHMENT WEBTRANSPORT, TOKIO, AXUM, RUST, HASHES AUR JITNE BHI WEBSEARCH MAIN THAY SAB WOH USE PE EMAIL ATTACHMENT HOGA."
+The pattern is already written: docs/claude/FOUNDER-MAILBOX-PLAN-12NOV.md row "Attachment transfer (his strict word)" (Tokio + Rust + WebTransport, one stream
+per chunk, parallel, resumable, HTTP/3 fallback, chunk hashes) and its Q2/Q3 steps; the awam part that is already in code: E265 (parts over /wt/upload,
+SHA-256 AND SHA-512, RFC 9162 root, signed head, Business and above) and P7.1 (chat file chunks over /wt/filechunk, every chunk checked by SHA-256).
+For the awam mail attachment the open part is: (1) a WebTransport download door with the same per-chunk checks, (2) the single upload of every
+package on the same WebTransport road, (3) appeal evidence the same. Awam, founder and Hub code stay apart: the pattern is copied, never imported.
+Gate FOOTER TRUTH counts it (Backend Engine line, http_only_file_roads = 3 today).
