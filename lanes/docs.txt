@@ -498,6 +498,7 @@ docs/claude/TLS-AES256-PLAN-01NOV.md
 docs/claude/TODAY-05DEC-2026.md
 docs/claude/TODAY-PLAN-19NOV.md
 docs/claude/UNIVERSAL-LAW-TOP-02DEC.md
+docs/claude/V14-BL-HUB-ATTVAULT-ENGINE-FEATURE-CHECKLIST-26DEC.md
 docs/claude/VAULT-CARBON-COPY-MAP.md
 docs/claude/VENDOR-BAN-LIST.json
 docs/claude/WEBHOOK-BAN-LAW-02DEC.md

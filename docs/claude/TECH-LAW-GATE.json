@@ -24984,6 +24984,83 @@
    "must": "<td>{benchShown(b).ours}</td>",
    "status": "ok",
    "why": "benchmark rows in plain words on the screen, the sealed rows unchanged. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-1",
+   "file": "server/rust/attvault_core.rs",
+   "must": "pub fn commit512(",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-2",
+   "file": "server/rust/attvault_core.rs",
+   "must": "pub fn box_header(",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-3",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "pub async fn vault_loop(",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-4",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "async fn daily_check(",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-5",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "async fn monthly_test(",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-6",
+   "file": "server/rust/attvault_core.rs",
+   "must": "pub fn random_health_ok(",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-7",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "async fn recover(",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-8",
+   "file": "docs/cursor-work/sql/E282_attach_vault_witness.sql",
+   "must": "attach_vault_cosign282",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-9",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "async fn alert_mail(",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-10",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "attvault_glue::vault_loop",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-11",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "direct database connection",
+   "status": "planned",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
   }
  ]
 }
