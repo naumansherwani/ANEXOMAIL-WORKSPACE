@@ -547,7 +547,8 @@ if _desk_code and os.path.exists(cur):
 # REPLY DETAIL SUMMARY (his 23 Dec 2026 20:51 word, STANDING): the newest record at the top of CLAUDE.md carries the detail summary and the P series P1..P11,
 # so every reply written from it carries them; the law file must exist (docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md).
 _rlaw = "docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md"
-if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors="ignore").read():
+if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors="ignore").read() or "PULL COMMAND ONCE" not in open(_rlaw, errors="ignore").read() \
+        or "PULL COMMAND ONCE" not in open("CLAUDE.md", errors="ignore").read()[:20000]:  # his 25 Dec 2026 09:28 word: a listed command is never repeated at the end
     fail("REPLY DETAIL SUMMARY", f"{_rlaw} is missing or changed: his 23 Dec 20:51 law (detail summary and P series in every reply) can never be removed")
 else:
     _cm = open("CLAUDE.md", errors="ignore").read() if os.path.exists("CLAUDE.md") else ""

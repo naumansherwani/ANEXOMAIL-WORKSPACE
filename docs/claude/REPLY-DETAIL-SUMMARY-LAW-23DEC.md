@@ -45,3 +45,9 @@ So every reply and every record names the road first and the engine after it:
 Rust is written only where the engine itself is the subject (a Rust file, a Rust test, the engine install line).
 Gate check WEBTRANSPORT FIRST (rules-gate.py): from 25 Dec 2026 01:2x the newest record of CLAUDE.md must say "WebTransport primary" and must not
 say "Rust par" / "on Rust" before it names WebTransport.
+
+## PULL COMMAND ONCE (his 25 Dec 2026 09:28 PKT, in anger, STANDING)
+His words: "YEH TUJE 1 BILLION TIMES ROKA HAI KE YEH END PE DO BAR PULL COMMAND NAHI DAI JAB UPER AA GAYE HAIN TOH MAT DAI YEH GATES KO BAATO".
+- A server command is written ONCE in a reply. When the reply already lists the install lines (SQL, WEB, brain or any other), the reply does NOT repeat any of them at its end.
+- The old Rule 75B "reply ENDS WITH the pull line" applies ONLY when the reply has no install list at all; then the one pull line is the last line, written once.
+- Never two copies of the same command in one reply.
