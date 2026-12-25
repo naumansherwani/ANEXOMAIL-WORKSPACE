@@ -914,8 +914,12 @@ if os.path.exists(_kp):
     if not os.path.exists(_ks): fail("LV13 ON THE SCREEN", f"{_ks} is missing: demo v2 must be proven ON THE SCREEN at a real time, not only in the code")
     else:
         _kst = open(_ks, encoding="utf-8").read()
-        for _need in ("renderToStaticMarkup", "REAL_NOW = 1_7", "Honest limits", "Compared with Bitcoin key custody", "<b>Data unavailable.</b>", "B-${i + 1}"):
-            if _need not in _kst: fail("LV13 ON THE SCREEN", f"{_ks} lost '{_need}': the screen test must draw every part of demo v2 at a real time")
+        # his 26 Dec 2026 03:25 word ("KOI BHI BLUEPRINT KA TEXT YA INFORMATION NAHI AYE GI HUB KI SCREEN PE"): the comparison table and the plan lines left the
+        # screen; the screen test must now prove they are ABSENT on the real card (stricter than before: a removal is tested, not assumed).
+        for _need in ("renderToStaticMarkup", "REAL_NOW = 1_7", "<b>Data unavailable.</b>", "his 26 Dec 2026 03:25 word", '"Honest limits", "Compared with Bitcoin", "Bitcoin today", "Coming next", "In this card"'):
+            if _need not in _kst: fail("LV13 ON THE SCREEN", f"{_ks} lost '{_need}': the screen test must draw the card at a real time and prove no blueprint text is on it")
+        _kc = open("founder-web/src/desk/DeskKeyCopy.tsx", encoding="utf-8").read() if os.path.exists("founder-web/src/desk/DeskKeyCopy.tsx") else ""
+        if re.search(r"Benchmark|Honest limits|BENCH_|LIMITS\.map", _kc): fail("LV13 ON THE SCREEN", "DeskKeyCopy.tsx draws the comparison table or the plan lines again: his 03:25 word keeps blueprint text off the Hub screen")
 _dv = "docs/claude/state/LV13-DEMO-V2-LINES.json"; _fc = "docs/claude/state/LV13-FOOTER-CODE.json"
 if os.path.exists(_dv):
     try:
@@ -941,8 +945,14 @@ if os.path.exists(_dv):
         for _l in _d["lines"]:
             if _l.get("in") != "his-word": continue
             _hw += 1
-            if "BACKEND KA KUCH BH TEXT BANNED HAI" not in _l.get("why", "") and "BACKNED KA KUCH BH TEXT BANNED HAI" not in _l.get("why", ""):
-                fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' left the screen without his 02:30 words in its why")
+            _w0325 = "KOI BHI BLUEPRINT KA TEXT YA INFORMATION NAHI AYE GI HUB KI SCREEN PE" in _l.get("why", "")
+            if "BACKEND KA KUCH BH TEXT BANNED HAI" not in _l.get("why", "") and "BACKNED KA KUCH BH TEXT BANNED HAI" not in _l.get("why", "") and not _w0325:
+                fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' left the screen without his 02:30 or 03:25 words in its why")
+            if _w0325:
+                # his 03:25 word: blueprint text (the comparison table, the plan lines) is off the screen; such a line must be gone from the card code
+                _tsx = open(_cf[1], encoding="utf-8").read() if os.path.exists(_cf[1]) else ""
+                if _l["text"] in _tsx: fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' is marked off the screen by his 03:25 word but DeskKeyCopy.tsx still draws it")
+                continue
             _hasbw = any(w in _l["text"] for w in _bwl)
             if not (_hasbw or ('"' + _l["text"] + '"') in _kt):
                 fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' holds no backend word and is not a renamed word the card test proves gone: it must stay in the code")

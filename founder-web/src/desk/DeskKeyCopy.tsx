@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deskKeyCopy, deskKeyCopyPast, forgetKeyCopyHead, keyCopyFingerprints } from "./desk_kernel";
-import { BENCH_FOOT, BENCH_NOTE, BENCH_TITLE, BENCH_WORD, CAUGHT, CHECK_NOTE, grewLine, LIMITS, LOOKBACK_LIMIT, LOOKBACK_NOTE, MATCH, pkt, places, reasonLine, REFUSED, REFUSED_HELP, secondChannel, signalList, SIGNALS_NOTE, SIGNALS_NONE, SIGNALS_ALL, plain, benchShown, tampered, tiles, TITLE, UNTRUSTED, WORD, type BenchState, type Card, type Past, type View } from "./desk_keycopy_pure";
+import { CAUGHT, CHECK_NOTE, grewLine, LOOKBACK_LIMIT, LOOKBACK_NOTE, MATCH, pkt, places, reasonLine, REFUSED, REFUSED_HELP, secondChannel, signalList, SIGNALS_NOTE, SIGNALS_NONE, SIGNALS_ALL, plain, tampered, tiles, TITLE, UNTRUSTED, WORD, type Card, type Past, type View } from "./desk_keycopy_pure";
 
 /** RESOLUTION HUB, Security Vault: the ONE new box "Attachment key copy" (awam P7 K11.1 LV-13, 26 Dec 2026), the approved demo v2 as real code. The boxes above it are untouched.
  *  verifyAnswer = both signatures and both fingerprints are checked by the Rust WASM kernel before anything is drawn (B-12, B-18); secondChannel = the number and mark for the server look line (B-17); this browser keeps the last
@@ -77,19 +77,6 @@ function CheckIt({ c }: { c: Card }) {
   );
 }
 
-function Benchmark({ c }: { c: Card }) {
-  const [f, setF] = useState<"all" | BenchState>("all"); const n = (s: BenchState) => c.bench.filter((b) => b.state === s).length;
-  const tabs: [typeof f, string][] = [["all", `All ${c.bench.length}`], ["live", BENCH_WORD.live], ["engine", BENCH_WORD.engine], ["card", BENCH_WORD.card], ...(n("broken") ? [["broken", BENCH_WORD.broken] as ["broken", string]] : [])];
-  return (
-    <div className="dkc-in"><h4>{BENCH_TITLE}</h4><p className="dkc-note">{BENCH_NOTE}</p>
-      <div className="dkc-seg" role="group" aria-label="Show" style={{ marginBottom: 8 }}>{tabs.map(([k, w]) => <button key={k} type="button" className="dkc-btn" aria-pressed={f === k} onClick={() => setF(k)}>{w}</button>)}</div>
-      <div className="dkc-tw" tabIndex={0} role="region" aria-label={BENCH_TITLE}><table><thead><tr><th>#</th><th>What</th><th>Bitcoin today</th><th>Anexomail key copy</th><th>State</th></tr></thead>
-        <tbody>{c.bench.filter((b) => f === "all" || b.state === f).map((b) => <tr key={b.id}><td>{b.id}</td><td>{benchShown(b).what}</td><td>{benchShown(b).bitcoin} <a href={b.source} target="_blank" rel="noopener noreferrer">source</a></td><td>{benchShown(b).ours}</td><td><span className="dkc-st" data-s={b.state}>{BENCH_WORD[b.state]}</span></td></tr>)}</tbody></table></div>
-      <p className="dkc-note" style={{ margin: "8px 0 0" }}>{BENCH_FOOT}</p>
-    </div>
-  );
-}
-
 /** seed: only for the screen test, which draws the card from a real sealed answer at a real time; the live page never passes it. */
 export function DeskKeyCopy({ seed }: { seed?: View<Card> } = {}) {
   const [v, setV] = useState<View<Card> | null>(seed ?? null); const alive = useRef(true);
@@ -117,8 +104,6 @@ export function DeskKeyCopy({ seed }: { seed?: View<Card> } = {}) {
             <details><summary>{SIGNALS_ALL} ({signalList(c.open).length})</summary><ul className="dkc-sig">{signalList(c.open).filter((s) => !s.on).map((s) => <li key={`${s.key}-${s.on}`} data-on={s.on} data-l={s.level}><details open={s.on}><summary><span className="dkc-lv" data-l={s.level}>{s.level}</span>{plain(s.label)}{s.on ? " (on now)" : ""}</summary><p className="dkc-note">{s.source === "derived" ? "Worked out by the Hub." : "Opened by the key copy."} What to do: {plain(s.runbook)}</p></details></li>)}</ul></details></div>
           <div className="dkc-in"><h4>Alerts, last 30 days</h4><div className="dkc-chart" role="img" aria-label={`Alerts per day over the last 30 days, ${total} in all`}>{c.days.map((d) => <i key={d.day} title={`${d.day}: ${d.opened}`} style={{ height: `${Math.max(2, Math.round((d.opened / peak) * 56))}px` }} />)}</div><p className="dkc-note" style={{ margin: "6px 0 0" }}>{total} {total === 1 ? "alert" : "alerts"} in 30 days, {c.alertsOpen} open now.</p></div>
           <LookBack now={c} /><CheckIt c={c} />
-          <div className="dkc-in"><h4>Honest limits</h4><ul className="dkc-lim">{LIMITS.map((l) => <li key={l}>{l}</li>)}</ul></div>
-          <Benchmark c={c} />
         </>}
       </section>
     </div>

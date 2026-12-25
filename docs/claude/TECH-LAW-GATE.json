@@ -24840,10 +24840,10 @@
   },
   {
    "id": "BL-HUB-KEYCOPY-10",
-   "file": "founder-web/src/desk/desk_keycopy_pure.ts",
-   "must": "export const LIMITS: readonly string[] = [",
+   "file": "founder-web/src/desk/desk_keycopy_screen.test.tsx",
+   "must": "for (const gone of [\"Honest limits\", \"Compared with Bitcoin\", \"Bitcoin today\", \"Coming next\", \"In this card\"",
    "status": "ok",
-   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): honest limits. IN CODE, tested, not installed."
+   "why": "RE-POINTED by his 26 Dec 2026 03:25 word (\"KOI BHI BLUEPRINT KA TEXT YA INFORMATION NAHI AYE GI HUB KI SCREEN PE\"): the honest limits lines were plan text and are off the screen; the screen test proves their absence on the real card."
   },
   {
    "id": "BL-HUB-KEYCOPY-11",
@@ -24980,10 +24980,10 @@
   },
   {
    "id": "BL-HUB-RESCALE-12",
-   "file": "founder-web/src/desk/DeskKeyCopy.tsx",
-   "must": "<td>{benchShown(b).ours}</td>",
+   "file": "founder-web/src/desk/desk_keycopy_screen.test.tsx",
+   "must": "for (const gone of [\"Honest limits\", \"Compared with Bitcoin\", \"Bitcoin today\", \"Coming next\", \"In this card\"",
    "status": "ok",
-   "why": "benchmark rows in plain words on the screen, the sealed rows unchanged. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+   "why": "RE-POINTED by his 26 Dec 2026 03:25 word (no blueprint text on the Hub screen): the comparison rows are no longer drawn; the screen test proves they are absent on the real card."
   },
   {
    "id": "BL-HUB-ATTVAULT-1",

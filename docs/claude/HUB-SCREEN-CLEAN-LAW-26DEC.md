@@ -10,3 +10,7 @@ The law:
 3. A demo line that carried a backend word leaves the screen as in = "his-word" in docs/claude/state/LV13-DEMO-V2-LINES.json; the gate demands his words, a real backend word (or a renamed word the card test proves gone) and a screen test that refuses every backend word on the real card.
 4. AUTOFIX BEFORE COMMIT: a loophole found is fixed in the same commit; the newest record says LOOPHOLES: and every open one needs HIS WORD NEEDED with a plain reason (gate LOOPHOLE ZERO), or there is no commit.
 5. LV-14 (engine half) starts only on his word. First the current work goes live with zero loopholes.
+
+
+His words (03:25): "YEH EK LINE YEH CARD MUJHE AB NAHI DIKHAY MERE LIVE HUB MAN, MAINAY BOLA BHI THA PHIR BHI YEH AYA HAI YEH DELETE KERO YEH DEMO KA PART HAI YEH ABHI KE ABHI DELETE KERO GATES CHAIRMAN KA HUKAM HAI KE KOI BHI BLUEPRINT KA TEXT YA INFORMATION NAHI AYE GI HUB KI SCREEN PE."
+6. No blueprint text or information on the Hub screen: no comparison table (Bitcoin), no plan lines (Coming next, next part, planned steps), no phase or checklist words. Such text lives in the repo, never on a live screen. The screen test proves the absence on the real card (gate LV13 ON THE SCREEN).
