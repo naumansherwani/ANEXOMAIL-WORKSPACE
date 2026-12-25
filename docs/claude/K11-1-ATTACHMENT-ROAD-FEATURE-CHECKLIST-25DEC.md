@@ -22,6 +22,14 @@ files (P11) use the same road later (his word).
 - D3 (R5): the second copy of the vault key lives on HIS OWN computer, the same one that holds the Hub and founder keys, and on a USB; the awam
   key goes the same way (his word: "AWAM KO BHI YEHI MILE GA"); never on the server copy alone, never on the Storage Box.
 
+## WEB SEARCH AND RULE 52 (UNIVERSAL LAW 1000%)
+- Web search features: Bao verified streaming (every chunk checked against one Merkle root before it is accepted, ranges proven alone, a bitmap for
+  resume), draft-ietf-httpbis-resumable-upload-16 (downloads resume by ranges), W3C WebTransport Candidate Recommendation 30 Jul 2026 (streams).
+- Rule 52 advance technology: SIXTIETH ENTRY (WHERE IT BECAME CODE: ATT-11, 12, 13, 16, 25); RFC 9162 Merkle proofs, SHA-256 AND SHA-512,
+  Ed25519 AND ML-DSA-65, AES-256-GCM sealing (A6), all with the footer lines "Signatures", "Data" and "Backend Engine" (FOOTER TRUTH gate).
+- Code files of this phase: server/rust/attroad_core.rs, server/rust/attroad_glue.rs, docs/cursor-work/sql/E279_attach_road_all_seal.sql,
+  docs/cursor-work/sql/CHECK_E279.sql, src/lib/attach-download.ts.
+
 ## OLD CODE READ BEFORE THIS PLAN (the new code joins it, never replaces it)
 - SQL E48 (org_attachment_blobs per company and SHA-256, mail_outbound_attachments, mail_attach_register, mail_attach_resolve, mail_attach_gc),
   E49 and E93 (size ceilings), E50 (inbound register), E201 package facts (25, 35, 45, 60, 100 MB), E245 (monthly transfer meter),
@@ -53,6 +61,17 @@ files (P11) use the same road later (his word).
   mail (frozen, R1), the old Bun sender server/mail/attachments.ts with mail-worker.ts and routes/mail.ts (old road, R1), export_glue.rs
   account export (R4). PATH ONLY (not affected by sealing): attach-gc.py cleaner, attach-check.sh. NOT THIS STORE: emoji (emoji/ folder),
   ANEXOChat attachments (own ticket store, P11). Backups and Box snapshots copy sealed bytes, which is safer.
+
+- R7 (found in review 25 Dec 06:3x, fixed in code): a reader must never decide sealed or plain from a person's own bytes: a plain text file may begin
+  with the four letters of the magic and would have been refused for ever. Now the database seal registry decides (attroad_core classify_known,
+  E279 doors answer `sealed`); test: a plain file that begins with the magic is served.
+- R8 (found in review, fixed in code): the E245 meter runs once per download plan, so one plan could have fetched the parts again and again. Now a
+  grant serves at most three times its parts (retries and resume), then a new plan and a new meter line are needed (E279 served count, a wall
+  keeps it growing; selftest refusal).
+- R9 (found by the type check, fixed): the kernel answers 0 for a genuine signature; the first draft compared with true and would have refused
+  every manifest. Test added for both answers.
+- R10 (found in review, fixed): the installer tests every core alone with rustc and no crates; attroad_core now carries its own SHA-256 (FIPS
+  vectors in its test) and a glue test proves it equals the sha2 crate.
 
 ## THE LINES (gate id BL-AWAM-ATT-n in docs/claude/TECH-LAW-GATE.json; the gate check ATTACHMENT ROAD reads every line before every commit)
 

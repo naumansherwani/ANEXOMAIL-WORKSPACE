@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -107,6 +107,9 @@ case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { ech
 case " $MODS " in *" billx "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module billx needs module ansign (ed25519 for the WIMSE workload key); install both"; exit 2;; esac;; esac
 # attachup (23 Dec 2026, E265) signs the head of the attachment chain with the answer keys (ansign_glue::sign_statement) and hands the joined file to attach.
 case " $MODS " in *" attachup "*) for need in attach ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attachup needs module $need; install both"; exit 2;; esac; done;; esac
+# attroad (K11.1, 25 Dec 2026, SQL E279) signs the manifest of a stored file with the answer keys (ansign_glue::sign_statement), reads the store with the
+# attach rules (attach_core) and answers a safe media type with the file rules (filex_core): install them together.
+case " $MODS " in *" attroad "*) for need in attach ansign filex; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attroad needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" calrec "*) for need in ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module calrec needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" loginx "*) for need in sessx authx ansign dnsauth; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 # S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its
@@ -247,6 +250,18 @@ CFG={
              ('        .layer(cors);\n',
               '        .layer(axum::middleware::from_fn(orgexp_glue::mw))\n        .layer(cors);\n',
               'router: org export download middleware cors se andar', 'orgexp_glue::mw')
+           ]},
+ # attroad (K11.1 ATTACHMENT ROAD, SQL E279, his 25 Dec 2026 05:50 and 06:08 words): the verified download. Road WebTransport primary (/wt/attachdown, one stream
+ # per part), HTTP/3 fallback (GET /file/attach/part); file.attach.plan and file.attach.done in the signed file. area. Every part is hashed again (SHA-256 AND
+ # SHA-512) and proven inside the signed RFC 9162 root before it leaves; the browser checks it again before it keeps it.
+ "attroad": {"public": False, "label": "attroad", "procs": ['"file.attach.plan"','"file.attach.done"'], "need_mods": ["attach_core", "filex_core"],
+           "late_replace": [
+             ('        .layer(cors);\n',
+              '        .layer(axum::middleware::from_fn(attroad_glue::mw))\n        .layer(cors);\n',
+              'router: attachment part road middleware cors se andar', 'attroad_glue::mw'),
+             ('    let Ok(request) = incoming.await else { return };\n',
+              '    let Ok(request) = incoming.await else { return };\n    if attroad_glue::wt_wants(request.path()) {\n        return attroad_glue::wt_serve(request).await;\n    }\n',
+              'wt_session: /wt/attachdown ko attroad_glue ko do', 'attroad_glue::wt_wants(request.path())')
            ]},
  "filex": {"public": False, "label": "filex", "procs": [],
            # his 25 Dec 2026 00:44 word: the byte roads join Rust at the advanced level, then the Bun files.ts fallback is archived.

@@ -610,6 +610,8 @@ src/lib/appeal-evidence-core.test.ts
 src/lib/appeal-evidence-core.ts
 src/lib/appeal-evidence.ts
 src/lib/assignee-name.ts
+src/lib/attach-download.test.ts
+src/lib/attach-download.ts
 src/lib/attach-manifest.test.ts
 src/lib/attach-manifest.ts
 src/lib/auth.tsx

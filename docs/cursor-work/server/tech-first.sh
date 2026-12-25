@@ -26,11 +26,11 @@ echo "## The gate refuses every commit without a fresh rules-read receipt that c
 python3 docs/cursor-work/server/footer-truth.py 2>&1 | cut -c1-400
 python3 - <<'K'
 import json, re
-t = open("docs/claude/K11-1-ATTACHMENT-ROAD-CHECKLIST-25DEC.md", errors="ignore").read()
+t = open("docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md", errors="ignore").read()
 g = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
 ids = json.load(open("docs/claude/state/K11-1-ATT-IDS.json"))["ids"]
 op = [i.rsplit("-", 1)[1] for i in ids if g.get(i, {}).get("status") != "ok"]
-print(f"## K11.1 ATTACHMENT ROAD (his 25 Dec 05:50 word, docs/claude/K11-1-ATTACHMENT-ROAD-CHECKLIST-25DEC.md): {len(ids) - len(op)} of {len(ids)} lines in code; open ATT-" + ", ATT-".join(op))
+print(f"## K11.1 ATTACHMENT ROAD (his 25 Dec 05:50 word, docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md): {len(ids) - len(op)} of {len(ids)} lines in code; open ATT-" + ", ATT-".join(op))
 K
 echo "################################################################################"
 echo

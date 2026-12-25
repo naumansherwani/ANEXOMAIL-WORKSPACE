@@ -1,5 +1,5 @@
 // attroad_core.rs — K11.1 ATTACHMENT ROAD, the shared pure half (his 25 Dec 2026 05:50 and 06:08 words; checklist
-// docs/claude/K11-1-ATTACHMENT-ROAD-CHECKLIST-25DEC.md). One road for every package: WebTransport primary, HTTP/3 fallback;
+// docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md). One road for every package: WebTransport primary, HTTP/3 fallback;
 // engine Rust + Tokio + Axum. Written once so mail uses it now and ANEXOChat files (P11) call the same functions later.
 //
 // What lives here (no I/O, no network, no key material):
@@ -13,7 +13,89 @@
 // The AES-256-GCM work itself (seal, open, tag check, key wrap) is in attroad_glue.rs with the ring crate; this file only fixes
 // the bytes around it: header, nonce per part, associated data per part, sealed offsets and lengths.
 
-use sha2::{Digest, Sha256, Sha512};
+// The installer tests every *_core.rs ALONE with rustc (no crates), so this file is std only: its own SHA-256 (FIPS 180-4, the same code as
+// attachup_core.rs, proven against the FIPS vectors below). The glue hashes the parts with the sha2 crate (SHA-256 AND SHA-512) and a glue test
+// proves the two SHA-256 agree.
+pub struct Sha256 {
+    h: [u32; 8],
+    buf: Vec<u8>,
+    len: u64,
+}
+
+const K256: [u32; 64] = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+    0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+];
+
+impl Sha256 {
+    pub fn new() -> Self {
+        Sha256 { h: [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19], buf: Vec::with_capacity(64), len: 0 }
+    }
+    fn block(&mut self, b: &[u8]) {
+        let mut w = [0u32; 64];
+        for i in 0..16 {
+            w[i] = u32::from_be_bytes([b[i * 4], b[i * 4 + 1], b[i * 4 + 2], b[i * 4 + 3]]);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+        }
+        let mut v = self.h;
+        for i in 0..64 {
+            let s1 = v[4].rotate_right(6) ^ v[4].rotate_right(11) ^ v[4].rotate_right(25);
+            let ch = (v[4] & v[5]) ^ (!v[4] & v[6]);
+            let t1 = v[7].wrapping_add(s1).wrapping_add(ch).wrapping_add(K256[i]).wrapping_add(w[i]);
+            let s0 = v[0].rotate_right(2) ^ v[0].rotate_right(13) ^ v[0].rotate_right(22);
+            let mj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
+            let t2 = s0.wrapping_add(mj);
+            v = [t1.wrapping_add(t2), v[0], v[1], v[2], v[3].wrapping_add(t1), v[4], v[5], v[6]];
+        }
+        for i in 0..8 {
+            self.h[i] = self.h[i].wrapping_add(v[i]);
+        }
+    }
+    pub fn update(&mut self, data: impl AsRef<[u8]>) {
+        let mut d = data.as_ref();
+        self.len = self.len.wrapping_add(d.len() as u64);
+        if !self.buf.is_empty() {
+            let take = (64 - self.buf.len()).min(d.len());
+            self.buf.extend_from_slice(&d[..take]);
+            d = &d[take..];
+            if self.buf.len() == 64 {
+                let b = std::mem::take(&mut self.buf);
+                self.block(&b);
+            }
+        }
+        while d.len() >= 64 {
+            self.block(&d[..64]);
+            d = &d[64..];
+        }
+        self.buf.extend_from_slice(d);
+    }
+    pub fn finalize(mut self) -> Vec<u8> {
+        let bits = self.len.wrapping_mul(8);
+        let mut tail = std::mem::take(&mut self.buf);
+        tail.push(0x80);
+        while tail.len() % 64 != 56 {
+            tail.push(0);
+        }
+        tail.extend_from_slice(&bits.to_be_bytes());
+        for c in tail.chunks(64) {
+            self.block(c);
+        }
+        self.h.iter().flat_map(|x| x.to_be_bytes()).collect()
+    }
+    pub fn digest(data: impl AsRef<[u8]>) -> Vec<u8> {
+        let mut h = Sha256::new();
+        h.update(data);
+        h.finalize()
+    }
+}
+
 
 pub const PART_BYTES: u64 = 8 * 1024 * 1024;
 pub const MAX_PARTS: u32 = 36;
@@ -69,9 +151,9 @@ pub fn sha512_ok(s: &str) -> bool {
     s.len() == 128 && unhex(s).is_some()
 }
 
-/// Both hashes of one part (A2: SHA-256 AND SHA-512).
-pub fn part_hashes(bytes: &[u8]) -> (String, String) {
-    (hex(&Sha256::digest(bytes)), hex(&Sha512::digest(bytes)))
+/// SHA-256 of bytes as hex (the glue adds SHA-512 with the sha2 crate: A2 SHA-256 AND SHA-512).
+pub fn sha256_hex(bytes: &[u8]) -> String {
+    hex(&Sha256::digest(bytes))
 }
 
 // ── RFC 9162 (K11.1 ATT-3) ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -79,7 +161,7 @@ fn leaf_raw(h: &[u8]) -> Vec<u8> {
     let mut d = Sha256::new();
     d.update([0u8]);
     d.update(h);
-    d.finalize().to_vec()
+    d.finalize()
 }
 
 fn node_raw(l: &[u8], r: &[u8]) -> Vec<u8> {
@@ -87,7 +169,7 @@ fn node_raw(l: &[u8], r: &[u8]) -> Vec<u8> {
     d.update([1u8]);
     d.update(l);
     d.update(r);
-    d.finalize().to_vec()
+    d.finalize()
 }
 
 fn split(n: usize) -> usize {
@@ -100,7 +182,7 @@ fn split(n: usize) -> usize {
 
 fn mth_raw(l: &[Vec<u8>]) -> Vec<u8> {
     match l.len() {
-        0 => Sha256::digest(b"").to_vec(),
+        0 => Sha256::digest(b""),
         1 => leaf_raw(&l[0]),
         n => {
             let k = split(n);
@@ -256,7 +338,24 @@ pub enum Stored {
     Broken,
 }
 
-/// Every reader calls this on the first bytes. The magic with a bad header is Broken (refused), never read as plain.
+/// What a reader holds, decided by the DATABASE seal registry (E279 attach_seal279), never by sniffing a person's bytes: a plain text file may
+/// itself begin with the four letters of the magic. Registered sealed: the header must parse for exactly this plain size and stored length, else
+/// Broken (refused). Not registered: plain, and the stored length must be the registered plain size, else Broken.
+pub fn classify_known(first: &[u8], stored_len: u64, plain_len: u64, sealed_in_registry: bool) -> Stored {
+    if sealed_in_registry {
+        return match SealHeader::parse(first) {
+            Some(h) if h.total == plain_len && h.sealed_len() == stored_len => Stored::Sealed(h),
+            _ => Stored::Broken,
+        };
+    }
+    if stored_len == plain_len && plain_len > 0 {
+        Stored::Plain
+    } else {
+        Stored::Broken
+    }
+}
+
+/// The header alone (used by the sealer's own check after it wrote a file). The magic with a bad header is Broken, never read as plain.
 pub fn classify(first: &[u8], stored_len: u64) -> Stored {
     if first.len() >= 4 && &first[..4] == MAGIC {
         return match SealHeader::parse(first) {
@@ -291,7 +390,16 @@ mod tests {
     use super::*;
 
     fn leaves(n: usize) -> Vec<String> {
-        (0..n).map(|i| part_hashes(format!("part-{i}").as_bytes()).0).collect()
+        (0..n).map(|i| sha256_hex(format!("part-{i}").as_bytes())).collect()
+    }
+
+    #[test]
+    fn own_sha256_meets_the_fips_vectors() {
+        assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        assert_eq!(sha256_hex(b""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+        assert_eq!(sha256_hex(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"), "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
+        let big = vec![b'a'; 1_000_000];
+        assert_eq!(sha256_hex(&big), "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
     }
 
     #[test]
@@ -359,6 +467,14 @@ mod tests {
         assert_eq!(h.sealed_part(0), Some((HEADER_BYTES as u64, PART_BYTES + 16)));
         assert_eq!(h.sealed_part(2), Some((HEADER_BYTES as u64 + 2 * PART_BYTES + 32, 7 + 16)));
         assert_eq!(h.sealed_len(), HEADER_BYTES as u64 + PART_BYTES * 2 + 7 + 48);
+        // registry decides: a plain file that happens to begin with the magic is still plain; a registered sealed file must parse
+        let mut looks = MAGIC.to_vec();
+        looks.extend_from_slice(b" notes of the meeting");
+        assert_eq!(classify_known(&looks, looks.len() as u64, looks.len() as u64, false), Stored::Plain);
+        assert_eq!(classify_known(&looks, looks.len() as u64, looks.len() as u64, true), Stored::Broken);
+        assert_eq!(classify_known(&e, h.sealed_len(), h.total, true), Stored::Sealed(h.clone()));
+        assert_eq!(classify_known(&e, h.sealed_len(), h.total + 1, true), Stored::Broken);
+        assert_eq!(classify_known(b"abc", 3, 4, false), Stored::Broken);
         assert_ne!(h.nonce(0), h.nonce(1));
         assert_ne!(h.aad(0), h.aad(1));
     }

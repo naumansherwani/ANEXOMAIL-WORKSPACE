@@ -1,7 +1,7 @@
 /**
  * G38 — bheji jane wali mail ke attachments (browser <-> Rust).
  *   POST {BASE}/file/attach       (raw bytes, progress ke saath)   -> id
- *   GET  {BASE}/file/attach/get   (Bearer; blob se save)
+ *   file.attach.plan + /wt/attachdown (WebTransport primary) or GET {BASE}/file/attach/part (HTTP/3 fallback): verified download (K11.1)
  *   RPC  mail.attach.limits / mail.attach.remove
  * Server hi asli faisla karta hai (type, virus, quota, dedup); qaide `mail-attachments-core.ts`.
  */
@@ -15,6 +15,7 @@ import { chunkedUpload } from "@/lib/chunked-upload";
 import { PART_BYTES, useChunked } from "@/lib/chunked-upload-pure";
 import { attachErrorText, type AttachLimits } from "@/lib/mail-attachments-core";
 import { cleanPhoto } from "@/lib/photo-strip";
+import { downloadVerified } from "@/lib/attach-download";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
@@ -112,30 +113,13 @@ export async function removeAttachment(id: string): Promise<void> {
   await rpc("mail.attach.remove", { id });
 }
 
-/** Server se file ke bytes (Bearer ke saath). Download aur Preview dono isi ek darwaze se. */
+/**
+ * K11.1 ATT-17 (his 25 Dec 2026 05:50 word): the file comes by the verified road, never by a plain fetch. WebTransport primary, HTTP/3 fallback;
+ * every part is checked on this device against the signed list BEFORE it is kept (src/lib/attach-download.ts, shared with ANEXOChat in P11).
+ * Download and Preview both use this one door.
+ */
 export async function fetchAttachmentBlob(id: string): Promise<Blob> {
-  const token = sessionToken.get();
-  if (!token) throw new ApiError("Please sign in again.", 401, "unauthorized");
-  let res: Response;
-  try {
-    res = await fetch(`${BASE}/file/attach/get?id=${encodeURIComponent(id)}`, { headers: { authorization: `Bearer ${token}` } });
-  } catch {
-    throw new ApiError("Could not reach the server.", 0, "network");
-  }
-  if (!res.ok) {
-    let code: string | undefined;
-    try {
-      code = (await res.json())?.error?.code;
-    } catch {
-      /* ignore */
-    }
-    throw new ApiError(
-      code === "file_missing" || res.status === 404 ? "This file is no longer available." : "Could not download this file.",
-      res.status,
-      code,
-    );
-  }
-  return res.blob();
+  return (await downloadVerified(id)).blob;
 }
 
 export function saveBlob(blob: Blob, filename: string): void {

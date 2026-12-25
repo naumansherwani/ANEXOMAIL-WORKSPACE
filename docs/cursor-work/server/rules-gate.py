@@ -793,11 +793,11 @@ except (OSError, KeyError, ValueError) as _e:
 
 # ATTACHMENT ROAD K11.1 (his 25 Dec 2026 05:50 word, STANDING: "SAB SE PEHLE YEH EK EK LINE KO ADD KERO REPO MAIN ... GATES KO SUPER STRICT KER DO
 # SUPER HARD EK EK WORD KA COMMIT SE PEHLE POOCHA JAYE GA ... COMPACT HO JAYE PHIR BHI YEH TOOTAY NAHI"). Every line ATT-n of
-# docs/claude/K11-1-ATTACHMENT-ROAD-CHECKLIST-25DEC.md is read before EVERY commit: no line may disappear (ids in docs/claude/state/K11-1-ATT-IDS.json
+# docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md is read before EVERY commit: no line may disappear (ids in docs/claude/state/K11-1-ATT-IDS.json
 # only grow), each has its gate id, a line whose gate id is ok must really be in its code file now, every commit that touches the road names the ATT
 # lines it moved, and no record may call K11.1 GREEN while one line is not ok. The open lines are printed on every commit.
 try:
-    _attf = "docs/claude/K11-1-ATTACHMENT-ROAD-CHECKLIST-25DEC.md"
+    _attf = "docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md"
     _attt = open(_attf, errors="ignore").read()
     _attids = json.load(open("docs/claude/state/K11-1-ATT-IDS.json"))["ids"]
     _attg = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}

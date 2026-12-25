@@ -337,6 +337,30 @@
      "must": "create or replace function public.wkd_lookup266("
     }
    ]
+  },
+  {
+   "id": "attach-verified-download",
+   "name": "Attachments downloaded by verified streaming: every part checked on the device against a signed RFC 9162 root (SHA-256 AND SHA-512, Ed25519 AND ML-DSA-65), WebTransport primary, HTTP/3 fallback, resume by part",
+   "status": "engine",
+   "note": "K11.1 (25 Dec 2026). In code (SQL E279, engine module attroad, src/lib/attach-download.ts); live after his SQL and WEB lines. No footer or card line changes until it is seen live (website promises law); the footer already promises the WebTransport road and the kernel check.",
+   "rule52_entry": "SIXTIETH",
+   "e_files": [
+    279
+   ],
+   "code": [
+    {
+     "file": "server/rust/attroad_glue.rs",
+     "must": "pub async fn wt_serve(request: wtransport::endpoint::SessionRequest) {"
+    },
+    {
+     "file": "src/lib/attach-download.ts",
+     "must": "export async function downloadVerified(id: string"
+    },
+    {
+     "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+     "must": "create table if not exists public.attach_manifest279 ("
+    }
+   ]
   }
  ],
  "pricing_heading": "Feature Matrix by Plan",
@@ -404,6 +428,6 @@
   "276": "E276_footer_engine_line_webtransport.sql. No new technology: footer line 2 names roads already live and in the registry (WebTransport, HTTP/3); his 24 Dec 2026 20:47 word; the fallback is never on the footer.",
   "277": "E277_org_full_export.sql. No new technology: the Org one-click export rides the signed org. area (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal) on WebTransport primary, HTTP/3 fallback, the Rust WASM kernel, forced row level security, SHA-256 AND SHA-512 chains, the E224 company chain and the E225 ledger, all already in the registry and the footer (his 25 Dec 2026 01:49 word).",
   "278": "E278_org_k_series_close.sql. No new technology: closes the K series of P7.3 (role changes kind in the ledger and export, no MFA signal in the risk scan) on the E224 and E231 doors, forced row level security, the E225 SHA-256 AND SHA-512 ledger and a DDL guard, all already in the registry; the Org screens ride WebTransport primary, HTTP/3 fallback (his 25 Dec 2026 03:53 word).",
-  "SIXTIETH": "K11.1 attachment road plan (25 Dec 2026), research only, NOT APPLIED yet by his 05:33 word (discuss first). Nothing is in code or on a screen, so no footer or card line; the verified-streaming download and at-rest sealing join the registry as a technology when they become code."
+  "279": "E279_attach_road_all_seal.sql: carries the verified-streaming download technology registered as attach-verified-download (Rule 52 SIXTIETH ENTRY)."
  }
 }
