@@ -791,8 +791,46 @@ try:
 except (OSError, KeyError, ValueError) as _e:
     fail("FOOTER TRUTH", f"the footer truth could not be measured: {_e}")
 
+# ATTACHMENT ROAD K11.1 (his 25 Dec 2026 05:50 word, STANDING: "SAB SE PEHLE YEH EK EK LINE KO ADD KERO REPO MAIN ... GATES KO SUPER STRICT KER DO
+# SUPER HARD EK EK WORD KA COMMIT SE PEHLE POOCHA JAYE GA ... COMPACT HO JAYE PHIR BHI YEH TOOTAY NAHI"). Every line ATT-n of
+# docs/claude/K11-1-ATTACHMENT-ROAD-CHECKLIST-25DEC.md is read before EVERY commit: no line may disappear (ids in docs/claude/state/K11-1-ATT-IDS.json
+# only grow), each has its gate id, a line whose gate id is ok must really be in its code file now, every commit that touches the road names the ATT
+# lines it moved, and no record may call K11.1 GREEN while one line is not ok. The open lines are printed on every commit.
+try:
+    _attf = "docs/claude/K11-1-ATTACHMENT-ROAD-CHECKLIST-25DEC.md"
+    _attt = open(_attf, errors="ignore").read()
+    _attids = json.load(open("docs/claude/state/K11-1-ATT-IDS.json"))["ids"]
+    _attg = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    if "## HIS WORDS (25 Dec 2026 05:50 PKT" not in _attt or "UNFREEZE KERO CHAIRMAN KI HAAN HAI" not in _attt:
+        fail("ATTACHMENT ROAD", f"{_attf} lost his 05:50 words; they are the source of the checklist")
+    _attopen = []
+    for _ai in _attids:
+        _an = _ai.rsplit("-", 1)[1]
+        if not re.search(r"^ATT-" + _an + r" .+\| " + re.escape(_ai) + r"$", _attt, re.M):
+            fail("ATTACHMENT ROAD", f"line ATT-{_an} ({_ai}) is missing or broken in {_attf}: a line is never dropped (his word: compact ho jaye phir bhi yeh tootay nahi)")
+            continue
+        _ac = _attg.get(_ai)
+        if not _ac:
+            fail("ATTACHMENT ROAD", f"{_ai} is not in docs/claude/TECH-LAW-GATE.json")
+            continue
+        if _ac.get("status") == "ok":
+            _afp = _ac["file"]
+            if (_afp.endswith(".md") and _an != "38") or not os.path.exists(_afp) or not _ac.get("must") or _ac["must"] not in open(_afp, errors="ignore").read():
+                fail("ATTACHMENT ROAD", f"{_ai} says ok but its text is not in {_afp} now: a line is in code only when the gate finds it")
+        else:
+            _attopen.append("ATT-" + _an)
+    if _attopen:
+        warn("ATTACHMENT ROAD", f"K11.1 open lines ({len(_attopen)} of {len(_attids)}): {', '.join(_attopen)}")
+    _attcode = [f for f in staged if re.search(r"(attroad_|attachup_|attach_glue\.rs|attach_core\.rs|mail-attachments|appeal-evidence|attach-download|attach-manifest|chunked-upload|evidence_glue\.rs|E279_)", f)]
+    if _attcode and not re.search(r"\bATT-\d+", _new or ""):
+        fail("ATTACHMENT ROAD", f"this commit touches the attachment road ({', '.join(_attcode[:3])}) but the newest record names no ATT line it moved")
+    if _attopen and re.search(r"K11\.1[^.]{0,40}(= ?GREEN|IS GREEN|GREEN BY|POORA GREEN)", _new or "", re.I):
+        fail("ATTACHMENT ROAD", f"the newest record calls K11.1 GREEN while {len(_attopen)} lines are open")
+except (OSError, KeyError, ValueError) as _e:
+    fail("ATTACHMENT ROAD", f"the K11.1 checklist could not be read: {_e}")
+
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

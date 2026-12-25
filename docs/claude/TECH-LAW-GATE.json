@@ -8318,7 +8318,7 @@
    "id": "BL-29CC1-D5C-72",
    "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-17 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
    "file": "founder-web/src/desk/desk_case_detail_pure.ts",
-   "must": "checked · mark ${c.proofDigest}",
+   "must": "checked \u00b7 mark ${c.proofDigest}",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -15165,7 +15165,7 @@
   {
    "id": "BL-AWAM-AUTH-114",
    "file": "src/routes/app.domains.tsx",
-   "must": "{t(\"Back — fix the domain\")}",
+   "must": "{t(\"Back \u2014 fix the domain\")}",
    "status": "ok",
    "why": "Back button on step 2 keeps the typed domain"
   },
@@ -15333,7 +15333,7 @@
   {
    "id": "BL-AWAM-BPS-13",
    "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-APPROVED-PRESERVE-16DEC.html",
-   "must": "{k:\"C\",n:\"C · Graphite and indigo\"",
+   "must": "{k:\"C\",n:\"C \u00b7 Graphite and indigo\"",
    "status": "ok",
    "why": "His 16 Dec 2026 04:16 PKT word: from the colour demo Pro = option B (Hub navy, clean blue line) LOCKED, Basic = option C (graphite and indigo) LOCKED; write the demo codes real for those packages; preserve the demo."
   },
@@ -18357,14 +18357,14 @@
   {
    "id": "BL-AWAMMOVEIN-M3-39",
    "file": "src/components/app/movein/MoveInM3Panel.tsx",
-   "must": "{save.isPending ? \"Saving…\" : \"Save my details\"}",
+   "must": "{save.isPending ? \"Saving\u2026\" : \"Save my details\"}",
    "status": "ok",
    "why": "M3: The page: Your details form with labels on every field and a 44 px Save button."
   },
   {
    "id": "BL-AWAMMOVEIN-M3-40",
    "file": "src/components/app/movein/MoveInM3Panel.tsx",
-   "must": "{reply.isPending ? \"Saving…\" : \"Accept the plan\"}",
+   "must": "{reply.isPending ? \"Saving\u2026\" : \"Accept the plan\"}",
    "status": "ok",
    "why": "M3: The page: Accept the plan."
   },
@@ -19610,14 +19610,14 @@
   {
    "id": "BL-AWAM-MMI-5",
    "file": "src/lib/plans.ts",
-   "must": "soonLine(\"ANEXOChat included — company chat for your whole team\"),",
+   "must": "soonLine(\"ANEXOChat included \u2014 company chat for your whole team\"),",
    "status": "ok",
    "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
   },
   {
    "id": "BL-AWAM-MMI-6",
    "file": "src/lib/plans.ts",
-   "must": "soonLine(\"ANEXOChat included — send files and videos up to 10GB in chat\"),",
+   "must": "soonLine(\"ANEXOChat included \u2014 send files and videos up to 10GB in chat\"),",
    "status": "ok",
    "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
   },
@@ -20716,14 +20716,14 @@
   {
    "id": "BL-AWAM-AUTH-168",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "what: \"PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 9162)\",",
+   "must": "what: \"PostgreSQL 16 row-level security \u00b7 Hash chains \u00b7 Merkle logs (RFC 9162)\",",
    "status": "ok",
    "why": "his order 22 Dec 08:14: the footer says RFC 9162, as the code does"
   },
   {
    "id": "BL-AWAM-AUTH-169",
    "file": "src/components/site/AuthCinema.tsx",
-   "must": "\"Hash chains · Merkle logs (RFC 9162)\",",
+   "must": "\"Hash chains \u00b7 Merkle logs (RFC 9162)\",",
    "status": "ok",
    "why": "his order 22 Dec 08:14: the sign-in panel says RFC 9162"
   },
@@ -21171,7 +21171,7 @@
   {
    "id": "BL-AWAM-AUTH-233",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "Managed Migration to Anexomail · Coming soon",
+   "must": "Managed Migration to Anexomail \u00b7 Coming soon",
    "status": "ok",
    "why": "His 22 Dec 20:49 word: the product is shown as Managed Migration to Anexomail (footer)"
   },
@@ -22116,7 +22116,7 @@
   {
    "id": "BL-AWAM-AUTH-368",
    "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-COLOURS-DEMO-23DEC.html",
-   "must": "C · Proposal: original colours, cinematic",
+   "must": "C \u00b7 Proposal: original colours, cinematic",
    "status": "ok",
    "why": "Max cinematic demo with original colours"
   },
@@ -23859,7 +23859,7 @@
   {
    "id": "BL-AWAMTR-P6-16",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback\" },",
+   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine \u00b7 WebTransport primary, HTTP/3 fallback\" },",
    "status": "ok",
    "why": "P6-16 footer Backend Engine line (his 20:47 word)"
   },
@@ -24380,6 +24380,272 @@
    "must": "E278 evidence chain verifies (SHA-256 AND SHA-512, per company)",
    "status": "ok",
    "why": "CHECK_E278 rows 13..16"
+  },
+  {
+   "id": "BL-AWAM-ATT-1",
+   "file": "server/rust/attroad_core.rs",
+   "must": "K11.1 ATT-1",
+   "status": "planned",
+   "why": "K11.1 ATT-1: One shared pure module for the attachment road: part plan, part hashes, RFC 9162 leaves and inclusion proofs, seal and open format, served type, plain words (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-2",
+   "file": "server/rust/attroad_core.rs",
+   "must": "K11.1 ATT-2",
+   "status": "planned",
+   "why": "K11.1 ATT-2: Part size 8 MiB, one part for a small file, at most 4 to 8 streams at once, the same numbers as E265 and chunked-upload-pure.ts (a test holds them equal) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-3",
+   "file": "server/rust/attroad_core.rs",
+   "must": "K11.1 ATT-3",
+   "status": "planned",
+   "why": "K11.1 ATT-3: RFC 9162 inclusion proof per part against the upload root (the same leaf and node rule as E265 attach_incl_ok265; a test vector shared by Rust, SQL and the brow (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-4",
+   "file": "src/lib/mail-attachments.ts",
+   "must": "K11.1 ATT-4",
+   "status": "planned",
+   "why": "K11.1 ATT-4: Every package and every size uploads by parts over /wt/upload (Basic and Pro included, one-part files included) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-5",
+   "file": "src/lib/mail-attachments.ts",
+   "must": "K11.1 ATT-5",
+   "status": "planned",
+   "why": "K11.1 ATT-5: The single XHR upload is gone from mail attachments; HTTP/3 parts road only when WebTransport does not open (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-6",
+   "file": "src/lib/appeal-evidence.ts",
+   "must": "K11.1 ATT-6",
+   "status": "planned",
+   "why": "K11.1 ATT-6: Appeal evidence uploads by the same parts road (no XHR) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-7",
+   "file": "src/lib/chunked-upload.ts",
+   "must": "K11.1 ATT-7",
+   "status": "planned",
+   "why": "K11.1 ATT-7: Resume: after a break the browser asks which parts are stored and sends only the missing ones (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-8",
+   "file": "server/rust/attachup_core.rs",
+   "must": "K11.1 ATT-8",
+   "status": "planned",
+   "why": "K11.1 ATT-8: The engine accepts every package and one-part files on /wt/upload, within the E201 size of the package (25, 35, 45, 60, 100 MB) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-9",
+   "file": "server/rust/attachup_glue.rs",
+   "must": "K11.1 ATT-9",
+   "status": "planned",
+   "why": "K11.1 ATT-9: Each part SHA-256 AND SHA-512, the RFC 9162 root, the head signed Ed25519 AND ML-DSA-65, for every package (E265 rules, now for all) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-10",
+   "file": "src/lib/attach-manifest.ts",
+   "must": "K11.1 ATT-10",
+   "status": "planned",
+   "why": "K11.1 ATT-10: The browser kernel recomputes the root and checks both head signatures for every upload (attach-manifest.ts, now for every package) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-11",
+   "file": "server/rust/attroad_glue.rs",
+   "must": "K11.1 ATT-11",
+   "status": "planned",
+   "why": "K11.1 ATT-11: New WebTransport door /wt/attachdown: each part on its own stream with its SHA-256, SHA-512 and RFC 9162 inclusion proof against the SIGNED root of the upload (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-12",
+   "file": "src/lib/attach-download.ts",
+   "must": "K11.1 ATT-12",
+   "status": "planned",
+   "why": "K11.1 ATT-12: The browser checks every part BEFORE it keeps it; one changed part stops the download at once with a plain sentence (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-13",
+   "file": "src/lib/attach-download.ts",
+   "must": "K11.1 ATT-13",
+   "status": "planned",
+   "why": "K11.1 ATT-13: Resume bitmap: the browser keeps which parts are verified and asks only the missing ones (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-14",
+   "file": "server/rust/attroad_glue.rs",
+   "must": "K11.1 ATT-14",
+   "status": "planned",
+   "why": "K11.1 ATT-14: Files stored before the parts road (no manifest) get a manifest built by the engine and signed once, so every old file downloads with proof (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-15",
+   "file": "src/lib/attach-download.ts",
+   "must": "K11.1 ATT-15",
+   "status": "planned",
+   "why": "K11.1 ATT-15: One shared browser module for verified download, written so ANEXOChat calls it in P11 without a copy (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-16",
+   "file": "server/rust/attroad_glue.rs",
+   "must": "K11.1 ATT-16",
+   "status": "planned",
+   "why": "K11.1 ATT-16: HTTP/3 fallback GET with a part range carries the same proof in headers; the browser never keeps an unproven byte on either road (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-17",
+   "file": "src/lib/mail-attachments.ts",
+   "must": "K11.1 ATT-17",
+   "status": "planned",
+   "why": "K11.1 ATT-17: Mail attachment download uses the verified module, never a plain fetch (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-18",
+   "file": "server/rust/attroad_core.rs",
+   "must": "K11.1 ATT-18",
+   "status": "planned",
+   "why": "K11.1 ATT-18: Each stored part sealed AES-256-GCM with its own nonce; the file key is random per company file and wrapped by the vault key; the Storage Box holds only sealed  (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-19",
+   "file": "server/rust/attroad_core.rs",
+   "must": "K11.1 ATT-19",
+   "status": "planned",
+   "why": "K11.1 ATT-19: A sealed file starts with a fixed magic and version; every reader opens sealed and plain files during the move, never guesses (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-20",
+   "file": "server/rust/attach_glue.rs",
+   "must": "K11.1 ATT-20",
+   "status": "planned",
+   "why": "K11.1 ATT-20: ClamAV scans the plain bytes in the engine BEFORE sealing; a file is never sealed unscanned while clamd is up (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-21",
+   "file": "server/rust/attroad_core.rs",
+   "must": "K11.1 ATT-21",
+   "status": "planned",
+   "why": "K11.1 ATT-21: The GCM tag of every part is checked on open; a failed tag is refused and logged, the bytes never reach the browser (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-22",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-22",
+   "status": "planned",
+   "why": "K11.1 ATT-22: E279 opens the E265 road to every package and one-part files through NEW rules beside E265 (E265 is never edited) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-23",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-23",
+   "status": "planned",
+   "why": "K11.1 ATT-23: Parity proof: every E265 row, door and rule answers as before (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-24",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-24",
+   "status": "planned",
+   "why": "K11.1 ATT-24: Seal registry per blob (org, SHA-256 of the plain file, seal version, wrapped key fingerprint, part count, root), append-only, forced RLS, ENABLE ALWAYS walls (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-25",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-25",
+   "status": "planned",
+   "why": "K11.1 ATT-25: Manifest for files stored before the parts road, built once, root recomputed in SQL and equal to the engine's (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-26",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-26",
+   "status": "planned",
+   "why": "K11.1 ATT-26: Back-fill job for old files (his word: seal from behind): a job row per blob, states only forward, dry run first, one company at a time, resumable, never delete (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-27",
+   "file": "server/rust/attroad_glue.rs",
+   "must": "K11.1 ATT-27",
+   "status": "planned",
+   "why": "K11.1 ATT-27: The background sealer in the engine works the job list, seals inbound files after they land (inbound_attach.rs is not changed) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-28",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-28",
+   "status": "planned",
+   "why": "K11.1 ATT-28: A8 download ledger for Business, Business Pro, Premium and Max: every download a line on a SHA-256 AND SHA-512 chain per company (who, when, file hash, outcome, (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-29",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-29",
+   "status": "planned",
+   "why": "K11.1 ATT-29: A8 for Basic and Pro: a count only (per company per day), no per-person line (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-30",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-30",
+   "status": "planned",
+   "why": "K11.1 ATT-30: Plain-reader census: the gate and SQL count readers that cannot open a sealed file; the sealer switch stays OFF until the count is 0 (R1) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-31",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-31",
+   "status": "planned",
+   "why": "K11.1 ATT-31: Drift census, self-audit, DDL guard, selftest with refusals, run twice, reverse test, CHECK_E279 (every row OK) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-32",
+   "file": "server/rust/attroad_core.rs",
+   "must": "K11.1 ATT-32",
+   "status": "planned",
+   "why": "K11.1 ATT-32: html, svg, xml, js, wasm only as a download, CSP sandbox, nosniff, RFC 6266 name (the P7.1 rule, from the shared module) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-33",
+   "file": "server/rust/attroad_glue.rs",
+   "must": "K11.1 ATT-33",
+   "status": "planned",
+   "why": "K11.1 ATT-33: Package sizes come only from E201 package facts; the road is the same for all (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-34",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "K11.1 ATT-34",
+   "status": "planned",
+   "why": "K11.1 ATT-34: Installer joins attroad on the ONE web line, idempotent, with a probe (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-35",
+   "file": "src/lib/attach-download.ts",
+   "must": "K11.1 ATT-35",
+   "status": "planned",
+   "why": "K11.1 ATT-35: No technology word on any screen (only plain sentences: uploading, checking, done, could not be checked) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-36",
+   "file": "docs/claude/CORE-UNFREEZE-OK.txt",
+   "must": "K11.1 ATT-36",
+   "status": "planned",
+   "why": "K11.1 ATT-36: mail-attachments.ts and attach_glue.rs unfrozen ONLY for this step by his 05:50 words, refrozen after (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-37",
+   "file": "footer-truth.py",
+   "must": "K11.1 ATT-37",
+   "status": "planned",
+   "why": "K11.1 ATT-37: FOOTER TRUTH http_only_file_roads goes from 3 to 0 (mail single upload, appeal evidence upload, mail attachment download) (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-38",
+   "file": "docs/claude/K11-1-ATTACHMENT-ROAD-CHECKLIST-25DEC.md",
+   "must": "K11.1 ATT-38",
+   "status": "planned",
+   "why": "K11.1 ATT-38: Live proof on his server: a Basic-size and a Max-size file up and down with proof, a changed part refused, an old file downloaded with a built manifest, a seale (his 25 Dec 2026 05:50 word)"
   }
  ]
 }

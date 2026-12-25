@@ -1,0 +1,100 @@
+# K11.1 ATTACHMENT ROAD: THE ONE CHECKLIST (25 Dec 2026 05:5x PKT, STANDING, SURVIVES EVERY COMPACTION)
+
+SIDE: AWAM, every package (the road is the same for all; the download ledger is Business and above). PHASE: K11.1 (S2) of the AWAM BLUEPRINT
+IMPLEMENTATION ORDER (row 3b.1). ROAD: WebTransport primary, HTTP/3 fallback; engine Rust + Tokio + Axum. Built as a shared module so ANEXOChat
+files (P11) use the same road later (his word).
+
+## HIS WORDS (25 Dec 2026 05:50 PKT, copied as written, the source of this checklist)
+- A1 to A9: "HAAN HAI MERI" on every line.
+- Verified streaming: "HAAN HAI IS KO BHI CODES MAIN DALO BAAD MAIN ANEXOCHAT MAIN KAAM AYE GA. ISI KO WAHA PE PHIR USE KRAY GAY."
+- A6 with K11.1: "DONO KAAM EK SAATH KER ONE GO MAIN".
+- Old files: "PEECHAY SE BANDH KERO SQL LIKHO 1000+ LINES".
+- A8: "A8 ka poora download ledger sirf Business aur upar (Business, Business Pro, Premium, Max) ke liye rakhein; Basic aur Pro mein sirf ginti (count) rakhein."
+- Freeze: "UNFREEZE KERO CHAIRMAN KI HAAN HAI" (mail-attachments.ts and attach_glue.rs).
+- Order: "SAB SE PEHLE YEH EK EK LINE KO ADD KERO REPO MAIN AUR EXACTLY HUMNE IS KE UPER KAAM KERNA HAI ... GATES KO SUPER STRICT KER DO ... EK EK WORD KA COMMIT SE PEHLE POOCHA JAYE GA. MAIL ATTACHMENT KI SQL KO IS NEW SQL SE JODO OLD CODES READ KERO. PLAN BANAO PHIR GATES KO CHECK LIST DO ... COMPACT HO JAYE PHIR BHI YEH TOOTAY NAHI."
+
+## OLD CODE READ BEFORE THIS PLAN (the new code joins it, never replaces it)
+- SQL E48 (org_attachment_blobs per company and SHA-256, mail_outbound_attachments, mail_attach_register, mail_attach_resolve, mail_attach_gc),
+  E49 and E93 (size ceilings), E50 (inbound register), E201 package facts (25, 35, 45, 60, 100 MB), E245 (monthly transfer meter),
+  E265 (attach_uploads265, attach_upload_parts265, attach_ledger265 SHA-256 AND SHA-512 chain, attach_heads265 signed heads, RFC 9162 root and
+  inclusion proof, Business and above, upload only, files larger than one 8 MiB part), E99 file context, E272 photo vault (sealing pattern).
+- Rust: attach_core.rs and attach_glue.rs (type policy, ClamAV INSTREAM, rel_path per company, download), attachup_core.rs and attachup_glue.rs
+  (/wt/upload parts, both hashes, head signed Ed25519 AND ML-DSA-65), filex_core.rs and filex_glue.rs (P7.1: verified chunk download, safe opening),
+  evidence_glue.rs (appeal evidence under ATTACH_DIR/appeals), inbound_attach.rs (writes inbound files), mail_glue.rs and mail_core.rs (read the
+  stored files to build outgoing mail).
+- Browser: mail-attachments.ts (single XHR upload, plain fetch download), chunked-upload.ts and chunked-upload-pure.ts (parts road),
+  attach-manifest.ts (kernel recomputes the root, checks both head signatures), appeal-evidence.ts (XHR).
+
+## FOUND WHILE READING (written before code, so nothing is a surprise later)
+- R1: mail_glue.rs (CORE FREEZE, NOT unfrozen yet) and the old Bun sender (server/mail/attachments.ts, mail-worker.ts, routes/mail.ts) read the
+  stored file bytes straight from the disk to build an outgoing mail. If files are sealed (A6) before these readers can open a sealed file, a sent
+  mail would carry unreadable bytes. RULE: the sealer is switched on only when the gate counts ZERO plain readers (ATT-30). mail_glue.rs needs
+  his unfreeze line for one change (read through the shared opener); the Bun sender leaves with K11.3 or is closed for sealed files.
+- R2: inbound_attach.rs (CORE FREEZE) writes inbound files plain; it is NOT changed: the background sealer (ATT-27) seals them after they land.
+- R3: E265 accepts only Business and above and only files above one part; E279 opens the same road for every package and one-part files
+  without changing a single E265 row (parity proof ATT-23).
+
+## THE LINES (gate id BL-AWAM-ATT-n in docs/claude/TECH-LAW-GATE.json; the gate check ATTACHMENT ROAD reads every line before every commit)
+
+### Shared road (Rust, used by mail now and ANEXOChat in P11)
+ATT-1 One shared pure module for the attachment road: part plan, part hashes, RFC 9162 leaves and inclusion proofs, seal and open format, served type, plain words | server/rust/attroad_core.rs | BL-AWAM-ATT-1
+ATT-2 Part size 8 MiB, one part for a small file, at most 4 to 8 streams at once, the same numbers as E265 and chunked-upload-pure.ts (a test holds them equal) | attroad_core.rs | BL-AWAM-ATT-2
+ATT-3 RFC 9162 inclusion proof per part against the upload root (the same leaf and node rule as E265 attach_incl_ok265; a test vector shared by Rust, SQL and the browser) | attroad_core.rs | BL-AWAM-ATT-3
+
+### A1 every upload, every package (WebTransport primary, HTTP/3 fallback)
+ATT-4 Every package and every size uploads by parts over /wt/upload (Basic and Pro included, one-part files included) | src/lib/mail-attachments.ts | BL-AWAM-ATT-4
+ATT-5 The single XHR upload is gone from mail attachments; HTTP/3 parts road only when WebTransport does not open | src/lib/mail-attachments.ts | BL-AWAM-ATT-5
+ATT-6 Appeal evidence uploads by the same parts road (no XHR) | src/lib/appeal-evidence.ts | BL-AWAM-ATT-6
+ATT-7 Resume: after a break the browser asks which parts are stored and sends only the missing ones | src/lib/chunked-upload.ts | BL-AWAM-ATT-7
+ATT-8 The engine accepts every package and one-part files on /wt/upload, within the E201 size of the package (25, 35, 45, 60, 100 MB) | server/rust/attachup_core.rs | BL-AWAM-ATT-8
+
+### A2 proof of every part
+ATT-9 Each part SHA-256 AND SHA-512, the RFC 9162 root, the head signed Ed25519 AND ML-DSA-65, for every package (E265 rules, now for all) | server/rust/attachup_glue.rs | BL-AWAM-ATT-9
+ATT-10 The browser kernel recomputes the root and checks both head signatures for every upload (attach-manifest.ts, now for every package) | src/lib/attach-manifest.ts | BL-AWAM-ATT-10
+
+### A3 and A4 download by verified streaming (shared, ANEXOChat reuses it)
+ATT-11 New WebTransport door /wt/attachdown: each part on its own stream with its SHA-256, SHA-512 and RFC 9162 inclusion proof against the SIGNED root of the upload | server/rust/attroad_glue.rs | BL-AWAM-ATT-11
+ATT-12 The browser checks every part BEFORE it keeps it; one changed part stops the download at once with a plain sentence | src/lib/attach-download.ts | BL-AWAM-ATT-12
+ATT-13 Resume bitmap: the browser keeps which parts are verified and asks only the missing ones | src/lib/attach-download.ts | BL-AWAM-ATT-13
+ATT-14 Files stored before the parts road (no manifest) get a manifest built by the engine and signed once, so every old file downloads with proof | server/rust/attroad_glue.rs | BL-AWAM-ATT-14
+ATT-15 One shared browser module for verified download, written so ANEXOChat calls it in P11 without a copy | src/lib/attach-download.ts | BL-AWAM-ATT-15
+
+### A5 fallback
+ATT-16 HTTP/3 fallback GET with a part range carries the same proof in headers; the browser never keeps an unproven byte on either road | server/rust/attroad_glue.rs | BL-AWAM-ATT-16
+ATT-17 Mail attachment download uses the verified module, never a plain fetch | src/lib/mail-attachments.ts | BL-AWAM-ATT-17
+
+### A6 sealing at rest (with K11.1, one go)
+ATT-18 Each stored part sealed AES-256-GCM with its own nonce; the file key is random per company file and wrapped by the vault key; the Storage Box holds only sealed bytes | attroad_core.rs, attroad_glue.rs | BL-AWAM-ATT-18
+ATT-19 A sealed file starts with a fixed magic and version; every reader opens sealed and plain files during the move, never guesses | attroad_core.rs | BL-AWAM-ATT-19
+ATT-20 ClamAV scans the plain bytes in the engine BEFORE sealing; a file is never sealed unscanned while clamd is up | server/rust/attach_glue.rs | BL-AWAM-ATT-20
+ATT-21 The GCM tag of every part is checked on open; a failed tag is refused and logged, the bytes never reach the browser | attroad_core.rs | BL-AWAM-ATT-21
+
+### SQL E279 (joins E48, E50, E201, E245, E265; at least 1000 lines, world-advanced level)
+ATT-22 E279 opens the E265 road to every package and one-part files through NEW rules beside E265 (E265 is never edited) | docs/cursor-work/sql/E279_attach_road_all_seal.sql | BL-AWAM-ATT-22
+ATT-23 Parity proof: every E265 row, door and rule answers as before | E279 | BL-AWAM-ATT-23
+ATT-24 Seal registry per blob (org, SHA-256 of the plain file, seal version, wrapped key fingerprint, part count, root), append-only, forced RLS, ENABLE ALWAYS walls | E279 | BL-AWAM-ATT-24
+ATT-25 Manifest for files stored before the parts road, built once, root recomputed in SQL and equal to the engine's | E279 | BL-AWAM-ATT-25
+ATT-26 Back-fill job for old files (his word: seal from behind): a job row per blob, states only forward, dry run first, one company at a time, resumable, never deletes the plain file before the sealed copy is proven | E279 | BL-AWAM-ATT-26
+ATT-27 The background sealer in the engine works the job list, seals inbound files after they land (inbound_attach.rs is not changed) | server/rust/attroad_glue.rs | BL-AWAM-ATT-27
+ATT-28 A8 download ledger for Business, Business Pro, Premium and Max: every download a line on a SHA-256 AND SHA-512 chain per company (who, when, file hash, outcome, failures too), no file name, no address | E279 | BL-AWAM-ATT-28
+ATT-29 A8 for Basic and Pro: a count only (per company per day), no per-person line | E279 | BL-AWAM-ATT-29
+ATT-30 Plain-reader census: the gate and SQL count readers that cannot open a sealed file; the sealer switch stays OFF until the count is 0 (R1) | E279 + docs/cursor-work/server/footer-truth.py | BL-AWAM-ATT-30
+ATT-31 Drift census, self-audit, DDL guard, selftest with refusals, run twice, reverse test, CHECK_E279 (every row OK) | E279 + CHECK_E279.sql | BL-AWAM-ATT-31
+
+### A7 safe opening, A9 limits
+ATT-32 html, svg, xml, js, wasm only as a download, CSP sandbox, nosniff, RFC 6266 name (the P7.1 rule, from the shared module) | attroad_core.rs | BL-AWAM-ATT-32
+ATT-33 Package sizes come only from E201 package facts; the road is the same for all | attroad_glue.rs | BL-AWAM-ATT-33
+
+### Wiring, words, freeze, proof
+ATT-34 Installer joins attroad on the ONE web line, idempotent, with a probe | docs/cursor-work/server/rust-engine-install.sh | BL-AWAM-ATT-34
+ATT-35 No technology word on any screen (only plain sentences: uploading, checking, done, could not be checked) | src/lib/attach-download.ts | BL-AWAM-ATT-35
+ATT-36 mail-attachments.ts and attach_glue.rs unfrozen ONLY for this step by his 05:50 words, refrozen after | docs/claude/CORE-UNFREEZE-OK.txt | BL-AWAM-ATT-36
+ATT-37 FOOTER TRUTH http_only_file_roads goes from 3 to 0 (mail single upload, appeal evidence upload, mail attachment download) | footer-truth.py | BL-AWAM-ATT-37
+ATT-38 Live proof on his server: a Basic-size and a Max-size file up and down with proof, a changed part refused, an old file downloaded with a built manifest, a sealed file on the Box that is not readable as plain | his paste + my live Chrome | BL-AWAM-ATT-38
+
+## WHAT NEEDS HIS WORD BEFORE ITS LINE (asked once, plainly)
+- mail_glue.rs unfreeze for R1 (one change: read stored files through the shared opener). Without it ATT-30 stays above 0 and the sealer stays OFF.
+
+## STATE
+Every line: PLANNED (25 Dec 2026 05:5x). A line becomes IN CODE only when its gate id is ok and its text is found in the named file; K11.1 is GREEN
+only when every line is ok and ATT-38 has his paste and my live look. The gate check ATTACHMENT ROAD refuses any other claim.
