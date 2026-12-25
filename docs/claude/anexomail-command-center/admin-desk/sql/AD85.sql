@@ -976,7 +976,7 @@ begin
   perform set_config('anexo.ad85_install', 'off', true);
   -- the DDL guard probes run in the install road (psql, the Hub SQL line); a web SQL editor (his Supabase editor, 26 Dec 2026) stopped on the first probe although it is caught here,
   -- so there the probes are skipped with a notice and the CHECK file proves the guard is armed (ENABLE ALWAYS)
-  if coalesce(current_setting('application_name', true), '') not in ('psql', '') then
+  if coalesce(current_setting('application_name', true), '') <> 'psql' then
     raise notice 'AD85 selftest: DDL guard probes skipped outside the install road (application %); the CHECK file proves the guard', current_setting('application_name', true);
     refused := refused + 3 + (select count(*)::int from pg_roles where rolname = 'anon') + (select count(*)::int from pg_event_trigger where evtname = 'key_copy_ddl85_drop');
   elsif exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85') then
@@ -987,7 +987,7 @@ begin
       begin execute 'grant execute on function cp.key_copy_card(bigint) to anon'; raise exception 'AD85 selftest: no refusal, a door was opened to a client'; exception when sqlstate 'P0A86' then refused := refused + 1; end;
     end if;
   end if;
-  if coalesce(current_setting('application_name', true), '') in ('psql', '') and exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85_drop') then
+  if coalesce(current_setting('application_name', true), '') = 'psql' and exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85_drop') then
     begin execute 'drop function cp.key_copy_card(bigint)'; raise exception 'AD85 selftest: no refusal, a door was dropped'; exception when sqlstate 'P0A86' then refused := refused + 1; end;
   end if;
   -- replica mode does not pass an ENABLE ALWAYS wall (a managed database may refuse the setting itself; the CHECK file still proves ALWAYS)

@@ -109,3 +109,5 @@ admin-desk/sql/AD86.sql | 26 Dec 2026 | HIS WORD: "EDIT KERO SQL. GATES MEIN FOU
 admin-desk/sql/checks/AD86-check.sql | 26 Dec 2026 | HIS WORD: "EDIT KERO SQL. GATES MEIN FOUNDER CHAIRMAN KA HUKAM HAI EK YEH SQL EDIT KERNI HAI AUR YEH LOOPHOLE KO KHATHAM KERO GREEN KERO SQL EDIT LIKHO"
 docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql | 26 Dec 2026 | HIS WORD: "MUJHE 1D 85 FIX KER KE DO. Failed to run sql query: ERROR:  P0A86: AD85 guard: cp.key_copy_bench85 may be changed only by the AD85 install (refused)"
 admin-desk/sql/AD85.sql | 26 Dec 2026 | HIS WORD: "MUJHE 1D 85 FIX KER KE DO. Failed to run sql query: ERROR:  P0A86: AD85 guard: cp.key_copy_bench85 may be changed only by the AD85 install (refused)"
+docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql | 26 Dec 2026 | HIS WORD: "SQL FAILED AD 85 FIX KERO"
+admin-desk/sql/AD85.sql | 26 Dec 2026 | HIS WORD: "SQL FAILED AD 85 FIX KERO"
