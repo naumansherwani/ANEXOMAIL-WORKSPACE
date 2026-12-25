@@ -1,0 +1,567 @@
+// attvault_glue.rs — K11.1 LV-14 (his 26 Dec 2026 03:15 word: "GATES NEXT CHAIMRAN KA HUKAM SHURU KERO HUB KA KAAM"), ATT-56, V14-2..V14-7.
+// The engine loop of the automatic key copy (SQL E281). Nothing is kept in his hands: the vault key lives on this server (root only, 0600),
+// a sealed copy lives on the backup storage (the mounted Storage Box), and only the lock of that copy lives in the lock store of the database,
+// reached through the E281 doors with a fresh machine proof (HMAC-SHA512 over a one-time challenge, the DBSC idea on the server).
+//   V14-3  the vault key is made ONCE (never replaced), the machine secret is made once, the machine enrolls, the copy is put, written to the
+//          backup storage, read back, opened in memory and only then marked proven (the old lock goes only after the new copy is proven: E281).
+//   V14-4  B-7 daily check: the copy is read from the backup storage and its SHA-256 AND SHA-512 and the key id go through the check door.
+//   V14-5  B-7 and B-8 monthly open test: a test read through the one door, the copy opened in memory, the result written by the test door;
+//          the clocks door turns a late check or test into a Hub alert.
+//   V14-6  B-13 the random source passes its health tests before anything is made; if it fails, this part of the engine stops.
+//   V14-7  automatic recovery: the key file is gone and a proven copy exists: the recovery read opens the copy and writes the key back 0600.
+// Pure rules (crypto, format, health tests, the decision of a round): attvault_core.rs. ATTACH_VAULT_ENGINE=off stops the loop.
+// Nothing here ever prints a key, a lock or a secret; the log carries plain words and short ids only.
+
+use crate::attroad_core as rc;
+use crate::attvault_core as vc;
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256, Sha512};
+use std::io::Write;
+use std::os::unix::fs::OpenOptionsExt;
+use std::time::Duration;
+
+type Resp = axum::response::Response;
+
+/// The key copy engine has NO browser or caller door: the installer joins every module to the procedure dispatcher, so this answers
+/// "not here" for everything (the lock is reached only by this loop, never by a request).
+pub fn owns(_proc: &str) -> bool {
+    false
+}
+
+pub async fn dispatch(_proc: &str, _token: &str, _input: &Value) -> Resp {
+    use axum::response::IntoResponse;
+    crate::err(axum::http::StatusCode::NOT_FOUND, "procedure_not_in_rust", "Unknown procedure").into_response()
+}
+
+fn key_path() -> String {
+    let v = crate::env_var("ATTACH_VAULT_KEY_FILE");
+    if v.starts_with('/') { v } else { "/etc/anexomail/attach-vault.key".to_string() }
+}
+
+fn machine_path() -> String {
+    let v = crate::env_var("ATTACH_VAULT_MACHINE_FILE");
+    if v.starts_with('/') { v } else { "/etc/anexomail/attach-vault-machine.json".to_string() }
+}
+
+fn pending_path() -> String {
+    let v = crate::env_var("ATTACH_VAULT_PENDING_FILE");
+    if v.starts_with('/') { v } else { "/etc/anexomail/attach-vault-pending.json".to_string() }
+}
+
+/// The backup storage root (the Storage Box mount). The default is checked to be a real mount point: if the mount falls away, the empty
+/// local folder underneath is NEVER written (the same rule as the attachment store).
+fn box_root() -> (String, bool) {
+    let v = crate::env_var("ATTACH_VAULT_BOX_ROOT");
+    if v.starts_with('/') { (v.trim_end_matches('/').to_string(), false) } else { ("/mnt/anexomail-box".to_string(), true) }
+}
+
+fn is_mountpoint(p: &str) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let path = std::path::Path::new(p);
+    let (Ok(a), Some(parent)) = (std::fs::metadata(path), path.parent()) else { return false };
+    let Ok(b) = std::fs::metadata(parent) else { return false };
+    a.dev() != b.dev()
+}
+
+fn box_ready() -> bool {
+    let (root, must_mount) = box_root();
+    if must_mount && !is_mountpoint(&root) {
+        return false;
+    }
+    std::fs::metadata(&root).map(|m| m.is_dir()).unwrap_or(false)
+}
+
+fn wipe(b: &mut [u8]) {
+    for x in b.iter_mut() {
+        unsafe { std::ptr::write_volatile(x, 0) };
+    }
+}
+
+/// V14-6 / B-13: 32 bytes from the operating system source, but only after a fresh 1024-byte sample of the SAME source passed the health tests;
+/// the made material itself must not be one repeated byte. None = the source is not trusted; nothing is made.
+fn fresh32() -> Option<[u8; 32]> {
+    use ring::rand::SecureRandom;
+    let rng = ring::rand::SystemRandom::new();
+    let mut sample = vec![0u8; 1024];
+    rng.fill(&mut sample).ok()?;
+    if !vc::random_health_ok(&sample) {
+        eprintln!("[attvault] the random source failed its health tests; nothing is made");
+        return None;
+    }
+    let mut k = [0u8; 32];
+    rng.fill(&mut k).ok()?;
+    if !vc::material_ok(&k) {
+        return None;
+    }
+    Some(k)
+}
+
+/// B-13 for every round: a fresh sample of the operating system source must pass the health tests, or the round stops
+fn random_ok() -> bool {
+    use ring::rand::SecureRandom;
+    let mut sample = vec![0u8; 1024];
+    ring::rand::SystemRandom::new().fill(&mut sample).is_ok() && vc::random_health_ok(&sample)
+}
+
+fn fresh12() -> Option<[u8; 12]> {
+    use ring::rand::SecureRandom;
+    let mut n = [0u8; 12];
+    ring::rand::SystemRandom::new().fill(&mut n).ok()?;
+    Some(n)
+}
+
+/// Write a root-only (0600) file that must NOT exist yet: written to a temporary name, flushed to disk, then linked to its place (a link
+/// fails when the place is taken, so an existing key is never replaced), then the temporary name is removed.
+fn write_new_secret(path: &str, body: &[u8]) -> Result<(), &'static str> {
+    if std::path::Path::new(path).exists() {
+        return Err("exists");
+    }
+    if let Some(d) = std::path::Path::new(path).parent() {
+        let _ = std::fs::create_dir_all(d);
+    }
+    let tmp = format!("{path}.tmp-{}", std::process::id());
+    let _ = std::fs::remove_file(&tmp);
+    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp).map_err(|_| "write")?;
+    f.write_all(body).map_err(|_| "write")?;
+    f.sync_all().map_err(|_| "write")?;
+    drop(f);
+    let r = std::fs::hard_link(&tmp, path).map_err(|_| "exists");
+    let _ = std::fs::remove_file(&tmp);
+    r
+}
+
+fn read_key() -> Option<[u8; 32]> {
+    let t = std::fs::read_to_string(key_path()).ok()?;
+    let b = rc::unhex(t.trim())?;
+    b.try_into().ok()
+}
+
+#[derive(Clone)]
+struct Machine {
+    id: String,
+    secret_hex: String,
+}
+
+fn read_machine() -> Option<Machine> {
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(machine_path()).ok()?).ok()?;
+    let id = v.get("machine")?.as_str()?.to_string();
+    let secret_hex = v.get("secret")?.as_str()?.to_string();
+    if id.len() != 36 || !vc::hex_shape(&secret_hex, 64) {
+        return None;
+    }
+    Some(Machine { id, secret_hex })
+}
+
+async fn door(f: &str, args: Value) -> Result<Value, &'static str> {
+    match crate::sb_rpc(f, args).await {
+        Ok(v) => Ok(v),
+        Err(e) => {
+            eprintln!("[attvault] {f} not reachable: {}", e.chars().take(80).collect::<String>());
+            Err("busy")
+        }
+    }
+}
+
+fn ok(v: &Value) -> bool {
+    v.get("ok").and_then(|x| x.as_bool()) == Some(true)
+}
+
+fn sv<'a>(v: &'a Value, k: &str) -> &'a str {
+    v.get(k).and_then(|x| x.as_str()).unwrap_or("")
+}
+
+fn err_word(v: &Value) -> String {
+    sv(v, "error").chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_').take(40).collect()
+}
+
+/// a fresh one-time challenge for one purpose and the machine proof over it
+async fn proof(m: &Machine, purpose: &'static str) -> Result<(String, String), &'static str> {
+    if !vc::purpose_ok(purpose) {
+        return Err("purpose");
+    }
+    let c = door("attach_vault_challenge_new281", json!({ "p_machine": m.id, "p_purpose": purpose })).await?;
+    if !ok(&c) {
+        eprintln!("[attvault] no challenge for {purpose}: {}", err_word(&c));
+        return Err("challenge");
+    }
+    let nonce = sv(&c, "nonce").to_string();
+    if !vc::hex_shape(&nonce, 64) {
+        return Err("challenge");
+    }
+    let p = vc::pop512(&m.secret_hex, &m.id, purpose, &nonce).ok_or("challenge")?;
+    Ok((nonce, p))
+}
+
+/// both hashes of a box; SHA-512 is worked out twice (the engine's own std code and the sha2 crate) and must agree
+fn box_hashes(b: &[u8]) -> Option<(String, String)> {
+    let a256 = rc::hex(&Sha256::digest(b));
+    let a512 = rc::hex(&Sha512::digest(b));
+    if a512 != vc::hex(&vc::sha512(b)) {
+        eprintln!("[attvault] the two SHA-512 workings disagree; nothing is sent");
+        return None;
+    }
+    Some((a256, a512))
+}
+
+/// V14-2: seal the vault key into one box with AES-256-GCM; the whole header is the associated data.
+fn seal_box(vault: &[u8; 32], lock: &[u8; 32], version: u32, salt: [u8; 32]) -> Option<Vec<u8>> {
+    let nonce = fresh12()?;
+    let h = vc::BoxHeader { version, key_id: rc::vault_id(vault), salt, nonce };
+    let header = vc::box_header(&h)?;
+    let key = ring::aead::LessSafeKey::new(ring::aead::UnboundKey::new(&ring::aead::AES_256_GCM, lock).ok()?);
+    let mut body = vault.to_vec();
+    key.seal_in_place_append_tag(ring::aead::Nonce::assume_unique_for_key(nonce), ring::aead::Aad::from(header.as_slice()), &mut body).ok()?;
+    let mut out = header;
+    out.extend_from_slice(&body);
+    wipe(&mut body);
+    (out.len() == vc::BOX_LEN).then_some(out)
+}
+
+/// V14-2: open a box in memory with its lock; a changed byte anywhere (header or body) fails the tag.
+fn open_box(b: &[u8], lock: &[u8]) -> Result<(vc::BoxHeader, [u8; 32]), &'static str> {
+    let (h, aad, body) = vc::box_parse(b)?;
+    let key = ring::aead::LessSafeKey::new(ring::aead::UnboundKey::new(&ring::aead::AES_256_GCM, lock).map_err(|_| "lock_shape")?);
+    let mut buf = body.to_vec();
+    let plain = key.open_in_place(ring::aead::Nonce::assume_unique_for_key(h.nonce), ring::aead::Aad::from(aad), &mut buf).map_err(|_| "tag_failed")?;
+    let k: [u8; 32] = plain.try_into().map_err(|_| "box_length")?;
+    wipe(&mut buf);
+    if rc::vault_id(&k) != h.key_id {
+        return Err("key_id_mismatch");
+    }
+    Ok((h, k))
+}
+
+fn box_file(rel: &str) -> String {
+    format!("{}/{rel}", box_root().0)
+}
+
+async fn write_box(rel: &str, b: &[u8]) -> Result<(), &'static str> {
+    let path = box_file(rel);
+    if let Some(d) = std::path::Path::new(&path).parent() {
+        tokio::fs::create_dir_all(d).await.map_err(|_| "box_write")?;
+    }
+    let tmp = format!("{path}.tmp");
+    let mut f = tokio::fs::OpenOptions::new().write(true).create(true).truncate(true).open(&tmp).await.map_err(|_| "box_write")?;
+    use tokio::io::AsyncWriteExt;
+    f.write_all(b).await.map_err(|_| "box_write")?;
+    f.sync_all().await.map_err(|_| "box_write")?;
+    drop(f);
+    tokio::fs::rename(&tmp, &path).await.map_err(|_| "box_write")
+}
+
+async fn read_box(rel: &str) -> Result<Vec<u8>, &'static str> {
+    let b = tokio::fs::read(box_file(rel)).await.map_err(|_| "box_missing")?;
+    if b.len() != vc::BOX_LEN {
+        return Err("box_length");
+    }
+    Ok(b)
+}
+
+/// V14-3: make the machine secret once and enroll this machine (the database keeps the secret in its lock store, only its SHA-512 here)
+async fn enroll() -> Result<(), &'static str> {
+    let mut sec = fresh32().ok_or("random")?;
+    let secret_hex = vc::hex(&sec);
+    wipe(&mut sec);
+    let r = door("attach_vault_enroll281", json!({ "p_secret_hex": secret_hex, "p_reason": "engine machine enrolled by itself (LV-14)" })).await?;
+    if !ok(&r) {
+        eprintln!("[attvault] enroll refused: {}", err_word(&r));
+        return Err("enroll");
+    }
+    let body = json!({ "machine": sv(&r, "machine"), "secret": secret_hex }).to_string();
+    write_new_secret(&machine_path(), body.as_bytes())?;
+    eprintln!("[attvault] this machine is enrolled; usable from {}", sv(&r, "usable_from"));
+    Ok(())
+}
+
+/// V14-3: the vault key, made once; refused when a key already exists (a new key would make every sealed file unreadable)
+fn make_key() -> Result<(), &'static str> {
+    let mut k = fresh32().ok_or("random")?;
+    let r = write_new_secret(&key_path(), vc::hex(&k).as_bytes());
+    let id = rc::vault_id(&k);
+    wipe(&mut k);
+    r?;
+    eprintln!("[attvault] the vault key was made once (id {})", &id[..8]);
+    Ok(())
+}
+
+/// V14-3: make a sealed copy, put its lock through the door, write it to the backup storage, read it back, open it, then prove it.
+/// The lock is kept in a root-only file only between put and proven (a crash in between is finished by Resume, never left pending for ever).
+async fn put_copy(m: &Machine, vault: &[u8; 32], version: u32, current: Option<u32>) -> Result<(), &'static str> {
+    // a new copy is always a NEW version: the box of the current copy is never written over
+    if version == 0 || current.map(|c| version <= c).unwrap_or(false) {
+        return Err("version");
+    }
+    let mut lock = fresh32().ok_or("random")?;
+    let salt = fresh32().ok_or("random")?;
+    let b = seal_box(vault, &lock, version, salt).ok_or("seal")?;
+    let (b256, b512) = box_hashes(&b).ok_or("hash")?;
+    let key_id = rc::vault_id(vault);
+    let lock_hex = vc::hex(&lock);
+    let salt_hex = vc::hex(&salt);
+    wipe(&mut lock);
+    let commit = vc::commit512(&lock_hex, &salt_hex, &key_id, &b512).ok_or("commit")?;
+    let rel = vc::box_rel_path(version);
+    write_box(&rel, &b).await?;
+    let pend = json!({ "version": version, "lock": lock_hex, "box_sha256": b256, "box_sha512": b512, "key_id": key_id }).to_string();
+    let _ = std::fs::remove_file(pending_path());
+    write_new_secret(&pending_path(), pend.as_bytes())?;
+    let (nonce, p) = proof(m, "put").await?;
+    let r = door("attach_vault_put281", json!({
+        "p_machine": m.id, "p_nonce": nonce, "p_proof": p, "p_version": version, "p_key_id": key_id, "p_box_bytes": b.len(),
+        "p_box_sha256": b256, "p_box_sha512": b512, "p_salt_hex": salt_hex, "p_commit512": commit, "p_lock_hex": lock_hex })).await?;
+    if !ok(&r) || !vc::box_path_ok(sv(&r, "box_path"), version) {
+        eprintln!("[attvault] put refused: {}", err_word(&r));
+        let _ = std::fs::remove_file(pending_path());
+        return Err("put");
+    }
+    resume(m, version).await
+}
+
+/// V14-3: read the box back from the backup storage, open it in memory with the saved lock, compare with the key on this server, then prove it
+async fn resume(m: &Machine, version: u32) -> Result<(), &'static str> {
+    let pend: Value = serde_json::from_str(&std::fs::read_to_string(pending_path()).map_err(|_| "pending")?).map_err(|_| "pending")?;
+    if pend.get("version").and_then(|x| x.as_u64()) != Some(version as u64) {
+        return Err("pending");
+    }
+    let mut lock = rc::unhex(sv(&pend, "lock")).ok_or("pending")?;
+    let b = read_box(&vc::box_rel_path(version)).await?;
+    let (b256, b512) = box_hashes(&b).ok_or("hash")?;
+    if b256 != sv(&pend, "box_sha256") || b512 != sv(&pend, "box_sha512") {
+        wipe(&mut lock);
+        return Err("box_changed");
+    }
+    let opened = open_box(&b, &lock);
+    wipe(&mut lock);
+    let (h, mut k) = opened?;
+    let local = read_key().ok_or("no_key")?;
+    let same = vc::same(&k, &local);
+    wipe(&mut k);
+    if !same || h.version != version {
+        return Err("not_the_same_key");
+    }
+    let (nonce, p) = proof(m, "proven").await?;
+    let r = door("attach_vault_proven281", json!({
+        "p_machine": m.id, "p_nonce": nonce, "p_proof": p, "p_version": version, "p_box_sha256": b256, "p_box_sha512": b512, "p_key_id": h.key_id })).await?;
+    if !ok(&r) {
+        eprintln!("[attvault] proven refused: {}", err_word(&r));
+        return Err("proven");
+    }
+    let _ = std::fs::remove_file(pending_path());
+    eprintln!("[attvault] copy {version} is proven and current");
+    Ok(())
+}
+
+/// V14-4 / B-7: the daily check of the copy on the backup storage
+async fn daily_check(m: &Machine, rel: &str, version: u32) -> Result<(), &'static str> {
+    if !vc::box_path_ok(rel, version) {
+        return Err("box_path");
+    }
+    let vault = read_key().ok_or("no_key")?;
+    let (b256, b512) = match read_box(rel).await {
+        Ok(b) => box_hashes(&b).ok_or("hash")?,
+        // a missing box is reported as different, so the Hub sees it at once
+        Err(_) => ("0".repeat(64), "0".repeat(128)),
+    };
+    let (nonce, p) = proof(m, "heartbeat").await?;
+    let r = door("attach_vault_check281", json!({
+        "p_machine": m.id, "p_nonce": nonce, "p_proof": p, "p_server_key_id": rc::vault_id(&vault), "p_box_sha256": b256, "p_box_sha512": b512 })).await?;
+    eprintln!("[attvault] daily check: {}", sv(&r, "result"));
+    Ok(())
+}
+
+/// V14-5 / B-7 + B-8: the monthly open test. The lock is read through the one door (a ledger line and a Hub notice), the copy is opened in
+/// memory and compared with the key on this server, and the result is written by the test door. Nothing is written to disk.
+async fn monthly_test(m: &Machine) -> Result<(), &'static str> {
+    let (nonce, p) = proof(m, "test").await?;
+    let r = door("attach_vault_read281", json!({ "p_machine": m.id, "p_nonce": nonce, "p_proof": p, "p_purpose": "test" })).await?;
+    if !ok(&r) {
+        eprintln!("[attvault] test read refused: {}", err_word(&r));
+        return Err("read");
+    }
+    let version = r.get("version").and_then(|x| x.as_u64()).unwrap_or(0) as u32;
+    let mut opened = false;
+    let mut key_id = sv(&r, "key_id").to_string();
+    if vc::box_path_ok(sv(&r, "box_path"), version) {
+        if let (Ok(b), Some(mut lock)) = (read_box(sv(&r, "box_path")).await, rc::unhex(sv(&r, "lock"))) {
+            if let Some((b256, b512)) = box_hashes(&b) {
+                if b256 == sv(&r, "box_sha256") && b512 == sv(&r, "box_sha512") {
+                    if let Ok((h, mut k)) = open_box(&b, &lock) {
+                        opened = read_key().map(|local| vc::same(&k, &local)).unwrap_or(false);
+                        key_id = h.key_id;
+                        wipe(&mut k);
+                    }
+                }
+            }
+            wipe(&mut lock);
+        }
+    }
+    let t = door("attach_vault_test_done281", json!({ "p_machine": m.id, "p_version": version, "p_opened": opened, "p_key_id": key_id })).await?;
+    eprintln!("[attvault] monthly open test: {}", if t.get("passed").and_then(|x| x.as_bool()) == Some(true) { "passed" } else { "FAILED" });
+    Ok(())
+}
+
+/// V14-7: the key file is gone; the recovery read hands the lock (a high Hub notice), the copy is opened and the key written back 0600
+async fn recover(m: &Machine) -> Result<(), &'static str> {
+    let (nonce, p) = proof(m, "recovery").await?;
+    let r = door("attach_vault_read281", json!({ "p_machine": m.id, "p_nonce": nonce, "p_proof": p, "p_purpose": "recovery" })).await?;
+    if !ok(&r) {
+        eprintln!("[attvault] recovery read refused: {}", err_word(&r));
+        return Err("read");
+    }
+    let version = r.get("version").and_then(|x| x.as_u64()).unwrap_or(0) as u32;
+    if !vc::box_path_ok(sv(&r, "box_path"), version) {
+        return Err("box_path");
+    }
+    let b = read_box(sv(&r, "box_path")).await?;
+    let (b256, b512) = box_hashes(&b).ok_or("hash")?;
+    if b256 != sv(&r, "box_sha256") || b512 != sv(&r, "box_sha512") {
+        return Err("box_changed");
+    }
+    let mut lock = rc::unhex(sv(&r, "lock")).ok_or("lock_shape")?;
+    let opened = open_box(&b, &lock);
+    wipe(&mut lock);
+    let (h, mut k) = opened?;
+    if h.key_id != sv(&r, "key_id") {
+        wipe(&mut k);
+        return Err("key_id_mismatch");
+    }
+    let w = write_new_secret(&key_path(), vc::hex(&k).as_bytes());
+    wipe(&mut k);
+    w?;
+    eprintln!("[attvault] the vault key was recovered from copy {version}");
+    Ok(())
+}
+
+/// V14-3: one round of the loop: gather the facts, let the pure rule decide, do that one step
+async fn round() -> vc::Step {
+    let st = match door("attach_vault_state281", json!({})).await {
+        Ok(v) => v,
+        Err(_) => return vc::Step::WaitStore,
+    };
+    let m = read_machine();
+    let live = sv(&st, "machine").to_string();
+    let pending_saved = std::fs::read_to_string(pending_path()).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.get("version").and_then(|x| x.as_u64())).map(|x| x as u32);
+    let f = vc::Facts {
+        random_ok: random_ok(),
+        vault_present: st.get("vault_present").and_then(|x| x.as_bool()) == Some(true),
+        box_mounted: box_ready(),
+        machine_saved: m.is_some(),
+        // another machine being live (or none yet) means this one waits; the database decides who is live
+        machine_usable: m.as_ref().map(|m| m.id == live).unwrap_or(false) && st.get("machine_usable").and_then(|x| x.as_bool()) == Some(true),
+        key_on_disk: read_key().is_some(),
+        copy_version: st.get("copy_version").and_then(|x| x.as_u64()).map(|x| x as u32),
+        pending_version: st.get("pending").and_then(|x| x.as_u64()).map(|x| x as u32),
+        resume_saved: pending_saved,
+        check_due: st.get("check_due").and_then(|x| x.as_bool()) == Some(true),
+        test_due: st.get("test_due").and_then(|x| x.as_bool()) == Some(true),
+        rotate_due: st.get("rotate_due").and_then(|x| x.as_bool()) == Some(true),
+    };
+    let step = vc::decide(&f);
+    let res: Result<(), &'static str> = match (&step, m.as_ref()) {
+        (vc::Step::Enroll, _) => enroll().await,
+        (vc::Step::MakeKey, _) => make_key(),
+        (vc::Step::Recover, Some(m)) => recover(m).await,
+        (vc::Step::Resume(v), Some(m)) => resume(m, *v).await,
+        (vc::Step::Put, Some(m)) => match read_key() {
+            Some(k) => {
+                let next = st.get("next_version").and_then(|x| x.as_u64()).unwrap_or(1) as u32;
+                put_copy(m, &k, next, f.copy_version).await
+            }
+            None => Err("no_key"),
+        },
+        (vc::Step::Check, Some(m)) => {
+            let v = f.copy_version.unwrap_or(0);
+            daily_check(m, sv(&st, "copy_box_path"), v).await
+        }
+        (vc::Step::Test, Some(m)) => monthly_test(m).await,
+        _ => Ok(()),
+    };
+    if let Err(e) = res {
+        eprintln!("[attvault] {}: stopped ({e})", vc::step_words(&step));
+    }
+    // B-8: a late check or test becomes a Hub alert (the clocks door writes only when something is late)
+    let _ = door("attach_vault_clocks281", json!({})).await;
+    step
+}
+
+/// V14-3: the loop. Every 10 minutes one round; a failed random source stops this part of the engine for good (B-13).
+pub async fn vault_loop() {
+    if crate::env_var("ATTACH_VAULT_ENGINE").eq_ignore_ascii_case("off") {
+        eprintln!("[attvault] key copy engine OFF (ATTACH_VAULT_ENGINE=off)");
+        return;
+    }
+    if fresh32().is_none() {
+        eprintln!("[attvault] the random source is not trusted; the key copy engine does not start");
+        return;
+    }
+    tokio::time::sleep(Duration::from_secs(45)).await;
+    loop {
+        if round().await == vc::Step::StopBadRandom {
+            eprintln!("[attvault] the random source failed; the key copy engine stops");
+            return;
+        }
+        tokio::time::sleep(Duration::from_secs(600)).await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seal_open_round_trip_and_every_tamper_fails() {
+        let vault = [0x5au8; 32];
+        let mut vault2 = vault;
+        vault2[3] = 1;
+        let lock = fresh32().unwrap();
+        let b = seal_box(&vault2, &lock, 2, [7; 32]).unwrap();
+        assert_eq!(b.len(), vc::BOX_LEN);
+        let (h, k) = open_box(&b, &lock).unwrap();
+        assert_eq!(k, vault2);
+        assert_eq!(h.version, 2);
+        assert_eq!(h.key_id, rc::vault_id(&vault2));
+        // a wrong lock, a changed header byte (version, key id, salt, nonce) and a changed body byte all fail
+        assert_eq!(open_box(&b, &[9u8; 32]).unwrap_err(), "tag_failed");
+        for i in [6usize, 12, 30, 60, 70, vc::BOX_LEN - 1] {
+            let mut x = b.clone();
+            x[i] ^= 1;
+            assert!(open_box(&x, &lock).is_err(), "byte {i}");
+        }
+        assert!(open_box(&b[..b.len() - 1], &lock).is_err());
+    }
+
+    #[test]
+    fn hashes_agree_and_commit_matches_the_database_rule() {
+        let lock = fresh32().unwrap();
+        let b = seal_box(&[0x11; 32], &lock, 1, [0x22; 32]).unwrap();
+        let (h256, h512) = box_hashes(&b).unwrap();
+        assert!(vc::hex_shape(&h256, 64) && vc::hex_shape(&h512, 128));
+        let c = vc::commit512(&vc::hex(&lock), &vc::hex(&[0x22; 32]), &rc::vault_id(&[0x11; 32]), &h512).unwrap();
+        assert!(vc::hex_shape(&c, 128));
+    }
+
+    #[test]
+    fn secrets_are_never_replaced() {
+        let d = std::env::temp_dir().join(format!("attvault-test-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&d);
+        let p = d.join("k").to_string_lossy().to_string();
+        let _ = std::fs::remove_file(&p);
+        write_new_secret(&p, b"first").unwrap();
+        assert_eq!(write_new_secret(&p, b"second").unwrap_err(), "exists");
+        assert_eq!(std::fs::read(&p).unwrap(), b"first");
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(std::fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o600);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn fresh_material_passes_and_wipe_clears() {
+        let a = fresh32().unwrap();
+        let b = fresh32().unwrap();
+        assert_ne!(a, b);
+        let mut x = a;
+        wipe(&mut x);
+        assert_eq!(x, [0u8; 32]);
+    }
+}

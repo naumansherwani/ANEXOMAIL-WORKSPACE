@@ -24764,16 +24764,16 @@
   {
    "id": "BL-AWAM-ATT-55",
    "file": "server/rust/attvault_core.rs",
-   "must": "",
-   "status": "planned",
-   "why": "K11.1 ATT-55: Engine core: HKDF-SHA512, the sealed copy format (AES-256-GCM with header as associated data), HMAC-SHA512 commitment an (his 25 Dec 2026 19:45 haan on ATT-40)"
+   "must": "pub fn commit512(lock_hex: &str, salt_hex: &str, key_id: &str, box_sha512: &str) -> Option<String> {",
+   "status": "ok",
+   "why": "K11.1 ATT-55: Engine core: HKDF-SHA512, the sealed copy format (AES-256-GCM with header as associated data), HMAC-SHA512 commitment an (his 25 Dec 2026 19:45 haan on ATT-40) IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-AWAM-ATT-56",
    "file": "server/rust/attvault_glue.rs",
-   "must": "",
-   "status": "planned",
-   "why": "K11.1 ATT-56: Engine loop: makes the key once, writes the sealed copy to the Storage Box over the witness key, puts the lock key throu (his 25 Dec 2026 19:45 haan on ATT-40)"
+   "must": "pub async fn vault_loop() {",
+   "status": "ok",
+   "why": "K11.1 ATT-56: Engine loop: makes the key once, writes the sealed copy to the Storage Box over the witness key, puts the lock key throu (his 25 Dec 2026 19:45 haan on ATT-40) IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-KEYCOPY-1",
@@ -24989,50 +24989,50 @@
    "id": "BL-HUB-ATTVAULT-1",
    "file": "server/rust/attvault_core.rs",
    "must": "pub fn commit512(",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "status": "ok",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists. IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-2",
    "file": "server/rust/attvault_core.rs",
    "must": "pub fn box_header(",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "status": "ok",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists. IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-3",
    "file": "server/rust/attvault_glue.rs",
    "must": "pub async fn vault_loop(",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "status": "ok",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists. IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-4",
    "file": "server/rust/attvault_glue.rs",
    "must": "async fn daily_check(",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "status": "ok",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists. IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-5",
    "file": "server/rust/attvault_glue.rs",
    "must": "async fn monthly_test(",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "status": "ok",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists. IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-6",
    "file": "server/rust/attvault_core.rs",
    "must": "pub fn random_health_ok(",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "status": "ok",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists. IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-7",
    "file": "server/rust/attvault_glue.rs",
    "must": "async fn recover(",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "status": "ok",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists. IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-8",
@@ -25052,8 +25052,8 @@
    "id": "BL-HUB-ATTVAULT-10",
    "file": "docs/cursor-work/server/rust-engine-install.sh",
    "must": "attvault_glue::vault_loop",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "status": "ok",
+   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists. IN CODE 26 Dec 2026 03:4x, tested (core 5 tests with E281 vectors, glue 4 tests, whole engine compiles with the installer patch twice), not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-11",

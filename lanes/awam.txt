@@ -1086,6 +1086,8 @@ server/rust/attachup_core.rs
 server/rust/attachup_glue.rs
 server/rust/attroad_core.rs
 server/rust/attroad_glue.rs
+server/rust/attvault_core.rs
+server/rust/attvault_glue.rs
 server/rust/authx_core.rs
 server/rust/authx_glue.rs
 server/rust/b5_core.rs
