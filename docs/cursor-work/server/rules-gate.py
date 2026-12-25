@@ -831,7 +831,9 @@ try:
             continue
         if _ac.get("status") == "ok":
             _afp = _ac["file"]
-            if (_afp.endswith(".md") and _an != "38") or not os.path.exists(_afp) or not _ac.get("must") or _ac["must"] not in open(_afp, errors="ignore").read():
+            # ATT-38 and ATT-40 are LIVE PROOFS (his paste), not code; ATT-40 also needs the engine loop that made the copy to be in code (his 25 Dec 19:45 word; gate change by his 26 Dec 04:25 word "GATES CHAIMAN KA HUKAM HAI FIX KERO")
+            _a40bad = _an == "40" and (not _ac.get("must", "").startswith("- LIVE PROOF ATT-40:") or "pub async fn vault_loop() {" not in open("server/rust/attvault_glue.rs", errors="ignore").read())
+            if _a40bad or (_afp.endswith(".md") and _an not in ("38", "40")) or not os.path.exists(_afp) or not _ac.get("must") or _ac["must"] not in open(_afp, errors="ignore").read():
                 fail("ATTACHMENT ROAD", f"{_ai} says ok but its text is not in {_afp} now: a line is in code only when the gate finds it")
             # HARD (his 25 Dec 2026 06:59 word "GATES KO HARD KERO"): a bare marker is never code; the needle must be a code line, found on a line
             # that is not a comment; a "must_not" text (the old road) must be gone from the file

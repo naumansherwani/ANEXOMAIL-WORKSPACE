@@ -24658,10 +24658,10 @@
   },
   {
    "id": "BL-AWAM-ATT-40",
-   "file": "docs/cursor-work/server/attroad-key.sh",
-   "must": "vault key ID: $(vault_id)",
-   "status": "planned",
-   "why": "K11.1 ATT-40: vault key second copy before the sealer (R5) (full sweep 25 Dec 06:0x) (his 25 Dec 2026 06:08 word D3). CODE WRITTEN (attroad-key.sh make/id); stays planned until HIS hands copy the key and he confirms."
+   "file": "docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md",
+   "must": "- LIVE PROOF ATT-40: his key copy look 26 Dec 2026 04:18 PKT",
+   "status": "ok",
+   "why": "K11.1 ATT-40: vault key second copy before the sealer (R5) (full sweep 25 Dec 06:0x) (his 25 Dec 2026 06:08 word D3). CODE WRITTEN (attroad-key.sh make/id); stays planned until HIS hands copy the key and he confirms. RE-POINTED openly by his 25 Dec 19:14 and 19:45 word (automatic copy on server, Storage Box and lock store; the USB plan was replaced) and his 26 Dec 04:25 gate word: proven live by his look paste 26 Dec 04:18 (copy=true machine=true)."
   },
   {
    "id": "BL-AWAM-ATT-41",
