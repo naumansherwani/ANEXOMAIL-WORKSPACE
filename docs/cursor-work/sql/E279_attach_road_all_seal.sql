@@ -1154,33 +1154,79 @@ create or replace function public.attach_seal_reader_census279() returns jsonb l
 $f$ select jsonb_build_object('plain_readers_recorded', s.plain_readers, 'key_copy_ok', s.key_copy_ok, 'sealer_on', s.sealer_on,
           'switch_may_turn_on', s.plain_readers = 0 and s.key_copy_ok) from public.attach_seal_switch279 s where s.id = 1 $f$;
 
--- 5e. THE FOOTER "Files" LINE (his 25 Dec 2026 06:59 and 07:00 words, copied: "cryptographic YEH KYUN ADD NAHI HAI FOOTER MAIN IS KO ADD KERO FOOTER MAIN AUR YEH
---     KAHAN PE AYE GA WAHAN PE ADD KERO YEH LAZMI" and "Cryptographic KE SAATH WORD ADD KERO KAUN SA AYE GA JO FOOTER KE SAATH MATCH AUR USER KO SAMJH AYE GA").
---     The words name what this file proves: every attachment part is checked with SHA-256 and SHA-512 and carries a signed receipt (Ed25519 AND ML-DSA-65).
---     Changed ONLY through the ONE door of E275 (dry run, then apply: one footer.set line on its ledger); every other footer line is fingerprinted first and
---     must be byte for byte the same after (parity, as E276 did for line 2). Sealing at rest is NOT written on the footer until the sealer is on.
-create or replace function public.attach_footer_words279() returns text language sql immutable set search_path = pg_catalog as
-$f$ select 'Hetzner Storage Box for attachments · ClamAV virus scanning · Cryptographic proof on every file (SHA-256 + SHA-512, signed)'::text $f$;
+-- 5e. THE FOOTER, THIRTEEN LINES IN HIS ORDER (his 25 Dec 2026 07:37 PKT word, copied: "Built with ... Cryptographic proofs: SHA-256 + SHA-512 hash chains
+--     · Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162) ... EANXOCHAT TECHNOLOGY: ... AGAY LIKHO COMING SOON YEH FOOTER MAIN ADD KERO. is
+--     ki tarteeb banao"; before that 06:59 and 07:00: "cryptographic YEH KYUN ADD NAHI HAI FOOTER MAIN"). Every line goes through the ONE door of E275 (dry run,
+--     then apply: one footer.set line each on its SHA-256 AND SHA-512 ledger); afterwards the whole footer record must equal this list exactly, nothing more.
+--     Line 2 stays the E276 pin word for word. RFC 9421 keeps its real name "HTTP Message Signatures" (the footer names real technology only).
+--     The ANEXOCHAT line says "Coming soon" until P11 brings that technology into code (the footer is a promise; nothing is claimed before it exists).
+create or replace function public.attach_footer_lines279() returns table (line_no integer, where_text text, what_text text, applies text)
+language sql immutable set search_path = pg_catalog as $f$
+  values
+    (1, 'Built into your browser', 'A Rust WebAssembly kernel verifies every answer (Website & ANEXOCHAT)', 'every_road'),
+    (2, 'Backend Engine', 'Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback', 'every_road'),
+    (3, 'Advance Network Layer', 'WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE', 'webtransport'),
+    (4, 'Transport security', 'TLS 1.3 with AES-256-GCM · X25519MLKEM768 post-quantum key exchange', 'transport_layer'),
+    (5, 'Signatures', 'Ed25519 + ML-DSA hybrid signatures · OpenPGP PQC (RFC 9980)', 'every_road'),
+    (6, 'Cryptographic proofs', 'SHA-256 + SHA-512 hash chains · Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)', 'every_road'),
+    (7, 'Mail keys', 'Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)', 'mail'),
+    (8, 'Mail trust', 'MTA-STS · DMARC (RFC 9989)', 'mail'),
+    (9, 'Sessions', 'Passkeys · DBSC device-bound sessions', 'sessions'),
+    (10, 'Data', 'PostgreSQL 16 row-level security · Append-only audit tables', 'data_side'),
+    (11, 'Website', 'React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend', 'website'),
+    (12, 'Files', 'Hetzner Storage Box for attachments · ClamAV virus scanning', 'data_side'),
+    (13, 'ANEXOCHAT TECHNOLOGY', 'Strict capability gate · WebCodecs · AV1 · Opus · MLS (RFC 9420 PQ, X25519MLKEM768) · SFrame (RFC 9605) · MLS state sync & offline recovery · Dual-signed delivery receipt hash chain · Coming soon', 'webtransport')
+$f$;
+
+create or replace function public.attach_footer_count279() returns integer language sql immutable set search_path = pg_catalog, public as
+$f$ select count(*)::int from public.attach_footer_lines279() $f$;
+
+-- LIVE-TEXT EDIT (SQL law, LIVE-TEXT EDIT RULES): E275 and E276 fixed the footer at 11 lines inside their drift censuses; his 07:37 word makes it 13. Their
+-- installed files are never edited; their LIVE function text is changed in exactly one place each (the fixed 11 becomes attach_footer_count279()), Windows
+-- line ends accepted, refused unless the pattern is found exactly once, idempotent (a second run finds the new text and does nothing).
+do $lt$
+declare fn text; src text; old text; new text; n int;
+begin
+  foreach fn in array array['public.transport_drift275()', 'public.transport_footer_drift276()'] loop
+    if to_regprocedure(fn) is null then continue; end if;
+    src := replace(pg_get_functiondef(to_regprocedure(fn)), E'\r', '');
+    if position('attach_footer_count279()' in src) > 0 then continue; end if;
+    if fn = 'public.transport_drift275()' then
+      old := 'where (select count(*) from public.transport_footer275) <> 11';
+      new := 'where (select count(*) from public.transport_footer275) <> public.attach_footer_count279()';
+    else
+      old := 'having count(*) <> 11';
+      new := 'having count(*) <> public.attach_footer_count279()';
+    end if;
+    n := (length(src) - length(replace(src, old, ''))) / length(old);
+    if n <> 1 then raise exception 'E279: the live text of % does not hold its 11-line rule exactly once (found %); refused', fn, n; end if;
+    execute replace(replace(replace(src, old, new), 'the footer record has not 11 lines', 'the footer record has not his line count'), 'the footer is not 11 lines', 'the footer is not his line count');
+  end loop;
+end
+$lt$;
 
 do $foot$
-declare d jsonb; a jsonb;
+declare f record; d jsonb; a jsonb;
 begin
   if to_regprocedure('public.transport_footer_set275(integer, text, text, text, boolean)') is null or to_regclass('public.transport_footer275') is null then
-    raise notice 'E279: E275 is not on this database; the footer Files line is not written here';
+    raise notice 'E279: E275 is not on this database; the footer is not written here';
     return;
   end if;
   perform pg_advisory_xact_lock(hashtext('anexo.e279_footer'));
-  create temp table if not exists e279_before (line_no int primary key, h512 text) on commit drop;
-  delete from e279_before;
-  insert into e279_before select line_no, encode(sha512(convert_to(where_text || '|' || what_text || '|' || applies, 'UTF8')), 'hex')
-    from public.transport_footer275 where line_no <> 11;
-  d := public.transport_footer_set275(11, 'Files', public.attach_footer_words279(), 'data_side', false);
-  if not coalesce((d ->> 'ok')::boolean, false) then raise exception 'E279: the dry run of the footer door refused: %', d; end if;
-  a := public.transport_footer_set275(11, 'Files', public.attach_footer_words279(), 'data_side', true);
-  if not coalesce((a ->> 'ok')::boolean, false) then raise exception 'E279: the footer door refused: %', a; end if;
-  if exists (select 1 from e279_before b left join public.transport_footer275 f on f.line_no = b.line_no
-              where f.line_no is null or b.h512 <> encode(sha512(convert_to(f.where_text || '|' || f.what_text || '|' || f.applies, 'UTF8')), 'hex')) then
-    raise exception 'E279 parity: a footer line other than Files changed; every other line stays word for word (refused)';
+  for f in select * from public.attach_footer_lines279() order by 1 loop
+    d := public.transport_footer_set275(f.line_no, f.where_text, f.what_text, f.applies, false);
+    if not coalesce((d ->> 'ok')::boolean, false) then raise exception 'E279: the dry run of the footer door refused line %: %', f.line_no, d; end if;
+    a := public.transport_footer_set275(f.line_no, f.where_text, f.what_text, f.applies, true);
+    if not coalesce((a ->> 'ok')::boolean, false) then raise exception 'E279: the footer door refused line %: %', f.line_no, a; end if;
+  end loop;
+  -- PARITY: the record equals his list exactly (no extra line, no changed word), and line 2 is still the E276 pin
+  if exists (select 1 from public.transport_footer275 t full join public.attach_footer_lines279() l using (line_no)
+              where t.line_no is null or l.line_no is null or t.where_text is distinct from l.where_text or t.what_text is distinct from l.what_text) then
+    raise exception 'E279 parity: the footer record is not his thirteen lines word for word (refused)';
+  end if;
+  if to_regclass('public.transport_footer_pin276') is not null
+     and exists (select 1 from public.transport_footer_pin276 p join public.transport_footer275 t using (line_no) where t.what_text is distinct from p.what_text) then
+    raise exception 'E279 parity: footer line 2 is no longer the E276 pin (refused)';
   end if;
 end
 $foot$;
@@ -1256,8 +1302,8 @@ begin
   select count(*) into c from public.attach_uploads279 where state = 'open' and begun_at < now() - interval '2 days';
   if c > 0 then what := 'upload_open_too_long'; n := c; return next; end if;
   if to_regclass('public.transport_footer275') is not null then
-    execute 'select count(*) from public.transport_footer275 where line_no = 11 and what_text is distinct from public.attach_footer_words279()' into c;
-    if c > 0 then what := 'footer_files_line_not_the_founders_words'; n := c; return next; end if;
+    execute 'select count(*) from public.transport_footer275 t full join public.attach_footer_lines279() l using (line_no) where t.line_no is null or l.line_no is null or t.where_text is distinct from l.where_text or t.what_text is distinct from l.what_text' into c;
+    if c > 0 then what := 'footer_not_the_founders_thirteen_lines'; n := c; return next; end if;
   end if;
 end
 $f$;

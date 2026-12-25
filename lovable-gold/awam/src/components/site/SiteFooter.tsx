@@ -53,30 +53,21 @@ const groups = [
 
 // Wording decided by the founder (1 Nov 13:53). Technology names must stay true: do not add a name that is not in the code or on the server.
 const stack = [
-  { where: "Built into your browser", what: "A Rust WebAssembly kernel verifies every answer" },
+  { where: "Built into your browser", what: "A Rust WebAssembly kernel verifies every answer (Website & ANEXOCHAT)" },
   { where: "Backend Engine", what: "Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback" },
-  {
-    where: "Advance Network Layer",
-    what: "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE",
-  },
-  {
-    where: "Transport security",
-    what: "TLS 1.3 with AES-256-GCM · X25519MLKEM768 post-quantum key exchange",
-  },
+  { where: "Advance Network Layer", what: "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE" },
+  { where: "Transport security", what: "TLS 1.3 with AES-256-GCM · X25519MLKEM768 post-quantum key exchange" },
   { where: "Signatures", what: "Ed25519 + ML-DSA hybrid signatures · OpenPGP PQC (RFC 9980)" },
+  // His 25 Dec 2026 07:37 word: the footer in his order, with Cryptographic proofs, Data and Files split as he wrote, ANEXOCHAT "Coming soon" until P11.
+  { where: "Cryptographic proofs", what: "SHA-256 + SHA-512 hash chains · Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)" },
   // His 22 Dec 2026 19:40 word (Rule B): a new technology in code goes straight into the stack (TECH-STACK-REGISTRY.json).
   { where: "Mail keys", what: "Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)" },
   { where: "Mail trust", what: "MTA-STS · DMARC (RFC 9989)" },
   { where: "Sessions", what: "Passkeys · DBSC device-bound sessions" },
-  {
-    where: "Data",
-    what: "PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 9162)",
-  },
-  {
-    where: "Website",
-    what: "React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend",
-  },
-  { where: "Files", what: "Hetzner Storage Box for attachments · ClamAV virus scanning · Cryptographic proof on every file (SHA-256 + SHA-512, signed)" },
+  { where: "Data", what: "PostgreSQL 16 row-level security · Append-only audit tables" },
+  { where: "Website", what: "React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend" },
+  { where: "Files", what: "Hetzner Storage Box for attachments · ClamAV virus scanning" },
+  { where: "ANEXOCHAT TECHNOLOGY", what: "Strict capability gate · WebCodecs · AV1 · Opus · MLS (RFC 9420 PQ, X25519MLKEM768) · SFrame (RFC 9605) · MLS state sync & offline recovery · Dual-signed delivery receipt hash chain · Coming soon" },
 ];
 
 export function SiteFooter() {

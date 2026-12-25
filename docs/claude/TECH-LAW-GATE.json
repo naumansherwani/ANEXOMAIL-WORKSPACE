@@ -20716,9 +20716,9 @@
   {
    "id": "BL-AWAM-AUTH-168",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "what: \"PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 9162)\",",
+   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)\" },",
    "status": "ok",
-   "why": "his order 22 Dec 08:14: the footer says RFC 9162, as the code does"
+   "why": "his order 22 Dec 08:14: the footer says RFC 9162, as the code does (since his 25 Dec 2026 07:37 word it stands in the Cryptographic proofs line)"
   },
   {
    "id": "BL-AWAM-AUTH-169",

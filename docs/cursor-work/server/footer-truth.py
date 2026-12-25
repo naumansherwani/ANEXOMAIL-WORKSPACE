@@ -156,6 +156,7 @@ def measure():
         "old_road_awam": old_awam, "http_only_file_roads": http_file, "wimse_not_enforced": wimse_open,
         "rule52_unproven": len(rule52_unproven()), "_rule52_names": rule52_unproven(),
         "other_side_unsigned_doors": len(other), "ai_product_old_road": old_ai, "anexochat_old_road": old_chat, "anexochat_http_only_file_roads": http_file_chat,
+        "anexochat_line_not_coming_soon": 0 if re.search(r'where: "ANEXOCHAT TECHNOLOGY", what: "[^"]*Coming soon"', open(os.path.join(ROOT, "src/components/site/SiteFooter.tsx"), errors="ignore").read()) else 1,
         "attach_plain_readers": len(attach_plain_readers()), "_attach_reader_names": attach_plain_readers(), "files_without_proof": files_without_proof(),
     }
 
@@ -170,9 +171,11 @@ RULES = {
     "Mail keys": ([], "proved: E261 key log and N3 signature check (his pastes, live Chrome)"),
     "Mail trust": ([], "proved: E273, E274, public MTA-STS policy 200, DMARC p=reject (his paste, live Chrome)"),
     "Sessions": ([], "proved: passkeys live, DBSC enforced (his paste 24 Dec)"),
-    "Data": ([], "proved: PostgreSQL 17.6 (at least 16), forced RLS, hash chains, RFC 9162 heads (CHECK files on his server)"),
+    "Cryptographic proofs": (["attach_plain_readers", "files_without_proof"], "SHA-256 + SHA-512 chains (E225, E265, E279), dual-signed answers (P4 proof), RFC 9162 heads; counted: store readers off the opener + file roads without part proof"),
+    "Data": ([], "proved: PostgreSQL 17.6 (at least 16), forced RLS, append-only audit tables with ENABLE ALWAYS walls (CHECK files on his server)"),
     "Website": ([], "proved: package.json and imports (React 19, Vite 8, Tailwind 4, Framer Motion, GSAP, Three.js)"),
-    "Files": (["attach_plain_readers", "files_without_proof"], "readers of the store not on the shared opener (K11.1 ATT-30) + uploads/downloads without part proof (ATT-37); Storage Box and ClamAV proved by his pastes"),
+    "Files": ([], "proved: Storage Box and ClamAV on every attachment (his pastes)"),
+    "ANEXOCHAT TECHNOLOGY": (["anexochat_line_not_coming_soon"], "P11, his word: the line must say Coming soon until that technology is in code (0 = it says so)"),
 }
 
 def rows():

@@ -28,9 +28,14 @@ function lawFooter(): Array<[string, string]> {
   const rows = e275Footer();
   const pin = /select 2, '([^']+)', '([^']+)',/.exec(e276);
   if (pin) rows[1] = [pin[1], pin[2]];
-  // E279 (his 25 Dec 2026 06:59 word) writes footer line 11 "Files" through the same E275 door
-  const files = /select '([^']+)'::text \$f\$;/.exec(e279);
-  if (files) rows[10] = ["Files", files[1]];
+  // E279 (his 25 Dec 2026 07:37 word) writes his thirteen lines through the same E275 door: when present, that list IS the footer law
+  const block = /attach_footer_lines279\(\)[\s\S]*?values\s*([\s\S]*?)\n\$f\$;/.exec(e279);
+  if (block) {
+    const out: Array<[string, string]> = [];
+    const re = /\(\d+, '((?:[^']|'')+)', '((?:[^']|'')+)', '[a-z_]+'\)/g;
+    for (let m = re.exec(block[1]); m; m = re.exec(block[1])) out.push([m[1].replace(/''/g, "'"), m[2].replace(/''/g, "'")]);
+    if (out.length) return out;
+  }
   return rows;
 }
 
@@ -46,7 +51,7 @@ function walk(dir: string, acc: string[] = []): string[] {
 describe("transport road law (E275)", () => {
   test("the footer of the site and the footer rows of E275 are word for word equal", () => {
     const site = footerStack();
-    expect(site.length).toBe(11);
+    expect(site.length).toBe(13);
     expect(lawFooter()).toEqual(site);
   });
 
