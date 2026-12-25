@@ -93,3 +93,7 @@ if [ -n "$ADMINU" ] && [ "$AD23T" -ge 9 ] && [ "$AD23F" = 0 ]; then echo "   PRO
 AD82="$(show admin-desk/sql/checks/AD82-check.sql | env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql "${ADMINU:-postgres://none}" -X -q -At -f - 2>&1)"
 AD82T="$(printf '%s\n' "$AD82" | grep -c '|t$')"; AD82F="$(printf '%s\n' "$AD82" | grep -c '|f$')"
 if [ -n "$ADMINU" ] && [ "$AD82T" -ge 12 ] && [ "$AD82F" = 0 ]; then echo "   PROOF Managed Move-In (AD82): cp.movein is in the awam database, CHECK $AD82T of $AD82T true"; else echo "   PROOF Managed Move-In (AD82): NOT PROVEN (true $AD82T, false $AD82F): the Managed Move-In card will say Data unavailable until this is fixed"; fi
+# 25 Dec 2026 K11.1 ATT-51 (his 21:20 word): the AD84 key-copy door is proven HERE in the last lines too (before, its OK line printed above the 25 lines he sees)
+AD84C="$(show admin-desk/sql/checks/AD84-check.sql | env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql "${ADMINU:-postgres://none}" -X -q -At -f - 2>&1)"
+AD84T="$(printf '%s\n' "$AD84C" | grep -c '|t$')"; AD84F="$(printf '%s\n' "$AD84C" | grep -c '|f$')"
+if [ -n "$ADMINU" ] && [ "$AD84T" -ge 18 ] && [ "$AD84F" = 0 ]; then echo "   PROOF key copy door (AD84): cp.attach_vault is in the awam database, CHECK $AD84T of $AD84T true"; else echo "   PROOF key copy door (AD84): NOT PROVEN (true $AD84T, false $AD84F): the Hub key-copy card will say Data unavailable until this is fixed"; printf '%s\n' "$AD84C" | grep '|f$' | head -3 | sed 's/^/      /'; fi

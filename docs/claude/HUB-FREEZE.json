@@ -15,7 +15,7 @@
   "docs/claude/anexomail-command-center/admin-desk/scripts/ad-proof.sh": "279befbff99dc497f1605274f374e8324f2e8468701b176caecc4bdfbb468db3",
   "docs/claude/anexomail-command-center/admin-desk/scripts/ad-sql-run.sh": "b4d8b99712b8bb16c4f169f7acdbdf8f43a5c2a36fca24e734b2f77e4c0d8663",
   "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh": "73e2ee398e4dd357411626dbc709cb5319fea3b7df6d8cd5aecd4a8eca513362",
-  "docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh": "057afba43fb7c3291ce643331438e5771d59c68c57a04e46b840eccfabfc7552",
+  "docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh": "5a75c457a38a298c059216b9b2b886fb632665660730d152aba9ba919a99c5cb",
   "docs/claude/anexomail-command-center/admin-desk/scripts/bridge-proof.sh": "d3ff9a7376349b7efc08a111df6e5551ac4e83a3ae984597bdfeb2a009056084",
   "docs/claude/anexomail-command-center/admin-desk/scripts/bridge-setup.sh": "fd413b8f538db8e6a1e889b646b283a923ca87cc3393514f326611d886c2c4a7",
   "docs/claude/anexomail-command-center/admin-desk/scripts/caddy-consent.sh": "44e8752ac010a05c4f74c552334e4309739c6a68fc90ff950c021fbb501c394f",
@@ -451,6 +451,8 @@
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD83-check.sql": "3c3cf547970543475acfa64a6ee478d653d98d28ffa2a133bc84154d1f31e153",
   "founder-web/src/desk/DeskMoveIn.tsx": "c2672f96650fa9063ee6bc61cdac7ea91b6fc2f1ad5f819c36aa01997005f32e",
   "founder-web/src/desk/desk_movein_pure.ts": "cb1050a5935f41d37ddcf0230ddde12978c0b9c3d4ada8296e34dbbeaa78476e",
-  "founder-web/src/desk/desk_tile_colors.ts": "8f684ab1d0a9b2aee5534324e522d8fce37e5b226492ecca3b091e4345e18443"
+  "founder-web/src/desk/desk_tile_colors.ts": "8f684ab1d0a9b2aee5534324e522d8fce37e5b226492ecca3b091e4345e18443",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD84.sql": "7c55446781ba0b458b04ed9c61ef2db25fc9f5bcb87a6d198624b605c3b8ba86",
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD84-check.sql": "1b70602ea054bc75e9e13f2169c66122ba2345b7029469cdfff1ae4a41b05e17"
  }
 }

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # ANEXOMAIL AWAM, K11.1 ATT-40 (his 25 Dec 2026 21:12 word: "yeh hisa green hai likh do tum tasali kero"; LV-12 "haan hai lekin storage box ka sub account ke liye nahi").
 # LOOK ONLY. Changes no setting, no file, no table. Never prints a password, a key, a token or a full database address.
-# The ONE exception, said plainly: asking cp.attach_vault() runs the E281 clock check, so a clock that is really late opens a Hub alert,
-# exactly as the Hub screen itself does when it asks.
+# AD84 v2 (his 25 Dec 21:20 word): the Hub door is STABLE and only reads; asking it never opens an alert and never writes a ledger line.
 # Prints:
-#   1. the Hub key-copy door AD84: its 8 CHECK rows (the Hub install tail cut this line off) and the state counts the Hub sees
+#   1. the Hub key-copy door AD84: its 18 CHECK rows (the Hub install tail cut this line off) and the state counts the Hub sees
 #   2. for LV-12 step (b), Supabase Network Restrictions: this server's own public addresses, and every place on this server
 #      that opens a DIRECT database connection (file name + host:port only), so no program is locked out when the restriction is set
 #   git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/attach-vault-look.sh) 2>&1 | tail -40
@@ -21,7 +20,7 @@ S="$(mktemp)"; show docs/claude/anexomail-command-center/admin-desk/sql/checks/A
 OUT="$(psql "$WORKING_URL" -X -Atq -F '|' -f "$S" 2>&1)"; rm -f "$S"
 printf '%s\n' "$OUT" | cut -c1-160 | sed 's/^/   /'
 T="$(printf '%s\n' "$OUT" | grep -c '|t$')"; F="$(printf '%s\n' "$OUT" | grep -c '|f$')"
-if [ "$T" -ge 8 ] && [ "$F" = 0 ]; then echo "   PROOF key copy door (AD84): cp.attach_vault is in the awam database, CHECK $T of $T true"
+if [ "$T" -ge 18 ] && [ "$F" = 0 ]; then echo "   PROOF key copy door (AD84): cp.attach_vault is in the awam database, CHECK $T of $T true"
 else echo "   PROOF key copy door (AD84): NOT PROVEN (true $T, false $F)"; fi
 echo "   what the Hub sees now (counts and states only):"
 psql "$WORKING_URL" -X -Atq -c "select 'outcome=' || (j->>'outcome') || ' copy=' || coalesce(j->'census'->>'copy_current','?') || ' machine=' || coalesce(j->'census'->>'machine_live','?') || ' open_alerts=' || coalesce(j->'census'->>'alerts_open','?') || ' ledger_ok=' || coalesce(j->'census'->>'ledger_ok','?') from (select cp.attach_vault() j) x" 2>&1 | cut -c1-200 | sed 's/^/   /'
