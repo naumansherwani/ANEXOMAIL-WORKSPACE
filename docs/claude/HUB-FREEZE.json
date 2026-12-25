@@ -462,7 +462,7 @@
   "founder-web/src/desk/desk_keycopy_pure.ts": "238b5c1fbeb9a6f8e96d0c971aca8e42ac437d4abff2d888c960ff12a0f29a43",
   "founder-web/src/desk/desk_keycopy_vector.json": "369792f096b2690d1e38b2a1516147cbef3c552b3b480523c7b65cfbafa623a1",
   "founder-web/src/desk/desk_keycopy_screen.test.tsx": "3df82633bfdcf26b36bfd4ac28611970374b7dc22de9fdf5cc43ca0f8db202fd",
-  "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql": "e3c25f7df48c8932347afb6d27bfcb9f11e54d06ea0c0191e5a33c97baf15eff",
-  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD86-check.sql": "3c0f33e2af7f9ec24201b0f3631c2e42169b87dba16e16ddd4c6fb665484550f"
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql": "9121b022024714647a010dc86186b6501f0094992fc009f4acf2c2eeb7acb8fd",
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD86-check.sql": "bdb1ff1d4aa3d2e06f701d253fbc992fcc8abbb81fe7fb1cbf23da220418362c"
  }
 }

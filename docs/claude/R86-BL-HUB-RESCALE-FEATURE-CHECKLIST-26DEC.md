@@ -28,4 +28,11 @@ WEB SEARCH (26 Dec 2026, 6 searches, 7 pages read, each one applied):
 
 RULE 52 advance technology in this phase: append-only record with SHA-256 AND SHA-512 chain checked as written, ENABLE ALWAYS walls, forced row level security with RESTRICTIVE deny, DDL event guard, drift census, one hashed answer for the Hub, the browser kernel check of the card unchanged (Ed25519 AND ML-DSA-65).
 
-Open, HIS WORD NEEDED: a genuine move to a new server or box stays held until the engine half (LV-14) proves the new machine; the size reports themselves come from that engine half.
+CLOSED BY HIS 26 Dec 2026 03:41 WORD (AD86 edited, the move): "Bilkul nayi machine lena (swap) ... Hub ke liye yeh ek anjaan machine hai LEKIN SYSTEM USE KO QABOOL KARAY GA DATA MIGRATE HOJAYE GA HASHES KE SAATH ... SAB KUCH AUTO CHALAY GA JAHAN BHI JAUN GA SYSTEM AUTO RAHY GA YEH FASILA HAI CHABI AUTO CHALY GI. JIS MARZI SERVER YA DATABASE MAIN JAYE GI."
+R86-13 A new server is accepted BY ITSELF when a machine enrolled after it was seen, waited its hold, and its daily check showed the SAME key, box and lock (E281 record). Gate BL-HUB-RESCALE-13.
+R86-14 A new storage is accepted BY ITSELF when a copy was written to it, read back and proven, with the SAME key, AND the engine copied and checked every stored file the database itself counts (SHA-256 AND SHA-512 per file, one root fingerprint). Gate BL-HUB-RESCALE-14.
+R86-15 The move record: append-only, SHA-256 AND SHA-512 chain checked as written, a proven line only when the rule says proven from the E281 record right now (a forged acceptance is refused). Gate BL-HUB-RESCALE-15.
+R86-16 The Hub sees each waiting move in plain words with files checked of files total; a move with another key never passes. Gate BL-HUB-RESCALE-16.
+WEB SEARCH for the move (applied): NIST SP 800-53 CM-3(5) and CM-8(3) (quarantine until authorized, here authorized only by proof); NIST SP 800-57 Part 1 key states (a moved key keeps its identity); NIST SP 800-88 and ISO/IEC 27040 storage migration (moved data checked against its recorded hashes).
+Database move: the key copy follows any database by itself (no copy there -> the engine puts a fresh copy with a fresh lock).
+Open (next code, not a decision): the engine sends the size lines and copies and checks the files to a new storage (V14 next step).

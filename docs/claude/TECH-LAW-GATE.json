@@ -24946,9 +24946,9 @@
   {
    "id": "BL-HUB-RESCALE-7",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD86-check.sql",
-   "must": "the eight kinds of change stand as data with plain words",
+   "must": "the nine kinds of change stand as data with plain words",
    "status": "ok",
-   "why": "CHECK file of AD86. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+   "why": "CHECK file of AD86. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed. RE-POINTED by his 26 Dec 2026 03:41 word: the ninth kind moved (a proven new machine) joins the eight."
   },
   {
    "id": "BL-HUB-RESCALE-8",
@@ -25061,6 +25061,34 @@
    "must": "direct database connection",
    "status": "planned",
    "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+  },
+  {
+   "id": "BL-HUB-RESCALE-13",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "when p_place = 'server' and not coalesce((f ->> 'check_ok')::boolean, false) then 'waiting_for_check'",
+   "status": "ok",
+   "why": "R86-13 a new server accepted by itself only when it shows the same key (his 26 Dec 2026 03:41 word). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-14",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "when p_place = 'storage' and coalesce((f ->> 'files_proven')::int, 0) < coalesce((f ->> 'files_total')::int, 0) then 'waiting_for_files'",
+   "status": "ok",
+   "why": "R86-14 a new storage accepted by itself only with a proven copy and every file checked (his 26 Dec 2026 03:41 word). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-15",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "raise exception 'AD86: a move is accepted only by proof'",
+   "status": "ok",
+   "why": "R86-15 move record chained, proven only by proof (his 26 Dec 2026 03:41 word). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-16",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "when 'waiting_for_files' then 'Copying your files to the new storage and checking each one.'",
+   "status": "ok",
+   "why": "R86-16 the Hub sees a waiting move in plain words (his 26 Dec 2026 03:41 word). IN CODE, tested, not installed."
   }
  ]
 }
