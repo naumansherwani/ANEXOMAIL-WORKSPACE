@@ -829,8 +829,24 @@ try:
 except (OSError, KeyError, ValueError) as _e:
     fail("ATTACHMENT ROAD", f"the K11.1 checklist could not be read: {_e}")
 
+# MANAGED DATABASE SAFE (his 25 Dec 2026 06:47 paste: E279 stopped on "permission denied to set parameter session_replication_role"; his database is
+# managed, the SQL role is not a superuser). From E279 every new E-file that sets replica mode in a selftest must catch insufficient_privilege around
+# it, so a selftest fact that the role may not test never stops his install. The walls themselves stay proven by the CHECK file (ENABLE ALWAYS).
+try:
+    for _mf in [f for f in staged if re.search(r"docs/cursor-work/sql/E(\d+)_[^/]*\.sql$", f)]:
+        _mn = int(re.search(r"/E(\d+)_", _mf).group(1))
+        if _mn < 279 or not os.path.exists(_mf):
+            continue
+        _mt = "\n".join(l for l in open(_mf, errors="ignore").read().splitlines() if not l.lstrip().startswith("--"))
+        for _rm in re.finditer(r"set_config\(\s*'session_replication_role'\s*,\s*'replica'", _mt):
+            # the guard must belong to THIS set: the same begin block, within the next 1200 characters
+            if not re.search(r"exception\s+when\s+insufficient_privilege", _mt[_rm.end():_rm.end() + 1200], re.I):
+                fail("MANAGED DATABASE SAFE", f"{_mf}: a replica-mode set at character {_rm.start()} has no 'exception when insufficient_privilege' in its own block; his managed database refuses replica mode (E279 stopped there on 25 Dec 06:47)")
+except OSError as _e:
+    fail("MANAGED DATABASE SAFE", f"the check could not read a staged E-file: {_e}")
+
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

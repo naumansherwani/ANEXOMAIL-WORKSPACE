@@ -1062,12 +1062,17 @@ begin
       refused := false;
       begin update public.attach_down_grants279 set user_id = gen_random_uuid() where grant_sha256 = gr; exception when others then refused := true; end;
       perform pg_temp.e279_ok(refused, 'REFUSAL: a grant handed to another person');
-      -- replica mode can not get past an ENABLE ALWAYS wall
-      perform set_config('session_replication_role', 'replica', true);
-      refused := false;
-      begin delete from public.attach_down_ledger279 where org_id = o; exception when others then refused := true; end;
-      perform set_config('session_replication_role', 'origin', true);
-      perform pg_temp.e279_ok(refused, 'REFUSAL: replica mode delete of a ledger line');
+      -- replica mode can not get past an ENABLE ALWAYS wall. A managed database (his server) does not let this role set replica mode at all
+      -- (permission denied, seen on his server 25 Dec 06:47): then the wall can not be bypassed that way either, and CHECK_E279 row 2 proves ALWAYS.
+      begin
+        perform set_config('session_replication_role', 'replica', true);
+        refused := false;
+        begin delete from public.attach_down_ledger279 where org_id = o; exception when others then refused := true; end;
+        perform set_config('session_replication_role', 'origin', true);
+        perform pg_temp.e279_ok(refused, 'REFUSAL: replica mode delete of a ledger line');
+      exception when insufficient_privilege then
+        raise notice 'E279 selftest: replica mode may not be set by this role (managed database); the walls stay ENABLE ALWAYS, checked by CHECK_E279';
+      end;
       perform pg_temp.e279_ok((public.attach_down_sweep279(false) ->> 'dry_run')::boolean, 'the sweep answers a dry run first');
       perform pg_temp.e279_ok((public.attach_road_counts279() ->> 'manifests')::int >= 1, 'Hub counts answer');
     end if;
