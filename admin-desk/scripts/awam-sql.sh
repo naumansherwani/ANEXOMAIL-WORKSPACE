@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AWAM-DATABASE SQL for the Control Plane (his 25 Nov 2026 03:50 order: the WEB install carries NO SQL, like founder-install.sh; SQL runs only through SQL commands).
-# Called by desk-sql-install.sh. Runs AD21..AD26 + AD82 + AD31 (+ CHECKs) on the awam database, sets the cp_lookup password and stores the read-only URL root-only in /etc/anexomail-controlplane/db.url for cp-install.sh.
+# Called by desk-sql-install.sh. Runs AD21..AD26 + AD82 + AD84 + AD31 (+ CHECKs) on the awam database, sets the cp_lookup password and stores the read-only URL root-only in /etc/anexomail-controlplane/db.url for cp-install.sh.
 set -u
 REPO="${REPO:-/opt/anexomail-web}"; ETC=/etc/anexomail-controlplane
 for t in psql openssl python3; do command -v $t >/dev/null 2>&1 || { echo "FAIL: $t not found"; exit 2; }; done
@@ -32,6 +32,10 @@ echo "== CP 3e2/7 database: AD82.sql (Hub M5 Managed Move-In card: counts only o
 S="$(mktemp)"; show admin-desk/sql/AD82.sql >"$S"; C82="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C82" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD82-check.sql >"$S"; CH82="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH82" | sed 's/^/   /'
 if echo "$CH82" | grep -q '|f$' || echo "$CH82" | grep -qi error || echo "$C82" | grep -qi "error"; then echo "WARN: AD82 did not install cleanly: the Managed Move-In card will say Data unavailable (fail-closed) until it is fixed; the rest of the install continues"; else echo "OK: AD82 Managed Move-In census installed and CHECKed"; fi
+echo "== CP 3e3/7 database: AD84.sql (K11.1 ATT-51: the Hub sees the automatic attachment key copy of E281, counts and states only) + selftest + CHECK"
+S="$(mktemp)"; show admin-desk/sql/AD84.sql >"$S"; C84="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C84" | sed 's/^/   /'
+S="$(mktemp)"; show admin-desk/sql/checks/AD84-check.sql >"$S"; CH84="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH84" | sed 's/^/   /'
+if echo "$CH84" | grep -q '|f$' || echo "$CH84" | grep -qi error || echo "$C84" | grep -qi "error"; then echo "WARN: AD84 did not install cleanly (E281 must run first through the awam SQL line): the Hub key-copy door stays closed; the rest of the install continues"; else echo "OK: AD84 key-copy door installed and CHECKed"; fi
 echo "== CP 3f/7 database: AD26.sql (B13 T1: tenant registry check + versioned domain ownership + first history fill) + selftest + CHECK"
 S="$(mktemp)"; show admin-desk/sql/AD26.sql >"$S"; C6="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C6" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD26-check.sql >"$S"; CH6="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH6" | sed 's/^/   /'

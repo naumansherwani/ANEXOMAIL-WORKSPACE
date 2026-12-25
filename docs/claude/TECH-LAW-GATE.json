@@ -24683,6 +24683,97 @@
    "must": "let data = match crate::attroad_glue::open_whole(&full, f.size, &f.sha).await {",
    "status": "ok",
    "why": "K11.1 ATT-43: mail_glue opens sealed files (D1) (his 06:08 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-44",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "create table if not exists public.attach_vault_copy281 (",
+   "status": "ok",
+   "why": "K11.1 ATT-44: Key copy shape as data (his 19:14 and 19:45 word): the vault key lives on the Hetzner server (root only, 0600), a SEALED (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-45",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "if not public.attach_vault_same281(public.attach_vault_commit281(p_lock_hex, p_salt_hex, p_key_id, p_box_sha512), p_commit512) then",
+   "status": "ok",
+   "why": "K11.1 ATT-45: HMAC-SHA512 key commitment of the sealed copy: commitment key from HKDF-SHA512 (lock key, box salt), HMAC-SHA512 over th (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-46",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "ok_box := coalesce(p_box_sha256 = c.box_sha256 and p_box_sha512 = c.box_sha512, false);",
+   "status": "ok",
+   "why": "K11.1 ATT-46: SHA-256 AND SHA-512 of the sealed copy recorded; the daily check compares the copy on the Storage Box with the record wi (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-47",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "if not public.attach_vault_same281(public.attach_vault_pop281(sec, p_machine, p_purpose, p_nonce), p_proof) then",
+   "status": "ok",
+   "why": "K11.1 ATT-47: Device-bound read (the DBSC idea on the server): the engine machine has its own secret, kept only in Supabase Vault and  (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-48",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "if n >= pol.reads_per_day then",
+   "status": "ok",
+   "why": "K11.1 ATT-48: One door hands out the lock key, only after the proof; anon and authenticated can never run any vault door; at most N re (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-49",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "if coalesce(live.last_proof_at, live.active_from) > t - make_interval(hours => pol.silent_hours) then",
+   "status": "ok",
+   "why": "K11.1 ATT-49: A new engine machine is accepted only when the old one has been silent for the policy hours (default 6) and after a hold (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-50",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "create trigger attach_vault_ledger281_wall before insert or update or delete on public.attach_vault_ledger281 for each row execute function public.attach_vault_ledger_wall281();",
+   "status": "ok",
+   "why": "K11.1 ATT-50: Every enrolment, read, check, test, copy and alert is one ledger line, SHA-256 AND SHA-512 chained, checked when written (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-51",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD84.sql",
+   "must": "",
+   "status": "planned",
+   "why": "K11.1 ATT-51: Hub connected directly through Supabase: cp.attach_vault() on the awam database, counts and states only, only role cp_lo (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-52",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "return jsonb_build_object('ok', false, 'error', 'unsafe_value');",
+   "status": "ok",
+   "why": "K11.1 ATT-52: Policy as data (silent hours, hold minutes, check hours, test days, rotation days, challenge seconds, reads a day), chan (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-53",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "perform public.attach_vault_secret_drop281(old.lock_ref);",
+   "status": "ok",
+   "why": "K11.1 ATT-53: Lock key rotation: a new version with a new sealed copy; the old copy and its Vault secret are retired only after the ne (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-54",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "sw := public.attach_seal_key_copy279(true, 'E281: a proven sealed copy of the vault key exists (version ' || p_version || ')', true);",
+   "status": "ok",
+   "why": "K11.1 ATT-54: The E279 key-copy switch is confirmed by the database itself when a proven copy exists (no human hand); it goes back to  (his 25 Dec 2026 19:45 haan on ATT-40). IN CODE: SQL tested on scratch PostgreSQL 16, not installed."
+  },
+  {
+   "id": "BL-AWAM-ATT-55",
+   "file": "server/rust/attvault_core.rs",
+   "must": "",
+   "status": "planned",
+   "why": "K11.1 ATT-55: Engine core: HKDF-SHA512, the sealed copy format (AES-256-GCM with header as associated data), HMAC-SHA512 commitment an (his 25 Dec 2026 19:45 haan on ATT-40)"
+  },
+  {
+   "id": "BL-AWAM-ATT-56",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "",
+   "status": "planned",
+   "why": "K11.1 ATT-56: Engine loop: makes the key once, writes the sealed copy to the Storage Box over the witness key, puts the lock key throu (his 25 Dec 2026 19:45 haan on ATT-40)"
   }
  ]
 }

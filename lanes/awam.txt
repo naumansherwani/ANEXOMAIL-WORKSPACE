@@ -603,6 +603,7 @@ docs/cursor-work/sql/CHECK_E277.sql
 docs/cursor-work/sql/CHECK_E278.sql
 docs/cursor-work/sql/CHECK_E279.sql
 docs/cursor-work/sql/CHECK_E280.sql
+docs/cursor-work/sql/CHECK_E281.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -752,6 +753,7 @@ docs/cursor-work/sql/E278_org_k_series_close.sql
 docs/cursor-work/sql/E279_attach_road_all_seal.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E280_footer_versions_law.sql
+docs/cursor-work/sql/E281_attach_vault_copy.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql

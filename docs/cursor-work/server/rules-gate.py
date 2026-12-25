@@ -814,6 +814,9 @@ try:
     _attg = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
     if "## HIS WORDS (25 Dec 2026 05:50 PKT" not in _attt or "UNFREEZE KERO CHAIRMAN KI HAAN HAI" not in _attt:
         fail("ATTACHMENT ROAD", f"{_attf} lost his 05:50 words; they are the source of the checklist")
+    # 25 Dec 2026 19:45 (his word "IS MAIN JITNE BHI LOOPHOLE HAI USE KI LIST GATES KO"): the ATT-40 loophole list LV-1..LV-14 never loses a line
+    if "## LOOPHOLE LIST ATT-40" not in _attt or any(not re.search(r"^- LV-" + str(_lv) + r" (CLOSED|OPEN)", _attt, re.M) for _lv in range(1, 15)):
+        fail("ATTACHMENT ROAD", f"{_attf}: the ATT-40 loophole list LV-1..LV-14 lost a line or its CLOSED/OPEN word (his 25 Dec 2026 19:45 word)")
     _attopen = []
     for _ai in _attids:
         _an = _ai.rsplit("-", 1)[1]

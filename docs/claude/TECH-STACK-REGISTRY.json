@@ -362,6 +362,22 @@
      "must": "create table if not exists public.attach_manifest279 ("
     }
    ]
+  },
+  {
+   "id": "attach-vault-key-copy",
+   "name": "Automatic copy of the attachment vault key: the key on the Hetzner server, a sealed copy on the Storage Box (AES-256-GCM, HKDF-SHA512), only its lock key in Supabase Vault, HMAC-SHA512 key commitment, device-bound HMAC-SHA512 proof for the engine machine (the DBSC idea on the server)",
+   "status": "engine",
+   "note": "K11.1 ATT-40 (his 25 Dec 2026 19:45 haan). Database half in SQL E281 and the Hub door AD84; the engine half (attvault_core.rs, attvault_glue.rs) is the next step. No footer or card line changes: the footer already promises the Storage Box and SHA-256 + SHA-512 hash chains; nothing new is promised before it runs live.",
+   "rule52_entry": "SIXTY-FIRST",
+   "e_files": [
+    281
+   ],
+   "code": [
+    {
+     "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+     "must": "create or replace function public.attach_vault_read281(p_machine uuid, p_nonce text, p_proof text, p_purpose text) returns jsonb"
+    }
+   ]
   }
  ],
  "pricing_heading": "Feature Matrix by Plan",
