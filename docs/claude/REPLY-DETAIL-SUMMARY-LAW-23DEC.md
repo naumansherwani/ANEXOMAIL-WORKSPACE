@@ -54,7 +54,11 @@ His words: "YEH TUJE 1 BILLION TIMES ROKA HAI KE YEH END PE DO BAR PULL COMMAND 
 
 ## NO PULL LINE WHEN NOTHING IS TO BE INSTALLED (his 25 Dec 2026 10:38 PKT, STANDING)
 His words, pointing at a pull line under a reply with nothing to install: "(YEH KIS BAAT KA HAI YEHKYA KER RAHAY HO TUM)".
-- A reply carries a server command ONLY when there is something new to install. When nothing is to be installed, the reply says so in one line and gives NO command at all.
+- A reply carries a server command ONLY when there is something new to install. When nothing is to be installed, the reply gives NO command and NO install line at all (his 25 Dec 19:14 mark on the line "Is commit ke baad server par kuch install nahi karna.": "(YEH LINE .").
+
+## NO AI WORD IN THE HUMAN SIDE REPLIES (his 25 Dec 2026 19:14 PKT, STANDING)
+His words, on the line "AI alag hai" under the package table: "(AI KA WORD AB NAHI AYE KYUN KE HUM HUMAN SIDE PE KAAM KER RAHAY HAIN."
+- Replies about the awam (human) side never carry that word: not in the package table line, not in summaries. The separation of 25 Dec 05:26 stays in the gate and the measure; it is simply not named to him.
 
 ## STRICT K SERIES ORDER (his 25 Dec 2026 10:38 PKT, STANDING)
 His words: "KSERIES KI TARTEEB KO MAT TODO. STRICT TARTEEB FOLLOW KERO".
