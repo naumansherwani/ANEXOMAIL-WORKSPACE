@@ -1,6 +1,6 @@
 /**
  * G38 — bheji jane wali mail ke attachments (browser <-> Rust).
- *   POST {BASE}/file/attach       (raw bytes, progress ke saath)   -> id
+ *   /wt/upload (WebTransport primary) or POST {BASE}/file/attach/part (HTTP/3 fallback): every upload in parts (K11.1 ATT-4)
  *   file.attach.plan + /wt/attachdown (WebTransport primary) or GET {BASE}/file/attach/part (HTTP/3 fallback): verified download (K11.1)
  *   RPC  mail.attach.limits / mail.attach.remove
  * Server hi asli faisla karta hai (type, virus, quota, dedup); qaide `mail-attachments-core.ts`.
@@ -12,8 +12,7 @@ import { rpc } from "@/lib/rpc";
 import { kernelIfReady, getKernel } from "@/lib/kernel/boot";
 import { SNIFF } from "@/lib/kernel/kernel";
 import { chunkedUpload } from "@/lib/chunked-upload";
-import { PART_BYTES, useChunked } from "@/lib/chunked-upload-pure";
-import { attachErrorText, type AttachLimits } from "@/lib/mail-attachments-core";
+import { type AttachLimits } from "@/lib/mail-attachments-core";
 import { cleanPhoto } from "@/lib/photo-strip";
 import { downloadVerified } from "@/lib/attach-download";
 
@@ -60,53 +59,14 @@ export async function uploadAttachment(
       /* kernel error => server ka faisla */
     }
   }
-  // Business and above, big file: parts over WebTransport (HTTP/3 fallback). Basic and Pro keep the single upload below.
+  // K11.1 ATT-4 / ATT-5 (his 25 Dec 2026 05:50 word): EVERY package and EVERY size goes by parts over WebTransport (/wt/upload), the HTTP/3 parts
+  // road only when WebTransport does not open; the single upload is gone. Each part SHA-256 AND SHA-512 on the server, the RFC 9162 root and
+  // the head signed Ed25519 AND ML-DSA-65, checked again by this device's kernel (ATT-9, ATT-10). The size cap is the package's (E201, ATT-33).
   const tok = sessionToken.get();
-  if (tok && file.size > PART_BYTES) {
-    const limits = await rpc<AttachLimitsResponse>("mail.attach.limits", {}).catch(() => null);
-    if (useChunked(limits?.plan, file.size)) {
-      const done = await chunkedUpload(BASE, tok, file, opts);
-      if (done) return done;
-    }
-  }
-  return new Promise((resolve, reject) => {
-    const token = sessionToken.get();
-    if (!token) return reject(new ApiError("Please sign in again.", 401, "unauthorized"));
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${BASE}/file/attach`);
-    xhr.setRequestHeader("authorization", `Bearer ${token}`);
-    xhr.setRequestHeader("x-file-name", encodeURIComponent(file.name));
-    xhr.setRequestHeader("x-file-type", file.type || "application/octet-stream");
-    xhr.responseType = "text";
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && opts.onProgress) opts.onProgress(Math.min(99, Math.round((e.loaded / e.total) * 100)));
-    };
-    xhr.onerror = () => reject(new ApiError("Could not reach the server. Check your connection.", 0, "network"));
-    xhr.ontimeout = () => reject(new ApiError("The upload took too long.", 0, "timeout"));
-    xhr.onabort = () => reject(new ApiError("Cancelled.", 0, "aborted"));
-    xhr.onload = () => {
-      let body: any = null;
-      try {
-        body = JSON.parse(xhr.responseText);
-      } catch {
-        /* non-JSON (proxy error page) */
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && body?.result?.data?.id) {
-        opts.onProgress?.(100);
-        return resolve(body.result.data as UploadResult);
-      }
-      const code: string | undefined = body?.error?.code;
-      const limit: number | undefined = body?.error?.limit_bytes;
-      const serverMsg: string = body?.error?.message ?? "";
-      const message =
-        xhr.status === 413 && !code
-          ? "This file is too large to upload."
-          : attachErrorText(code, serverMsg, limit);
-      reject(new ApiError(message, xhr.status, code));
-    };
-    opts.signal?.addEventListener("abort", () => xhr.abort());
-    xhr.send(file);
-  });
+  if (!tok) throw new ApiError("Please sign in again.", 401, "unauthorized");
+  const done = await chunkedUpload(BASE, tok, file, opts);
+  if (!done) throw new ApiError("Attachments could not be sent right now. Please try again shortly.", 503, "upload_unavailable");
+  return done;
 }
 
 export async function removeAttachment(id: string): Promise<void> {

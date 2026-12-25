@@ -87,6 +87,14 @@ async fn have_parts(dir: &str, parts: u64) -> Vec<u64> {
     have
 }
 
+/// K11.1 ATT-7: the parts of one upload the engine already holds for this person (resume asks this, then sends only the missing ones).
+pub async fn stored_parts(uid: &str, id: &str, parts: u64) -> Vec<u64> {
+    if !uc::upload_id_ok(id) || parts == 0 || parts > uc::MAX_PARTS {
+        return Vec::new();
+    }
+    have_parts(&format!("{}/.parts/{}/{id}", root(), uc::user_key(uid)), parts).await
+}
+
 pub async fn part(headers: HeaderMap, body: Body) -> Resp {
     part_on(headers, body, "http3").await
 }
@@ -148,9 +156,13 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
         Some(x) => x,
         None => return fail(StatusCode::UNAUTHORIZED, "unauthorized", ""),
     };
+    // K11.1 ATT-6: appeal evidence rides the same parts road; its own pipeline (evidence_glue) decides who may appeal, never the plan
+    let Some(kind) = uc::upload_kind(&hstr(&headers, "x-upload-kind")) else {
+        return fail(StatusCode::BAD_REQUEST, "bad_part", "This part of the upload is not valid. Please try again.");
+    };
     let plan = crate::sb_rpc("resolve_plan", json!({ "_user_id": uid, "_email": email })).await.ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
-    if !uc::plan_ok(&plan) {
-        return fail(StatusCode::FORBIDDEN, "chunked_not_in_plan", "Large uploads in parts are included from Business.");
+    if kind == "attachment" && !uc::plan_ok(&plan) {
+        return fail(StatusCode::FORBIDDEN, "chunked_not_in_plan", "Attachments are not included in this account.");
     }
     let want_sha = hstr(&headers, "x-part-sha256");
     if !want_sha.is_empty() && !uc::sha_shape_ok(&want_sha) {
@@ -164,6 +176,30 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
         Err("empty_file") => return fail(StatusCode::UNPROCESSABLE_ENTITY, "empty_file", "This file is empty."),
         Err(code) => return fail(StatusCode::BAD_REQUEST, code, "This part of the upload is not valid. Please try again."),
     };
+    // K11.1 ATT-6: appeal evidence is checked BEFORE a byte is written, by the same door the evidence pipeline asks (appeal_evidence_ctx): only a person
+    // who may appeal, with room for one more file, within the evidence size; nobody else can park parts in the staging folder.
+    if kind == "evidence" {
+        let c = crate::sb_rpc("appeal_evidence_ctx", json!({ "_user": uid })).await.unwrap_or_default();
+        let max_files = c.get("max_files").and_then(|v| v.as_u64()).unwrap_or(5);
+        let cap = c.get("max_file_bytes").and_then(|v| v.as_u64()).unwrap_or(0);
+        if c.get("eligible").and_then(|v| v.as_bool()) != Some(true) {
+            return fail(StatusCode::FORBIDDEN, "nothing_to_appeal", "There is nothing to appeal on this account.");
+        }
+        if c.get("staged_files").and_then(|v| v.as_u64()).unwrap_or(0) >= max_files {
+            return fail(StatusCode::CONFLICT, "too_many_files", "You have added the most files allowed.");
+        }
+        if cap == 0 || total > cap {
+            return (StatusCode::PAYLOAD_TOO_LARGE, axum::Json(json!({ "error": { "code": "file_too_large", "message": "This file is too large to upload.", "limit_bytes": cap } }))).into_response();
+        }
+    }
+    // K11.1 ATT-33: the package cap from the E201 package facts, asked BEFORE a byte is written (the database begin door refuses it again)
+    if kind == "attachment" {
+        if let Some(cap) = crate::attroad_glue::package_cap(&plan).await {
+            if total > cap {
+                return (StatusCode::PAYLOAD_TOO_LARGE, axum::Json(json!({ "error": { "code": "file_too_large", "message": "This file is larger than your plan allows.", "limit_bytes": cap } }))).into_response();
+            }
+        }
+    }
     let name = crate::attach_core::pct_decode(&hstr(&headers, "x-file-name"));
     let mime = hstr(&headers, "x-file-type");
     let user_dir = format!("{}/.parts/{}", root(), uc::user_key(&uid));
@@ -176,7 +212,7 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
         return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_uploads", "Finish or remove your other large uploads first.");
     }
     // the first part writes the meta line; every later part must carry the same numbers and name
-    let meta = uc::meta_line(total, parts, &name, &mime);
+    let meta = format!("{}{}", uc::meta_line(total, parts, &name, &mime), if kind == "evidence" { "|evidence" } else { "" });
     let meta_path = format!("{dir}/meta");
     match tokio::fs::read_to_string(&meta_path).await {
         Ok(m) if m != meta => return fail(StatusCode::CONFLICT, "upload_mismatch", "This part belongs to another file. Start the upload again."),
@@ -188,14 +224,29 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
         }
     }
 
-    // E265: the upload row (idempotent, the first part writes it; every later part answers "same")
-    let org = upload_org(&uid, &headers).await;
+    // K11.1 ATT-9 / ATT-22: the upload row for EVERY package (E279 sends an upload E265 accepts to E265 unchanged, every other one to its own
+    // rows beside it; the same company chain and signed heads). Idempotent: the first part writes it, every later part answers "same".
+    // ATT-33: the size cap of the package comes from the E201 package facts in the database; a refusal there stops the upload here.
+    let org = if kind == "attachment" { upload_org(&uid, &headers).await } else { None };
     if let Some(o) = &org {
-        let _ = e265(
-            "attach_upload_begin265",
+        if let Some(b) = e265(
+            "attach_upload_begin279",
             json!({ "p_user": uid, "p_org": o, "p_upload": id, "p_total": total, "p_parts": parts, "p_name": name, "p_mime": mime.to_lowercase(), "p_road": road, "p_plan": plan }),
         )
-        .await;
+        .await
+        {
+            if b.get("ok").and_then(|x| x.as_bool()) == Some(false) {
+                let why = b.get("reason").and_then(|x| x.as_str()).unwrap_or("");
+                if why == "file_too_large" {
+                    let _ = tokio::fs::remove_dir_all(&dir).await;
+                    let lim = b.get("limit_bytes").and_then(|x| x.as_u64()).unwrap_or(0);
+                    return (StatusCode::PAYLOAD_TOO_LARGE, axum::Json(json!({ "error": { "code": "file_too_large", "message": "This file is larger than your plan allows.", "limit_bytes": lim } }))).into_response();
+                }
+                if why == "too_many_uploads" {
+                    return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_uploads", "Finish or remove your other uploads first.");
+                }
+            }
+        }
     }
 
     // ── the part: streamed to a temporary name, exact size, then renamed into place (a broken part never counts) ──
@@ -259,7 +310,7 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
     // E265: the part line (size, SHA-256 AND SHA-512, road); a stored part with other bytes is refused there and logged
     if org.is_some() {
         let _ = e265(
-            "attach_part_record265",
+            "attach_part_record279",
             json!({ "p_user": uid, "p_upload": id, "p_idx": index, "p_size": got, "p_sha256": part256, "p_sha512": part512, "p_road": road }),
         )
         .await;
@@ -285,7 +336,7 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
         return fail(StatusCode::BAD_REQUEST, "upload_mismatch", "The parts did not add up. Start the upload again.");
     }
     if org.is_some() {
-        let _ = e265("attach_upload_assemble265", json!({ "p_user": uid, "p_upload": id })).await;
+        let _ = e265("attach_upload_assemble279", json!({ "p_user": uid, "p_upload": id })).await;
     }
     // the parts become ONE stream (read in 64 KiB pieces, in order) for the existing pipeline; the whole file is hashed on the way
     let (tx, rx) = tokio::sync::mpsc::channel::<Result<Bytes, std::io::Error>>(8);
@@ -332,7 +383,7 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
         h.insert(header::CONTENT_LENGTH, v);
     }
     let whole = Body::from_stream(tokio_stream::wrappers::ReceiverStream::new(rx));
-    let answer = crate::attach_glue::upload(h, whole).await;
+    let answer = if kind == "evidence" { crate::evidence_glue::upload(h, whole).await } else { crate::attach_glue::upload(h, whole).await };
     let _ = tokio::fs::remove_dir_all(&dir).await;
     let Some(org) = org else { return answer };
     // ── E265 close: done with the file hashes and the root, or failed with a closed reason; then the signed head ──
@@ -344,7 +395,7 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
     let att = v.pointer("/result/data/id").and_then(|x| x.as_str()).filter(|s| crate::attach_core::valid_uuid(s)).map(str::to_string);
     if status == StatusCode::OK && att.is_some() {
         if let Ok((f256, f512)) = hrx.await {
-            if let Some(fin) = e265("attach_upload_finish265", json!({ "p_user": uid, "p_upload": id, "p_file_sha256": f256, "p_file_sha512": f512, "p_attachment": att })).await {
+            if let Some(fin) = e265("attach_upload_finish279", json!({ "p_user": uid, "p_upload": id, "p_file_sha256": f256, "p_file_sha512": f512, "p_attachment": att })).await {
                 if fin.get("ok").and_then(|x| x.as_bool()) == Some(true) {
                     let leaves: Vec<String> = fin.get("leaves").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_string)).collect()).unwrap_or_default();
                     let root = fin.get("root").and_then(|x| x.as_str()).unwrap_or("").to_string();
@@ -365,7 +416,7 @@ async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
         }
     } else if !status.is_success() {
         let code = v.pointer("/error/code").or_else(|| v.get("code")).or_else(|| v.get("error")).and_then(|x| x.as_str()).unwrap_or("");
-        let _ = e265("attach_upload_fail265", json!({ "p_user": uid, "p_upload": id, "p_reason": uc::fail_reason(code) })).await;
+        let _ = e265("attach_upload_fail279", json!({ "p_user": uid, "p_upload": id, "p_reason": uc::fail_reason(code) })).await;
         let _ = sign_head(&org).await;
     }
     (status, axum::Json(v)).into_response()
@@ -406,7 +457,7 @@ async fn wt_header(recv: &mut wtransport::RecvStream) -> Option<HeaderMap> {
     recv.read_exact(&mut buf).await.ok()?;
     let v: serde_json::Value = serde_json::from_slice(&buf).ok()?;
     let mut h = HeaderMap::new();
-    for k in ["authorization", "x-upload-id", "x-part", "x-parts", "x-total-bytes", "x-file-name", "x-file-type", "x-org-id", "x-part-sha256"] {
+    for k in ["authorization", "x-upload-id", "x-part", "x-parts", "x-total-bytes", "x-file-name", "x-file-type", "x-org-id", "x-part-sha256", "x-upload-kind"] {
         if let Some(s) = v.get(k).and_then(|x| x.as_str()) {
             h.insert(k, HeaderValue::from_str(s).ok()?);
         }

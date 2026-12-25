@@ -22,6 +22,13 @@ files (P11) use the same road later (his word).
 - D3 (R5): the second copy of the vault key lives on HIS OWN computer, the same one that holds the Hub and founder keys, and on a USB; the awam
   key goes the same way (his word: "AWAM KO BHI YEHI MILE GA"); never on the server copy alone, never on the Storage Box.
 
+
+## HIS WORDS (25 Dec 2026 06:47, 06:59, 07:00 PKT, copied as written)
+- 06:47: "JO CODES LIKHEY UN KO PERSERVE KERO LEKIN LOOPHOLE HO AUTOFIX KERO BAKI KI 20LINES LIKHE KE LEKE AAO PHIR MATCH KERO TUNE GATES KO DHOKKHA NAHI DANA HAI GATES SE SARI LINES LINES KI VERIFICATION KERWAO"
+- 06:59: "YEH ONE GO MAIN SAB GREEN KERNA HAI ... GATES SE VERIFICATION KERNA LAZMI HAI GATES KO HARD KERO. FOOTER KI TECHNOLOGY RULE 52 SE MATCH KERO CODES MAIN ... cryptographic YEH KYUN ADD NAHI HAI FOOTER MAIN IS KO ADD KERO"
+- 07:00: "Cryptographic KE SAATH WORD ADD KERO KAUN SA AYE GA JO FOOTER KE SAATH MATCH AUR USER KO SAMJH AYE GA YEH HAI KYA KAAM KERTA HAI"
+- DONE (25 Dec 07:xx): the 20 lines ATT-4..10, 18, 20..23, 27, 30, 33, 36, 37, 39, 42, 43 are in code and ok in the gate with REAL code needles (the gate now refuses a bare marker, a needle found only in a comment, an old road still present, and ATT-30 / ATT-37 unless the code census counts 0). Footer Files line: "Cryptographic proof on every file (SHA-256 + SHA-512, signed)" (SiteFooter.tsx and SQL E279 through the E275 door). OPEN, HIS HANDS: ATT-38 (install paste and the live look) and ATT-40 (the vault key copy; the script attroad-key.sh is written).
+
 ## WEB SEARCH AND RULE 52 (UNIVERSAL LAW 1000%)
 - Web search features: Bao verified streaming (every chunk checked against one Merkle root before it is accepted, ranges proven alone, a bitmap for
   resume), draft-ietf-httpbis-resumable-upload-16 (downloads resume by ranges), W3C WebTransport Candidate Recommendation 30 Jul 2026 (streams).

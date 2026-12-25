@@ -1,8 +1,11 @@
 // The network half of the big-file upload (rules in chunked-upload-pure.ts, server in server/rust/attachup_glue.rs).
 // Road 1: WebTransport /wt/upload, one QUIC stream per part, 4 in parallel. Road 2: POST /file/attach/part (HTTP/3).
 // A part that fails is sent again (up to 4 tries); the server keeps the parts it already has.
+// K11.1 ATT-7 resume: the upload id comes from the file itself, so after a break (closed tab, lost network) the same file asks the engine which
+// parts it already holds (file.attach.upload.state) and sends only the missing ones. K11.1 ATT-6: kind "evidence" sends appeal evidence on this road.
 import { ApiError } from "@/lib/api";
-import { PARALLEL_PARTS, partCount, partRange, wtFrame } from "@/lib/chunked-upload-pure";
+import { missingParts, PARALLEL_PARTS, partCount, partRange, resumeText, wtFrame } from "@/lib/chunked-upload-pure";
+import { rpc } from "@/lib/rpc";
 import { attachErrorText } from "@/lib/mail-attachments-core";
 import { verifyManifest, type AttachManifest, type ManifestCheck } from "@/lib/attach-manifest";
 import { wtBaseUrl } from "@/lib/wt-url";
@@ -11,6 +14,20 @@ type Answer = { status: number; body: any };
 export type ChunkedResult = { id: string; filename: string; size_bytes: number; deduped: boolean; scanned: boolean; manifest?: AttachManifest; checked?: ManifestCheck | null };
 
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
+
+function deviceSalt(): string {
+  const fresh = () => hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+  try {
+    const k = "anexo.upload.salt";
+    const v = localStorage.getItem(k);
+    if (v && /^[0-9a-f]{32}$/.test(v)) return v;
+    const n = fresh();
+    localStorage.setItem(k, n);
+    return n;
+  } catch {
+    return fresh(); // no storage here: this upload simply cannot resume after a reload
+  }
+}
 
 async function openWt(): Promise<any | null> {
   const base = wtBaseUrl();
@@ -40,15 +57,41 @@ async function overHttp(api: string, header: Record<string, string>, bytes: Uint
   return { status: res.status, body };
 }
 
-/** `null` = this server or plan has no chunked road: the caller uses the single upload as before. */
+/** The same file sent twice at once (picked twice in one message) shares ONE upload: the second caller waits for the first answer. */
+const inflight = new Map<string, Promise<ChunkedResult | null>>();
+
+/** `null` = this server has no parts road right now (the caller shows a plain try-again line). */
 export async function chunkedUpload(
   api: string,
   token: string,
   file: File,
-  opts: { onProgress?: (pct: number) => void; signal?: AbortSignal } = {},
+  opts: { onProgress?: (pct: number) => void; signal?: AbortSignal; kind?: "attachment" | "evidence" } = {},
 ): Promise<ChunkedResult | null> {
-  const id = hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+  const key = `${opts.kind ?? "attachment"}|${file.name}|${file.size}|${file.lastModified}|${file.type}`;
+  const running = inflight.get(key);
+  if (running) return running;
+  const p = sendFile(api, token, file, opts).finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
+
+async function sendFile(
+  api: string,
+  token: string,
+  file: File,
+  opts: { onProgress?: (pct: number) => void; signal?: AbortSignal; kind?: "attachment" | "evidence" } = {},
+): Promise<ChunkedResult | null> {
+  const kind = opts.kind ?? "attachment";
+  // a random salt of this device joins the file facts: the id is the same for the same file on this device (resume) and can never be
+  // guessed or shared by another person (two people with the same file never meet on one upload row)
+  const seed = new TextEncoder().encode(`${deviceSalt()}|${resumeText(file.name, file.size, file.lastModified, file.type, kind)}`);
+  const id = hex(await crypto.subtle.digest("SHA-256", seed)).slice(0, 32);
   const parts = partCount(file.size);
+  // ATT-7: the parts the engine already holds for this file are not sent again
+  const have = await rpc<{ have: number[] }>("file.attach.upload.state", { upload_id: id, parts })
+    .then((r) => (Array.isArray(r?.have) ? r.have : []))
+    .catch(() => [] as number[]);
+  const todo = missingParts(parts, have);
   let wt = await openWt();
   let received = 0;
   let finished: ChunkedResult | null = null;
@@ -67,6 +110,7 @@ export async function chunkedUpload(
       "x-file-name": encodeURIComponent(file.name),
       "x-file-type": file.type || "application/octet-stream",
       "x-part-sha256": hex(await crypto.subtle.digest("SHA-256", bytes)),
+      "x-upload-kind": kind,
     };
     own[i] = header["x-part-sha256"];
     let last: Answer | null = null;
@@ -103,12 +147,22 @@ export async function chunkedUpload(
   };
 
   try {
-    // the first part alone: it tells whether this road exists for this server and plan
-    await sendPart(0);
+    // the own SHA-256 of a part the engine already held is still needed for the root check at the end
+    for (const i of have) {
+      if (i >= 0 && i < parts && !todo.includes(i)) {
+        const [from, to] = partRange(i, file.size);
+        own[i] = hex(await crypto.subtle.digest("SHA-256", new Uint8Array(await file.slice(from, to).arrayBuffer())));
+        received++;
+      }
+    }
+    // every part was already there: the last one is sent again so the engine joins the file and answers it (it is stored once, "same")
+    const queue = todo.length ? todo : [parts - 1];
+    // the first missing part alone: it tells whether this road exists for this server and plan
+    await sendPart(queue[0]);
     if (unavailable) return null;
     let next = 1;
     const worker = async () => {
-      while (next < parts) await sendPart(next++);
+      while (next < queue.length) await sendPart(queue[next++]);
     };
     await Promise.all(Array.from({ length: PARALLEL_PARTS }, worker));
   } finally {

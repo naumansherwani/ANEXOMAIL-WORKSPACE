@@ -100,9 +100,19 @@ pub const STALE_SECS: u64 = 24 * 3600;
 pub const WT_STREAMS: usize = 6;
 pub const WT_HEADER_MAX: usize = 8 * 1024;
 
-/// Chunked upload is for the four Business packages; Basic and Pro keep the single upload road (his word 23 Dec 2026).
+/// K11.1 ATT-8 (his 25 Dec 2026 05:50 word, replacing the 23 Dec rule): the parts road is for EVERY awam package, Basic and Pro included,
+/// and for one-part files too; the single upload is gone. The size of each package comes from the E201 package facts (ATT-33).
 pub fn plan_ok(plan: &str) -> bool {
-    matches!(plan, "business" | "business_pro" | "business_premium" | "business_max")
+    matches!(plan, "basic" | "pro" | "business" | "business_pro" | "business_premium" | "business_max")
+}
+
+/// What the assembled file is for: a mail attachment (the attach pipeline) or appeal evidence (the evidence pipeline, K11.1 ATT-6).
+pub fn upload_kind(h: &str) -> Option<&'static str> {
+    match h.trim() {
+        "" | "attachment" => Some("attachment"),
+        "evidence" => Some("evidence"),
+        _ => None,
+    }
 }
 
 pub fn wt_path(path: &str) -> bool {
@@ -220,7 +230,12 @@ mod wt_tests {
     #[test]
     fn plan_path_and_hash_rules() {
         assert!(plan_ok("business") && plan_ok("business_max") && plan_ok("business_premium") && plan_ok("business_pro"));
-        assert!(!plan_ok("basic") && !plan_ok("pro") && !plan_ok(""));
+        assert!(plan_ok("basic") && plan_ok("pro") && !plan_ok("") && !plan_ok("free"));
+        assert_eq!(upload_kind(""), Some("attachment"));
+        assert_eq!(upload_kind("evidence"), Some("evidence"));
+        assert_eq!(upload_kind("other"), None);
+        // a one-part file is a valid upload on the parts road
+        assert_eq!(request_ok(&"a".repeat(32), 0, 1, 5), Ok(5));
         assert!(wt_path("/wt/upload") && !wt_path("/wt/rpc") && !wt_path("/wt/uploads"));
         assert!(sha_shape_ok(&"a".repeat(64)) && !sha_shape_ok(&"A".repeat(64)) && !sha_shape_ok("ab"));
         assert_eq!(hex(&[0, 15, 255]), "000fff");

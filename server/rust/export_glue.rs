@@ -412,22 +412,24 @@ async fn build(user: String, email: String, tx: Tx) -> Result<(), String> {
             n += 1;
             name = format!("mail/attachments/{}/{}-{}", ec::safe_name(&s_of(r, &["message_id"])), n, ec::safe_name(&s_of(r, &["filename"])));
         }
-        let mut f = match tokio::fs::File::open(&canon).await {
-            Ok(f) => f,
-            Err(_) => {
+        // K11.1 ATT-39 (R4): the export opens the stored file through the SHARED OPENER, so a sealed file lands in the ZIP readable (every
+        // GCM tag checked) and a plain file from before the move is copied as it is. A file that fails its check is left out and counted.
+        let plain_len = r.get("size_bytes").and_then(|x| x.as_u64()).unwrap_or(meta.len());
+        let mut parts = crate::attroad_glue::open_stream(cs.clone(), plain_len);
+        let first = match parts.recv().await {
+            Some(Ok(b)) => b,
+            _ => {
                 att_skipped += 1;
                 continue;
             }
         };
         o.begin(&name).await?;
-        let mut buf = vec![0u8; 256 * 1024];
-        loop {
-            use tokio::io::AsyncReadExt;
-            let k = f.read(&mut buf).await.map_err(|e| e.to_string())?;
-            if k == 0 {
-                break;
+        o.write(&first).await?;
+        while let Some(p) = parts.recv().await {
+            match p {
+                Ok(b) => o.write(&b).await?,
+                Err(c) => return Err(format!("attachment_unreadable: {c}")),
             }
-            o.write(&buf[..k]).await?;
         }
         o.end().await?;
         att_ok += 1;

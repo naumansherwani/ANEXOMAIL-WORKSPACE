@@ -23,10 +23,14 @@ function e275Footer(): Array<[string, string]> {
 
 // E276 (his 24 Dec 2026 20:47 word) pins footer line 2 through the E275 door; the live footer = E275 rows with the E276 pin on top.
 const e276 = readFileSync("docs/cursor-work/sql/E276_footer_engine_line_webtransport.sql", "utf8");
+const e279 = readFileSync("docs/cursor-work/sql/E279_attach_road_all_seal.sql", "utf8");
 function lawFooter(): Array<[string, string]> {
   const rows = e275Footer();
   const pin = /select 2, '([^']+)', '([^']+)',/.exec(e276);
   if (pin) rows[1] = [pin[1], pin[2]];
+  // E279 (his 25 Dec 2026 06:59 word) writes footer line 11 "Files" through the same E275 door
+  const files = /select '([^']+)'::text \$f\$;/.exec(e279);
+  if (files) rows[10] = ["Files", files[1]];
   return rows;
 }
 

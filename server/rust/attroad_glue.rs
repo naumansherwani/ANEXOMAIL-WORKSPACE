@@ -12,7 +12,8 @@
 //
 // Every part is hashed again by the engine (SHA-256 AND SHA-512) before one byte goes out; a part that no longer matches the manifest is refused,
 // recorded as a failure and never sent. The browser checks the same part again against the signed root before it keeps it.
-// A sealed file (magic "ANXS") is not served by this version: the sealer is OFF in the database (E279 switch) until every reader can open sealed files.
+// Sealed files (AES-256-GCM per part, K11.1 ATT-18) are opened here part by part with every tag checked (ATT-21); the background sealer (ATT-27)
+// turns plain files into sealed ones only after the database switch is on, which needs zero plain readers (ATT-30) and his key copy (ATT-40).
 
 use crate::attroad_core as rc;
 use axum::{
@@ -25,7 +26,7 @@ use axum::{
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256, Sha512};
 use std::time::Duration;
-use tokio::io::{AsyncReadExt, AsyncSeekExt};
+use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 
 type Resp = axum::response::Response;
 
@@ -35,7 +36,7 @@ pub const PART_PATH: &str = "/file/attach/part";
 const WT_HEADER_MAX: usize = 8 * 1024;
 
 pub fn owns(proc: &str) -> bool {
-    matches!(proc, "file.attach.plan" | "file.attach.done")
+    matches!(proc, "file.attach.plan" | "file.attach.done" | "file.attach.upload.state")
 }
 
 pub fn wt_wants(path: &str) -> bool {
@@ -64,7 +65,7 @@ fn status_of(code: &str) -> StatusCode {
 /// The screen word for a code (rc::words knows the plain sentences; everything else is the one general sentence).
 fn word_code(code: &str) -> &'static str {
     match code {
-        "part_changed" | "file_changed" => "part_changed",
+        "part_changed" | "file_changed" | "tag_failed" => "part_changed",
         "too_large" => "too_large",
         "not_found" | "file_missing" | "grant_ended" => "not_found",
         "busy" | "not_signed" | "too_many_downloads" | "too_many_parts" => "busy",
@@ -138,17 +139,105 @@ fn code_of(v: &Value) -> &'static str {
     }
 }
 
-/// Open the stored file. Sealed or plain is decided by the database registry (`sealed`), never by the first bytes of a person's file
-/// (a plain file may begin with the magic). This version serves only plain files: a registered sealed file answers busy until the
-/// opener lands with the sealer (the E279 switch is born OFF), and a file of another length than registered is refused.
-async fn open_plain(rel: &str, total: u64, sealed: bool) -> Result<tokio::fs::File, &'static str> {
-    if !crate::attach_core::rel_path_valid(rel) {
-        return Err("failed");
+// ── K11.1 ATT-18 / ATT-21: THE SHARED OPENER (every reader of the attachment store uses it: this download road, the old download door of
+//    attach_glue, the mail sender in mail_glue, the account export in export_glue). Plain files from before the move are read as they are;
+//    a sealed file is opened part by part with AES-256-GCM and every tag is checked; a failed tag is refused and logged, never served.
+pub enum Opened {
+    Plain(tokio::fs::File, u64),
+    Sealed(tokio::fs::File, rc::SealHeader, [u8; 32]),
+}
+
+fn vault_path() -> String {
+    let v = crate::env_var("ATTACH_VAULT_KEY_FILE");
+    if v.starts_with('/') { v } else { "/etc/anexomail/attach-vault.key".to_string() }
+}
+
+/// The vault key (64 hex characters in a root-only file, made by attroad-key.sh). None = no key on this server: nothing is sealed, a sealed file
+/// cannot be opened ("busy"), and the database switch can never be turned on before his second copy is confirmed (ATT-40).
+pub fn vault_key() -> Option<[u8; 32]> {
+    let t = std::fs::read_to_string(vault_path()).ok()?;
+    let b = rc::unhex(t.trim())?;
+    b.try_into().ok()
+}
+
+fn aead_key(k: &[u8; 32]) -> Option<ring::aead::LessSafeKey> {
+    ring::aead::UnboundKey::new(&ring::aead::AES_256_GCM, k).ok().map(ring::aead::LessSafeKey::new)
+}
+
+fn random<const N: usize>() -> Option<[u8; N]> {
+    use ring::rand::SecureRandom;
+    let mut b = [0u8; N];
+    ring::rand::SystemRandom::new().fill(&mut b).ok()?;
+    Some(b)
+}
+
+/// Wrap a file key with the vault key (nonce 12 || ciphertext || tag), bound to the company and the file.
+pub fn wrap_key(vault: &[u8; 32], file_key: &[u8; 32], org: &str, sha: &str) -> Option<Vec<u8>> {
+    let key = aead_key(vault)?;
+    let n: [u8; 12] = random()?;
+    let mut buf = file_key.to_vec();
+    let tag = key.seal_in_place_separate_tag(ring::aead::Nonce::assume_unique_for_key(n), ring::aead::Aad::from(rc::wrap_aad(org, sha).as_slice()), &mut buf).ok()?;
+    let mut out = n.to_vec();
+    out.extend_from_slice(&buf);
+    out.extend_from_slice(tag.as_ref());
+    Some(out)
+}
+
+pub fn unwrap_key(vault: &[u8; 32], wrapped: &[u8], org: &str, sha: &str) -> Option<[u8; 32]> {
+    if wrapped.len() != rc::WRAPPED_BYTES {
+        return None;
     }
-    let path = format!("{}/{rel}", root());
-    let mut f = tokio::fs::File::open(&path).await.map_err(|_| "file_missing")?;
-    let len = f.metadata().await.map_err(|_| "file_missing")?.len();
-    let mut first = [0u8; rc::HEADER_BYTES];
+    let key = aead_key(vault)?;
+    let n: [u8; 12] = wrapped[..12].try_into().ok()?;
+    let mut buf = wrapped[12..].to_vec();
+    let plain = key.open_in_place(ring::aead::Nonce::assume_unique_for_key(n), ring::aead::Aad::from(rc::wrap_aad(org, sha).as_slice()), &mut buf).ok()?;
+    plain.try_into().ok()
+}
+
+/// Seal one part (AES-256-GCM, nonce = file nonce || index, associated data = header || index): ciphertext || tag.
+pub fn seal_part(h: &rc::SealHeader, file_key: &[u8; 32], idx: u32, plain: &[u8]) -> Option<Vec<u8>> {
+    let key = aead_key(file_key)?;
+    let mut buf = plain.to_vec();
+    let tag = key.seal_in_place_separate_tag(ring::aead::Nonce::assume_unique_for_key(h.nonce(idx)), ring::aead::Aad::from(h.aad(idx).as_slice()), &mut buf).ok()?;
+    buf.extend_from_slice(tag.as_ref());
+    Some(buf)
+}
+
+/// Open one sealed part; the tag is checked (ATT-21). Err("tag_failed") means changed or moved bytes: nothing is returned.
+pub fn open_part(h: &rc::SealHeader, file_key: &[u8; 32], idx: u32, mut sealed: Vec<u8>) -> Result<Vec<u8>, &'static str> {
+    let key = aead_key(file_key).ok_or("failed")?;
+    let n = match key.open_in_place(ring::aead::Nonce::assume_unique_for_key(h.nonce(idx)), ring::aead::Aad::from(h.aad(idx).as_slice()), &mut sealed) {
+        Ok(p) => p.len(),
+        Err(_) => {
+            rc::open_verdict(false, true)?;
+            0
+        }
+    };
+    sealed.truncate(n);
+    Ok(sealed)
+}
+
+/// The file key of a sealed file, found by the key id in its header (registry E279 attach_seal_key279) and unwrapped with the vault key.
+async fn file_key_of(key_id: &[u8; 16]) -> Result<[u8; 32], &'static str> {
+    let vault = vault_key().ok_or("busy")?;
+    let v = door("attach_seal_key279", json!({ "p_key_id": rc::hex(key_id) })).await?;
+    if v.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        eprintln!("attroad: a sealed file names a key the registry does not know; the file is not opened");
+        return Err("busy");
+    }
+    let wrapped = rc::unhex(s(&v, "wrapped_key")).ok_or("failed")?;
+    if rc::key_id(&wrapped) != *key_id {
+        eprintln!("attroad: the registry key does not match the header of a sealed file; the file is not opened");
+        return Err("file_changed");
+    }
+    unwrap_key(&vault, &wrapped, s(&v, "org_id"), s(&v, "file_sha256")).ok_or_else(|| {
+        eprintln!("attroad: a file key did not open with the vault key; the file is not opened");
+        "busy"
+    })
+}
+
+async fn read_head(f: &mut tokio::fs::File) -> Result<Vec<u8>, &'static str> {
+    let mut first = vec![0u8; rc::HEADER_BYTES];
     let mut got = 0usize;
     while got < first.len() {
         match f.read(&mut first[got..]).await {
@@ -157,13 +246,95 @@ async fn open_plain(rel: &str, total: u64, sealed: bool) -> Result<tokio::fs::Fi
             Err(_) => return Err("file_missing"),
         }
     }
-    match rc::classify_known(&first[..got], len, total, sealed) {
-        rc::Stored::Plain => {}
-        rc::Stored::Sealed(_) => return Err("busy"),
-        rc::Stored::Broken => return Err("file_changed"),
+    first.truncate(got);
+    Ok(first)
+}
+
+/// Open a stored file by its full path and its registered plain size (any reader).
+pub async fn open_path(path: &str, plain_len: u64) -> Result<Opened, &'static str> {
+    let mut f = tokio::fs::File::open(path).await.map_err(|_| "file_missing")?;
+    let len = f.metadata().await.map_err(|_| "file_missing")?.len();
+    let first = read_head(&mut f).await?;
+    match rc::stored_kind(&first, len, plain_len) {
+        rc::Stored::Plain => Ok(Opened::Plain(f, plain_len)),
+        rc::Stored::Sealed(h) => {
+            let k = file_key_of(&h.key_id).await?;
+            Ok(Opened::Sealed(f, h, k))
+        }
+        rc::Stored::Broken => Err("file_changed"),
     }
-    f.seek(std::io::SeekFrom::Start(0)).await.map_err(|_| "file_missing")?;
-    Ok(f)
+}
+
+/// One part of an opened file as plain bytes (sealed parts are opened and their tag checked).
+pub async fn read_part(o: &mut Opened, idx: u32) -> Result<Vec<u8>, &'static str> {
+    match o {
+        Opened::Plain(f, total) => {
+            let (a, b) = rc::part_range(idx, *total).ok_or("part_outside")?;
+            f.seek(std::io::SeekFrom::Start(a)).await.map_err(|_| "file_changed")?;
+            read_exact_len(f, (b - a) as usize).await
+        }
+        Opened::Sealed(f, h, k) => {
+            let (a, n) = h.sealed_part(idx).ok_or("part_outside")?;
+            f.seek(std::io::SeekFrom::Start(a)).await.map_err(|_| "file_changed")?;
+            let sealed = read_exact_len(f, n as usize).await?;
+            let out = open_part(h, k, idx, sealed);
+            if out.is_err() {
+                eprintln!("attroad: part {idx} of a sealed file failed its tag; refused and not sent");
+            }
+            out
+        }
+    }
+}
+
+pub fn parts_of(o: &Opened) -> u32 {
+    match o {
+        Opened::Plain(_, t) => rc::parts_for(*t),
+        Opened::Sealed(_, h, _) => h.parts,
+    }
+}
+
+/// The whole plain file in memory, its SHA-256 checked against the registered one (used by the mail sender, K11.1 ATT-43).
+pub async fn open_whole(path: &str, plain_len: u64, sha256: &str) -> Result<Vec<u8>, &'static str> {
+    let mut o = open_path(path, plain_len).await?;
+    let mut out = Vec::with_capacity(plain_len as usize);
+    for i in 0..parts_of(&o) {
+        out.extend_from_slice(&read_part(&mut o, i).await?);
+    }
+    rc::open_verdict(true, rc::hex(&Sha256::digest(&out)).eq_ignore_ascii_case(sha256))?;
+    Ok(out)
+}
+
+/// The plain file as a stream of parts (the account export, K11.1 ATT-39): at most two parts in memory at a time.
+pub fn open_stream(path: String, plain_len: u64) -> tokio::sync::mpsc::Receiver<Result<Vec<u8>, &'static str>> {
+    let (tx, rx) = tokio::sync::mpsc::channel(2);
+    tokio::spawn(async move {
+        let mut o = match open_path(&path, plain_len).await {
+            Ok(o) => o,
+            Err(c) => {
+                let _ = tx.send(Err(c)).await;
+                return;
+            }
+        };
+        for i in 0..parts_of(&o) {
+            let r = read_part(&mut o, i).await;
+            let stop = r.is_err();
+            if tx.send(r).await.is_err() || stop {
+                return;
+            }
+        }
+    });
+    rx
+}
+
+/// The attachment store path of a registered relative path (the same rule as attach_glue).
+pub fn store_path(rel: &str) -> Option<String> {
+    crate::attach_core::rel_path_valid(rel).then(|| format!("{}/{rel}", root()))
+}
+
+/// This road opens by relative path; a registered sealed file whose bytes are still plain (the sealer's short window) is read as plain.
+async fn open_rel(rel: &str, total: u64) -> Result<Opened, &'static str> {
+    let path = store_path(rel).ok_or("failed")?;
+    open_path(&path, total).await
 }
 
 async fn read_exact_len(f: &mut tokio::fs::File, len: usize) -> Result<Vec<u8>, &'static str> {
@@ -178,12 +349,12 @@ async fn build_manifest(rel: &str, sha: &str, total: u64, sealed: bool) -> Resul
     if n == 0 || n > rc::MAX_PARTS {
         return Err("too_large");
     }
-    let mut f = open_plain(rel, total, sealed).await?;
+    let _ = sealed; // the length decides (rc::stored_kind); the registry flag is only a hint
+    let mut f = open_rel(rel, total).await?;
     let mut whole = Sha256::new();
     let (mut p256, mut p512) = (Vec::with_capacity(n as usize), Vec::with_capacity(n as usize));
     for i in 0..n {
-        let (a, b) = rc::part_range(i, total).ok_or("failed")?;
-        let bytes = read_exact_len(&mut f, (b - a) as usize).await?;
+        let bytes = read_part(&mut f, i).await?;
         whole.update(&bytes);
         let (h256, h512) = (rc::hex(&Sha256::digest(&bytes)), rc::hex(&Sha512::digest(&bytes)));
         p256.push(h256);
@@ -282,6 +453,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     match proc {
         "file.attach.plan" => plan(&uid, input).await,
         "file.attach.done" => done(&uid, input).await,
+        "file.attach.upload.state" => upload_state(&uid, input).await,
         _ => fail(StatusCode::NOT_FOUND, "x"),
     }
 }
@@ -307,15 +479,14 @@ async fn part_fetch(token: &str, grant: &str, idx: &str, road: &'static str) -> 
         return Err("failed");
     }
     let bytes = async {
-        let mut f = open_plain(s(&v, "rel_path"), total, v.get("sealed").and_then(|x| x.as_bool()) == Some(true)).await?;
-        f.seek(std::io::SeekFrom::Start(a)).await.map_err(|_| "file_changed")?;
-        read_exact_len(&mut f, (b - a) as usize).await
+        let mut f = open_rel(s(&v, "rel_path"), total).await?;
+        read_part(&mut f, i).await
     }
     .await;
     let bytes = match bytes {
         Ok(x) => x,
         Err(c) => {
-            if c == "file_changed" {
+            if c == "file_changed" || c == "tag_failed" {
                 let _ = door("attach_down_record279", json!({ "p_user": uid, "p_grant_sha256": gs, "p_outcome": "file_changed", "p_road": road })).await;
             }
             return Err(c);
@@ -333,6 +504,157 @@ async fn part_fetch(token: &str, grant: &str, idx: &str, road: &'static str) -> 
         return Err("failed");
     }
     Ok((json!({ "idx": i, "size": b - a, "sha256": h256, "sha512": h512, "path": path, "root": s(&v, "root"), "parts": v.get("parts"), "total": total }), bytes))
+}
+
+// ── K11.1 ATT-7: resume. The browser asks which parts of its upload the engine already holds and sends only the missing ones. ─────────────────────
+async fn upload_state(uid: &str, input: &Value) -> Resp {
+    let id = s(input, "upload_id");
+    let parts = input.get("parts").and_then(|x| x.as_u64()).unwrap_or(0);
+    if !crate::attachup_core::upload_id_ok(id) || parts == 0 || parts > rc::MAX_PARTS as u64 {
+        return refuse("bad_id");
+    }
+    let have = crate::attachup_glue::stored_parts(uid, id, parts).await;
+    crate::ok(json!({ "upload_id": id, "parts": parts, "have": have })).into_response()
+}
+
+// ── K11.1 ATT-33: the largest file of a package comes only from the E201 package facts (database), the same road for every package. ────────────────
+pub async fn package_cap(plan: &str) -> Option<u64> {
+    if !rc::road_plan_ok(plan) {
+        return None;
+    }
+    let v = crate::sb_rpc("attach_road_cap279", json!({ "_plan": plan })).await.ok()?;
+    v.as_u64().filter(|n| *n > 0)
+}
+
+// ── K11.1 ATT-27: THE BACKGROUND SEALER. Works the E279 job list only while the database switch is ON (born OFF; the switch needs zero plain readers,
+//    ATT-30, and his confirmed second key copy, ATT-40). New mail files and inbound files are queued by the same plan door after they land, so
+//    inbound_attach.rs is never changed. Order per file: ClamAV on the plain bytes (ATT-20), sealed copy written beside it, the copy opened again
+//    and its SHA-256 proven, the wrapped key put in the registry, then the copy renamed over the plain file, then verified and done.
+//    A crash at any step is safe: the length tells plain from sealed, and the registry keeps the key, so the next round finishes the file.
+pub async fn seal_loop() {
+    if crate::env_var("ATTACH_SEALER").eq_ignore_ascii_case("off") {
+        eprintln!("[attroad] sealer OFF (ATTACH_SEALER=off)");
+        return;
+    }
+    loop {
+        tokio::time::sleep(Duration::from_secs(60)).await;
+        seal_round().await;
+    }
+}
+
+async fn seal_round() {
+    let Ok(st) = door("attach_seal_state279", json!({})).await else { return };
+    if st.get("sealer_on").and_then(|x| x.as_bool()) != Some(true) {
+        return;
+    }
+    let Some(vault) = vault_key() else {
+        eprintln!("[attroad] the database switch is on but this server has no vault key; nothing is sealed");
+        return;
+    };
+    let _ = door("attach_seal_requeue279", json!({ "p_minutes": 30 })).await;
+    let _ = door("attach_seal_plan279", json!({ "p_apply": true, "p_limit": 200 })).await;
+    let Ok(c) = door("attach_seal_claim279", json!({ "p_n": 4 })).await else { return };
+    for j in c.get("jobs").and_then(|x| x.as_array()).cloned().unwrap_or_default() {
+        let (org, sha, rel) = (s(&j, "org_id").to_string(), s(&j, "file_sha256").to_string(), s(&j, "rel_path").to_string());
+        let size = j.get("size_bytes").and_then(|x| x.as_u64()).unwrap_or(0);
+        let r = seal_one(&vault, &org, &sha, &rel, size).await;
+        let (state, reason) = match r {
+            Ok(()) => ("verified", None),
+            Err("again") => ("queued", None),
+            Err(code) => ("failed", Some(code)),
+        };
+        let _ = door("attach_seal_mark279", json!({ "p_org": org, "p_sha256": sha, "p_state": state, "p_reason": reason })).await;
+        if state == "verified" {
+            let _ = door("attach_seal_mark279", json!({ "p_org": org, "p_sha256": sha, "p_state": "done" })).await;
+        }
+        if state == "queued" {
+            return; // ClamAV or storage is not ready: stop this round, the next one tries again
+        }
+    }
+}
+
+async fn seal_one(vault: &[u8; 32], org: &str, sha: &str, rel: &str, size: u64) -> Result<(), &'static str> {
+    let path = store_path(rel).ok_or("file_missing")?;
+    let mut f = tokio::fs::File::open(&path).await.map_err(|_| "file_missing")?;
+    let len = f.metadata().await.map_err(|_| "file_missing")?.len();
+    let first = read_head(&mut f).await.map_err(|_| "file_missing")?;
+    drop(f);
+    // the registry may already hold the key of this file (a round that stopped after the registry step)
+    let known = door("attach_seal_lookup279", json!({ "p_org": org, "p_sha256": sha })).await.map_err(|_| "again")?;
+    let known_key = if known.get("ok").and_then(|x| x.as_bool()) == Some(true) {
+        let w = rc::unhex(s(&known, "wrapped_key")).ok_or("key_missing")?;
+        Some((unwrap_key(vault, &w, org, sha).ok_or("key_missing")?, w))
+    } else {
+        None
+    };
+    match rc::stored_kind(&first, len, size) {
+        rc::Stored::Plain => {}
+        rc::Stored::Sealed(_) => {
+            // already renamed: prove it opens to the registered file, then it is verified
+            return open_whole(&path, size, sha).await.map(|_| ()).map_err(|c| if c == "busy" { "key_missing" } else { "verify_failed" });
+        }
+        rc::Stored::Broken => return Err("hash_mismatch"),
+    }
+    match crate::attach_glue::scan_before_seal(std::path::Path::new(&path)).await {
+        Some(true) => {}
+        Some(false) => return Err("scan_refused"),
+        None => return Err("again"),
+    }
+    let (file_key, wrapped) = match known_key {
+        Some(x) => x,
+        None => {
+            let k: [u8; 32] = random().ok_or("write_failed")?;
+            let w = wrap_key(vault, &k, org, sha).ok_or("write_failed")?;
+            (k, w)
+        }
+    };
+    let nonce: [u8; 8] = random().ok_or("write_failed")?;
+    let h = rc::SealHeader::new(size, nonce, rc::key_id(&wrapped));
+    let tmp = format!("{path}.seal.tmp");
+    let written = async {
+        let mut src = tokio::fs::File::open(&path).await.map_err(|_| "file_missing")?;
+        let mut out = tokio::fs::File::create(&tmp).await.map_err(|_| "write_failed")?;
+        out.write_all(&h.encode()).await.map_err(|_| "write_failed")?;
+        let mut whole = Sha256::new();
+        for i in 0..h.parts {
+            let (a, b) = rc::part_range(i, size).ok_or("write_failed")?;
+            let plain = read_exact_len(&mut src, (b - a) as usize).await.map_err(|_| "hash_mismatch")?;
+            whole.update(&plain);
+            let sealed = seal_part(&h, &file_key, i, &plain).ok_or("write_failed")?;
+            out.write_all(&sealed).await.map_err(|_| "write_failed")?;
+            tokio::task::yield_now().await;
+        }
+        out.flush().await.map_err(|_| "write_failed")?;
+        out.sync_all().await.map_err(|_| "write_failed")?;
+        if rc::hex(&whole.finalize()) != sha {
+            return Err("hash_mismatch");
+        }
+        // the sealed copy must open to the very same file BEFORE anything else changes
+        let mut o = Opened::Sealed(tokio::fs::File::open(&tmp).await.map_err(|_| "write_failed")?, h.clone(), file_key);
+        let mut check = Sha256::new();
+        for i in 0..h.parts {
+            check.update(read_part(&mut o, i).await.map_err(|_| "verify_failed")?);
+        }
+        if rc::hex(&check.finalize()) != sha {
+            return Err("verify_failed");
+        }
+        Ok::<(), &'static str>(())
+    }
+    .await;
+    if let Err(c) = written {
+        let _ = tokio::fs::remove_file(&tmp).await;
+        return Err(c);
+    }
+    let put = door("attach_seal_put279", json!({ "p_org": org, "p_sha256": sha, "p_key_id": rc::hex(&rc::key_id(&wrapped)), "p_sealed_bytes": h.sealed_len(), "p_wrapped_key": rc::hex(&wrapped) })).await;
+    match put {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {}
+        _ => {
+            let _ = tokio::fs::remove_file(&tmp).await;
+            return Err("write_failed");
+        }
+    }
+    tokio::fs::rename(&tmp, &path).await.map_err(|_| "write_failed")?;
+    open_whole(&path, size, sha).await.map(|_| ()).map_err(|_| "verify_failed")
 }
 
 // ── HTTP/3 fallback road (K11.1 ATT-16): the same part, the same proof, in headers ──────────────────────────────────────────────────────────────────────────
@@ -481,7 +803,7 @@ mod tests {
         assert_eq!(build_manifest(&rel, &"0".repeat(64), data.len() as u64, false).await.unwrap_err(), "file_changed");
         // a wrong registered size is refused before a byte is hashed
         assert_eq!(build_manifest(&rel, &sha, data.len() as u64 - 1, false).await.unwrap_err(), "file_changed");
-        // a REGISTERED sealed file is not served by this version; a plain file that begins with the magic IS served
+        // the length decides: a plain file that begins with the magic IS served as plain
         let mut sealed = rc::SealHeader::new(10, [1u8; 8], [2u8; 16]).encode().to_vec();
         sealed.extend_from_slice(&[0u8; 26]);
         let mut look = rc::MAGIC.to_vec();
@@ -490,13 +812,81 @@ mod tests {
         let rel3 = format!("{org}/{}/{sha3}-0123abcd", &sha3[..2]);
         std::fs::create_dir_all(dir.join(org).join(&sha3[..2])).unwrap();
         std::fs::write(dir.join(&rel3), &look).unwrap();
-        assert!(open_plain(&rel3, look.len() as u64, false).await.is_ok());
+        assert!(open_rel(&rel3, look.len() as u64).await.is_ok());
         let sha2 = rc::hex(&Sha256::digest(b"x"));
         let rel2 = format!("{org}/{}/{sha2}-0123abcd", &sha2[..2]);
         std::fs::create_dir_all(dir.join(org).join(&sha2[..2])).unwrap();
         std::fs::write(dir.join(&rel2), &sealed).unwrap();
-        assert_eq!(open_plain(&rel2, 10, true).await.err(), Some("busy"));
-        assert_eq!(open_plain(&rel2, 10, false).await.err(), Some("file_changed"));
+        // a sealed file whose key this server does not have is not opened (busy), and a wrong size is refused
+        assert_eq!(open_rel(&rel2, 10).await.err(), Some("busy"));
+        assert_eq!(open_rel(&rel2, 11).await.err(), Some("file_changed"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn seal_open_and_every_refusal() {
+        let vault = [9u8; 32];
+        let fk = [4u8; 32];
+        let (org, sha) = ("11111111-1111-1111-1111-111111111111", "a".repeat(64));
+        let w = wrap_key(&vault, &fk, org, &sha).unwrap();
+        assert_eq!(w.len(), rc::WRAPPED_BYTES);
+        assert_eq!(unwrap_key(&vault, &w, org, &sha), Some(fk));
+        // the wrapped key opens only for its own company and file, and only with the vault key
+        assert_eq!(unwrap_key(&vault, &w, org, &"b".repeat(64)), None);
+        assert_eq!(unwrap_key(&[8u8; 32], &w, org, &sha), None);
+        let mut bad = w.clone();
+        bad[20] ^= 1;
+        assert_eq!(unwrap_key(&vault, &bad, org, &sha), None);
+        // two wraps of the same key use two nonces
+        assert_ne!(wrap_key(&vault, &fk, org, &sha).unwrap(), w);
+        let total = rc::PART_BYTES + 100;
+        let h = rc::SealHeader::new(total, [3u8; 8], rc::key_id(&w));
+        let p0: Vec<u8> = (0..rc::PART_BYTES as usize).map(|i| (i % 253) as u8).collect();
+        let p1: Vec<u8> = (0..100).map(|i| i as u8).collect();
+        let c0 = seal_part(&h, &fk, 0, &p0).unwrap();
+        let c1 = seal_part(&h, &fk, 1, &p1).unwrap();
+        assert_eq!(c0.len() as u64, h.sealed_part(0).unwrap().1);
+        assert_eq!(c1.len() as u64, h.sealed_part(1).unwrap().1);
+        assert_ne!(&c0[..p0.len()], &p0[..]);
+        assert_eq!(open_part(&h, &fk, 0, c0.clone()).unwrap(), p0);
+        assert_eq!(open_part(&h, &fk, 1, c1.clone()).unwrap(), p1);
+        // a changed byte, a part moved to another place, another file's header, or another key: the tag fails, nothing is returned
+        let mut t = c1.clone();
+        t[3] ^= 0x80;
+        assert_eq!(open_part(&h, &fk, 1, t), Err("tag_failed"));
+        assert_eq!(open_part(&h, &fk, 0, c1.clone()), Err("tag_failed"));
+        let other = rc::SealHeader::new(total, [5u8; 8], rc::key_id(&w));
+        assert_eq!(open_part(&other, &fk, 1, c1.clone()), Err("tag_failed"));
+        assert_eq!(open_part(&h, &[1u8; 32], 1, c1), Err("tag_failed"));
+    }
+
+    #[tokio::test]
+    async fn sealed_file_opens_through_the_shared_opener() {
+        let dir = std::env::temp_dir().join(format!("attroad-o-{}", new_grant().unwrap()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fk = [6u8; 32];
+        let data: Vec<u8> = (0..(rc::PART_BYTES as usize * 2 + 77)).map(|i| (i * 13 % 256) as u8).collect();
+        let h = rc::SealHeader::new(data.len() as u64, [7u8; 8], [1u8; 16]);
+        let mut sealed = h.encode().to_vec();
+        for i in 0..h.parts {
+            let (a, b) = rc::part_range(i, data.len() as u64).unwrap();
+            sealed.extend_from_slice(&seal_part(&h, &fk, i, &data[a as usize..b as usize]).unwrap());
+        }
+        assert_eq!(sealed.len() as u64, h.sealed_len());
+        let p = dir.join("f");
+        std::fs::write(&p, &sealed).unwrap();
+        let mut o = Opened::Sealed(tokio::fs::File::open(&p).await.unwrap(), h.clone(), fk);
+        let mut back = Vec::new();
+        for i in 0..parts_of(&o) {
+            back.extend_from_slice(&read_part(&mut o, i).await.unwrap());
+        }
+        assert_eq!(back, data);
+        // one flipped byte on the disk: that part is refused
+        sealed[rc::HEADER_BYTES + 5] ^= 1;
+        std::fs::write(&p, &sealed).unwrap();
+        let mut o = Opened::Sealed(tokio::fs::File::open(&p).await.unwrap(), h, fk);
+        assert_eq!(read_part(&mut o, 0).await.err(), Some("tag_failed"));
+        assert!(read_part(&mut o, 1).await.is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

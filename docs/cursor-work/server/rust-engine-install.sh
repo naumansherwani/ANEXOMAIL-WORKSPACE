@@ -106,10 +106,15 @@ case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { ech
 # WIMSE (22 Dec 2026): billx signs its Polar engine call with the workload key (wimse_core + wimse_glue, ed25519-dalek from ansign).
 case " $MODS " in *" billx "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module billx needs module ansign (ed25519 for the WIMSE workload key); install both"; exit 2;; esac;; esac
 # attachup (23 Dec 2026, E265) signs the head of the attachment chain with the answer keys (ansign_glue::sign_statement) and hands the joined file to attach.
-case " $MODS " in *" attachup "*) for need in attach ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attachup needs module $need; install both"; exit 2;; esac; done;; esac
+case " $MODS " in *" attachup "*) for need in attach ansign evidence attroad; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attachup needs module $need; install both"; exit 2;; esac; done;; esac
 # attroad (K11.1, 25 Dec 2026, SQL E279) signs the manifest of a stored file with the answer keys (ansign_glue::sign_statement), reads the store with the
 # attach rules (attach_core) and answers a safe media type with the file rules (filex_core): install them together.
-case " $MODS " in *" attroad "*) for need in attach ansign filex; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attroad needs module $need; install both"; exit 2;; esac; done;; esac
+case " $MODS " in *" attroad "*) for need in attach ansign filex attachup; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attroad needs module $need; install both"; exit 2;; esac; done;; esac
+# K11.1 (his 25 Dec 2026 06:08 words): every reader of the attachment store opens files through the shared opener (attroad_glue::open_*), so the mail
+# sender (dnsauth carries mail_glue), the account export and the attach doors need attroad; attroad seals with AES-256-GCM from the ring crate the
+# passkey install already put into Cargo.toml (no new crate).
+for m in dnsauth export attach evidence; do case " $MODS " in *" $m "*) case " $MODS " in *" attroad "*) ;; *) echo "FAIL: module $m reads the attachment store through the shared opener; install attroad with it"; exit 2;; esac;; esac; done
+case " $MODS " in *" attroad "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module attroad needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; };; esac
 case " $MODS " in *" calrec "*) for need in ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module calrec needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" loginx "*) for need in sessx authx ansign dnsauth; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 # S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its
@@ -254,8 +259,11 @@ CFG={
  # attroad (K11.1 ATTACHMENT ROAD, SQL E279, his 25 Dec 2026 05:50 and 06:08 words): the verified download. Road WebTransport primary (/wt/attachdown, one stream
  # per part), HTTP/3 fallback (GET /file/attach/part); file.attach.plan and file.attach.done in the signed file. area. Every part is hashed again (SHA-256 AND
  # SHA-512) and proven inside the signed RFC 9162 root before it leaves; the browser checks it again before it keeps it.
- "attroad": {"public": False, "label": "attroad", "procs": ['"file.attach.plan"','"file.attach.done"'], "need_mods": ["attach_core", "filex_core"],
+ "attroad": {"public": False, "label": "attroad", "procs": ['"file.attach.plan"','"file.attach.done"','"file.attach.upload.state"'], "need_mods": ["attach_core", "filex_core", "attachup_core"],
            "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // K11.1 ATT-27: the background sealer (works only while the E279 switch is ON; ATTACH_SEALER=off stops it)\n    tokio::spawn(attroad_glue::seal_loop());\n',
+              'main: attachment sealer loop', 'attroad_glue::seal_loop'),
              ('        .layer(cors);\n',
               '        .layer(axum::middleware::from_fn(attroad_glue::mw))\n        .layer(cors);\n',
               'router: attachment part road middleware cors se andar', 'attroad_glue::mw'),

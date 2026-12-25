@@ -182,6 +182,20 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
 }
 
 /// clamd INSTREAM file se (RAM mein poori file nahi). Ok(None) = clamd chal hi nahi raha (jhooti clean claim nahi).
+/// K11.1 ATT-20: the background sealer asks here BEFORE it seals: ClamAV scans the plain bytes in the engine. Some(true) clean, Some(false) found
+/// (the file is never sealed and the job fails with scan_refused), None = ClamAV not reachable or unsure: the file is NOT sealed unscanned, the job
+/// goes back to the list and the next round tries again.
+pub async fn scan_before_seal(path: &std::path::Path) -> Option<bool> {
+    match scan_file(path).await {
+        Ok(Some(ac::ClamVerdict::Clean)) => Some(true),
+        Ok(Some(ac::ClamVerdict::Found(sig))) => {
+            eprintln!("attach: the sealer found {sig} in a stored file; it is not sealed");
+            Some(false)
+        }
+        _ => None,
+    }
+}
+
 async fn scan_file(path: &std::path::Path) -> Result<Option<ac::ClamVerdict>, String> {
     let connect = tokio::time::timeout(Duration::from_millis(600), tokio::net::TcpStream::connect(clamd_addr())).await;
     let mut stream = match connect {
@@ -412,21 +426,39 @@ pub async fn download(headers: HeaderMap, axum::extract::Query(q): axum::extract
         return fail(StatusCode::INTERNAL_SERVER_ERROR, "bad_path", "");
     }
     let path = format!("{}/{rel}", root());
-    let file = match tokio::fs::File::open(&path).await {
-        Ok(f) => f,
-        Err(_) => return fail(StatusCode::NOT_FOUND, "file_missing", "The file is no longer available."),
-    };
     let want = r.get("size_bytes").and_then(|v| v.as_u64()).unwrap_or(0);
-    match file.metadata().await {
-        Ok(m) if m.is_file() && m.len() == want => {}
-        _ => return fail(StatusCode::INTERNAL_SERVER_ERROR, "file_changed", "The stored file does not match its record."),
+    // K11.1 ATT-30 (reader census): this old door opens the store through the SHARED OPENER (attroad_glue), so a sealed file goes out readable
+    // with every GCM tag checked, and a plain file from before the move is read as it is. A changed file is refused before a byte leaves.
+    let mut parts = crate::attroad_glue::open_stream(path, want);
+    match parts.recv().await {
+        Some(Ok(first)) => {
+            let (tx, rx) = tokio::sync::mpsc::channel::<Result<axum::body::Bytes, std::io::Error>>(2);
+            tokio::spawn(async move {
+                if tx.send(Ok(axum::body::Bytes::from(first))).await.is_err() {
+                    return;
+                }
+                while let Some(p) = parts.recv().await {
+                    let item = p.map(axum::body::Bytes::from).map_err(|c| std::io::Error::other(c.to_string()));
+                    let stop = item.is_err();
+                    if tx.send(item).await.is_err() || stop {
+                        return;
+                    }
+                }
+            });
+            return stream_answer(&r, want, tokio_stream::wrappers::ReceiverStream::new(rx));
+        }
+        Some(Err("file_missing")) | None => return fail(StatusCode::NOT_FOUND, "file_missing", "The file is no longer available."),
+        Some(Err("busy")) => return fail(StatusCode::SERVICE_UNAVAILABLE, "busy", "Files could not be reached right now. Please try again."),
+        Some(Err(_)) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "file_changed", "The stored file does not match its record."),
     }
-    let stream = tokio_util_stream(file);
+}
+
+fn stream_answer(r: &Value, want: u64, stream: tokio_stream::wrappers::ReceiverStream<Result<axum::body::Bytes, std::io::Error>>) -> Resp {
     (
         StatusCode::OK,
         [
             (header::CONTENT_TYPE, "application/octet-stream".to_string()),
-            (header::CONTENT_DISPOSITION, ac::content_disposition(s_of(&r, "filename"))),
+            (header::CONTENT_DISPOSITION, ac::content_disposition(s_of(r, "filename"))),
             (header::CONTENT_LENGTH, want.to_string()),
             (header::CACHE_CONTROL, "private, no-store".to_string()),
             (header::X_CONTENT_TYPE_OPTIONS, "nosniff".to_string()),
@@ -436,25 +468,3 @@ pub async fn download(headers: HeaderMap, axum::extract::Query(q): axum::extract
         .into_response()
 }
 
-/// File ko 64 KB tukdon mein stream (tokio-util ki zaroorat nahi — mpsc + spawn).
-fn tokio_util_stream(mut file: tokio::fs::File) -> tokio_stream::wrappers::ReceiverStream<Result<axum::body::Bytes, std::io::Error>> {
-    let (tx, rx) = tokio::sync::mpsc::channel::<Result<axum::body::Bytes, std::io::Error>>(4);
-    tokio::spawn(async move {
-        let mut buf = vec![0u8; 64 * 1024];
-        loop {
-            match file.read(&mut buf).await {
-                Ok(0) => break,
-                Ok(n) => {
-                    if tx.send(Ok(axum::body::Bytes::copy_from_slice(&buf[..n]))).await.is_err() {
-                        break;
-                    }
-                }
-                Err(e) => {
-                    let _ = tx.send(Err(e)).await;
-                    break;
-                }
-            }
-        }
-    });
-    tokio_stream::wrappers::ReceiverStream::new(rx)
-}

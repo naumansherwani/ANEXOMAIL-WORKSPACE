@@ -76,7 +76,7 @@ const stack = [
     where: "Website",
     what: "React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend",
   },
-  { where: "Files", what: "Hetzner Storage Box for attachments · ClamAV virus scanning" },
+  { where: "Files", what: "Hetzner Storage Box for attachments · ClamAV virus scanning · Cryptographic proof on every file (SHA-256 + SHA-512, signed)" },
 ];
 
 export function SiteFooter() {

@@ -295,7 +295,14 @@ async function processQueue() {
   }
 }
 
+// K11.1 ATT-42 (his 25 Dec 2026 06:08 word D2): the Bun standby worker is CLOSED for every package; the engine worker (mail_glue::start_worker,
+// claim through mail_queue_claim E54) delivers every queued mail and reads stored files only through the shared opener.
+export const BUN_WORKER_CLOSED = true;
 export function startMailWorker() {
+  if (BUN_WORKER_CLOSED) {
+    console.log("[mail-worker] Bun worker closed (K11.1 ATT-42): the engine delivers queued mail");
+    return;
+  }
   console.log("[mail-worker] started, polling every", POLL_MS, "ms (storage.ts RPC preflight/commit wired)");
   void processQueue();
   setInterval(() => void processQueue(), POLL_MS);

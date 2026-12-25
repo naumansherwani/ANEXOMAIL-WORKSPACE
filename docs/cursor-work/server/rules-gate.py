@@ -817,8 +817,25 @@ try:
             _afp = _ac["file"]
             if (_afp.endswith(".md") and _an != "38") or not os.path.exists(_afp) or not _ac.get("must") or _ac["must"] not in open(_afp, errors="ignore").read():
                 fail("ATTACHMENT ROAD", f"{_ai} says ok but its text is not in {_afp} now: a line is in code only when the gate finds it")
+            # HARD (his 25 Dec 2026 06:59 word "GATES KO HARD KERO"): a bare marker is never code; the needle must be a code line, found on a line
+            # that is not a comment; a "must_not" text (the old road) must be gone from the file
+            elif re.fullmatch(r"K11\.1 ATT-\d+", _ac["must"].strip()) or len(_ac["must"].strip()) < 12:
+                fail("ATTACHMENT ROAD", f"{_ai} says ok with a bare marker as its needle; an ok line needs a real code line")
+            else:
+                _alines = [l for l in open(_afp, errors="ignore").read().splitlines() if _ac["must"] in l]
+                if _afp.endswith((".rs", ".ts", ".tsx", ".sql", ".py", ".sh")) and _an != "36" and not any(not re.match(r"\s*(//|--|#|\*|/\*)", l) for l in _alines):
+                    fail("ATTACHMENT ROAD", f"{_ai} is found only inside a comment of {_afp}; a line is in code only when the code itself carries it")
+                if _ac.get("must_not") and _ac["must_not"] in open(_afp, errors="ignore").read():
+                    fail("ATTACHMENT ROAD", f"{_ai} says ok but {_afp} still has the old road ({_ac['must_not']})")
         else:
             _attopen.append("ATT-" + _an)
+    # the census lines are proven by the code count itself, not by a needle alone (ATT-30 readers 0, ATT-37 file roads 0)
+    if _attg.get("BL-AWAM-ATT-30", {}).get("status") == "ok" or _attg.get("BL-AWAM-ATT-37", {}).get("status") == "ok":
+        _ftm = json.loads(subprocess.run([sys.executable, "docs/cursor-work/server/footer-truth.py", "--json"], capture_output=True, text=True).stdout or "{}").get("measure", {})
+        if _attg.get("BL-AWAM-ATT-30", {}).get("status") == "ok" and _ftm.get("attach_plain_readers", 1) != 0:
+            fail("ATTACHMENT ROAD", f"ATT-30 says ok but the code census finds {_ftm.get('attach_plain_readers')} plain reader(s): {', '.join(_ftm.get('_attach_reader_names', []))}")
+        if _attg.get("BL-AWAM-ATT-37", {}).get("status") == "ok" and (_ftm.get("http_only_file_roads", 1) != 0 or _ftm.get("files_without_proof", 1) != 0):
+            fail("ATTACHMENT ROAD", "ATT-37 says ok but a file road still skips WebTransport or a file upload or download has no part proof")
     if _attopen:
         warn("ATTACHMENT ROAD", f"K11.1 open lines ({len(_attopen)} of {len(_attids)}): {', '.join(_attopen)}")
     _attcode = [f for f in staged if re.search(r"(attroad_|attachup_|attach_glue\.rs|attach_core\.rs|mail-attachments|appeal-evidence|attach-download|attach-manifest|chunked-upload|evidence_glue\.rs|E279_)", f)]

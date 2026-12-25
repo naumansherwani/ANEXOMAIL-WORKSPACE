@@ -1,6 +1,6 @@
 /**
  * E72 — appeal ke saboot (browser <-> Rust).
- *   POST {BASE}/file/appeal-evidence       (raw bytes, progress ke saath)   -> id
+ *   /wt/upload or POST {BASE}/file/attach/part with kind evidence (K11.1 ATT-6, every part hashed)   -> id
  *   GET  {BASE}/file/appeal-evidence/get   (Bearer; malik ya reviewer; blob se save)
  *   RPC  appeal.evidence.limits / .remove / .list
  * Server hi asli faisla karta hai (type allowlist + asli bytes, virus, hadein, dedup); qaide `appeal-evidence-core.ts`.
@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ApiError, sessionToken } from "@/lib/api";
 import { evidenceErrorText, type EvidenceLimits } from "@/lib/appeal-evidence-core";
 import { rpc } from "@/lib/rpc";
+import { chunkedUpload } from "@/lib/chunked-upload";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
@@ -31,54 +32,25 @@ export type EvidenceUpload = {
   scanned: boolean;
 };
 
-/** Ek file upload; progress 0..100. Reject par `ApiError` (message insaani, code server ka). */
-export function uploadEvidence(
+/** Ek file upload; progress 0..100. Reject par `ApiError` (message insaani, code server ka).
+ *  K11.1 ATT-6 (his 25 Dec 2026 05:50 word): appeal evidence goes by the same parts road as mail attachments (WebTransport primary, HTTP/3
+ *  fallback, every part hashed, resume); the engine hands the joined file to the evidence pipeline, which alone decides who may appeal. */
+export async function uploadEvidence(
   file: File,
   opts: { onProgress?: (pct: number) => void; signal?: AbortSignal } = {},
 ): Promise<EvidenceUpload> {
-  return new Promise((resolve, reject) => {
-    const token = sessionToken.get();
-    if (!token) return reject(new ApiError("Please sign in again.", 401, "unauthorized"));
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${BASE}/file/appeal-evidence`);
-    xhr.setRequestHeader("authorization", `Bearer ${token}`);
-    xhr.setRequestHeader("x-file-name", encodeURIComponent(file.name));
-    xhr.setRequestHeader("x-file-type", file.type || "application/octet-stream");
-    xhr.responseType = "text";
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && opts.onProgress)
-        opts.onProgress(Math.min(99, Math.round((e.loaded / e.total) * 100)));
-    };
-    xhr.onerror = () =>
-      reject(new ApiError("Could not reach the server. Check your connection.", 0, "network"));
-    xhr.ontimeout = () => reject(new ApiError("The upload took too long.", 0, "timeout"));
-    xhr.onabort = () => reject(new ApiError("Cancelled.", 0, "aborted"));
-    xhr.onload = () => {
-      let body: {
-        result?: { data?: EvidenceUpload };
-        error?: { code?: string; limit_bytes?: number; message?: string };
-      } | null = null;
-      try {
-        body = JSON.parse(xhr.responseText);
-      } catch {
-        /* non-JSON (proxy error page) */
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && body?.result?.data?.id) {
-        opts.onProgress?.(100);
-        return resolve(body.result.data);
-      }
-      const code: string | undefined = body?.error?.code;
-      const limit: number | undefined = body?.error?.limit_bytes;
-      const serverMsg: string = body?.error?.message ?? "";
-      const message =
-        xhr.status === 413 && !code
-          ? "This file is too large to upload."
-          : evidenceErrorText(code, serverMsg, limit);
-      reject(new ApiError(message, xhr.status, code));
-    };
-    opts.signal?.addEventListener("abort", () => xhr.abort());
-    xhr.send(file);
-  });
+  const token = sessionToken.get();
+  if (!token) throw new ApiError("Please sign in again.", 401, "unauthorized");
+  try {
+    const done = await chunkedUpload(BASE, token, file, { ...opts, kind: "evidence" });
+    if (!done) throw new ApiError("Evidence could not be sent right now. Please try again shortly.", 503, "upload_unavailable");
+    return { id: done.id, filename: done.filename, size_bytes: done.size_bytes, deduped: done.deduped, scanned: done.scanned };
+  } catch (e) {
+    if (e instanceof ApiError && e.code && e.code !== "network" && e.code !== "aborted" && e.code !== "upload_unavailable") {
+      throw new ApiError(evidenceErrorText(e.code, e.message, undefined), e.status, e.code);
+    }
+    throw e;
+  }
 }
 
 export async function removeEvidence(id: string): Promise<void> {

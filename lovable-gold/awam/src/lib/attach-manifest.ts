@@ -86,6 +86,8 @@ export function checkManifest(k: HashKernel & Pick<Kernel, "answerVerify">, keys
 }
 
 /** With the live kernel and keys. A kernel that does not load = not checked here (the server answer still stands, never a fake tick). */
+/** K11.1 ATT-10: the same check for EVERY package now (Basic and Pro included, one-part files included): this device recomputes the RFC 9162
+ *  root from its own part hashes and checks both head signatures (Ed25519 AND ML-DSA-65); a mismatch stops the upload in chunked-upload.ts. */
 export async function verifyManifest(own: string[], m: AttachManifest | undefined): Promise<ManifestCheck | null> {
   if (!m) return null;
   const [k, keys] = await Promise.all([getKernel().catch(() => null), statementKeys().catch(() => null)]);

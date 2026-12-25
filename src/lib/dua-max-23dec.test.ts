@@ -5,10 +5,13 @@ import { filterBlocks, slashTrigger } from "./slash-blocks";
 import { mailSecurityBadges } from "./mail-security-badges";
 
 describe("chunked upload rules", () => {
-  test("only Business and above, only big files", () => {
+  test("every package, every size (K11.1 ATT-4)", () => {
     for (const p of ["business", "business_pro", "business_premium", "business_max"]) expect(useChunked(p, PART_BYTES + 1)).toBe(true);
-    for (const p of ["basic", "pro", undefined]) expect(useChunked(p, 200_000_000)).toBe(false);
-    expect(useChunked("business_max", PART_BYTES)).toBe(false);
+    // K11.1 ATT-4 (his 25 Dec 2026 05:50 word): Basic and Pro and one-part files use the same parts road now
+    for (const p of ["basic", "pro"]) expect(useChunked(p, 5)).toBe(true);
+    expect(useChunked(undefined, 200_000_000)).toBe(false);
+    expect(useChunked("business_max", PART_BYTES)).toBe(true);
+    expect(useChunked("business_max", 0)).toBe(false);
   });
   test("parts cover the file exactly", () => {
     const size = 262_144_000;

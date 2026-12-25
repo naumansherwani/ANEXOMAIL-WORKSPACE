@@ -85,6 +85,43 @@ def rule52_unproven():
             out.append(l.strip().lstrip("- ")[:60])
     return out
 
+# K11.1 ATT-30 PLAIN-READER CENSUS (his 25 Dec 2026 05:50 and 06:08 words): every program that reads the attachment store must open files through the
+# shared opener (attroad_glue::open_*), or be closed. A known reader without its marker counts; a NEW program that reads the store and is not on this
+# list counts too. E279 refuses to switch the sealer on while the recorded count is above 0; the gate refuses a rise of this count.
+ATTACH_READERS = {
+    "server/rust/attach_glue.rs": "attroad_glue::open_stream(",
+    "server/rust/mail_glue.rs": "attroad_glue::open_whole(",
+    "server/rust/export_glue.rs": "attroad_glue::open_stream(",
+    "server/routes/mail.ts": "BUN_SENDER_CLOSED = true",
+    "server/mail-worker.ts": "BUN_WORKER_CLOSED = true",
+}
+# programs that touch the store but are not readers of stored mail files: the opener itself, the parts staging, the inbound writer, the evidence store
+ATTACH_NOT_READERS = {"server/rust/attroad_glue.rs", "server/rust/attachup_glue.rs", "server/rust/inbound_attach.rs", "server/rust/evidence_glue.rs"}
+
+def attach_plain_readers():
+    bad = []
+    for f, mark in ATTACH_READERS.items():
+        t = open(os.path.join(ROOT, f), errors="ignore").read() if os.path.exists(os.path.join(ROOT, f)) else ""
+        if mark not in t:
+            bad.append(f)
+    for f in sorted(os.listdir(os.path.join(ROOT, "server/rust"))):
+        p = "server/rust/" + f
+        if not f.endswith(".rs") or p in ATTACH_READERS or p in ATTACH_NOT_READERS:
+            continue
+        t = open(os.path.join(ROOT, p), errors="ignore").read()
+        if ("ATTACH_DIR" in t or "attach_root()" in t) and re.search(r"tokio::fs::(read|File::open)|std::fs::(read|File::open)", t):
+            bad.append(p)
+    return bad
+
+# K11.1 ATT-37 and the Files footer line: every awam attachment upload goes by parts with proof, every download is verified part by part.
+def files_without_proof():
+    need = {"src/lib/mail-attachments.ts": ["chunkedUpload(", "downloadVerified("], "src/lib/appeal-evidence.ts": ["chunkedUpload("]}
+    n = 0
+    for f, marks in need.items():
+        t = open(os.path.join(ROOT, f), errors="ignore").read() if os.path.exists(os.path.join(ROOT, f)) else ""
+        n += sum(1 for m in marks if m not in t)
+    return n
+
 def measure():
     pre, exact = signed_rules()
     unsigned, other, old_awam, old_chat, http_file, http_file_chat = set(), set(), 0, 0, 0, 0
@@ -119,6 +156,7 @@ def measure():
         "old_road_awam": old_awam, "http_only_file_roads": http_file, "wimse_not_enforced": wimse_open,
         "rule52_unproven": len(rule52_unproven()), "_rule52_names": rule52_unproven(),
         "other_side_unsigned_doors": len(other), "ai_product_old_road": old_ai, "anexochat_old_road": old_chat, "anexochat_http_only_file_roads": http_file_chat,
+        "attach_plain_readers": len(attach_plain_readers()), "_attach_reader_names": attach_plain_readers(), "files_without_proof": files_without_proof(),
     }
 
 # which measure decides which footer line (key = the footer's own "where" text). A footer line with no entry here FAILS the gate:
@@ -134,7 +172,7 @@ RULES = {
     "Sessions": ([], "proved: passkeys live, DBSC enforced (his paste 24 Dec)"),
     "Data": ([], "proved: PostgreSQL 17.6 (at least 16), forced RLS, hash chains, RFC 9162 heads (CHECK files on his server)"),
     "Website": ([], "proved: package.json and imports (React 19, Vite 8, Tailwind 4, Framer Motion, GSAP, Three.js)"),
-    "Files": ([], "proved: Storage Box and ClamAV on every attachment (his pastes)"),
+    "Files": (["attach_plain_readers", "files_without_proof"], "readers of the store not on the shared opener (K11.1 ATT-30) + uploads/downloads without part proof (ATT-37); Storage Box and ClamAV proved by his pastes"),
 }
 
 def rows():
@@ -180,6 +218,7 @@ def main():
     print(f"  APNI BARI (P11, his word)  | ANEXOChat old-server paths {m['anexochat_old_road']}, ANEXOChat file roads on HTTP only {m['anexochat_http_only_file_roads']}; Media over QUIC not in code")
     print(f"  ALAG SIDE: AI PRODUCT (his 05:26 word, never human) | old-server paths {m['ai_product_old_road']}; AI and founder unsigned doors {m['other_side_unsigned_doors']} (shown, never in the awam count)")
     print(f"  RULE 52 (source of truth) | {'SACH' if not m['rule52_unproven'] else 'KHULI ' + str(m['rule52_unproven'])} | entries not proven in code now: " + "; ".join(n[:40] for n in m["_rule52_names"]))
+    print(f"  K11.1 READER CENSUS (ATT-30) | {'SACH' if not m['attach_plain_readers'] else 'KHULI ' + str(m['attach_plain_readers'])} | " + (", ".join(m["_attach_reader_names"]) or "every reader opens through attroad_glue"))
     print("  " + summary(r))
     if m["_unsigned_names"]:
         print("  unsigned doors: " + ", ".join(m["_unsigned_names"]))

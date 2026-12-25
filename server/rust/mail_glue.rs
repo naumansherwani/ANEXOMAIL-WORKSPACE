@@ -416,11 +416,14 @@ async fn read_files(staged: &[Staged]) -> Result<Vec<mc::AttData>, String> {
     let mut out = vec![];
     for f in staged {
         let full = format!("{root}/{}", f.rel);
-        let md = tokio::fs::metadata(&full).await.map_err(|_| format!("attachment_missing: {}", mc::clean_name(&f.filename)))?;
-        if !md.is_file() || md.len() != f.size {
-            return Err(format!("attachment_changed: {}", mc::clean_name(&f.filename)));
-        }
-        let data = tokio::fs::read(&full).await.map_err(|_| format!("attachment_missing: {}", mc::clean_name(&f.filename)))?;
+        // K11.1 ATT-43 (his 25 Dec 2026 06:08 unfreeze word, D1): the stored file is read through the SHARED OPENER, so a sealed file goes out
+        // readable (every GCM tag checked) and a plain file from before the move is read as it is; the size and SHA-256 checks below stay.
+        let data = match crate::attroad_glue::open_whole(&full, f.size, &f.sha).await {
+            Ok(d) => d,
+            Err("file_missing") => return Err(format!("attachment_missing: {}", mc::clean_name(&f.filename))),
+            Err("file_changed") | Err("tag_failed") => return Err(format!("attachment_corrupt: {}", mc::clean_name(&f.filename))),
+            Err(_) => return Err(format!("attachment_missing: {}", mc::clean_name(&f.filename))),
+        };
         if data.len() as u64 != f.size {
             return Err(format!("attachment_changed: {}", mc::clean_name(&f.filename)));
         }

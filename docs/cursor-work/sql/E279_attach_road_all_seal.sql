@@ -19,9 +19,10 @@
 --   Candidate Recommendation 30 Jul 2026. Taken: a manifest per file (part SHA-256 AND SHA-512, RFC 9162 root, signed Ed25519 AND ML-DSA-65 by the engine),
 --   an inclusion path per part from attach_path265, and a grant so a broken download asks only the missing parts.
 -- CHECK-FILE: docs/cursor-work/sql/CHECK_E279.sql
--- WHAT THIS FILE DOES NOT DO (honest): it does not open the E265 UPLOAD road to Basic, Pro and one-part files (ATT-22, ATT-23: the next E-file, E265 is never
---   edited here), and it does not switch the sealer on: attach_seal_switch279 is born OFF and a CHECK refuses ON while a reader that cannot open a sealed file
---   exists (4 today: download, mail send, the old sender, the account export) or while the second copy of the vault key is not confirmed by his hands.
+-- IT ALSO OPENS THE UPLOAD ROAD TO EVERY PACKAGE (section 5d, ATT-22, ATT-23): Basic, Pro and one-part files get rows beside E265 (E265 is never edited; an
+--   upload E265 takes is sent to its doors unchanged) with the size cap of each package from the E201 package facts (ATT-33).
+-- WHAT THIS FILE DOES NOT DO (honest): it does not switch the sealer on: attach_seal_switch279 is born OFF and a CHECK refuses ON while the plain-reader count
+--   recorded from the code census (ATT-30) is above 0 or while the second copy of the vault key is not confirmed by his hands (ATT-40).
 
 do $pre$
 begin
@@ -735,18 +736,72 @@ end
 $f$;
 
 -- The engine reports the sealed file (registry row) and moves the job; a wrong length or a wrong plan is refused by the registry CHECK.
-create or replace function public.attach_seal_put279(p_org uuid, p_sha256 text, p_key_id text, p_sealed_bytes bigint) returns jsonb
+-- K11.1 ATT-18: the registry keeps the WRAPPED file key (nonce 12 || AES-256-GCM(file key) || tag 16, wrapped by the vault key that never leaves the
+-- engine server and his own second copy, ATT-40). The database proves the key id is the SHA-256 of the wrapped bytes, so a swapped key is refused here.
+alter table public.attach_seal279 add column if not exists wrapped_key text;
+do $wk$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'attach_seal279_wrapped' and conrelid = 'public.attach_seal279'::regclass) then
+    perform pg_temp.e279_ddl('alter table public.attach_seal279 add constraint attach_seal279_wrapped check (wrapped_key is not null and public.attach_hex279(wrapped_key, 120)'
+      || ' and key_id = left(encode(sha256(decode(wrapped_key, ''hex'')), ''hex''), 32))');
+  end if;
+end
+$wk$;
+drop function if exists public.attach_seal_put279(uuid, text, text, bigint);
+create or replace function public.attach_seal_put279(p_org uuid, p_sha256 text, p_key_id text, p_sealed_bytes bigint, p_wrapped_key text) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $f$
-declare b bigint;
+declare b bigint; x public.attach_seal279;
 begin
   if not (select s.sealer_on from public.attach_seal_switch279 s where s.id = 1) then return jsonb_build_object('ok', false, 'error', 'sealer_off'); end if;
-  if p_org is null or not public.attach_hex279(p_sha256, 64) or not public.attach_hex279(p_key_id, 32) then return jsonb_build_object('ok', false, 'error', 'shape_refused'); end if;
+  if p_org is null or not public.attach_hex279(p_sha256, 64) or not public.attach_hex279(p_key_id, 32) or not public.attach_hex279(p_wrapped_key, 120)
+     or p_key_id <> left(encode(sha256(decode(p_wrapped_key, 'hex')), 'hex'), 32) then
+    return jsonb_build_object('ok', false, 'error', 'shape_refused');
+  end if;
   select size_bytes into b from public.org_attachment_blobs where org_id = p_org and sha256 = p_sha256;
   if b is null then return jsonb_build_object('ok', false, 'error', 'file_unknown'); end if;
   if p_sealed_bytes is distinct from public.attach_sealed_len279(b) then return jsonb_build_object('ok', false, 'error', 'length_refused'); end if;
-  if exists (select 1 from public.attach_seal279 x where x.org_id = p_org and x.file_sha256 = p_sha256) then return jsonb_build_object('ok', true, 'already', true); end if;
-  insert into public.attach_seal279 (org_id, file_sha256, key_id, parts, plain_bytes, sealed_bytes) values (p_org, p_sha256, p_key_id, public.attach_parts279(b), b, p_sealed_bytes);
+  select * into x from public.attach_seal279 where org_id = p_org and file_sha256 = p_sha256;
+  if x.org_id is not null then
+    -- a second round of the same file must carry the SAME key (the engine reuses the registered key); another key is refused, never replaced
+    if x.key_id = p_key_id and x.wrapped_key = p_wrapped_key then return jsonb_build_object('ok', true, 'already', true); end if;
+    return jsonb_build_object('ok', false, 'error', 'key_differs');
+  end if;
+  insert into public.attach_seal279 (org_id, file_sha256, key_id, parts, plain_bytes, sealed_bytes, wrapped_key)
+  values (p_org, p_sha256, p_key_id, public.attach_parts279(b), b, p_sealed_bytes, p_wrapped_key);
   return jsonb_build_object('ok', true, 'already', false);
+end
+$f$;
+
+-- The opener's door (every reader): the wrapped key of a sealed file by the key id in its header. Never the vault key, never a plain key.
+create or replace function public.attach_seal_key279(p_key_id text) returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $f$
+declare x public.attach_seal279;
+begin
+  if not public.attach_hex279(p_key_id, 32) then return jsonb_build_object('ok', false, 'error', 'shape_refused'); end if;
+  select * into x from public.attach_seal279 where key_id = p_key_id limit 1;
+  if x.org_id is null then return jsonb_build_object('ok', false, 'error', 'key_unknown'); end if;
+  return jsonb_build_object('ok', true, 'org_id', x.org_id, 'file_sha256', x.file_sha256, 'wrapped_key', x.wrapped_key, 'plain_bytes', x.plain_bytes);
+end
+$f$;
+create unique index if not exists attach_seal279_key on public.attach_seal279 (key_id);
+
+-- The sealer's own door: the registered key of one company file (a round that stopped after the registry step reuses it).
+create or replace function public.attach_seal_lookup279(p_org uuid, p_sha256 text) returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $f$
+declare x public.attach_seal279;
+begin
+  select * into x from public.attach_seal279 where org_id = p_org and file_sha256 = p_sha256;
+  if x.org_id is null then return jsonb_build_object('ok', false, 'error', 'not_sealed'); end if;
+  return jsonb_build_object('ok', true, 'key_id', x.key_id, 'wrapped_key', x.wrapped_key);
+end
+$f$;
+
+-- A job left in 'sealing' (the engine stopped mid-file) goes back to the list after p_minutes; the length and the registry make the next round safe.
+create or replace function public.attach_seal_requeue279(p_minutes integer default 30) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $f$
+declare n int;
+begin
+  update public.attach_seal_jobs279 set state = 'queued'
+   where state = 'sealing' and updated_at < now() - make_interval(mins => greatest(coalesce(p_minutes, 30), 5));
+  get diagnostics n = row_count;
+  return jsonb_build_object('ok', true, 'requeued', n);
 end
 $f$;
 
@@ -770,6 +825,366 @@ begin
 end
 $f$;
 
+-- 5d. EVERY PACKAGE UPLOADS BY PARTS (K11.1 ATT-22, ATT-23; his 25 Dec 2026 05:50 word: Basic and Pro included, one-part files included) --------------------
+-- E265 stays EXACTLY as installed (never edited): an upload E265 accepts (Business and above, more than one part, within its cap) is sent to the E265 doors
+-- unchanged; every other upload (Basic, Pro, any one-part file) gets rows HERE, beside E265, with the same walls, the same part rules, the same company chain
+-- (attach_ledger_add265) and the same signed heads. The size cap of every package comes only from the E201 package facts (package_fact.attach_mb, ATT-33).
+create or replace function public.attach_road_plan_ok279(p_plan text) returns boolean language sql immutable set search_path = pg_catalog as
+$f$ select coalesce(lower(btrim(p_plan)) in ('basic','pro','business','business_pro','business_premium','business_max'), false) $f$;
+
+-- K11.1 ATT-33: the largest file of a package, from the E201 package facts only (no number of its own); null = unknown package, the upload is refused.
+create or replace function public.attach_road_cap279(_plan text) returns bigint language plpgsql stable security definer set search_path = public, pg_temp as $f$
+declare mb integer;
+begin
+  if not public.attach_road_plan_ok279(_plan) or to_regclass('public.package_fact') is null then return null; end if;
+  execute 'select attach_mb from public.package_fact where plan = $1' into mb using lower(btrim(_plan));
+  return case when mb is null or mb <= 0 then null else mb::bigint * 1048576 end;
+end
+$f$;
+
+-- Which rows an upload belongs to: E265 (unchanged rule) or E279 (every other package and size). Never both: a CHECK below refuses an E265 upload here.
+create or replace function public.attach_road_e265_takes279(p_plan text, p_total bigint) returns boolean language sql immutable set search_path = pg_catalog, public as
+$f$ select public.attach_plan_ok265(p_plan) and p_total > public.attach_part_bytes265() and p_total <= public.attach_plan_cap265(p_plan)
+          and public.attach_parts_for265(p_total) between 2 and public.attach_max_parts265() $f$;
+
+create table if not exists public.attach_uploads279 (
+  upload_id      text primary key,
+  org_id         uuid not null,
+  user_id        uuid not null,
+  plan           text not null,
+  total_bytes    bigint not null,
+  parts          integer not null,
+  name_sha256    text not null,
+  mime           text not null,
+  road           text not null,
+  state          text not null default 'open',
+  root_sha256    text,
+  file_sha256    text,
+  file_sha512    text,
+  attachment_id  uuid,
+  begun_at       timestamptz not null default now(),
+  finished_at    timestamptz,
+  constraint attach_uploads279_id    check (public.attach_upload_id_ok265(upload_id)),
+  constraint attach_uploads279_plan  check (public.attach_road_plan_ok279(plan)),
+  constraint attach_uploads279_size  check (total_bytes >= 1 and total_bytes <= 262144000 and parts = public.attach_parts279(total_bytes) and parts between 1 and public.attach_max_parts279()),
+  constraint attach_uploads279_apart check (not public.attach_road_e265_takes279(plan, total_bytes)),
+  constraint attach_uploads279_name  check (public.attach_hex_ok265(name_sha256, 64)),
+  constraint attach_uploads279_mime  check (public.attach_mime_ok265(mime)),
+  constraint attach_uploads279_road  check (public.attach_road_ok265(road)),
+  constraint attach_uploads279_state check (state in ('open', 'assembling', 'done', 'failed', 'expired')),
+  constraint attach_uploads279_done  check ((state = 'done') = (root_sha256 is not null)
+    and (root_sha256 is null or public.attach_hex_ok265(root_sha256, 64)) and (file_sha256 is null or public.attach_hex_ok265(file_sha256, 64))
+    and (file_sha512 is null or public.attach_hex_ok265(file_sha512, 128)) and (state <> 'done' or (file_sha256 is not null and file_sha512 is not null and finished_at is not null)))
+);
+create index if not exists attach_uploads279_org on public.attach_uploads279 (org_id, begun_at desc);
+create index if not exists attach_uploads279_user_open on public.attach_uploads279 (user_id) where state in ('open', 'assembling');
+
+create table if not exists public.attach_upload_parts279 (
+  upload_id   text not null references public.attach_uploads279 (upload_id),
+  idx         integer not null,
+  size_bytes  bigint not null,
+  sha256      text not null,
+  sha512      text not null,
+  road        text not null,
+  at          timestamptz not null default now(),
+  constraint attach_upload_parts279_pk   primary key (upload_id, idx),
+  constraint attach_upload_parts279_idx  check (idx between 0 and public.attach_max_parts279() - 1),
+  constraint attach_upload_parts279_hash check (public.attach_hex_ok265(sha256, 64) and public.attach_hex_ok265(sha512, 128)),
+  constraint attach_upload_parts279_road check (public.attach_road_ok265(road)),
+  constraint attach_upload_parts279_size check (size_bytes between 1 and public.attach_part_bytes279())
+);
+
+-- The walls: who, where, how big and which file never change; states only forward; root and hashes set once; every write through a door; parts append-only.
+create or replace function public.attach_uploads_wall279() returns trigger language plpgsql set search_path = pg_catalog, public as $f$
+begin
+  if tg_op = 'TRUNCATE' then raise exception 'attach_uploads279 may not be truncated (refused)' using errcode = 'P0E79'; end if;
+  if tg_op = 'DELETE' then raise exception 'attach_uploads279: an upload row is never removed (refused)' using errcode = 'P0E79'; end if;
+  if coalesce(current_setting('anexo.e279_door', true), '') <> 'on' then
+    raise exception 'attach_uploads279: an upload changes only through its door (refused)' using errcode = 'P0E79';
+  end if;
+  if tg_op = 'UPDATE' then
+    if new.upload_id <> old.upload_id or new.org_id <> old.org_id or new.user_id <> old.user_id or new.plan <> old.plan or new.total_bytes <> old.total_bytes
+       or new.parts <> old.parts or new.name_sha256 <> old.name_sha256 or new.mime <> old.mime or new.begun_at <> old.begun_at then
+      raise exception 'attach_uploads279: who, where, how big and which file never change (refused)' using errcode = 'P0E79';
+    end if;
+    if not public.attach_state_next_ok265(old.state, new.state) then
+      raise exception 'attach_uploads279: the state only moves forward (% to %)', old.state, new.state using errcode = 'P0E79';
+    end if;
+    if (old.root_sha256 is not null and new.root_sha256 is distinct from old.root_sha256) or (old.file_sha256 is not null and new.file_sha256 is distinct from old.file_sha256)
+       or (old.file_sha512 is not null and new.file_sha512 is distinct from old.file_sha512) or (old.attachment_id is not null and new.attachment_id is distinct from old.attachment_id) then
+      raise exception 'attach_uploads279: the root, the file hashes and the attachment are set once (refused)' using errcode = 'P0E79';
+    end if;
+  end if;
+  return new;
+end
+$f$;
+drop trigger if exists attach_uploads_wall279_w on public.attach_uploads279;
+create trigger attach_uploads_wall279_w before insert or update or delete on public.attach_uploads279 for each row execute function public.attach_uploads_wall279();
+drop trigger if exists attach_uploads_wall279_t on public.attach_uploads279;
+create trigger attach_uploads_wall279_t before truncate on public.attach_uploads279 for each statement execute function public.attach_uploads_wall279();
+alter table public.attach_uploads279 enable always trigger attach_uploads_wall279_w;
+alter table public.attach_uploads279 enable always trigger attach_uploads_wall279_t;
+
+create or replace function public.attach_parts_wall279() returns trigger language plpgsql set search_path = pg_catalog, public as $f$
+declare u public.attach_uploads279;
+begin
+  if tg_op <> 'INSERT' then raise exception 'attach_upload_parts279: a part is never changed or removed (refused: %)', lower(tg_op) using errcode = 'P0E79'; end if;
+  if coalesce(current_setting('anexo.e279_door', true), '') <> 'on' then
+    raise exception 'attach_upload_parts279: a part is recorded only through its door (refused)' using errcode = 'P0E79';
+  end if;
+  select * into u from public.attach_uploads279 where upload_id = new.upload_id;
+  if u.upload_id is null or u.state <> 'open' then raise exception 'attach_upload_parts279: the upload is not open (refused)' using errcode = 'P0E79'; end if;
+  if new.idx >= u.parts or new.size_bytes <> public.attach_part_size279(u.total_bytes, new.idx) then
+    raise exception 'attach_upload_parts279: part % has the wrong size (refused)', new.idx using errcode = 'P0E79';
+  end if;
+  return new;
+end
+$f$;
+drop trigger if exists attach_parts_wall279_w on public.attach_upload_parts279;
+create trigger attach_parts_wall279_w before insert or update or delete on public.attach_upload_parts279 for each row execute function public.attach_parts_wall279();
+drop trigger if exists attach_parts_wall279_t on public.attach_upload_parts279;
+create trigger attach_parts_wall279_t before truncate on public.attach_upload_parts279 for each statement execute function public.attach_parts_wall279();
+alter table public.attach_upload_parts279 enable always trigger attach_parts_wall279_w;
+alter table public.attach_upload_parts279 enable always trigger attach_parts_wall279_t;
+
+-- Open uploads of one person across BOTH row sets (E265 and here): at most three at a time, the same rule as E265.
+create or replace function public.attach_open_uploads279(p_user uuid) returns integer language sql stable security definer set search_path = public, pg_temp as
+$f$ select ((select count(*) from public.attach_uploads265 where user_id = p_user and state in ('open','assembling') and begun_at > now() - interval '24 hours')
+          + (select count(*) from public.attach_uploads279 where user_id = p_user and state in ('open','assembling') and begun_at > now() - interval '24 hours'))::int $f$;
+
+-- BEGIN (the engine calls it with every part; the first call writes, later calls answer 'same').
+create or replace function public.attach_upload_begin279(p_user uuid, p_org uuid, p_upload text, p_total bigint, p_parts integer,
+                                                         p_name text, p_mime text, p_road text, p_plan text default null) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $f$
+declare plan text; cap bigint; u public.attach_uploads279; nh text; r jsonb;
+begin
+  if not public.attach_upload_id_ok265(p_upload) then return jsonb_build_object('ok', false, 'reason', 'bad_upload_id'); end if;
+  if p_user is null or p_org is null or not public.attach_member265(p_user, p_org) then return jsonb_build_object('ok', false, 'reason', 'not_allowed'); end if;
+  plan := coalesce(public.attach_org_plan265(p_org), lower(btrim(p_plan)));
+  if not public.attach_road_plan_ok279(plan) then return jsonb_build_object('ok', false, 'reason', 'not_in_plan'); end if;
+  cap := public.attach_road_cap279(plan);
+  if cap is null then return jsonb_build_object('ok', false, 'reason', 'no_package_fact'); end if;
+  if p_total is null or p_total < 1 then return jsonb_build_object('ok', false, 'reason', 'empty_file'); end if;
+  if p_total > cap then return jsonb_build_object('ok', false, 'reason', 'file_too_large', 'limit_bytes', cap); end if;
+  -- an upload E265 takes goes to E265 unchanged (parity, ATT-23); a row of the same id here is impossible by the CHECK
+  if public.attach_road_e265_takes279(plan, p_total) then
+    r := public.attach_upload_begin265(p_user, p_org, p_upload, p_total, p_parts, p_name, p_mime, p_road, plan);
+    if coalesce((r ->> 'ok')::boolean, false) is false and r ->> 'reason' = 'too_many_uploads' then return r; end if;
+    return r || jsonb_build_object('rows', 'e265');
+  end if;
+  if p_parts is distinct from public.attach_parts279(p_total) then return jsonb_build_object('ok', false, 'reason', 'bad_parts'); end if;
+  if p_name is null or length(p_name) not between 1 and 255 then return jsonb_build_object('ok', false, 'reason', 'bad_name'); end if;
+  if not public.attach_mime_ok265(lower(coalesce(p_mime, ''))) then return jsonb_build_object('ok', false, 'reason', 'bad_mime'); end if;
+  if not public.attach_road_ok265(p_road) then return jsonb_build_object('ok', false, 'reason', 'bad_road'); end if;
+  nh := encode(sha256(convert_to(p_name, 'UTF8')), 'hex');
+  perform pg_advisory_xact_lock(hashtextextended('attach_upload265|' || p_upload, 0));
+  select * into u from public.attach_uploads279 where upload_id = p_upload;
+  if u.upload_id is not null then
+    if u.user_id <> p_user or u.org_id <> p_org then return jsonb_build_object('ok', false, 'reason', 'not_allowed'); end if;
+    if u.total_bytes <> p_total or u.parts <> p_parts or u.name_sha256 <> nh or u.mime <> lower(p_mime) then return jsonb_build_object('ok', false, 'reason', 'upload_mismatch'); end if;
+    return jsonb_build_object('ok', true, 'action', 'same', 'state', u.state, 'rows', 'e279');
+  end if;
+  if exists (select 1 from public.attach_uploads265 where upload_id = p_upload) then return jsonb_build_object('ok', false, 'reason', 'not_allowed'); end if;
+  if public.attach_open_uploads279(p_user) >= 3 then return jsonb_build_object('ok', false, 'reason', 'too_many_uploads'); end if;
+  perform set_config('anexo.e279_door', 'on', true);
+  insert into public.attach_uploads279 (upload_id, org_id, user_id, plan, total_bytes, parts, name_sha256, mime, road)
+  values (p_upload, p_org, p_user, plan, p_total, p_parts, nh, lower(p_mime), p_road);
+  perform public.attach_ledger_add265(p_org, p_upload, 'begun', null, p_total, nh, null, null);
+  perform set_config('anexo.e279_door', '', true);
+  return jsonb_build_object('ok', true, 'action', 'begun', 'plan', plan, 'parts', p_parts, 'limit_bytes', cap, 'rows', 'e279');
+end
+$f$;
+
+-- ONE PART (idempotent; another hash for a stored index is refused: a part never changes).
+create or replace function public.attach_part_record279(p_user uuid, p_upload text, p_idx integer, p_size bigint, p_sha256 text, p_sha512 text, p_road text) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $f$
+declare u public.attach_uploads279; p public.attach_upload_parts279; have int;
+begin
+  if exists (select 1 from public.attach_uploads265 where upload_id = p_upload) then
+    return public.attach_part_record265(p_user, p_upload, p_idx, p_size, p_sha256, p_sha512, p_road);
+  end if;
+  if not public.attach_upload_id_ok265(p_upload) then return jsonb_build_object('ok', false, 'reason', 'bad_upload_id'); end if;
+  if not public.attach_hex_ok265(p_sha256, 64) or not public.attach_hex_ok265(p_sha512, 128) then return jsonb_build_object('ok', false, 'reason', 'bad_hash'); end if;
+  if not public.attach_road_ok265(p_road) then return jsonb_build_object('ok', false, 'reason', 'bad_road'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('attach_upload265|' || p_upload, 0));
+  select * into u from public.attach_uploads279 where upload_id = p_upload;
+  if u.upload_id is null or u.user_id is distinct from p_user then return jsonb_build_object('ok', false, 'reason', 'no_upload'); end if;
+  if p_idx is null or p_idx < 0 or p_idx >= u.parts then return jsonb_build_object('ok', false, 'reason', 'bad_index'); end if;
+  if p_size is distinct from public.attach_part_size279(u.total_bytes, p_idx) then return jsonb_build_object('ok', false, 'reason', 'bad_size'); end if;
+  select * into p from public.attach_upload_parts279 where upload_id = p_upload and idx = p_idx;
+  if p.upload_id is not null then
+    if p.sha256 = p_sha256 and p.sha512 = p_sha512 then
+      select count(*) into have from public.attach_upload_parts279 where upload_id = p_upload;
+      return jsonb_build_object('ok', true, 'action', 'same', 'received', have, 'parts', u.parts);
+    end if;
+    return jsonb_build_object('ok', false, 'reason', 'part_changed');
+  end if;
+  if u.state <> 'open' then return jsonb_build_object('ok', false, 'reason', 'not_open'); end if;
+  perform set_config('anexo.e279_door', 'on', true);
+  insert into public.attach_upload_parts279 (upload_id, idx, size_bytes, sha256, sha512, road) values (p_upload, p_idx, p_size, p_sha256, p_sha512, p_road);
+  perform public.attach_ledger_add265(u.org_id, p_upload, 'part', p_idx, p_size, p_sha256, p_sha512, null);
+  perform set_config('anexo.e279_door', '', true);
+  select count(*) into have from public.attach_upload_parts279 where upload_id = p_upload;
+  return jsonb_build_object('ok', true, 'action', 'recorded', 'received', have, 'parts', u.parts);
+end
+$f$;
+
+create or replace function public.attach_upload_assemble279(p_user uuid, p_upload text) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $f$
+declare u public.attach_uploads279; have int;
+begin
+  if exists (select 1 from public.attach_uploads265 where upload_id = p_upload) then return public.attach_upload_assemble265(p_user, p_upload); end if;
+  perform pg_advisory_xact_lock(hashtextextended('attach_upload265|' || coalesce(p_upload, ''), 0));
+  select * into u from public.attach_uploads279 where upload_id = p_upload;
+  if u.upload_id is null or u.user_id is distinct from p_user then return jsonb_build_object('ok', false, 'reason', 'no_upload'); end if;
+  if u.state = 'assembling' then return jsonb_build_object('ok', true, 'action', 'same'); end if;
+  if u.state <> 'open' then return jsonb_build_object('ok', false, 'reason', 'not_open'); end if;
+  select count(*) into have from public.attach_upload_parts279 where upload_id = p_upload;
+  if have <> u.parts then return jsonb_build_object('ok', false, 'reason', 'parts_missing', 'received', have, 'parts', u.parts); end if;
+  perform set_config('anexo.e279_door', 'on', true);
+  update public.attach_uploads279 set state = 'assembling' where upload_id = p_upload;
+  perform set_config('anexo.e279_door', '', true);
+  return jsonb_build_object('ok', true, 'action', 'assembling');
+end
+$f$;
+
+-- FINISH: the root is worked out HERE from the stored part hashes (one part: the root is the leaf hash of RFC 9162); one 'done' line on the company chain.
+create or replace function public.attach_upload_finish279(p_user uuid, p_upload text, p_file_sha256 text, p_file_sha512 text, p_attachment uuid) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $f$
+declare u public.attach_uploads279; leaves text[]; root text; seq bigint; att_org uuid; att_sha text; att_size bigint;
+begin
+  if exists (select 1 from public.attach_uploads265 where upload_id = p_upload) then
+    return public.attach_upload_finish265(p_user, p_upload, p_file_sha256, p_file_sha512, p_attachment);
+  end if;
+  if not public.attach_hex_ok265(p_file_sha256, 64) or not public.attach_hex_ok265(p_file_sha512, 128) then return jsonb_build_object('ok', false, 'reason', 'bad_hash'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('attach_upload265|' || coalesce(p_upload, ''), 0));
+  select * into u from public.attach_uploads279 where upload_id = p_upload;
+  if u.upload_id is null or u.user_id is distinct from p_user then return jsonb_build_object('ok', false, 'reason', 'no_upload'); end if;
+  if u.state = 'done' then
+    if u.file_sha256 = p_file_sha256 and u.file_sha512 = p_file_sha512 then
+      leaves := array(select sha256 from public.attach_upload_parts279 where upload_id = p_upload order by idx);
+      return jsonb_build_object('ok', true, 'action', 'same', 'root', u.root_sha256, 'parts', u.parts, 'leaves', to_jsonb(leaves), 'file_sha256', u.file_sha256, 'file_sha512', u.file_sha512);
+    end if;
+    return jsonb_build_object('ok', false, 'reason', 'already_done');
+  end if;
+  if u.state not in ('open', 'assembling') then return jsonb_build_object('ok', false, 'reason', 'not_open'); end if;
+  leaves := array(select sha256 from public.attach_upload_parts279 where upload_id = p_upload order by idx);
+  if coalesce(array_length(leaves, 1), 0) <> u.parts then
+    return jsonb_build_object('ok', false, 'reason', 'parts_missing', 'received', coalesce(array_length(leaves, 1), 0), 'parts', u.parts);
+  end if;
+  if u.parts = 1 and leaves[1] <> p_file_sha256 then return jsonb_build_object('ok', false, 'reason', 'file_mismatch'); end if;
+  if p_attachment is not null and to_regclass('public.mail_attachments') is not null then
+    execute 'select a.org_id, a.sha256, a.size_bytes from public.mail_attachments a where a.id = $1' into att_org, att_sha, att_size using p_attachment;
+    if att_org is not null and (att_org <> u.org_id or (att_sha is not null and att_sha <> p_file_sha256) or (att_size is not null and att_size <> u.total_bytes)) then
+      return jsonb_build_object('ok', false, 'reason', 'attachment_mismatch');
+    end if;
+  end if;
+  root := public.attach_mth265(leaves);
+  perform set_config('anexo.e279_door', 'on', true);
+  if u.state = 'open' then update public.attach_uploads279 set state = 'assembling' where upload_id = p_upload; end if;
+  update public.attach_uploads279 set state = 'done', root_sha256 = root, file_sha256 = p_file_sha256, file_sha512 = p_file_sha512, attachment_id = p_attachment, finished_at = now()
+   where upload_id = p_upload;
+  seq := public.attach_ledger_add265(u.org_id, p_upload, 'done', null, u.total_bytes, p_file_sha256, p_file_sha512, root);
+  perform set_config('anexo.e279_door', '', true);
+  return jsonb_build_object('ok', true, 'action', 'done', 'root', root, 'parts', u.parts, 'seq', seq, 'leaves', to_jsonb(leaves), 'file_sha256', p_file_sha256, 'file_sha512', p_file_sha512);
+end
+$f$;
+
+create or replace function public.attach_upload_fail279(p_user uuid, p_upload text, p_reason text) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $f$
+declare u public.attach_uploads279; why text := case when p_reason in ('virus', 'too_large', 'type_blocked', 'storage', 'mismatch', 'cancelled') then p_reason else 'other' end;
+begin
+  if exists (select 1 from public.attach_uploads265 where upload_id = p_upload) then return public.attach_upload_fail265(p_user, p_upload, p_reason); end if;
+  perform pg_advisory_xact_lock(hashtextextended('attach_upload265|' || coalesce(p_upload, ''), 0));
+  select * into u from public.attach_uploads279 where upload_id = p_upload;
+  if u.upload_id is null or u.user_id is distinct from p_user then return jsonb_build_object('ok', false, 'reason', 'no_upload'); end if;
+  if u.state in ('failed', 'expired') then return jsonb_build_object('ok', true, 'action', 'same'); end if;
+  if u.state = 'done' then return jsonb_build_object('ok', false, 'reason', 'already_done'); end if;
+  perform set_config('anexo.e279_door', 'on', true);
+  update public.attach_uploads279 set state = 'failed', finished_at = now() where upload_id = p_upload;
+  perform public.attach_ledger_add265(u.org_id, p_upload, 'failed', null, 0, encode(sha256(convert_to(why, 'UTF8')), 'hex'), null, null);
+  perform set_config('anexo.e279_door', '', true);
+  return jsonb_build_object('ok', true, 'action', 'failed', 'why', why);
+end
+$f$;
+
+-- Sweep: an upload here left open more than 24 hours becomes 'expired' (one line each). DRY RUN by default.
+create or replace function public.attach_upload_sweep279(p_apply boolean default false) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $f$
+declare r public.attach_uploads279; n int := 0;
+begin
+  for r in select * from public.attach_uploads279 where state = 'open' and begun_at < now() - interval '24 hours' order by begun_at limit 500 loop
+    n := n + 1;
+    if coalesce(p_apply, false) then
+      perform pg_advisory_xact_lock(hashtextextended('attach_upload265|' || r.upload_id, 0));
+      perform set_config('anexo.e279_door', 'on', true);
+      update public.attach_uploads279 set state = 'expired', finished_at = now() where upload_id = r.upload_id and state = 'open';
+      perform public.attach_ledger_add265(r.org_id, r.upload_id, 'expired', null, 0, null, null, null);
+      perform set_config('anexo.e279_door', '', true);
+    end if;
+  end loop;
+  return jsonb_build_object('ok', true, 'dry_run', not coalesce(p_apply, false), 'count', n);
+end
+$f$;
+
+-- PARITY (ATT-23): the routing decision against E265's own rule for every package and the border sizes; E265 objects untouched; no row on the wrong side.
+create or replace function public.attach_upload_parity279() returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $f$
+declare p text; t bigint; bad int := 0; checked int := 0; e265_ok boolean; own boolean;
+begin
+  foreach p in array array['basic','pro','business','business_pro','business_premium','business_max'] loop
+    foreach t in array array[1, 1048576, 8388608, 8388609, 26214400, 47185920, 47185921, 62914560, 104857600, 262144000, 262144001]::bigint[] loop
+      checked := checked + 1;
+      e265_ok := public.attach_plan_ok265(p) and t > public.attach_part_bytes265() and t <= public.attach_plan_cap265(p);
+      own := public.attach_road_e265_takes279(p, t);
+      if e265_ok is distinct from own then bad := bad + 1; end if;
+    end loop;
+  end loop;
+  return jsonb_build_object(
+    'cases', checked, 'routing_differs', bad,
+    'e265_rule_unchanged', not public.attach_plan_ok265('basic') and not public.attach_plan_ok265('pro') and public.attach_plan_ok265('business_max'),
+    'no_e265_upload_here', not exists (select 1 from public.attach_uploads279 u where public.attach_road_e265_takes279(u.plan, u.total_bytes)),
+    'no_id_in_both', not exists (select 1 from public.attach_uploads279 a join public.attach_uploads265 b using (upload_id)),
+    'e265_rows_still_business', not exists (select 1 from public.attach_uploads265 where not public.attach_plan_ok265(plan)),
+    'ok', bad = 0 and not exists (select 1 from public.attach_uploads279 a join public.attach_uploads265 b using (upload_id))
+          and not exists (select 1 from public.attach_uploads279 u where public.attach_road_e265_takes279(u.plan, u.total_bytes)));
+end
+$f$;
+
+-- K11.1 ATT-30 PLAIN-READER CENSUS: the readers that cannot open a sealed file are counted from the CODE by docs/cursor-work/server/footer-truth.py
+-- (attach_plain_readers; the gate refuses a rise) and the operator writes that count here through attach_seal_readers_set279 (dry run, reason, E225 line);
+-- the switch CHECK refuses ON while it is above 0. This door answers both numbers side by side for the Hub.
+create or replace function public.attach_seal_reader_census279() returns jsonb language sql stable security definer set search_path = public, pg_temp as
+$f$ select jsonb_build_object('plain_readers_recorded', s.plain_readers, 'key_copy_ok', s.key_copy_ok, 'sealer_on', s.sealer_on,
+          'switch_may_turn_on', s.plain_readers = 0 and s.key_copy_ok) from public.attach_seal_switch279 s where s.id = 1 $f$;
+
+-- 5e. THE FOOTER "Files" LINE (his 25 Dec 2026 06:59 and 07:00 words, copied: "cryptographic YEH KYUN ADD NAHI HAI FOOTER MAIN IS KO ADD KERO FOOTER MAIN AUR YEH
+--     KAHAN PE AYE GA WAHAN PE ADD KERO YEH LAZMI" and "Cryptographic KE SAATH WORD ADD KERO KAUN SA AYE GA JO FOOTER KE SAATH MATCH AUR USER KO SAMJH AYE GA").
+--     The words name what this file proves: every attachment part is checked with SHA-256 and SHA-512 and carries a signed receipt (Ed25519 AND ML-DSA-65).
+--     Changed ONLY through the ONE door of E275 (dry run, then apply: one footer.set line on its ledger); every other footer line is fingerprinted first and
+--     must be byte for byte the same after (parity, as E276 did for line 2). Sealing at rest is NOT written on the footer until the sealer is on.
+create or replace function public.attach_footer_words279() returns text language sql immutable set search_path = pg_catalog as
+$f$ select 'Hetzner Storage Box for attachments · ClamAV virus scanning · Cryptographic proof on every file (SHA-256 + SHA-512, signed)'::text $f$;
+
+do $foot$
+declare d jsonb; a jsonb;
+begin
+  if to_regprocedure('public.transport_footer_set275(integer, text, text, text, boolean)') is null or to_regclass('public.transport_footer275') is null then
+    raise notice 'E279: E275 is not on this database; the footer Files line is not written here';
+    return;
+  end if;
+  perform pg_advisory_xact_lock(hashtext('anexo.e279_footer'));
+  create temp table if not exists e279_before (line_no int primary key, h512 text) on commit drop;
+  delete from e279_before;
+  insert into e279_before select line_no, encode(sha512(convert_to(where_text || '|' || what_text || '|' || applies, 'UTF8')), 'hex')
+    from public.transport_footer275 where line_no <> 11;
+  d := public.transport_footer_set275(11, 'Files', public.attach_footer_words279(), 'data_side', false);
+  if not coalesce((d ->> 'ok')::boolean, false) then raise exception 'E279: the dry run of the footer door refused: %', d; end if;
+  a := public.transport_footer_set275(11, 'Files', public.attach_footer_words279(), 'data_side', true);
+  if not coalesce((a ->> 'ok')::boolean, false) then raise exception 'E279: the footer door refused: %', a; end if;
+  if exists (select 1 from e279_before b left join public.transport_footer275 f on f.line_no = b.line_no
+              where f.line_no is null or b.h512 <> encode(sha512(convert_to(f.where_text || '|' || f.what_text || '|' || f.applies, 'UTF8')), 'hex')) then
+    raise exception 'E279 parity: a footer line other than Files changed; every other line stays word for word (refused)';
+  end if;
+end
+$foot$;
+
 -- 6. COUNTS FOR THE HUB (counts only, never a person, a file name or a hash) --------------------------------------------------------------------------------------
 create or replace function public.attach_road_counts279() returns jsonb language sql stable security definer set search_path = public, pg_temp as
 $f$ select jsonb_build_object(
@@ -785,7 +1200,8 @@ $f$ select jsonb_build_object(
 
 -- 7. DRIFT CENSUS, PARITY WITH THE OLD SQL, SELF-AUDIT ------------------------------------------------------------------------------------------------------------
 create or replace function public.attach_road_tables279() returns text[] language sql immutable set search_path = pg_catalog as
-$f$ select array['attach_manifest279','attach_down_grants279','attach_down_ledger279','attach_down_counts279','attach_seal_switch279','attach_seal279','attach_seal_jobs279']::text[] $f$;
+$f$ select array['attach_manifest279','attach_down_grants279','attach_down_ledger279','attach_down_counts279','attach_seal_switch279','attach_seal279','attach_seal_jobs279',
+                 'attach_uploads279','attach_upload_parts279']::text[] $f$;
 
 -- The walls alone (cheap: catalog only), asked by the DDL guard after every ALTER TABLE and by the full census below.
 create or replace function public.attach_road_wall_drift279() returns table (what text, n bigint) language plpgsql stable security definer set search_path = public, pg_temp as $f$
@@ -798,7 +1214,7 @@ begin
   select count(*) into c from pg_trigger g join pg_class k on k.oid = g.tgrelid join pg_namespace s on s.oid = k.relnamespace
    where s.nspname = 'public' and k.relname = any (public.attach_road_tables279()) and not g.tgisinternal and g.tgname like 'attach\_%279\_%' and g.tgenabled <> 'A';
   if c > 0 then what := 'wall_not_always'; n := c; return next; end if;
-  select 7 * 2 - count(*) into c from pg_trigger g join pg_class k on k.oid = g.tgrelid join pg_namespace s on s.oid = k.relnamespace
+  select coalesce(array_length(public.attach_road_tables279(), 1), 0) * 2 - count(*) into c from pg_trigger g join pg_class k on k.oid = g.tgrelid join pg_namespace s on s.oid = k.relnamespace
    where s.nspname = 'public' and k.relname = any (public.attach_road_tables279()) and not g.tgisinternal and g.tgname like 'attach\_%279\_%';
   if c > 0 then what := 'wall_missing'; n := c; return next; end if;
 end
@@ -830,6 +1246,19 @@ begin
   select 2 - count(*) into c from pg_event_trigger e where e.evtname like 'attach_road_ddl279%';
   if c > 0 then what := 'guard_missing'; n := c; return next; end if;
   if not public.attach_vector279() then what := 'merkle_vector_fails'; n := 1; return next; end if;
+  select count(*) into c from public.attach_uploads279 u where u.state = 'done' and u.root_sha256 is distinct from
+         public.attach_mth265(array(select p.sha256 from public.attach_upload_parts279 p where p.upload_id = u.upload_id order by p.idx));
+  if c > 0 then what := 'upload_root_mismatch'; n := c; return next; end if;
+  select count(*) into c from public.attach_uploads279 u where u.state = 'done' and not exists (select 1 from public.attach_ledger265 l where l.upload_id = u.upload_id and l.kind = 'done');
+  if c > 0 then what := 'upload_done_without_line'; n := c; return next; end if;
+  select count(*) into c from public.attach_uploads279 a join public.attach_uploads265 b using (upload_id);
+  if c > 0 then what := 'upload_in_both_row_sets'; n := c; return next; end if;
+  select count(*) into c from public.attach_uploads279 where state = 'open' and begun_at < now() - interval '2 days';
+  if c > 0 then what := 'upload_open_too_long'; n := c; return next; end if;
+  if to_regclass('public.transport_footer275') is not null then
+    execute 'select count(*) from public.transport_footer275 where line_no = 11 and what_text is distinct from public.attach_footer_words279()' into c;
+    if c > 0 then what := 'footer_files_line_not_the_founders_words'; n := c; return next; end if;
+  end if;
 end
 $f$;
 
@@ -862,6 +1291,7 @@ $f$ select jsonb_build_object(
       'property_ok', (public.attach_road_property279() ->> 'ok')::boolean,
       'vector_ok', public.attach_vector279(),
       'parity_ok', (public.attach_road_parity279() ->> 'ok')::boolean,
+      'upload_parity_ok', (public.attach_upload_parity279() ->> 'ok')::boolean,
       'sealer_lawful', (select not s.sealer_on or (s.plain_readers = 0 and s.key_copy_ok) from public.attach_seal_switch279 s where s.id = 1),
       'drift_empty', not exists (select 1 from public.attach_road_drift279())) $f$;
 
@@ -932,7 +1362,10 @@ begin
     if f.proname in ('attach_down_plan279','attach_manifest_put279','attach_down_part279','attach_down_record279','attach_down_history279','attach_down_sweep279',
                      'attach_down_verify279','attach_seal_state279','attach_seal_plan279','attach_seal_claim279','attach_seal_put279','attach_seal_mark279',
                      'attach_seal_readers_set279','attach_seal_key_copy279','attach_seal_switch_set279','attach_road_counts279','attach_road_drift279',
-                     'attach_road_parity279','attach_road_audit279','attach_road_property279','attach_vector279') then
+                     'attach_road_parity279','attach_road_audit279','attach_road_property279','attach_vector279',
+                     'attach_seal_key279','attach_seal_lookup279','attach_seal_requeue279','attach_road_cap279','attach_upload_begin279','attach_part_record279',
+                     'attach_upload_assemble279','attach_upload_finish279','attach_upload_fail279','attach_upload_sweep279','attach_upload_parity279',
+                     'attach_seal_reader_census279') then
       perform pg_temp.e279_ddl(format('grant execute on function %s to service_role', f.sig));
     end if;
   end loop;
@@ -960,6 +1393,10 @@ begin
   perform pg_temp.e279_ok(public.attach_hex279(repeat('a', 64), 64) and not public.attach_hex279(repeat('G', 64), 64) and not public.attach_hex279(null, 64), 'hex shape rule');
   perform pg_temp.e279_ok(public.attach_sealed_len279(8388609) = 49 + 8388609 + 32, 'sealed length = header + plain + a tag per part');
   perform pg_temp.e279_ok((public.attach_road_parity279() ->> 'ok')::boolean, 'parity with E48, E245, E265: ' || public.attach_road_parity279()::text);
+  perform pg_temp.e279_ok((public.attach_upload_parity279() ->> 'routing_differs')::int = 0, 'every package routing equals the E265 rule: ' || public.attach_upload_parity279()::text);
+  perform pg_temp.e279_ok(public.attach_road_plan_ok279('basic') and public.attach_road_plan_ok279('pro') and not public.attach_road_plan_ok279('free'), 'every awam package uses the parts road');
+  perform pg_temp.e279_ok(not public.attach_road_e265_takes279('basic', 20000000) and public.attach_road_e265_takes279('business_max', 20000000) and not public.attach_road_e265_takes279('business_max', 10), 'routing between E265 and E279');
+  perform pg_temp.e279_ok((public.attach_seal_key279('zz') ->> 'error') = 'shape_refused' and (public.attach_seal_key279(repeat('a', 32)) ->> 'error') = 'key_unknown', 'REFUSAL: an unknown or malformed key id');
   -- doors refuse bad input as data
   perform pg_temp.e279_ok((public.attach_down_plan279(gen_random_uuid(), gen_random_uuid(), 'nothex') ->> 'error') = 'grant_refused', 'REFUSAL: a malformed grant');
   perform pg_temp.e279_ok((public.attach_down_plan279(gen_random_uuid(), gen_random_uuid(), gr) ->> 'ok')::boolean is not true, 'REFUSAL: a file the person may not open');
@@ -983,7 +1420,7 @@ begin
     perform pg_temp.e279_ok((public.attach_seal_readers_set279(0, 'every reader opens sealed files now', true) ->> 'ok')::boolean, 'reader count set through its door');
     perform pg_temp.e279_ok((public.attach_seal_switch_set279(true, 'try to switch the sealer on', true) ->> 'error') = 'key_copy_not_confirmed', 'REFUSAL: sealer ON before the key copy is confirmed');
     perform pg_temp.e279_ok((public.attach_seal_plan279(true) ->> 'error') = 'sealer_off', 'REFUSAL: old files are not queued while the sealer is off');
-    perform pg_temp.e279_ok((public.attach_seal_put279(o, sha, repeat('a', 32), 1) ->> 'error') = 'sealer_off', 'REFUSAL: no file recorded as sealed while the sealer is off');
+    perform pg_temp.e279_ok((public.attach_seal_put279(o, sha, repeat('a', 32), 1, repeat('b', 120)) ->> 'error') = 'sealer_off', 'REFUSAL: no file recorded as sealed while the sealer is off');
     perform pg_temp.e279_ok(jsonb_array_length(public.attach_seal_claim279(4) -> 'jobs') = 0, 'the sealer takes no work while it is off');
     refused := false;
     begin
@@ -1075,6 +1512,36 @@ begin
       end;
       perform pg_temp.e279_ok((public.attach_down_sweep279(false) ->> 'dry_run')::boolean, 'the sweep answers a dry run first');
       perform pg_temp.e279_ok((public.attach_road_counts279() ->> 'manifests')::int >= 1, 'Hub counts answer');
+    end if;
+    -- K11.1 ATT-22 / ATT-23 / ATT-33: the upload road of every package (a stand-in membership inside this rolled-back block)
+    if u is not null then
+      execute 'create or replace function public.attach_member265(_user uuid, _org uuid) returns boolean language sql stable as $m$ select true $m$';
+      r := public.attach_upload_begin279(u, o, repeat('c', 32), 10, 1, 'note.txt', 'text/plain', 'webtransport', 'basic');
+      if r ->> 'reason' = 'no_package_fact' then
+        raise notice 'E279 selftest: package_fact (E201) missing on this database; the upload data part is skipped';
+      else
+        perform pg_temp.e279_ok((r ->> 'ok')::boolean and r ->> 'rows' = 'e279' and (r ->> 'limit_bytes')::bigint = 26214400, 'Basic one-part upload begins beside E265 with the E201 cap: ' || r::text);
+        perform pg_temp.e279_ok(((public.attach_upload_begin279(u, o, repeat('c', 32), 10, 1, 'note.txt', 'text/plain', 'webtransport', 'basic')) ->> 'action') = 'same', 'begin again answers same');
+        perform pg_temp.e279_ok((public.attach_upload_begin279(u, o, repeat('d', 32), 26214401, 4, 'big.pdf', 'application/pdf', 'http3', 'basic') ->> 'reason') = 'file_too_large', 'REFUSAL: a Basic file above the E201 cap');
+        perform pg_temp.e279_ok((public.attach_part_record279(u, repeat('c', 32), 0, 9, repeat('a', 64), repeat('b', 128), 'webtransport') ->> 'reason') = 'bad_size', 'REFUSAL: a part of the wrong size');
+        perform pg_temp.e279_ok((public.attach_part_record279(u, repeat('c', 32), 0, 10, repeat('a', 64), repeat('b', 128), 'webtransport') ->> 'action') = 'recorded', 'the one part is recorded');
+        perform pg_temp.e279_ok((public.attach_part_record279(u, repeat('c', 32), 0, 10, repeat('e', 64), repeat('b', 128), 'webtransport') ->> 'reason') = 'part_changed', 'REFUSAL: a stored part never changes');
+        perform pg_temp.e279_ok((public.attach_upload_finish279(u, repeat('c', 32), repeat('f', 64), repeat('b', 128), null) ->> 'reason') = 'file_mismatch', 'REFUSAL: a one-part file whose hash is not its part');
+        r := public.attach_upload_finish279(u, repeat('c', 32), repeat('a', 64), repeat('b', 128), null);
+        perform pg_temp.e279_ok((r ->> 'ok')::boolean and r ->> 'root' = public.attach_mth265(array[repeat('a', 64)]), 'finish: the root of one part is its RFC 9162 leaf hash: ' || r::text);
+        perform pg_temp.e279_ok((select v.ok from public.attach_verify265(o) v limit 1), 'the company chain still verifies with the every-package lines');
+        r := public.attach_upload_begin279(u, o, repeat('9', 32), 20000000, 3, 'deck.pdf', 'application/pdf', 'webtransport', 'business');
+        perform pg_temp.e279_ok(r ->> 'rows' = 'e265', 'a Business upload of three parts goes to the E265 doors unchanged: ' || r::text);
+        perform pg_temp.e279_ok((public.attach_upload_parity279() ->> 'ok')::boolean, 'upload parity with E265: ' || public.attach_upload_parity279()::text);
+        refused := false;
+        begin insert into public.attach_uploads279 (upload_id, org_id, user_id, plan, total_bytes, parts, name_sha256, mime, road) values (repeat('e', 32), o, u, 'basic', 5, 1, repeat('a', 64), 'text/plain', 'http3');
+        exception when others then refused := true; end;
+        perform pg_temp.e279_ok(refused, 'REFUSAL: an upload row past its door');
+        refused := false;
+        begin delete from public.attach_upload_parts279 where upload_id = repeat('c', 32); exception when others then refused := true; end;
+        perform pg_temp.e279_ok(refused, 'REFUSAL: a stored part removed');
+        perform pg_temp.e279_ok(not exists (select 1 from public.attach_road_drift279() d where d.what like 'upload%'), 'no upload drift');
+      end if;
     end if;
     raise exception 'E279 selftest rollback' using errcode = 'P0E79';
   exception when sqlstate 'P0E79' then null;

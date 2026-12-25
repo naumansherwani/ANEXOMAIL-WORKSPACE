@@ -310,7 +310,11 @@ mailRouter.get("/thread/:id", async (req, res) => {
   });
 });
 
+// K11.1 ATT-42 (his 25 Dec 2026 06:08 word D2): the old Bun sender is CLOSED for every package. Mail goes out only through the engine
+// (rpc mail.send / mail.schedule, Rust + Tokio + Axum), which reads every stored file through the shared opener; this road never reads a file again.
+export const BUN_SENDER_CLOSED = true;
 mailRouter.post("/send", async (req, res) => {
+  if (BUN_SENDER_CLOSED) return res.status(410).json({ error: "moved_to_engine", message: "Mail is sent by the engine. Please try again." });
   const c = await ctx(req, res); if (!c) return;
   const b = req.body || {};
   const to = list(b.to), cc = list(b.cc), bcc = list(b.bcc);

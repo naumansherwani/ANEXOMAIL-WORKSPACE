@@ -374,6 +374,58 @@ pub fn key_id(wrapped: &[u8]) -> [u8; 16] {
     k
 }
 
+/// The shared opener's decision (K11.1 ATT-18, used by every reader): the LENGTH decides, never the first bytes of a person's file.
+/// A plain file has exactly its registered size, whatever it begins with. A sealed file is 49 header bytes + the plain size + one 16-byte
+/// tag per part, and its header must name exactly this plain size. The two lengths can never be equal, so there is no guessing;
+/// the key of a sealed file is then found by the key id in its header (database registry, E279 attach_seal_key279).
+pub fn stored_kind(first: &[u8], stored_len: u64, plain_len: u64) -> Stored {
+    if plain_len == 0 {
+        return Stored::Broken;
+    }
+    if stored_len == plain_len {
+        return Stored::Plain;
+    }
+    match SealHeader::parse(first) {
+        Some(h) if h.total == plain_len && h.sealed_len() == stored_len => Stored::Sealed(h),
+        _ => Stored::Broken,
+    }
+}
+
+/// The associated data of a wrapped file key: the key opens only for this company and this file (a key moved to another row fails its tag).
+pub fn wrap_aad(org: &str, file_sha256: &str) -> Vec<u8> {
+    format!("anexo-filekey-v1|{org}|{file_sha256}").into_bytes()
+}
+
+/// A wrapped file key = nonce 12 || AES-256-GCM(file key 32) || tag 16 = 60 bytes.
+pub const WRAPPED_BYTES: usize = 12 + 32 + 16;
+
+/// The id of the vault key (never the key): first 16 bytes of SHA-256 over a fixed label and the key, as hex. attroad-key.sh prints the
+/// same id so his second copy (his own computer and a USB, D3) can be checked against the engine without the key ever being shown.
+pub fn vault_id(vault_key: &[u8; 32]) -> String {
+    let mut h = Sha256::new();
+    h.update(b"anexo-attach-vault-v1|");
+    h.update(vault_key);
+    hex(&h.finalize()[..16])
+}
+
+/// K11.1 ATT-21: what happens after a sealed part was opened. A failed GCM tag is refused (the bytes never reach a person) and the whole
+/// file must still be the registered SHA-256; the reader logs the code.
+pub fn open_verdict(tag_ok: bool, whole_sha256_ok: bool) -> Result<(), &'static str> {
+    if !tag_ok {
+        return Err("tag_failed");
+    }
+    if !whole_sha256_ok {
+        return Err("file_changed");
+    }
+    Ok(())
+}
+
+/// K11.1 ATT-8: the parts road is for EVERY awam package (Basic and Pro included) and every size from 1 byte; the size cap of each
+/// package comes from the E201 package facts through the database (ATT-33), never from a number in the engine.
+pub fn road_plan_ok(plan: &str) -> bool {
+    matches!(plan, "basic" | "pro" | "business" | "business_pro" | "business_premium" | "business_max")
+}
+
 /// Plain words for the screen (K11.1 ATT-35): no technology word ever reaches a person.
 pub fn words(code: &str) -> &'static str {
     match code {
@@ -400,6 +452,33 @@ mod tests {
         assert_eq!(sha256_hex(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"), "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
         let big = vec![b'a'; 1_000_000];
         assert_eq!(sha256_hex(&big), "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
+    }
+
+    #[test]
+    fn opener_decides_by_length_and_tag() {
+        let h = SealHeader::new(10, [1u8; 8], [2u8; 16]);
+        let enc = h.encode();
+        assert_eq!(stored_kind(&enc, h.sealed_len(), 10), Stored::Sealed(h.clone()));
+        // a plain file of exactly its size is plain even when it begins with the header bytes
+        assert_eq!(stored_kind(&enc, 10, 10), Stored::Plain);
+        assert_eq!(stored_kind(b"hello", 10, 10), Stored::Plain);
+        // any other length, a header for another size, or size 0 is refused
+        assert_eq!(stored_kind(&enc, 11, 10), Stored::Broken);
+        assert_eq!(stored_kind(&enc, h.sealed_len(), 11), Stored::Broken);
+        assert_eq!(stored_kind(b"hello", 0, 0), Stored::Broken);
+        assert_eq!(open_verdict(false, true), Err("tag_failed"));
+        assert_eq!(open_verdict(true, false), Err("file_changed"));
+        assert_eq!(open_verdict(true, true), Ok(()));
+        assert_eq!(wrap_aad("o", "s"), b"anexo-filekey-v1|o|s".to_vec());
+        assert_eq!(WRAPPED_BYTES, 60);
+        let id = vault_id(&[7u8; 32]);
+        // the same id attroad-key.sh prints (python hashlib over the same label and key)
+        assert_eq!(id, "e5eecffeeaaf385f41e549eaed7d963f");
+        assert_ne!(id, vault_id(&[8u8; 32]));
+        for p in ["basic", "pro", "business", "business_pro", "business_premium", "business_max"] {
+            assert!(road_plan_ok(p), "{p}");
+        }
+        assert!(!road_plan_ok("") && !road_plan_ok("free") && !road_plan_ok("founder"));
     }
 
     #[test]

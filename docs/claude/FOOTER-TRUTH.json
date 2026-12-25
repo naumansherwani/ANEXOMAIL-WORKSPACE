@@ -3,12 +3,14 @@
  "counts": {
   "kernel_unsigned_doors": 73,
   "old_road_awam": 405,
-  "http_only_file_roads": 2,
+  "http_only_file_roads": 0,
   "wimse_not_enforced": 1,
   "other_side_unsigned_doors": 49,
   "anexochat_old_road": 115,
   "anexochat_http_only_file_roads": 2,
   "ai_product_old_road": 63,
-  "rule52_unproven": 7
+  "rule52_unproven": 7,
+  "attach_plain_readers": 0,
+  "files_without_proof": 0
  }
 }
