@@ -2,6 +2,7 @@
 // The page NEVER trusts a Desk answer by itself: verify_answer() must return the body, or the call is refused.
 pub mod wire;
 pub mod keylog;
+pub mod keycopy;
 pub mod vault;
 pub mod vault_lock;
 use wasm_bindgen::prelude::*;
@@ -130,3 +131,11 @@ pub fn vault_pq_sign_pop(prf_b64: &str, salt_hex: &str, touch: f64) -> Result<St
     let salt = vault::unhex(salt_hex).map_err(JsError::new)?;
     Ok(vault::hex(&vault_lock::sign(&unb64(prf_b64)?, &salt, &vault_lock::pop_msg(touch as i64), vault_lock::CTX_POP).map_err(JsError::new)?))
 }
+
+// ---- awam K11.1 LV-13: the attachment key copy card (see keycopy.rs) ----
+/// The ONLY door from the key copy answer to the screen: Ed25519 AND ML-DSA-65 over the same bytes, the question asked, a fresh time, SHA-256 AND SHA-512 of the exact database text, and a record that may only grow. {"state":"verified",...} | {"state":"refused","why"}.
+#[wasm_bindgen]
+pub fn key_copy_view(pinned_pub_hex: &str, pinned_pq_pub_hex: &str, now: f64, want_days: f64, signed: &str, prev: &str) -> String { keycopy::view(pinned_pub_hex, pinned_pq_pub_hex, now as i64, want_days as i64, signed, prev) }
+/// Both fingerprints of a text, worked out in this browser: {"sha256","sha512"}.
+#[wasm_bindgen]
+pub fn key_copy_fingerprints(text: &str) -> String { let (a, b) = keycopy::fingerprints(text); serde_json::json!({"sha256": a, "sha512": b}).to_string() }

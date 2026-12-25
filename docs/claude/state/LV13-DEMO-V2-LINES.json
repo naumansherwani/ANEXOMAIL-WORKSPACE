@@ -1,0 +1,725 @@
+{
+ "demo": "docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-V2-APPROVED-PRESERVE-26DEC.html",
+ "sha256": "af7cc305c81207d98d4f30327140e8e3a4f2f7829ba452e5b17337a6c1e9a9d3",
+ "his_word": "MERI HAAN HAI V2 APROVED HAI ... YEH V2 KE SARAY CODES EK EK WORD EK EK DOT EK EK LINE GATES KO DO ... DEMO V2 MATCH KERNA CODES LAZMI HAI",
+ "lines": [
+  {
+   "text": "Attachment key copy NEW · LV-13",
+   "in": "exception",
+   "why": "the NEW tag was a demo marker; the title Attachment key copy is in code"
+  },
+  {
+   "text": "Today (live) is what your database answered in the last look line: not ready, no copy yet, no machine, 0 alerts, ledger verifies. The Preview buttons only show how the card looks in those states; nothing in them is real data.",
+   "in": "exception",
+   "why": "demo only: the real card has no Preview states, it draws only the verified answer"
+  },
+  {
+   "text": "Signals",
+   "in": "code"
+  },
+  {
+   "text": "17 signals from the database registry: 11 that the key copy itself opens and 6 that the Hub works out. Signals that are on come first; open one to see what to do.",
+   "in": "code"
+  },
+  {
+   "text": "Alerts, last 30 days",
+   "in": "code"
+  },
+  {
+   "text": "Look back",
+   "in": "code"
+  },
+  {
+   "text": "What this card would have shown at an earlier time, rebuilt from the append-only ledger (up to 400 days back).",
+   "in": "code"
+  },
+  {
+   "text": "Check it yourself",
+   "in": "code"
+  },
+  {
+   "text": "The database sends this answer with its SHA-256 and SHA-512. The first button works both out again in this browser. Turn on Change one letter to see a changed answer get caught. The second button gives the ledger head number to compare on a second channel, so a changed screen cannot fool you (the lesson of the 2025 Bybit theft).",
+   "in": "code"
+  },
+  {
+   "text": "Check both fingerprints",
+   "in": "code"
+  },
+  {
+   "text": "Change one letter",
+   "in": "code"
+  },
+  {
+   "text": "Compare on a second channel",
+   "in": "code"
+  },
+  {
+   "text": "See the answer body",
+   "in": "code"
+  },
+  {
+   "text": "All 18",
+   "in": "exception",
+   "why": "the real card counts the rows it received (All 19 with B-19)"
+  },
+  {
+   "text": "Live",
+   "in": "code"
+  },
+  {
+   "text": "After LV-14",
+   "in": "code"
+  },
+  {
+   "text": "LV-13 code",
+   "in": "exception",
+   "why": "these rows are built now; the chip says In this card"
+  },
+  {
+   "text": "#",
+   "in": "code"
+  },
+  {
+   "text": "What",
+   "in": "code"
+  },
+  {
+   "text": "Bitcoin today",
+   "in": "code"
+  },
+  {
+   "text": "Anexomail key copy",
+   "in": "code"
+  },
+  {
+   "text": "State",
+   "in": "code"
+  },
+  {
+   "text": "Live = in your database now (E281, AD84). After LV-14 = the engine half that makes and checks the copy. LV-13 code = this card when it is built.",
+   "in": "exception",
+   "why": "reworded because the card is built: BENCH_FOOT"
+  },
+  {
+   "text": "Supabase Vault is not reachable",
+   "in": "code"
+  },
+  {
+   "text": "Check the Supabase project; the engine retries by itself; no key leaves the server meanwhile.",
+   "in": "code"
+  },
+  {
+   "text": "No proven sealed copy of the vault key",
+   "in": "code"
+  },
+  {
+   "text": "The engine makes the copy by itself on its next round; watch for copy.proven in the ledger.",
+   "in": "code"
+  },
+  {
+   "text": "The copy on the Storage Box is not the recorded one",
+   "in": "code"
+  },
+  {
+   "text": "The engine writes a new version and proves it; the old Vault secret goes only after the new copy is proven.",
+   "in": "code"
+  },
+  {
+   "text": "The monthly open test failed",
+   "in": "code"
+  },
+  {
+   "text": "The lock key did not open the copy in memory; the engine writes a new version.",
+   "in": "code"
+  },
+  {
+   "text": "Too many lock key reads in 24 hours",
+   "in": "code"
+  },
+  {
+   "text": "Reads stop until the window passes; look at the ledger lines read.recovery and read.test.",
+   "in": "code"
+  },
+  {
+   "text": "The daily hash check is late",
+   "in": "code"
+  },
+  {
+   "text": "The engine machine has not proved itself; look at the server and the engine journal.",
+   "in": "code"
+  },
+  {
+   "text": "The monthly open test is late",
+   "in": "code"
+  },
+  {
+   "text": "The engine runs it on its next round; if it stays late, look at the engine journal.",
+   "in": "code"
+  },
+  {
+   "text": "A new engine machine was enrolled",
+   "in": "code"
+  },
+  {
+   "text": "Expected only after the old server died; it becomes usable after the silent hours and the hold.",
+   "in": "code"
+  },
+  {
+   "text": "An engine machine or a proof was refused",
+   "in": "code"
+  },
+  {
+   "text": "Someone tried a second machine or a wrong proof; the old machine stays the only one.",
+   "in": "code"
+  },
+  {
+   "text": "The lock key was read",
+   "in": "code"
+  },
+  {
+   "text": "Monthly test (info) or automatic recovery (high); every read is one ledger line.",
+   "in": "code"
+  },
+  {
+   "text": "The lock key is due for rotation",
+   "in": "code"
+  },
+  {
+   "text": "The engine writes a new version; the old one is retired after the new copy is proven.",
+   "in": "code"
+  },
+  {
+   "text": "The key copy ledger does not verify",
+   "in": "code"
+  },
+  {
+   "text": "A line of the E281 ledger was changed outside its door; keep the database as it is and compare the heads with the last known good heads.",
+   "in": "code"
+  },
+  {
+   "text": "The sealer switch and the copy disagree",
+   "in": "code"
+  },
+  {
+   "text": "The E279 key-copy switch says confirmed while no proven copy exists, or the other way round; the engine proves a copy again before any sealing.",
+   "in": "code"
+  },
+  {
+   "text": "The daily hash check is overdue now",
+   "in": "code"
+  },
+  {
+   "text": "Computed from the last check line; the engine opens check.late on its next round; look at the engine journal if it stays.",
+   "in": "code"
+  },
+  {
+   "text": "The monthly open test is overdue now",
+   "in": "code"
+  },
+  {
+   "text": "Computed from the last test line; the engine opens test.late on its next round.",
+   "in": "code"
+  },
+  {
+   "text": "A new engine machine is waiting out its hold",
+   "in": "code"
+  },
+  {
+   "text": "Normal after a new machine; it can read the lock key only after the silent hours and the hold have passed.",
+   "in": "code"
+  },
+  {
+   "text": "Rotation of the lock key is overdue now",
+   "in": "code"
+  },
+  {
+   "text": "Computed from the date the copy was proven; the engine opens rotate.due and writes a new version.",
+   "in": "code"
+  },
+  {
+   "text": "One secret is a single point of failure",
+   "in": "code"
+  },
+  {
+   "text": "A seed phrase in one place moves the funds on any device.",
+   "in": "code"
+  },
+  {
+   "text": "https://cointelegraph.com/explained/uk-bitcoin-theft-seed-phrase-leak",
+   "in": "code"
+  },
+  {
+   "text": "Three places: server key, sealed copy on the Storage Box, lock key in Supabase Vault. No one place opens the key alone.",
+   "in": "code"
+  },
+  {
+   "text": "Post-quantum signatures",
+   "in": "code"
+  },
+  {
+   "text": "ECDSA and Schnorr only; BIP-360 adds no post-quantum signature.",
+   "in": "code"
+  },
+  {
+   "text": "https://cointelegraph.com/learn/bitcoin-s-quantum-upgrade-path-what-bip-360-changes-and-what-it-does-not",
+   "in": "code"
+  },
+  {
+   "text": "The engine machine proves itself with HMAC-SHA512 and the copy is bound by an HMAC-SHA512 commitment: hash-based, no curve for a quantum computer to break.",
+   "in": "code"
+  },
+  {
+   "text": "Delay and cancel after a key compromise",
+   "in": "code"
+  },
+  {
+   "text": "OP_VAULT (BIP-345) gives a delay and a recovery path, but its status is Closed; not on Bitcoin.",
+   "in": "code"
+  },
+  {
+   "text": "https://bips.dev/345/",
+   "in": "code"
+  },
+  {
+   "text": "A new engine machine waits 30 minutes and the Hub is told at once; a second machine is refused while the first still proves itself.",
+   "in": "code"
+  },
+  {
+   "text": "Wrong-key attack on the copy",
+   "in": "code"
+  },
+  {
+   "text": "Not applicable: a seed restores whatever it encodes.",
+   "in": "code"
+  },
+  {
+   "text": "https://www.rfc-editor.org/rfc/rfc10033.html",
+   "in": "code"
+  },
+  {
+   "text": "HMAC-SHA512 key commitment: a lock key that does not commit to this copy is refused before use.",
+   "in": "code"
+  },
+  {
+   "text": "Every key event on a tamper-evident record",
+   "in": "code"
+  },
+  {
+   "text": "The chain records coin moves, not who read or copied a key.",
+   "in": "code"
+  },
+  {
+   "text": "https://www.ietf.org/archive/id/draft-ietf-keytrans-architecture-13.html",
+   "in": "code"
+  },
+  {
+   "text": "Every enroll, read, check and test is a line chained by SHA-256 AND SHA-512, checked by the database when written.",
+   "in": "code"
+  },
+  {
+   "text": "Read budget",
+   "in": "code"
+  },
+  {
+   "text": "No limit on how often a seed is used once known.",
+   "in": "code"
+  },
+  {
+   "text": "At most 12 lock key reads in 24 hours; more are refused and open a critical alert.",
+   "in": "code"
+  },
+  {
+   "text": "Snapshot proof versus continuous proof",
+   "in": "code"
+  },
+  {
+   "text": "Merkle proof of reserves is a point-in-time snapshot.",
+   "in": "code"
+  },
+  {
+   "text": "https://www.cobo.com/post/flaws-of-merkle-tree-proof-of-reserves-and-thoughts-on-improvement",
+   "in": "code"
+  },
+  {
+   "text": "Daily hash check of the copy and a monthly full open test in memory.",
+   "in": "code"
+  },
+  {
+   "text": "Backups tested by real recovery",
+   "in": "code"
+  },
+  {
+   "text": "Many seed backups are never test-restored; RFC 10033 asks for practice recovery.",
+   "in": "code"
+  },
+  {
+   "text": "Monthly open test result recorded; a late test opens an alert.",
+   "in": "code"
+  },
+  {
+   "text": "Owner sees state without holding a secret",
+   "in": "code"
+  },
+  {
+   "text": "The owner must hold the seed to know it is safe.",
+   "in": "code"
+  },
+  {
+   "text": "The Hub reads counts and states only, through a read-only door that can never write; the answer carries its SHA-256 and SHA-512.",
+   "in": "code"
+  },
+  {
+   "text": "Look back at an earlier state",
+   "in": "code"
+  },
+  {
+   "text": "A block explorer shows coins at a block, not key custody.",
+   "in": "code"
+  },
+  {
+   "text": "https://www.github.com/C2SP/C2SP/blob/main/tlog-cosignature.md",
+   "in": "code"
+  },
+  {
+   "text": "AS OF a past time, rebuilt from the append-only ledger and alert times, up to 400 days.",
+   "in": "code"
+  },
+  {
+   "text": "Independent witness of the record",
+   "in": "code"
+  },
+  {
+   "text": "Bitcoin consensus witnesses coin moves only.",
+   "in": "code"
+  },
+  {
+   "text": "Ledger heads cosigned by the existing Storage Box witness (b) in the Hub card.",
+   "in": "exception",
+   "why": "B-11: witness b starts with the engine half (LV-14); AD85 says so and adds B-19"
+  },
+  {
+   "text": "Card answer signed, checked by the browser kernel",
+   "in": "code"
+  },
+  {
+   "text": "Not applicable.",
+   "in": "code"
+  },
+  {
+   "text": "https://www.rfc-editor.org/rfc/rfc9591.html",
+   "in": "code"
+  },
+  {
+   "text": "The card checks both signatures (Ed25519 AND ML-DSA-65) and both hashes before it draws; a failed check shows Data unavailable.",
+   "in": "code"
+  },
+  {
+   "text": "Key made from a checked random source",
+   "in": "code"
+  },
+  {
+   "text": "A 2021 firmware change left Coldcard seeds with about 40 bits of randomness; coins were swept in 2026.",
+   "in": "code"
+  },
+  {
+   "text": "https://www.kucoin.com/blog/coldcard-seed-generation-flaw-bitcoin-security?lang=en_US",
+   "in": "code"
+  },
+  {
+   "text": "The engine makes the vault key from the operating system's random source and refuses to start if that source fails; no silent fallback.",
+   "in": "code"
+  },
+  {
+   "text": "Old copy removed only after the new one is proven",
+   "in": "code"
+  },
+  {
+   "text": "A seed backup is replaced by hand; nothing stops deleting the only good copy (cloud vaults add soft delete for this).",
+   "in": "code"
+  },
+  {
+   "text": "https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery",
+   "in": "code"
+  },
+  {
+   "text": "The old Vault secret is retired only after the new sealed copy is proven by the database itself.",
+   "in": "code"
+  },
+  {
+   "text": "Owner told at once of an unexpected key event",
+   "in": "code"
+  },
+  {
+   "text": "A stolen seed is used silently; the owner learns only when coins move.",
+   "in": "code"
+  },
+  {
+   "text": "https://blog.trailofbits.com/2025/12/12/catching-malicious-package-releases-using-a-transparency-log/",
+   "in": "code"
+  },
+  {
+   "text": "A new engine machine, a refused proof and every lock key read open a Hub alert at once.",
+   "in": "code"
+  },
+  {
+   "text": "Planned key renewal",
+   "in": "code"
+  },
+  {
+   "text": "A Bitcoin key has no renewal; moving coins to a new key is manual.",
+   "in": "code"
+  },
+  {
+   "text": "https://docs.aws.amazon.com/kms/latest/developerguide//rotate-keys.html",
+   "in": "code"
+  },
+  {
+   "text": "The lock key is renewed every 180 days; the old one stays until the new copy is proven.",
+   "in": "code"
+  },
+  {
+   "text": "Do not trust only what one screen shows",
+   "in": "code"
+  },
+  {
+   "text": "Bybit lost about 1.5 billion dollars in 2025 because signers trusted a changed web screen.",
+   "in": "code"
+  },
+  {
+   "text": "https://www.nccgroup.com/research/in-depth-technical-analysis-of-the-bybit-hack/",
+   "in": "code"
+  },
+  {
+   "text": "The card shows the ledger head number; the signed alert mail and witness b carry the same number, so a changed screen is caught on a second channel.",
+   "in": "exception",
+   "why": "B-17: the alert mail and witness b do not exist before LV-14; the second channel that exists now is the look line on his server"
+  },
+  {
+   "text": "Ready for the 2035 quantum deadline",
+   "in": "code"
+  },
+  {
+   "text": "Bitcoin signs only with ECDSA and Schnorr, which NIST will not allow after 2035.",
+   "in": "code"
+  },
+  {
+   "text": "https://securityboulevard.com/2026/10/nist-finalizes-timeline-to-phase-out-quantum-vulnerable-cryptography/",
+   "in": "code"
+  },
+  {
+   "text": "Every card answer signed by Ed25519 AND ML-DSA-65 together (hybrid, as Signal and Apple do), checked by the browser kernel.",
+   "in": "code"
+  },
+  {
+   "text": "Not ready",
+   "in": "code"
+  },
+  {
+   "text": "Healthy",
+   "in": "code"
+  },
+  {
+   "text": "Watch",
+   "in": "code"
+  },
+  {
+   "text": "Needs attention",
+   "in": "code"
+  },
+  {
+   "text": "Not yet",
+   "in": "code"
+  },
+  {
+   "text": "Server",
+   "in": "code"
+  },
+  {
+   "text": "Vault key on the Hetzner server",
+   "in": "code"
+  },
+  {
+   "text": "Present, file 0600",
+   "in": "exception",
+   "why": "the database cannot see a file mode on the server; the card says only what the database knows"
+  },
+  {
+   "text": "Waits for the first copy",
+   "in": "code"
+  },
+  {
+   "text": "Only the engine reads it.",
+   "in": "code"
+  },
+  {
+   "text": "Storage Box",
+   "in": "code"
+  },
+  {
+   "text": "Sealed copy (AES-256-GCM)",
+   "in": "code"
+  },
+  {
+   "text": "Does not match the record",
+   "in": "code"
+  },
+  {
+   "text": "Matches SHA-256 and SHA-512",
+   "in": "code"
+  },
+  {
+   "text": "No copy yet",
+   "in": "code"
+  },
+  {
+   "text": "Useless alone: it needs the lock.",
+   "in": "code"
+  },
+  {
+   "text": "Supabase Vault",
+   "in": "code"
+  },
+  {
+   "text": "Lock key only",
+   "in": "code"
+  },
+  {
+   "text": "Reachable",
+   "in": "code"
+  },
+  {
+   "text": "Not reachable",
+   "in": "code"
+  },
+  {
+   "text": "Read only through one logged door.",
+   "in": "code"
+  },
+  {
+   "text": "Daily hash check",
+   "in": "code"
+  },
+  {
+   "text": "Monthly open test",
+   "in": "code"
+  },
+  {
+   "text": "Lock key renewal",
+   "in": "code"
+  },
+  {
+   "text": "Not set",
+   "in": "code"
+  },
+  {
+   "text": "Reads left today",
+   "in": "code"
+  },
+  {
+   "text": "New machine hold",
+   "in": "code"
+  },
+  {
+   "text": "None",
+   "in": "code"
+  },
+  {
+   "text": "Ledger",
+   "in": "code"
+  },
+  {
+   "text": "Verifies",
+   "in": "code"
+  },
+  {
+   "text": "Engine machine",
+   "in": "code"
+  },
+  {
+   "text": "One live",
+   "in": "code"
+  },
+  {
+   "text": "None yet",
+   "in": "code"
+  },
+  {
+   "text": "Alerts open",
+   "in": "code"
+  },
+  {
+   "text": "Worked out by the Hub.",
+   "in": "code"
+  },
+  {
+   "text": "Opened by the key copy.",
+   "in": "code"
+  },
+  {
+   "text": "Asia/Karachi",
+   "in": "code"
+  },
+  {
+   "text": "Both fingerprints match.",
+   "in": "code"
+  },
+  {
+   "text": "Changed answer caught: the fingerprints do not match. The Hub shows Data unavailable.",
+   "in": "code"
+  },
+  {
+   "text": "What to do:",
+   "in": "code"
+  },
+  {
+   "text": "(on now)",
+   "in": "code"
+  },
+  {
+   "text": "If they show another number, this screen was changed: do nothing it asks and call the Chairman's second device.",
+   "in": "code"
+  },
+  {
+   "text": "The Vault reach and a machine hold have no history, so they are shown as they are now.",
+   "in": "code"
+  },
+  {
+   "text": "Honest limits",
+   "in": "code"
+  },
+  {
+   "text": "Someone who holds both your Supabase project and your Storage Box together could rebuild the key. Step (a) of LV-12 (doors on a direct connection) and step (b) (Supabase address restriction to your server) shrink this to a person who has broken into your server.",
+   "in": "code"
+  },
+  {
+   "text": "If the Supabase project itself were deleted, the lock key would go with it; the server key still opens new files, and the copy is renewed from it.",
+   "in": "code"
+  },
+  {
+   "text": "Server and Storage Box are both Hetzner; Supabase is the second provider. Two providers, three places.",
+   "in": "code"
+  },
+  {
+   "text": "The daily check and the monthly test start with the engine half (LV-14). Until then the card says Not ready.",
+   "in": "code"
+  },
+  {
+   "text": "Compared with Bitcoin key custody",
+   "in": "code"
+  },
+  {
+   "text": "Each line names what Bitcoin key custody does today, with the page it comes from, what this key copy does, and whether that part is live now. A line marked Live is checked by the commit gate against the real code; nothing here is a claim the code does not back.",
+   "in": "code"
+  },
+  {
+   "text": "Not ready (the key copy started on 25 Dec 2026).",
+   "in": "exception",
+   "why": "demo sample sentence; the real look back shows the verified answer of that day"
+  },
+  {
+   "text": "Healthy, the mismatch began ",
+   "in": "exception",
+   "why": "demo sample sentence of a Preview state"
+  }
+ ]
+}

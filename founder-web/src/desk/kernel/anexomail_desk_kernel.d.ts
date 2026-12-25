@@ -7,6 +7,16 @@
 export function frame_is_stale(last_frame_ts: number, now: number): boolean;
 
 /**
+ * Both fingerprints of a text, worked out in this browser: {"sha256","sha512"}.
+ */
+export function key_copy_fingerprints(text: string): string;
+
+/**
+ * The ONLY door from the key copy answer to the screen: Ed25519 AND ML-DSA-65 over the same bytes, the question asked, a fresh time, SHA-256 AND SHA-512 of the exact database text, and a record that may only grow. {"state":"verified",...} | {"state":"refused","why"}.
+ */
+export function key_copy_view(pinned_pub_hex: string, pinned_pq_pub_hex: string, now: number, want_days: number, signed: string, prev: string): string;
+
+/**
  * B12 part 3 (Key Transparency): the ONLY door from the company key log answers to a screen. Inputs are Desk answers already verified by verify_answer:
  * `signed` = the signed head object, `inclusions` = JSON array of inclusion answers, `prev` = the head this browser saw last ("" if none), `cons` = consistency answer ("" if not needed).
  * RFC 9162 inclusion + consistency proofs and the Ed25519 AND ML-DSA-65 signed C2SP head body are checked here, in the browser (pinned_pq_pub_hex "" = the Desk has no post-quantum key yet; once pinned, a head without a valid post-quantum half is refused). Returns JSON {"state":"verified"|"refused"|"unavailable"|"empty",...}.
@@ -91,6 +101,8 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly frame_is_stale: (a: number, b: number) => number;
+    readonly key_copy_fingerprints: (a: number, b: number, c: number) => void;
+    readonly key_copy_view: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
     readonly key_log_view: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => void;
     readonly lookup_view: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => void;
     readonly request_headers: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => void;

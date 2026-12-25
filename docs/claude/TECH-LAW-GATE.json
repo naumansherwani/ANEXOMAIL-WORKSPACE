@@ -24774,6 +24774,132 @@
    "must": "",
    "status": "planned",
    "why": "K11.1 ATT-56: Engine loop: makes the key once, writes the sealed copy to the Storage Box over the witness key, puts the lock key throu (his 25 Dec 2026 19:45 haan on ATT-40)"
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-1",
+   "file": "founder-web/src/desk/DeskCards.tsx",
+   "must": "<DeskVault /><DeskKeyCopy /><BridgeWindow /></DeskLock>",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): one new box after the existing boxes, inside the passkey lock. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-2",
+   "file": "founder-web/src/desk/desk_keycopy_pure.ts",
+   "must": "export const WORD: Record<Outcome, string> = { not_ready: \"Not ready\", healthy: \"Healthy\", watch: \"Watch\", attention: \"Needs attention\" };",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): closed outcome words. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-3",
+   "file": "founder-web/src/desk/desk_keycopy_pure.ts",
+   "must": "export function places(c: Card): Place[] {",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): three places. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-4",
+   "file": "founder-web/src/desk/desk_keycopy_pure.ts",
+   "must": "export function tiles(c: Card): Tile[] {",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): clocks, budget, hold. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-5",
+   "file": "founder-web/src/desk/desk_keycopy_pure.ts",
+   "must": "export function signalList(open: Signal[]): (Signal & { on: boolean })[] {",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): 17 signals. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-6",
+   "file": "founder-web/src/desk/desk_keycopy_pure.ts",
+   "must": "const days = Array.from({ length: 31 }",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): alerts 30 days from real rows. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "create or replace function cp.key_copy_past(p_days int, p_seen bigint default 0) returns jsonb",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): look back with the head of that day. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-8",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/lib.rs",
+   "must": "pub fn key_copy_fingerprints(text: &str) -> String {",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): fingerprints in the browser kernel. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-9",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "create or replace function cp.key_copy_probe85(p_probe text) returns boolean",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): benchmark probes. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-10",
+   "file": "founder-web/src/desk/desk_keycopy_pure.ts",
+   "must": "export const LIMITS: readonly string[] = [",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): honest limits. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-11",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/keycopy.rs",
+   "must": "pub fn seal(s: &Signer, q: &crate::pq::PqSigner, doc: &str) -> Option<Value> {",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): Ed25519 AND ML-DSA-65 seal. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-12",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": ".route(\"/desk/v1/vault/keycopy\", post(keycopy::read))",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): owner only vault door. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-13",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "create or replace function cp.key_copy_look85() returns text",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): second channel. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-14",
+   "file": "control-plane/src/keycopy.rs",
+   "must": "pub fn verify_keycopy(env: &str, desk_pub_hex: &str, seen: &Seen, now: i64) -> Result<KeyCopyReq, &'static str> {",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): Control Plane door. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-15",
+   "file": "founder-web/src/desk/DeskKeyCopy.tsx",
+   "must": "const verifyAnswer = deskKeyCopy;",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): only the verified answer is drawn. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-16",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/keycopy.rs",
+   "must": "if verify_consistency(old.0, new.0, &old.1, &new.1, &path) { Ok(()) } else { Err(\"record_rewritten\") }",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): RFC 9162 growth proof in the browser. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-17",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "create or replace function cp.key_copy_anchor_breaks85() returns table (install_seq bigint, led_size bigint, why text)",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): install anchors. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-KEYCOPY-18",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "create table if not exists cp.key_copy_footer85 (",
+   "status": "ok",
+   "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): footer match as data. IN CODE, tested, not installed."
   }
  ]
 }

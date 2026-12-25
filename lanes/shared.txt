@@ -309,6 +309,7 @@ admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-CINEMATIC-DEMO-16DEC.html
 admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-DEMO-APPROVED-PRESERVE-16DEC.html
 admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-25DEC.html
 admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-V1-PRESERVE-25DEC.html
+admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-V2-APPROVED-PRESERVE-26DEC.html
 admin-desk/demo/HUB-M5-MANAGED-MOVEIN-CARD-DEMO-21DEC.html
 admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
@@ -362,6 +363,7 @@ admin-desk/kernel/00-FOUNDER-TECH-RULE.md
 admin-desk/kernel/Cargo.lock
 admin-desk/kernel/Cargo.toml
 admin-desk/kernel/src/00-FOUNDER-TECH-RULE.md
+admin-desk/kernel/src/keycopy.rs
 admin-desk/kernel/src/keylog.rs
 admin-desk/kernel/src/lib.rs
 admin-desk/kernel/src/vault.rs
@@ -448,6 +450,7 @@ admin-desk/server/src/http_sig.rs
 admin-desk/server/src/hub_settings.rs
 admin-desk/server/src/ident_proposal.rs
 admin-desk/server/src/key_transfer.rs
+admin-desk/server/src/keycopy.rs
 admin-desk/server/src/ledger.rs
 admin-desk/server/src/ledger_cp.rs
 admin-desk/server/src/level.rs
@@ -572,6 +575,7 @@ admin-desk/sql/AD81.sql
 admin-desk/sql/AD82.sql
 admin-desk/sql/AD83.sql
 admin-desk/sql/AD84.sql
+admin-desk/sql/AD85.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -665,6 +669,7 @@ admin-desk/sql/checks/AD81-check.sql
 admin-desk/sql/checks/AD82-check.sql
 admin-desk/sql/checks/AD83-check.sql
 admin-desk/sql/checks/AD84-check.sql
+admin-desk/sql/checks/AD85-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql
@@ -784,6 +789,7 @@ control-plane/src/core.rs
 control-plane/src/customer.rs
 control-plane/src/db.rs
 control-plane/src/h3srv.rs
+control-plane/src/keycopy.rs
 control-plane/src/main.rs
 control-plane/src/resolve.rs
 control-plane/src/tenant.rs

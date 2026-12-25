@@ -810,6 +810,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-CIN
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-DEMO-APPROVED-PRESERVE-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-25DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-V1-PRESERVE-25DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-V2-APPROVED-PRESERVE-26DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-M5-MANAGED-MOVEIN-CARD-DEMO-21DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
@@ -863,6 +864,7 @@ docs/claude/anexomail-command-center/admin-desk/kernel/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/kernel/Cargo.lock
 docs/claude/anexomail-command-center/admin-desk/kernel/Cargo.toml
 docs/claude/anexomail-command-center/admin-desk/kernel/src/00-FOUNDER-TECH-RULE.md
+docs/claude/anexomail-command-center/admin-desk/kernel/src/keycopy.rs
 docs/claude/anexomail-command-center/admin-desk/kernel/src/keylog.rs
 docs/claude/anexomail-command-center/admin-desk/kernel/src/lib.rs
 docs/claude/anexomail-command-center/admin-desk/kernel/src/vault.rs
@@ -949,6 +951,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/hub_settings.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ident_proposal.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/key_transfer.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/keycopy.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ledger.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ledger_cp.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/level.rs
@@ -1073,6 +1076,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD83.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD84.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -1166,6 +1170,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD81-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD82-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD83-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD84-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD85-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
@@ -1253,6 +1258,8 @@ docs/claude/state/CHECKLIST-GREEN.json
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/K11-1-ATT-IDS.json
 docs/claude/state/LV13-BENCH-IDS.json
+docs/claude/state/LV13-DEMO-V2-LINES.json
+docs/claude/state/LV13-FOOTER-CODE.json
 docs/claude/state/PHASE-START.txt
 docs/claude/state/PHASES.json
 docs/claude/state/PORTS-LIVE.md

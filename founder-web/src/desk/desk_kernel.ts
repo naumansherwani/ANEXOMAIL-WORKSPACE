@@ -3,10 +3,11 @@
 // bound to this call's method + path + nonce, fresh clock. After sign-in every request carries the HKDF/HMAC request MAC made in the kernel.
 // An answer that fails is THROWN (DeskRefused), never shown. Transport = the shared pre-session helper realDeps().fetch (no new raw fetch);
 // the browser rides HTTP/3 to the Desk when Alt-Svc is taken. Nothing from the founder kernel or founder keys is used here.
-import init, { key_log_view, lookup_view, request_headers, signature_headers, verify_answer, vault_make, vault_open, vault_pq_public, vault_pq_sign_pop, vault_pq_sign_unlock, vault_prove_held, vault_seal, vault_wipe } from "./kernel/anexomail_desk_kernel.js";
+import init, { key_copy_fingerprints, key_copy_view, key_log_view, lookup_view, request_headers, signature_headers, verify_answer, vault_make, vault_open, vault_pq_public, vault_pq_sign_pop, vault_pq_sign_unlock, vault_prove_held, vault_seal, vault_wipe } from "./kernel/anexomail_desk_kernel.js";
 import { realDeps } from "../signin_passkey";
 import { DESK_SESSION_KEY } from "./desk_pure";
 import { LOOKUP_PATH, parseLookupView, UNAVAILABLE, type LookupState } from "./desk_lookup_pure";
+import { parseCard, parseHead, parsePast, type Card, type Past, type View } from "./desk_keycopy_pure";
 import { parseKeyView, parsePrev, UNAVAILABLE as KEYLOG_UNAVAILABLE, wanted, type KeyLogView } from "./desk_keylog_pure";
 
 export const DESK_PIN_KEY = "anexo.desk.kernelpin";
@@ -106,6 +107,30 @@ export async function deskKeyLog(): Promise<KeyLogView> {
     return v;
   } catch { return KEYLOG_UNAVAILABLE; }
 }
+
+export const KEYCOPY_PATH = "/desk/v1/vault/keycopy", KEYCOPY_HEAD_KEY = "anexo.hub.keycopy.head";
+/** awam K11.1 LV-13: the attachment key copy card. The answer is first verified by deskCall, then the kernel's key_copy_view demands Ed25519 AND ML-DSA-65 over the same bytes, both fingerprints of the exact database text and the RFC 9162 proof
+ *  that the ledger this browser saw last is the beginning of today's. Only a verified head is remembered. Any doubt = refused or unavailable, never a number. days 0 = now, 1..399 = a look back. */
+async function keyCopyRaw(days: number): Promise<{ state: "locked" } | { state: "ok"; raw: unknown } | { state: "unavailable" }> {
+  try {
+    const head = days > 0 ? null : parseHead(read(KEYCOPY_HEAD_KEY));
+    const r = await deskCall("POST", KEYCOPY_PATH, days > 0 ? { days_back: days } : { seen: head?.size ?? 0 });
+    if (r.status === 423) return { state: "locked" };
+    const signed = (r.json as { signed?: unknown } | null)?.signed; if (r.status !== 200 || !signed) return { state: "unavailable" };
+    return { state: "ok", raw: JSON.parse(key_copy_view(await pin(), pinnedPq, nowS(), days, JSON.stringify(signed), head ? JSON.stringify(head) : "")) as unknown };
+  } catch { return { state: "unavailable" }; }
+}
+export async function deskKeyCopy(): Promise<View<Card>> {
+  const a = await keyCopyRaw(0); if (a.state !== "ok") return { state: a.state };
+  const v = parseCard(a.raw);
+  if (v.state === "verified" && v.v.ledgerOk) { try { window.localStorage.setItem(KEYCOPY_HEAD_KEY, JSON.stringify({ size: v.v.checkpoint.size, root256: v.v.checkpoint.root256 })); } catch { /* storage blocked: nothing to compare next time */ } }
+  return v;
+}
+export async function deskKeyCopyPast(days: number): Promise<View<Past>> { const a = await keyCopyRaw(days); return a.state === "ok" ? parsePast(a.raw) : { state: a.state }; }
+/** Only after a refusal and only by the Chairman's own press: forget the old head and start from the ledger of now. */
+export function forgetKeyCopyHead(): void { try { window.localStorage.removeItem(KEYCOPY_HEAD_KEY); } catch { /* storage blocked */ } }
+/** Both fingerprints of a text, worked out by the kernel in this browser. */
+export async function keyCopyFingerprints(text: string): Promise<{ sha256: string; sha512: string }> { await (ready ??= init()); return JSON.parse(key_copy_fingerprints(text)) as { sha256: string; sha512: string }; }
 
 /** Plain words for a refused answer (no technology words on screen). */
 export function refusedMessage(code: string): string {

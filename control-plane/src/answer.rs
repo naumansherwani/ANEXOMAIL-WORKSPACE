@@ -33,6 +33,10 @@ impl Signer {
     pub fn movein_answer(&self, request_id: &str, d: Option<&Value>, now: i64) -> String {
         self.envelope(json!({"kind": "movein", "request_id": request_id, "answered_at": now, "movein": d.cloned().unwrap_or(Value::Null), "refused": d.is_none()}))
     }
+    /// awam K11.1 LV-13: the signed key copy answer (kind "keycopy" + the method, so a look back can never be read as the card of now); None = refused.
+    pub fn keycopy_answer(&self, request_id: &str, method: &str, result: Option<&Value>, now: i64) -> String {
+        self.envelope(json!({"kind": "keycopy", "method": method, "request_id": request_id, "answered_at": now, "result": result.cloned().unwrap_or(Value::Null), "refused": result.is_none()}))
+    }
     /// Phase 1m Z4b B13: the signed consent answer. kind "consent" + the method, so it can never be read as another answer; None = refused (the database refused the shape or the facts).
     pub fn consent_answer(&self, request_id: &str, method: &str, result: Option<&Value>, now: i64) -> String {
         self.envelope(json!({"kind": "consent", "method": method, "request_id": request_id, "answered_at": now, "result": result.cloned().unwrap_or(Value::Null), "refused": result.is_none()}))

@@ -53,6 +53,20 @@ impl Pg {
         };
         tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
+    /// awam K11.1 LV-13: the AD85 doors, read only. The answer is {schema, text, sha256, sha512}: `text` is EXACTLY what the database hashed (card, alerts, ledger checkpoint with its growth proof, benchmark, footer), of one moment. Err = database unavailable (503).
+    pub async fn keycopy(&self, call: &crate::keycopy::Call) -> Result<Option<Value>, String> {
+        use crate::keycopy::Call;
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
+        let work = async {
+            let r = match call {
+                Call::Card { seen } => c.query_one("select cp.key_copy_card($1::int8)::text", &[seen]).await,
+                Call::AsOf { days_back } => c.query_one("select cp.key_copy_past($1::int4)::text", &[days_back]).await,
+            }.map_err(|e| e.to_string())?;
+            let t: Option<String> = r.get(0);
+            match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
+        };
+        tokio::time::timeout(Duration::from_secs(9), work).await.map_err(|_| "database timeout (query)".to_string())?
+    }
     /// Phase 1m-4 B9: `select cp.census($1)::text` (counts only). Ok(None) = the function refused the limits (null); Err = database unavailable (503, never a made-up number).
     pub async fn census(&self, limits: &Value) -> Result<Option<Value>, String> {
         let arg = limits.to_string();

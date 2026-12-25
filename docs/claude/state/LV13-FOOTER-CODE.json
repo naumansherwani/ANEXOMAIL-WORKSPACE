@@ -1,0 +1,110 @@
+{
+ "his_word": "FOOTER TECHNOLOGY SE GATES MATCH KERAY GA YEH EK EK LINE GATES KO DO",
+ "rows": [
+  {
+   "id": 1,
+   "line": "Built into your browser",
+   "needle": "Rust WebAssembly kernel",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/keycopy.rs",
+   "must": "pub fn view(pub_hex: &str, pq_pub_hex: &str, now: i64, want_days: i64, signed: &str, prev: &str) -> String {"
+  },
+  {
+   "id": 2,
+   "line": "Backend Engine",
+   "needle": "Rust + Tokio + Axum engine",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/keycopy.rs",
+   "must": "pub async fn read(h: HeaderMap, body: Bytes) -> Response {"
+  },
+  {
+   "id": 3,
+   "line": "Advance Network Layer",
+   "needle": "HTTP/3",
+   "file": "control-plane/src/h3srv.rs",
+   "must": "else if path == KEYCOPY_PATH { core.handle_keycopy(&body, now_secs()).await }"
+  },
+  {
+   "id": 4,
+   "line": "Advance Network Layer",
+   "needle": "RFC 9421",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/keycopy.rs",
+   "must": "assert!(crate::http_sig::sha512_only(\"/desk/v1/vault/keycopy\")"
+  },
+  {
+   "id": 5,
+   "line": "Transport security",
+   "needle": "TLS 1.3 with AES-256-GCM",
+   "file": "control-plane/src/h3srv.rs",
+   "must": "p.cipher_suites = vec![rp::cipher_suite::TLS13_AES_256_GCM_SHA384];"
+  },
+  {
+   "id": 6,
+   "line": "Transport security",
+   "needle": "X25519MLKEM768",
+   "file": "control-plane/src/h3srv.rs",
+   "must": "p.kx_groups.insert(0, rustls_post_quantum::X25519MLKEM768);"
+  },
+  {
+   "id": 7,
+   "line": "Signatures",
+   "needle": "Ed25519 + ML-DSA hybrid signatures",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/keycopy.rs",
+   "must": "let pq = q.sign_ctx(&msg, DOMAIN.as_bytes()).ok()?;"
+  },
+  {
+   "id": 8,
+   "line": "Cryptographic proofs",
+   "needle": "SHA-256 + SHA-512 hash chains",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "new.row512 := cp.key_copy_row85(new.seq, new.at, new.body256, new.body512, new.led_size, new.led_root, new.prev256, new.prev512, 'sha512');"
+  },
+  {
+   "id": 9,
+   "line": "Cryptographic proofs",
+   "needle": "Dual-signed responses",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/keycopy.rs",
+   "must": "if !verify_pq(&qk, &msg, &pq) { return no(\"signature_ml_dsa_65\"); }"
+  },
+  {
+   "id": 10,
+   "line": "Cryptographic proofs",
+   "needle": "Merkle logs (RFC 9162)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "create or replace function cp.key_copy_consistency_ok85(p_alg text, p_first bigint, p_second bigint, p_root1 text, p_root2 text, p_path text[]) returns boolean"
+  },
+  {
+   "id": 11,
+   "line": "Sessions",
+   "needle": "Passkeys",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/keycopy.rs",
+   "must": "crate::vault_gate::require_open(&h)"
+  },
+  {
+   "id": 12,
+   "line": "Sessions",
+   "needle": "DBSC device-bound sessions",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault_gate.rs",
+   "must": "\"needs_dbsc\""
+  },
+  {
+   "id": 13,
+   "line": "Data",
+   "needle": "row-level security",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "perform pg_temp.ad85_ddl(format('alter table cp.%I force row level security', t));"
+  },
+  {
+   "id": 14,
+   "line": "Data",
+   "needle": "Append-only audit tables",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql",
+   "must": "raise exception 'cp.key_copy_install85 is APPEND-ONLY: no truncate (refused)'"
+  },
+  {
+   "id": 15,
+   "line": "Files",
+   "needle": "Hetzner Storage Box",
+   "file": "docs/cursor-work/sql/E281_attach_vault_copy.sql",
+   "must": "'attach-vault/v' || nv::text || '.box'"
+  }
+ ]
+}

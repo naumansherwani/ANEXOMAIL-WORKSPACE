@@ -33,6 +33,7 @@ import { DeskLedger } from "./DeskLedger";
 import { DeskMailPosture } from "./DeskMailPosture";
 import { DeskKeyLog } from "./DeskKeyLog";
 import { DeskVault } from "./DeskVault";
+import { DeskKeyCopy } from "./DeskKeyCopy";
 import { KeyTransferFinish } from "./DeskKeyTransfer";
 import { DeskRunbooks } from "./DeskRunbooks";
 
@@ -134,7 +135,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "customers") return <Shell title="Customers and plans" back nav={nav}><p>{card.what}.</p><DeskCustomers plansFrame={snap.data.plans} /></Shell>;
   if (card.id === "staff") return <Shell title="Anexo Team" back nav={nav}><DeskTeam /></Shell>;
   if (card.id === "setup") return <Shell title="Bridge Setup Wizard" back nav={nav}><DeskLock words={SETUP_LOCK}><DeskSetup /></DeskLock></Shell>;   // his 9 Dec 2026 U12: owner only, behind the same passkey lock as the Security Vault, no Dashboard tile
-  if (card.id === "security") return <Shell title="Security Vault" back nav={nav}><KeyTransferFinish /><DeskLock><DeskSecurity /><DeskKeyLog /><DeskVault /><BridgeWindow /></DeskLock></Shell>;
+  if (card.id === "security") return <Shell title="Security Vault" back nav={nav}><KeyTransferFinish /><DeskLock><DeskSecurity /><DeskKeyLog /><DeskVault /><DeskKeyCopy /><BridgeWindow /></DeskLock></Shell>;
   if (card.id === "queue") return <Shell title="Queue pressure" back nav={nav}><p>{card.what}.</p><DeskQueuePressure /></Shell>;
   if (card.id === "sla") return <Shell title="Live SLA clock" back nav={nav}><p>{card.what}.</p><DeskSlaRisk /></Shell>;
   if (card.id === "bind") return <Shell title="Company confirmation" back nav={nav}><p>{card.what}.</p><DeskBindException /></Shell>;

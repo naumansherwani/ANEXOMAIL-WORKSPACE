@@ -885,7 +885,7 @@ if os.path.exists(_lv13):
     _lrows = re.findall(r"^\| (B-\d+) \|(.*)$", _lt, re.M)
     _lids = {r[0] for r in _lrows}
     _lneed = json.load(open("docs/claude/state/LV13-BENCH-IDS.json"))["ids"] if os.path.exists("docs/claude/state/LV13-BENCH-IDS.json") else [f"B-{_n}" for _n in range(1, 13)]
-    if len(_lneed) < 18: fail("LV13 BITCOIN BENCHMARK", "docs/claude/state/LV13-BENCH-IDS.json lost ids (ids only grow, 18 on 25 Dec 21:59)")
+    if len(_lneed) < 19: fail("LV13 BITCOIN BENCHMARK", "docs/claude/state/LV13-BENCH-IDS.json lost ids (ids only grow, 19 on 26 Dec)")
     for _bid in _lneed:
         if _bid not in _lids:
             fail("LV13 BITCOIN BENCHMARK", f"row {_bid} was dropped from {_lv13} (rows only grow)")
@@ -901,8 +901,50 @@ if os.path.exists(_lv13):
     if _l13open and re.search(r"LV-13 (=|IS) GREEN", open("CLAUDE.md", encoding="utf-8").read()[:200000]):
         fail("LV13 BITCOIN BENCHMARK", "a record calls LV-13 GREEN while a benchmark row is still LV13")
 
+# LV13 DEMO V2 MATCH (his 26 Dec 2026 words: "YEH V2 KE SARAY CODES EK EK WORD EK EK DOT EK EK LINE GATES KO DO", "DEMO V2 MATCH KERNA CODES LAZMI HAI", "FOOTER TECHNOLOGY SE GATES MATCH KERAY GA", "LOOPHOLE AUTOFIX KA QANOON HAI"):
+# the approved demo file may not change, every visible line of it must stand in the real code (or be a named exception with a reason), every footer line the card stands on must be in the footer, in AD85 and in real code,
+# the card may hold no sample data, and no record calls LV-13 GREEN before the install proof.
+_dv = "docs/claude/state/LV13-DEMO-V2-LINES.json"; _fc = "docs/claude/state/LV13-FOOTER-CODE.json"
+if os.path.exists(_dv):
+    try:
+        import hashlib as _hl
+        _d = json.load(open(_dv, encoding="utf-8")); _AD = "docs/claude/anexomail-command-center/admin-desk/"
+        if not os.path.exists(_d["demo"]) or _hl.sha256(open(_d["demo"], "rb").read()).hexdigest() != _d["sha256"]:
+            fail("LV13 DEMO V2 MATCH", f"the approved demo {_d['demo']} is missing or changed (it is kept word for word)")
+        if len(_d["lines"]) < 177: fail("LV13 DEMO V2 MATCH", f"{_dv} lost lines ({len(_d['lines'])} of 177; lines only grow)")
+        _cf = ["founder-web/src/desk/desk_keycopy_pure.ts", "founder-web/src/desk/DeskKeyCopy.tsx", _AD + "sql/AD85.sql"]
+        _code = "".join(open(f, encoding="utf-8").read().replace("''", "'") if os.path.exists(f) else "" for f in _cf)
+        _exc = 0
+        for _l in _d["lines"]:
+            if _l.get("in") == "exception":
+                _exc += 1
+                if len(_l.get("why", "")) < 30: fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' is an exception without a plain reason")
+            elif _l["text"] not in _code:
+                fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:80]}' is not in the real code: the code must match demo v2 word for word")
+        if _exc > 10: fail("LV13 DEMO V2 MATCH", f"{_exc} exceptions (10 on 26 Dec; an exception is never added to dodge the match)")
+        _tsx = open(_cf[1], encoding="utf-8").read() if os.path.exists(_cf[1]) else ""
+        if re.search(r"Preview|STATES\s*=|Math\.random|healthy:\{", _tsx + (open(_cf[0], encoding="utf-8").read() if os.path.exists(_cf[0]) else "")):
+            fail("LV13 DEMO V2 MATCH", "the card holds sample data (Preview / STATES / random): it draws only the kernel-verified answer")
+        _ft = open("src/components/site/SiteFooter.tsx", encoding="utf-8").read(); _a85 = open(_AD + "sql/AD85.sql", encoding="utf-8").read() if os.path.exists(_AD + "sql/AD85.sql") else ""
+        _fr = json.load(open(_fc, encoding="utf-8"))["rows"] if os.path.exists(_fc) else []
+        if len(_fr) < 15: fail("LV13 DEMO V2 MATCH", f"{_fc} must hold the 15 footer lines of the card")
+        for _r in _fr:
+            if _r["needle"] not in _ft: fail("LV13 DEMO V2 MATCH", f"footer words '{_r['needle']}' are not in SiteFooter.tsx: the card may not stand on a promise the footer does not make")
+            if f"'{_r['needle']}'" not in _a85: fail("LV13 DEMO V2 MATCH", f"footer words '{_r['needle']}' are not a row of cp.key_copy_footer85 in AD85.sql")
+            if not os.path.exists(_r["file"]) or _r["must"] not in open(_r["file"], encoding="utf-8", errors="ignore").read():
+                fail("LV13 DEMO V2 MATCH", f"footer line '{_r['line']}: {_r['needle']}' has no code now in {_r['file']} (footer technology must be in code)")
+        _ck = open("docs/claude/LV13-HUB-KEY-COPY-CARD-CHECKLIST-25DEC.md", encoding="utf-8").read()
+        for _w in ("DEMO V2 MATCH KERNA CODES LAZMI HAI", "FOOTER TECHNOLOGY SE GATES MATCH KERAY GA", "LOOPHOLE AUTOFIX KERO"):
+            if _w not in _ck: fail("LV13 DEMO V2 MATCH", f"the checklist lost his words: {_w}")
+        for _bid in re.findall(r"^\| (B-\d+) \|", _ck, re.M):
+            if f"('{_bid}'," not in _a85: fail("LV13 DEMO V2 MATCH", f"benchmark row {_bid} is not a row of cp.key_copy_bench85 in AD85.sql (the benchmark lives in code)")
+        if "LV-13 INSTALLED: yes" not in _ck and re.search(r"LV-13 (=|IS|is) GREEN|LV-13 GREEN \(WIRED", open("CLAUDE.md", encoding="utf-8").read()[:60000]):
+            fail("LV13 DEMO V2 MATCH", "a record calls LV-13 GREEN before the install proof (the checklist still says LV-13 INSTALLED: no)")
+    except Exception as _e:
+        fail("LV13 DEMO V2 MATCH", f"the check could not run: {_e}")
+
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

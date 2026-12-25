@@ -25,6 +25,9 @@ else echo "   PROOF key copy door (AD84): NOT PROVEN (true $T, false $F)"; fi
 echo "   what the Hub sees now (counts and states only):"
 psql "$WORKING_URL" -X -Atq -c "select 'outcome=' || (j->>'outcome') || ' copy=' || coalesce(j->'census'->>'copy_current','?') || ' machine=' || coalesce(j->'census'->>'machine_live','?') || ' open_alerts=' || coalesce(j->'census'->>'alerts_open','?') || ' ledger_ok=' || coalesce(j->'census'->>'ledger_ok','?') from (select cp.attach_vault() j) x" 2>&1 | cut -c1-200 | sed 's/^/   /'
 
+echo "   second channel (AD85): compare this number and mark with the key copy card in the Security Vault:"
+psql "$WORKING_URL" -X -Atq -c "select cp.key_copy_look85()" 2>&1 | cut -c1-240 | sed 's/^/   /'
+
 echo "== 2. LV-12 step (b) inventory: this server's public addresses"
 ip -o -4 addr show scope global 2>/dev/null | awk '{print "   IPv4 " $4 " on " $2}'
 ip -o -6 addr show scope global 2>/dev/null | awk '{print "   IPv6 " $4 " on " $2}'

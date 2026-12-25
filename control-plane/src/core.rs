@@ -63,6 +63,17 @@ impl Core {
             Err(e) => { eprintln!("control plane: database unavailable ({e})"); (503, String::new()) }
         }
     }
+    /// awam K11.1 LV-13: the attachment key copy card. Order: rate, verify (own audience desk-keycopy, methods card|as_of), ONE read-only statement (AD85), signed answer. Never cached: a new alert must show at once. 200 signed / 403 / 429 / 503.
+    pub async fn handle_keycopy(&self, body: &str, now: i64) -> (u16, String) {
+        if !self.allow(now) { return (429, String::new()); }
+        let req = match crate::keycopy::verify_keycopy(body, &self.desk_pub, &self.seen, now) { Ok(r) => r, Err(why) => { eprintln!("control plane: key copy request refused ({why})"); return (403, String::new()); } };
+        let found = match &self.src {
+            Source::Pg(p) => p.keycopy(&req.call).await,
+            #[cfg(test)] Source::Fixed(v) => Ok(v.clone()),
+            #[cfg(test)] Source::Down => Err("down".to_string()),
+        };
+        match found { Ok(v) => (200, self.signer.keycopy_answer(&req.request_id, req.call.method(), v.as_ref(), now)), Err(e) => { eprintln!("control plane: database unavailable ({e})"); (503, String::new()) } }
+    }
     /// Phase 1m Z4b B13: consent. Order: rate, verify (own audience desk-consent, closed methods push|cancel|poll), ONE database door (never cached: a decision must show at once), signed answer. No decide method exists. 200 signed / 403 / 429 / 503 (database down = request stays waiting, never approved).
     pub async fn handle_consent(&self, body: &str, now: i64) -> (u16, String) {
         if !self.allow(now) { return (429, String::new()); }

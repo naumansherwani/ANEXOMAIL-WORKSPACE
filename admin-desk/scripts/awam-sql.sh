@@ -36,6 +36,10 @@ echo "== CP 3e3/7 database: AD84.sql (K11.1 ATT-51: the Hub sees the automatic a
 S="$(mktemp)"; show admin-desk/sql/AD84.sql >"$S"; C84="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C84" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD84-check.sql >"$S"; CH84="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH84" | sed 's/^/   /'
 if echo "$CH84" | grep -q '|f$' || echo "$CH84" | grep -qi error || echo "$C84" | grep -qi "error"; then echo "WARN: AD84 did not install cleanly (E281 must run first through the awam SQL line): the Hub key-copy door stays closed; the rest of the install continues"; else echo "OK: AD84 key-copy door installed and CHECKed"; fi
+echo "== CP 3e4/7 database: AD85.sql (K11.1 LV-13: the one answer of the Hub key copy card with its growth proof, benchmark and footer match) + selftest + CHECK"
+S="$(mktemp)"; show admin-desk/sql/AD85.sql >"$S"; C85="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C85" | sed 's/^/   /'
+S="$(mktemp)"; show admin-desk/sql/checks/AD85-check.sql >"$S"; CH85="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH85" | sed 's/^/   /'
+if echo "$CH85" | grep -q '|f$' || echo "$CH85" | grep -qi error || echo "$C85" | grep -qi "error"; then echo "WARN: AD85 did not install cleanly: the key copy card will say Data unavailable (fail-closed) until it is fixed; the rest of the install continues"; else echo "OK: AD85 key-copy card installed and CHECKed"; fi
 echo "== CP 3f/7 database: AD26.sql (B13 T1: tenant registry check + versioned domain ownership + first history fill) + selftest + CHECK"
 S="$(mktemp)"; show admin-desk/sql/AD26.sql >"$S"; C6="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C6" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD26-check.sql >"$S"; CH6="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH6" | sed 's/^/   /'
@@ -97,3 +101,7 @@ if [ -n "$ADMINU" ] && [ "$AD82T" -ge 12 ] && [ "$AD82F" = 0 ]; then echo "   PR
 AD84C="$(show admin-desk/sql/checks/AD84-check.sql | env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql "${ADMINU:-postgres://none}" -X -q -At -f - 2>&1)"
 AD84T="$(printf '%s\n' "$AD84C" | grep -c '|t$')"; AD84F="$(printf '%s\n' "$AD84C" | grep -c '|f$')"
 if [ -n "$ADMINU" ] && [ "$AD84T" -ge 18 ] && [ "$AD84F" = 0 ]; then echo "   PROOF key copy door (AD84): cp.attach_vault is in the awam database, CHECK $AD84T of $AD84T true"; else echo "   PROOF key copy door (AD84): NOT PROVEN (true $AD84T, false $AD84F): the Hub key-copy card will say Data unavailable until this is fixed"; printf '%s\n' "$AD84C" | grep '|f$' | head -3 | sed 's/^/      /'; fi
+# 26 Dec 2026 K11.1 LV-13: the AD85 card answer is proven here too
+AD85C="$(show admin-desk/sql/checks/AD85-check.sql | env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql "${ADMINU:-postgres://none}" -X -q -At -f - 2>&1)"
+AD85T="$(printf '%s\n' "$AD85C" | grep -c '|t$')"; AD85F="$(printf '%s\n' "$AD85C" | grep -c '|f$')"
+if [ -n "$ADMINU" ] && [ "$AD85T" -ge 20 ] && [ "$AD85F" = 0 ]; then echo "   PROOF key copy card (AD85): cp.key_copy_card is in the awam database, CHECK $AD85T of $AD85T true"; else echo "   PROOF key copy card (AD85): NOT PROVEN (true $AD85T, false $AD85F): the Hub key-copy card will say Data unavailable until this is fixed"; printf '%s\n' "$AD85C" | grep '|f$' | head -3 | sed 's/^/      /'; fi

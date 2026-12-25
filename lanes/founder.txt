@@ -192,9 +192,9 @@ founder-web/dist-desk/assets/Inter-Light-Czry1CUT.woff2
 founder-web/dist-desk/assets/Inter-Medium-DofoG70T.woff2
 founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
-founder-web/dist-desk/assets/anexomail_desk_kernel_bg-YvaXp0Vz.wasm
-founder-web/dist-desk/assets/desk-BEQX21s6.css
-founder-web/dist-desk/assets/desk-Cz3IWfqM.js
+founder-web/dist-desk/assets/anexomail_desk_kernel_bg-CWq3plfr.wasm
+founder-web/dist-desk/assets/desk-C74M4sbT.js
+founder-web/dist-desk/assets/desk-DtC3bzCc.css
 founder-web/dist-desk/assets/kernel.worker-CoqXVf7T.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
 founder-web/dist-desk/boot.css
@@ -206,7 +206,6 @@ founder-web/dist-desk/icon-180.png
 founder-web/dist-desk/icon-192.png
 founder-web/dist-desk/icon-512.png
 founder-web/dist-desk/kernel/00-FOUNDER-TECH-RULE.md
-founder-web/dist-desk/kernel/anexo-kernel-0.26.0.wasm
 founder-web/dist-desk/kernel/anexo-kernel-0.27.0.wasm
 founder-web/dist-desk/manifest.webmanifest
 founder-web/dist/READ-FIRST-FOUNDER-LAW.md
@@ -661,6 +660,7 @@ founder-web/src/desk/DeskEscalate.tsx
 founder-web/src/desk/DeskEscalationList.tsx
 founder-web/src/desk/DeskHeaderTools.tsx
 founder-web/src/desk/DeskIdentifier.tsx
+founder-web/src/desk/DeskKeyCopy.tsx
 founder-web/src/desk/DeskKeyLog.tsx
 founder-web/src/desk/DeskKeyTransfer.tsx
 founder-web/src/desk/DeskKeys.tsx
@@ -735,6 +735,9 @@ founder-web/src/desk/desk_kernel.ts
 founder-web/src/desk/desk_key_transfer.ts
 founder-web/src/desk/desk_key_transfer_pure.test.ts
 founder-web/src/desk/desk_key_transfer_pure.ts
+founder-web/src/desk/desk_keycopy_pure.test.ts
+founder-web/src/desk/desk_keycopy_pure.ts
+founder-web/src/desk/desk_keycopy_vector.json
 founder-web/src/desk/desk_keylog_pure.test.ts
 founder-web/src/desk/desk_keylog_pure.ts
 founder-web/src/desk/desk_keys.test.ts

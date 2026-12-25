@@ -23,6 +23,7 @@ for pass in 1 2; do
   step $D/sql/AD25.sql "AD25 pass $pass" 1 && chk $D/sql/checks/AD25-check.sql || { bad=1; break; }
   for n in "$@"; do
     f=$D/sql/$n.sql; [ -f "$f" ] || { echo "FAIL: $f missing"; bad=1; continue; }
+    [ "$n" = AD85 ] && { step $D/sql/AD84.sql "AD84 before AD85 pass $pass" 1 && chk $D/sql/checks/AD84-check.sql || { bad=1; continue; }; }   # 26 Dec 2026 LV-13: AD85 stands on the real AD84 (the real install order)
     head -5 "$f" | grep -q 'TARGET-DB: AWAM' || { echo "FAIL $n: not an awam-database file"; bad=1; continue; }
     if step "$f" "$n pass $pass" 1 && chk $D/sql/checks/$n-check.sql; then echo "$n: awam pass$pass OK"; else bad=1; fi
   done
