@@ -13,6 +13,15 @@ files (P11) use the same road later (his word).
 - Freeze: "UNFREEZE KERO CHAIRMAN KI HAAN HAI" (mail-attachments.ts and attach_glue.rs).
 - Order: "SAB SE PEHLE YEH EK EK LINE KO ADD KERO REPO MAIN AUR EXACTLY HUMNE IS KE UPER KAAM KERNA HAI ... GATES KO SUPER STRICT KER DO ... EK EK WORD KA COMMIT SE PEHLE POOCHA JAYE GA. MAIL ATTACHMENT KI SQL KO IS NEW SQL SE JODO OLD CODES READ KERO. PLAN BANAO PHIR GATES KO CHECK LIST DO ... COMPACT HO JAYE PHIR BHI YEH TOOTAY NAHI."
 
+## HIS WORDS (25 Dec 2026 06:08 PKT, copied as written: the three open decisions are closed)
+- "Kya Aap teeno par haan dete hain: mail_glue.rs ki ek tabdeeli ke liye unfreeze, purana Bun sender har package ke liye band, aur chabi ki doosri
+  copy Aap ke computer aur USB par HAAN MERE COMPUTER WOHI JO HUB AUR FOUNDER KA HAI AWAM KO BHI YEHI MILE GA HAAN HAI? REPO MAIN YEH EK EK LINE
+  LIKHO GATES KO DO YEH MERI UNFREEZE PE HAAN HAIN AUR SAB PE HAAN HAI. TENNO HAAN HAI. YEH EK EK LINE GATES KO DO. AB ADVANCE CODES LIKHNA SHURU KERO."
+- D1 (R1): mail_glue.rs unfrozen for ONE change: the stored file is read through the shared opener (attroad), so a sealed file goes out readable.
+- D2 (R1): the old Bun sender (server/mail/attachments.ts, mail-worker.ts, routes/mail.ts) is closed for every package; mail is sent only by the engine.
+- D3 (R5): the second copy of the vault key lives on HIS OWN computer, the same one that holds the Hub and founder keys, and on a USB; the awam
+  key goes the same way (his word: "AWAM KO BHI YEHI MILE GA"); never on the server copy alone, never on the Storage Box.
+
 ## OLD CODE READ BEFORE THIS PLAN (the new code joins it, never replaces it)
 - SQL E48 (org_attachment_blobs per company and SHA-256, mail_outbound_attachments, mail_attach_register, mail_attach_resolve, mail_attach_gc),
   E49 and E93 (size ceilings), E50 (inbound register), E201 package facts (25, 35, 45, 60, 100 MB), E245 (monthly transfer meter),
@@ -102,7 +111,9 @@ ATT-35 No technology word on any screen (only plain sentences: uploading, checki
 ATT-36 mail-attachments.ts and attach_glue.rs unfrozen ONLY for this step by his 05:50 words, refrozen after | docs/claude/CORE-UNFREEZE-OK.txt | BL-AWAM-ATT-36
 ATT-37 FOOTER TRUTH http_only_file_roads goes from 3 to 0 (mail single upload, appeal evidence upload, mail attachment download) | footer-truth.py | BL-AWAM-ATT-37
 ATT-39 Account export opens sealed files through the shared opener (R4) | server/rust/export_glue.rs | BL-AWAM-ATT-39
-ATT-40 Vault key safety: the key that wraps every file key has a second copy kept by his hands off the server; the sealer stays OFF until that copy is confirmed (R5) | docs/cursor-work/server/attroad-key.sh | BL-AWAM-ATT-40
+ATT-40 Vault key safety: the key that wraps every file key has a second copy on his own computer (the one that holds the Hub and founder keys) and a USB (D3); the sealer stays OFF until that copy is confirmed (R5) | docs/cursor-work/server/attroad-key.sh | BL-AWAM-ATT-40
+ATT-42 The old Bun sender is closed for every package before the sealer starts; mail goes out only through the engine (D2) | server/routes/mail.ts | BL-AWAM-ATT-42
+ATT-43 mail_glue.rs reads every stored file through the shared opener (D1, his 06:08 unfreeze word) | server/rust/mail_glue.rs | BL-AWAM-ATT-43
 ATT-41 Transfer meter counts the plain size of a sealed file (R6) | E279 | BL-AWAM-ATT-41
 ATT-38 Live proof on his server: a Basic-size and a Max-size file up and down with proof, a changed part refused, an old file downloaded with a built manifest, a sealed file on the Box that is not readable as plain | his paste + my live Chrome | BL-AWAM-ATT-38
 

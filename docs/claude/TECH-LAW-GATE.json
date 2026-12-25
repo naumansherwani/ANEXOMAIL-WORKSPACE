@@ -24384,8 +24384,8 @@
   {
    "id": "BL-AWAM-ATT-1",
    "file": "server/rust/attroad_core.rs",
-   "must": "K11.1 ATT-1",
-   "status": "planned",
+   "must": "pub fn root(part_sha256: &[String]) -> Option<String> {",
+   "status": "ok",
    "why": "K11.1 ATT-1: One shared pure module for the attachment road: part plan, part hashes, RFC 9162 leaves and inclusion proofs, seal and open format, served type, plain words (his 25 Dec 2026 05:50 word)"
   },
   {
@@ -24510,8 +24510,8 @@
   {
    "id": "BL-AWAM-ATT-19",
    "file": "server/rust/attroad_core.rs",
-   "must": "K11.1 ATT-19",
-   "status": "planned",
+   "must": "pub fn classify(first: &[u8], stored_len: u64) -> Stored {",
+   "status": "ok",
    "why": "K11.1 ATT-19: A sealed file starts with a fixed magic and version; every reader opens sealed and plain files during the move, never guesses (his 25 Dec 2026 05:50 word)"
   },
   {
@@ -24667,6 +24667,20 @@
    "must": "K11.1 ATT-41",
    "status": "planned",
    "why": "K11.1 ATT-41: meter counts the plain size (R6) (full sweep 25 Dec 06:0x)"
+  },
+  {
+   "id": "BL-AWAM-ATT-42",
+   "file": "server/routes/mail.ts",
+   "must": "K11.1 ATT-42",
+   "status": "planned",
+   "why": "K11.1 ATT-42: old Bun sender closed (D2) (his 06:08 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-43",
+   "file": "server/rust/mail_glue.rs",
+   "must": "K11.1 ATT-43",
+   "status": "planned",
+   "why": "K11.1 ATT-43: mail_glue opens sealed files (D1) (his 06:08 word)"
   }
  ]
 }
