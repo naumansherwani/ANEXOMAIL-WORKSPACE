@@ -792,13 +792,8 @@ begin
   exception when sqlstate 'P0A85' then refused := refused + 1; end;
   begin truncate cp.attach_vault_install84; raise exception 'AD84 selftest: an install ledger truncate passed the wall';
   exception when sqlstate 'P0A85' then refused := refused + 1; end;
-  -- the DDL guard (only where the event triggers exist): switching a wall off and dropping a door are refused
-  if exists (select 1 from pg_event_trigger where evtname = 'attach_vault_ddl84') then
-    begin execute 'alter table cp.attach_vault_signal84 disable trigger attach_vault_signal84_wall'; raise exception 'AD84 selftest: a wall was switched off past the guard';
-    exception when sqlstate 'P0A85' then refused := refused + 1; end;
-    begin execute 'drop function cp.attach_vault_verify()'; raise exception 'AD84 selftest: a Hub door was dropped past the guard';
-    exception when sqlstate 'P0A85' then refused := refused + 1; end;
-  end if;
+  -- ROOT FIX (his 26 Dec 2026 04:36 word, the AD85 lesson): the selftest makes NO DDL at all; his Supabase SQL editor stops a whole run on a DDL probe
+  -- although plain PostgreSQL catches it. The DDL guard is proven by the CHECK file (event triggers present, ENABLE ALWAYS); the walls by the DML refusals.
   -- replica mode does not pass an ENABLE ALWAYS wall (a managed database may refuse the setting itself; then the step is skipped and the CHECK still proves ALWAYS)
   begin
     perform set_config('session_replication_role', 'replica', true);

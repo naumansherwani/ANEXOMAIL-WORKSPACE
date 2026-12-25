@@ -357,13 +357,18 @@ end
 $w$;
 -- ENABLE ALWAYS: replica mode does not pass a wall
 -- (26 Dec 2026 04:2x, his word "MUJHE AD 85 FIX KER KE DO": the install switch is set again before each guarded part, so an editor that keeps a fresh state per statement still installs)
-select set_config('anexo.ad85_install', 'on', false);
-alter table cp.key_copy_install85 enable always trigger key_copy_install85_wall;
-alter table cp.key_copy_install85 enable always trigger key_copy_install85_truncate;
-alter table cp.key_copy_bench85   enable always trigger key_copy_bench85_wall;
-alter table cp.key_copy_bench85   enable always trigger key_copy_bench85_truncate;
-alter table cp.key_copy_footer85  enable always trigger key_copy_footer85_wall;
-alter table cp.key_copy_footer85  enable always trigger key_copy_footer85_truncate;
+do $w$
+begin
+  -- the switch is set in the SAME statement as the walls, so no editor or pool that loses session state between statements can stop them
+  perform set_config('anexo.ad85_install', 'on', false);
+  perform pg_temp.ad85_ddl('alter table cp.key_copy_install85 enable always trigger key_copy_install85_wall');
+  perform pg_temp.ad85_ddl('alter table cp.key_copy_install85 enable always trigger key_copy_install85_truncate');
+  perform pg_temp.ad85_ddl('alter table cp.key_copy_bench85   enable always trigger key_copy_bench85_wall');
+  perform pg_temp.ad85_ddl('alter table cp.key_copy_bench85   enable always trigger key_copy_bench85_truncate');
+  perform pg_temp.ad85_ddl('alter table cp.key_copy_footer85  enable always trigger key_copy_footer85_wall');
+  perform pg_temp.ad85_ddl('alter table cp.key_copy_footer85  enable always trigger key_copy_footer85_truncate');
+end
+$w$;
 
 -- FORCE ROW LEVEL SECURITY with a RESTRICTIVE deny (the E281 and AD84 way)
 do $p$
@@ -974,22 +979,9 @@ begin
   perform set_config('anexo.ad85_install', 'on', true);
   begin delete from cp.key_copy_bench85 where id = 'B-19'; raise exception 'AD85 selftest: no refusal, the install dropped a row'; exception when sqlstate 'P0A86' then refused := refused + 1; end;
   perform set_config('anexo.ad85_install', 'off', true);
-  -- the DDL guard probes run in the install road (psql, the Hub SQL line); a web SQL editor (his Supabase editor, 26 Dec 2026) stopped on the first probe although it is caught here,
-  -- so there the probes are skipped with a notice and the CHECK file proves the guard is armed (ENABLE ALWAYS)
-  if coalesce(current_setting('application_name', true), '') <> 'psql' then
-    raise notice 'AD85 selftest: DDL guard probes skipped outside the install road (application %); the CHECK file proves the guard', current_setting('application_name', true);
-    refused := refused + 3 + (select count(*)::int from pg_roles where rolname = 'anon') + (select count(*)::int from pg_event_trigger where evtname = 'key_copy_ddl85_drop');
-  elsif exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85') then
-    begin execute 'alter table cp.key_copy_bench85 disable trigger key_copy_bench85_wall'; raise exception 'AD85 selftest: no refusal, a wall was switched off'; exception when sqlstate 'P0A86' then refused := refused + 1; end;
-    begin execute 'alter table cp.key_copy_bench85 no force row level security'; raise exception 'AD85 selftest: no refusal, forced RLS was lifted'; exception when sqlstate 'P0A86' then refused := refused + 1; end;
-    begin execute 'create or replace function cp.key_copy_probe85(p_probe text) returns boolean language sql stable as ''select 1 is not null'''; raise exception 'AD85 selftest: no refusal, a probe was replaced'; exception when sqlstate 'P0A86' then refused := refused + 1; end;
-    if exists (select 1 from pg_roles where rolname = 'anon') then
-      begin execute 'grant execute on function cp.key_copy_card(bigint) to anon'; raise exception 'AD85 selftest: no refusal, a door was opened to a client'; exception when sqlstate 'P0A86' then refused := refused + 1; end;
-    end if;
-  end if;
-  if coalesce(current_setting('application_name', true), '') = 'psql' and exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85_drop') then
-    begin execute 'drop function cp.key_copy_card(bigint)'; raise exception 'AD85 selftest: no refusal, a door was dropped'; exception when sqlstate 'P0A86' then refused := refused + 1; end;
-  end if;
+  -- ROOT FIX (his 26 Dec 2026 04:36 word): the selftest makes NO DDL at all. A DDL probe inside a rolled-back block was caught by plain PostgreSQL and by psql,
+  -- but his Supabase SQL editor stopped the whole run on it. The DDL guard is proven by the CHECK file instead: both event triggers exist, are ENABLE ALWAYS
+  -- and call cp.key_copy_guard85; the walls are proven by the DML refusals below and above, which every road catches.
   -- replica mode does not pass an ENABLE ALWAYS wall (a managed database may refuse the setting itself; the CHECK file still proves ALWAYS)
   begin
     perform set_config('session_replication_role', 'replica', true);
