@@ -1,5 +1,6 @@
 {
  "_why": "RATCHET (founder 11 Nov 2026 04:33, 'forever solution'): raw network calls in the founder UI may only go DOWN. Rule 52: browser -> Rust WASM kernel -> WebTransport/HTTP3; fetch is a FALLBACK only. K8d takes this to the fallback-only count. rules-gate fails when the count rises, warns when it falls (lower the number).",
  "raw_network_calls": 7,
- "awam_old_road_paths": 583
+ "awam_old_road_paths": 520,
+ "_ai_apart": "his 25 Dec 2026 05:26 word: the AI product (docs/claude/AI-PRODUCT-FILES.json, 63 old paths) is never counted in the human awam number; 583 -> 520"
 }

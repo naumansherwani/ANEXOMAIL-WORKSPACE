@@ -46,3 +46,9 @@ SHA-256 AND SHA-512, RFC 9162 root, signed head, Business and above) and P7.1 (c
 For the awam mail attachment the open part is: (1) a WebTransport download door with the same per-chunk checks, (2) the single upload of every
 package on the same WebTransport road, (3) appeal evidence the same. Awam, founder and Hub code stay apart: the pattern is copied, never imported.
 Gate FOOTER TRUTH counts it (Backend Engine line, http_only_file_roads = 3 today).
+
+## HIS 25 Dec 2026 05:26 WORD: AI ALAG (STANDING)
+"AI KO SAB SE PEHLE ALAG KER DO. YEH HUMAN PRODUCT MAIN NAHI ATA HAI ... AINDA YEH HUMAN MAIN COUNT NAHI HO."
+Done (K11.0): the AI product files are named in docs/claude/AI-PRODUCT-FILES.json (17 files, 63 old paths) and are counted apart by footer-truth.py
+and package-table.py; the human (awam) old road is now 405 (S1), the K11 line 520 = 405 awam + 115 ANEXOChat. The gate refuses a human file in that list.
+The K11 work rows K11.0 to K11.6 are in docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md (order row 3b).

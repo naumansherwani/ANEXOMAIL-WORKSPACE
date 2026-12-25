@@ -7,7 +7,7 @@ step that gives an endpoint its Rust twin changes its CSV row to RUST-FIRST with
 procedure name in the same commit. Business Premium and Business Max add no endpoint
 of their own, so their two lines are fixed text (his decided wording).
 """
-import csv, os, re, sys
+import csv, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 CSV = os.path.join(ROOT, "docs", "claude", "ENDPOINT-PACKAGE-MAP.csv")
@@ -48,6 +48,18 @@ def counts(path=CSV):
     counts.names = names
     return c
 
+def _is_ai(path):
+    """AI product files (his 25 Dec 2026 05:26 word: "AI KO SAB SE PEHLE ALAG KER DO. YEH HUMAN PRODUCT MAIN NAHI ATA HAI ... AINDA YEH HUMAN MAIN
+    COUNT NAHI HO"). Only the files named in docs/claude/AI-PRODUCT-FILES.json leave the human count, by name, so no human file can escape by a rename."""
+    rel = os.path.relpath(path, ROOT).replace("\\", "/")
+    return rel in _ai_files()
+
+_AI = None
+def _ai_files():
+    global _AI
+    if _AI is None:
+        _AI = set(json.load(open(os.path.join(ROOT, "docs/claude/AI-PRODUCT-FILES.json")))["files"])
+    return _AI
 def old_road():
     """K11 (25 Dec 2026): how many places in the awam browser code still name an old-server path (/api/...), comments, tests and founder files left out."""
     total, files_n = 0, 0
@@ -55,6 +67,8 @@ def old_road():
         for f in files:
             if not f.endswith((".ts", ".tsx")) or ".test." in f or "founder" in f.lower():
                 continue
+            if _is_ai(os.path.join(d, f)):
+                continue  # his 25 Dec 05:26 word: the AI product is never counted in the human (awam) product
             with open(os.path.join(d, f), encoding="utf-8", errors="ignore") as fh:
                 text = re.sub(r"(?m)^\s*//.*$", "", re.sub(r"/\*[\s\S]*?\*/", "", fh.read()))
             n = len(re.findall(r"""["'`]/api/""", text))
@@ -88,7 +102,13 @@ def table(path=CSV):
     if tr:
         out.append(f"Trial\t{tr}\t0\t{tr} (purana trial, sab se aakhir mein naye sire se, his word)")
     n, f = old_road()
-    out.append(f"K11 KHULA: awam code mein purane server ke raaste abhi {n} jagah ({f} files) par likhe hain; footer ka vaada is par poora GREEN nahi jab tak yeh 0 na ho")
+    out.append(f"K11 KHULA: awam code mein purane server ke raaste abhi {n} jagah ({f} files) par likhe hain (ANEXOChat shamil, AI product alag); footer ka vaada is par poora GREEN nahi jab tak yeh 0 na ho")
+    try:
+        import csv as _csv
+        _ai = sum(1 for r in _csv.DictReader(open(path)) if r.get("starts_at") == "ai_soon")
+    except OSError:
+        _ai = 0
+    out.append(f"AI PRODUCT ALAG (his 25 Dec 05:26 word: human product mein kabhi count nahi): {_ai} endpoints, kisi human package mein nahi")
     return "\n".join(out)
 
 if __name__ == "__main__":

@@ -1,0 +1,22 @@
+{
+ "_why": "AI PRODUCT FILES (his 25 Dec 2026 05:26 word: 'AI KO SAB SE PEHLE ALAG KER DO. YEH HUMAN PRODUCT MAIN NAHI ATA HAI ... AINDA YEH HUMAN MAIN COUNT NAHI HO'). These files are the AI product; footer-truth.py and package-table.py count them apart, never in the human (awam) number. A file leaves the human count ONLY by being written here by name; rules-gate FOOTER TRUTH refuses a name here that is not an AI file, and a removed name that still exists.",
+ "files": [
+  "src/components/app/ai/AiBits.tsx",
+  "src/lib/ai-automation.ts",
+  "src/lib/ai-billing.ts",
+  "src/lib/ai-credits.ts",
+  "src/lib/ai-packages.ts",
+  "src/lib/ai-studio.ts",
+  "src/lib/ai-workspace.ts",
+  "src/lib/knowledge.ts",
+  "src/routes/ai.tsx",
+  "src/routes/ai_.automation.tsx",
+  "src/routes/ai_.credits.tsx",
+  "src/routes/ai_.knowledge.tsx",
+  "src/routes/ai_.studio.tsx",
+  "src/routes/app.ai-center.tsx",
+  "src/routes/app.ai.credits.tsx",
+  "src/routes/app.ai.index.tsx",
+  "src/routes/app.settings.ai.tsx"
+ ]
+}

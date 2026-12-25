@@ -773,6 +773,19 @@ try:
         _ftopen = [x["where"] for x in _ftrows if x["count"]]
         if _ftopen and re.search(r"(K11|FOOTER (KA )?(VAADA|PROMISE)|FOOTER TECHNOLOGY)[^.]{0,60}(= ?GREEN|IS GREEN|FULLY GREEN|POORA GREEN)", _new, re.I):
             fail("FOOTER TRUTH", f"the newest record calls K11 or the footer promise GREEN while these footer lines are still KHULI: {', '.join(_ftopen)}")
+    # AI PRODUCT APART (his 25 Dec 2026 05:26 word: "AI ... HUMAN PRODUCT MAIN NAHI ATA HAI ... AINDA YEH HUMAN MAIN COUNT NAHI HO"): only the files
+    # named in docs/claude/AI-PRODUCT-FILES.json leave the human count; a name there must be a real AI file (an ai-, ai., ai_., app.ai name,
+    # knowledge.ts or components/app/ai), never a human file hidden by a rename; both measures must use that one list.
+    _aif = json.load(open("docs/claude/AI-PRODUCT-FILES.json"))["files"]
+    for _a in _aif:
+        _ab = os.path.basename(_a).lower()
+        if not (_ab.startswith(("ai-", "ai.", "ai_.", "app.ai")) or _ab in ("app.settings.ai.tsx", "knowledge.ts") or "/components/app/ai/" in _a.lower()):
+            fail("FOOTER TRUTH", f"{_a} is in AI-PRODUCT-FILES.json but is not an AI product file: a human file never leaves the human count")
+        elif not os.path.exists(_a):
+            fail("FOOTER TRUTH", f"{_a} is in AI-PRODUCT-FILES.json but the file does not exist: take the name out of the list")
+    for _mf in ("docs/cursor-work/server/footer-truth.py", "docs/cursor-work/server/package-table.py"):
+        if "AI-PRODUCT-FILES.json" not in open(_mf, errors="ignore").read():
+            fail("FOOTER TRUTH", f"{_mf} must take the AI product files from docs/claude/AI-PRODUCT-FILES.json (one list, AI never in the human count)")
     if "footer-truth.py" not in open("docs/cursor-work/server/tech-first.sh", errors="ignore").read():
         fail("FOOTER TRUTH", "tech-first.sh must print the footer truth table (after every compaction the counts are the first thing read)")
 except (OSError, KeyError, ValueError) as _e:

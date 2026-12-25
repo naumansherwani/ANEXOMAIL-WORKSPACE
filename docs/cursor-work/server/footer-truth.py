@@ -31,6 +31,18 @@ def is_chat(path):
     p = path.replace("\\", "/").lower()
     return "/chat" in p or "chat-" in os.path.basename(p) or "anexochat" in p or "/call" in p
 
+def is_ai(path):
+    """AI product files (his 25 Dec 2026 05:26 word: "AI KO SAB SE PEHLE ALAG KER DO. YEH HUMAN PRODUCT MAIN NAHI ATA HAI ... AINDA YEH HUMAN MAIN
+    COUNT NAHI HO"). Only the files named in docs/claude/AI-PRODUCT-FILES.json leave the human count, by name, so no human file can escape by a rename."""
+    rel = os.path.relpath(path, ROOT).replace("\\", "/")
+    return rel in _ai_files()
+
+_AI = None
+def _ai_files():
+    global _AI
+    if _AI is None:
+        _AI = set(json.load(open(os.path.join(ROOT, "docs/claude/AI-PRODUCT-FILES.json")))["files"])
+    return _AI
 def awam_sources():
     """(path, code without comments) of every awam browser file; tests and founder files left out."""
     for d, _, files in os.walk(os.path.join(ROOT, "src")):
@@ -53,9 +65,15 @@ def signed_rules():
 def measure():
     pre, exact = signed_rules()
     unsigned, other, old_awam, old_chat, http_file, http_file_chat = set(), set(), 0, 0, 0, 0
+    old_ai, ai_files = 0, 0
     for p, text in awam_sources():
         chat = is_chat(p)
         n_old = len(re.findall(r"""["'`]/api/""", text))
+        if is_ai(p):
+            old_ai += n_old; ai_files += 1
+            for m in re.findall(r"""\brpc(?:OrRest|Verified)?(?:<[^()]*?>)?\(\s*["'`]([a-z][A-Za-z0-9_.]*)["'`]""", text):
+                other.add(m)
+            continue
         # a file road that never tries WebTransport: an XHR upload, or a fetch of a /file/ download door
         n_file = len(re.findall(r"new XMLHttpRequest\(", text)) + len(re.findall(r"fetch\(\s*`[^`]*/file/(?:download|attach/get)", text))
         if chat:
@@ -76,7 +94,7 @@ def measure():
     return {
         "kernel_unsigned_doors": len(unsigned), "_unsigned_names": sorted(unsigned),
         "old_road_awam": old_awam, "http_only_file_roads": http_file, "wimse_not_enforced": wimse_open,
-        "other_side_unsigned_doors": len(other), "anexochat_old_road": old_chat, "anexochat_http_only_file_roads": http_file_chat,
+        "other_side_unsigned_doors": len(other), "ai_product_old_road": old_ai, "anexochat_old_road": old_chat, "anexochat_http_only_file_roads": http_file_chat,
     }
 
 # which measure decides which footer line (key = the footer's own "where" text). A footer line with no entry here FAILS the gate:
@@ -136,7 +154,7 @@ def main():
         parts = ", ".join(f"{k}={v}" for k, v in x["parts"].items())
         print(f"  {x['where']:<24} | {x['state']:<12} | {parts or '-'} | {x['note']}")
     print(f"  APNI BARI (P11, his word)  | ANEXOChat old-server paths {m['anexochat_old_road']}, ANEXOChat file roads on HTTP only {m['anexochat_http_only_file_roads']}; Media over QUIC not in code")
-    print(f"  ALAG SIDE (AI product, founder pages) | unsigned doors {m['other_side_unsigned_doors']} (shown, not in the awam count)")
+    print(f"  ALAG SIDE: AI PRODUCT (his 05:26 word, never human) | old-server paths {m['ai_product_old_road']}; AI and founder unsigned doors {m['other_side_unsigned_doors']} (shown, never in the awam count)")
     print("  " + summary(r))
     if m["_unsigned_names"]:
         print("  unsigned doors: " + ", ".join(m["_unsigned_names"]))
