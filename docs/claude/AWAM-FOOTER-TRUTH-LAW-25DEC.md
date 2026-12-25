@@ -16,3 +16,10 @@ MEASURED the code against each footer line, so at 04:45 nine gaps came out. From
    not carry the exact line of `footer-truth.py --summary`; a record calls K11 or the footer promise GREEN while a line is KHULI.
 5. tech-first.sh prints the table right under the footer after every compaction, restart and clear.
 6. A footer line is SACH only at count 0 with his paste or my live Chrome. K11 = bring every count to 0 (S1 to S9), discussed with him first.
+
+## RULE 52 IS SOURCE OF TRUTH TOO (his 25 Dec 2026 05:33 word: "AB SE FOOTER AUR RULE 52 SOURCE OF TRUTH HAI GATES KO RULE 52 SARA DAI DO")
+footer-truth.py also reads EVERY entry of docs/claude/RULE-52-COMBO-LAW-24NOV.md (all of them, from the first) and counts those not proven in real
+code now (a gate id that is ok, points at a code file and whose text is really there; or NOT APPLIED with his reason). Today 7 of 70 are not proven
+(five old Hub entries of 5 and 6 Dec and two awam ORG-S3 research entries of 12 Dec). The count is in the FOOTER-TRUTH line (r52=n), only goes
+down, and rises when a proven entry's code is removed. The LIVE TECHNOLOGY LIST of the same file is held by the gate check TECH STACK REGISTRY.
+## AI APART (his 25 Dec 2026 05:26 word): the AI product files named in docs/claude/AI-PRODUCT-FILES.json are never in the human count.

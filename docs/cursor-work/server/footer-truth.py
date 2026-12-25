@@ -62,6 +62,29 @@ def signed_rules():
             names.update(re.findall(r'"/rpc/([^"]+)"', line))
     return {n for n in names if n.endswith(".")}, {n for n in names if not n.endswith(".")}
 
+def rule52_unproven():
+    """RULE 52 = SOURCE OF TRUTH with the footer (his 25 Dec 2026 05:33 word: "AB SE FOOTER AUR RULE 52 SOURCE OF TRUTH HAI GATES KO RULE 52 SARA
+    DAI DO"). Every ENTRY of docs/claude/RULE-52-COMBO-LAW-24NOV.md (all of them, from the first) must be proven in real code NOW: one of its gate ids is
+    ok in TECH-LAW-GATE.json, points at a code file (never .md) and its text is really in that file; or the entry says NOT APPLIED with his reason.
+    The LIVE TECHNOLOGY LIST of the same file is held by the gate check TECH STACK REGISTRY. Returns the entries that are not proven."""
+    g = {c["id"]: c for c in json.load(open(os.path.join(ROOT, "docs/claude/TECH-LAW-GATE.json")))["checks"]}
+    out = []
+    for l in open(os.path.join(ROOT, "docs/claude/RULE-52-COMBO-LAW-24NOV.md"), errors="ignore").read().splitlines():
+        if not re.match(r"^\s*(?:-\s*)?[A-Z]+(?:-[A-Z]+)* ENTRY\b", l):
+            continue
+        if "NOT APPLIED" in l and "WHERE IT BECAME CODE" not in l:
+            continue
+        ok = False
+        for i in re.findall(r"((?:[A-Z0-9]+-)+\d+)", l):
+            c = g.get(i)
+            f = c and os.path.join(ROOT, c.get("file", ""))
+            if c and c.get("status") == "ok" and c.get("must") and not c["file"].endswith(".md") and os.path.exists(f) and c["must"] in open(f, errors="ignore").read():
+                ok = True
+                break
+        if not ok:
+            out.append(l.strip().lstrip("- ")[:60])
+    return out
+
 def measure():
     pre, exact = signed_rules()
     unsigned, other, old_awam, old_chat, http_file, http_file_chat = set(), set(), 0, 0, 0, 0
@@ -94,6 +117,7 @@ def measure():
     return {
         "kernel_unsigned_doors": len(unsigned), "_unsigned_names": sorted(unsigned),
         "old_road_awam": old_awam, "http_only_file_roads": http_file, "wimse_not_enforced": wimse_open,
+        "rule52_unproven": len(rule52_unproven()), "_rule52_names": rule52_unproven(),
         "other_side_unsigned_doors": len(other), "ai_product_old_road": old_ai, "anexochat_old_road": old_chat, "anexochat_http_only_file_roads": http_file_chat,
     }
 
@@ -127,7 +151,7 @@ def summary(r=None):
     """The one line every record must carry, word for word (the gate compares it)."""
     r = r or rows()[0]
     g = {x["where"]: x["count"] for x in r}
-    return f"FOOTER-TRUTH: kernel={g.get('Built into your browser')} road={g.get('Backend Engine')} wimse={g.get('Advance Network Layer')} sach={sum(1 for x in r if x['state'] == 'SACH')}/{len(r)}"
+    return f"FOOTER-TRUTH: kernel={g.get('Built into your browser')} road={g.get('Backend Engine')} wimse={g.get('Advance Network Layer')} sach={sum(1 for x in r if x['state'] == 'SACH')}/{len(r)} r52={len(rule52_unproven())}"
 
 def main():
     r, m = rows()
@@ -155,6 +179,7 @@ def main():
         print(f"  {x['where']:<24} | {x['state']:<12} | {parts or '-'} | {x['note']}")
     print(f"  APNI BARI (P11, his word)  | ANEXOChat old-server paths {m['anexochat_old_road']}, ANEXOChat file roads on HTTP only {m['anexochat_http_only_file_roads']}; Media over QUIC not in code")
     print(f"  ALAG SIDE: AI PRODUCT (his 05:26 word, never human) | old-server paths {m['ai_product_old_road']}; AI and founder unsigned doors {m['other_side_unsigned_doors']} (shown, never in the awam count)")
+    print(f"  RULE 52 (source of truth) | {'SACH' if not m['rule52_unproven'] else 'KHULI ' + str(m['rule52_unproven'])} | entries not proven in code now: " + "; ".join(n[:40] for n in m["_rule52_names"]))
     print("  " + summary(r))
     if m["_unsigned_names"]:
         print("  unsigned doors: " + ", ".join(m["_unsigned_names"]))
