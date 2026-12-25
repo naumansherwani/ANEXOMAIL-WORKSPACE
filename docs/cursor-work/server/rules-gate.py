@@ -876,8 +876,31 @@ try:
 except OSError as _e:
     fail("MANAGED DATABASE SAFE", f"the check could not read a staged E-file: {_e}")
 
+# LV13 BITCOIN BENCHMARK (his 25 Dec 2026 21:52 word: "BENCHMARK HAI KE CRPTY BITCION SE ANEXOMAIL KO AGAY LEKE JANA HAI ... YEH CLAIM NAHI HOGA YEH SACH HOGA"): every row keeps a read source and a state; a LIVE row must be found in its code now; LV-13 is never GREEN while a row is LV13.
+_lv13 = "docs/claude/LV13-HUB-KEY-COPY-CARD-CHECKLIST-25DEC.md"
+if os.path.exists(_lv13):
+    _lt = open(_lv13, encoding="utf-8").read()
+    if "BENCHMARK HAI KE CRPTY BITCION SE ANEXOMAIL KO AGAY LEKE JANA HAI" not in _lt:
+        fail("LV13 BITCOIN BENCHMARK", f"{_lv13} lost his 21:52 words")
+    _lrows = re.findall(r"^\| (B-\d+) \|(.*)$", _lt, re.M)
+    _lids = {r[0] for r in _lrows}
+    for _n in range(1, 13):
+        if f"B-{_n}" not in _lids:
+            fail("LV13 BITCOIN BENCHMARK", f"row B-{_n} was dropped from {_lv13} (rows only grow)")
+    _l13open = False
+    for _id, _rest in _lrows:
+        _c = [x.strip() for x in _rest.split("|")]
+        if len(_c) < 7 or not _c[2].startswith("http") or _c[4] not in ("LIVE", "LV14", "LV13") or " :: " not in _c[5]:
+            fail("LV13 BITCOIN BENCHMARK", f"{_id}: needs a read source URL, a state LIVE/LV14/LV13 and a code needle"); continue
+        _f, _nd = _c[5].split(" :: ", 1)
+        if _c[4] == "LV13": _l13open = True
+        if _c[4] == "LIVE" and (not os.path.exists(_f) or _nd not in open(_f, encoding="utf-8", errors="ignore").read()):
+            fail("LV13 BITCOIN BENCHMARK", f"{_id} says Live but '{_nd}' is not in {_f}: no claim without code")
+    if _l13open and re.search(r"LV-13 (=|IS) GREEN", open("CLAUDE.md", encoding="utf-8").read()[:200000]):
+        fail("LV13 BITCOIN BENCHMARK", "a record calls LV-13 GREEN while a benchmark row is still LV13")
+
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

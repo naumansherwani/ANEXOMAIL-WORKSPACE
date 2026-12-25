@@ -1,0 +1,128 @@
+<title>Key copy card demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#eef3fb;--ink:#10213f;--mute:#4a5f86;--line:rgba(30,53,87,.2);--glass:rgba(255,255,255,.78);--acc:#2c4f93;--ok:#17804a;--warn:#a86a00;--bad:#b3261e;--chip:rgba(44,79,147,.08);--side:#dfe8f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070f22;--ink:#E8EEF9;--mute:#9FB3D6;--line:rgba(160,200,255,.16);--glass:rgba(12,22,46,.62);--acc:#8FB8FF;--ok:#5fd39a;--warn:#f0b54a;--bad:#ff8a80;--chip:rgba(143,184,255,.12);--side:#0b1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070f22;--ink:#E8EEF9;--mute:#9FB3D6;--line:rgba(160,200,255,.16);--glass:rgba(12,22,46,.62);--acc:#8FB8FF;--ok:#5fd39a;--warn:#f0b54a;--bad:#ff8a80;--chip:rgba(143,184,255,.12);--side:#0b1630;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:18px 14px}
+.side b{display:block;font-size:12px;letter-spacing:.14em;color:var(--mute);margin:14px 8px 6px}
+.side a{display:flex;min-height:40px;align-items:center;padding:0 10px;border-radius:10px;color:inherit;text-decoration:none;opacity:.75}
+.side a.on{background:var(--chip);opacity:1;font-weight:600;border:1px solid var(--line)}
+main{padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));min-width:0;max-width:1100px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 14px}
+.dkv{display:grid;gap:14px;margin-top:14px}.dkv-box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);min-width:0;overflow-wrap:anywhere}
+.dkv-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.old{opacity:.55}.old p{margin:0;color:var(--mute)}
+.new{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);margin-left:8px;letter-spacing:.06em;vertical-align:middle}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.state{font-size:18px;font-weight:650}.state[data-o=healthy]{color:var(--ok)}.state[data-o=watch]{color:var(--warn)}.state[data-o=attention]{color:var(--bad)}.state[data-o=not_ready]{color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button,.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--chip);font-weight:600}
+.btn{border-color:var(--acc);background:var(--chip)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.place{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.place .n{font-size:12px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.place .v{font-weight:600;margin-top:4px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.why{font-size:12px;color:var(--mute);margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.k{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.k .n{font-size:12px;color:var(--mute)}.k .v{font-size:16px;font-weight:600}
+.bar{height:6px;border-radius:6px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.sig{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sig li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.sig li[data-on=true]{border-color:var(--warn)}.sig li[data-l=critical][data-on=true]{border-color:var(--bad)}
+.lv{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-right:8px}
+.lv.critical{color:var(--bad);border-color:var(--bad)}.lv.high{color:var(--warn);border-color:var(--warn)}.lv.info{color:var(--mute)}
+details summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+.res{margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.res.ok{border-color:var(--ok)}.res.bad{border-color:var(--bad)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}td:first-child{white-space:nowrap}th,td{border-bottom:1px solid var(--line);text-align:left;padding:8px;vertical-align:top}th{color:var(--mute);font-weight:600}
+.st{white-space:nowrap;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid}.st.LIVE{color:var(--ok);border-color:var(--ok)}.st.LV14{color:var(--warn);border-color:var(--warn)}.st.LV13{color:var(--acc);border-color:var(--acc)}
+.chart{display:flex;gap:3px;align-items:flex-end;height:60px;margin-top:10px}.chart i{flex:1;background:var(--chip);border-top:2px solid var(--acc);min-height:2px}
+input[type=range]{width:100%;min-height:44px}
+.note{font-size:12px;color:var(--mute)}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.three{grid-template-columns:1fr}}
+</style>
+<div class="app">
+<nav class="side" aria-label="Hub sidebar"><div style="font-weight:700;letter-spacing:.12em;padding:0 8px">RESOLUTION HUB</div>
+<b>WORK</b><a href="#">Dashboard</a><a href="#">Bridge</a><a href="#">Customers and Plans</a><a href="#">Deliverability</a><a href="#">Managed Move-In</a>
+<b>CHAIRMAN</b><a class="on" href="#">Security Vault</a><a href="#">Anexo Team</a><a href="#">Settings</a></nav>
+<main>
+<h1>Security Vault</h1><p class="sub">Demo of one new box for LV-13. The boxes above it are the screens you already have; they stay exactly as they are.</p>
+<div class="dkv">
+<section class="dkv-box old"><h3>Security (existing)</h3><p>Sessions, device binding and the passkey lock, unchanged.</p></section>
+<section class="dkv-box old"><h3>Key log (existing)</h3><p>Unchanged.</p></section>
+<section class="dkv-box old"><h3>Security key vault (existing)</h3><p>Unchanged.</p></section>
+
+<section class="dkv-box new" id="card"><h3>Attachment key copy <span class="tag">NEW, LV-13</span></h3>
+<div class="head"><div><div class="state" id="state"></div><div class="note" id="reason"></div></div>
+<div class="seg" role="group" aria-label="Show a state" id="seg"></div></div>
+<p class="note" style="margin:8px 0 0">Today (live) is what your database answered in the last look line: not ready, no copy yet, no machine, 0 alerts, ledger verifies. The other buttons only show how the card looks in those states.</p>
+
+<div class="three" id="three"></div>
+<div class="grid" id="grid"></div>
+
+<div class="dkv-box" style="margin-top:12px"><h3>Signals</h3><p class="note" style="margin:0 0 8px">17 signals from the database registry: 11 that the key copy itself opens and 6 that the Hub works out. Open the ones that are on to see what to do.</p><ul class="sig" id="sig"></ul></div>
+
+<div class="dkv-box" style="margin-top:12px"><h3>Alerts, last 30 days</h3><div class="chart" id="chart" aria-label="alerts per day"></div><p class="note" id="chartnote"></p></div>
+
+<div class="dkv-box" style="margin-top:12px"><h3>Look back</h3><p class="note" style="margin:0">What this card would have shown at an earlier time, rebuilt from the append-only ledger (up to 400 days back).</p>
+<input type="range" min="0" max="30" value="0" id="asof" aria-label="days back"><div id="asoftext"></div></div>
+
+<div class="dkv-box" style="margin-top:12px"><h3>Check it yourself</h3>
+<p class="note" style="margin:0 0 8px">The database sends this answer together with its SHA-256 and SHA-512. The button below works both out again in this browser and compares them. Turn on Change one letter to see a changed answer get caught.</p>
+<div class="seg"><button class="btn" id="verify">Check both fingerprints</button><button id="tamper" aria-pressed="false">Change one letter</button></div>
+<div id="vres"></div>
+<details style="margin-top:8px"><summary>See the answer body</summary><pre class="mono" id="body" style="white-space:pre-wrap"></pre></details></div>
+
+<div class="dkv-box" style="margin-top:12px"><h3>Compared with Bitcoin key custody</h3>
+<p class="note" style="margin:0 0 8px">Each line names what Bitcoin key custody does today, with its source, what this key copy does, and whether that part is live now. Nothing here is a claim the code does not back: a line marked Live is checked by the commit gate against the real code.</p>
+<div class="tablewrap"><table id="bench"><thead><tr><th>#</th><th>What</th><th>Bitcoin today</th><th>Anexomail key copy</th><th>State</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Live = in your database now (E281, AD84). After LV-14 = the engine half that makes and checks the copy. LV-13 code = this card when it is built.</p></div>
+</section>
+</div></main></div>
+<script>
+const SIG=[{"key": "vault.missing", "src": "alert", "level": "critical", "sort": 10, "label": "Supabase Vault is not reachable", "runbook": "Check the Supabase project; the engine retries by itself; no key leaves the server meanwhile."}, {"key": "copy.missing", "src": "alert", "level": "critical", "sort": 20, "label": "No proven sealed copy of the vault key", "runbook": "The engine makes the copy by itself on its next round; watch for copy.proven in the ledger."}, {"key": "copy.mismatch", "src": "alert", "level": "critical", "sort": 30, "label": "The copy on the Storage Box is not the recorded one", "runbook": "The engine writes a new version and proves it; the old Vault secret goes only after the new copy is proven."}, {"key": "test.failed", "src": "alert", "level": "critical", "sort": 40, "label": "The monthly open test failed", "runbook": "The lock key did not open the copy in memory; the engine writes a new version."}, {"key": "reads.limit", "src": "alert", "level": "critical", "sort": 50, "label": "Too many lock key reads in 24 hours", "runbook": "Reads stop until the window passes; look at the ledger lines read.recovery and read.test."}, {"key": "check.late", "src": "alert", "level": "high", "sort": 60, "label": "The daily hash check is late", "runbook": "The engine machine has not proved itself; look at the server and the engine journal."}, {"key": "test.late", "src": "alert", "level": "high", "sort": 70, "label": "The monthly open test is late", "runbook": "The engine runs it on its next round; if it stays late, look at the engine journal."}, {"key": "machine.enrolled", "src": "alert", "level": "high", "sort": 80, "label": "A new engine machine was enrolled", "runbook": "Expected only after the old server died; it becomes usable after the silent hours and the hold."}, {"key": "machine.refused", "src": "alert", "level": "critical", "sort": 45, "label": "An engine machine or a proof was refused", "runbook": "Someone tried a second machine or a wrong proof; the old machine stays the only one."}, {"key": "vault.read", "src": "alert", "level": "info", "sort": 100, "label": "The lock key was read", "runbook": "Monthly test (info) or automatic recovery (high); every read is one ledger line."}, {"key": "rotate.due", "src": "alert", "level": "info", "sort": 110, "label": "The lock key is due for rotation", "runbook": "The engine writes a new version; the old one is retired after the new copy is proven."}, {"key": "ledger.broken", "src": "derived", "level": "critical", "sort": 15, "label": "The key copy ledger does not verify", "runbook": "A line of the E281 ledger was changed outside its door; keep the database as it is and compare the heads with the last known good heads."}, {"key": "switch.mismatch", "src": "derived", "level": "critical", "sort": 25, "label": "The sealer switch and the copy disagree", "runbook": "The E279 key-copy switch says confirmed while no proven copy exists, or the other way round; the engine proves a copy again before any sealing."}, {"key": "check.overdue", "src": "derived", "level": "high", "sort": 65, "label": "The daily hash check is overdue now", "runbook": "Computed from the last check line; the engine opens check.late on its next round; look at the engine journal if it stays."}, {"key": "test.overdue", "src": "derived", "level": "high", "sort": 75, "label": "The monthly open test is overdue now", "runbook": "Computed from the last test line; the engine opens test.late on its next round."}, {"key": "hold.active", "src": "derived", "level": "info", "sort": 85, "label": "A new engine machine is waiting out its hold", "runbook": "Normal after a new machine; it can read the lock key only after the silent hours and the hold have passed."}, {"key": "rotate.overdue", "src": "derived", "level": "info", "sort": 115, "label": "Rotation of the lock key is overdue now", "runbook": "Computed from the date the copy was proven; the engine opens rotate.due and writes a new version."}];
+const STATES={
+ live:{label:"Today (live)",o:"not_ready",reason:"No proven sealed copy yet. The engine half (LV-14) makes the first one.",copy:false,machine:false,hold:0,vault:true,ledger:true,check:null,test:null,rot:null,reads:0,open:["copy.missing"],derived:[]},
+ healthy:{label:"Healthy",o:"healthy",reason:"Copy proven, checked today, tested this month.",copy:true,machine:true,hold:0,vault:true,ledger:true,check:2,test:9,rot:171,reads:1,open:[],derived:[]},
+ watch:{label:"Watch",o:"watch",reason:"A new engine machine is waiting out its hold.",copy:true,machine:true,hold:22,vault:true,ledger:true,check:5,test:12,rot:160,reads:0,open:["machine.enrolled"],derived:["hold.active"]},
+ attention:{label:"Attention",o:"attention",reason:"The copy on the Storage Box is not the recorded one.",copy:true,machine:true,hold:0,vault:true,ledger:true,check:30,test:40,rot:20,reads:13,open:["copy.mismatch","reads.limit"],derived:["check.overdue","test.overdue"]}};
+const WORD={not_ready:"Not ready",healthy:"Healthy",watch:"Watch",attention:"Needs attention"};
+let cur="live",tamper=false;
+const $=id=>document.getElementById(id);
+function seg(){$("seg").innerHTML="";for(const k in STATES){const b=document.createElement("button");b.textContent=STATES[k].label;b.setAttribute("aria-pressed",k===cur);b.onclick=()=>{cur=k;draw()};$("seg").appendChild(b)}}
+function body(s){return JSON.stringify({schema:"ad84.v2",outcome:s.o,census:{copy_current:s.copy,machine_live:s.machine,machine_on_hold:s.hold>0,vault_present:s.vault,ledger_ok:s.ledger,alerts_open:s.open.length},budget:{reads_24h:s.reads,reads_per_day:12,reads_left:Math.max(12-s.reads,0)},hold:{on_hold:s.hold>0,usable_in_minutes:s.hold||null},signals:[...s.open,...s.derived]})}
+function hrs(h){return h==null?"Not yet":h<24?h+" h ago":Math.round(h/24)+" days ago"}
+function draw(){const s=STATES[cur];seg();
+ $("state").textContent=WORD[s.o];$("state").dataset.o=s.o;$("reason").textContent=s.reason;
+ const P=[["Server","Vault key on the Hetzner server",s.copy?"ok":"",s.copy?"Present, file 0600":"Waits for the first copy","Only the engine reads it."],
+  ["Storage Box","Sealed copy (AES-256-GCM)",s.open.includes("copy.mismatch")?"bad":s.copy?"ok":"",s.open.includes("copy.mismatch")?"Does not match the record":s.copy?"Matches SHA-256 and SHA-512":"No copy yet","Useless alone: it needs the lock."],
+  ["Supabase Vault","Lock key only",s.vault?"ok":"bad",s.vault?"Reachable":"Not reachable","Read only through one logged door."]];
+ $("three").innerHTML=P.map(p=>`<div class="place"><div class="n">${p[0]}</div><div class="v"><span class="dot ${p[2]}"></span>${p[3]}</div><div class="why">${p[1]}. ${p[4]}</div></div>`).join("");
+ const left=Math.max(12-s.reads,0);
+ $("grid").innerHTML=[["Daily hash check",hrs(s.check),null],["Monthly open test",s.test==null?"Not yet":s.test+" days ago",null],["Lock key renewal",s.rot==null?"Not set":"in "+s.rot+" days",null],["Reads left today",left+" of 12",left/12],["New machine hold",s.hold?s.hold+" min left":"None",null],["Ledger","Verifies",null],["Engine machine",s.machine?"One live":"None yet",null],["Alerts open",String(s.open.length),null]]
+  .map(k=>`<div class="k"><div class="n">${k[0]}</div><div class="v">${k[1]}</div>${k[2]!=null?`<div class="bar"><i style="width:${k[2]*100}%"></i></div>`:""}</div>`).join("");
+ const on=new Set([...s.open,...s.derived]);
+ $("sig").innerHTML=[...SIG].sort((a,b)=>(on.has(b.key)-on.has(a.key))||a.sort-b.sort).map(x=>`<li data-on="${on.has(x.key)}" data-l="${x.level}"><details ${on.has(x.key)?"open":""}><summary><span class="lv ${x.level}">${x.level}</span>${x.label}${on.has(x.key)?" (on now)":""}</summary><div class="note">${x.src==="derived"?"Worked out by the Hub.":"Opened by the key copy."} What to do: ${x.runbook}</div></details></li>`).join("");
+ const days=[...Array(30)].map((_,i)=>cur==="live"?0:cur==="attention"?(i>25?2:i%9===0?1:0):cur==="watch"?(i===29?1:0):(i%14===0?1:0));
+ $("chart").innerHTML=days.map(d=>`<i style="height:${Math.max(2,d*25)}px" title="${d}"></i>`).join("");
+ $("chartnote").textContent=days.reduce((a,b)=>a+b,0)+" alerts in 30 days, "+s.open.length+" open now.";
+ asof();$("body").textContent=body(s);$("vres").innerHTML="";}
+function asof(){const d=+$("asof").value,s=STATES[cur];$("asoftext").innerHTML=`<p style="margin:6px 0 0"><b>${d===0?"Now":d+" days ago"}:</b> ${cur==="live"?"Not ready (the key copy started on 25 Dec 2026).":d>3&&cur==="attention"?"Healthy, the mismatch began "+3+" days ago.":WORD[s.o]+"."}</p><p class="note" style="margin:2px 0 0">The Vault reach and a machine hold have no history, so they are shown as they are now.</p>`}
+async function hx(alg,t){const b=await crypto.subtle.digest(alg,new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+$("asof").oninput=asof;
+$("tamper").onclick=()=>{tamper=!tamper;$("tamper").setAttribute("aria-pressed",tamper);$("vres").innerHTML=""};
+$("verify").onclick=async()=>{const real=body(STATES[cur]);const h256=await hx("SHA-256",real),h512=await hx("SHA-512",real);
+ const got=tamper?real.replace("ad84","ad85"):real;const g256=await hx("SHA-256",got),g512=await hx("SHA-512",got);const ok=g256===h256&&g512===h512;
+ $("vres").innerHTML=`<div class="res ${ok?"ok":"bad"}"><b>${ok?"Both fingerprints match.":"Changed answer caught: the fingerprints do not match. The Hub shows Data unavailable."}</b><div class="mono">SHA-256 sent ${h256.slice(0,24)}… worked out ${g256.slice(0,24)}…</div><div class="mono">SHA-512 sent ${h512.slice(0,24)}… worked out ${g512.slice(0,24)}…</div></div>`};
+const B=[["B-1", "One secret is a single point of failure", "A seed phrase in one place moves the funds on any device.", "https://cointelegraph.com/explained/uk-bitcoin-theft-seed-phrase-leak", "Three places: server key, sealed copy on the Storage Box, lock key in Supabase Vault. No one place opens the key alone.", "LIVE"], ["B-2", "Post-quantum signatures", "ECDSA and Schnorr only; BIP-360 adds no post-quantum signature.", "https://cointelegraph.com/learn/bitcoin-s-quantum-upgrade-path-what-bip-360-changes-and-what-it-does-not", "The engine machine proves itself with HMAC-SHA512 and the copy is bound by an HMAC-SHA512 commitment: hash-based, no curve for a quantum computer to break.", "LIVE"], ["B-3", "Delay and cancel after a key compromise", "OP_VAULT (BIP-345) gives a delay and a recovery path, but its status is Closed; not on Bitcoin.", "https://bips.dev/345/", "A new engine machine waits 30 minutes and the Hub is told at once; a second machine is refused while the first still proves itself.", "LIVE"], ["B-4", "Wrong-key attack on the copy", "Not applicable: a seed restores whatever it encodes.", "https://www.rfc-editor.org/rfc/rfc10033.html", "HMAC-SHA512 key commitment: a lock key that does not commit to this copy is refused before use.", "LIVE"], ["B-5", "Every key event on a tamper-evident record", "The chain records coin moves, not who read or copied a key.", "https://www.ietf.org/archive/id/draft-ietf-keytrans-architecture-13.html", "Every enroll, read, check and test is a line chained by SHA-256 AND SHA-512, checked by the database when written.", "LIVE"], ["B-6", "Read budget", "No limit on how often a seed is used once known.", "https://cointelegraph.com/explained/uk-bitcoin-theft-seed-phrase-leak", "At most 12 lock key reads in 24 hours; more are refused and open a critical alert.", "LIVE"], ["B-7", "Snapshot proof versus continuous proof", "Merkle proof of reserves is a point-in-time snapshot.", "https://www.cobo.com/post/flaws-of-merkle-tree-proof-of-reserves-and-thoughts-on-improvement", "Daily hash check of the copy and a monthly full open test in memory.", "LV14"], ["B-8", "Backups tested by real recovery", "Many seed backups are never test-restored; RFC 10033 asks for practice recovery.", "https://www.rfc-editor.org/rfc/rfc10033.html", "Monthly open test result recorded; a late test opens an alert.", "LV14"], ["B-9", "Owner sees state without holding a secret", "The owner must hold the seed to know it is safe.", "https://www.ietf.org/archive/id/draft-ietf-keytrans-architecture-13.html", "The Hub reads counts and states only, through a read-only door that can never write; the answer carries its SHA-256 and SHA-512.", "LIVE"], ["B-10", "Look back at an earlier state", "A block explorer shows coins at a block, not key custody.", "https://www.github.com/C2SP/C2SP/blob/main/tlog-cosignature.md", "AS OF a past time, rebuilt from the append-only ledger and alert times, up to 400 days.", "LIVE"], ["B-11", "Independent witness of the record", "Bitcoin consensus witnesses coin moves only.", "https://www.github.com/C2SP/C2SP/blob/main/tlog-cosignature.md", "Ledger heads cosigned by the existing Storage Box witness (b) in the Hub card.", "LV13"], ["B-12", "Card answer signed, checked by the browser kernel", "Not applicable.", "https://www.rfc-editor.org/rfc/rfc9591.html", "The card checks both signatures (Ed25519 AND ML-DSA-65) and both hashes before it draws; a failed check shows Data unavailable.", "LV13"]];
+$("bench").tBodies[0].innerHTML=B.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]} <a href="${r[3]}" target="_blank" rel="noopener">source</a></td><td>${r[4]}</td><td><span class="st ${r[5]}">${r[5]==="LIVE"?"Live":r[5]==="LV14"?"After LV-14":"LV-13 code"}</span></td></tr>`).join("");
+draw();
+</script>
