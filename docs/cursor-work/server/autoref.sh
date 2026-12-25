@@ -13,7 +13,7 @@ remind() {
   echo "FOOTER = AWAM KA VAADA (khuda ke baad sab se zaroori): $(grep -o 'Backend Engine", what: "[^"]*' src/components/site/SiteFooter.tsx | sed 's/.*what: "//'). SYSTEM IS WEBTRANSPORT: WebTransport primary, HTTP/3 fallback; Rust + Tokio + Axum only the engine, never 'X Rust par hai'. Full footer + every rule: bash docs/cursor-work/server/tech-first.sh"
   sed -n 's/^DOING: /DOING: /p;s/^NEXT STEP: /NEXT STEP: /p' "$F" 2>/dev/null | head -2 | cut -c1-400
   python3 docs/cursor-work/server/qstate.py brief 2>/dev/null | grep -m1 "^NOW:" | cut -c1-300
-  echo "PULL COMMAND ONCE (his 25 Dec 2026 09:28, in anger): every server command is written ONCE in a reply; when the install lines are listed, NOTHING is repeated at the end."
+  echo "PULL COMMAND ONCE (his 25 Dec 2026 09:28, in anger): every server command is written ONCE in a reply; when the install lines are listed, NOTHING is repeated at the end; when nothing is to be installed, NO command at all (his 10:38). STRICT K ORDER: the next K step only after the one before is GREEN."
   echo "Read order after compaction: WORKING-NOW.md, RESUME-POINT.md, tech-contracts/CURRENT.md. Commit only via rec.sh."
 }
 case "${1:-}" in

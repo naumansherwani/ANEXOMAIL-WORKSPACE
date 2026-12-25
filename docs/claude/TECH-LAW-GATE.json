@@ -8937,9 +8937,9 @@
   },
   {
    "id": "RULE-75B-PULL-COMMAND-TOP",
-   "why": "RULE 75B (his 8 Dec 2026 21:21): the pull command rule is written at the top of CLAUDE.md and every record file.",
+   "why": "RULE 75B (his 8 Dec 2026 21:21): the pull command rule is written at the top of CLAUDE.md and every record file. Re-pointed by his 25 Dec 2026 10:38 word: no pull line at all when nothing is to be installed.",
    "file": "CLAUDE.md",
-   "must": "PULL COMMAND ALWAYS",
+   "must": "PULL COMMAND ONCE",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"

@@ -51,3 +51,11 @@ His words: "YEH TUJE 1 BILLION TIMES ROKA HAI KE YEH END PE DO BAR PULL COMMAND 
 - A server command is written ONCE in a reply. When the reply already lists the install lines (SQL, WEB, brain or any other), the reply does NOT repeat any of them at its end.
 - The old Rule 75B "reply ENDS WITH the pull line" applies ONLY when the reply has no install list at all; then the one pull line is the last line, written once.
 - Never two copies of the same command in one reply.
+
+## NO PULL LINE WHEN NOTHING IS TO BE INSTALLED (his 25 Dec 2026 10:38 PKT, STANDING)
+His words, pointing at a pull line under a reply with nothing to install: "(YEH KIS BAAT KA HAI YEHKYA KER RAHAY HO TUM)".
+- A reply carries a server command ONLY when there is something new to install. When nothing is to be installed, the reply says so in one line and gives NO command at all.
+
+## STRICT K SERIES ORDER (his 25 Dec 2026 10:38 PKT, STANDING)
+His words: "KSERIES KI TARTEEB KO MAT TODO. STRICT TARTEEB FOLLOW KERO".
+- The next K step starts only when the one before it is GREEN. K11.2 does not start while K11.1 (ATT-40) is open.
