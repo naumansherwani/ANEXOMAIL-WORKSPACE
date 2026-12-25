@@ -142,7 +142,6 @@ docs/claude/AWAM-BUSINESS-RULE52-TECH-MAP-10DEC.md
 docs/claude/AWAM-BUSINESS-SKIN-AND-HUB-DEMO-CHECKLIST-16DEC.md
 docs/claude/AWAM-CALENDAR-COUNTS-FEATURE-CHECKLIST-17DEC.md
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md
-docs/claude/AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md
 docs/claude/AWAM-DBSC-T7-S0-14DEC.md
 docs/claude/AWAM-DIAMOND-CODES-FORMULA-10DEC.md
 docs/claude/AWAM-DNS-PROVIDERS-CHECKLIST-16DEC.md
@@ -1192,6 +1191,8 @@ docs/claude/anexomail-command-center/admin-desk/web/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/web/README.md
 docs/claude/anexomail-command-center/domain-migration/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/domain-migration/BL-R3A0-MIGRATE-DOMAIN-FEATURE-CHECKLIST-05DEC.md
+docs/claude/archive/00-FOUNDER-TECH-RULE.md
+docs/claude/archive/CLAUDE-ARCHIVE-UNTIL-23DEC-2026.md
 docs/claude/awam-passkey-reference/00-FOUNDER-TECH-RULE.md
 docs/claude/awam-passkey-reference/E139_founder_webauthn_l3.sql.txt
 docs/claude/awam-passkey-reference/E151_ceremony.sql.txt
@@ -1237,6 +1238,8 @@ docs/claude/managed-move-in/BUILD-ORDER-APRIL-MAY-2027.md
 docs/claude/managed-move-in/HUB.md
 docs/claude/managed-move-in/MICROSOFT-365-MOVE-IN-RESEARCH-22DEC.md
 docs/claude/managed-move-in/README.md
+docs/claude/parked-may-2027/00-FOUNDER-TECH-RULE.md
+docs/claude/parked-may-2027/AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md
 docs/claude/proofs/00-FOUNDER-TECH-RULE.md
 docs/claude/proofs/Q1D-GMAIL-AUTH-RESULTS-16NOV.txt
 docs/claude/state/00-FOUNDER-TECH-RULE.md
