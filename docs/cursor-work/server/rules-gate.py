@@ -927,7 +927,32 @@ if os.path.exists(_dv):
         _cf = ["founder-web/src/desk/desk_keycopy_pure.ts", "founder-web/src/desk/DeskKeyCopy.tsx", _AD + "sql/AD85.sql"]
         _code = "".join(open(f, encoding="utf-8").read().replace("''", "'") if os.path.exists(f) else "" for f in _cf)
         _exc = 0
+        # SCREEN CLEAN LAW (his 26 Dec 2026 02:30 + 03:01, docs/claude/HUB-SCREEN-CLEAN-LAW-26DEC.md; his yes 03:01: "GATE KO BOLO CHAIRMAN FOUNDER YANI MAINAY BOLA HAI KE BACKEND KE KOI BHI
+        # TEXT TECHNOLOGY YA WORDS SHOW NAHI HOGA"): a demo line that carried a backend word leaves the screen ONLY as in = "his-word": its why quotes his 02:30 words, the line holds a
+        # word of BACKEND_WORDS (desk_keycopy_pure.ts) or is a renamed demo word the card test proves gone, and the screen test refuses every BACKEND_WORDS entry on the real card.
+        # Plain exceptions keep their cap of 10. The technology stays wired in the backend; only its name leaves the screen.
+        _kp = open(_cf[0], encoding="utf-8").read() if os.path.exists(_cf[0]) else ""
+        _bw = re.search(r"BACKEND_WORDS: readonly string\[\] = \[([^\]]*)\]", _kp)
+        _bwl = re.findall(r'"([^"]+)"', _bw.group(1)) if _bw else []
+        _ktf = "founder-web/src/desk/desk_keycopy_pure.test.ts"; _kt = open(_ktf, encoding="utf-8").read() if os.path.exists(_ktf) else ""
+        _ksf = "founder-web/src/desk/desk_keycopy_screen.test.tsx"; _ksc = open(_ksf, encoding="utf-8").read() if os.path.exists(_ksf) else ""
+        _law = "docs/claude/HUB-SCREEN-CLEAN-LAW-26DEC.md"; _lawt = open(_law, encoding="utf-8").read() if os.path.exists(_law) else ""
+        _hw = 0
         for _l in _d["lines"]:
+            if _l.get("in") != "his-word": continue
+            _hw += 1
+            if "BACKEND KA KUCH BH TEXT BANNED HAI" not in _l.get("why", "") and "BACKNED KA KUCH BH TEXT BANNED HAI" not in _l.get("why", ""):
+                fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' left the screen without his 02:30 words in its why")
+            _hasbw = any(w in _l["text"] for w in _bwl)
+            if not (_hasbw or ('"' + _l["text"] + '"') in _kt):
+                fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' holds no backend word and is not a renamed word the card test proves gone: it must stay in the code")
+            if not _hasbw and _l["text"] in _code:
+                fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' is marked removed by his word but is still in the code")
+        if _hw and (len(_bwl) < 20 or "for (const w of K.BACKEND_WORDS)" not in _ksc or "SAAFSUTHRA SYSTEM NAZAR AYE GA" not in _lawt or "AUTOFIX KE BINA NO COMMMIT" not in _lawt):
+            fail("LV13 DEMO V2 MATCH", "demo lines left the screen by his word, but BACKEND_WORDS is thin, the screen test no longer refuses them, or his SCREEN CLEAN LAW file lost his words")
+        for _l in _d["lines"]:
+            if _l.get("in") == "his-word":
+                continue
             if _l.get("in") == "exception":
                 _exc += 1
                 if len(_l.get("why", "")) < 30: fail("LV13 DEMO V2 MATCH", f"demo line '{_l['text'][:60]}' is an exception without a plain reason")

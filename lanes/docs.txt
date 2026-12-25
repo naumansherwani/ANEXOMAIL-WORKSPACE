@@ -367,6 +367,7 @@ docs/claude/HUB-FREEZE.json
 docs/claude/HUB-MOVEIN-BUSINESS-MACHINE-PLAN-21DEC.md
 docs/claude/HUB-PARKED-AWAM-MONTH-10DEC.md
 docs/claude/HUB-PLATINUM-RESTRICTED-09DEC.md
+docs/claude/HUB-SCREEN-CLEAN-LAW-26DEC.md
 docs/claude/HUB-UNFREEZE-OK.txt
 docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md
 docs/claude/J8-LEASE-ADVANCED-DESIGN-06NOV.md
@@ -458,6 +459,7 @@ docs/claude/QCONNECT-PLAN-20NOV.md
 docs/claude/QLIVE-PLAN-18NOV.md
 docs/claude/QPERF-PLAN-15NOV.md
 docs/claude/QUI-H4-PLAN-15NOV.md
+docs/claude/R86-BL-HUB-RESCALE-FEATURE-CHECKLIST-26DEC.md
 docs/claude/READ-FIRST-FOUNDER-LAW.md
 docs/claude/README.md
 docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md
@@ -1078,6 +1080,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD83.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD84.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -1172,6 +1175,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD82-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD83-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD84-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD85-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD86-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
@@ -1235,6 +1239,7 @@ docs/claude/demos/F8-5-tls-loosen-demo.html
 docs/claude/endpoint-package-map.py
 docs/claude/features/00-FOUNDER-TECH-RULE.md
 docs/claude/features/QC1c.json
+docs/claude/founder-commands.md
 docs/claude/hetzner/00-FOUNDER-TECH-RULE.md
 docs/claude/hetzner/HETZNER-PLAN-LIMITS-AND-SCALE-20DEC.md
 docs/claude/hetzner/HETZNER-STORAGE-BOX-NOTES-20DEC.md

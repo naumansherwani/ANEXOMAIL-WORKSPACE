@@ -100,3 +100,26 @@ PROOF (26 Dec 2026 01:2x PKT): his Hub SQL paste PROOF key copy card (AD85): cp.
 5. A benchmark row could be typed Live. Fixed: the state is worked out by a probe at every answer; a row that should be live and is not is drawn "Not true now" and counted as drift.
 6. The card answer could have been parsed and written again on the way (changing its bytes). Fixed: the database text travels as one string through the Control Plane and the Hub; three layers work out both hashes of the same bytes.
 7. Honest limit that stays: a browser that never saw the card before has no older head to compare; the install anchors cover the time since the AD85 install, and the cosigned heads of witness b come with LV-14.
+
+
+## 26 Dec 2026 02:3x PKT: his word on the card words and the rescale rule
+His words (02:30): "BACKNED KA KUCH BH TEXT BANNED HAI TUJHE MALLOM NAHI HAI REMOVE KERO. NO MOCK DATA KA RULE READ KERO. STROAGE BOX KE SAATH CONNECT KERO JAB BHI STORAGE BOX HETZNER RESALE KERNA HO TOH HUB MERA USE KO AUTO ACCEPT KARAY SAMJHAY YEHI HETZNER PE BHI HAI KAL KO MERE PASS USER ZEDIA AYA TOH MAIN STORAGE BOX AUR SERVER KO RESCALE KER SAKTA HOON. TEENO MAIN SQL EK LIKHO OLD SQL SE CONNECT KERO ... DUNIYA KI ADVANCE SQL LIKHO 400+LINES KI ABHI KE ABHI." (02:36) "WEB SEARCH ADD KERO ... GATES KO LIST DO, EK EK WORD GATS KO DO." (02:41) "CODES REVIEW KERO DETAIL MAIN KOI BHI LOOPHOLE MILE AUTOFIX KERO".
+
+| Line | What | Code | Gate id |
+|---|---|---|---|
+| PL-1 | No backend word on the card screen (vendor, product, table, algorithm, RFC, phase names) | desk_keycopy_pure.ts BACKEND_WORDS, plain(), PLAIN_BENCH | BL-HUB-RESCALE-9 |
+| PL-2 | The screen test draws the real card and refuses every backend word | desk_keycopy_screen.test.tsx | BL-HUB-RESCALE-10 |
+| PL-3 | No mock alarms: only signals that are on now are listed; the 17 watched things sit under What we watch | DeskKeyCopy.tsx | BL-HUB-RESCALE-11 |
+| PL-4 | Benchmark rows in plain words on the screen; the sealed rows and their sources are unchanged | DeskKeyCopy.tsx benchShown | BL-HUB-RESCALE-12 |
+| PL-5 | The raw answer text (database words) is no longer shown on the card | DeskKeyCopy.tsx | (test: demo word "See the answer body" refused) |
+| RS-1 | A swap of server or backup storage is never a rescale: held apart, critical | AD86 rescale86_rule | BL-HUB-RESCALE-1 |
+| RS-2 | A smaller server disk cannot be (the provider only allows equal or larger, R1): held, critical | AD86 | BL-HUB-RESCALE-2 |
+| RS-3 | A bigger server or backup storage of the same identity is accepted by itself | AD86 rescale86_kind | BL-HUB-RESCALE-3 |
+| RS-4 | After a rescale the Hub shows when the usable space is still the old size (partition grown by hand, R1) | AD86 rescale86_state | BL-HUB-RESCALE-4 |
+| RS-5 | Every size line chained by SHA-256 AND SHA-512 and checked as it is written; walls ENABLE ALWAYS | AD86 | BL-HUB-RESCALE-5 |
+| RS-6 | Only the engine reports a size, only the Hub reads; identities only as SHA-256, never an IP or a sub-account (R4) | AD86 | BL-HUB-RESCALE-6 |
+| RS-7 | CHECK file, 19 rows | AD86-check.sql | BL-HUB-RESCALE-7 |
+| RS-8 | The Hub SQL line runs AD86 and prints its proof | awam-sql.sh | BL-HUB-RESCALE-8 |
+| RS-9 | The size lines are SENT by the engine half (LV-14); the card line that shows them needs its signed door through the Control Plane | planned with LV-14 | open |
+
+Research read for AD86 (7 pages): docs.hetzner.com/cloud/servers/faq, docs.ansible.com hetzner.hcloud server module, docs.hetzner.com/storage/storage-box/faq/faq, docs.hetzner.com/storage/storage-box/general, csf.tools NIST 800-53 CM, csf.tools CM-3, tenable.com CM-8(3).

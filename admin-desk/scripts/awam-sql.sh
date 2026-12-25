@@ -40,6 +40,10 @@ echo "== CP 3e4/7 database: AD85.sql (K11.1 LV-13: the one answer of the Hub key
 S="$(mktemp)"; show admin-desk/sql/AD85.sql >"$S"; C85="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C85" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD85-check.sql >"$S"; CH85="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH85" | sed 's/^/   /'
 if echo "$CH85" | grep -q '|f$' || echo "$CH85" | grep -qi error || echo "$C85" | grep -qi "error"; then echo "WARN: AD85 did not install cleanly: the key copy card will say Data unavailable (fail-closed) until it is fixed; the rest of the install continues"; else echo "OK: AD85 key-copy card installed and CHECKed"; fi
+echo "== CP 3e5/7 database: AD86.sql (K11.1: the server and the backup storage made bigger are accepted by themselves, a swap is held) + selftest + CHECK"
+S="$(mktemp)"; show admin-desk/sql/AD86.sql >"$S"; C86="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C86" | sed 's/^/   /'
+S="$(mktemp)"; show admin-desk/sql/checks/AD86-check.sql >"$S"; CH86="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH86" | sed 's/^/   /'
+if echo "$CH86" | grep -q '|f$' || echo "$CH86" | grep -qi error || echo "$C86" | grep -qi "error"; then echo "WARN: AD86 did not install cleanly: a rescale is not accepted by itself until it is fixed; the rest of the install continues"; else echo "OK: AD86 rescale rule installed and CHECKed"; fi
 echo "== CP 3f/7 database: AD26.sql (B13 T1: tenant registry check + versioned domain ownership + first history fill) + selftest + CHECK"
 S="$(mktemp)"; show admin-desk/sql/AD26.sql >"$S"; C6="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C6" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD26-check.sql >"$S"; CH6="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH6" | sed 's/^/   /'
@@ -105,3 +109,7 @@ if [ -n "$ADMINU" ] && [ "$AD84T" -ge 18 ] && [ "$AD84F" = 0 ]; then echo "   PR
 AD85C="$(show admin-desk/sql/checks/AD85-check.sql | env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql "${ADMINU:-postgres://none}" -X -q -At -f - 2>&1)"
 AD85T="$(printf '%s\n' "$AD85C" | grep -c '|t$')"; AD85F="$(printf '%s\n' "$AD85C" | grep -c '|f$')"
 if [ -n "$ADMINU" ] && [ "$AD85T" -ge 20 ] && [ "$AD85F" = 0 ]; then echo "   PROOF key copy card (AD85): cp.key_copy_card is in the awam database, CHECK $AD85T of $AD85T true"; else echo "   PROOF key copy card (AD85): NOT PROVEN (true $AD85T, false $AD85F): the Hub key-copy card will say Data unavailable until this is fixed"; printf '%s\n' "$AD85C" | grep '|f$' | head -3 | sed 's/^/      /'; fi
+# 26 Dec 2026 K11.1 (his 02:30 word): the AD86 rescale rule is proven here too
+AD86C="$(show admin-desk/sql/checks/AD86-check.sql | env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql "${ADMINU:-postgres://none}" -X -q -At -f - 2>&1)"
+AD86T="$(printf '%s\n' "$AD86C" | grep -c '|t$')"; AD86F="$(printf '%s\n' "$AD86C" | grep -c '|f$')"
+if [ -n "$ADMINU" ] && [ "$AD86T" -ge 19 ] && [ "$AD86F" = 0 ]; then echo "   PROOF rescale rule (AD86): a bigger server or backup storage is accepted by itself, a swap is held, CHECK $AD86T of $AD86T true"; else echo "   PROOF rescale rule (AD86): NOT PROVEN (true $AD86T, false $AD86F)"; printf '%s\n' "$AD86C" | grep '|f$' | head -3 | sed 's/^/      /'; fi

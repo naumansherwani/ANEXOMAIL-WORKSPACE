@@ -24900,6 +24900,90 @@
    "must": "create table if not exists cp.key_copy_footer85 (",
    "status": "ok",
    "why": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2): footer match as data. IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "when p_prev ->> 'identity256' is distinct from p_next ->> 'identity256' then 'swapped'",
+   "status": "ok",
+   "why": "a swap of server or backup storage is never a rescale. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "when p_place = 'server' and (p_next ->> 'disk_gb')::int < (p_prev ->> 'disk_gb')::int then 'impossible'",
+   "status": "ok",
+   "why": "a smaller server disk cannot be (provider rule R1). his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "('grew',       true,  'info',     30, 'Made bigger'",
+   "status": "ok",
+   "why": "a bigger place with the same identity is accepted by itself. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "'resize_pending', coalesce(p = 'server'",
+   "status": "ok",
+   "why": "after a rescale the Hub shows when the usable space is still the old one. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-5",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "create trigger rescale86_line_chain before insert on cp.rescale86_line",
+   "status": "ok",
+   "why": "every size line chained by SHA-256 AND SHA-512 and checked as it is written. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql",
+   "must": "grant execute on function cp.rescale86_report(text,text,integer,integer,integer,integer,integer) to service_role",
+   "status": "ok",
+   "why": "only the engine reports, only the Hub reads. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD86-check.sql",
+   "must": "the eight kinds of change stand as data with plain words",
+   "status": "ok",
+   "why": "CHECK file of AD86. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-8",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh",
+   "must": "PROOF rescale rule (AD86)",
+   "status": "ok",
+   "why": "the Hub SQL line runs AD86 and prints its proof. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-9",
+   "file": "founder-web/src/desk/desk_keycopy_pure.ts",
+   "must": "export const BACKEND_WORDS: readonly string[]",
+   "status": "ok",
+   "why": "the list of words the card screen must never show. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-10",
+   "file": "founder-web/src/desk/desk_keycopy_screen.test.tsx",
+   "must": "for (const w of K.BACKEND_WORDS) expect(text.includes(w) ? w : \"\").toBe(\"\");",
+   "status": "ok",
+   "why": "the screen test refuses any backend word on the real card. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-11",
+   "file": "founder-web/src/desk/DeskKeyCopy.tsx",
+   "must": "<b>{SIGNALS_NONE}</b>",
+   "status": "ok",
+   "why": "no mock alarms: only signals that are on now are listed. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-RESCALE-12",
+   "file": "founder-web/src/desk/DeskKeyCopy.tsx",
+   "must": "<td>{benchShown(b).ours}</td>",
+   "status": "ok",
+   "why": "benchmark rows in plain words on the screen, the sealed rows unchanged. his 26 Dec 2026 02:30 word (rescale auto accept, no backend text, no mock data). IN CODE, tested, not installed."
   }
  ]
 }

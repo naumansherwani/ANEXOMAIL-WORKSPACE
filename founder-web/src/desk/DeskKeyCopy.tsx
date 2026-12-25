@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deskKeyCopy, deskKeyCopyPast, forgetKeyCopyHead, keyCopyFingerprints } from "./desk_kernel";
-import { BENCH_FOOT, BENCH_NOTE, BENCH_TITLE, BENCH_WORD, CAUGHT, CHECK_NOTE, grewLine, LIMITS, LOOKBACK_LIMIT, LOOKBACK_NOTE, MATCH, pkt, places, reasonLine, REFUSED, REFUSED_HELP, secondChannel, signalList, SIGNALS_NOTE, tampered, tiles, TITLE, UNTRUSTED, WORD, type BenchState, type Card, type Past, type View } from "./desk_keycopy_pure";
+import { BENCH_FOOT, BENCH_NOTE, BENCH_TITLE, BENCH_WORD, CAUGHT, CHECK_NOTE, grewLine, LIMITS, LOOKBACK_LIMIT, LOOKBACK_NOTE, MATCH, pkt, places, reasonLine, REFUSED, REFUSED_HELP, secondChannel, signalList, SIGNALS_NOTE, SIGNALS_NONE, SIGNALS_ALL, plain, benchShown, tampered, tiles, TITLE, UNTRUSTED, WORD, type BenchState, type Card, type Past, type View } from "./desk_keycopy_pure";
 
 /** RESOLUTION HUB, Security Vault: the ONE new box "Attachment key copy" (awam P7 K11.1 LV-13, 26 Dec 2026), the approved demo v2 as real code. The boxes above it are untouched.
  *  verifyAnswer = both signatures and both fingerprints are checked by the Rust WASM kernel before anything is drawn (B-12, B-18); secondChannel = the number and mark for the server look line (B-17); this browser keeps the last
@@ -53,7 +53,7 @@ function LookBack({ now }: { now: Card }) {
     <div className="dkc-in"><h4>Look back</h4><p className="dkc-note">{LOOKBACK_NOTE}</p>
       <input type="range" min={0} max={30} value={d} aria-label="Days back" aria-valuetext={d === 0 ? "Now" : `${d} days ago`} onChange={(e) => setD(Number(e.target.value))} />
       <div aria-live="polite">
-        <p style={{ margin: "6px 0 0" }}><b>{d === 0 ? "Now" : `${d} ${d === 1 ? "day" : "days"} ago`}</b> <small>({pkt(d === 0 ? Date.parse(now.asOf) : past ? Date.parse(past.asOf) : now.answeredAt * 1000 - d * 864e5)})</small>: {d === 0 ? `${WORD[now.outcome]}.` : p === "loading" || p === null ? "Looking…" : past ? `${WORD[past.outcome]}. ${past.size === 0 ? "The key copy ledger had no line yet." : `The ledger had ${past.size} lines (mark ${past.mark}).`}` : "Data unavailable."}</p>
+        <p style={{ margin: "6px 0 0" }}><b>{d === 0 ? "Now" : `${d} ${d === 1 ? "day" : "days"} ago`}</b> <small>({pkt(d === 0 ? Date.parse(now.asOf) : past ? Date.parse(past.asOf) : now.answeredAt * 1000 - d * 864e5)})</small>: {d === 0 ? `${WORD[now.outcome]}.` : p === "loading" || p === null ? "Looking…" : past ? `${WORD[past.outcome]}. ${past.size === 0 ? "The key copy record had no line yet." : `The ledger had ${past.size} lines (mark ${past.mark}).`}` : "Data unavailable."}</p>
         <p className="dkc-note" style={{ margin: "2px 0 0" }}>{LOOKBACK_LIMIT}</p>
       </div>
     </div>
@@ -69,11 +69,10 @@ function CheckIt({ c }: { c: Card }) {
     <div className="dkc-in"><h4>Check it yourself</h4><p className="dkc-note">{CHECK_NOTE}</p>
       <div className="dkc-seg"><button type="button" className="dkc-btn" data-go="" onClick={() => void run()}>Check both fingerprints</button><button type="button" className="dkc-btn" aria-pressed={tamper} onClick={() => setTamper(!tamper)}>Change one letter</button><button type="button" className="dkc-btn" data-go="" aria-expanded={chan} onClick={() => setChan(!chan)}>Compare on a second channel</button></div>
       <div aria-live="polite">
-        {res && <div role="status" className="dkc-res" data-t={res.ok ? "ok" : "bad"}><b>{res.ok ? MATCH : CAUGHT}</b><div className="dkc-mono">SHA-256 sent {c.sha256.slice(0, 24)}… worked out {res.a.slice(0, 24)}…</div><div className="dkc-mono">SHA-512 sent {c.sha512.slice(0, 24)}… worked out {res.b.slice(0, 24)}…</div></div>}
+        {res && <div role="status" className="dkc-res" data-t={res.ok ? "ok" : "bad"}><b>{res.ok ? MATCH : CAUGHT}</b><div className="dkc-mono">Fingerprint 1 sent {c.sha256.slice(0, 24)}… worked out {res.a.slice(0, 24)}…</div><div className="dkc-mono">Fingerprint 2 sent {c.sha512.slice(0, 24)}… worked out {res.b.slice(0, 24)}…</div></div>}
         {chan && <div role="status" className="dkc-res" data-t="ok"><b>{second.head}</b> {second.how}<p className="dkc-note" style={{ margin: "6px 0 0" }}>{second.wrong}</p></div>}
       </div>
       <p className="dkc-note" style={{ margin: "8px 0 0" }}>{grewLine(c)}</p>
-      <details><summary>See the answer body</summary><pre className="dkc-mono" style={{ whiteSpace: "pre-wrap", margin: 0 }}>{c.text}</pre></details>
     </div>
   );
 }
@@ -85,7 +84,7 @@ function Benchmark({ c }: { c: Card }) {
     <div className="dkc-in"><h4>{BENCH_TITLE}</h4><p className="dkc-note">{BENCH_NOTE}</p>
       <div className="dkc-seg" role="group" aria-label="Show" style={{ marginBottom: 8 }}>{tabs.map(([k, w]) => <button key={k} type="button" className="dkc-btn" aria-pressed={f === k} onClick={() => setF(k)}>{w}</button>)}</div>
       <div className="dkc-tw" tabIndex={0} role="region" aria-label={BENCH_TITLE}><table><thead><tr><th>#</th><th>What</th><th>Bitcoin today</th><th>Anexomail key copy</th><th>State</th></tr></thead>
-        <tbody>{c.bench.filter((b) => f === "all" || b.state === f).map((b) => <tr key={b.id}><td>{b.id}</td><td>{b.what}</td><td>{b.bitcoin} <a href={b.source} target="_blank" rel="noopener noreferrer">source</a></td><td>{b.ours}</td><td><span className="dkc-st" data-s={b.state}>{BENCH_WORD[b.state]}</span></td></tr>)}</tbody></table></div>
+        <tbody>{c.bench.filter((b) => f === "all" || b.state === f).map((b) => <tr key={b.id}><td>{b.id}</td><td>{benchShown(b).what}</td><td>{benchShown(b).bitcoin} <a href={b.source} target="_blank" rel="noopener noreferrer">source</a></td><td>{benchShown(b).ours}</td><td><span className="dkc-st" data-s={b.state}>{BENCH_WORD[b.state]}</span></td></tr>)}</tbody></table></div>
       <p className="dkc-note" style={{ margin: "8px 0 0" }}>{BENCH_FOOT}</p>
     </div>
   );
@@ -110,11 +109,12 @@ export function DeskKeyCopy({ seed }: { seed?: View<Card> } = {}) {
         {v?.state === "refused" && <div role="alert"><p style={{ margin: 0 }}><b>{REFUSED[v.why] ?? "Data unavailable."}</b> {REFUSED[v.why] ? "" : UNTRUSTED}</p>
           {(v.why === "record_shrank" || v.why === "record_rewritten") && <><p className="dkc-note" style={{ margin: "8px 0" }}>{REFUSED_HELP}</p><button type="button" className="dkc-btn" onClick={() => { forgetKeyCopyHead(); setV(null); void load(); }}>Start again from the ledger of now</button></>}</div>}
         {c && <>
-          <div className="dkc-state" data-o={c.outcome}>{WORD[c.outcome]}</div><p className="dkc-note" style={{ margin: "2px 0 0" }}>{reasonLine(c)} Updated {pkt(c.answeredAt * 1000)}.</p>
+          <div className="dkc-state" data-o={c.outcome}>{WORD[c.outcome]}</div><p className="dkc-note" style={{ margin: "2px 0 0" }}>{plain(reasonLine(c))} Updated {pkt(c.answeredAt * 1000)}.</p>
           <div className="dkc-three">{places(c).map((p) => <div key={p.name} className="dkc-place"><div className="n">{p.name}</div><div className="v"><span className="dkc-dot" data-t={p.tone} aria-hidden="true" />{p.state}</div><div className="w">{p.what}. {p.why}</div></div>)}</div>
           <div className="dkc-grid">{tiles(c).map((t) => <div key={t.name} className="dkc-k"><div className="n">{t.name}</div><div className="v">{t.value}</div>{t.bar !== undefined && <div className="dkc-bar" aria-hidden="true"><i style={{ width: `${t.bar * 100}%` }} /></div>}</div>)}</div>
           <div className="dkc-in"><h4>Signals</h4><p className="dkc-note">{SIGNALS_NOTE}</p>
-            <ul className="dkc-sig">{signalList(c.open).map((s) => <li key={`${s.key}-${s.on}`} data-on={s.on} data-l={s.level}><details open={s.on}><summary><span className="dkc-lv" data-l={s.level}>{s.level}</span>{s.label}{s.on ? " (on now)" : ""}</summary><p className="dkc-note">{s.source === "derived" ? "Worked out by the Hub." : "Opened by the key copy."} What to do: {s.runbook}</p></details></li>)}</ul></div>
+            {signalList(c.open).some((s) => s.on) ? <ul className="dkc-sig">{signalList(c.open).filter((s) => s.on).map((s) => <li key={`${s.key}-${s.on}`} data-on={s.on} data-l={s.level}><details open={s.on}><summary><span className="dkc-lv" data-l={s.level}>{s.level}</span>{plain(s.label)}{s.on ? " (on now)" : ""}</summary><p className="dkc-note">{s.source === "derived" ? "Worked out by the Hub." : "Opened by the key copy."} What to do: {plain(s.runbook)}</p></details></li>)}</ul> : <p style={{ margin: "4px 0 8px" }}><b>{SIGNALS_NONE}</b></p>}
+            <details><summary>{SIGNALS_ALL} ({signalList(c.open).length})</summary><ul className="dkc-sig">{signalList(c.open).filter((s) => !s.on).map((s) => <li key={`${s.key}-${s.on}`} data-on={s.on} data-l={s.level}><details open={s.on}><summary><span className="dkc-lv" data-l={s.level}>{s.level}</span>{plain(s.label)}{s.on ? " (on now)" : ""}</summary><p className="dkc-note">{s.source === "derived" ? "Worked out by the Hub." : "Opened by the key copy."} What to do: {plain(s.runbook)}</p></details></li>)}</ul></details></div>
           <div className="dkc-in"><h4>Alerts, last 30 days</h4><div className="dkc-chart" role="img" aria-label={`Alerts per day over the last 30 days, ${total} in all`}>{c.days.map((d) => <i key={d.day} title={`${d.day}: ${d.opened}`} style={{ height: `${Math.max(2, Math.round((d.opened / peak) * 56))}px` }} />)}</div><p className="dkc-note" style={{ margin: "6px 0 0" }}>{total} {total === 1 ? "alert" : "alerts"} in 30 days, {c.alertsOpen} open now.</p></div>
           <LookBack now={c} /><CheckIt c={c} />
           <div className="dkc-in"><h4>Honest limits</h4><ul className="dkc-lim">{LIMITS.map((l) => <li key={l}>{l}</li>)}</ul></div>
