@@ -743,8 +743,43 @@ if os.path.exists(_ps):
     for _need in ("const JPG", "const PNG", "const WEBP", "const HEIC", "const AVIF", "location: true, device: false", "location: true, device: true"):
         if _need not in _pstx:
             fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
+# FOOTER TRUTH (his 25 Dec 2026 05:07 word, STANDING FOREVER, AWAM): "FOOTER KI TECHNOLOGY FINAL SOURCE OF TRUTH HAI AGAR CODES MAIN NAHI NO COMMIT".
+# Every line of the awam footer is MEASURED against the code by docs/cursor-work/server/footer-truth.py. The commit is refused when: a footer line
+# has no measure; a count rose above docs/claude/FOOTER-TRUTH.json (counts only go down); the newest record does not carry the exact FOOTER-TRUTH
+# line of this moment (so no record can call a footer line done while its count is above 0); or a record claims the footer or K11 GREEN while a line is KHULI.
+try:
+    import importlib.util as _ilu2
+    _ftsp = _ilu2.spec_from_file_location("footer_truth", "docs/cursor-work/server/footer-truth.py")
+    _ft = _ilu2.module_from_spec(_ftsp); _ftsp.loader.exec_module(_ft)
+    _ftrows, _ftm = _ft.rows()
+    _ftled = json.load(open("docs/claude/FOOTER-TRUTH.json"))["counts"]
+    for _x in _ftrows:
+        if _x["count"] is None:
+            fail("FOOTER TRUTH", f"the footer line '{_x['where']}' has no measure in footer-truth.py: the footer is the source of truth, measure the line before anything is committed")
+    for _k, _v in _ftm.items():
+        if _k.startswith("_"):
+            continue
+        if _k not in _ftled:
+            fail("FOOTER TRUTH", f"docs/claude/FOOTER-TRUTH.json has no count for {_k}: run python3 docs/cursor-work/server/footer-truth.py --lower")
+        elif _v > _ftled[_k]:
+            fail("FOOTER TRUTH", f"{_k} rose {_ftled[_k]} -> {_v}: new code must be on the footer technology (signed door, WebTransport primary with HTTP/3 fallback); the count only goes down")
+        elif _v < _ftled[_k]:
+            warn("FOOTER TRUTH", f"{_k} fell {_ftled[_k]} -> {_v}: run python3 docs/cursor-work/server/footer-truth.py --lower")
+    _ftsum = _ft.summary(_ftrows)
+    _fm = re.match(r"(\d{1,2}) Dec 2026 (\d\d):(\d)", _new or "")
+    if _fm and (int(_fm.group(1)), int(_fm.group(2)), int(_fm.group(3))) >= (25, 5, 1):
+        if _ftsum not in _new:
+            fail("FOOTER TRUTH", f"the newest record must carry this exact line (python3 docs/cursor-work/server/footer-truth.py --summary): {_ftsum}")
+        _ftopen = [x["where"] for x in _ftrows if x["count"]]
+        if _ftopen and re.search(r"(K11|FOOTER (KA )?(VAADA|PROMISE)|FOOTER TECHNOLOGY)[^.]{0,60}(= ?GREEN|IS GREEN|FULLY GREEN|POORA GREEN)", _new, re.I):
+            fail("FOOTER TRUTH", f"the newest record calls K11 or the footer promise GREEN while these footer lines are still KHULI: {', '.join(_ftopen)}")
+    if "footer-truth.py" not in open("docs/cursor-work/server/tech-first.sh", errors="ignore").read():
+        fail("FOOTER TRUTH", "tech-first.sh must print the footer truth table (after every compaction the counts are the first thing read)")
+except (OSError, KeyError, ValueError) as _e:
+    fail("FOOTER TRUTH", f"the footer truth could not be measured: {_e}")
+
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

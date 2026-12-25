@@ -203,6 +203,7 @@ docs/cursor-work/server/fmail-send-why.sh
 docs/cursor-work/server/fmail-ui-backup.sh
 docs/cursor-work/server/fmail-ui-rollback.sh
 docs/cursor-work/server/folder-rule-sync.py
+docs/cursor-work/server/footer-truth.py
 docs/cursor-work/server/full-backup.sh
 docs/cursor-work/server/g5a-reference.py
 docs/cursor-work/server/g5b-oracle/00-FOUNDER-TECH-RULE.md

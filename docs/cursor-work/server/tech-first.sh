@@ -23,6 +23,7 @@ echo "##   Road = WebTransport primary, HTTP/3 fallback (SQL E275 rank 1 and 2, 
 echo "##   Rust + Tokio + Axum = only the ENGINE. WRITE: 'X WebTransport primary, HTTP/3 fallback par hai; engine Rust + Tokio + Axum'. NEVER: 'X Rust par hai'."
 echo "## SQL: E275 never edited; next free E-file from docs/cursor-work/sql; world-advanced level only (SQL-SUPER-ADVANCE-LAW-12DEC.md)."
 echo "## The gate refuses every commit without a fresh rules-read receipt that carries this law and this footer."
+python3 docs/cursor-work/server/footer-truth.py 2>&1 | cut -c1-400
 echo "################################################################################"
 echo
 python3 docs/cursor-work/server/rules-read.py 2>&1

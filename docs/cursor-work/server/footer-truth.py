@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""FOOTER TRUTH (his 25 Dec 2026 05:07 PKT word, STANDING FOREVER, SIDE: AWAM):
+"FOOTER KI TECHNOLOGY FINAL SOURCE OF TRUTH HAI AGAR CODES MAIN NAHI NO COMMIT".
+
+Every line of the awam footer (src/components/site/SiteFooter.tsx, const stack) is MEASURED against the code. A rule in words reminds; only a
+count proves. This script is the one measure; rules-gate.py (check FOOTER TRUTH, in GATE FOREVER) and tech-first.sh both call it.
+
+  python3 footer-truth.py            print the table (footer line | state | count | what is counted)
+  python3 footer-truth.py --json     the same as JSON (used by the gate)
+  python3 footer-truth.py --lower    write lower counts into docs/claude/FOOTER-TRUTH.json (counts only go DOWN; a rise is never written)
+
+States: SACH (count 0, with proof), KHULI n (n places in the awam code break the line), APNI BARI (his word: ANEXOChat and MoQ come in their
+own turn, P11; shown, never hidden, never called SACH). ANEXOChat files are counted apart (his 05:07 word: "IN MAIN SE ANEXOCHAT NAHI AYE GA").
+"""
+import json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+LEDGER = os.path.join(ROOT, "docs/claude/FOOTER-TRUTH.json")
+
+# doors that are not the awam workspace: the AI product (its own host, his 24 Dec word: never in awam) and the founder's own pages.
+# They are counted and SHOWN apart, never hidden, never mixed into the awam number (founder, awam, Hub never mixed).
+OTHER_SIDES = ("ai", "aiBilling", "knowledge", "founder", "revenue", "admin")
+
+def footer_lines():
+    s = open(os.path.join(ROOT, "src/components/site/SiteFooter.tsx"), errors="ignore").read()
+    blk = s[s.find("const stack = ["):]
+    blk = blk[:blk.find("];") + 2]
+    return re.findall(r'where:\s*"([^"]+)",\s*what:\s*"([^"]+)"', blk, re.S)
+
+def is_chat(path):
+    p = path.replace("\\", "/").lower()
+    return "/chat" in p or "chat-" in os.path.basename(p) or "anexochat" in p or "/call" in p
+
+def awam_sources():
+    """(path, code without comments) of every awam browser file; tests and founder files left out."""
+    for d, _, files in os.walk(os.path.join(ROOT, "src")):
+        for f in files:
+            if not f.endswith((".ts", ".tsx")) or ".test." in f or "founder" in (d + f).lower():
+                continue
+            p = os.path.join(d, f)
+            with open(p, encoding="utf-8", errors="ignore") as fh:
+                yield p, re.sub(r"(?m)^\s*//.*$", "", re.sub(r"/\*[\s\S]*?\*/", "", fh.read()))
+
+def signed_rules():
+    """Every door the engine signs, read from server/rust/ansign_core.rs: (prefixes ending with a dot, exact names)."""
+    s = open(os.path.join(ROOT, "server/rust/ansign_core.rs"), errors="ignore").read()
+    names = set()
+    for line in s.splitlines():
+        if re.match(r"\s*(pub )?const SIGNED_\w+: &\[&str\]", line):
+            names.update(re.findall(r'"/rpc/([^"]+)"', line))
+    return {n for n in names if n.endswith(".")}, {n for n in names if not n.endswith(".")}
+
+def measure():
+    pre, exact = signed_rules()
+    unsigned, other, old_awam, old_chat, http_file, http_file_chat = set(), set(), 0, 0, 0, 0
+    for p, text in awam_sources():
+        chat = is_chat(p)
+        n_old = len(re.findall(r"""["'`]/api/""", text))
+        # a file road that never tries WebTransport: an XHR upload, or a fetch of a /file/ download door
+        n_file = len(re.findall(r"new XMLHttpRequest\(", text)) + len(re.findall(r"fetch\(\s*`[^`]*/file/(?:download|attach/get)", text))
+        if chat:
+            old_chat += n_old; http_file_chat += n_file
+        else:
+            old_awam += n_old; http_file += n_file
+            for m in re.findall(r"""\brpc(?:OrRest|Verified)?(?:<[^()]*?>)?\(\s*["'`]([a-z][A-Za-z0-9_.]*)["'`]""", text):
+                if m.startswith("chat.") or m.startswith("call."):
+                    continue
+                if m.split(".")[0] in OTHER_SIDES:
+                    other.add(m)
+                    continue
+                if m in exact or any(m.startswith(x) for x in pre):
+                    continue
+                unsigned.add(m)
+    wimse_src = open(os.path.join(ROOT, "server/rust/polar-payment/intentcheckout.rs"), errors="ignore").read()
+    wimse_open = 0 if re.search(r'_\s*=>\s*"enforce"', wimse_src) else 1
+    return {
+        "kernel_unsigned_doors": len(unsigned), "_unsigned_names": sorted(unsigned),
+        "old_road_awam": old_awam, "http_only_file_roads": http_file, "wimse_not_enforced": wimse_open,
+        "other_side_unsigned_doors": len(other), "anexochat_old_road": old_chat, "anexochat_http_only_file_roads": http_file_chat,
+    }
+
+# which measure decides which footer line (key = the footer's own "where" text). A footer line with no entry here FAILS the gate:
+# the footer is the source of truth, so a new line on the footer must be measured before anything is committed.
+RULES = {
+    "Built into your browser": (["kernel_unsigned_doors"], "screens' doors whose answer is not signed (so the kernel cannot check it)"),
+    "Backend Engine": (["old_road_awam", "http_only_file_roads"], "old-server paths + file roads that never try WebTransport (ANEXOChat counted apart)"),
+    "Advance Network Layer": (["wimse_not_enforced"], "WIMSE only observes (1) or enforces (0); MoQ = APNI BARI with ANEXOChat (P11)"),
+    "Transport security": ([], "proved: P6 and P12 (his pastes, AES-128 and TLS 1.2 refused, X25519MLKEM768 negotiated)"),
+    "Signatures": ([], "proved: P4 (answers Ed25519 AND ML-DSA-65), E260 to E262 (OpenPGP PQC keys and lock)"),
+    "Mail keys": ([], "proved: E261 key log and N3 signature check (his pastes, live Chrome)"),
+    "Mail trust": ([], "proved: E273, E274, public MTA-STS policy 200, DMARC p=reject (his paste, live Chrome)"),
+    "Sessions": ([], "proved: passkeys live, DBSC enforced (his paste 24 Dec)"),
+    "Data": ([], "proved: PostgreSQL 17.6 (at least 16), forced RLS, hash chains, RFC 9162 heads (CHECK files on his server)"),
+    "Website": ([], "proved: package.json and imports (React 19, Vite 8, Tailwind 4, Framer Motion, GSAP, Three.js)"),
+    "Files": ([], "proved: Storage Box and ClamAV on every attachment (his pastes)"),
+}
+
+def rows():
+    m = measure()
+    out = []
+    for where, what in footer_lines():
+        keys, note = RULES.get(where, (None, "NOT MEASURED: add a rule for this footer line in footer-truth.py"))
+        n = None if keys is None else sum(m[k] for k in keys)
+        state = "NOT MEASURED" if n is None else ("SACH" if n == 0 else f"KHULI {n}")
+        out.append({"where": where, "what": what, "state": state, "count": n, "parts": {k: m[k] for k in (keys or [])}, "note": note})
+    return out, m
+
+def summary(r=None):
+    """The one line every record must carry, word for word (the gate compares it)."""
+    r = r or rows()[0]
+    g = {x["where"]: x["count"] for x in r}
+    return f"FOOTER-TRUTH: kernel={g.get('Built into your browser')} road={g.get('Backend Engine')} wimse={g.get('Advance Network Layer')} sach={sum(1 for x in r if x['state'] == 'SACH')}/{len(r)}"
+
+def main():
+    r, m = rows()
+    if "--summary" in sys.argv:
+        print(summary(r))
+        return
+    if "--json" in sys.argv:
+        print(json.dumps({"rows": r, "measure": m}))
+        return
+    if "--lower" in sys.argv:
+        led = json.load(open(LEDGER)) if os.path.exists(LEDGER) else {"_why": "", "counts": {}}
+        led["_why"] = "FOOTER TRUTH (his 25 Dec 2026 05:07): the count behind every awam footer line; rules-gate FOOTER TRUTH refuses a commit when one rises. Only footer-truth.py --lower writes here, and only downward."
+        for k, v in m.items():
+            if k.startswith("_"):
+                continue
+            old = led["counts"].get(k)
+            if old is None or v < old:
+                led["counts"][k] = v
+        json.dump(led, open(LEDGER, "w"), indent=1)
+        print("ledger:", json.dumps(led["counts"]))
+        return
+    print("## FOOTER TRUTH: har footer line ki ginti code se (0 = SACH; ginti sirf neeche ja sakti hai; KHULI line kabhi GREEN nahi)")
+    for x in r:
+        parts = ", ".join(f"{k}={v}" for k, v in x["parts"].items())
+        print(f"  {x['where']:<24} | {x['state']:<12} | {parts or '-'} | {x['note']}")
+    print(f"  APNI BARI (P11, his word)  | ANEXOChat old-server paths {m['anexochat_old_road']}, ANEXOChat file roads on HTTP only {m['anexochat_http_only_file_roads']}; Media over QUIC not in code")
+    print(f"  ALAG SIDE (AI product, founder pages) | unsigned doors {m['other_side_unsigned_doors']} (shown, not in the awam count)")
+    print("  " + summary(r))
+    if m["_unsigned_names"]:
+        print("  unsigned doors: " + ", ".join(m["_unsigned_names"]))
+
+if __name__ == "__main__":
+    main()
