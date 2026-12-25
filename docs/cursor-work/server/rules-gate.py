@@ -943,8 +943,32 @@ if os.path.exists(_dv):
     except Exception as _e:
         fail("LV13 DEMO V2 MATCH", f"the check could not run: {_e}")
 
+# HUB DASHBOARD NO NEW CARD (his 26 Dec 2026 01:18 law: "HUB KE DASHBOARD PE AB MERE POOCHAY BINA KPI CARD NAHI AYE JO BHI AYE GA SIDE BAR KE JO BHI RELATED HAI USE MAIN JAYE GA"; "YEH SIDE BAR KE SAB BLOCKED HAI YEH SAB OPEN KERO"):
+# the dashboard card list only shrinks, a new card needs his words in the law file, and no sidebar item may be blocked.
+try:
+    _hl = "docs/claude/HUB-DASHBOARD-NO-NEW-CARD-LAW-26DEC.md"; _hs = "docs/claude/state/HUB-DASHBOARD-CARDS.json"
+    if not os.path.exists(_hl) or "MERE POOCHAY BINA KPI CARD NAHI AYE" not in open(_hl, encoding="utf-8").read():
+        fail("HUB DASHBOARD NO NEW CARD", f"{_hl} is missing or lost his 26 Dec 2026 words")
+    else:
+        _lawt = open(_hl, encoding="utf-8").read()
+        _okids = set(json.load(open(_hs))["ids"]) if os.path.exists(_hs) else set()
+        _allow = set(re.findall(r'^DASHBOARD CARD ALLOWED: ([a-z0-9_-]+) \| HIS WORD: "[^"]{10,}"', _lawt, re.M))
+        _dc = open("founder-web/src/desk/desk_cards.ts", encoding="utf-8").read()
+        _ids = re.findall(r'\{ id: "([a-z0-9_-]+)"', _dc)
+        _m = re.search(r'SIDEBAR_ONLY[^=]*=\s*\[([^\]]*)\]', _dc); _so = set(re.findall(r'"([^"]+)"', _m.group(1))) if _m else set()
+        _m2 = re.search(r'VAULT_ONLY[^=]*=\s*\[([^\]]*)\]', _dc); _vo = {"security"} | set(re.findall(r'"([^"]+)"', _m2.group(1) if _m2 else ""))
+        for _i in _ids:
+            if _i in _so or _i in _vo: continue
+            if _i not in _okids and _i not in _allow:
+                fail("HUB DASHBOARD NO NEW CARD", f"card '{_i}' would show on the Hub dashboard without his ask: put it in its sidebar page (SIDEBAR_ONLY) or get his words as a DASHBOARD CARD ALLOWED line in {_hl}")
+        _sh = open("founder-web/src/desk/DeskShell.tsx", encoding="utf-8").read()
+        if re.search(r'if \(!n\.live\) e\.preventDefault|aria-disabled=\{n\.live', _sh):
+            fail("HUB DASHBOARD NO NEW CARD", "a sidebar item is blocked again: every sidebar item opens its page, an unbuilt one says it is coming soon (his 26 Dec 2026 word)")
+except Exception as _e:
+    fail("HUB DASHBOARD NO NEW CARD", f"the check could not run: {_e}")
+
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

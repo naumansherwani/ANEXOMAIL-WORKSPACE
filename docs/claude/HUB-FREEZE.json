@@ -308,7 +308,7 @@
   "founder-web/src/desk/DeskScene.tsx": "2e61218dd80155dc74219563258aef5d1f7801ad4361c4b44ce0f6f38a257bcb",
   "founder-web/src/desk/DeskSecurity.tsx": "907d05195f3671d5c82d537ce2ac85df6b1d18e90cfcd542690ca03a7775ad17",
   "founder-web/src/desk/DeskSettings.tsx": "d666eb5bb934e78df17d0ae6ea3287fddb5fe50307cc262d87d920ed7f7e79fd",
-  "founder-web/src/desk/DeskShell.tsx": "b8bdd9d7e61ee81e4c1c875e486e0beef88d58f99e818af3183e2a6139f6d57b",
+  "founder-web/src/desk/DeskShell.tsx": "dde786e9d67d67dbc5b28e91685f1d1c052070f9a7b7118a0e4189589a1e21a7",
   "founder-web/src/desk/DeskSignIn.tsx": "4882586e7cd3462e6e6755adf0aa9f28a650246945ed4546a01036de52d02e46",
   "founder-web/src/desk/DeskSpeed.tsx": "8f66621a50c1f0d67eb7eb83bcf167bba57e1c82a736d8f548563c35ea39bf54",
   "founder-web/src/desk/DeskStaff.tsx": "253c663e68d0b3cfc2ab06539e56edd3845d3ed892596fa82042cfaa805690ce",
@@ -453,6 +453,13 @@
   "founder-web/src/desk/desk_movein_pure.ts": "cb1050a5935f41d37ddcf0230ddde12978c0b9c3d4ada8296e34dbbeaa78476e",
   "founder-web/src/desk/desk_tile_colors.ts": "8f684ab1d0a9b2aee5534324e522d8fce37e5b226492ecca3b091e4345e18443",
   "docs/claude/anexomail-command-center/admin-desk/sql/AD84.sql": "7c55446781ba0b458b04ed9c61ef2db25fc9f5bcb87a6d198624b605c3b8ba86",
-  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD84-check.sql": "1b70602ea054bc75e9e13f2169c66122ba2345b7029469cdfff1ae4a41b05e17"
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD84-check.sql": "1b70602ea054bc75e9e13f2169c66122ba2345b7029469cdfff1ae4a41b05e17",
+  "docs/claude/anexomail-command-center/admin-desk/kernel/src/keycopy.rs": "1fa8d971b5bcb96b39f21e6c7c3afc8a3d256334606a46e6724e9076231da139",
+  "docs/claude/anexomail-command-center/admin-desk/server/src/keycopy.rs": "681d677c7bf912a17e50a98d4f9b2f345b2ea967640c630f5046344683182c78",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql": "50dc097006b7e1f29818229f42b629d6567ef5a8dca60831e2ae0e1dbff89bd3",
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD85-check.sql": "fc94088ccb3f5a001c32e098205b7c4eafe3a6e2c5070fc6e05543817f06ddfb",
+  "founder-web/src/desk/DeskKeyCopy.tsx": "1218e2b062c231f85eb50297b9d2857a09cf5dc965b4f9eabc2f65a2c91a1fbc",
+  "founder-web/src/desk/desk_keycopy_pure.ts": "80d02d33895c83a862cc331f5592adbe6f2a3c3f82ad51c14072a681cb0f2bc7",
+  "founder-web/src/desk/desk_keycopy_vector.json": "369792f096b2690d1e38b2a1516147cbef3c552b3b480523c7b65cfbafa623a1"
  }
 }

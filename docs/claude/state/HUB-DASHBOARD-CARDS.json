@@ -1,0 +1,22 @@
+{
+ "note": "Cards on the Hub dashboard on 26 Dec 2026 (his 01:18 law). The list only shrinks; a new id needs a line DASHBOARD CARD ALLOWED: <id> | HIS WORD: \"...\" in docs/claude/HUB-DASHBOARD-NO-NEW-CARD-LAW-26DEC.md.",
+ "ids": [
+  "alerts",
+  "services",
+  "systems",
+  "sla",
+  "plans",
+  "customers",
+  "runbooks",
+  "bridge",
+  "escalations",
+  "consent",
+  "bind",
+  "queue",
+  "staff",
+  "deliverability",
+  "settings",
+  "reports",
+  "audit"
+ ]
+}
