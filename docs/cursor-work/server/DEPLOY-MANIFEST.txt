@@ -1787,7 +1787,7 @@ src/lib/org-export.test.ts 2def019d057fffe5
 src/lib/attach-download.test.ts 66dcb04a6a3baaa4
 src/lib/attach-download.ts 905d28d8003bd445
 docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md d6fad58798ef5694
-docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md a034762c07d51cb4
+docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md 1e500d4bbe3d0058
 docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md 308f5a5aa3db76af
 docs/claude/archive/00-FOUNDER-TECH-RULE.md 5cf67ef47762e3ad
 docs/claude/archive/CLAUDE-ARCHIVE-UNTIL-23DEC-2026.md 06c98dcbd267a827
