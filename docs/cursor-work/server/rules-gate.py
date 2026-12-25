@@ -546,6 +546,16 @@ if _desk_code and os.path.exists(cur):
                     fail("BILLIONAIRE LIST", f"ORDER-LOCK: the next row to build is {_next[0]}, but the contract heading names {sorted(_ids)}; follow his order and never rebuild a GREEN row")
 # REPLY DETAIL SUMMARY (his 23 Dec 2026 20:51 word, STANDING): the newest record at the top of CLAUDE.md carries the detail summary and the P series P1..P11,
 # so every reply written from it carries them; the law file must exist (docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md).
+# AWAM DATA OWNERSHIP (his 25 Dec 2026 09:50 word, STANDING): "AWAM DATA AWAM OWN IT ... IS MAIN GATES KO BHI NO SHAK AT ALL".
+_dlaw = "docs/claude/AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md"
+_dtxt = open(_dlaw, errors="ignore").read() if os.path.exists(_dlaw) else ""
+if "AWAM DATA AWAM OWN IT" not in _dtxt or "MAIN GOOGLE KI TARAH AWAM KA DATA KO EXPOLIT NAHI KERUN GA" not in _dtxt or "DATABASE KHUD KARAY GA" not in _dtxt:
+    fail("AWAM DATA OWNERSHIP", _dlaw + " is missing or his 25 Dec 09:50 words were changed: awam data belongs to awam, erased by the database itself 7 days after the account delete")
+for f in staged:
+    if re.match(r"docs/cursor-work/sql/E(\d+)_", f) and os.path.exists(f) and int(re.match(r"docs/cursor-work/sql/E(\d+)_", f).group(1)) >= 281:
+        _t = open(f, errors="ignore").read()
+        if re.search(r"account_purge|account_erase|delete means delete", _t, re.I) and "AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md" not in _t:
+            fail("AWAM DATA OWNERSHIP", f + ": an erase SQL must name docs/claude/AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md (his 25 Dec 09:50 law)")
 _rlaw = "docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md"
 if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors="ignore").read() or "PULL COMMAND ONCE" not in open(_rlaw, errors="ignore").read() \
         or "PULL COMMAND ONCE" not in open("CLAUDE.md", errors="ignore").read()[:20000]:  # his 25 Dec 2026 09:28 word: a listed command is never repeated at the end
