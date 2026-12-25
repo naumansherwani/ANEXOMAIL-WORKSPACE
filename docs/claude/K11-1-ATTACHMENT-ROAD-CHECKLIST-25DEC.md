@@ -34,6 +34,17 @@ files (P11) use the same road later (his word).
 - R3: E265 accepts only Business and above and only files above one part; E279 opens the same road for every package and one-part files
   without changing a single E265 row (parity proof ATT-23).
 
+- R4 (found 25 Dec 06:0x, full sweep of every program that writes or reads the stored files): export_glue.rs (account export ZIP, NOT frozen)
+  also reads the stored files and puts them in the ZIP; it must open sealed files too, or an export would carry unreadable attachments.
+- R5: if the vault key is ever lost, every sealed file is lost for ever; the key needs a safe second copy before the sealer is switched on.
+- R6: the transfer meter (E245) must count the plain size, not the sealed size (a sealed part is a few bytes larger).
+- THE FULL SWEEP (every program that touches the stored files, searched by ATTACH_DIR, the Box path, org_attachment_blobs and rel_path):
+  WRITERS: attach_glue.rs upload (unfrozen), attachup_glue.rs parts, inbound_attach.rs inbound mail (frozen, sealed after it lands by ATT-27),
+  evidence_glue.rs appeal evidence. READERS: attach_glue.rs download (mail files and calendar files, calfile uses it), mail_glue.rs outgoing
+  mail (frozen, R1), the old Bun sender server/mail/attachments.ts with mail-worker.ts and routes/mail.ts (old road, R1), export_glue.rs
+  account export (R4). PATH ONLY (not affected by sealing): attach-gc.py cleaner, attach-check.sh. NOT THIS STORE: emoji (emoji/ folder),
+  ANEXOChat attachments (own ticket store, P11). Backups and Box snapshots copy sealed bytes, which is safer.
+
 ## THE LINES (gate id BL-AWAM-ATT-n in docs/claude/TECH-LAW-GATE.json; the gate check ATTACHMENT ROAD reads every line before every commit)
 
 ### Shared road (Rust, used by mail now and ANEXOChat in P11)
@@ -78,7 +89,7 @@ ATT-26 Back-fill job for old files (his word: seal from behind): a job row per b
 ATT-27 The background sealer in the engine works the job list, seals inbound files after they land (inbound_attach.rs is not changed) | server/rust/attroad_glue.rs | BL-AWAM-ATT-27
 ATT-28 A8 download ledger for Business, Business Pro, Premium and Max: every download a line on a SHA-256 AND SHA-512 chain per company (who, when, file hash, outcome, failures too), no file name, no address | E279 | BL-AWAM-ATT-28
 ATT-29 A8 for Basic and Pro: a count only (per company per day), no per-person line | E279 | BL-AWAM-ATT-29
-ATT-30 Plain-reader census: the gate and SQL count readers that cannot open a sealed file; the sealer switch stays OFF until the count is 0 (R1) | E279 + docs/cursor-work/server/footer-truth.py | BL-AWAM-ATT-30
+ATT-30 Plain-reader census: the gate and SQL count readers that cannot open a sealed file (today 4: attach_glue download, mail_glue send, the old Bun sender, export_glue); the sealer switch stays OFF until the count is 0 (R1, R4) | E279 + docs/cursor-work/server/footer-truth.py | BL-AWAM-ATT-30
 ATT-31 Drift census, self-audit, DDL guard, selftest with refusals, run twice, reverse test, CHECK_E279 (every row OK) | E279 + CHECK_E279.sql | BL-AWAM-ATT-31
 
 ### A7 safe opening, A9 limits
@@ -90,10 +101,15 @@ ATT-34 Installer joins attroad on the ONE web line, idempotent, with a probe | d
 ATT-35 No technology word on any screen (only plain sentences: uploading, checking, done, could not be checked) | src/lib/attach-download.ts | BL-AWAM-ATT-35
 ATT-36 mail-attachments.ts and attach_glue.rs unfrozen ONLY for this step by his 05:50 words, refrozen after | docs/claude/CORE-UNFREEZE-OK.txt | BL-AWAM-ATT-36
 ATT-37 FOOTER TRUTH http_only_file_roads goes from 3 to 0 (mail single upload, appeal evidence upload, mail attachment download) | footer-truth.py | BL-AWAM-ATT-37
+ATT-39 Account export opens sealed files through the shared opener (R4) | server/rust/export_glue.rs | BL-AWAM-ATT-39
+ATT-40 Vault key safety: the key that wraps every file key has a second copy kept by his hands off the server; the sealer stays OFF until that copy is confirmed (R5) | docs/cursor-work/server/attroad-key.sh | BL-AWAM-ATT-40
+ATT-41 Transfer meter counts the plain size of a sealed file (R6) | E279 | BL-AWAM-ATT-41
 ATT-38 Live proof on his server: a Basic-size and a Max-size file up and down with proof, a changed part refused, an old file downloaded with a built manifest, a sealed file on the Box that is not readable as plain | his paste + my live Chrome | BL-AWAM-ATT-38
 
 ## WHAT NEEDS HIS WORD BEFORE ITS LINE (asked once, plainly)
 - mail_glue.rs unfreeze for R1 (one change: read stored files through the shared opener). Without it ATT-30 stays above 0 and the sealer stays OFF.
+- R5: where the second copy of the vault key is kept (his hands, off the server).
+- R1: the old Bun sender: close it for every package (mail sending only on the engine) before the sealer starts.
 
 ## STATE
 Every line: PLANNED (25 Dec 2026 05:5x). A line becomes IN CODE only when its gate id is ok and its text is found in the named file; K11.1 is GREEN

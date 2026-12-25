@@ -24646,6 +24646,27 @@
    "must": "K11.1 ATT-38",
    "status": "planned",
    "why": "K11.1 ATT-38: Live proof on his server: a Basic-size and a Max-size file up and down with proof, a changed part refused, an old file downloaded with a built manifest, a seale (his 25 Dec 2026 05:50 word)"
+  },
+  {
+   "id": "BL-AWAM-ATT-39",
+   "file": "server/rust/export_glue.rs",
+   "must": "K11.1 ATT-39",
+   "status": "planned",
+   "why": "K11.1 ATT-39: account export opens sealed files (R4) (full sweep 25 Dec 06:0x)"
+  },
+  {
+   "id": "BL-AWAM-ATT-40",
+   "file": "docs/cursor-work/server/attroad-key.sh",
+   "must": "K11.1 ATT-40",
+   "status": "planned",
+   "why": "K11.1 ATT-40: vault key second copy before the sealer (R5) (full sweep 25 Dec 06:0x)"
+  },
+  {
+   "id": "BL-AWAM-ATT-41",
+   "file": "docs/cursor-work/sql/E279_attach_road_all_seal.sql",
+   "must": "K11.1 ATT-41",
+   "status": "planned",
+   "why": "K11.1 ATT-41: meter counts the plain size (R6) (full sweep 25 Dec 06:0x)"
   }
  ]
 }
