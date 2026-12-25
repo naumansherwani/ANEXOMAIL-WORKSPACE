@@ -4,3 +4,4 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql | 26 Dec 2026 | HIS
 docs/cursor-work/server/rules-gate.py | 26 Dec 2026 | HIS WORD: "BLUWPRINT P SERIES KA JO KAAM KER RAHAY HO WOH BHI PACKAGE KE PLAN WEBTRANSPORT KI HEAADING KE SAATH NAHI MILA HAI GATE KO BOLO TUJHE YAAD KERWAYE"
 docs/cursor-work/server/rules-gate.py | 26 Dec 2026 | HIS WORD: "GATES CHAIMAN KA HUKAM HAI FIX KERO JALDI KERO" (ATT-40 read as a live proof, only with the LIVE PROOF ATT-40 line and the engine vault_loop in code)
 - 26 Dec 2026 04:4x PKT, his verbatim words for the AD85 and AD84 root fix: "DONO SQL DOBARA SE LIKHO EDIT KERO AD 85 PEHLE KERO. YEH ERROR ROOT SE FIX KERO"
+- 26 Dec 2026 04:5x PKT, his verbatim words for the AD85 guard-off root fix: "MADARCHOD 10 BAR HO CHUKA HAI AD85 FAILED HAI ROOT SE FIX KERO SUPABASE SQL FAILED HAI"

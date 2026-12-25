@@ -45,6 +45,17 @@ end $$;
 -- the install switch: walls and the DDL guard let changes pass only while this file runs
 select set_config('anexo.ad85_install', 'on', false);
 
+-- ROOT FIX (his 26 Dec 2026 04:44 word, "ROOT SE FIX KERO SUPABASE SQL FAILED HAI"): the DDL guard of the last install is switched off for this run by its owner,
+-- so no change of this file can be stopped by a guard that does not see the install switch (his Supabase editor did not keep it); ALTER EVENT TRIGGER is never
+-- seen by an event trigger. Section 12 switches both guards on again, ENABLE ALWAYS, and the CHECK file proves it.
+do $off$
+begin
+  if exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85') then execute 'alter event trigger key_copy_ddl85 disable'; end if;
+  if exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85_drop') then execute 'alter event trigger key_copy_ddl85_drop disable'; end if;
+exception when insufficient_privilege then raise notice 'AD85: this role does not own the DDL guard; the install switch is used instead';
+end
+$off$;
+
 -- catalog race helper (the E275 lesson): wait and try again on "tuple concurrently updated", raise every other error at once
 create or replace function pg_temp.ad85_ddl(p_sql text) returns void language plpgsql as $f$
 declare tries int := 0;
@@ -387,6 +398,9 @@ $p$;
 
 -- the 19 rows (upsert while the install switch is on). The words are the approved demo v2, word for word, except B-11 and B-17: the demo said the alert mail and witness b already carry the number; they do
 -- not until the engine half, so those two rows say what is true now. B-19 is new (the growth proof of this file).
+do $seed$
+begin
+  perform set_config('anexo.ad85_install', 'on', false);
 insert into cp.key_copy_bench85 (id, sort, what, bitcoin, source, ours, stage, probe) values
   ('B-1', 1, 'One secret is a single point of failure',
      'A seed phrase in one place moves the funds on any device.',
@@ -467,7 +481,12 @@ insert into cp.key_copy_bench85 (id, sort, what, bitcoin, source, ours, stage, p
 on conflict (id) do update set sort = excluded.sort, what = excluded.what, bitcoin = excluded.bitcoin, source = excluded.source, ours = excluded.ours, stage = excluded.stage, probe = excluded.probe
   where (cp.key_copy_bench85.sort, cp.key_copy_bench85.what, cp.key_copy_bench85.bitcoin, cp.key_copy_bench85.source, cp.key_copy_bench85.ours, cp.key_copy_bench85.stage, cp.key_copy_bench85.probe)
         is distinct from (excluded.sort, excluded.what, excluded.bitcoin, excluded.source, excluded.ours, excluded.stage, excluded.probe);
+end
+$seed$;
 
+do $seed$
+begin
+  perform set_config('anexo.ad85_install', 'on', false);
 insert into cp.key_copy_footer85 (id, line_name, needle, how) values
   (1,  'Built into your browser', 'Rust WebAssembly kernel',            'The browser kernel checks both signatures, both fingerprints and the growth proof before the card draws.'),
   (2,  'Backend Engine',          'Rust + Tokio + Axum engine',         'The Hub door and the Control Plane door of this card run on Rust, Tokio and Axum.'),
@@ -486,6 +505,8 @@ insert into cp.key_copy_footer85 (id, line_name, needle, how) values
   (15, 'Files',                   'Hetzner Storage Box',                'The sealed copy of the vault key lives on the Storage Box.')
 on conflict (id) do update set line_name = excluded.line_name, needle = excluded.needle, how = excluded.how
   where (cp.key_copy_footer85.line_name, cp.key_copy_footer85.needle, cp.key_copy_footer85.how) is distinct from (excluded.line_name, excluded.needle, excluded.how);
+end
+$seed$;
 
 -- 8) THE PROBES: one closed list; each looks at the real objects NOW. An unknown probe is refused, so a row can never be shown on a word nobody checks ----------------------------
 create or replace function cp.key_copy_src85(p_name text) returns text language sql stable security definer set search_path = pg_catalog as $f$
@@ -841,6 +862,7 @@ $r$;
 do $i$
 declare b text := cp.key_copy_body85(); h256 text; h512 text; seen boolean;
 begin
+  perform set_config('anexo.ad85_install', 'on', false);
   h256 := encode(sha256(convert_to(b, 'UTF8')), 'hex');
   h512 := encode(sha512(convert_to(b, 'UTF8')), 'hex');
   if not exists (select 1 from cp.key_copy_install85 where body256 = h256 and body512 = h512) then

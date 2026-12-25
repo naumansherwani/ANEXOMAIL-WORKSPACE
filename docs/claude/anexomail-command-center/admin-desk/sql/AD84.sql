@@ -44,6 +44,15 @@ end $$;
 -- the install switch: the walls and the DDL guard of this file let changes pass only while this file runs; it is switched off again at the very end
 select set_config('anexo.ad84_install', 'on', false);
 
+-- ROOT FIX (his 26 Dec 2026 04:44 word, the AD85 lesson): the DDL guard of the last install is switched off for this run by its owner; section 11 switches it on again ENABLE ALWAYS
+do $off$
+begin
+  if exists (select 1 from pg_event_trigger where evtname = 'attach_vault_ddl84') then execute 'alter event trigger attach_vault_ddl84 disable'; end if;
+  if exists (select 1 from pg_event_trigger where evtname = 'attach_vault_ddl84_drop') then execute 'alter event trigger attach_vault_ddl84_drop disable'; end if;
+exception when insufficient_privilege then raise notice 'AD84: this role does not own the DDL guard; the install switch is used instead';
+end
+$off$;
+
 -- catalog race helper (the E275 lesson: a grant can meet "tuple concurrently updated"; wait and try again, any other error is raised at once)
 create or replace function pg_temp.ad84_ddl(p_sql text) returns void language plpgsql as $f$
 declare tries int := 0;
