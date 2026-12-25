@@ -63,3 +63,7 @@ His words, on the line "AI alag hai" under the package table: "(AI KA WORD AB NA
 ## STRICT K SERIES ORDER (his 25 Dec 2026 10:38 PKT, STANDING)
 His words: "KSERIES KI TARTEEB KO MAT TODO. STRICT TARTEEB FOLLOW KERO".
 - The next K step starts only when the one before it is GREEN. K11.2 does not start while K11.1 (ATT-40) is open.
+
+## EVERY REPLY AFTER A COMMIT, THREE TABLES (his 26 Dec 2026 04:04 PKT word, STANDING)
+His words: "YEH QANOON THA KE DETAIL MAIN MUJHE SUMAARY DIYA KERO BLUWPRINT P SERIES KA JO KAAM KER RAHAY HO WOH BHI PACKAGE KE PLAN WEBTRANSPORT KI HEAADING KE SAATH NAHI MILA HAI GATE KO BOLO TUJHE YAAD KERWAYE."
+Every reply after a commit carries a detailed summary and, in full: (1) the P SERIES BLUEPRINT six-column table P1..P12, (2) the package table under its road heading "WebTransport primary, HTTP/3 fallback" (package-table.py), (3) the AWAM BLUEPRINT IMPLEMENTATION ORDER rows of the work in hand. A one-line P series is never enough. autoref.sh prints this before every message.
