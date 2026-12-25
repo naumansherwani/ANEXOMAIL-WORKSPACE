@@ -20723,9 +20723,9 @@
   {
    "id": "BL-AWAM-AUTH-169",
    "file": "src/components/site/AuthCinema.tsx",
-   "must": "\"Hash chains · Merkle logs (RFC 9162)\",",
+   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)\",",
    "status": "ok",
-   "why": "his order 22 Dec 08:14: the sign-in panel says RFC 9162"
+   "why": "his order 22 Dec 08:14: the sign-in panel says RFC 9162 (since his 25 Dec 2026 07:37 word inside the Cryptographic proofs words)"
   },
   {
    "id": "BL-AWAM-AUTH-170",
@@ -24645,8 +24645,8 @@
   {
    "id": "BL-AWAM-ATT-38",
    "file": "docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md",
-   "must": "K11.1 ATT-38",
-   "status": "planned",
+   "must": "- LIVE PROOF ATT-38: his SQL line CHECK_E279 27 of 27 OK",
+   "status": "ok",
    "why": "K11.1 ATT-38: Live proof on his server: a Basic-size and a Max-size file up and down with proof, a changed part refused, an old file downloaded with a built manifest, a seale (his 25 Dec 2026 05:50 word)"
   },
   {

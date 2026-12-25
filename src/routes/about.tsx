@@ -299,68 +299,54 @@ function AboutPage() {
           <div className="ax-plane rounded-3xl p-8 md:p-10">
             <p className="ax-eyebrow">A note from the founder</p>
             <h2 className="mt-4 text-2xl text-foreground md:text-3xl">Who is behind it</h2>
+            {/* His founder note, word for word (his 25 Dec 2026 09:10 word: "MERA MSG FOUNDER WALA ABOUT MAN JAYE GA"). */}
             <div className="mt-6 max-w-2xl space-y-4 text-sm leading-relaxed text-muted-foreground">
               <p className="text-base leading-relaxed text-foreground">
-                I built ANEXOMAIL because I believe business communication should belong to the
-                business using it.
+                {"I built ANEXOMAIL because business communication should belong to the organizations that depend on it—not to the platforms that host it."}
               </p>
               <p>
-                ANEXOMAIL is built and run by a small, self-funded team. There are no investors to
-                please and nothing to sell on the side, which means the only way this product
-                survives is if the people paying for it keep choosing to pay for it. That is the
-                incentive we wanted.
-              </p>
-              <p>
-                It runs on our own servers in the UK and EU, under our own care — not resold from
-                somewhere else with our name on the invoice. If something breaks, the person who
-                wrote it answers you.
-              </p>
-              <p>
-                For too long, companies have had to choose between familiar email tools and the
-                control, ownership and simplicity they actually want. Your company name may belong
-                to you, but too often your communication, workflow and data become dependent on a
-                platform you do not control.
-              </p>
-              <p>ANEXOMAIL is our attempt to build something different.</p>
-              <p>
-                Your business email should carry your name. Your workspace should work around your
-                team. Your data should remain yours. And if you decide to leave, taking your data
-                with you should be straightforward.
-              </p>
-              <p>
-                We are building ANEXOMAIL independently, carefully and transparently. We are not
-                trying to become another platform that locks you in. We want to earn your trust by
-                making the product reliable, useful and honest about what it does.
-              </p>
-              <p>That also means we will not pretend everything is perfect.</p>
-              <p>
-                When something is unavailable, we want our status page to tell you. When an
-                operation fails, we want you to know. When AI uses credits, we want you to see what
-                it will cost before it happens. When you leave, we want you to be able to export
-                your data.
-              </p>
-              <p>The product will keep evolving, but the principles will not.</p>
-              <p className="text-base font-semibold text-foreground">
-                Your communication. Your data. Your choice.
-              </p>
-              <p>Thank you for giving ANEXOMAIL a chance.</p>
-
-              <p className="pt-2">There is one more thing we are building.</p>
-              <p className="text-base font-semibold text-foreground">
-                ANEXOMAIL AI is coming soon.
-              </p>
-              <p>
-                It is a separate product with its own door, and it is not open yet. We would rather
-                release something worth waiting for than an unfinished promise. Your email plan does
-                not depend on it and does not include it.
+                {"For more than three decades, business email has operated like rented territory. A company owns its name, builds its reputation, and accumulates decades of critical history, yet its messages, cryptographic keys, audit trails, and exit rights remain hostage to someone else's terms."}
               </p>
               <p className="text-base font-semibold text-foreground">
-                Your communication. Your data. Your choice. You own it. This is your own workspace.
+                {"We are here to end rented communication."}
+              </p>
+              <p>
+                {"ANEXOMAIL is engineered and operated by a small, self-funded team. There are no venture investors waiting for an exit and no hidden data business subsidizing the price. Incentives decide everything: a company built to sell out will eventually monetize your dependency. A company sustained purely by its customers has to earn every single renewal."}
+              </p>
+              <p>
+                {"Our infrastructure runs on dedicated hardware in the UK and EU under our direct stewardship, and never white-labeled capacity resold behind an invoice. When something breaks, you do not reach a script. When something breaks, there is no tier-one shield and no ticket graveyard; the minds that architected the kernel own the failure."}
+              </p>
+              <p>
+                {"We do not ask for blind trust. We write the law into the code. As I believe, security should be proven by design, not promised in prose. Rather than asking for trust on faith, we enforce key constraints through cryptography, system boundaries, and hash verification that can be independently checked."}
+              </p>
+              <p>
+                {"Every answer is verified by a Rust WebAssembly kernel inside your own browser before it renders. WebTransport is locked to post-quantum standards. Audit records prove what happened without exposing who you are. And our rule on ownership is absolute: you should be able to take your data with you at any time, and when you choose to erase it, delete means delete. No quiet shadow archives. No retained leverage."}
+              </p>
+              <p>
+                {"And beneath the cryptography, the interface itself is built as a cinematic living workspace—time-aware, subtly illuminated, and designed to respond to your day rather than feel like another static inbox."}
+              </p>
+              <p>
+                {"Honesty also means refusing to stage perfection. When a component is degraded, our status page should say so plainly. When an operation fails, you should see the failure—not a polite illusion. When a future tool consumes credits, you should see the exact cost before it runs."}
+              </p>
+              <p className="text-base font-semibold text-foreground">
+                {"The product will keep evolving. The principles will not. I say it plainly, and I always will: I build ANEXOMAIL, but you own it."}
+              </p>
+              <p>
+                {"One more system is in development: ANEXOMAIL AI is coming soon. It will operate behind its own separate boundary and is not yet open. We would rather ship something earned than an unfinished promise. Your email plan does not depend on it and does not include it."}
+              </p>
+              <p className="text-base font-semibold text-foreground">
+                {"Built for freedom. Designed for control. Owned by you."}
+              </p>
+              <p>
+                {"We are not building just another inbox. We are building a new relationship between people, technology, and ownership."}
+              </p>
+              <p className="text-base font-semibold text-foreground">
+                {"The future is yours to shape. Yours to control."}
               </p>
             </div>
             <div className="mt-8 border-t border-border pt-6">
               <p className="text-base font-bold text-foreground">Muhammad Nauman Sherwani</p>
-              <p className="ax-caption mt-1 text-muted-foreground">Founder, ANEXOMAIL</p>
+              <p className="ax-caption mt-1 text-muted-foreground">Founder &amp; Chairman, ANEXOMAIL</p>
             </div>
           </div>
         </section>

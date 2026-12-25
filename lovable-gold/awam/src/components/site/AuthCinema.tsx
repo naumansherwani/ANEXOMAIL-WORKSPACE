@@ -15,11 +15,11 @@ const taglines = [
   "Every answer, verified by WASM Kernel.",
 ];
 
-/* His approved demo (demo/awam-signin-24nov/demo.js), the seven lines exactly. */
+/* His approved demo (demo/awam-signin-24nov/demo.js); words follow the footer (his 25 Dec 2026 07:37 and 09:10 words). */
 const stack: string[] = [
   "A Rust WebAssembly kernel verifies every answer",
   "Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback",
-  "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE",
+  "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) · Message Signatures with Verified Hashes (RFC 9421) · IETF WIMSE",
   "TLS 1.3 with AES-256-GCM",
   "X25519MLKEM768 post-quantum key exchange",
   "Ed25519 + ML-DSA hybrid signatures",
@@ -27,8 +27,8 @@ const stack: string[] = [
   "Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)",
   "MTA-STS · DMARC (RFC 9989)",
   "Passkeys · DBSC device-bound sessions",
-  "PostgreSQL 16 row-level security",
-  "Hash chains · Merkle logs (RFC 9162)",
+  "PostgreSQL 16 row-level security · Append-only audit tables",
+  "SHA-256 + SHA-512 hash chains · Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)",
 ];
 
 /**

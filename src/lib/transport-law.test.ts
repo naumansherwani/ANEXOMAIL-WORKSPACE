@@ -24,12 +24,14 @@ function e275Footer(): Array<[string, string]> {
 // E276 (his 24 Dec 2026 20:47 word) pins footer line 2 through the E275 door; the live footer = E275 rows with the E276 pin on top.
 const e276 = readFileSync("docs/cursor-work/sql/E276_footer_engine_line_webtransport.sql", "utf8");
 const e279 = readFileSync("docs/cursor-work/sql/E279_attach_road_all_seal.sql", "utf8");
+const e280 = readFileSync("docs/cursor-work/sql/E280_footer_versions_law.sql", "utf8");
 function lawFooter(): Array<[string, string]> {
   const rows = e275Footer();
   const pin = /select 2, '([^']+)', '([^']+)',/.exec(e276);
   if (pin) rows[1] = [pin[1], pin[2]];
   // E279 (his 25 Dec 2026 07:37 word) writes his thirteen lines through the same E275 door: when present, that list IS the footer law
-  const block = /attach_footer_lines279\(\)[\s\S]*?values\s*([\s\S]*?)\n\$f\$;/.exec(e279);
+  // the newest footer version wins: E280 (his 09:10 word) when present, then E279 (his 07:37 word)
+  const block = /footer_lines280\(\)[\s\S]*?values\s*([\s\S]*?)\n\$f\$;/.exec(e280) ?? /attach_footer_lines279\(\)[\s\S]*?values\s*([\s\S]*?)\n\$f\$;/.exec(e279);
   if (block) {
     const out: Array<[string, string]> = [];
     const re = /\(\d+, '((?:[^']|'')+)', '((?:[^']|'')+)', '[a-z_]+'\)/g;

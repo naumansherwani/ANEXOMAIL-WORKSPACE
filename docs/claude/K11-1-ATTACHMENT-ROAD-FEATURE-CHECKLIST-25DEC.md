@@ -151,3 +151,9 @@ ATT-38 Live proof on his server: a Basic-size and a Max-size file up and down wi
 ## STATE
 Every line: PLANNED (25 Dec 2026 05:5x). A line becomes IN CODE only when its gate id is ok and its text is found in the named file; K11.1 is GREEN
 only when every line is ok and ATT-38 has his paste and my live look. The gate check ATTACHMENT ROAD refuses any other claim.
+
+## LIVE PROOF (25 Dec 2026 09:2x PKT, his 09:10 paste and my own new tab, Max test account)
+- LIVE PROOF ATT-38: his SQL line CHECK_E279 27 of 27 OK, his WEB line engine dca3604d96ca to cb943b242c2a installed, src same=870; my tab: file.attach.upload.state 200 (resume door), a 54-byte test file went up by the parts road (200, manifest agree true, SHA-256 AND SHA-512), file.attach.plan 200 with the signed manifest, HTTP/3 part 200 with its SHA-256 equal and SHA-512 header, file.attach.done 200 recorded, WebTransport /wt/attachdown ready and its part 200 with the same 54 bytes, a bad grant 403 grant_refused, a part outside 400 part_outside, no token 401; the test file removed after (200). Footer on /about: Cryptographic proofs and ANEXOCHAT Coming soon live.
+- FOUND LIVE: the old Bun brain at /opt/anexomail/src still answers /api/mail/send (400 to_required): the repo files were closed but the brain runs its own copy; brain-sender-close-install.sh (with brain_sender_close_patch.py) closes the live copy with backup, build pre-flight, proof 410 and restore on failure.
+- SQL E280 (docs/cursor-work/sql/E280_footer_versions_law.sql, CHECK_E280.sql): the footer version chain of his words (his 09:10 lines 1 and 3), through the E275 door; it belongs to this checklist because the footer Files and Cryptographic proofs lines are measured by ATT-37.
+

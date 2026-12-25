@@ -53,12 +53,12 @@ const groups = [
 
 // Wording decided by the founder (1 Nov 13:53). Technology names must stay true: do not add a name that is not in the code or on the server.
 const stack = [
-  { where: "Built into your browser", what: "A Rust WebAssembly kernel verifies every answer (Website & ANEXOCHAT)" },
+  { where: "Built into your browser", what: "A Rust WebAssembly kernel verifies every answer" },
   { where: "Backend Engine", what: "Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback" },
-  { where: "Advance Network Layer", what: "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE" },
+  { where: "Advance Network Layer", what: "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) · Message Signatures with Verified Hashes (RFC 9421) · IETF WIMSE" },
   { where: "Transport security", what: "TLS 1.3 with AES-256-GCM · X25519MLKEM768 post-quantum key exchange" },
   { where: "Signatures", what: "Ed25519 + ML-DSA hybrid signatures · OpenPGP PQC (RFC 9980)" },
-  // His 25 Dec 2026 07:37 word: the footer in his order, with Cryptographic proofs, Data and Files split as he wrote, ANEXOCHAT "Coming soon" until P11.
+  // His 25 Dec 2026 07:37 and 09:10 words (SQL E280 keeps every version): the footer in his order, with Cryptographic proofs, Data and Files split as he wrote, ANEXOCHAT "Coming soon" until P11.
   { where: "Cryptographic proofs", what: "SHA-256 + SHA-512 hash chains · Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)" },
   // His 22 Dec 2026 19:40 word (Rule B): a new technology in code goes straight into the stack (TECH-STACK-REGISTRY.json).
   { where: "Mail keys", what: "Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)" },

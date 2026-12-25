@@ -75,7 +75,7 @@
    "name": "HTTP Message Signatures (RFC 9421) with RFC 9530 digests",
    "status": "live",
    "footer": [
-    "HTTP Message Signatures (RFC 9421)"
+    "Message Signatures with Verified Hashes (RFC 9421)"
    ],
    "pricing": [
     "Signed answers your browser checks (RFC 9421)"
@@ -85,7 +85,8 @@
      "file": "web-wasm/src/answer9421.rs",
      "must": "9421"
     }
-   ]
+   ],
+   "footer_word_note": "his 25 Dec 2026 09:10 verbatim footer word (founder-commands.md); same technology RFC 9421, same strictness"
   },
   {
    "id": "wimse",
@@ -156,7 +157,7 @@
    "name": "Passkeys and DBSC device-bound sessions",
    "status": "live",
    "footer": [
-    "Passkeys \u00b7 DBSC device-bound sessions"
+    "Passkeys · DBSC device-bound sessions"
    ],
    "code": [
     {
@@ -210,8 +211,8 @@
    },
    "pricing": [
     "Post-quantum mail key with a key record you check on your own device",
-    "Included \u00b7 a revoked key stops within 2 minutes",
-    "Included \u00b7 a revoked key stops within 30 seconds"
+    "Included · a revoked key stops within 2 minutes",
+    "Included · a revoked key stops within 30 seconds"
    ],
    "code": [
     {
@@ -390,8 +391,8 @@
    "why": "his word: a revoked key stops at once, 2 minutes at most (SQL E261 pqc_life_cap261 = 120)"
   },
   {
-   "text": "MTA-STS \u00b7 DANE",
-   "replaced_by": "MTA-STS \u00b7 DMARC (RFC 9989)",
+   "text": "MTA-STS · DANE",
+   "replaced_by": "MTA-STS · DMARC (RFC 9989)",
    "when": "24 Dec 2026",
    "why": "his 24 Dec 2026 09:30 final word: DANE (TLSA) is never part of Anexomail until his own server in the Swiss bunker; removed from the footer and the pricing page; SQL E274 parks it in the package matrix"
   },
@@ -420,7 +421,7 @@
   "271": "E271_mail_retention_read_receipts.sql. No new technology: SHA-256 AND SHA-512 chains, forced row level security, the signed mail road and the local mail server are already on the site; RFC 8098 read receipts are a mail standard, no footer or card line changes.",
   "270": "E270_max_settings_center.sql. No new technology: the signed settings road (Ed25519 AND ML-DSA-65, HMAC, SHA-512 seal, WebTransport first), RFC 9162 receipts (E249), SHA-256 AND SHA-512 chains and forced row level security are already on the site; no footer or card line changes.",
   "272": "E272_profile_photo_vault.sql. No new technology: the profile photo vault uses SHA-256 AND SHA-512 chains, forced row level security, the E225 ledger, ClamAV (attachments), the signed me. area (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal, WebTransport first) and the Rust WASM kernel, all already in the registry and the footer (his 24 Dec 2026 07:00 word).",
-  "273": "E273_mail_trust_mta_sts_dane.sql. No new name on the site: MTA-STS, DANE and DMARC (RFC 9989) are already the footer line 'Mail trust: MTA-STS \u00b7 DANE \u00b7 DMARC (RFC 9989)' (his words); this file makes them real per package (his 24 Dec 2026 07:45 table: MTA-STS every package, DANE Business Pro assisted, Premium and Max automatic rollover), with the pricing rows of the Feature Matrix by Plan saying Coming soon until seen live. Heads use the existing Ed25519 AND ML-DSA-65 answer keys, RFC 9162 receipts, SHA-256 AND SHA-512 chains and forced row level security.",
+  "273": "E273_mail_trust_mta_sts_dane.sql. No new name on the site: MTA-STS, DANE and DMARC (RFC 9989) are already the footer line 'Mail trust: MTA-STS · DANE · DMARC (RFC 9989)' (his words); this file makes them real per package (his 24 Dec 2026 07:45 table: MTA-STS every package, DANE Business Pro assisted, Premium and Max automatic rollover), with the pricing rows of the Feature Matrix by Plan saying Coming soon until seen live. Heads use the existing Ed25519 AND ML-DSA-65 answer keys, RFC 9162 receipts, SHA-256 AND SHA-512 chains and forced row level security.",
   "FIFTY-NINTH": "P4-6 after his 20-site research (24 Dec 2026). No new technology: SHA-512 already sits in the footer and the registry (seal, ledgers); it is now also a second fingerprint of the pinned answer keys. No footer or card line changes.",
   "FIFTY-EIGHTH": "P4-6 pinned answer key (24 Dec 2026). No new technology: it pins the existing answer keys (Ed25519 AND ML-DSA-65, already in the registry and the footer line 'a Rust WebAssembly kernel verifies every answer') with a SHA-256 fingerprint in the page code; no footer or card line changes.",
   "274": "E274_dane_parked_every_package.sql. No new technology: it removes a promise (DANE) by his 24 Dec 2026 09:30 word; the walls use the E273 matrix, the E225 ledger (SHA-256 AND SHA-512) and forced row level security, all already in the registry.",
@@ -428,6 +429,7 @@
   "276": "E276_footer_engine_line_webtransport.sql. No new technology: footer line 2 names roads already live and in the registry (WebTransport, HTTP/3); his 24 Dec 2026 20:47 word; the fallback is never on the footer.",
   "277": "E277_org_full_export.sql. No new technology: the Org one-click export rides the signed org. area (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal) on WebTransport primary, HTTP/3 fallback, the Rust WASM kernel, forced row level security, SHA-256 AND SHA-512 chains, the E224 company chain and the E225 ledger, all already in the registry and the footer (his 25 Dec 2026 01:49 word).",
   "278": "E278_org_k_series_close.sql. No new technology: closes the K series of P7.3 (role changes kind in the ledger and export, no MFA signal in the risk scan) on the E224 and E231 doors, forced row level security, the E225 SHA-256 AND SHA-512 ledger and a DDL guard, all already in the registry; the Org screens ride WebTransport primary, HTTP/3 fallback (his 25 Dec 2026 03:53 word).",
-  "279": "E279_attach_road_all_seal.sql: carries the verified-streaming download technology registered as attach-verified-download (Rule 52 SIXTIETH ENTRY)."
+  "279": "E279_attach_road_all_seal.sql: carries the verified-streaming download technology registered as attach-verified-download (Rule 52 SIXTIETH ENTRY).",
+  "280": "footer version chain of his words (E275 door, E276 pin, E279 list); no new technology"
  }
 }

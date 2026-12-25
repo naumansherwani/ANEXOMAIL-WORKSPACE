@@ -102,6 +102,7 @@ docs/cursor-work/server/brain-pricefix-install.sh
 docs/cursor-work/server/brain-pro-install.sh
 docs/cursor-work/server/brain-progate-install.sh
 docs/cursor-work/server/brain-refresh-install.sh
+docs/cursor-work/server/brain-sender-close-install.sh
 docs/cursor-work/server/brain.py
 docs/cursor-work/server/brain_identity_patch.py
 docs/cursor-work/server/brain_mail_patch.py
@@ -112,6 +113,7 @@ docs/cursor-work/server/brain_pro3_hunks.json
 docs/cursor-work/server/brain_pro4_hunks.json
 docs/cursor-work/server/brain_pro_hunks.json
 docs/cursor-work/server/brain_pro_patch.py
+docs/cursor-work/server/brain_sender_close_patch.py
 docs/cursor-work/server/buyer-accounts-look.sh
 docs/cursor-work/server/caddy-billingportal.sh
 docs/cursor-work/server/caddy-caldav.sh
@@ -600,6 +602,7 @@ docs/cursor-work/sql/CHECK_E276.sql
 docs/cursor-work/sql/CHECK_E277.sql
 docs/cursor-work/sql/CHECK_E278.sql
 docs/cursor-work/sql/CHECK_E279.sql
+docs/cursor-work/sql/CHECK_E280.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -748,6 +751,7 @@ docs/cursor-work/sql/E277_org_full_export.sql
 docs/cursor-work/sql/E278_org_k_series_close.sql
 docs/cursor-work/sql/E279_attach_road_all_seal.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
+docs/cursor-work/sql/E280_footer_versions_law.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
