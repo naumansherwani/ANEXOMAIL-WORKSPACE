@@ -884,9 +884,11 @@ if os.path.exists(_lv13):
         fail("LV13 BITCOIN BENCHMARK", f"{_lv13} lost his 21:52 words")
     _lrows = re.findall(r"^\| (B-\d+) \|(.*)$", _lt, re.M)
     _lids = {r[0] for r in _lrows}
-    for _n in range(1, 13):
-        if f"B-{_n}" not in _lids:
-            fail("LV13 BITCOIN BENCHMARK", f"row B-{_n} was dropped from {_lv13} (rows only grow)")
+    _lneed = json.load(open("docs/claude/state/LV13-BENCH-IDS.json"))["ids"] if os.path.exists("docs/claude/state/LV13-BENCH-IDS.json") else [f"B-{_n}" for _n in range(1, 13)]
+    if len(_lneed) < 18: fail("LV13 BITCOIN BENCHMARK", "docs/claude/state/LV13-BENCH-IDS.json lost ids (ids only grow, 18 on 25 Dec 21:59)")
+    for _bid in _lneed:
+        if _bid not in _lids:
+            fail("LV13 BITCOIN BENCHMARK", f"row {_bid} was dropped from {_lv13} (rows only grow)")
     _l13open = False
     for _id, _rest in _lrows:
         _c = [x.strip() for x in _rest.split("|")]

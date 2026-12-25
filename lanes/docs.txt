@@ -809,6 +809,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/HOVER-COLOUR-DEMO-04DEC.htm
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-CINEMATIC-DEMO-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-DEMO-APPROVED-PRESERVE-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-25DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-V1-PRESERVE-25DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-M5-MANAGED-MOVEIN-CARD-DEMO-21DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
@@ -1251,6 +1252,7 @@ docs/claude/state/00-FOUNDER-TECH-RULE.md
 docs/claude/state/CHECKLIST-GREEN.json
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/K11-1-ATT-IDS.json
+docs/claude/state/LV13-BENCH-IDS.json
 docs/claude/state/PHASE-START.txt
 docs/claude/state/PHASES.json
 docs/claude/state/PORTS-LIVE.md
