@@ -98,23 +98,54 @@ add = {}                                   # after line n -> new lines
 done = []
 g0, g1 = glob[0]
 gtext = "\n".join(lines_code[g0:g1 + 1])
-if re.search(r"^\s*key_type\b", gtext, re.M):
-    if not re.search(r"^\s*key_type\s+p384\b", gtext, re.M): print("STOP: another key_type is already set"); sys.exit(4)
-else:
-    add.setdefault(g0, []).append("\t# K2-19: new certificate keys are ECDSA P-384\n\tkey_type p384"); done.append("key_type p384")
+if re.search(r"^\s*key_type\b", gtext, re.M) and not re.search(r"^\s*key_type\s+p384\b", gtext, re.M):
+    print("STOP: another key_type is already set"); sys.exit(4)
 m = re.search(r"^\s*cert_issuer\b", gtext, re.M)
-if m:
-    if not re.search(r"^\s*profile\s+%s\b" % profile, gtext, re.M): print("STOP: a cert_issuer is already set with another profile"); sys.exit(4)
-else:
-    add.setdefault(g0, []).append("\t# K2-23: Let's Encrypt only (our CAA allows no other), newest profile\n\tcert_issuer acme {\n\t\tprofile %s\n\t}" % profile); done.append("cert_issuer profile " + profile)
-for i, l in enumerate(lines):
-    if i > g1 and re.match(r"^\s*issuer\s+acme\s*\{\s*$", lines_code[i]):
-        d, j, inner = 1, i + 1, []
-        while d and j < len(lines):
-            d += lines_code[j].count("{") - lines_code[j].count("}"); inner.append(lines_code[j]); j += 1
-        if not any(re.match(r"^\s*profile\b", x) for x in inner):
-            ind = re.match(r"^\s*", l).group(0)
-            add.setdefault(i, []).append(ind + "\tprofile " + profile); done.append("issuer block line %d profile" % (i + 1))
+if m and not re.search(r"^\s*profile\s+%s\b" % profile, gtext, re.M):
+    print("STOP: a cert_issuer is already set with another profile"); sys.exit(4)
+# K2-19 and K2-23 live INSIDE the tls block of the awam names and of the on_demand catch-all, never as global options: a global
+# key_type or cert_issuer makes a default policy, the catch-all site (https:// with on_demand) is a default policy too, and Caddy
+# refuses the two together (his live validate 27 Dec 03:10; proven with the real Caddy v2.11.4 binary). The Hub and founder blocks
+# are never touched (separation law).
+def block_end(i):
+    d, j = 0, i
+    while j < len(lines):
+        d += lines_code[j].count("{") - lines_code[j].count("}")
+        if d == 0: return j
+        j += 1
+    return len(lines) - 1
+def inner_of(i):
+    return lines_code[i + 1:block_end(i)]
+ours = [b for b in sites]
+for t in tops:
+    if t == glob[0] or t in ours: continue
+    if any(re.match(r"^\s*on_demand\s*$", x) for x in lines_code[t[0]:t[1] + 1]):
+        ours.append(t)
+for b in ours:
+    tls_i, d = None, 0
+    for i in range(b[0], b[1] + 1):
+        c = lines_code[i]
+        if d == 1 and re.match(r"^\s*tls\b", c): tls_i = i; break
+        d += c.count("{") - c.count("}")
+    if tls_i is None:
+        add.setdefault(b[0], []).append("\t# K2-19 + K2-23: P-384 keys, Let's Encrypt only (our CAA allows no other), newest profile\n\ttls {\n\t\tkey_type p384\n\t\tissuer acme {\n\t\t\tprofile %s\n\t\t}\n\t}" % profile)
+        done.append("tls p384 + profile %s in the block of line %d" % (profile, b[0] + 1)); continue
+    if not re.match(r"^\s*tls\s*\{\s*$", lines_code[tls_i]):
+        print("NOTE: the block of line %d has a one-line tls directive; its certificate is left as it is" % (b[0] + 1)); continue
+    ind = re.match(r"^\s*", lines[tls_i]).group(0)
+    inner = inner_of(tls_i)
+    if not any(re.match(r"^\s*key_type\b", x) for x in inner):
+        add.setdefault(tls_i, []).append(ind + "\tkey_type p384"); done.append("tls line %d key_type p384" % (tls_i + 1))
+    elif not any(re.match(r"^\s*key_type\s+p384\b", x) for x in inner):
+        print("STOP: the tls block of line %d has another key_type" % (tls_i + 1)); sys.exit(4)
+    iss = [k for k in range(tls_i + 1, block_end(tls_i)) if re.match(r"^\s*issuer\s+acme\s*\{\s*$", lines_code[k])]
+    if not iss and not any(re.match(r"^\s*issuer\b", x) for x in inner):
+        add.setdefault(tls_i, []).append("%s\tissuer acme {\n%s\t\tprofile %s\n%s\t}" % (ind, ind, profile, ind))
+        done.append("tls line %d issuer profile" % (tls_i + 1))
+    for k in iss:
+        if not any(re.match(r"^\s*profile\b", x) for x in inner_of(k)):
+            add.setdefault(k, []).append(re.match(r"^\s*", lines[k]).group(0) + "\tprofile " + profile)
+            done.append("issuer block line %d profile" % (k + 1))
 
 HEAD = """\t%s: each one only when the answer carries none of its own
 \theader {
@@ -140,8 +171,41 @@ rc=$?; [ $rc -eq 0 ] || exit 3
 if cmp -s "$CF" "$T"; then echo "Pehle se laga hai. Kuch nahi badla."; exit 0; fi
 echo "==> PLAN (Caddyfile farq):"; diff "$CF" "$T" | cut -c1-200 | sed 's/^/    /'
 TT="$(dirname "$CF")/.Caddyfile.awamtop-try.$$"; cp "$T" "$TT"; V="$(mktemp)"
-if caddy validate --config "$TT" --adapter caddyfile >"$V" 2>&1; then rm -f "$TT" "$V"; echo "==> naya config validate OK (copy par)"
+if caddy validate --config "$TT" --adapter caddyfile >"$V" 2>&1; then echo "==> naya config validate OK (copy par)"
 else rm -f "$TT"; echo "!! naya config validate FAIL, kuch nahi badla:"; grep -v '^$' "$V" | tail -8 | cut -c1-220; rm -f "$V"; exit 1; fi
+# Policy proof from Caddy's own JSON: the awam names and the on_demand catch-all get P-384 and the profile; every other policy
+# (the Hub, the founder, every other name) must stay byte for byte as it was, else nothing changes.
+A0="$(mktemp)"; A1="$(mktemp)"
+caddy adapt --config "$CF" --adapter caddyfile >"$A0" 2>/dev/null; caddy adapt --config "$TT" --adapter caddyfile >"$A1" 2>/dev/null; rm -f "$TT" "$V"
+python3 -I - "$A0" "$A1" "$PROFILE" <<'PY2' || { rm -f "$A0" "$A1"; echo "!! policy proof FAIL, kuch nahi badla"; exit 1; }
+import json, sys
+def pols(f):
+    try: c = json.load(open(f))
+    except Exception: print("   policy proof: Caddy JSON nahi mila"); sys.exit(1)
+    return c.get("apps", {}).get("tls", {}).get("automation", {}).get("policies", []) or []
+def per_name(f):
+    """name -> its policy without the subjects list (Caddy may group equal policies; a regroup is not a change)."""
+    out = {}
+    for p in pols(f):
+        body = {k: v for k, v in p.items() if k != "subjects"}
+        for n in (p.get("subjects") or ["(catch-all)"]): out[n] = body
+    return out
+old = per_name(sys.argv[1]); new = per_name(sys.argv[2]); prof = sys.argv[3]; bad = 0
+def awam(n): return n in ("(catch-all)", "anexomail.com", "www.anexomail.com")
+for n, p in sorted(new.items()):
+    if awam(n):
+        iss = [i.get("profile") for i in p.get("issuers", []) if i.get("module") == "acme"]
+        ok = p.get("key_type") == "p384" and bool(iss) and all(x == prof for x in iss)
+        print("   %s %s: key %s, profile %s" % ("OK  " if ok else "FAIL", n, p.get("key_type"), iss)); bad += 0 if ok else 1
+    elif old.get(n) != p:
+        print("   FAIL %s: its certificate policy changed" % n); bad += 1
+    else:
+        print("   OK   %s: unchanged" % n)
+for n in old:
+    if n not in new and not awam(n): print("   FAIL %s: policy gone" % n); bad += 1
+sys.exit(1 if bad else 0)
+PY2
+rm -f "$A0" "$A1"
 [ "$MODE" = "apply" ] || { echo; echo "Yeh sirf PLAN tha. Kuch nahi badla. Lagane ke liye: MODE=apply"; exit 0; }
 
 NAMES="${NAMES:-anexomail.com www.anexomail.com anexochat.anexomail.com commandcenteros.anexomail.com founderworkspace.anexomail.com polarpayments.anexomail.com}"
@@ -161,4 +225,4 @@ for k in strict-transport-security x-content-type-options referrer-policy cross-
   if [ "$(printf '%s\n' "$H" | grep -c "^$k:")" = "1" ]; then echo "    OK   $k"; else echo "    FAIL $k"; FAIL=1; fi
 done
 [ "$FAIL" = "0" ] || rollback "header nahi aaya"
-echo; echo "PROOF awam top: headers 6 of 6; naye certificate P-384 aur profile $PROFILE par banenge (Caddy khud waqt par badlega). Backup: $BAK"
+echo; echo "PROOF awam top: headers 6 of 6; anexomail.com aur company domains ke naye certificate P-384 aur profile $PROFILE par banenge (Caddy khud waqt par badlega); Hub aur founder ki policy pehle jaisi. Backup: $BAK"

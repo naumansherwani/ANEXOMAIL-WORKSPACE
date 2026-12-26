@@ -945,6 +945,36 @@ try:
 except (OSError, ValueError, KeyError) as _e:
     fail("MTC WATCH", f"the watch could not read the gate list: {_e}")
 
+# CADDY REAL VALIDATE (his 27 Dec 2026 03:10 words: "MAINAY GATE KO QANOON DIYA THE KE LOOPHOLE TUMSE TALASH KERWAYE COMMIT SE PEHEL YEH QANOON
+# PE IMPLEMNET KYNN NAHI HUWA HAI YEH KERO HARD GATES KO"). caddy-awam-top.sh was committed after tests with a FAKE caddy that always said valid; the
+# real Caddy v2.11.4 on his server refused it (global key_type and cert_issuer against the on_demand catch-all). From now a staged script that WRITES
+# his Caddyfile is committed only when docs/claude/state/CADDY-REAL-VALIDATE.json holds its exact SHA-256, made by caddy-real-test.py with the REAL
+# Caddy binary of his version on the repo samples (plan unchanged, apply accepted by the real Caddy, second apply same). Samples may only grow.
+try:
+    _crv = "docs/claude/state/CADDY-REAL-VALIDATE.json"
+    _crd = json.load(open(_crv)) if os.path.exists(_crv) else {"scripts": {}}
+    import glob as _cglob, hashlib as _chash
+    _csamples = sorted(_cglob.glob("docs/cursor-work/server/caddy-samples/*.Caddyfile"))
+    if len(_csamples) < 2:
+        fail("CADDY REAL VALIDATE", "docs/cursor-work/server/caddy-samples lost samples (they only grow; 2 on 27 Dec: the on_demand catch-all and the Hub/founder blocks)")
+    for _cs in [f for f in staged if re.match(r"docs/cursor-work/server/[^/]+\.sh$", f) and os.path.exists(f)]:
+        _ct = open(_cs, errors="ignore").read()
+        _writes = ("caddy validate" in _ct) and bool(re.search(r'(cat\s+"\$T"\s*>\s*"\$CF"|cp\s+(-p\s+)?"\$T"\s+"\$CF"|>\s*"\$CF"\s*$)', _ct, re.M))
+        if not _writes:
+            continue
+        _sha = _chash.sha256(open(_cs, "rb").read()).hexdigest()
+        _ent = _crd.get("scripts", {}).get(_cs)
+        if not _ent or _ent.get("sha256") != _sha:
+            fail("CADDY REAL VALIDATE", f"{_cs} writes his Caddyfile but was not run against the REAL Caddy {('(receipt is for an older version of the file)' if _ent else '(no receipt)')}: CADDY_BIN=<real caddy v2.11.4> python3 docs/cursor-work/server/caddy-real-test.py {_cs}")
+        elif not str(_ent.get("caddy", "")).startswith("v2.11.4"):
+            fail("CADDY REAL VALIDATE", f"{_cs}: the receipt was made with Caddy {_ent.get('caddy')}, not his v2.11.4")
+        else:
+            _have = {os.path.basename(x) for x in _csamples}
+            if not _have.issubset(set(_ent.get("samples", {}))):
+                fail("CADDY REAL VALIDATE", f"{_cs}: the receipt did not cover every sample ({sorted(_have - set(_ent.get('samples', {})))})")
+except (OSError, ValueError) as _e:
+    fail("CADDY REAL VALIDATE", f"the check could not read its receipt: {_e}")
+
 # MANAGED DATABASE SAFE (his 25 Dec 2026 06:47 paste: E279 stopped on "permission denied to set parameter session_replication_role"; his database is
 # managed, the SQL role is not a superuser). From E279 every new E-file that sets replica mode in a selftest must catch insufficient_privilege around
 # it, so a selftest fact that the role may not test never stops his install. The walls themselves stay proven by the CHECK file (ENABLE ALWAYS).
@@ -1100,7 +1130,7 @@ except Exception as _e:
     fail("HUB DASHBOARD NO NEW CARD", f"the check could not run: {_e}")
 
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

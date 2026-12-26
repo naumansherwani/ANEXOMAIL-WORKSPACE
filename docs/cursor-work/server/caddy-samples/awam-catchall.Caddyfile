@@ -1,0 +1,31 @@
+{
+	email admin@nexatect.com
+	https_port 18443
+	on_demand_tls {
+		ask http://127.0.0.1:3200/wkd/tls-ask
+	}
+}
+
+anexomail.com, www.anexomail.com {
+	reverse_proxy 127.0.0.1:3200
+	respond /x <<HTML
+	<p>{ brace } `tick`</p>
+	HTML 200
+}
+
+commandcenteros.anexomail.com {
+	reverse_proxy 127.0.0.1:4000
+}
+
+# key directory catch-all — repo-managed: docs/cursor-work/server/caddy-wkd-domains.sh
+https:// {
+	tls {
+		on_demand
+		issuer acme {
+			disable_tlsalpn_challenge
+		}
+	}
+	handle {
+		respond 404
+	}
+}

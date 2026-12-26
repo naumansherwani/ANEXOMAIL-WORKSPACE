@@ -1,0 +1,14 @@
+{
+  "law": "CADDY REAL VALIDATE (his 27 Dec 2026 03:10)",
+  "scripts": {
+    "docs/cursor-work/server/caddy-awam-top.sh": {
+      "sha256": "a9dd1846c8240bb091a9d601cce92596a62e677152b4428a2f7e0632f8062de5",
+      "caddy": "v2.11.4",
+      "samples": {
+        "awam-catchall.Caddyfile": "13aabef004305884d6af7d9b98082522fa37dabd4706bb8347d1d39d7b6a927c",
+        "awam-hub-founder.Caddyfile": "8a6db5ea77913fbe2f4b53ea6e1ed54d18c95ce76768ef24af9101079457e79f"
+      },
+      "at": "2026-12-26 22:14 UTC"
+    }
+  }
+}
