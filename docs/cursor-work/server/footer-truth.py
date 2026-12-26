@@ -92,6 +92,7 @@ ATTACH_READERS = {
     "server/rust/attach_glue.rs": "attroad_glue::open_stream(",
     "server/rust/mail_glue.rs": "attroad_glue::open_whole(",
     "server/rust/export_glue.rs": "attroad_glue::open_stream(",
+    "server/rust/attvault_glue.rs": "attroad_glue::open_stream(",   # V14-17 (26 Dec 2026): the move to a new storage proves every file through the opener
     "server/routes/mail.ts": "BUN_SENDER_CLOSED = true",
     "server/mail-worker.ts": "BUN_WORKER_CLOSED = true",
 }

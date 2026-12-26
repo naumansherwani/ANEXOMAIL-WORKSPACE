@@ -69,7 +69,7 @@ BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
 ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; esac; }
+extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -280,7 +280,7 @@ CFG={
  # attvault (K11.1 LV-14, his 26 Dec 2026 03:15 word "GATES NEXT CHAIMRAN KA HUKAM SHURU KERO HUB KA KAAM", SQL E281): the engine half of the
  # automatic key copy. No browser door (procs empty); one Tokio loop: enroll once, make the key once, put, write to the backup storage, read back,
  # open in memory, prove; daily check (B-7), monthly open test (B-7, B-8), automatic recovery, random source health tests (B-13).
- "attvault": {"public": False, "label": "attvault", "procs": [], "need_mods": ["attroad_core"],
+ "attvault": {"public": False, "label": "attvault", "procs": [], "need_mods": ["attroad_core", "vaultmove_core", "attvault_pg"],
            "late_replace": [
              ('    tokio::spawn(start_safety_worker());\n',
               '    tokio::spawn(start_safety_worker());\n    // K11.1 LV-14: the key copy engine (ATTACH_VAULT_ENGINE=off stops it)\n    tokio::spawn(attvault_glue::vault_loop());\n',
@@ -592,6 +592,8 @@ if [ "$NEED_CARGO" -eq 1 ]; then
   case " $MODS " in *" dnsauth "*) if [ "$crc" -eq 0 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" pqcsig; crc=$?; fi;; esac
   # AW-PQC N4 (22 Dec 2026): dnsauth locks mail with the recipient's key (pqclock_core.rs): ML-KEM, X25519, X448, AES key wrap, OCB, HKDF (all pure Rust).
   case " $MODS " in *" dnsauth "*) if [ "$crc" -eq 0 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" pqclock; crc=$?; fi;; esac
+  # K11.1 LV-14 V14-11 (his 26 Dec 2026 06:29 word): the key copy engine talks to the database directly (attvault_pg.rs): tokio-postgres over rustls TLS 1.3, pure Rust.
+  case " $MODS " in *" attvault "*) if [ "$crc" -eq 0 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" pgdirect; crc=$?; fi;; esac
   if [ "$crc" -eq 0 ]; then
     show docs/cursor-work/server/cargo_fast_profile.py >"$T/cargo_fast_profile.py"
     [ -s "$T/cargo_fast_profile.py" ] || { echo "FAIL: repo (origin/main) mein docs/cursor-work/server/cargo_fast_profile.py nahi — git fetch hua?"; exit 2; }

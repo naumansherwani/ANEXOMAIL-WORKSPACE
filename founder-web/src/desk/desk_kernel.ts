@@ -3,11 +3,11 @@
 // bound to this call's method + path + nonce, fresh clock. After sign-in every request carries the HKDF/HMAC request MAC made in the kernel.
 // An answer that fails is THROWN (DeskRefused), never shown. Transport = the shared pre-session helper realDeps().fetch (no new raw fetch);
 // the browser rides HTTP/3 to the Desk when Alt-Svc is taken. Nothing from the founder kernel or founder keys is used here.
-import init, { key_copy_fingerprints, key_copy_view, key_log_view, lookup_view, request_headers, signature_headers, verify_answer, vault_make, vault_open, vault_pq_public, vault_pq_sign_pop, vault_pq_sign_unlock, vault_prove_held, vault_seal, vault_wipe } from "./kernel/anexomail_desk_kernel.js";
+import init, { key_copy_fingerprints, key_copy_mailbox, key_copy_view, key_log_view, lookup_view, request_headers, signature_headers, verify_answer, vault_make, vault_open, vault_pq_public, vault_pq_sign_pop, vault_pq_sign_unlock, vault_prove_held, vault_seal, vault_wipe } from "./kernel/anexomail_desk_kernel.js";
 import { realDeps } from "../signin_passkey";
 import { DESK_SESSION_KEY } from "./desk_pure";
 import { LOOKUP_PATH, parseLookupView, UNAVAILABLE, type LookupState } from "./desk_lookup_pure";
-import { parseCard, parseHead, parsePast, type Card, type Past, type View } from "./desk_keycopy_pure";
+import { parseCard, parseHead, parseMailbox, parsePast, type Card, type Mailbox, type Past, type View } from "./desk_keycopy_pure";
 import { parseKeyView, parsePrev, UNAVAILABLE as KEYLOG_UNAVAILABLE, wanted, type KeyLogView } from "./desk_keylog_pure";
 
 export const DESK_PIN_KEY = "anexo.desk.kernelpin";
@@ -127,6 +127,15 @@ export async function deskKeyCopy(): Promise<View<Card>> {
   return v;
 }
 export async function deskKeyCopyPast(days: number): Promise<View<Past>> { const a = await keyCopyRaw(days); return a.state === "ok" ? parsePast(a.raw) : { state: a.state }; }
+/** The security@anexomail.com folder (SQL E283): the same signed door, method mailbox; the kernel's key_copy_mailbox demands both signatures and both fingerprints. */
+export async function deskKeyCopyMailbox(): Promise<View<Mailbox>> {
+  try {
+    const r = await deskCall("POST", KEYCOPY_PATH, { mailbox: true });
+    if (r.status === 423) return { state: "locked" };
+    const signed = (r.json as { signed?: unknown } | null)?.signed; if (r.status !== 200 || !signed) return { state: "unavailable" };
+    return parseMailbox(JSON.parse(key_copy_mailbox(await pin(), pinnedPq, nowS(), JSON.stringify(signed))) as unknown);
+  } catch { return { state: "unavailable" }; }
+}
 /** Only after a refusal and only by the Chairman's own press: forget the old head and start from the ledger of now. */
 export function forgetKeyCopyHead(): void { try { window.localStorage.removeItem(KEYCOPY_HEAD_KEY); } catch { /* storage blocked */ } }
 /** Both fingerprints of a text, worked out by the kernel in this browser. */

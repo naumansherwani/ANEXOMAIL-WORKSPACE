@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deskKeyCopy, deskKeyCopyPast, forgetKeyCopyHead, keyCopyFingerprints } from "./desk_kernel";
+import { deskKeyCopy, deskKeyCopyMailbox, deskKeyCopyPast, forgetKeyCopyHead, keyCopyFingerprints } from "./desk_kernel";
+import { MAIL_WORD, MAILBOX, MAILBOX_EMPTY, MAILBOX_FOLDER, MAILBOX_NOTE, type Mailbox } from "./desk_keycopy_pure";
 import { CAUGHT, CHECK_NOTE, grewLine, LOOKBACK_LIMIT, LOOKBACK_NOTE, MATCH, pkt, places, reasonLine, REFUSED, REFUSED_HELP, secondChannel, signalList, SIGNALS_NOTE, SIGNALS_NONE, SIGNALS_ALL, plain, tampered, tiles, TITLE, UNTRUSTED, WORD, type Card, type Past, type View } from "./desk_keycopy_pure";
 
 /** RESOLUTION HUB, Security Vault: the ONE new box "Attachment key copy" (awam P7 K11.1 LV-13, 26 Dec 2026), the approved demo v2 as real code. The boxes above it are untouched.
@@ -36,6 +37,9 @@ const CSS = `
 .dkc-tw{overflow-x:auto}.dkc-tw table{border-collapse:collapse;width:100%;min-width:680px;font-size:13px}.dkc-tw th,.dkc-tw td{border-bottom:1px solid var(--line);text-align:left;padding:9px 8px;vertical-align:top}
 .dkc-tw th{color:var(--mute);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase}.dkc-tw td:first-child{white-space:nowrap}.dkc-tw a{color:#BFD6FF}
 .dkc-st{white-space:nowrap;font-size:11px;padding:2px 9px;border-radius:999px}.dkc-st[data-s=live]{background:rgba(111,166,242,.22);color:#E8EEF9}.dkc-st[data-s=engine]{background:rgba(240,180,80,.16);color:#f0c27a}.dkc-st[data-s=card]{background:rgba(167,139,250,.2);color:#d6caff}.dkc-st[data-s=broken]{background:rgba(255,92,92,.18);color:#ffb3ba}
+.dkc-mail{list-style:none;margin:0;padding:0;display:grid;gap:8px}.dkc-mail li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;display:grid;gap:4px}
+.dkc-mail .t{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:600}.dkc-mail .s{font-size:12.5px;color:var(--mute)}
+.dkc-mail li[data-s=failed]{border-color:rgba(255,92,92,.7)}.dkc-mail li[data-s=queued]{border-color:rgba(240,194,122,.6)}
 @media (max-width:980px){.dkc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.dkc-three{grid-template-columns:1fr}}`;
 const EVERY_MS = 60_000;
 /** The kernel verified this answer (both signatures, both fingerprints, the growth proof) or the card draws nothing of it. */
@@ -78,6 +82,29 @@ function CheckIt({ c }: { c: Card }) {
 }
 
 /** seed: only for the screen test, which draws the card from a real sealed answer at a real time; the live page never passes it. */
+/** The security@anexomail.com folder: only the key copy notices, each drawn only after the kernel verified the folder. */
+export function KeyCopyMailbox({ seed }: { seed?: View<Mailbox> } = {}) {
+  const [m, setM] = useState<View<Mailbox> | null>(seed ?? null);
+  useEffect(() => { if (seed) return; let on = true; const go = () => void deskKeyCopyMailbox().then((r) => { if (on) setM(r); }); go();
+    const t = setInterval(() => { if (document.visibilityState === "visible") go(); }, EVERY_MS); return () => { on = false; clearInterval(t); }; }, [seed]);
+  if (m?.state === "locked") return null;
+  const b = m?.state === "verified" ? m.v : null;
+  return (
+    <section className="dkl-box dkc-box" aria-label={MAILBOX} style={{ marginTop: 14 }}><h3>{MAILBOX}</h3>
+      <div className="dkc-in"><h4>{MAILBOX_FOLDER}{b ? ` (${b.count})` : ""}</h4><p className="dkc-note">{MAILBOX_NOTE}</p>
+        {m === null && <small>Checking the folder in this browser…</small>}
+        {(m?.state === "unavailable" || m?.state === "refused") && <p role="status" style={{ margin: 0 }}><b>Data unavailable.</b> {UNTRUSTED}</p>}
+        {b && (b.mails.length === 0 ? <p style={{ margin: 0 }}>{MAILBOX_EMPTY}</p> :
+          <ul className="dkc-mail">{b.mails.map((x) => <li key={x.id} data-s={x.state}>
+            <div className="t"><span className="dkc-lv" data-l={x.level}>{x.level}</span>Notice {x.notice}<span className="s">{MAIL_WORD[x.state]}</span></div>
+            <div className="s">Record line {x.record}, mark {x.mark}. Countersigned by {x.witnessed} of 2 witnesses.</div>
+            <div className="s">Written {pkt(Date.parse(x.queuedAt))}{x.sentAt ? `, sent ${pkt(Date.parse(x.sentAt))}` : ""}.</div>
+          </li>)}</ul>)}
+      </div>
+    </section>
+  );
+}
+
 export function DeskKeyCopy({ seed }: { seed?: View<Card> } = {}) {
   const [v, setV] = useState<View<Card> | null>(seed ?? null); const alive = useRef(true);
   const load = useCallback(async () => { const r = await verifyAnswer(); if (alive.current) setV(r); }, []);
@@ -106,6 +133,7 @@ export function DeskKeyCopy({ seed }: { seed?: View<Card> } = {}) {
           <LookBack now={c} /><CheckIt c={c} />
         </>}
       </section>
+      {c && <KeyCopyMailbox />}
     </div>
   );
 }

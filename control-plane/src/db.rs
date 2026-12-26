@@ -61,6 +61,8 @@ impl Pg {
             let r = match call {
                 Call::Card { seen } => c.query_one("select cp.key_copy_card($1::int8)::text", &[seen]).await,
                 Call::AsOf { days_back } => c.query_one("select cp.key_copy_past($1::int4)::text", &[days_back]).await,
+                // the security@anexomail.com folder (SQL E283), the newest 50 notices; one envelope {schema, text, sha256, sha512}
+                Call::Mailbox => c.query_one("select public.attach_vault_security_box283(50)::text", &[]).await,
             }.map_err(|e| e.to_string())?;
             let t: Option<String> = r.get(0);
             match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }

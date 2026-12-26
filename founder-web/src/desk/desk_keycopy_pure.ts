@@ -154,3 +154,31 @@ const PLAIN_WORDS: readonly [RegExp, string][] = [
 export function plain(t: string): string { let s = t; for (const [re, to] of PLAIN_WORDS) s = s.replace(re, to); return s.replace(/\s{2,}/g, " ").replace(/\s+([.,;:])/g, "$1").replace(/^the /, "The ").trim(); }
 /** Words the screen must never show (his 26 Dec 2026 02:30 word); the screen test reads this list. */
 export const BACKEND_WORDS: readonly string[] = ["database", "Database", "registry", "Vault", "Supabase", "Hetzner", "Storage Box", "AES-256", "HMAC", "SHA-256", "SHA-512", "Ed25519", "ML-DSA", "RFC ", "E281", "AD84", "AD85", "LV-1", "ledger", "Ledger", "engine", "ECDSA", "Schnorr", "BIP-", "OP_VAULT", "Merkle"];
+
+/** The security@anexomail.com folder of the Security Vault (his 26 Dec 2026 06:29 word: "FOLDER EK BANYE GA ... SIRF IS KI MAILS HOGI"). Input = the body the kernel VERIFIED
+ *  (key_copy_mailbox: Ed25519 AND ML-DSA-65, both fingerprints, only this mailbox and folder). Every number is read from that body; nothing here is a sample. */
+export const MAILBOX = "security@anexomail.com";
+export const MAILBOX_FOLDER = "Attachment key copy";
+export const MAILBOX_NOTE = "Every notice of the key copy is also sent to this mailbox. This folder holds only those notices.";
+export const MAILBOX_EMPTY = "No notice in this folder yet.";
+export type MailState = "queued" | "sent" | "failed";
+export const MAIL_WORD: Record<MailState, string> = { queued: "Waiting to send", sent: "Delivered", failed: "Not delivered" };
+export type Mail = { id: number; notice: number; level: string; state: MailState; record: number; mark: string; witnessed: number; queuedAt: string; sentAt: string | null };
+export type Mailbox = { count: number; mails: Mail[]; answeredAt: number };
+const MAIL_LEVELS = ["critical", "high", "medium", "low", "info"];
+const iso = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(x);
+export function parseMailbox(raw: unknown): View<Mailbox> {
+  const r = rec(raw); if (!r) return { state: "unavailable" };
+  if (r.state === "refused") return { state: "refused", why: typeof r.why === "string" ? r.why : "shape" };
+  const b = rec(r.body); if (r.state !== "verified" || !b || !epoch(r.answered_at)) return { state: "unavailable" };
+  if (b.mailbox !== MAILBOX || b.folder !== MAILBOX_FOLDER || !nat(b.count) || !Array.isArray(b.mails) || b.mails.length > 200) return { state: "unavailable" };
+  const mails: Mail[] = [];
+  for (const x of b.mails) {
+    const m = rec(x);
+    if (!m || !nat(m.id) || !nat(m.notice) || typeof m.level !== "string" || !MAIL_LEVELS.includes(m.level) || !(typeof m.state === "string" && m.state in MAIL_WORD)
+      || !nat(m.head_size) || typeof m.head_mark !== "string" || !/^[0-9A-F]{4} [0-9A-F]{4} [0-9A-F]{4} [0-9A-F]{4}$/.test(m.head_mark) || !nat(m.witnessed) || !iso(m.queued_at)
+      || !(m.sent_at === null || iso(m.sent_at))) return { state: "unavailable" };
+    mails.push({ id: m.id, notice: m.notice, level: m.level, state: m.state as MailState, record: m.head_size, mark: m.head_mark, witnessed: m.witnessed, queuedAt: m.queued_at, sentAt: (m.sent_at as string | null) ?? null });
+  }
+  return { state: "verified", v: { count: b.count, mails, answeredAt: r.answered_at } };
+}

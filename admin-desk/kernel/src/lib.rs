@@ -139,3 +139,6 @@ pub fn key_copy_view(pinned_pub_hex: &str, pinned_pq_pub_hex: &str, now: f64, wa
 /// Both fingerprints of a text, worked out in this browser: {"sha256","sha512"}.
 #[wasm_bindgen]
 pub fn key_copy_fingerprints(text: &str) -> String { let (a, b) = keycopy::fingerprints(text); serde_json::json!({"sha256": a, "sha512": b}).to_string() }
+/// The security@anexomail.com folder of the key copy notices (SQL E283): both signatures, both fingerprints, only this mailbox and folder.
+#[wasm_bindgen]
+pub fn key_copy_mailbox(pinned_pub_hex: &str, pinned_pq_pub_hex: &str, now: f64, signed: &str) -> String { keycopy::mailbox(pinned_pub_hex, pinned_pq_pub_hex, now as i64, signed) }

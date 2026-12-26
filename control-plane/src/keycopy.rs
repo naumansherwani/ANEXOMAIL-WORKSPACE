@@ -1,6 +1,8 @@
 // CONTROL PLANE keycopy.rs (awam P7 K11.1 LV-13, 26 Dec 2026): Rule 52 on the ATTACHMENT KEY COPY door of the Resolution Hub (Security Vault). Own audience "desk-keycopy", signed path /control/v1/keycopy, two closed methods:
 //   "card"  = the whole card (cp.key_copy_card, AD85), one input: seen = the size of the ledger this browser saw last (0 = never), so the database can prove that the record only grew;
-//   "as_of" = what the card would have shown N whole days ago (cp.key_copy_past), one input: days_back 1..=399.
+//   "as_of" = what the card would have shown N whole days ago (cp.key_copy_past), one input: days_back 1..=399;
+//   "mailbox" (his 26 Dec 2026 06:29 word: "MAILBOX BANYE GA USE MAIN JAYE GI security@anexomail.com ... SECUITY VAULT MAIN ... FOLDER EK BANYE GA ... SIRF IS KI MAILS HOGI")
+//             = the security@anexomail.com folder of the key copy notices (SQL E283 attach_vault_security_box283, granted to cp_lookup), no input.
 // The database functions are STABLE and read only (AD85 over AD84 v2 and E281): this door can only ASK. Counts and states only: never a key, a secret, an address, a file name or a company.
 // The answer text is passed on byte for byte (never parsed and written again), so the browser kernel can work out both hashes of exactly what the database hashed.
 use crate::verify::{signed_body, valid_id, Seen, EXPIRY, SKEW};
@@ -13,8 +15,8 @@ pub const MAX_DAYS_BACK: i64 = 399;
 pub const MAX_SEEN: i64 = 1_000_000_000;
 
 #[derive(Debug, PartialEq, Clone)]
-pub enum Call { Card { seen: i64 }, AsOf { days_back: i32 } }
-impl Call { pub fn method(&self) -> &'static str { match self { Call::Card { .. } => "card", Call::AsOf { .. } => "as_of" } } }
+pub enum Call { Card { seen: i64 }, AsOf { days_back: i32 }, Mailbox }
+impl Call { pub fn method(&self) -> &'static str { match self { Call::Card { .. } => "card", Call::AsOf { .. } => "as_of", Call::Mailbox => "mailbox" } } }
 #[derive(Debug, PartialEq)]
 pub struct KeyCopyReq { pub request_id: String, pub call: Call }
 
@@ -29,6 +31,7 @@ pub fn verify_keycopy(env: &str, desk_pub_hex: &str, seen: &Seen, now: i64) -> R
             if !only(&b, &["aud", "method", "request_id", "employee_id", "issued_at", "expires_at", "path", "days_back"]) { return Err("field"); }
             Call::AsOf { days_back: b["days_back"].as_i64().filter(|d| (1..=MAX_DAYS_BACK).contains(d)).ok_or("days_back")? as i32 }
         }
+        Some("mailbox") => { if !only(&b, &["aud", "method", "request_id", "employee_id", "issued_at", "expires_at", "path"]) { return Err("field"); } Call::Mailbox }
         _ => return Err("audience"),
     };
     if b["path"].as_str() != Some(SIGNED_PATH) { return Err("path"); }
@@ -47,7 +50,7 @@ mod t {
     fn key() -> (SigningKey, String) { let k = SigningKey::from_bytes(&[3u8; 32]); let p = hex(k.verifying_key().as_bytes()); (k, p) }
     fn rid(n: u8) -> String { format!("{:08x}-2222-4333-8444-555555555555", n) }
     fn env(k: &SigningKey, n: u8, extra: Value) -> String {
-        let as_of = extra["method"] == "as_of"; let mut b = json!({"aud": AUD_KEYCOPY, "method": "card", "request_id": rid(n), "employee_id": "emp-1", "issued_at": 1000, "expires_at": 1060, "path": SIGNED_PATH}); if !as_of { b["seen"] = json!(0); }
+        let as_of = extra["method"] == "as_of" || extra["method"] == "mailbox"; let mut b = json!({"aud": AUD_KEYCOPY, "method": "card", "request_id": rid(n), "employee_id": "emp-1", "issued_at": 1000, "expires_at": 1060, "path": SIGNED_PATH}); if !as_of { b["seen"] = json!(0); }
         for (a, v) in extra.as_object().unwrap() { b[a] = v.clone(); }
         let body = b.to_string(); json!({"kid": "x", "body": body, "sig": hex(&k.sign(format!("{REQ_DOMAIN}\n{body}").as_bytes()).to_bytes())}).to_string()
     }
@@ -57,6 +60,13 @@ mod t {
         assert_eq!(verify_keycopy(&env(&k, 40, json!({"seen": 7})), &p, &s, 1010).unwrap().call, Call::Card { seen: 7 });
         assert_eq!(verify_keycopy(&env(&k, 1, json!({})), &p, &s, 1011), Err("replay"));
         assert_eq!(verify_keycopy(&env(&k, 2, json!({"method": "as_of", "days_back": 7})), &p, &s, 1010).unwrap().call, Call::AsOf { days_back: 7 });
+        assert_eq!(verify_keycopy(&env(&k, 3, json!({"method": "mailbox"})), &p, &s, 1010).unwrap().call, Call::Mailbox);
+    }
+    #[test] fn the_mailbox_takes_no_input() {
+        let (k, p) = key(); let s = Seen::new(0);
+        assert_eq!(verify_keycopy(&env(&k, 60, json!({"method": "mailbox", "seen": 0})), &p, &s, 1010), Err("field"));
+        assert_eq!(verify_keycopy(&env(&k, 61, json!({"method": "mailbox", "days_back": 2})), &p, &s, 1010), Err("field"));
+        assert_eq!(verify_keycopy(&env(&k, 62, json!({"method": "mailbox", "limit": 999})), &p, &s, 1010), Err("field"));
     }
     #[test] fn every_bad_request_fails_closed() {
         let (k, p) = key(); let s = Seen::new(0); let other = SigningKey::from_bytes(&[4u8; 32]);

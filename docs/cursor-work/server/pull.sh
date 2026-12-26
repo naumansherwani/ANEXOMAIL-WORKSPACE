@@ -29,7 +29,7 @@ short_summary(){  # $1 = OK or FAIL
   sleep 0.5
   echo "================ SHORT SUMMARY ($1) — full log: $PULL_LOG"
   grep -E '^(build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -3
-  grep -E '^   PROOF (kernel|answers|pin|road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -11
+  grep -E '^   PROOF (kernel|answers|pin|road|direct road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -12
   grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | cut -c1-200 | tail -6
 }
 T_ALL=$SECONDS
@@ -366,7 +366,7 @@ except Exception: print("")' 2>/dev/null)"
     OWMARK="${ORG_WITNESS_MARK:-/var/lib/anexomail/org-witness-installed.tree}"
     owtree="$(git -C "$W" rev-parse "origin/main:server/org-witness" 2>/dev/null </dev/null)"
     if [ -n "$owtree" ]; then
-      owtree="$({ printf '%s\n' "$owtree"; for owf in server/rust/merkle_core.rs server/rust/orghead_core.rs server/rust/orghead_journal.rs server/rust/orghead_sig.rs docs/cursor-work/server/org-witness-install.sh; do git -C "$W" rev-parse "origin/main:$owf" 2>/dev/null </dev/null; done; printf 'witness-b-env=%s\n' "$( [ -s "${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" ] && sha1sum <"${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" | cut -c1-40 || echo none )"; } | sha1sum | cut -c1-40)"
+      owtree="$({ printf '%s\n' "$owtree"; for owf in server/rust/merkle_core.rs server/rust/orghead_core.rs server/rust/orghead_journal.rs server/rust/orghead_sig.rs server/rust/vaultwit_core.rs docs/cursor-work/server/org-witness-install.sh; do git -C "$W" rev-parse "origin/main:$owf" 2>/dev/null </dev/null; done; printf 'witness-b-env=%s\n' "$( [ -s "${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" ] && sha1sum <"${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" | cut -c1-40 || echo none )"; } | sha1sum | cut -c1-40)"
     fi
     owhave="$(cat "$OWMARK" 2>/dev/null </dev/null)"
     T_OW_START=$SECONDS
@@ -398,6 +398,16 @@ except Exception: print("")' 2>/dev/null)"
     bash "$OHP" 2>&1 </dev/null | tail -10
   fi
   rm -f "$OHP"
+  # K11.1 V14-11 (his 26 Dec 2026 06:29 word): the key copy engine's own direct database road (attvault-db-login.sh, idempotent: SAME when it answers).
+  # Runs only when SQL E283 made the role; never changes this script's exit code; never prints the password. SKIP_ATTVAULT_DB=1 skips it.
+  if [ -z "${SKIP_ATTVAULT_DB:-}" ]; then
+    ADL="$(mktemp)"
+    if git -C "$W" show "origin/main:docs/cursor-work/server/attvault-db-login.sh" >"$ADL" 2>/dev/null && [ -s "$ADL" ]; then
+      echo "== KEY COPY DIRECT ROAD (V14-11)"
+      bash "$ADL" 2>&1 </dev/null | tail -4
+    fi
+    rm -f "$ADL"
+  fi
   # P5 AW-R52-B certificate refresh (his 11 Dec 2026 words: P5 starts after P3 and P4 are green; the live feed must run on WebTransport). The Rust engine listens on UDP 3443 with a
   # one-time copy of Caddy's certificate that went stale (-28 days on 11 Dec). wt-cert-refresh.sh (from origin/main, idempotent) copies Caddy's renewed certificate when the copy is
   # missing, expired or older, restarts the engine ONCE only if the copy changed, and installs a daily job so nobody has to do it again. It never changes this script's exit code.

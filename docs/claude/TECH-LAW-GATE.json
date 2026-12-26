@@ -25058,9 +25058,9 @@
   {
    "id": "BL-HUB-ATTVAULT-11",
    "file": "server/rust/attvault_glue.rs",
-   "must": "direct database connection",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "must": "crate::attvault_pg::call(f, &args)",
+   "status": "ok",
+   "why": "V14-11 direct database road (re-pointed openly from a comment needle to the real call; stricter): own login attach_vault_engine, TLS 1.3, pinned trust anchor, verify-full; proven live on scratch PostgreSQL 16 with TLS. his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
   },
   {
    "id": "BL-HUB-RESCALE-13",
@@ -25121,16 +25121,44 @@
   {
    "id": "BL-HUB-ATTVAULT-16",
    "file": "server/rust/attvault_glue.rs",
-   "must": "rescale86_report",
-   "status": "planned",
-   "why": "V14-16: the engine sends the size of the server and the backup storage to AD86 (not in code yet)."
+   "must": "\"attach_vault_size_report283\"",
+   "status": "ok",
+   "why": "V14-16 size report (re-pointed: the engine calls the E283 wrapper, which calls AD86 cp.rescale86_report dynamically; the wrapper refuses a bad size before AD86). his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-17",
    "file": "server/rust/attvault_glue.rs",
-   "must": "rescale86_files_report",
-   "status": "planned",
-   "why": "V14-17: the engine copies and checks every stored file to a new backup storage and reports it to AD86 (not in code yet)."
+   "must": "\"attach_vault_move_close283\"",
+   "status": "ok",
+   "why": "V14-17 file copy (re-pointed: copy, both-side SHA-256, manifest rows through attach_vault_move_put283, then attach_vault_move_close283 checks coverage, RFC 9162 root and reports to AD86 cp.rescale86_files_report). his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-18",
+   "file": "founder-web/src/desk/DeskKeyCopy.tsx",
+   "must": "export function KeyCopyMailbox(",
+   "status": "ok",
+   "why": "V14-18 the security@anexomail.com folder in the Security Vault, only key copy notices, drawn after the kernel verified both signatures and both fingerprints. his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-19",
+   "file": "docs/cursor-work/server/attvault-db-login.sh",
+   "must": "alter role attach_vault_engine login password :'pw'",
+   "status": "ok",
+   "why": "V14-11 the login of the direct road: random password through psql stdin, pinned trust anchor read over STARTTLS, verify-full test, 0600 file. his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-20",
+   "file": "docs/cursor-work/sql/E283_attach_vault_direct_move.sql",
+   "must": "attach_vault_direct_switch283",
+   "status": "ok",
+   "why": "V14-11 the database closes the HTTPS road for the three lock doors by itself after three good TLS 1.3 hellos of the engine login. his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-21",
+   "file": "server/rust/vaultmove_core.rs",
+   "must": "pub fn door_sql(",
+   "status": "ok",
+   "why": "V14-11 every direct door call built in named notation from a closed signature table checked against the SQL files. his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
   }
  ]
 }

@@ -40,6 +40,14 @@ NEED_PQCLOCK = [   # AW-PQC N4 (his 22 Dec 2026 word): mail locked with the reci
     ("sha3", 'sha3 = "0.10"'),
     ("getrandom", 'getrandom = "0.2"'),
 ]
+NEED_PGDIRECT = [   # K11.1 LV-14 V14-11 (his 26 Dec 2026 06:29 word): the key copy engine's own direct PostgreSQL road, TLS 1.3, pure Rust, no C
+    ("rustls", 'rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }'),
+    ("tokio-postgres", 'tokio-postgres = { version = "0.7", default-features = false, features = ["runtime"] }'),
+    ("tokio-postgres-rustls", 'tokio-postgres-rustls = "0.13"'),
+    ("rustls-pemfile", 'rustls-pemfile = "2"'),
+    # X25519MLKEM768 for the database road too (ring has no ML-KEM; only the key exchange group comes from aws-lc-rs, the founder way of K8c)
+    ("rustls-post-quantum", 'rustls-post-quantum = "0.2"'),
+]
 NEED = [
     ("rustls", 'rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }'),
     ("webpki-roots", 'webpki-roots = "0.26"'),
@@ -95,7 +103,7 @@ def main(argv):
         return 4
     try:
         kind = argv[2] if len(argv) > 2 else ''
-        new, added, present = patch(text, {'emoji': NEED_EMOJI, 'ansign': NEED_ANSIGN, 'pqcsig': NEED_PQCSIG, 'pqclock': NEED_PQCLOCK}.get(kind))
+        new, added, present = patch(text, {'emoji': NEED_EMOJI, 'ansign': NEED_ANSIGN, 'pqcsig': NEED_PQCSIG, 'pqclock': NEED_PQCLOCK, 'pgdirect': NEED_PGDIRECT}.get(kind))
         if kind == 'pqcsig':
             wider = add_ml_dsa_87(new)
             if wider != new:

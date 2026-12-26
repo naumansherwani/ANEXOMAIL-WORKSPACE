@@ -36,6 +36,46 @@ export function key_copy_fingerprints(text) {
 }
 
 /**
+ * The security@anexomail.com folder of the key copy notices (SQL E283): both signatures, both fingerprints, only this mailbox and folder.
+ * @param {string} pinned_pub_hex
+ * @param {string} pinned_pq_pub_hex
+ * @param {number} now
+ * @param {string} signed
+ * @returns {string}
+ */
+export function key_copy_mailbox(pinned_pub_hex, pinned_pq_pub_hex, now, signed) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +now;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(pinned_pq_pub_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(signed, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.key_copy_mailbox(retptr, ptr0, len0, ptr1, len1, val4, ptr2, len2);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        deferred5_0 = r0;
+        deferred5_1 = r1;
+        return getStringFromWasm0(r0, r1);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export5(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
  * The ONLY door from the key copy answer to the screen: Ed25519 AND ML-DSA-65 over the same bytes, the question asked, a fresh time, SHA-256 AND SHA-512 of the exact database text, and a record that may only grow. {"state":"verified",...} | {"state":"refused","why"}.
  * @param {string} pinned_pub_hex
  * @param {string} pinned_pq_pub_hex

@@ -25,6 +25,10 @@ const CHECKPOINT: [&str; 8] = ["origin", "size", "root256", "root512", "text", "
 const PAST: [&str; 5] = ["schema", "days_back", "past", "then", "checkpoint"];
 const PAST_BODY: [&str; 9] = ["schema", "as_of", "asked_at", "census", "outcome", "reasons", "derived", "clocks", "not_rebuilt"];
 const OUTCOMES: [&str; 4] = ["attention", "watch", "healthy", "not_ready"];
+/// The security@anexomail.com folder (SQL E283, his 26 Dec 2026 06:29 word "FOLDER EK BANYE GA ... SIRF IS KI MAILS HOGI"): closed keys of the folder and of each notice mail.
+const BOX: [&str; 5] = ["schema", "mailbox", "folder", "count", "mails"];
+const MAIL: [&str; 10] = ["id", "notice", "level", "state", "head_size", "head_mark", "witnessed", "queued_at", "sent_at", "text256"];
+pub const SECURITY_MAILBOX: &str = "security@anexomail.com";
 
 fn out(status: StatusCode, body: String) -> Response { (status, [(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response() }
 fn err(status: StatusCode, e: &str) -> Response { out(status, json!({"error": e}).to_string()) }
@@ -32,21 +36,23 @@ fn unavailable() -> Response { err(StatusCode::SERVICE_UNAVAILABLE, "data_unavai
 
 /// The question: the card of now (with the ledger size this browser saw last, 0 = never) or a look back of 1..=399 whole days.
 #[derive(Debug, PartialEq, Clone, Copy)]
-pub enum Ask { Card { seen: i64 }, Past { days: i64 } }
-/// The closed request: empty or {} = the card, never seen before; {"seen": n} = the card with a growth proof from n; {"days_back": 1..=399} = a look back; anything else is refused.
+pub enum Ask { Card { seen: i64 }, Past { days: i64 }, Mailbox }
+/// The closed request: empty or {} = the card, never seen before; {"seen": n} = the card with a growth proof from n; {"days_back": 1..=399} = a look back;
+/// {"mailbox": true} = the security@anexomail.com folder; anything else is refused.
 pub fn ask_of(b: &[u8]) -> Option<Ask> {
     if b.len() > 64 { return None; }
     if b.is_empty() { return Some(Ask::Card { seen: 0 }); }
     let v: Value = serde_json::from_slice(b).ok()?; let o = v.as_object()?;
     if o.is_empty() { return Some(Ask::Card { seen: 0 }); }
     if o.len() != 1 { return None; }
+    if let Some(m) = o.get("mailbox") { return (m == &Value::Bool(true)).then_some(Ask::Mailbox); }
     if let Some(n) = o.get("seen") { return n.as_i64().filter(|n| (0..=MAX_SEEN).contains(n)).map(|seen| Ask::Card { seen }); }
     o.get("days_back")?.as_i64().filter(|d| (1..=MAX_DAYS_BACK).contains(d)).map(|days| Ask::Past { days })
 }
-impl Ask { pub fn method(&self) -> &'static str { match self { Ask::Card { .. } => "card", Ask::Past { .. } => "as_of" } } }
+impl Ask { pub fn method(&self) -> &'static str { match self { Ask::Card { .. } => "card", Ask::Past { .. } => "as_of", Ask::Mailbox => "mailbox" } } }
 pub fn build_request(s: &Signer, rid: &str, who: &str, ask: Ask, now: i64) -> String {
     let mut b = json!({"aud": AUD_KEYCOPY, "method": ask.method(), "request_id": rid, "employee_id": who, "issued_at": now, "expires_at": now + EXPIRY, "path": CP_PATH});
-    match ask { Ask::Card { seen } => b["seen"] = json!(seen), Ask::Past { days } => b["days_back"] = json!(days) }
+    match ask { Ask::Card { seen } => b["seen"] = json!(seen), Ask::Past { days } => b["days_back"] = json!(days), Ask::Mailbox => {} }
     let body = b.to_string();
     json!({"kid": s.kid(), "body": body, "sig": s.sign_raw(format!("{REQ_DOMAIN}\n{body}").as_bytes())}).to_string()
 }
@@ -64,6 +70,7 @@ pub fn body_ok(d: &Value, ask: Ask) -> bool {
     let Some(t) = d["text"].as_str().filter(|t| t.len() <= MAX_TEXT) else { return false };
     if d["sha256"] != sha256_hex(t.as_bytes()).as_str() || d["sha512"] != hex(&Sha512::digest(t.as_bytes())).as_str() { return false; }
     let Ok(b) = serde_json::from_str::<Value>(t) else { return false };
+    if ask == Ask::Mailbox { return d["schema"] == "e283.securitybox.envelope.v1" && mailbox_ok(&b); }
     if !checkpoint_ok(&b["checkpoint"]) { return false; }
     match ask {
         Ask::Card { seen } => {
@@ -72,8 +79,19 @@ pub fn body_ok(d: &Value, ask: Ask) -> bool {
                 && c["signals"].is_array() && c["reasons"].is_array() && b["alerts"]["rows"].is_array() && b["benchmark"].as_array().is_some_and(|x| x.len() >= 19) && b["footer"].is_array()
                 && c["ledger"]["ok"].as_bool().is_some_and(|ok| !ok || c["ledger"]["lines"] == b["checkpoint"]["size"])
         }
+        Ask::Mailbox => false,
         Ask::Past { days } => keys(&b, &PAST) && b["schema"] == "ad85.past.v1" && b["days_back"].as_i64() == Some(days) && checkpoint_ok(&b["then"]) && keys(&b["past"], &PAST_BODY) && outcome_ok(&b["past"]) && b["past"]["not_rebuilt"].is_array(),
     }
+}
+
+/// The folder: only security@anexomail.com, only the key copy folder, at most 200 notices, each with closed keys, plain facts and a fingerprint of its mail.
+pub fn mailbox_ok(b: &Value) -> bool {
+    let levels = ["critical", "high", "medium", "low", "info"];
+    keys(b, &BOX) && b["schema"] == "e283.securitybox.v1" && b["mailbox"] == SECURITY_MAILBOX && b["folder"] == "Attachment key copy" && b["count"].as_i64().is_some_and(|n| n >= 0)
+        && b["mails"].as_array().is_some_and(|m| m.len() <= 200 && m.iter().all(|x| keys(x, &MAIL) && x["id"].as_i64().is_some_and(|n| n > 0) && x["notice"].as_i64().is_some_and(|n| n > 0)
+            && x["level"].as_str().is_some_and(|l| levels.contains(&l)) && x["state"].as_str().is_some_and(|s| ["queued", "sent", "failed"].contains(&s))
+            && x["head_size"].as_i64().is_some_and(|n| n >= 0) && x["witnessed"].as_i64().is_some_and(|n| n >= 0) && x["queued_at"].is_string()
+            && (x["text256"].is_null() || hexlen(&x["text256"], 64)) && (x["sent_at"].is_null() || x["sent_at"].is_string())))
 }
 
 /// Verify the Control Plane answer; None = fail closed.
@@ -150,6 +168,18 @@ mod tests {
         let mut c = wrap(&text()); c["text"] = json!(text().replace("not_ready", "healthy")); assert!(!body_ok(&c, NOW)); let mut c = wrap(&text()); c["sha512"] = json!("0".repeat(128)); assert!(!body_ok(&c, NOW)); let mut c = wrap(&text()); c["secret"] = json!("x"); assert!(!body_ok(&c, NOW));
         assert!(!body_ok(&wrap(&text()), Ask::Card { seen: 4 }), "the proof of another size"); assert!(!body_ok(&wrap(&past()), Ask::Past { days: 5 })); assert!(!body_ok(&wrap(&past()), NOW)); assert!(!body_ok(&wrap(&text()), Ask::Past { days: 4 }));
         for (a, b) in [("not_ready", "superb"), ("\"lines\":7", "\"lines\":8"), ("\"footer\":[]", "\"footer\":[],\"lock_key\":1"), ("ad85.card.v1", "ad85.card.v2")] { assert!(text().contains(a), "{a}"); assert!(!body_ok(&wrap(&text().replace(a, b)), NOW), "{b}"); }
+    }
+    fn mbox() -> String { json!({"schema": "e283.securitybox.v1", "mailbox": "security@anexomail.com", "folder": "Attachment key copy", "count": 1,
+        "mails": [{"id": 1, "notice": 4, "level": "high", "state": "sent", "head_size": 17, "head_mark": "8F35 4E11 4592 E9A0", "witnessed": 2, "queued_at": "2026-12-26T01:00:00Z", "sent_at": "2026-12-26T01:01:00Z", "text256": "d".repeat(64)}]}).to_string() }
+    fn mwrap(t: &str) -> Value { let mut w = wrap(t); w["schema"] = json!("e283.securitybox.envelope.v1"); w }
+    #[test] fn the_security_mailbox_is_closed() {
+        assert_eq!(ask_of(br#"{"mailbox":true}"#), Some(Ask::Mailbox)); assert_eq!(ask_of(br#"{"mailbox":1}"#), None); assert_eq!(ask_of(br#"{"mailbox":true,"seen":1}"#), None);
+        assert!(body_ok(&mwrap(&mbox()), Ask::Mailbox)); assert!(!body_ok(&wrap(&mbox()), Ask::Mailbox), "another envelope");
+        assert!(!body_ok(&mwrap(&mbox()), NOW) && !body_ok(&mwrap(&text()), Ask::Mailbox), "the folder is never a card and a card never a folder");
+        for (a, b) in [("security@anexomail.com", "ceo@anexomail.com"), ("\"high\"", "\"loud\""), ("\"sent\"", "\"read\""), ("\"text256\"", "\"body\"")] { assert!(mbox().contains(a), "{a}"); assert!(!body_ok(&mwrap(&mbox().replace(a, b)), Ask::Mailbox), "{b}"); }
+        let s = Signer::from_seed_hex(&"01".repeat(32)).unwrap(); let e: Value = serde_json::from_str(&build_request(&s, RID, "emp", Ask::Mailbox, 1000)).unwrap(); let b: Value = serde_json::from_str(e["body"].as_str().unwrap()).unwrap();
+        assert!(keys(&b, &["aud", "method", "request_id", "employee_id", "issued_at", "expires_at", "path"]) && b["method"] == "mailbox");
+        let (k, p) = cp(); assert!(accept(&ans(&k, "mailbox", RID, 1000, mwrap(&mbox())), &p, RID, Ask::Mailbox, 1000, 1003).is_some()); assert!(accept(&ans(&k, "card", RID, 1000, mwrap(&mbox())), &p, RID, Ask::Mailbox, 1000, 1003).is_none());
     }
     #[test] fn accept_only_this_answer() {
         let (k, p) = cp(); let o = SigningKey::from_bytes(&[9u8; 32]); let c = || wrap(&text()); assert!(accept(&ans(&k, "card", RID, 1000, c()), &p, RID, NOW, 1000, 1003).is_some()); assert!(accept(&ans(&k, "as_of", RID, 1000, wrap(&past())), &p, RID, Ask::Past { days: 4 }, 1000, 1003).is_some());

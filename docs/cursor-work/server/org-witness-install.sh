@@ -23,7 +23,11 @@ Q(){ psql "$WORKING_URL" -X -At -v ON_ERROR_STOP=1 "$@"; }
 command -v cargo >/dev/null 2>&1 || export PATH="$HOME/.cargo/bin:$PATH"
 command -v cargo >/dev/null 2>&1 || { echo "FAIL: cargo nahi mila"; exit 2; }
 git -C "$REPO" cat-file -e origin/main:server/org-witness/Cargo.toml 2>/dev/null || { echo "FAIL: server/org-witness is not on origin/main"; exit 2; }
-SHARED="merkle_core.rs orghead_core.rs orghead_journal.rs orghead_sig.rs"
+# The shared Rust files are read from the #[path] lines of the witness main.rs itself (26 Dec 2026 root fix: vaultwit_core.rs was added to the program but not
+# to a fixed list here, so the tests could not compile on the server and nothing was installed). A fixed list can never drift from the code again.
+SHARED="$(git -C "$REPO" show origin/main:server/org-witness/src/main.rs 2>/dev/null | grep -oE '#\[path = "\.\./\.\./rust/[a-z0-9_]+\.rs"\]' | sed -E 's#.*/rust/([a-z0-9_]+\.rs).*#\1#' | sort -u | tr '\n' ' ')"
+[ -n "$SHARED" ] || SHARED="merkle_core.rs orghead_core.rs orghead_journal.rs orghead_sig.rs"
+echo "   shared files from the program itself: $SHARED"
 B="$ROOT/build"; mkdir -p "$B/server/org-witness/src" "$B/server/rust"
 echo "== org witness 1/3: tests + build (nothing running is touched yet)"
 for f in Cargo.toml Cargo.lock $(git -C "$REPO" ls-tree -r --name-only origin/main server/org-witness/src | grep -E '\.rs$' | sed 's#^server/org-witness/##'); do

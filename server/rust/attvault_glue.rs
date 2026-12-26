@@ -15,6 +15,7 @@
 
 use crate::attroad_core as rc;
 use crate::attvault_core as vc;
+use crate::vaultmove_core as mc;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256, Sha512};
 use std::io::Write;
@@ -154,6 +155,14 @@ fn read_machine() -> Option<Machine> {
 }
 
 async fn door(f: &str, args: Value) -> Result<Value, &'static str> {
+    // V14-11: the direct PostgreSQL road first (own login, TLS 1.3, pinned trust anchor); the HTTPS road only when the direct one is not set up or failed.
+    // Once the database closed the HTTPS road for the three lock doors (SQL E283), those doors simply answer "no right" there.
+    if crate::attvault_pg::configured() {
+        match crate::attvault_pg::call(f, &args).await {
+            Ok(v) => return Ok(v),
+            Err(e) => eprintln!("[attvault] direct road: {e}"),
+        }
+    }
     match crate::sb_rpc(f, args).await {
         Ok(v) => Ok(v),
         Err(e) => {
@@ -232,12 +241,13 @@ fn open_box(b: &[u8], lock: &[u8]) -> Result<(vc::BoxHeader, [u8; 32]), &'static
     Ok((h, k))
 }
 
-fn box_file(rel: &str) -> String {
-    format!("{}/{rel}", box_root().0)
+async fn write_box(rel: &str, b: &[u8]) -> Result<(), &'static str> {
+    write_box_at(&box_root().0, rel, b).await
 }
 
-async fn write_box(rel: &str, b: &[u8]) -> Result<(), &'static str> {
-    let path = box_file(rel);
+/// V14-17: the same sealed box written under another storage root (the next backup storage during a move)
+async fn write_box_at(root: &str, rel: &str, b: &[u8]) -> Result<(), &'static str> {
+    let path = format!("{root}/{rel}");
     if let Some(d) = std::path::Path::new(&path).parent() {
         tokio::fs::create_dir_all(d).await.map_err(|_| "box_write")?;
     }
@@ -251,7 +261,11 @@ async fn write_box(rel: &str, b: &[u8]) -> Result<(), &'static str> {
 }
 
 async fn read_box(rel: &str) -> Result<Vec<u8>, &'static str> {
-    let b = tokio::fs::read(box_file(rel)).await.map_err(|_| "box_missing")?;
+    read_box_at(&box_root().0, rel).await
+}
+
+async fn read_box_at(root: &str, rel: &str) -> Result<Vec<u8>, &'static str> {
+    let b = tokio::fs::read(format!("{root}/{rel}")).await.map_err(|_| "box_missing")?;
     if b.len() != vc::BOX_LEN {
         return Err("box_length");
     }
@@ -288,6 +302,11 @@ fn make_key() -> Result<(), &'static str> {
 /// V14-3: make a sealed copy, put its lock through the door, write it to the backup storage, read it back, open it, then prove it.
 /// The lock is kept in a root-only file only between put and proven (a crash in between is finished by Resume, never left pending for ever).
 async fn put_copy(m: &Machine, vault: &[u8; 32], version: u32, current: Option<u32>) -> Result<(), &'static str> {
+    put_copy_also(m, vault, version, current, None).await
+}
+
+/// `also` = a second storage root (V14-17, the next backup storage): the box is written there too and the proof reads it back FROM there
+async fn put_copy_also(m: &Machine, vault: &[u8; 32], version: u32, current: Option<u32>, also: Option<&str>) -> Result<(), &'static str> {
     // a new copy is always a NEW version: the box of the current copy is never written over
     if version == 0 || current.map(|c| version <= c).unwrap_or(false) {
         return Err("version");
@@ -303,7 +322,10 @@ async fn put_copy(m: &Machine, vault: &[u8; 32], version: u32, current: Option<u
     let commit = vc::commit512(&lock_hex, &salt_hex, &key_id, &b512).ok_or("commit")?;
     let rel = vc::box_rel_path(version);
     write_box(&rel, &b).await?;
-    let pend = json!({ "version": version, "lock": lock_hex, "box_sha256": b256, "box_sha512": b512, "key_id": key_id }).to_string();
+    if let Some(r) = also {
+        write_box_at(r, &rel, &b).await?;
+    }
+    let pend = json!({ "version": version, "lock": lock_hex, "box_sha256": b256, "box_sha512": b512, "key_id": key_id, "root": also }).to_string();
     let _ = std::fs::remove_file(pending_path());
     write_new_secret(&pending_path(), pend.as_bytes())?;
     let (nonce, p) = proof(m, "put").await?;
@@ -325,7 +347,9 @@ async fn resume(m: &Machine, version: u32) -> Result<(), &'static str> {
         return Err("pending");
     }
     let mut lock = rc::unhex(sv(&pend, "lock")).ok_or("pending")?;
-    let b = read_box(&vc::box_rel_path(version)).await?;
+    // a copy put for the next storage is read back from THAT storage (V14-17)
+    let from = pend.get("root").and_then(|x| x.as_str()).filter(|r| r.starts_with('/')).map(str::to_string).unwrap_or_else(|| box_root().0);
+    let b = read_box_at(&from, &vc::box_rel_path(version)).await?;
     let (b256, b512) = box_hashes(&b).ok_or("hash")?;
     if b256 != sv(&pend, "box_sha256") || b512 != sv(&pend, "box_sha512") {
         wipe(&mut lock);
@@ -485,7 +509,221 @@ async fn round() -> vc::Step {
     let _ = door("attach_vault_clocks281", json!({})).await;
     // V14-9 / B-20: every alert goes out by mail with the head number and the mark of the card (SQL E282)
     alert_mail().await;
+    // V14-11: one hello over the direct road per round (the database reads the TLS facts itself and closes the HTTPS road for the lock doors by itself)
+    if crate::attvault_pg::configured() {
+        match crate::attvault_pg::call("attach_vault_direct_hello283", &json!({})).await {
+            Ok(v) if ok(&v) => {}
+            Ok(v) => eprintln!("[attvault] direct road hello refused: {}", sv(&v, "refused")),
+            Err(e) => eprintln!("[attvault] direct road hello: {e}"),
+        }
+    }
+    // V14-16: the size of this server and of the backup storage, once an hour, to the rescale rule of the Hub (AD86)
+    size_reports().await;
+    // V14-17: a new backup storage mounted next to the current one: every stored file copied, proven and reported
+    move_round().await;
     step
+}
+
+static ROUNDS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+async fn run_out(cmd: &str, args: &[&str]) -> Option<String> {
+    let o = tokio::time::timeout(Duration::from_secs(20), tokio::process::Command::new(cmd).args(args).output()).await.ok()?.ok()?;
+    o.status.success().then(|| String::from_utf8_lossy(&o.stdout).to_string())
+}
+
+/// the size of the file system at a path (df -B1): (size, used) in bytes
+async fn df(path: &str) -> Option<(u64, u64)> {
+    mc::df_sizes(&run_out("df", &["-B1", "--output=size,used", path]).await?)
+}
+
+/// the block device size under "/" (the disk a rescale grows), from /sys; a partition reads its parent disk
+fn root_disk_bytes() -> Option<u64> {
+    let mounts = std::fs::read_to_string("/proc/self/mounts").ok()?;
+    let dev = mc::root_device(&mounts)?;
+    let p = std::fs::canonicalize(format!("/sys/class/block/{dev}")).ok()?;
+    let dir = if p.join("partition").exists() { p.parent()?.to_path_buf() } else { p };
+    let sectors: u64 = std::fs::read_to_string(dir.join("size")).ok()?.trim().parse().ok()?;
+    Some(sectors * 512)
+}
+
+async fn hetzner_instance_id() -> Option<String> {
+    let c = reqwest::Client::builder().timeout(Duration::from_secs(2)).redirect(reqwest::redirect::Policy::none()).build().ok()?;
+    let r = c.get("http://169.254.169.254/hetzner/v1/metadata/instance-id").send().await.ok()?;
+    if !r.status().is_success() {
+        return None;
+    }
+    r.text().await.ok()
+}
+
+fn sha256_hex(t: &str) -> String {
+    rc::hex(&Sha256::digest(t.as_bytes()))
+}
+
+/// the identity (SHA-256 of a plain text, never the text) of a mounted storage
+fn storage_identity(root: &str) -> Option<String> {
+    let mounts = std::fs::read_to_string("/proc/self/mounts").ok()?;
+    let src = mc::mount_source(&mounts, root)?;
+    Some(sha256_hex(&mc::storage_identity_text(&src)?))
+}
+
+async fn report_storage(root: &str) -> Option<String> {
+    let id = storage_identity(root)?;
+    let (size, used) = df(root).await?;
+    let r = door("attach_vault_size_report283", json!({ "p_place": "storage", "p_identity256": id, "p_cores": null, "p_memory_gb": null,
+                                                         "p_disk_gb": mc::gb_ceil(size), "p_used_gb": mc::gb_floor(used) })).await.ok()?;
+    eprintln!("[attvault] storage size report: {}", sv(&r, "verdict"));
+    Some(id)
+}
+
+/// V14-16: this server and the backup storage (and a next storage when one is mounted) report their size to AD86 once an hour
+async fn size_reports() {
+    if ROUNDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) % 6 != 0 {
+        return;
+    }
+    let inst = hetzner_instance_id().await;
+    let mid = std::fs::read_to_string("/etc/machine-id").ok();
+    if let (Some(idt), Some(mem), Some((fs, used))) = (mc::server_identity_text(inst.as_deref(), mid.as_deref()),
+                                                       std::fs::read_to_string("/proc/meminfo").ok().and_then(|t| mc::meminfo_total(&t)), df("/").await) {
+        let cores = std::thread::available_parallelism().map(|n| n.get() as i64).unwrap_or(1);
+        let disk = root_disk_bytes().unwrap_or(fs).max(fs);
+        match door("attach_vault_size_report283", json!({ "p_place": "server", "p_identity256": sha256_hex(&idt), "p_cores": cores, "p_memory_gb": mc::gb_ceil(mem),
+                                                          "p_disk_gb": mc::gb_ceil(disk), "p_used_gb": mc::gb_floor(used), "p_fs_gb": mc::gb_ceil(fs).min(mc::gb_ceil(disk)) })).await {
+            Ok(r) => eprintln!("[attvault] server size report: {}", sv(&r, "verdict")),
+            Err(_) => eprintln!("[attvault] server size report not sent"),
+        }
+    }
+    if box_ready() {
+        let _ = report_storage(&box_root().0).await;
+    }
+}
+
+fn next_root() -> String {
+    let v = crate::env_var("ATTACH_MOVE_TO");
+    if v.starts_with('/') { v.trim_end_matches('/').to_string() } else { "/mnt/anexomail-box-next".to_string() }
+}
+
+/// the plain SHA-256 of a stored file, read ONLY through the shared opener (sealed parts opened, every tag checked; a failed tag is an error)
+async fn opens256(path: String, plain_len: u64) -> Option<String> {
+    let mut rx = crate::attroad_glue::open_stream(path, plain_len);
+    let mut h = Sha256::new();
+    let mut n: u64 = 0;
+    while let Some(part) = rx.recv().await {
+        let p = part.ok()?;
+        n += p.len() as u64;
+        h.update(&p);
+    }
+    (n == plain_len).then(|| rc::hex(&h.finalize()))
+}
+
+/// SHA-256 and length of the stored bytes as they lie on a storage (a sealed file stays sealed: a move never opens and seals again)
+async fn raw256(path: &str) -> Option<(String, u64)> {
+    use tokio::io::AsyncReadExt;
+    let mut f = tokio::fs::File::open(path).await.ok()?;
+    let mut h = Sha256::new();
+    let mut buf = vec![0u8; 1 << 20];
+    let mut n: u64 = 0;
+    loop {
+        let k = f.read(&mut buf).await.ok()?;
+        if k == 0 {
+            break;
+        }
+        h.update(&buf[..k]);
+        n += k as u64;
+    }
+    Some((rc::hex(&h.finalize()), n))
+}
+
+/// V14-17 one stored file: (1) the source is opened through the shared opener and must be the registered file; (2) the stored bytes are copied as they
+/// are (a sealed file stays sealed) to a .part file, synced, renamed; (3) the copy is read back FROM the new storage and hashed; (4) the copy is opened
+/// through the shared opener and its plain SHA-256 goes to the database, which refuses a copy that does not open to the registered file.
+async fn copy_one(rel: &str, sha: &str, plain_len: u64, target_root: &str) -> Value {
+    let (Some(src), true) = (crate::attroad_glue::store_path(rel), mc::rel_path_ok(rel)) else { return json!({ "error": "source_unreadable" }) };
+    match opens256(src.clone(), plain_len).await {
+        Some(h) if h.eq_ignore_ascii_case(sha) => {}
+        _ => return json!({ "error": "source_unreadable" }),
+    }
+    let dst = format!("{target_root}/attachments/{rel}");
+    if let Some(d) = std::path::Path::new(&dst).parent() {
+        if tokio::fs::create_dir_all(d).await.is_err() {
+            return json!({ "error": "target_unwritable" });
+        }
+    }
+    let Some((stored, n_src)) = raw256(&src).await else { return json!({ "error": "source_unreadable" }) };
+    let tmp = format!("{dst}.part");
+    if tokio::fs::copy(&src, &tmp).await.is_err() {
+        return json!({ "error": "target_unwritable" });
+    }
+    let synced = match tokio::fs::OpenOptions::new().write(true).open(&tmp).await { Ok(f) => f.sync_all().await.is_ok(), Err(_) => false };
+    if !synced || tokio::fs::rename(&tmp, &dst).await.is_err() {
+        let _ = tokio::fs::remove_file(&tmp).await;
+        return json!({ "error": "target_unwritable" });
+    }
+    let Some((copied, n_dst)) = raw256(&dst).await else { return json!({ "error": "target_unwritable" }) };
+    let opened = opens256(dst, plain_len).await.unwrap_or_default();
+    json!({ "stored256": stored, "copied256": copied, "bytes_source": n_src, "bytes_target": n_dst, "opens256": opened })
+}
+
+/// V14-17: when a next storage is mounted, copy every stored file (at most 2000 a round), report each batch, then let the database close the copy
+/// (coverage, RFC 9162 root over the manifest, AD86). When the copy is complete the key copy box of the current version goes onto the next storage too.
+async fn move_round() {
+    let next = next_root();
+    if !is_mountpoint(&next) || !box_ready() {
+        return;
+    }
+    let Some(to) = report_storage(&next).await else { return };
+    let mut after: Option<(String, String)> = None;
+    let mut copied = 0usize;
+    while copied < 2000 {
+        let list = match door("attach_vault_move_list283", json!({ "p_to256": to, "p_after_org": after.as_ref().map(|a| a.0.clone()),
+                                                                     "p_after_sha": after.as_ref().map(|a| a.1.clone()), "p_limit": 200 })).await {
+            Ok(v) if ok(&v) => v,
+            _ => return,
+        };
+        let files = list.get("files").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+        if files.is_empty() {
+            break;
+        }
+        let mut rows = Vec::new();
+        for f in &files {
+            let size = f.get("size").and_then(|x| x.as_u64()).unwrap_or(0);
+            let mut r = copy_one(sv(f, "rel_path"), sv(f, "sha256"), size, &next).await;
+            r["org"] = json!(sv(f, "org"));
+            r["sha256"] = json!(sv(f, "sha256"));
+            rows.push(r);
+            after = Some((sv(f, "org").to_string(), sv(f, "sha256").to_string()));
+        }
+        copied += rows.len();
+        match door("attach_vault_move_put283", json!({ "p_to256": to, "p_rows": rows })).await {
+            Ok(v) => eprintln!("[attvault] copy to the next storage: {} proven, {} exceptions", v.get("proven").and_then(|x| x.as_i64()).unwrap_or(0),
+                               v.get("exceptions").and_then(|x| x.as_i64()).unwrap_or(0)),
+            Err(_) => return,
+        }
+    }
+    // nothing new copied and the key copy already proven on this storage: no close call (no repeat report to the rescale rule every round)
+    let mark = format!("/etc/anexomail/attach-vault-move-{}.done", &to[..12]);
+    if copied == 0 && std::path::Path::new(&mark).exists() {
+        return;
+    }
+    if let Ok(c) = door("attach_vault_move_close283", json!({ "p_to256": to })).await {
+        let complete = c.get("complete").and_then(|x| x.as_bool()) == Some(true);
+        eprintln!("[attvault] copy to the next storage: {} of {} files, complete {complete}", c.get("done").and_then(|x| x.as_i64()).unwrap_or(0),
+                  c.get("total").and_then(|x| x.as_i64()).unwrap_or(0));
+        // the next storage must hold the SAME key: once, a new sealed copy is written to both storages and proven by reading it back from the NEXT one
+        // (a new E281 copy.proven line after the new storage was seen: AD86 accepts the move only from that record)
+        if complete && !std::path::Path::new(&mark).exists() {
+            if let (Some(m), Some(k), Ok(st)) = (read_machine(), read_key(), door("attach_vault_state281", json!({})).await) {
+                let next_v = st.get("next_version").and_then(|x| x.as_u64()).unwrap_or(1) as u32;
+                let cur = st.get("copy_version").and_then(|x| x.as_u64()).map(|x| x as u32);
+                match put_copy_also(&m, &k, next_v, cur, Some(&next)).await {
+                    Ok(()) => {
+                        let _ = std::fs::write(&mark, b"proven\n");
+                        eprintln!("[attvault] the next storage holds the same key (copy {next_v} proven from it)");
+                    }
+                    Err(e) => eprintln!("[attvault] key copy onto the next storage: stopped ({e})"),
+                }
+            }
+        }
+    }
 }
 
 /// V14-9 / B-20 (his 26 Dec 2026 05:36 word): the alerts E281 opened are mailed with the SAME head number and mark as the Hub card, the look line and the

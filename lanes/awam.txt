@@ -60,6 +60,7 @@ docs/cursor-work/server/attach-gc/install.sh
 docs/cursor-work/server/attach-limit-measure.sh
 docs/cursor-work/server/attach-vault-look.sh
 docs/cursor-work/server/attroad-key.sh
+docs/cursor-work/server/attvault-db-login.sh
 docs/cursor-work/server/auth-signin-look.sh
 docs/cursor-work/server/autoref.sh
 docs/cursor-work/server/awam-edge-install.sh
@@ -607,6 +608,7 @@ docs/cursor-work/sql/CHECK_E279.sql
 docs/cursor-work/sql/CHECK_E280.sql
 docs/cursor-work/sql/CHECK_E281.sql
 docs/cursor-work/sql/CHECK_E282.sql
+docs/cursor-work/sql/CHECK_E283.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -758,6 +760,7 @@ docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E280_footer_versions_law.sql
 docs/cursor-work/sql/E281_attach_vault_copy.sql
 docs/cursor-work/sql/E282_attach_vault_witness.sql
+docs/cursor-work/sql/E283_attach_vault_direct_move.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
@@ -1091,6 +1094,7 @@ server/rust/attroad_core.rs
 server/rust/attroad_glue.rs
 server/rust/attvault_core.rs
 server/rust/attvault_glue.rs
+server/rust/attvault_pg.rs
 server/rust/authx_core.rs
 server/rust/authx_glue.rs
 server/rust/b5_core.rs
@@ -1242,6 +1246,7 @@ server/rust/trialx_core.rs
 server/rust/trialx_glue.rs
 server/rust/turn-env-sync.sh
 server/rust/vault_core.rs
+server/rust/vaultmove_core.rs
 server/rust/vaultwit_core.rs
 server/rust/vaultwit_glue.rs
 server/rust/wimse_core.rs

@@ -93,6 +93,27 @@ pub fn view(pub_hex: &str, pq_pub_hex: &str, now: i64, want_days: i64, signed: &
     json!({"state": "verified", "body": body, "text": text, "sha256": a, "sha512": b, "answered_at": at, "proved_from": from}).to_string()
 }
 
+/// The security@anexomail.com folder of the key copy notices (SQL E283, his 26 Dec 2026 06:29 word "FOLDER EK BANYE GA ... SIRF IS KI MAILS HOGI").
+/// Same rules as the card: both signatures, method "mailbox", fresh, both fingerprints worked out here; then only security@anexomail.com and only this folder.
+pub fn mailbox(pub_hex: &str, pq_pub_hex: &str, now: i64, signed: &str) -> String {
+    let Ok(s) = serde_json::from_str::<Value>(signed) else { return no("shape") };
+    let (Some(doc), Some(ed), Some(pq)) = (s["doc"].as_str(), s["ed"].as_str().and_then(unhex), s["pq"].as_str().and_then(unhex)) else { return no("shape") };
+    let (Some(pk), Some(qk)) = (unhex(pub_hex), unhex(pq_pub_hex).filter(|k| !k.is_empty())) else { return no("no_post_quantum_key") };
+    let msg = message(doc);
+    if !verify_ed(&pk, &msg, &ed) { return no("signature_ed25519"); }
+    if !verify_pq(&qk, &msg, &pq) { return no("signature_ml_dsa_65"); }
+    let Ok(d) = serde_json::from_str::<Value>(doc) else { return no("shape") };
+    let Some(at) = d["answered_at"].as_i64() else { return no("shape") };
+    if (now - at).abs() > FRESH { return no("stale"); }
+    if d["method"] != "mailbox" { return no("other_question"); }
+    let Some(text) = d["text"].as_str().filter(|t| t.len() <= MAX_TEXT) else { return no("shape") };
+    let (a, b) = fingerprints(text);
+    if d["sha256"] != a.as_str() || d["sha512"] != b.as_str() { return no("fingerprint"); }
+    let Ok(body) = serde_json::from_str::<Value>(text) else { return no("shape") };
+    if body["schema"] != "e283.securitybox.v1" || body["mailbox"] != "security@anexomail.com" || body["folder"] != "Attachment key copy" || !body["mails"].is_array() { return no("other_question"); }
+    json!({"state": "verified", "body": body, "sha256": a, "sha512": b, "answered_at": at}).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -110,6 +131,16 @@ mod tests {
     fn docu(method: &str, b: &Value) -> Value { let t = b.to_string(); let (x, y) = fingerprints(&t); json!({"v": 1, "method": method, "answered_at": 1000, "text": t, "sha256": x, "sha512": y}) }
     fn run(k: &K, d: &Value, days: i64, prev: &str) -> Value { serde_json::from_str(&view(&k.pubs.0, &k.pubs.1, 1010, days, &sign(k, &d.to_string(), DOMAIN), prev)).unwrap() }
     fn kept(l: &[Hash]) -> String { json!({"size": l.len(), "root256": hex(&mth(l))}).to_string() }
+    #[test] fn the_security_folder_verifies_and_is_never_a_card() {
+        let k = keys(5); let o = keys(6);
+        let b = json!({"schema": "e283.securitybox.v1", "mailbox": "security@anexomail.com", "folder": "Attachment key copy", "count": 1, "mails": [{"id": 1, "notice": 4, "level": "high", "state": "sent"}]});
+        let d = docu("mailbox", &b); let run_m = |k: &K, d: &Value, pubs: &(String, String)| serde_json::from_str::<Value>(&mailbox(&pubs.0, &pubs.1, 1010, &sign(k, &d.to_string(), DOMAIN))).unwrap();
+        assert_eq!(run_m(&k, &d, &k.pubs)["state"], "verified"); assert_eq!(run_m(&k, &d, &k.pubs)["body"]["mails"][0]["notice"], 4);
+        assert_eq!(run_m(&k, &d, &o.pubs)["why"], "signature_ed25519"); assert_eq!(run_m(&k, &docu("card", &b), &k.pubs)["why"], "other_question");
+        let mut x = b.clone(); x["mailbox"] = json!("ceo@anexomail.com"); assert_eq!(run_m(&k, &docu("mailbox", &x), &k.pubs)["why"], "other_question");
+        let mut t = d.clone(); t["sha512"] = json!("0".repeat(128)); assert_eq!(run_m(&k, &t, &k.pubs)["why"], "fingerprint");
+        assert_eq!(run(&k, &d, 0, "")["why"], "other_question", "the card view never takes the folder");
+    }
     #[test] fn a_good_card_verifies_and_known_hashes_match_fips_180() {
         let v = run(&keys(5), &docu("card", &body(&leaves(7, 0), 0)), 0, ""); assert_eq!(v["state"], "verified", "{v}"); assert_eq!(v["body"]["card"]["outcome"], "not_ready"); assert_eq!(v["body"]["checkpoint"]["size"], 7);
         assert_eq!(fingerprints("abc").0, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"); assert!(fingerprints("abc").1.starts_with("ddaf35a193617abacc417349ae204131"));
