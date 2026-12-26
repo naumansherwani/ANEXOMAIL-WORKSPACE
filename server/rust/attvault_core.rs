@@ -396,6 +396,12 @@ pub fn step_words(s: &Step) -> &'static str {
 
 /// V14-9 / B-20: the subject of a key copy notice mail: the notice number, the record head number and the mark (the same three the Hub card shows).
 /// None when a value has the wrong shape (the mark is four groups of four upper-case hex characters).
+/// The local mail server refused the RECIPIENT for good (5xx on RCPT, e.g. 550 5.1.1 user unknown): the mailbox does not exist yet. Such a refusal is
+/// not a delivery try of the notice (it would burn the 12 tries and end the notice as failed before the mailbox is made); the notice stays queued.
+pub fn rcpt_unknown(err: &str) -> bool {
+    err.starts_with("RCPT TO:<") && err.split('\u{2192}').nth(1).map(|r| r.trim_start().starts_with('5')).unwrap_or(false)
+}
+
 pub fn alert_subject(id: i64, size: i64, mark: &str) -> Option<String> {
     let ok_mark = mark.len() == 19 && mark.split(' ').count() == 4 && mark.split(' ').all(|g| g.len() == 4 && g.bytes().all(|b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b)));
     if id <= 0 || size < 0 || !ok_mark {
@@ -415,6 +421,13 @@ pub fn alert_body(text: &str, kid: &str, text256: &str, sig: &str) -> Option<Str
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_missing_mailbox_is_not_a_delivery_try() {
+        assert!(rcpt_unknown("RCPT TO:<security@anexomail.com> \u{2192} 550 5.1.1 <security@anexomail.com>: Recipient address rejected: User unknown"));
+        assert!(!rcpt_unknown("RCPT TO:<security@anexomail.com> \u{2192} 451 4.3.0 try again later"));
+        assert!(!rcpt_unknown("SMTP socket: connection refused"));
+        assert!(!rcpt_unknown("DATA refused: 554 5.7.1"));
+    }
     use super::*;
 
     #[test]

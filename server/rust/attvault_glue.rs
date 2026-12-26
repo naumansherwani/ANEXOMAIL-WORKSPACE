@@ -732,7 +732,8 @@ async fn move_round() {
 async fn alert_mail() {
     let due = match door("attach_vault_mail_due282", json!({ "p_limit": 10 })).await {
         Ok(v) if ok(&v) => v,
-        _ => return,
+        Ok(v) => { eprintln!("[attvault] key copy notices: the list was refused ({})", sv(&v, "refused")); return; }
+        Err(e) => { eprintln!("[attvault] key copy notices: the list did not answer ({e})"); return; }
     };
     let to: Vec<String> = due.get("to").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).filter(|a| crate::mail_core::valid_addr(a))
         .map(str::to_lowercase).take(5).collect()).unwrap_or_default();
@@ -760,6 +761,7 @@ async fn alert_mail() {
             continue;
         };
         let mut sent = 0;
+        let mut unknown = 0;
         for rcpt in &to {
             let one = vec![rcpt.clone()];
             let message_id = format!("{nonce}@{}", crate::mail_core::DOMAIN);
@@ -771,9 +773,21 @@ async fn alert_mail() {
             let host = std::env::var("MAIL_SMTP_HOST").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "127.0.0.1".into());
             let port = std::env::var("MAIL_SMTP_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(25);
             let res = tokio::task::spawn_blocking(move || crate::mail_core::smtp_send(&host, port, "security@anexomail.com", &one, &data)).await;
-            if matches!(res, Ok(Ok(_))) {
-                sent += 1;
+            match res {
+                Ok(Ok(_)) => sent += 1,
+                Ok(Err(e)) => {
+                    if vc::rcpt_unknown(&e) {
+                        unknown += 1;
+                    }
+                    eprintln!("[attvault] key copy notice {id}: the mail server said: {}", e.chars().take(160).collect::<String>());
+                }
+                Err(_) => {}
             }
+        }
+        // every recipient refused for good = the mailbox is not made yet: no try is counted, the notice stays queued for the day it exists
+        if sent == 0 && unknown == to.len() {
+            eprintln!("[attvault] key copy notice {id}: waits, the mailbox {} does not exist on the mail server yet", to.join(", "));
+            continue;
         }
         let r = door("attach_vault_mail_done282", json!({ "p_id": id, "p_sent_to": sent, "p_msg256": if sent > 0 { json!(t256) } else { Value::Null },
                                                           "p_msg512": if sent > 0 { json!(t512) } else { Value::Null }, "p_why": if sent > 0 { "sent" } else { "the mail server did not take it" } })).await;

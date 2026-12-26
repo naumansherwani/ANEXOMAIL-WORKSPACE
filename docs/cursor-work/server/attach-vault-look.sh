@@ -40,11 +40,17 @@ echo "== 2c. how the database name answers from here (IPv4 and IPv6 both matter 
 H="$(printf '%s' "$WORKING_URL" | sed -E 's#^postgres(ql)?://(.*@)?([^:/?@]+).*#\3#')"
 getent ahosts "$H" 2>/dev/null | awk '{print $1}' | sort -u | sed 's/^/   /'
 echo "== 3. the key copy notices to security@anexomail.com (his 26 Dec 2026 06:29 word): newest 6, state, tries and the last reason (no mail text)"
-psql "$WORKING_URL" -X -Atq -F ' | ' -c "select 'notice ' || alert_id, state, 'tries ' || tries, coalesce(why, '-'), to_char(queued_at at time zone 'Asia/Karachi', 'DD Mon HH24:MI') from public.attach_vault_mail282 order by id desc limit 6" 2>&1 | cut -c1-200 | sed 's/^/   /'
-psql "$WORKING_URL" -X -Atq -c "select 'recipients: ' || coalesce(string_agg(address, ', '), 'none') from public.attach_vault_mailto282" 2>&1 | sed 's/^/   /'
-echo "   the engine's own lines about the notices (last 6):"
-journalctl -u anexomail-rust --since "-3 hours" --no-pager 2>/dev/null | grep -E "key copy notice|attvault\] (direct road|server size|storage size|copy to the next)" | tail -6 | cut -c1-220 | sed 's/^/   /'
+q(){ for t in 1 2 3 4; do o="$(PGCONNECT_TIMEOUT=10 psql "$WORKING_URL" -X -Atq -F ' | ' -c "$1" 2>&1)" && { printf '%s\n' "$o"; return 0; }; sleep 3; done; printf '%s\n' "$o" | head -1 | sed -E 's#at "[^"]*" \([^)]*\)#at <host>#g'; }
+q "select 'notice ' || alert_id, state, 'tries ' || tries, coalesce(why, '-'), to_char(queued_at at time zone 'Asia/Karachi', 'DD Mon HH24:MI') from public.attach_vault_mail282 order by id desc limit 6" | cut -c1-200 | sed 's/^/   /'
+q "select 'recipients: ' || coalesce(string_agg(address, ', '), 'none') from public.attach_vault_mailto282" | sed 's/^/   /'
+q "select 'the Hub address row: ' || coalesce((select local_part || ' kind ' || kind || ' visibility ' || visibility from desk.fadm_address where local_part = 'security'), 'none')" | sed 's/^/   /'
+q "select 'direct road: good hellos 24h ' || (j->>'good_24h') || ', direct only ' || (j->>'direct_only') || ', HTTPS road still has the lock doors ' || (j->>'service_road_has_lock_doors') from (select public.attach_vault_direct_state283() j) x" | sed 's/^/   /'
+echo "   the services of this server named anexomail (to find the engine's log):"
+systemctl list-units --type=service --no-legend 2>/dev/null | awk '{print $1}' | grep -i anexomail | tr '\n' ' ' | sed 's/^/   /'; echo
+echo "   the engine's own key copy lines (last 8, any anexomail service):"
+for u in $(systemctl list-units --type=service --no-legend 2>/dev/null | awk '{print $1}' | grep -i anexomail); do journalctl -u "$u" --since "-4 hours" --no-pager 2>/dev/null | grep -F "[attvault]"; done | tail -8 | cut -c1-220 | sed 's/^/   /'
 echo "   does the mail server know the mailbox security@anexomail.com (read only):"
-for m in $(postconf -h virtual_mailbox_maps virtual_alias_maps 2>/dev/null | tr ', ' '\n\n' | grep -E '^[a-z]+:' ); do printf '   %s -> %s\n' "$m" "$(postmap -q security@anexomail.com "$m" 2>/dev/null || echo 'not found')"; done
-postconf -h mydestination virtual_mailbox_domains 2>/dev/null | sed 's/^/   postfix: /' | cut -c1-200
+for m in $(postconf -h virtual_mailbox_maps virtual_alias_maps transport_maps 2>/dev/null | tr ', ' '\n\n' | grep -E '^[a-z]+:' ); do printf '   %s -> %s\n' "$m" "$(postmap -q security@anexomail.com "$m" 2>/dev/null || echo 'not found')"; done
+echo "   the mail log about security@anexomail.com (last 5 lines, status only):"
+grep -h "security@anexomail.com" /var/log/mail.log /var/log/maillog 2>/dev/null | grep -E "NOQUEUE|status=" | sed -E 's/^.*(NOQUEUE: [a-z]+: RCPT from [^:]*: |status=)/\1/' | tail -5 | cut -c1-200 | sed 's/^/   /'
 echo "== done (nothing changed)"

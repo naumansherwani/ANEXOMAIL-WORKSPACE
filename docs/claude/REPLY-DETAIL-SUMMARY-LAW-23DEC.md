@@ -71,3 +71,11 @@ Every reply after a commit carries a detailed summary and, in full: (1) the P SE
 ## THE FULL P SERIES WITH ITS SUB-PHASES IN EVERY REPLY (his 26 Dec 2026 07:40 PKT word, STANDING)
 His words: "AUR PSERIES P7.1 P7.2 P7.3 MUHJEH JASIE PEHLE BLUEPRINT SEND KERO PURA KIYA KERO IS MAIN GATE JO BATAO COMMIT TAB HOGA".
 The P SERIES BLUEPRINT table of every reply after a commit is the WHOLE table of docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md, never shortened: P1..P12 AND every sub-row under them: P7.1, P7.2, P7.3, P7.4, P7.5, P7.6, the K11 rows (K11.1 with its V14 lines), P7-AUTH, P9.1, P9.2, P9.3, P9.4, and the K rows (K1..K11) with their state. A reply that shows only P1..P12 breaks this law.
+
+## THE P SERIES REPLY TABLE UNTIL EVERYTHING IS GREEN (his 26 Dec 2026 08:08 PKT word, STANDING)
+His words: "YEH MAINAY LIKE KIYA HAI PURA AWAM BLUEPRINT P SERIES KE AGAY LIKHO GATES KO BATAO YEH MUJHE HAMESHA AYE JAB BHI UPDATED HO. LOVE IT. TAB TAK AYE JAB TAK SAB GREEN NAHI HO JATE HAIN".
+The table lives in docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md; every reply after a commit shows it in full, updated, until every row is GREEN.
+
+## LOOPHOLES ARE HUNTED ALL THE TIME AND FIXED AT THE ROOT (his 26 Dec 2026 08:08 PKT word, STANDING)
+His words: "GATES KO BOLO TUM LOOPHOLE DEKHTE RAHA KERO AUR USE KO AUTOFIX KERO. YEH QANOON HAI TUM HER TIME REPO MAIN LOOPHOLE KO ROOT SE KHATHAM KERO SQL HO YA CODES WEB WALAY BUS SEEDHA AUTOFIX KERO".
+Every step: read the code, SQL and web code it touches for loopholes, fix them at the root in the same step, and name them in the record (LOOPHOLES: n found, n fixed).

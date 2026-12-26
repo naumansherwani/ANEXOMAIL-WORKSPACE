@@ -1,0 +1,37 @@
+# AWAM P SERIES BLUEPRINT, THE REPLY TABLE (his 26 Dec 2026 08:08 PKT word, STANDING)
+
+His words: "P SERIES BLUEPRINT (YEH MAINAY LIKE KIYA HAI PURA AWAM BLUEPRINT P SERIES KE AGAY LIKHO GATES KO BATAO YEH MUJHE HAMESHA AYE JAB BHI UPDATED HO. LOVE IT. TAB TAK AYE JAB TAK SAB GREEN NAHI HO JATE HAIN,"
+
+LAW: every reply after a commit carries THIS table in full (all rows below, updated), until every row is GREEN. It is kept in step with docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md. The gate (REPLY DETAIL SUMMARY) refuses a commit that removes this file, its words, or a row.
+
+| Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai | Loophole aur hone wala kaam |
+|---|---|---|---|---|---|
+| P1 | Max look | NAHI | Look, ghari, settings, tablet | Aap ki apni 390/820 looks | Koi nahi |
+| P2 | Test kabhi real nahi | GREEN | E222 CHECK | Kuch nahi | Koi nahi |
+| P3 | Sirf asli data | GREEN | E223 13/13 | Kuch nahi | Koi nahi |
+| P4 | Kernel har jawab check kare | GREEN | Ed25519 + ML-DSA-65, pin SHA-256 aur SHA-512 | Kuch nahi | Koi nahi |
+| P5 | WebTransport primary, HTTP/3 fallback | GREEN | Live | Kuch nahi | Koi nahi |
+| P6 | HTTP/3, AES-256, X25519MLKEM768 | GREEN | Live | Kuch nahi | Koi nahi |
+| P7 | Migration, K11 | NAHI | P7.1, P7.2 GREEN; K11.1 ke zyada hisse | Neeche sub-rows | - |
+| P7.1 | P7 wave D: files ke 11 darwaze | GREEN | 25 Dec 01:2x live | Kuch nahi | 13 loophole band |
+| P7.2 | AW-DX: Org ka one-click export | GREEN | E277, engine orgexp | Kuch nahi | Koi nahi |
+| P7.3 | ORG-S3 role button | NAHI (aadha) | SQL darwaza, demo v2 | Engine ka darwaza aur screen par button | K4 |
+| P7.4 | ORG-138 se 146 (Premium aur Max) | NAHI | - | Signed head, receipt viewer, evidence pack, auditor view | - |
+| P7.5 | P7 wave E: mail ke hisse | NAHI | Mail ke twins | Translate, filter rules, ek message delete, Mark unread | Pehle demo |
+| P7.6 | ORG-S4: Hub ke saath ek darwaza | NAHI | Hub demos manzoor | Hub lane ka code | Kabhi mix nahi |
+| K11.1 | Attachment ka raasta aur chabi ki copy (V14-1 se V14-21) | NAHI (aakhri qadam) | ATT 43/43; E281, AD84, AD85, AD86, E282, E283 GREEN; security folder live; direct road login ready (26 Dec 07:5x) | 3 hello ke baad darwaze badalna; notices ka jana (security@ mailbox); V14-16/17 log mein | LV-12 step b Aap ke haath |
+| P7-AUTH | AW-SIGNIN | NAHI (55 of 64) | Sessions, sign-in, DBSC, passkeys | AUTH-1..3, 34, 39, 58..60, 63 | - |
+| P8 | Mails | NAHI | - | Receipt aur grace mails | K5 |
+| P9 | Account aur naam | NAHI | P9.1 | Neeche sub-rows | - |
+| P9.1 | S1 company account | GREEN | E257 se E259 | Kuch nahi | Koi nahi |
+| P9.2 | S2 AW-RENAME | NAHI (0 of 12) | - | Poora kaam | - |
+| P9.3 | S3 Hub, madad, chhote address | NAHI (1 of 4) | AUTH-73 | AUTH-74, 75, 89 | K3 |
+| P9.4 | AUTH-76 aur baqi | NAHI (parked) | - | AUTH-76, naam ka label, password, people phases | - |
+| P10 | Restrictions aur Max baqi | HAAN | Settings, photo, mail trust | Translate, filter rules, slow-down, Premium skin, AW-LIMITS | - |
+| P11 | ANEXOChat | NAHI | - | Sab se aakhir | - |
+| P12 | Transport ka qanoon | HAAN | E275, E276 | Kuch nahi | Koi nahi |
+| K1, K2, K6 se K10 | Purani khamiyan | GREEN | 25 Dec | Kuch nahi | Band |
+| K3 | Chhote address | NAHI | - | P9.3 | Khula |
+| K4 | Role button aadha | NAHI | - | P7.3 | Khula |
+| K5 | hello@ mailbox nahi | NAHI | - | P8 | Aap ka faisla |
+| K11 | Footer ke vaade | 3b | - | kernel 73, road 405, WIMSE 1 | K11.2 se aage |

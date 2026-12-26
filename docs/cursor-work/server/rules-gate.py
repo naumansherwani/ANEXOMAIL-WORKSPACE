@@ -561,6 +561,10 @@ if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors
    or "EVERY REPLY AFTER A COMMIT, THREE TABLES" not in open(_rlaw, errors="ignore").read() \
    or "THE FULL P SERIES WITH ITS SUB-PHASES IN EVERY REPLY" not in open(_rlaw, errors="ignore").read() \
    or "FULL P SERIES" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read() \
+   or "THE P SERIES REPLY TABLE UNTIL EVERYTHING IS GREEN" not in open(_rlaw, errors="ignore").read() \
+   or "LOOPHOLES ARE HUNTED ALL THE TIME" not in open(_rlaw, errors="ignore").read() \
+   or not os.path.exists("docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md") \
+   or not all(("| " + r + " |") in open("docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md", errors="ignore").read() for r in ["P1", "P7.1", "P7.6", "K11.1", "P7-AUTH", "P9.4", "P12", "K11"]) \
    or "EVERY REPLY AFTER A COMMIT" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read() \
         or "PULL COMMAND ONCE" not in open("CLAUDE.md", errors="ignore").read()[:20000]:  # his 25 Dec 2026 09:28 word: a listed command is never repeated at the end
     fail("REPLY DETAIL SUMMARY", f"{_rlaw} is missing or changed: his 23 Dec 20:51 law (detail summary and P series in every reply) can never be removed")
