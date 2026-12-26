@@ -9,6 +9,7 @@
 //          the clocks door turns a late check or test into a Hub alert.
 //   V14-6  B-13 the random source passes its health tests before anything is made; if it fails, this part of the engine stops.
 //   V14-7  automatic recovery: the key file is gone and a proven copy exists: the recovery read opens the copy and writes the key back 0600.
+//   V14-9  B-20 every alert is mailed (signed, local mail server) with the head number and mark of the card (SQL E282 attach_vault_mail_due282).
 // Pure rules (crypto, format, health tests, the decision of a round): attvault_core.rs. ATTACH_VAULT_ENGINE=off stops the loop.
 // Nothing here ever prints a key, a lock or a secret; the log carries plain words and short ids only.
 
@@ -482,7 +483,64 @@ async fn round() -> vc::Step {
     }
     // B-8: a late check or test becomes a Hub alert (the clocks door writes only when something is late)
     let _ = door("attach_vault_clocks281", json!({})).await;
+    // V14-9 / B-20: every alert goes out by mail with the head number and the mark of the card (SQL E282)
+    alert_mail().await;
     step
+}
+
+/// V14-9 / B-20 (his 26 Dec 2026 05:36 word): the alerts E281 opened are mailed with the SAME head number and mark as the Hub card, the look line and the
+/// witness b cosignature. The text comes from SQL E282 (plain words, no key, no address), is signed here with Ed25519 AND ML-DSA-65 (the answer keys,
+/// a STATEMENT), and handed to the local mail server. A mail that can not leave is counted 0, never faked; with no recipient yet it stays on the list.
+async fn alert_mail() {
+    let due = match door("attach_vault_mail_due282", json!({ "p_limit": 10 })).await {
+        Ok(v) if ok(&v) => v,
+        _ => return,
+    };
+    let to: Vec<String> = due.get("to").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).filter(|a| crate::mail_core::valid_addr(a))
+        .map(str::to_lowercase).take(5).collect()).unwrap_or_default();
+    for m in due.get("mails").and_then(|x| x.as_array()).cloned().unwrap_or_default() {
+        let id = m.get("id").and_then(|x| x.as_i64()).unwrap_or(0);
+        let text = sv(&m, "text").to_string();
+        if id <= 0 || text.is_empty() {
+            continue;
+        }
+        let t256 = rc::hex(&Sha256::digest(text.as_bytes()));
+        let t512 = rc::hex(&Sha512::digest(text.as_bytes()));
+        if to.is_empty() {
+            let _ = door("attach_vault_mail_done282", json!({ "p_id": id, "p_sent_to": 0, "p_msg256": null, "p_msg512": null, "p_why": "no recipient yet" })).await;
+            continue;
+        }
+        let nonce: String = rc::hex(&Sha256::digest(format!("keycopy-mail|{id}").as_bytes())).chars().take(32).collect();
+        let Some(sig) = crate::ansign_glue::sign_statement("/hub/keycopy-alert", &nonce, text.as_bytes()) else {
+            let _ = door("attach_vault_mail_done282", json!({ "p_id": id, "p_sent_to": 0, "p_msg256": null, "p_msg512": null, "p_why": "not signed" })).await;
+            continue;
+        };
+        let kid = sig.split('.').nth(1).unwrap_or("-").to_string();
+        let subject = vc::alert_subject(id, m.get("size").and_then(|x| x.as_i64()).unwrap_or(-1), sv(&m, "mark"));
+        let (Some(body), Some(subject)) = (vc::alert_body(&text, &kid, &t256, &sig), subject) else {
+            let _ = door("attach_vault_mail_done282", json!({ "p_id": id, "p_sent_to": 0, "p_msg256": null, "p_msg512": null, "p_why": "text shape" })).await;
+            continue;
+        };
+        let mut sent = 0;
+        for rcpt in &to {
+            let one = vec![rcpt.clone()];
+            let message_id = format!("{nonce}@{}", crate::mail_core::DOMAIN);
+            let date = crate::mail_core::rfc_date(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0));
+            let boundary = format!("ax_{nonce}");
+            let msg = crate::mail_core::Msg { from: "security@anexomail.com", from_name: Some("Anexomail Security"), to: &one, cc: &[], reply_to: None,
+                                              subject: &subject, text: &body, html: None, message_id: &message_id, date: &date, boundary: &boundary };
+            let data = crate::mail_core::build_message(&msg);
+            let host = std::env::var("MAIL_SMTP_HOST").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "127.0.0.1".into());
+            let port = std::env::var("MAIL_SMTP_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(25);
+            let res = tokio::task::spawn_blocking(move || crate::mail_core::smtp_send(&host, port, "security@anexomail.com", &one, &data)).await;
+            if matches!(res, Ok(Ok(_))) {
+                sent += 1;
+            }
+        }
+        let r = door("attach_vault_mail_done282", json!({ "p_id": id, "p_sent_to": sent, "p_msg256": if sent > 0 { json!(t256) } else { Value::Null },
+                                                          "p_msg512": if sent > 0 { json!(t512) } else { Value::Null }, "p_why": if sent > 0 { "sent" } else { "the mail server did not take it" } })).await;
+        eprintln!("[attvault] key copy notice {id}: mailed to {sent} of {} ({})", to.len(), r.as_ref().map(|v| sv(v, "state").to_string()).unwrap_or_else(|_| "not recorded".into()));
+    }
 }
 
 /// V14-3: the loop. Every 10 minutes one round; a failed random source stops this part of the engine for good (B-13).

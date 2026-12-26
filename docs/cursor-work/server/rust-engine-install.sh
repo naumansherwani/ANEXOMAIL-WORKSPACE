@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -112,6 +112,10 @@ case " $MODS " in *" attachup "*) for need in attach ansign evidence attroad; do
 case " $MODS " in *" attroad "*) for need in attach ansign filex attachup; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attroad needs module $need; install both"; exit 2;; esac; done;; esac
 # attvault (K11.1 LV-14, his 26 Dec 2026 03:15 word, SQL E281): the key copy engine uses the vault id and hex of attroad_core and AES-256-GCM of the ring crate.
 case " $MODS " in *" attvault "*) case " $MODS " in *" attroad "*) ;; *) echo "FAIL: module attvault needs module attroad; install both"; exit 2;; esac;; esac
+# attvault V14-9 (his 26 Dec 2026 05:36 word, SQL E282): the alert mail is signed with the answer keys (ansign) and handed to the local mail server (mail_core of dnsauth).
+case " $MODS " in *" attvault "*) for need in ansign dnsauth; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attvault needs module $need; install both"; exit 2;; esac; done;; esac
+# vaultwit V14-8 (his 26 Dec 2026 05:36 word, SQL E282): the witness doors use the witness login (orghead_glue) and the two-signature check (orghead_sig).
+case " $MODS " in *" vaultwit "*) for need in orghead attvault; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module vaultwit needs module $need; install both"; exit 2;; esac; done;; esac
 # K11.1 (his 25 Dec 2026 06:08 words): every reader of the attachment store opens files through the shared opener (attroad_glue::open_*), so the mail
 # sender (dnsauth carries mail_glue), the account export and the attach doors need attroad; attroad seals with AES-256-GCM from the ring crate the
 # passkey install already put into Cargo.toml (no new crate).
@@ -282,6 +286,10 @@ CFG={
               '    tokio::spawn(start_safety_worker());\n    // K11.1 LV-14: the key copy engine (ATTACH_VAULT_ENGINE=off stops it)\n    tokio::spawn(attvault_glue::vault_loop());\n',
               'main: key copy engine loop', 'attvault_glue::vault_loop')
            ]},
+ # vaultwit (K11.1 LV-14 V14-8, his 26 Dec 2026 05:36 word "Witness b ka dastakhat ... SQL E282 aur witness program"): the two witness doors of the key
+ # copy record; only a registered witness reaches them (E225 login); both signatures are checked here before SQL E282 attach_vault_cosign282.
+ "vaultwit": {"public": True, "label": "vaultwit", "procs": ['"attvault.witness.feed"','"attvault.witness.cosign"'], "public_call": "public(&proc, &input, &headers)",
+              "need_mods": ["orghead_sig"]},
  "filex": {"public": False, "label": "filex", "procs": [],
            # his 25 Dec 2026 00:44 word: the byte roads join Rust at the advanced level, then the Bun files.ts fallback is archived.
            # ONE middleware layer (POST /file/chunk, GET /file/download answered before the old main.rs handlers, whose text stays) and

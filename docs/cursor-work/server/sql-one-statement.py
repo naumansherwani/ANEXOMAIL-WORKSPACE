@@ -85,7 +85,8 @@ def main():
         if tag in s or outer in s:
             raise SystemExit('tag clash at statement %d' % idx)
         body.append('  execute ' + tag + s.strip('\n') + '\n' + tag + ';')
-    text = '\n'.join(head_lines).rstrip('\n') + '\n'
+    # Rule 42.1 of the SQL editor law: the first line of an E-file is EMPTY
+    text = '\n' + '\n'.join(head_lines).strip('\n') + '\n'
     text += ('-- ONE STATEMENT INSTALL (his 26 Dec 2026 05:15 word): every statement of this file runs in order inside the ONE DO block below,\n'
              '-- so the install switch and the helpers live for the whole run in every road (Supabase SQL editor, psql, the Hub SQL line).\n')
     text += 'do ' + outer + '\nbegin\n' + '\n'.join(body) + '\nend\n' + outer + ';\n'

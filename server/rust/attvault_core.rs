@@ -394,6 +394,25 @@ pub fn step_words(s: &Step) -> &'static str {
     }
 }
 
+/// V14-9 / B-20: the subject of a key copy notice mail: the notice number, the record head number and the mark (the same three the Hub card shows).
+/// None when a value has the wrong shape (the mark is four groups of four upper-case hex characters).
+pub fn alert_subject(id: i64, size: i64, mark: &str) -> Option<String> {
+    let ok_mark = mark.len() == 19 && mark.split(' ').count() == 4 && mark.split(' ').all(|g| g.len() == 4 && g.bytes().all(|b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b)));
+    if id <= 0 || size < 0 || !ok_mark {
+        return None;
+    }
+    Some(format!("Anexomail key copy notice {id} (record {size} mark {mark})"))
+}
+
+/// V14-9: the mail body = the exact signed text from the database, then a signature block (key id, the SHA-256 of the text, the statement signature).
+/// The signed text itself is never changed, so its fingerprint in the block equals the one the database stores when the mail is marked sent.
+pub fn alert_body(text: &str, kid: &str, text256: &str, sig: &str) -> Option<String> {
+    if text.trim().is_empty() || !hex_shape(kid, 16) || !hex_shape(text256, 64) || sig.is_empty() || sig.contains(['\n', '\r']) {
+        return None;
+    }
+    Some(format!("{text}\n\n-- \nSigned by Anexomail (key {kid}). Text fingerprint: {text256}\nSignature: {sig}\n"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -496,5 +515,21 @@ mod tests {
             assert!(!w.contains("key:") && !w.is_empty());
         }
         assert!(purpose_ok("heartbeat") && !purpose_ok("read"));
+    }
+
+    #[test]
+    fn alert_mail_subject_and_body_keep_the_head_number_and_the_signed_text() {
+        assert_eq!(alert_subject(7, 11, "B959 7CCA 8B82 A8B6").unwrap(), "Anexomail key copy notice 7 (record 11 mark B959 7CCA 8B82 A8B6)");
+        for bad in ["b959 7cca 8b82 a8b6", "B959 7CCA 8B82", "B959-7CCA-8B82-A8B6", "B959 7CCA 8B82 A8BZ", ""] {
+            assert!(alert_subject(7, 11, bad).is_none(), "{bad}");
+        }
+        assert!(alert_subject(0, 11, "B959 7CCA 8B82 A8B6").is_none() && alert_subject(7, -1, "B959 7CCA 8B82 A8B6").is_none());
+        let text = "Anexomail attachment key copy: important notice\n\nRecord head number: 11\nRecord mark: B959 7CCA 8B82 A8B6";
+        let b = alert_body(text, &"ab".repeat(8), &"cd".repeat(32), "v1.abababababababab.1798000000.ed.pq").unwrap();
+        assert!(b.starts_with(text), "the signed text is carried unchanged");
+        assert!(b.contains("Text fingerprint: ") && b.contains("Signature: v1."));
+        assert!(alert_body("  ", &"ab".repeat(8), &"cd".repeat(32), "s").is_none());
+        assert!(alert_body(text, "short", &"cd".repeat(32), "s").is_none());
+        assert!(alert_body(text, &"ab".repeat(8), &"cd".repeat(32), "a\nb").is_none(), "a signature never breaks the line");
     }
 }

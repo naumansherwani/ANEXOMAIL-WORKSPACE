@@ -23,6 +23,19 @@ describe("key copy card on the screen at a real time", () => {
     // his 26 Dec 2026 02:30 word: no backend text on the screen (the links to the sources keep their address, which is not shown text)
     for (const w of K.BACKEND_WORDS) expect(text.includes(w) ? w : "").toBe("");   // the ledger mark for the second channel
   });
+  // His 26 Dec 2026 05:55 word ("YEH GRAPH FAKE MOCK DATA DIKHTA HAI ... NO FAKE NO MOCK DATA"): a day without an alert draws NO bar; only real alerts of
+  // the record get a bar, and the number of bars equals the number of days that really had an alert.
+  test("a day without an alert draws no bar, so the chart never looks like made-up data", () => {
+    const { v, html } = screen(REAL_NOW); expect(v.state).toBe("verified");
+    const chart = (html.match(/<div class="dkc-chart"[^]*?<\/div>/) ?? [""])[0];
+    const bars = (chart.match(/<i [^>]*style="height:\d+px"/g) ?? []).length;
+    const zero = (chart.match(/<i [^>]*data-zero=""/g) ?? []).length;
+    const c = (v as { v: { days: { opened: number }[] } }).v;
+    expect(bars).toBe(c.days.filter((d) => d.opened > 0).length);
+    expect(zero).toBe(c.days.filter((d) => d.opened === 0).length);
+    expect(bars + zero).toBe(c.days.length);
+    expect(here("./DeskKeyCopy.tsx")).not.toContain("Math.max(2, Math.round((d.opened / peak)");
+  });
   test("the old capped time would have hidden it all, and a fake time still does", () => {
     for (const t of [1000, 999_999_999]) { const h = screen(t).html; expect(h).toContain("<b>Data unavailable.</b>"); expect(h).not.toContain("Signals"); }
   });

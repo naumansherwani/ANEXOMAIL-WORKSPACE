@@ -25037,16 +25037,16 @@
   {
    "id": "BL-HUB-ATTVAULT-8",
    "file": "docs/cursor-work/sql/E282_attach_vault_witness.sql",
-   "must": "attach_vault_cosign282",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "must": "create or replace function public.attach_vault_cosign282(",
+   "status": "ok",
+   "why": "LV-14 next phase by his 26 Dec 2026 05:36 word (V14-8, V14-9, V14-11; SQL E282 and the witness program); found in code."
   },
   {
    "id": "BL-HUB-ATTVAULT-9",
    "file": "server/rust/attvault_glue.rs",
-   "must": "async fn alert_mail(",
-   "status": "planned",
-   "why": "LV-14 by his 26 Dec 2026 03:15 word (V14 checklist); planned until its code exists."
+   "must": "async fn alert_mail() {",
+   "status": "ok",
+   "why": "LV-14 next phase by his 26 Dec 2026 05:36 word (V14-8, V14-9, V14-11; SQL E282 and the witness program); found in code."
   },
   {
    "id": "BL-HUB-ATTVAULT-10",
@@ -25089,6 +25089,48 @@
    "must": "when 'waiting_for_files' then 'Copying your files to the new storage and checking each one.'",
    "status": "ok",
    "why": "R86-16 the Hub sees a waiting move in plain words (his 26 Dec 2026 03:41 word). IN CODE, tested, not installed."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-12",
+   "file": "server/rust/vaultwit_glue.rs",
+   "must": "\"attvault.witness.cosign\" => {",
+   "status": "ok",
+   "why": "V14-12: the engine door checks both witness signatures (Ed25519 AND ML-DSA-65, own context) before SQL E282."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-13",
+   "file": "server/org-witness/src/main.rs",
+   "must": "async fn poll_keycopy(",
+   "status": "ok",
+   "why": "V14-13: witness b cosigns the key copy head after its own C2SP checks and the RFC 9162 consistency proof."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-14",
+   "file": "docs/cursor-work/sql/E282_attach_vault_witness.sql",
+   "must": "create or replace function public.attach_vault_alerts_real282(",
+   "status": "ok",
+   "why": "V14-14: his 05:55 word, no made-up number on the alert chart: every alert stands on the chained E281 record."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-15",
+   "file": "founder-web/src/desk/DeskKeyCopy.tsx",
+   "must": "data-zero=",
+   "status": "ok",
+   "why": "V14-15: his 05:55 word, a day without an alert draws no bar on the Hub chart."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-16",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "rescale86_report",
+   "status": "planned",
+   "why": "V14-16: the engine sends the size of the server and the backup storage to AD86 (not in code yet)."
+  },
+  {
+   "id": "BL-HUB-ATTVAULT-17",
+   "file": "server/rust/attvault_glue.rs",
+   "must": "rescale86_files_report",
+   "status": "planned",
+   "why": "V14-17: the engine copies and checks every stored file to a new backup storage and reports it to AD86 (not in code yet)."
   }
  ]
 }

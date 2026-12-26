@@ -1432,6 +1432,8 @@ docs/cursor-work/live-snapshot/sql/policies.txt
 docs/cursor-work/live-snapshot/sql/schema-public.sql
 docs/cursor-work/qa/00-FOUNDER-TECH-RULE.md
 docs/cursor-work/qa/responsive-sweep.js
+docs/cursor-work/sql-src/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/sql-src/E282_attach_vault_witness.sql
 docs/glitch-whatsapp.md
 docs/package-feature-map.md
 docs/polar-products.md

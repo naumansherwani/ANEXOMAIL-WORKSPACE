@@ -606,6 +606,7 @@ docs/cursor-work/sql/CHECK_E278.sql
 docs/cursor-work/sql/CHECK_E279.sql
 docs/cursor-work/sql/CHECK_E280.sql
 docs/cursor-work/sql/CHECK_E281.sql
+docs/cursor-work/sql/CHECK_E282.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -756,6 +757,7 @@ docs/cursor-work/sql/E279_attach_road_all_seal.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E280_footer_versions_law.sql
 docs/cursor-work/sql/E281_attach_vault_copy.sql
+docs/cursor-work/sql/E282_attach_vault_witness.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
@@ -1240,6 +1242,8 @@ server/rust/trialx_core.rs
 server/rust/trialx_glue.rs
 server/rust/turn-env-sync.sh
 server/rust/vault_core.rs
+server/rust/vaultwit_core.rs
+server/rust/vaultwit_glue.rs
 server/rust/wimse_core.rs
 server/rust/wimse_glue.rs
 server/rust/wkd_core.rs

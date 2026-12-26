@@ -24,10 +24,13 @@ mod orghead_core;
 mod orghead_journal;
 #[path = "../../rust/orghead_sig.rs"]
 mod orghead_sig;
+#[path = "../../rust/vaultwit_core.rs"]
+mod vaultwit_core;
 
 use orghead_core as oc;
 use orghead_journal as oj;
 use orghead_sig as sg;
+use vaultwit_core as vw;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256, Sha512};
 use std::path::{Path, PathBuf};
@@ -328,6 +331,95 @@ async fn poll_once(c: &Cfg, jr: &mut oj::Journal) -> Result<usize, String> {
     Ok(done)
 }
 
+/* ------------------------------------------------------------------ the key copy record (K11.1 V14-8, his 26 Dec 2026 05:36 word) */
+// The same witness also cosigns the head of the attachment key copy record (SQL E281, doors of SQL E282). Its own state for that record is one file;
+// the rules are C2SP tlog-witness (vaultwit_core::decide) and a larger head is signed only after its consistency proof verified here (RFC 9162 2.1.4.2).
+
+fn keycopy_seen_path(c: &Cfg) -> PathBuf {
+    c.state.join("keycopy-seen.json")
+}
+
+fn load_keycopy_seen(c: &Cfg) -> Option<Seen> {
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(keycopy_seen_path(c)).ok()?).ok()?;
+    Some(Seen { size: num(&v, "size")?, root: st(&v, "root") }).filter(|s| oc::is_hex_len(&s.root, 64))
+}
+
+fn save_keycopy_seen(c: &Cfg, size: u64, root: &str) -> Result<(), String> {
+    write_atomic(&keycopy_seen_path(c), json!({ "size": size, "root": root, "at": now_s() }).to_string().as_bytes(), 0o600)
+}
+
+/// Everything this witness checks about the key copy feed before it signs: the checkpoint text must be the one we compute ourselves, the server must
+/// tell our own past, and a larger head needs a consistency proof that rebuilds BOTH roots.
+pub fn keycopy_plan(feed: &Value, seen: Option<&Seen>) -> vw::Plan {
+    let (size, root) = (num(feed, "size").unwrap_or(0), st(feed, "root256"));
+    if st(feed, "origin") != vw::ORIGIN { return vw::Plan::Skip { reason: "wrong_origin", alarm: true }; }
+    match vw::checkpoint_text(size, &root) {
+        Some(t) if t == st(feed, "text") => {}
+        _ => return vw::Plan::Skip { reason: "checkpoint_text_mismatch", alarm: true },
+    }
+    let old_root = feed.get("old_root256").and_then(|x| x.as_str());
+    let plan = vw::decide(seen.map(|s| (s.size, s.root.as_str())), num(feed, "old").unwrap_or(0), old_root, size, &root);
+    if let vw::Plan::Cosign { need_proof: true, .. } = &plan {
+        let s = seen.expect("a proof is needed only with a previous head");
+        let proof = feed.get("consistency").cloned().unwrap_or(Value::Null);
+        if proof.get("ok").and_then(|x| x.as_bool()) != Some(true) { return vw::Plan::Skip { reason: "no_consistency_proof", alarm: true }; }
+        let path: Option<Vec<merkle_core::H32>> = proof.get("path256").and_then(|x| x.as_array()).and_then(|a| a.iter().map(|h| h.as_str().and_then(merkle_core::from_hex)).collect());
+        let (Some(path), Some(fr), Some(sr)) = (path, merkle_core::from_hex(&s.root), merkle_core::from_hex(&root)) else { return vw::Plan::Skip { reason: "bad_proof_values", alarm: true } };
+        if !merkle_core::verify_consistency(s.size, size, &fr, &sr, &path) { return vw::Plan::Skip { reason: "consistency_failed", alarm: true }; }
+    }
+    plan
+}
+
+/// The cosignature body for the key copy head, signed with this witness' keys (Ed25519 AND ML-DSA-65) and verified before it leaves.
+pub fn keycopy_cosign_body(keys: &sg::Keys, old: u64, size: u64, root: &str, time: i64) -> Option<Value> {
+    let msg = vw::cosig_text(size, root, time)?;
+    let (ed_sig, pq_sig) = sg::sign_pair(keys, &msg, vw::COSIG_CTX)?;
+    if !sg::verify_pair(&oc::hex_encode(&keys.ed_pub), &oc::hex_encode(&keys.pq_pub), &msg, &ed_sig, &pq_sig, vw::COSIG_CTX) { return None; }
+    Some(json!({ "old": old, "size": size, "root": root, "time": time, "ed_sig": ed_sig, "pq_sig": pq_sig }))
+}
+
+/// One look at the key copy record. Ok(true) = a head was cosigned. An engine that does not have the doors yet (404) is not an error.
+async fn poll_keycopy(c: &Cfg, jr: &mut oj::Journal) -> Result<bool, String> {
+    let keys = load_keys(c)?;
+    let token = load_token(c).ok_or("there is no token yet: run `init` first")?;
+    let http = client()?;
+    let (status, body) = call(c, &http, &token, "attvault.witness.feed", json!({})).await?;
+    if status == 404 { return Ok(false); }   // nothing to cosign yet, or an engine without these doors
+    if status != 200 { return Err(format!("the key copy feed answered {status}")); }
+    let feed = body.pointer("/result/data").cloned().unwrap_or(Value::Null);
+    let seen = load_keycopy_seen(c);
+    match keycopy_plan(&feed, seen.as_ref()) {
+        vw::Plan::Same => Ok(false),
+        vw::Plan::Skip { reason, alarm } => {
+            let _ = jr.append(now_s(), if alarm { "keycopy_refused_alarm" } else { "keycopy_skipped" }, &format!("reason={reason}"));
+            if alarm { eprintln!("org-witness: ALARM key copy record {reason}: NOT signing"); }
+            Ok(false)
+        }
+        vw::Plan::SplitView { size, seen_root } => {
+            let _ = jr.append(now_s(), "keycopy_split_view", &format!("size={size} root_we_saw={seen_root} (the server now shows another root for the same size)"));
+            eprintln!("org-witness: ALARM key copy split view size={size}");
+            let _ = std::fs::create_dir_all(c.state.join("evidence"));
+            let _ = write_atomic(&c.state.join("evidence").join(format!("keycopy-split-{size}-{}.json", now_s())), json!({ "size": size, "seen_root": seen_root, "feed": feed }).to_string().as_bytes(), 0o600);
+            Ok(false)
+        }
+        vw::Plan::Cosign { size, root, .. } => {
+            let old = seen.as_ref().map(|s| s.size).unwrap_or(0);
+            let Some(b) = keycopy_cosign_body(&keys, old, size, &root, now_s()) else { let _ = jr.append(now_s(), "keycopy_sign_failed", &format!("size={size}")); return Ok(false) };
+            let (s, r) = call(c, &http, &token, "attvault.witness.cosign", b).await?;
+            if s == 200 && r.get("ok").and_then(|x| x.as_bool()) == Some(true) {
+                save_keycopy_seen(c, size, &root)?;
+                let _ = jr.append(now_s(), "keycopy_cosigned", &format!("size={size} root={root} mark={}", vw::mark(&root).unwrap_or_default()));
+                Ok(true)
+            } else {
+                let why = r.get("reason").and_then(|x| x.as_str()).or_else(|| r.pointer("/error/code").and_then(|x| x.as_str())).unwrap_or("-").to_string();
+                let _ = jr.append(now_s(), "keycopy_cosign_refused", &format!("size={size} status={s} reason={why}"));
+                eprintln!("org-witness: the engine refused the key copy cosignature size={size}: {s} {why}");
+                Ok(false)
+            }
+        }
+    }
+}
+
 /// The ssh command line for the Storage Box copy. The box identity is checked against OUR OWN known_hosts file inside the state folder (made once by the installer from a scan the
 /// owner compares by eye); StrictHostKeyChecking stays yes, so a different machine answering on the box address is refused, never trusted on the fly (11 Dec 2026).
 fn ssh_command(port: &str, key: Option<&str>, known_hosts: &std::path::Path) -> String {
@@ -399,6 +491,8 @@ async fn main() {
                     Ok(_) => fails = 0,
                     Err(e) => { fails = fails.saturating_add(1); if fails == 1 || fails % 10 == 0 { eprintln!("org-witness: poll failed ({fails} in a row): {e}"); } }
                 }
+                // K11.1 V14-8: the key copy record head (its own state file; a failure here never stops the company heads)
+                if let Err(e) = poll_keycopy(&c, &mut jr).await { if fails == 0 { eprintln!("org-witness: key copy poll failed: {e}"); } }
                 mirror(&c, &mut jr, &mut last_fail_at).await;
                 if cmd == "once" { break; }
                 tokio::time::sleep(Duration::from_secs(oc::poll_delay_s(c.poll_s, fails))).await;
@@ -629,6 +723,75 @@ mod tests {
         let reg = registration(&c, &k, &t);
         assert!(!reg.to_string().contains(&t), "the registration never carries the token");
         assert_eq!(st(&reg, "token_sha512"), sha512_hex(t.as_bytes()));
+    }
+
+    fn kc_leaves(n: usize) -> Vec<merkle_core::H32> {
+        (0..n).map(|i| { let d: [u8; 32] = Sha256::digest(format!("key copy line {i}").as_bytes()).into(); merkle_core::leaf(&d) }).collect()
+    }
+
+    fn kc_feed(old: usize, size: usize) -> Value {
+        let l = kc_leaves(size);
+        let root = merkle_core::to_hex(&merkle_core::mth(&l));
+        let mut f = json!({ "ok": true, "origin": vw::ORIGIN, "old": old, "size": size, "root256": root, "text": vw::checkpoint_text(size as u64, &root).unwrap() });
+        if old > 0 {
+            f["old_root256"] = json!(merkle_core::to_hex(&merkle_core::mth(&l[..old])));
+            let path: Vec<String> = merkle_core::consistency_proof(&l, old, size).unwrap().iter().map(merkle_core::to_hex).collect();
+            f["consistency"] = json!({ "ok": true, "path256": path });
+        }
+        f
+    }
+
+    #[test]
+    fn the_key_copy_head_is_signed_only_when_everything_checks() {
+        // a first head
+        let f = kc_feed(0, 3);
+        let vw::Plan::Cosign { size, root, need_proof } = keycopy_plan(&f, None) else { panic!("first head") };
+        assert!(size == 3 && !need_proof);
+        let seen = Seen { size: 3, root: root.clone() };
+        // a larger head with a proof that verifies
+        let f2 = kc_feed(3, 7);
+        assert!(matches!(keycopy_plan(&f2, Some(&seen)), vw::Plan::Cosign { size: 7, need_proof: true, .. }));
+        // the same proof with one hash changed is refused with an alarm
+        let mut bad = f2.clone();
+        bad["consistency"]["path256"][0] = json!("0".repeat(64));
+        assert_eq!(keycopy_plan(&bad, Some(&seen)), vw::Plan::Skip { reason: "consistency_failed", alarm: true });
+        // no proof at all
+        let mut none = f2.clone();
+        none["consistency"] = Value::Null;
+        assert_eq!(keycopy_plan(&none, Some(&seen)), vw::Plan::Skip { reason: "no_consistency_proof", alarm: true });
+        // a checkpoint text the server made up, and a foreign origin
+        let mut t = f.clone();
+        t["text"] = json!("anexomail.com/attachment-key-copy\n3\nAAAA\n");
+        assert_eq!(keycopy_plan(&t, None), vw::Plan::Skip { reason: "checkpoint_text_mismatch", alarm: true });
+        let mut o = f.clone();
+        o["origin"] = json!("example.com/log");
+        assert_eq!(keycopy_plan(&o, None), vw::Plan::Skip { reason: "wrong_origin", alarm: true });
+        // the same head again, a split view, a rollback
+        assert_eq!(keycopy_plan(&kc_feed(3, 3), Some(&seen)), vw::Plan::Same);
+        let other = Seen { size: 3, root: "f".repeat(64) };
+        let mut sv = kc_feed(3, 3);
+        sv["old_root256"] = json!("f".repeat(64));
+        assert!(matches!(keycopy_plan(&sv, Some(&other)), vw::Plan::SplitView { size: 3, .. }));
+        let big = Seen { size: 9, root: merkle_core::to_hex(&merkle_core::mth(&kc_leaves(9))) };
+        let mut rb = kc_feed(0, 3);
+        rb["old"] = json!(9);
+        rb["old_root256"] = json!(big.root.clone());
+        assert_eq!(keycopy_plan(&rb, Some(&big)), vw::Plan::Skip { reason: "rollback", alarm: true });
+    }
+
+    #[test]
+    fn the_key_copy_cosignature_verifies_with_both_keys_and_only_in_its_own_context() {
+        let keys = sg::keys_from_seeds(&[7u8; 32], &[9u8; 32]);
+        let root = "ab".repeat(32);
+        let b = keycopy_cosign_body(&keys, 0, 5, &root, 1_798_000_000).unwrap();
+        let msg = vw::cosig_text(5, &root, 1_798_000_000).unwrap();
+        let (ed, pq) = (st(&b, "ed_sig"), st(&b, "pq_sig"));
+        assert!(ed.len() == vw::ED_SIG_HEX && pq.len() == vw::PQ_SIG_HEX);
+        assert!(sg::verify_pair(&oc::hex_encode(&keys.ed_pub), &oc::hex_encode(&keys.pq_pub), &msg, &ed, &pq, vw::COSIG_CTX));
+        // the same signatures do not verify in the context of the company heads (no replay between logs)
+        assert!(!sg::verify_pair(&oc::hex_encode(&keys.ed_pub), &oc::hex_encode(&keys.pq_pub), &msg, &ed, &pq, oc::COSIG_CTX));
+        // another size is another text
+        assert!(!sg::verify_pair(&oc::hex_encode(&keys.ed_pub), &oc::hex_encode(&keys.pq_pub), &vw::cosig_text(6, &root, 1_798_000_000).unwrap(), &ed, &pq, vw::COSIG_CTX));
     }
 
     #[test]
