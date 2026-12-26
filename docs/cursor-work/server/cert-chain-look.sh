@@ -71,4 +71,14 @@ echo "== 7. Let's Encrypt production profiles today"
 timeout 10 curl -fsS https://acme-v02.api.letsencrypt.org/directory 2>/dev/null \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); p=d.get("meta",{}).get("profiles",{}); [print("   "+k+": "+str(v)[:110]) for k,v in p.items()] or print("   no profiles listed")' \
   || echo "   could not read the directory"
+echo "== 8. web security headers each name sends (K2-25)"
+for n in anexomail.com anexochat.anexomail.com commandcenteros.anexomail.com; do
+  H="$(timeout 10 curl -sSI "https://$n/" 2>/dev/null | tr -d '\r')"
+  for k in strict-transport-security content-security-policy x-content-type-options referrer-policy permissions-policy cross-origin-opener-policy; do
+    v="$(printf '%s\n' "$H" | grep -i "^$k:" | head -1 | cut -d: -f2- | cut -c1-70)"
+    echo "   $n $k:${v:- MISSING}"
+  done
+done
+printf '   http to https redirect: '; timeout 8 curl -sS -o /dev/null -w '%{http_code} -> %{redirect_url}\n' "http://$D/" 2>/dev/null || echo "no answer"
+printf '   DNSSEC (DS at the parent): '; dig +short DS "$D" 2>/dev/null | head -1 | grep . || echo "none"
 echo "== done (nothing changed)"
