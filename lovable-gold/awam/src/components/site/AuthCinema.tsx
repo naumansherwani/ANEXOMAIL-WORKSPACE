@@ -27,7 +27,7 @@ const stack: string[] = [
   "Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)",
   "MTA-STS · DMARC (RFC 9989)",
   "Passkeys · DBSC device-bound sessions",
-  "PostgreSQL 16 row-level security · Append-only audit tables",
+  "PostgreSQL 17 row-level security · Append-only audit tables",
   "SHA-256 + SHA-512 hash chains · Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)",
 ];
 

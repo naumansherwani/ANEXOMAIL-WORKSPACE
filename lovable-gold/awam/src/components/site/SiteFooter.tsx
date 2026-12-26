@@ -64,7 +64,7 @@ const stack = [
   { where: "Mail keys", what: "Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)" },
   { where: "Mail trust", what: "MTA-STS · DMARC (RFC 9989)" },
   { where: "Sessions", what: "Passkeys · DBSC device-bound sessions" },
-  { where: "Data", what: "PostgreSQL 16 row-level security · Append-only audit tables" },
+  { where: "Data", what: "PostgreSQL 17 row-level security · Append-only audit tables" },
   { where: "Website", what: "React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend" },
   { where: "Files", what: "Hetzner Storage Box for attachments · ClamAV virus scanning" },
   { where: "ANEXOCHAT TECHNOLOGY", what: "Strict capability gate · WebCodecs · AV1 · Opus · MLS (RFC 9420 PQ, X25519MLKEM768) · SFrame (RFC 9605) · MLS state sync & offline recovery · Dual-signed delivery receipt hash chain · Coming soon" },

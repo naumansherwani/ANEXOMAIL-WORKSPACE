@@ -173,7 +173,7 @@ RULES = {
     "Mail trust": ([], "proved: E273, E274, public MTA-STS policy 200, DMARC p=reject (his paste, live Chrome)"),
     "Sessions": ([], "proved: passkeys live, DBSC enforced (his paste 24 Dec)"),
     "Cryptographic proofs": (["attach_plain_readers", "files_without_proof"], "SHA-256 + SHA-512 chains (E225, E265, E279), dual-signed answers (P4 proof), RFC 9162 heads; counted: store readers off the opener + file roads without part proof"),
-    "Data": ([], "proved: PostgreSQL 17.6 (at least 16), forced RLS, append-only audit tables with ENABLE ALWAYS walls (CHECK files on his server)"),
+    "Data": ([], "proved: PostgreSQL 17 (the footer line is refused by E280 unless the database runs 17), forced RLS, append-only audit tables with ENABLE ALWAYS walls (CHECK files on his server)"),
     "Website": ([], "proved: package.json and imports (React 19, Vite 8, Tailwind 4, Framer Motion, GSAP, Three.js)"),
     "Files": ([], "proved: Storage Box and ClamAV on every attachment (his pastes)"),
     "ANEXOCHAT TECHNOLOGY": (["anexochat_line_not_coming_soon"], "P11, his word: the line must say Coming soon until that technology is in code (0 = it says so)"),

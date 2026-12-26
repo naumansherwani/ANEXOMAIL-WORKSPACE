@@ -10,4 +10,6 @@ union all select 'the version walls are ENABLE ALWAYS', case when (select count(
 union all select 'row level security forced on the version table', case when (select relrowsecurity and relforcerowsecurity from pg_class where oid = 'public.footer_versions280'::regclass) then 'OK' else 'FAIL' end
 union all select 'no client right on the version table', case when not exists (select 1 from pg_roles where rolname = 'authenticated') or not has_table_privilege('authenticated', 'public.footer_versions280', 'select') then 'OK' else 'FAIL' end
 union all select 'drift census empty', case when not exists (select 1 from public.footer_drift280()) then 'OK' else 'FAIL' end
-union all select 'the footer never names HTTP/2 or HTTP/1', case when not exists (select 1 from public.transport_footer275 where what_text ~* 'http/2|http2|http/1') then 'OK' else 'FAIL' end;
+union all select 'the footer never names HTTP/2 or HTTP/1', case when not exists (select 1 from public.transport_footer275 where what_text ~* 'http/2|http2|http/1') then 'OK' else 'FAIL' end
+union all select 'the Data line names the PostgreSQL major version this database really runs', case when exists (select 1 from public.transport_footer275 where line_no = 10
+         and substring(what_text from 'PostgreSQL ([0-9]+)')::int = current_setting('server_version_num')::int / 10000) then 'OK' else 'FAIL' end;

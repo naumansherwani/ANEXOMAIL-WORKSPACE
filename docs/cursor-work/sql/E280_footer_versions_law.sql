@@ -55,7 +55,7 @@ language sql immutable set search_path = pg_catalog as $f$
     (7, 'Mail keys', 'Key transparency log, checked on your own device · both key signatures checked (ML-DSA + EdDSA)', 'mail'),
     (8, 'Mail trust', 'MTA-STS · DMARC (RFC 9989)', 'mail'),
     (9, 'Sessions', 'Passkeys · DBSC device-bound sessions', 'sessions'),
-    (10, 'Data', 'PostgreSQL 16 row-level security · Append-only audit tables', 'data_side'),
+    (10, 'Data', 'PostgreSQL 17 row-level security · Append-only audit tables', 'data_side'),
     (11, 'Website', 'React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend', 'website'),
     (12, 'Files', 'Hetzner Storage Box for attachments · ClamAV virus scanning', 'data_side'),
     (13, 'ANEXOCHAT TECHNOLOGY', 'Strict capability gate · WebCodecs · AV1 · Opus · MLS (RFC 9420 PQ, X25519MLKEM768) · SFrame (RFC 9605) · MLS state sync & offline recovery · Dual-signed delivery receipt hash chain · Coming soon', 'webtransport')
@@ -178,6 +178,13 @@ do $foot$
 declare f record; d jsonb; a jsonb; changed int := 0;
 begin
   perform pg_advisory_xact_lock(hashtext('anexo.e279_footer'));
+  -- his 26 Dec 2026 08:13 word ("SUPABASE MAIN POSTGRES 17 KI UPDATE AYE THI ... YEH UPDATE FOOTER PE BHI KERO"): the Data line names the PostgreSQL major version,
+  -- and the database refuses to write a version it does not run (a footer word is a promise: it must be true on this very database)
+  if exists (select 1 from public.footer_lines280() where line_no = 10 and what_text ~ 'PostgreSQL [0-9]+'
+              and substring(what_text from 'PostgreSQL ([0-9]+)')::int <> current_setting('server_version_num')::int / 10000) then
+    raise exception 'E280: the Data line names PostgreSQL % but this database runs %, refused',
+      (select substring(what_text from 'PostgreSQL ([0-9]+)') from public.footer_lines280() where line_no = 10), current_setting('server_version');
+  end if;
   for f in select n.* from public.footer_lines280() n left join public.transport_footer275 t using (line_no)
             where t.line_no is null or t.where_text is distinct from n.where_text or t.what_text is distinct from n.what_text order by 1 loop
     d := public.transport_footer_set275(f.line_no, f.where_text, f.what_text, f.applies, false);
