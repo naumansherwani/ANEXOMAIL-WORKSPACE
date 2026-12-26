@@ -9,6 +9,15 @@
         "awam-hub-founder.Caddyfile": "8a6db5ea77913fbe2f4b53ea6e1ed54d18c95ce76768ef24af9101079457e79f"
       },
       "at": "2026-12-26 22:14 UTC"
+    },
+    "docs/cursor-work/server/caddy-anexo-email.sh": {
+      "sha256": "5b7c83950f78d90db76fdcab4eebd98d6f7d30a8d6b16136b8000e694fec196b",
+      "caddy": "v2.11.4",
+      "samples": {
+        "awam-catchall.Caddyfile": "13aabef004305884d6af7d9b98082522fa37dabd4706bb8347d1d39d7b6a927c",
+        "awam-hub-founder.Caddyfile": "8a6db5ea77913fbe2f4b53ea6e1ed54d18c95ce76768ef24af9101079457e79f"
+      },
+      "at": "2026-12-26 22:45 UTC"
     }
   }
 }

@@ -13,4 +13,21 @@ What this means for every Claude, after every compaction:
 5. Order (his 03:15 word, read-only first): first docs/cursor-work/server/nexatect-look.sh (READ ONLY) shows every place nexatect still lives on server 2; only after his paste is the removal script written, from those facts, with plan first, a backup, real Caddy validate (gate CADDY REAL VALIDATE) and rollback.
 6. The Anexomail Caddy email becomes admin@anexomail.com, so every new or renewed Anexomail certificate uses the Anexomail account only.
 
-Status: READ-ONLY LOOK WRITTEN, removal NOT written, NOT GREEN.
+His words of 27 Dec 2026 03:41 PKT, copied as given:
+
+> YEH LAW HAI MERA MAIN IN DONO KO MIX NAHI HONE DAITA HOON IS LIYE ALAG ALAG SERVER LETA HOON TAKAY DATA MANAGE KERNA EASY HO
+> SERVER 1 AUR SERVER 2 KE BEACH MAIN TUNNEL BNAYE HAI MANAY WOH SYSTEM MAINAY BHUT ADVANCE BNAYA HAI.
+> BILKUL SAHI HAI YEH BACKUP BANAO SERVER 1 PE RAHY GA.
+
+7. Separate servers are his own design so the data of each company is managed apart; server 1 and server 2 are joined by his own tunnel. Claude never changes that tunnel and uses it only on his word after a read-only look on both sides.
+
+FACTS FROM HIS READ-ONLY LOOK (27 Dec 2026 03:41): Caddy ACME folder acme/acme-v02.api.letsencrypt.org-directory/users/<nexatect address> exists; nexatect.com A 88.198.208.90 (not server 2, whose addresses are 62.238.98.98 and 2a01:4f9:c014:5df6::1), nexatect.com MX mail.anexomail.com; files naming nexatect: /etc/caddy/Caddyfile (and its old backups), /etc/postfix/recipient_access, /etc/opendkim/keys/nexatect.com/mail.txt; no running program or timer names it; section 1 of the look (Caddyfile lines) was above his tail, so whether a nexatect site block exists is read again by the email plan, which STOPS on one.
+
+ORDER OF THE MOVE (each step its own command, read-only first):
+1. nexatect-keep.sh: one bundle of every nexatect file of server 2 in /root/nexatect-keep with SHA-256 AND SHA-512; nothing deleted.
+2. caddy-anexo-email.sh plan, then MODE=apply after his paste: the global Caddy email becomes admin@anexomail.com; a nexatect site block on server 2 stops it (it would use the Anexomail account).
+3. The bundle goes to server 1 over his tunnel, after a read-only look on server 1, on his word.
+4. Mail: nexatect.com MX points at mail.anexomail.com today and opendkim on server 2 signs for nexatect.com, so postfix and opendkim keep nexatect until server 1 receives its mail and the MX is moved at Namecheap by his hands; removing them earlier would lose nexatect mail. HIS WORD NEEDED for that order.
+5. Only after 3 and 4 are proven: the nexatect lines, ACME folder and key leave server 2.
+
+Status: READ-ONLY LOOK RUN BY HIM; steps 1 and 2 IN CODE, NOT RUN; NOT GREEN.

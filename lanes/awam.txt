@@ -117,6 +117,7 @@ docs/cursor-work/server/brain_pro_hunks.json
 docs/cursor-work/server/brain_pro_patch.py
 docs/cursor-work/server/brain_sender_close_patch.py
 docs/cursor-work/server/buyer-accounts-look.sh
+docs/cursor-work/server/caddy-anexo-email.sh
 docs/cursor-work/server/caddy-awam-look.sh
 docs/cursor-work/server/caddy-awam-top.sh
 docs/cursor-work/server/caddy-billingportal.sh
@@ -293,6 +294,7 @@ docs/cursor-work/server/membership_guard.py
 docs/cursor-work/server/mig-live-test.sh
 docs/cursor-work/server/money-write-look.sh
 docs/cursor-work/server/movein-paid-look.sh
+docs/cursor-work/server/nexatect-keep.sh
 docs/cursor-work/server/nexatect-look.sh
 docs/cursor-work/server/ops-ufw-passkey.sh
 docs/cursor-work/server/org-authz-check.sh

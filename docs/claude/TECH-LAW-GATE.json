@@ -25290,8 +25290,8 @@
    "id": "BL-AWAM-K112-19",
    "file": "docs/cursor-work/server/caddy-awam-top.sh",
    "must": "key_type p384",
-   "status": "planned",
-   "why": "K2-19 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x. RE-POINTED 27 Dec 2026 02:5x to the script that sets it; stays planned until applied."
+   "status": "ok",
+   "why": "K2-19 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x. RE-POINTED 27 Dec 2026 02:5x to the script that sets it; stays planned until applied. APPLIED 27 Dec 2026 03:41 (policy proof: catch-all, anexomail.com and www p384; Hub and founder unchanged). GREEN only when a served leaf is seen P-384 after Caddy renews it by itself."
   },
   {
    "id": "BL-AWAM-K112-20",
@@ -25318,8 +25318,8 @@
    "id": "BL-AWAM-K112-23",
    "file": "docs/cursor-work/server/caddy-awam-top.sh",
    "must": "profile %s",
-   "status": "planned",
-   "why": "K2-23 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x. RE-POINTED 27 Dec 2026 02:5x to the script that sets the profile; stays planned until applied."
+   "status": "ok",
+   "why": "K2-23 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x. RE-POINTED 27 Dec 2026 02:5x to the script that sets the profile; stays planned until applied. APPLIED 27 Dec 2026 03:41 (profile tlsserver on the same three policies). GREEN only when a renewed certificate is seen with the 45 day life."
   },
   {
    "id": "BL-AWAM-K112-24",
@@ -25332,8 +25332,8 @@
    "id": "BL-AWAM-K112-25",
    "file": "docs/cursor-work/server/caddy-awam-top.sh",
    "must": "?Strict-Transport-Security",
-   "status": "planned",
-   "why": "K2-25 by his 27 Dec 2026 01:36 word (MERE NUMBER TOP PE LEKE JAO). PLANNED 27 Dec 2026. RE-POINTED 27 Dec 2026 02:5x: the HTTP/2 road is a TLS tunnel to Caddy, so one place covers both roads; stays planned until applied on his server."
+   "status": "ok",
+   "why": "K2-25 by his 27 Dec 2026 01:36 word (MERE NUMBER TOP PE LEKE JAO). PLANNED 27 Dec 2026. RE-POINTED 27 Dec 2026 02:5x: the HTTP/2 road is a TLS tunnel to Caddy, so one place covers both roads; stays planned until applied on his server. APPLIED 27 Dec 2026 03:41 by his MODE=apply paste (headers 6 of 6, every name answered as before, backup Caddyfile.bak.awamtop-20261226-223448) and SEEN LIVE in my own Chrome tab (/about and /robots.txt carry all six). GREEN."
   }
  ]
 }
