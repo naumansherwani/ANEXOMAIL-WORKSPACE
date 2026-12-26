@@ -40,4 +40,4 @@ HIS DECISION, 27 Dec 2026 03:56 PKT, copied as given (it settles step 4 and repl
 
 DONE BY HIS PASTES (27 Dec 2026 03:56): step 1 bundle /root/nexatect-keep/nexatect-server2-20261226-224730.tar.gz, 12 entries, SHA-256 83c87b1a1685584f..., SHA-512 f302a225f783b6c9...; step 2 plan: no nexatect site block, real validate OK, every name moves from the nexatect email to the Anexomail email and nothing else changes (the Hub block has no email of its own on his live file, so it also moves to the Anexomail company account; its policy is otherwise unchanged).
 
-Status: bundle MADE; email plan PROVEN; apply waits for his MODE=apply line; mail stays by his word; revival parked until Anexomail is complete.
+Status: bundle MADE; email APPLIED 27 Dec 2026 04:09 by his paste (backup /etc/caddy/Caddyfile.bak.anexoemail-20261226-230547, all 26 names email now Anexomail, every name answers as before); mail stays by his word; revival parked until Anexomail is complete.
