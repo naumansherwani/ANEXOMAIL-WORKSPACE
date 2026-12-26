@@ -129,6 +129,7 @@ docs/cursor-work/server/calendar-status.sh
 docs/cursor-work/server/carbon-copy.py
 docs/cursor-work/server/cargo_fast_profile.py
 docs/cursor-work/server/cargo_migration_deps.py
+docs/cursor-work/server/cert-chain-look.sh
 docs/cursor-work/server/cert-refresh-check.sh
 docs/cursor-work/server/checks-all.sh
 docs/cursor-work/server/ckpt-loop.sh

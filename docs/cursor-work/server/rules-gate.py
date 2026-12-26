@@ -932,6 +932,11 @@ try:
     _mg = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
     if _mg.get("BL-AWAM-K112-18", {}).get("status") != "ok":
         warn("MTC WATCH", "Merkle Tree Certificates: Let's Encrypt aims for early February 2027, Google Trust Services test January 2027; the day one issues them they go first on anexomail.com, www, anexochat, commandcenteros, the founder name, mta-sts and openpgpkey (Caddy and the Rust edges)")
+    if "FIRST ADOPTER LAW" not in open("CLAUDE.md", errors="ignore").read()[:30000]:
+        fail("MTC WATCH", "CLAUDE.md lost the FIRST ADOPTER LAW block at its top (his 27 Dec 2026 01:24 word: YEH FIRST ANEXOMAIL BANYE GA REPO MAIN YEH TOP LIKH DO)")
+    for _mi, _mw in (("BL-AWAM-K112-22", "CAA account binding (accounturi, validationmethods)"), ("BL-AWAM-K112-23", "newest Let's Encrypt profile with P-384"), ("BL-AWAM-K112-24", "new technology alert mail to security@anexomail.com")):
+        if _mg.get(_mi, {}).get("status") != "ok":
+            warn("MTC WATCH", f"{_mi} still open: {_mw}")
     if _mg.get("BL-AWAM-K112-19", {}).get("status") != "ok":
         if _mdt.date.today() >= _mdt.date(2027, 2, 1):
             fail("MTC WATCH", "Chrome stops trusting chains with a P-256 CA key on 15 March 2027 and K2-19 (P-384 leaf keys, chain checked) is still open")

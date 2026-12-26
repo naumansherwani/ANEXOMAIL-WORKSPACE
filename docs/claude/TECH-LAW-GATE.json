@@ -25297,8 +25297,8 @@
    "id": "BL-AWAM-K112-20",
    "file": "docs/cursor-work/server/cert-chain-look.sh",
    "must": "CAA",
-   "status": "planned",
-   "why": "K2-20 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x."
+   "status": "ok",
+   "why": "K2-20 LIVE 27 Dec 2026 01:3x PKT by his 01:24 yes: CAA issue letsencrypt.org and iodef mailto:security@anexomail.com saved at Namecheap; the look script reads the CAA."
   },
   {
    "id": "BL-AWAM-K112-21",
@@ -25306,6 +25306,27 @@
    "must": "business_pro",
    "status": "planned",
    "why": "K2-21 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x."
+  },
+  {
+   "id": "BL-AWAM-K112-22",
+   "file": "docs/cursor-work/server/cert-chain-look.sh",
+   "must": "accounturi",
+   "status": "planned",
+   "why": "K2-22 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x."
+  },
+  {
+   "id": "BL-AWAM-K112-23",
+   "file": "docs/cursor-work/server/cert-chain-look.sh",
+   "must": "mtcshortlived",
+   "status": "planned",
+   "why": "K2-23 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x."
+  },
+  {
+   "id": "BL-AWAM-K112-24",
+   "file": "server/rust/techwatch_glue.rs",
+   "must": "acme-v02.api.letsencrypt.org/directory",
+   "status": "planned",
+   "why": "K2-24 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x."
   }
  ]
 }
