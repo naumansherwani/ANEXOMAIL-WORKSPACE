@@ -59,6 +59,20 @@ if command -v postconf >/dev/null; then
   [ -n "$C" ] && [ -r "$C" ] && openssl x509 -in "$C" -noout -text 2>/dev/null | grep -oE 'Public-Key: \([0-9]+ bit\)|NIST CURVE: [^ ]+' | head -2 | sed 's/^/   /'
 fi
 
+echo "== 5b. who else asks for certificates (K2-22: the CAA may name only accounts that really issue)"
+for t in certbot acme.sh lego dehydrated; do command -v "$t" >/dev/null 2>&1 && echo "   $t is installed"; done
+[ -d /etc/letsencrypt/accounts ] && echo "   certbot accounts: $(find /etc/letsencrypt/accounts -name regr.json 2>/dev/null | wc -l); live names: $(ls /etc/letsencrypt/live 2>/dev/null | grep -v README | tr '\n' ' ')" || echo "   no certbot accounts"
+if [ -n "${C:-}" ] && [ -r "${C:-/nonexistent}" ]; then
+  FP="$(openssl x509 -in "$C" -noout -fingerprint -sha256 2>/dev/null)"; HIT=""
+  for f in $(find /var/lib/caddy/.local/share/caddy/certificates /root/.local/share/caddy/certificates -name '*.crt' 2>/dev/null); do
+    [ "$(openssl x509 -in "$f" -noout -fingerprint -sha256 2>/dev/null)" = "$FP" ] && HIT="$(basename "$f")"
+  done
+  echo "   mail server certificate file: $C; the same certificate in Caddy's store: ${HIT:-NO}"
+fi
+for f in $(find /var/lib/caddy/.local/share/caddy/acme /root/.local/share/caddy/acme -path '*letsencrypt*' -path '*users*' -name '*.json' 2>/dev/null); do
+  echo "   Let's Encrypt account $(grep -oE 'acct/[0-9]+' "$f" | head -1): last change $(date -r "$f" +%F), contact $(grep -oE 'mailto:[^"]+' "$f" | head -1 | grep . || echo none)"
+done
+
 echo "== 6. wildcard certificates in Caddy's store"
 W=0
 for base in /var/lib/caddy/.local/share/caddy /root/.local/share/caddy; do

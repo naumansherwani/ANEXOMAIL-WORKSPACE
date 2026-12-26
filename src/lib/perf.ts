@@ -158,7 +158,7 @@ export const useRegressions = () =>
 export const useRunQueryLab = () =>
   useMutation<{ trace: SearchTrace }, ApiError, { query: string }>({
     mutationFn: (body) =>
-      rpcOrRest("perf.runQuery", { path: "/api/perf/search/run", method: "POST", body }),
+      rpcOrRest("perf.runQuery", { path: "/api/perf/search/run", method: "POST", body }, body),
   });
 
 export const useFounderPerf = () =>

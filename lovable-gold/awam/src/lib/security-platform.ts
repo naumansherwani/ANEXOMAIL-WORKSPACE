@@ -164,7 +164,7 @@ export const useSetDeviceState = () => {
         path: "/api/security/devices/state",
         method: "POST",
         body,
-      }),
+      }, body),
     onSuccess: () =>
       invalidate([
         ["security", "devices"],
@@ -189,7 +189,7 @@ export const useKillSecuritySession = () => {
         path: "/api/security/sessions/kill",
         method: "POST",
         body,
-      }),
+      }, body),
     onSuccess: () =>
       invalidate([
         ["security", "sessions"],
@@ -207,7 +207,7 @@ export const useKillSwitch = () => {
     { reason?: string }
   >({
     mutationFn: (body) =>
-      rpcOrRest("security.killSwitch", { path: "/api/security/kill-switch", method: "POST", body }),
+      rpcOrRest("security.killSwitch", { path: "/api/security/kill-switch", method: "POST", body }, body),
     onSuccess: () =>
       invalidate([
         ["security", "sessions"],
@@ -232,7 +232,7 @@ export const useDisownLogin = () => {
   const qc = useQueryClient();
   return useMutation<{ ok: boolean; sessions_killed: number }, ApiError, { event_id: string }>({
     mutationFn: (body) =>
-      rpcOrRest("security.disown", { path: "/api/security/history/disown", method: "POST", body }),
+      rpcOrRest("security.disown", { path: "/api/security/history/disown", method: "POST", body }, body),
     onSuccess: () =>
       invalidate([
         ["security", "history"],
@@ -256,7 +256,7 @@ export const useRotateKeys = () => {
         path: "/api/security/encryption/rotate",
         method: "POST",
         body,
-      }),
+      }, body),
     onSuccess: () => invalidate([["security", "encryption"]])(qc),
   });
 };
@@ -272,7 +272,7 @@ export const useRunOwnershipProof = () => {
   const qc = useQueryClient();
   return useMutation<{ proof: OwnershipProof }, ApiError, { domain?: string }>({
     mutationFn: (body) =>
-      rpcOrRest("security.runProof", { path: "/api/security/proof/run", method: "POST", body }),
+      rpcOrRest("security.runProof", { path: "/api/security/proof/run", method: "POST", body }, body),
     onSuccess: () =>
       invalidate([
         ["security", "proof"],

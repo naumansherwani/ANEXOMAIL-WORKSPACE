@@ -444,7 +444,7 @@ perf.ts,GET,/api/perf/budgets,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/perf/dashboard,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/perf/prefetch,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/perf/search,founder,founder host only,PP1 #39,BUN-ONLY,
-perf.ts,POST,/api/perf/search/run,founder,founder host only,PP1 #39,BUN-ONLY,
+perf.ts,POST,/api/perf/search/run,founder,founder host only,PP1 #39,RUST-FIRST,perf.runQuery
 perf.ts,GET,/api/perf/devices,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/perf/regressions,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/founder/perf/overview,founder,founder host only,PP1 #39,BUN-ONLY,

@@ -100,6 +100,8 @@ export type VerifyDeps = {
   session: () => Promise<{ ticket: string; key: Uint8Array } | null>;
   nonce: () => string;
   nowS: () => number;
+  /** 27 Dec 2026: a clock that only runs forward (performance.now) to time the call itself; absent = the device clock alone decides (old tests). */
+  steadyMs?: () => number;
   base: string;
   token: () => string | null;
   /** ORG-S3W: the WebTransport road. null = not available for this call (the signed HTTP/3 call is made). Absent in old tests = HTTP only. */
@@ -171,6 +173,17 @@ function hexToBytes(h: string): Uint8Array | null {
 
 const unavailable = (why: string) => new ApiError(`${DATA_UNAVAILABLE}`, ANSWER_UNVERIFIED_STATUS, `${ANSWER_UNVERIFIED_CODE}:${why}`);
 
+/** A DEVICE WITH A WRONG CLOCK (27 Dec 2026, his question "MASHWARA DO"): the two minute window is NOT made wider. An answer is fresh when it is signed over
+ *  the nonce this page made for this one call (128 random bits, never used twice) and arrived within two minutes of asking, timed by a clock that only runs
+ *  forward. Then the server's own signed time is the right time, and the device clock is what is wrong. The signatures, the mac and the seal all cover that
+ *  time and that nonce, so a recorded answer still fails (other nonce) and a changed time still fails (signature). A slow answer keeps the device clock. */
+export function answerNow(signedTs: number, deviceNowS: number, askedMs: number | undefined, gotMs: number | undefined): number {
+  if (!Number.isSafeInteger(signedTs) || signedTs <= 0 || Math.abs(deviceNowS - signedTs) <= SKEW_S) return deviceNowS;
+  if (askedMs === undefined || gotMs === undefined) return deviceNowS;
+  const took = gotMs - askedMs;
+  return Number.isFinite(took) && took >= 0 && took <= SKEW_S * 1000 ? signedTs : deviceNowS;
+}
+
 /** One signed call: the answer is returned only when the kernel confirms both signatures. */
 export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input?: unknown): Promise<T> {
   const proc = procedure.replace(/^\//, "");
@@ -202,6 +215,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   const ask9421 = d.want9421?.() === true && seen9421;
   let h9421 = { digest: "", input: "", signature: "" };
   // WebTransport first. The answer is only carried here; the checks below are the same for both roads.
+  const askedMs = d.steadyMs?.();
   const viaWt = d.wt && keys.wt ? await d.wt(proc, input, nonce, ask9421).catch(() => null) : null;
   // The door ran but its answer came without a proof: refused, and NOT asked again over HTTP (a write must never run twice).
   if (viaWt === "unsigned") throw unavailable("wt_unsigned");
@@ -236,8 +250,9 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     if ((status === 502 || status === 503) && !header) throw new ApiError("This part is not reachable right now. Please try again in a moment.", 503, "rust_unreachable");
   }
   const ok = status >= 200 && status < 300;
+  const nowS = answerNow(Number(header.split(".")[2]), d.nowS(), askedMs, d.steadyMs?.());
 
-  const code = k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: "POST", path, nonce, nowS: d.nowS(), skewS: SKEW_S, body, header });
+  const code = k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: "POST", path, nonce, nowS, skewS: SKEW_S, body, header });
   if (code !== 0) {
     // 3 = the keys changed on the server (new key id): fetch them again on the next call, this answer is still refused.
     if (code === 3) keysPromise = null;
@@ -266,7 +281,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   // a missing field, a kernel without the module or any failed check is Data unavailable, never a second try and never the old path.
   if (ask9421) {
     if (!k.answer9421Verify) throw unavailable("h9421_kernel");
-    const c9421 = k.answer9421Verify({ edPub: keys.edPub, pqPub: keys.pqPub, status, path, nonce, nowS: d.nowS(), skewS: SKEW_S, body, digest: h9421.digest, input: h9421.input, signature: h9421.signature });
+    const c9421 = k.answer9421Verify({ edPub: keys.edPub, pqPub: keys.pqPub, status, path, nonce, nowS, skewS: SKEW_S, body, digest: h9421.digest, input: h9421.input, signature: h9421.signature });
     if (c9421 !== 0) throw unavailable(`h9421_${c9421}`);
   }
 
@@ -293,7 +308,7 @@ export class SignInRoadNotReady extends Error {
   }
 }
 
-export type PublicDeps = Pick<VerifyDeps, "fetchFn" | "nonce" | "nowS" | "base"> & { kernel: () => Promise<Pick<Kernel, "answerVerify"> | null> };
+export type PublicDeps = Pick<VerifyDeps, "fetchFn" | "nonce" | "nowS" | "steadyMs" | "base"> & { kernel: () => Promise<Pick<Kernel, "answerVerify"> | null> };
 
 /** S1b: one signed call to a sign-in door (no session yet, so no ticket, no mac, no seal: the kernel checks BOTH signatures over the browser's nonce).
  *  Throws SignInRoadNotReady when the old road must answer; throws Data unavailable when an answer arrived that the kernel does not accept. */
@@ -317,6 +332,7 @@ export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string,
   if ((PUBLIC_VERIFIED_S2.includes(proc) || PUBLIC_VERIFIED_S4.includes(proc)) && !keys.acct) throw new SignInRoadNotReady("engine_without_account_doors");
   if (k2Door && !keys.k2) throw new SignInRoadNotReady("engine_without_k2_doors");
   const nonce = d.nonce();
+  const askedMs = d.steadyMs?.();
   let res: Response;
   try {
     res = await d.fetchFn(`${d.base}${path}`, { method: "POST", headers: { "content-type": "application/json", "x-ax-nonce": nonce }, body: JSON.stringify({ input: input ?? null }), credentials: publicCredentials(proc) });
@@ -328,7 +344,7 @@ export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string,
   const header = res.headers.get("x-ax-sig") ?? "";
   // No signature at all on a gateway answer or a not-found: the Rust door did not run (restart, or not installed yet). The old road answers.
   if (!header && (status === 502 || status === 503 || status === 404)) throw new SignInRoadNotReady(`status_${status}`);
-  const code = k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: "POST", path, nonce, nowS: d.nowS(), skewS: SKEW_S, body, header });
+  const code = k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: "POST", path, nonce, nowS: answerNow(Number(header.split(".")[2]), d.nowS(), askedMs, d.steadyMs?.()), skewS: SKEW_S, body, header });
   if (code !== 0) {
     if (code === 3) keysPromise = null;
     throw unavailable(`code_${code}`);
@@ -350,14 +366,14 @@ export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string,
 }
 
 export function rpcPublicVerified<T>(procedure: string, input?: unknown): Promise<T> {
-  return rpcPublicVerifiedWith<T>({ fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE }, procedure, input);
+  return rpcPublicVerifiedWith<T>({ fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), steadyMs: () => performance.now(), base: BASE }, procedure, input);
 }
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
 export function rpcVerified<T>(procedure: string, input?: unknown): Promise<T> {
   return rpcVerifiedWith<T>(
-    { fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), session: () => answerSession(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE, token: () => sessionToken.get(), wt: (p, i, n, h) => kernelRpcSigned(p, i, n, h === true), onHttp: noteSignedHttp, want9421: () => wantsMessageSignatures() },
+    { fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), session: () => answerSession(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), steadyMs: () => performance.now(), base: BASE, token: () => sessionToken.get(), wt: (p, i, n, h) => kernelRpcSigned(p, i, n, h === true), onHttp: noteSignedHttp, want9421: () => wantsMessageSignatures() },
     procedure,
     input,
   );

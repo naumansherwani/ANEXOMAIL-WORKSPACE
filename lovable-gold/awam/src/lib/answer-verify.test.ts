@@ -39,6 +39,31 @@ function deps(over: Partial<{ body: string; header: string; status: number; keys
 beforeEach(() => resetAnswerKeys());
 
 describe("P4 AW-R52-A: the browser checks every answer of a verified door", () => {
+  test("27 Dec 2026: a device clock hours wrong still shows a fresh genuine answer, and nothing else becomes easier", async () => {
+    const run = async (now: number, tookMs: number, over: Parameters<typeof deps>[0] = {}) => {
+      resetAnswerKeys();
+      let asked = false;
+      const steadyMs = () => (asked ? 5000 + tookMs : ((asked = true), 5000));
+      const { d } = deps({ ...over, now });
+      return rpcVerifiedWith({ ...d, steadyMs }, "dashboard.summary").then(() => "shown", (e: ApiError) => e.code);
+    };
+    const TS = 1_700_000_000;
+    for (const now of [TS + 9 * 3600, TS - 400 * 86400, TS + 121, TS]) expect(await run(now, 300)).toBe("shown");
+    // slower than two minutes, or a clock that ran backwards: the device clock decides again and the answer is refused
+    for (const took of [120_001, -1, NaN]) expect(await run(TS + 9 * 3600, took)).toContain("code_4");
+    // changed bytes, a changed time and a missing mac stay refused with the wrong clock too
+    expect(await run(TS + 9 * 3600, 300, { body: '{"result":{"data":{"ok":false}}}' })).toContain("code_");
+    const h = (vec["HEADER"] ?? "").split(".");
+    h[2] = String(TS + 9 * 3600);
+    expect(await run(TS + 9 * 3600, 300, { header: h.join(".") })).toContain("code_");
+    expect(await run(TS + 9 * 3600, 300, { mac: "" })).toContain("mac_missing");
+    // a recorded answer carries another call's nonce
+    resetAnswerKeys();
+    const { d } = deps({ now: TS + 9 * 3600 });
+    const e = (await rpcVerifiedWith({ ...d, steadyMs: () => 1, nonce: () => "f".repeat(32) }, "dashboard.summary").catch((x) => x)) as ApiError;
+    expect(e.code).toContain("code_");
+  });
+
   test("a genuine answer (signed by the server code, both signatures) is shown", async () => {
     const { d, calls } = deps();
     const out = await rpcVerifiedWith<{ ok: boolean }>(d, "dashboard.summary");

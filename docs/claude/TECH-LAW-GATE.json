@@ -25240,16 +25240,16 @@
   {
    "id": "BL-AWAM-K112-12",
    "file": "docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md",
-   "must": "LIVE PROOF K11.2:",
-   "status": "planned",
-   "why": "K2-12 Live proof in my own Chrome tab: a session door and a public door answer with x-ax-sig, the kernel accepts them, no Data unavailable on Account, Booki. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+   "must": "- LIVE PROOF K2-12:",
+   "status": "ok",
+   "why": "K2-12 Live proof in my own Chrome tab: a session door and a public door answer with x-ax-sig, the kernel accepts them, no Data unavailable on Account, Booki. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x. LIVE 27 Dec 2026 02:3x PKT in Claude's own Chrome tab."
   },
   {
    "id": "BL-AWAM-K112-13",
    "file": "server/rust/perfq_glue.rs",
    "must": "pub async fn perf_run_query(",
-   "status": "planned",
-   "why": "K2-13 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x."
+   "status": "ok",
+   "why": "K2-13 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x. IN CODE 27 Dec 2026 02:5x PKT (written and tested, not installed)."
   },
   {
    "id": "BL-AWAM-K112-14",
@@ -25288,10 +25288,10 @@
   },
   {
    "id": "BL-AWAM-K112-19",
-   "file": "docs/cursor-work/server/cert-chain-look.sh",
-   "must": "P-384",
+   "file": "docs/cursor-work/server/caddy-awam-top.sh",
+   "must": "key_type p384",
    "status": "planned",
-   "why": "K2-19 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x."
+   "why": "K2-19 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x. RE-POINTED 27 Dec 2026 02:5x to the script that sets it; stays planned until applied."
   },
   {
    "id": "BL-AWAM-K112-20",
@@ -25316,10 +25316,10 @@
   },
   {
    "id": "BL-AWAM-K112-23",
-   "file": "docs/cursor-work/server/cert-chain-look.sh",
-   "must": "mtcshortlived",
+   "file": "docs/cursor-work/server/caddy-awam-top.sh",
+   "must": "profile %s",
    "status": "planned",
-   "why": "K2-23 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x."
+   "why": "K2-23 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x. RE-POINTED 27 Dec 2026 02:5x to the script that sets the profile; stays planned until applied."
   },
   {
    "id": "BL-AWAM-K112-24",
@@ -25330,10 +25330,10 @@
   },
   {
    "id": "BL-AWAM-K112-25",
-   "file": "server/awam-edge/src/main.rs",
-   "must": "strict-transport-security",
+   "file": "docs/cursor-work/server/caddy-awam-top.sh",
+   "must": "?Strict-Transport-Security",
    "status": "planned",
-   "why": "K2-25 by his 27 Dec 2026 01:36 word (MERE NUMBER TOP PE LEKE JAO). PLANNED 27 Dec 2026."
+   "why": "K2-25 by his 27 Dec 2026 01:36 word (MERE NUMBER TOP PE LEKE JAO). PLANNED 27 Dec 2026. RE-POINTED 27 Dec 2026 02:5x: the HTTP/2 road is a TLS tunnel to Caddy, so one place covers both roads; stays planned until applied on his server."
   }
  ]
 }

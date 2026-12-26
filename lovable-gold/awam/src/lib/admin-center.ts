@@ -160,7 +160,7 @@ export const useHeal = () => {
   const qc = useQueryClient();
   return useMutation<{ ok: boolean; outcome: string; proof: unknown }, ApiError, { key: string }>({
     mutationFn: (body) =>
-      rpcOrRest("admin.heal", { path: "/api/admin/health/heal", method: "POST", body }),
+      rpcOrRest("admin.heal", { path: "/api/admin/health/heal", method: "POST", body }, body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "health"] }),
   });
 };
@@ -213,7 +213,7 @@ export const useGenerateReport = () => {
         path: "/api/admin/reports/generate",
         method: "POST",
         body,
-      }),
+      }, body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "reports"] }),
   });
 };
@@ -233,7 +233,7 @@ export const useRunDiagnostics = () => {
         path: "/api/admin/diagnostics/run",
         method: "POST",
         body,
-      }),
+      }, body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "diagnostics"] }),
   });
 };
