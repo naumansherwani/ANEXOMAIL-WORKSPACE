@@ -153,37 +153,44 @@ function AboutPage() {
     <div className="min-h-screen bg-background">
       <SiteNav />
       <main>
+        {/* His 26 Dec 2026 08:56 PKT order, word for word ("ABOUT KE TOP PE YEH AYE GA EK WORD BHI KAAM NAHI HOGA GATES CHAIRMAN KA ORDER HAI"). */}
         <section className="ax-container pt-20 pb-10 md:pt-24">
           <p className="ax-eyebrow">About</p>
           <h1 className="mt-4 max-w-3xl text-4xl text-foreground md:text-5xl">
-            Business email hasn't really changed in twenty years. So we rebuilt it.
+            {"You don\u2019t rent your vault. Why are you renting your communication?"}
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            ANEXOMAIL is private business email on your own name — mail, people, calendar and the
-            work attached to them on one fast surface. It exists because the mail most companies use
-            is slow, forgetful, and quietly owned by somebody else.
+            {"For three decades, business email stood still because the incumbents never had an incentive to fix it. They didn\u2019t build a communication system; they built a tollbooth."}
+          </p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            {"ANEXOMAIL is a first-principles rebuild of private business email on your own name\u2014mail, people, calendar, and the work attached to them on one fast, sovereign surface. Most business email is slow, forgetful, and quietly owned by somebody else\u2019s balance sheet. So we rebuilt it."}
           </p>
         </section>
 
         <section className="ax-container pb-16">
           <h2 className="text-2xl text-foreground md:text-3xl">Why it was built</h2>
-          <div className="mt-6 grid gap-5 lg:grid-cols-3">
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Every growing company hits the same three walls. The inbox gets slower the more it
-              matters. Things that were promised in an email get forgotten because an email is only
-              a message, never a task. And the day you want to leave, you find out how much of your
-              own company lives inside somebody else's account.
-            </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              None of that is a technical accident. It is what happens when mail is a free add-on to
-              something else being sold, and your attention or your data is the real product. We
-              wanted the opposite: a paid tool whose only job is to make your company's
-              communication fast, honest and finished.
-            </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              So ANEXOMAIL was written from scratch around one idea — a conversation is a piece of
-              work, and work should end. Not be archived, not be starred. Ended.
-            </p>
+          <div className="mt-6 max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <p>{"Every growing organization hits the same three walls:"}</p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li><b className="text-foreground">{"Latency scales with importance:"}</b>{" The inbox gets slower the more it matters."}</li>
+              <li><b className="text-foreground">{"Zero state tracking:"}</b>{" Things promised in an email get forgotten because a message is only a message, never a task."}</li>
+              <li><b className="text-foreground">{"Hostage exits:"}</b>{" The day you decide to leave, you find out how much of your company\u2019s identity, history, and leverage lives inside somebody else\u2019s account."}</li>
+            </ul>
+            <p>{"None of that is a technical accident. It is what happens when mail is a free add-on to something else being sold, and your attention or your data is the real product. We wanted the opposite: a paid, self-funded system with no ad network, no venture pressure to monetize your data, and only one mandate\u2014speed, truth, and closure, engineered on:"}</p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li><b className="text-foreground">{"Modern Transport & Real-Time Layer:"}</b>{" WebTransport, QUIC, HTTP/3, and Media over QUIC (IETF MoQ) for ultra-low-latency communication."}</li>
+              <li><b className="text-foreground">{"Cryptographic Proof & Verification:"}</b>{" RFC 9421 message signatures with verified hashes, IETF WIMSE workload identity, key commitment, HKDF-SHA512 per-copy derivation, SHA-512 hash chains, and hybrid quantum-resistant signatures."}</li>
+              <li><b className="text-foreground">{"Local & Engine Execution:"}</b>{" Rust WebAssembly client-side verification kernel and our LV-14 Core Engine\u2014a high-speed, AES-256-GCM encrypted storage engine built in Rust and Tokio\u2014paired with 60-second single-use DBSC-style machine proofs."}</li>
+              <li><b className="text-foreground">{"Hard Database & Operational Governance:"}</b>{" Forced RLS, RESTRICTIVE deny walls, DDL event-trigger guards, strict daily read budgets (12 reads / 24h), 30-minute enrollment holds, 6-hour silence windows, and purge-safe key rotation."}</li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="ax-container pb-16">
+          <h2 className="text-2xl text-foreground md:text-3xl">One rule. Written in code.</h2>
+          <div className="mt-6 max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <p>{"ANEXOMAIL was written from scratch around one idea: a conversation is a piece of work, and work should end. Not be archived. Not be starred. Ended with verifiable proof, hard boundaries, and exit rights you never have to ask permission for."}</p>
+            <p className="text-base font-semibold text-foreground">{"Others are still building their empires inside somebody else\u2019s inbox. We built the sovereign standard backed by three decades of lessons, first-principles engineering, and code you don't have to rent."}</p>
           </div>
         </section>
 
@@ -299,7 +306,7 @@ function AboutPage() {
           <div className="ax-plane rounded-3xl p-8 md:p-10">
             <p className="ax-eyebrow">A note from the founder</p>
             <h2 className="mt-4 text-2xl text-foreground md:text-3xl">Who is behind it</h2>
-            {/* His founder note, word for word (his 25 Dec 2026 09:10 word: "MERA MSG FOUNDER WALA ABOUT MAN JAYE GA"). */}
+            {/* His founder note, word for word (his 25 Dec 2026 09:10 word: "MERA MSG FOUNDER WALA ABOUT MAN JAYE GA"); "UK" removed by his 26 Dec 2026 08:56 word ("IS MAIN UK KHATHAM KERO"). */}
             <div className="mt-6 max-w-2xl space-y-4 text-sm leading-relaxed text-muted-foreground">
               <p className="text-base leading-relaxed text-foreground">
                 {"I built ANEXOMAIL because business communication should belong to the organizations that depend on it—not to the platforms that host it."}
@@ -314,7 +321,7 @@ function AboutPage() {
                 {"ANEXOMAIL is engineered and operated by a small, self-funded team. There are no venture investors waiting for an exit and no hidden data business subsidizing the price. Incentives decide everything: a company built to sell out will eventually monetize your dependency. A company sustained purely by its customers has to earn every single renewal."}
               </p>
               <p>
-                {"Our infrastructure runs on dedicated hardware in the UK and EU under our direct stewardship, and never white-labeled capacity resold behind an invoice. When something breaks, you do not reach a script. When something breaks, there is no tier-one shield and no ticket graveyard; the minds that architected the kernel own the failure."}
+                {"Our infrastructure runs on dedicated hardware in the EU under our direct stewardship, and never white-labeled capacity resold behind an invoice. When something breaks, you do not reach a script. When something breaks, there is no tier-one shield and no ticket graveyard; the minds that architected the kernel own the failure."}
               </p>
               <p>
                 {"We do not ask for blind trust. We write the law into the code. As I believe, security should be proven by design, not promised in prose. Rather than asking for trust on faith, we enforce key constraints through cryptography, system boundaries, and hash verification that can be independently checked."}

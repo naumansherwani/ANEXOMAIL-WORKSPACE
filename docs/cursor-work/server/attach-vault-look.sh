@@ -48,7 +48,9 @@ q "select 'direct road: good hellos 24h ' || (j->>'good_24h') || ', direct only 
 echo "   the services of this server named anexomail (to find the engine's log):"
 systemctl list-units --type=service --no-legend 2>/dev/null | awk '{print $1}' | grep -i anexomail | tr '\n' ' ' | sed 's/^/   /'; echo
 echo "   the engine's own key copy lines (last 8, any anexomail service):"
-for u in $(systemctl list-units --type=service --no-legend 2>/dev/null | awk '{print $1}' | grep -i anexomail); do journalctl -u "$u" --since "-4 hours" --no-pager 2>/dev/null | grep -F "[attvault]"; done | tail -8 | cut -c1-220 | sed 's/^/   /'
+{ for u in $(systemctl list-units --type=service --no-legend 2>/dev/null | awk '{print $1}' | grep -i anexomail); do journalctl -u "$u" --since "-4 hours" --no-pager 2>/dev/null | grep -F "[attvault]"; done
+  # the Rust engine runs under pm2 (anexomail-rust): its own log files
+  for f in /root/.pm2/logs/anexomail-rust-error.log /root/.pm2/logs/anexomail-rust-out.log; do [ -r "$f" ] && tail -n 4000 "$f" | grep -F "[attvault]"; done; } | tail -8 | cut -c1-220 | sed 's/^/   /'
 echo "   does the mail server know the mailbox security@anexomail.com (read only):"
 for m in $(postconf -h virtual_mailbox_maps virtual_alias_maps transport_maps 2>/dev/null | tr ', ' '\n\n' | grep -E '^[a-z]+:' ); do printf '   %s -> %s\n' "$m" "$(postmap -q security@anexomail.com "$m" 2>/dev/null || echo 'not found')"; done
 echo "   the mail log about security@anexomail.com (last 5 lines, status only):"

@@ -19,7 +19,7 @@ LAW: every reply after a commit carries THIS table in full (all rows below, upda
 | P7.4 | ORG-138 se 146 (Premium aur Max) | NAHI | - | Signed head, receipt viewer, evidence pack, auditor view | - |
 | P7.5 | P7 wave E: mail ke hisse | NAHI | Mail ke twins | Translate, filter rules, ek message delete, Mark unread | Pehle demo |
 | P7.6 | ORG-S4: Hub ke saath ek darwaza | NAHI | Hub demos manzoor | Hub lane ka code | Kabhi mix nahi |
-| K11.1 | Attachment ka raasta aur chabi ki copy (V14-1 se V14-21) | NAHI (aakhri qadam) | ATT 43/43; E281, AD84, AD85, AD86, E282, E283 GREEN; security folder live; direct road login ready (26 Dec 07:5x) | 3 hello ke baad darwaze badalna; notices ka jana (security@ mailbox); V14-16/17 log mein | LV-12 step b Aap ke haath |
+| K11.1 | Attachment ka raasta aur chabi ki copy (V14-1 se V14-21) | NAHI (aakhri qadam) | ATT 43/43; E281, AD84, AD85, AD86, E282, E283 GREEN; security folder live; V14-11 seedha raasta GREEN (26 Dec 08:56: 5 good hellos, direct only, HTTPS road ke paas lock darwaze nahi); engine 2ad3d4718f4c | security@ mailbox (security-mailbox-on.sh) aur notices ka jana; V14-16/17 engine log mein | LV-12 step b Aap ke haath (IPv4 62.238.98.98, IPv6 2a01:4f9:c014:5df6::1) |
 | P7-AUTH | AW-SIGNIN | NAHI (55 of 64) | Sessions, sign-in, DBSC, passkeys | AUTH-1..3, 34, 39, 58..60, 63 | - |
 | P8 | Mails | NAHI | - | Receipt aur grace mails | K5 |
 | P9 | Account aur naam | NAHI | P9.1 | Neeche sub-rows | - |
@@ -29,7 +29,7 @@ LAW: every reply after a commit carries THIS table in full (all rows below, upda
 | P9.4 | AUTH-76 aur baqi | NAHI (parked) | - | AUTH-76, naam ka label, password, people phases | - |
 | P10 | Restrictions aur Max baqi | HAAN | Settings, photo, mail trust | Translate, filter rules, slow-down, Premium skin, AW-LIMITS | - |
 | P11 | ANEXOChat | NAHI | - | Sab se aakhir | - |
-| P12 | Transport ka qanoon | HAAN | E275, E276 | Kuch nahi | Koi nahi |
+| P12 | Transport ka qanoon | HAAN | E275, E276; footer PostgreSQL 17 GREEN (E280 CHECK 12/12) | Kuch nahi | Koi nahi |
 | K1, K2, K6 se K10 | Purani khamiyan | GREEN | 25 Dec | Kuch nahi | Band |
 | K3 | Chhote address | NAHI | - | P9.3 | Khula |
 | K4 | Role button aadha | NAHI | - | P7.3 | Khula |
