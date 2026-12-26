@@ -50,6 +50,11 @@ export const PUBLIC_VERIFIED_S4: readonly string[] = ["auth.oauth.callback"];
 export const PRICE_VERIFIED: readonly string[] = ["billing.subscription", "billing.receipts", "billing.receipt", "billing.settle", "billing.rhythm"];
 /** M3 (21 Dec 2026): the customer's own Move-In doors. Exact names; equal to SIGNED_EXACT_MOVEIN in server/rust/ansign_core.rs (a test keeps them equal). */
 export const MOVEIN_VERIFIED: readonly string[] = ["movein.deal", "movein.answers.set", "movein.plan.reply", "movein.receipts", "movein.receipt"];
+/** K11.2 (his 26 Dec 2026 words): every awam door that was still unsigned. Exact names; equal to SIGNED_EXACT_K2 in server/rust/ansign_core.rs (a test keeps them equal).
+ *  With a session: the four proofs. Without one (a sign-up step before the first sign-in): both signatures over the nonce. Verified only when the key page says "k2":1. */
+export const K2_VERIFIED: readonly string[] = ["account.delete.cancel", "account.delete.request", "account.delete.state", "account.export.ticket", "account.integrity.appeal", "account.integrity.me", "account.signup.activate", "account.signup.address", "account.signup.claim", "account.signup.events", "account.signup.holds", "account.signup.security", "account.signup.start", "account.signup.state", "appeal.evidence.limits", "appeal.evidence.list", "appeal.evidence.remove", "booking.host.cancel", "booking.list", "booking.page.delete", "booking.page.get", "booking.page.set", "caldav.apppw.create", "caldav.apppw.list", "caldav.apppw.revoke", "caldav.feed.create", "caldav.feed.list", "caldav.feed.revoke", "commit.economics", "commit.rate", "commit.record", "commit.verify", "emoji.pack.add", "emoji.pack.alt", "emoji.pack.get", "emoji.pack.list", "emoji.pack.remove", "locale.pref", "locale.pref.set", "locale.uipref", "locale.uipref.set", "migration.cancel", "migration.list", "migration.providers", "migration.resume", "migration.start", "migration.verify", "outbox.send", "signx.country.set", "signx.phones.add", "billing.state", "billing.stateHealth", "support.sla", "auth.session", "billing.changePlan", "billing.portal", "billing.previewChange", "billing.saveTax", "perf.runQuery"];
+/** K11.2: the public doors (no session at all). Equal to SIGNED_EXACT_K2P in server/rust/ansign_core.rs. Both signatures over the nonce, no mac. */
+export const K2P_VERIFIED: readonly string[] = ["booking.public.book", "booking.public.page", "booking.public.slots", "booking.manage.cancel", "booking.manage.lookup", "booking.manage.reschedule", "status.public", "locale.bundle", "movein.capacity", "movein.request", "signx.check", "signx.policy", "signx.token"];
 export const AFTER_VERIFIED: readonly string[] = ["auth.passkey.status", "auth.passkey.list", "auth.passkey.delete", "auth.passkey.register.options", "auth.passkey.register.verify", "auth.recovery.generate"];
 export const DATA_UNAVAILABLE = "Data unavailable";
 export const ANSWER_UNVERIFIED_CODE = "answer_unverified";
@@ -80,7 +85,7 @@ export function newNonce(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean; /** S2 and S3: the engine has the account doors (key page "acct":1): sign-up, forgot, reset, sign-in link, signed passkey doors and me.*. */ acct: boolean; /** F6: the engine signs the plan and price answer (key page "price":1). */ price: boolean; /** M3: the engine signs the customer Move-In doors (key page "movein":1). */ movein: boolean; /** AW-HTTPSIG: the engine answers an Accept-Signature ask with the literal RFC 9421 fields (key page "h9421":1). */ h9421?: boolean };
+export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean; /** S2 and S3: the engine has the account doors (key page "acct":1): sign-up, forgot, reset, sign-in link, signed passkey doors and me.*. */ acct: boolean; /** F6: the engine signs the plan and price answer (key page "price":1). */ price: boolean; /** M3: the engine signs the customer Move-In doors (key page "movein":1). */ movein: boolean; /** K11.2: the engine signs every remaining awam door (key page "k2":1). */ k2: boolean; /** AW-HTTPSIG: the engine answers an Accept-Signature ask with the literal RFC 9421 fields (key page "h9421":1). */ h9421?: boolean };
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -114,7 +119,7 @@ let keysPromise: Promise<AnswerKeys> | null = null;
 async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   const res = await d.fetchFn(`${d.base}/rpc/answer-keys`, { method: "GET", cache: "no-store" });
   if (!res.ok) throw new Error("keys");
-  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number; acct?: number; price?: number; movein?: number; h9421?: number };
+  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number; acct?: number; price?: number; movein?: number; k2?: number; h9421?: number };
   if (j.alg !== "ed25519+ml-dsa-65" || !j.kid || !j.ed25519 || !j.ml_dsa_65) throw new Error("keys");
   const edPub = b64urlToBytes(j.ed25519);
   const pqPub = b64urlToBytes(j.ml_dsa_65);
@@ -126,7 +131,7 @@ async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
     try { console.warn(`[anexomail] answer keys refused: key id ${String(j.kid).slice(0, 16)} is not pinned in this page; the next call asks the key page again`); } catch { /* no console */ }
     throw new Error("keys_not_pinned");
   }
-  return { kid: j.kid, edPub, pqPub, wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1, movein: j.movein === 1, h9421: j.h9421 === 1 };
+  return { kid: j.kid, edPub, pqPub, wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1, movein: j.movein === 1, k2: j.k2 === 1, h9421: j.h9421 === 1 };
 }
 
 /** REVIEW FIX (no downgrade): once this page has seen an engine that answers the RFC 9421 ask, a later key page without it does not switch the layer off. */
@@ -294,7 +299,9 @@ export type PublicDeps = Pick<VerifyDeps, "fetchFn" | "nonce" | "nowS" | "base">
  *  Throws SignInRoadNotReady when the old road must answer; throws Data unavailable when an answer arrived that the kernel does not accept. */
 export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string, input?: unknown): Promise<T> {
   const proc = procedure.replace(/^\//, "");
-  if (!PUBLIC_VERIFIED.includes(proc) && !PUBLIC_VERIFIED_S2.includes(proc) && !PUBLIC_VERIFIED_S4.includes(proc)) throw new SignInRoadNotReady("not_a_signin_door");
+  // K11.2: a public door of K2P, or a K2 door asked before any session exists, takes this same road (both signatures over the nonce).
+  const k2Door = K2P_VERIFIED.includes(proc) || K2_VERIFIED.includes(proc);
+  if (!k2Door && !PUBLIC_VERIFIED.includes(proc) && !PUBLIC_VERIFIED_S2.includes(proc) && !PUBLIC_VERIFIED_S4.includes(proc)) throw new SignInRoadNotReady("not_a_signin_door");
   const path = `/rpc/${proc}`;
   const k = await d.kernel().catch(() => null);
   if (!k) throw new SignInRoadNotReady("no_kernel");
@@ -308,6 +315,7 @@ export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string,
   }
   if (!keys.pre) throw new SignInRoadNotReady("engine_without_signin_doors");
   if ((PUBLIC_VERIFIED_S2.includes(proc) || PUBLIC_VERIFIED_S4.includes(proc)) && !keys.acct) throw new SignInRoadNotReady("engine_without_account_doors");
+  if (k2Door && !keys.k2) throw new SignInRoadNotReady("engine_without_k2_doors");
   const nonce = d.nonce();
   let res: Response;
   try {
@@ -358,6 +366,27 @@ export function rpcVerified<T>(procedure: string, input?: unknown): Promise<T> {
 /** S2 and S3: an exact door after sign-in (the passkey doors). Verified only when the engine says it has the account doors. */
 export function isAfterVerified(procedure: string): boolean {
   return AFTER_VERIFIED.includes(procedure.replace(/^\//, ""));
+}
+
+/** K11.2: a door of the session list (signed with the four proofs when a session exists). */
+export function isK2Verified(procedure: string): boolean {
+  return K2_VERIFIED.includes(procedure.replace(/^\//, ""));
+}
+
+/** K11.2: a public door (no session): both signatures over the nonce. */
+export function isK2PublicVerified(procedure: string): boolean {
+  return K2P_VERIFIED.includes(procedure.replace(/^\//, ""));
+}
+
+/** K11.2: does the engine sign the K2 doors (key page "k2":1)? False for an older engine, or when the key page can not be read. */
+export async function engineSignsK2(fetchFn: (u: string, i?: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)): Promise<boolean> {
+  try {
+    if (!keysPromise) keysPromise = loadKeys({ fetchFn, base: BASE } as VerifyDeps);
+    return (await keysPromise).k2 === true;
+  } catch {
+    keysPromise = null;
+    return false;
+  }
 }
 
 /** F6: is this the plan and price door? */

@@ -621,7 +621,7 @@ af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/a
 69a88bc38420beead3e0ce9c7ef8c1110f1cb3f5eb481d519216135efd937a7d  awam/src/lib/answer-key-pin.test.ts
 645e54ec72b5fe4d8d130978c32aba85034f622809aeba349ae400cba62994da  awam/src/lib/answer-key-pin.ts
 3f4ccfe557c6246bf4f9bc037f177155b9067375682653c492eaaa68966cfeab  awam/src/lib/answer-verify.test.ts
-a235962bb3c42254c3774217d196cace97a6f5e4f9c2bce911be2dd1ee7dc105  awam/src/lib/answer-verify.ts
+fa500ab8aee67c04fa7e323b085087be116b1d1f92e2566cd508f99cae42c075  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
 8576f102765c8c41a1ada77888a39962c639b626404bfb9ea4854a683fab8392  awam/src/lib/api.ts
 08c83d162507e8a6c64843c83bcf8c202013bd357f51fe9f109acc27f3349dbe  awam/src/lib/appeal-evidence-core.test.ts
@@ -756,6 +756,7 @@ da79a8e10a34830b4eab5190195def15a315f3bcfcf75ab61b9ca9a1335bc6da  awam/src/lib/i
 b3de6ce201a4c69d577746f6929f1ac6d16cef5b8d23b9f42023083644f214c2  awam/src/lib/ia.ts
 e5b885bb1f9e0ba817e836fb905cee66eae5f30fd702b3770d60d529cc769523  awam/src/lib/ics.ts
 3a5925950c2b5547c62c02a5e0a242538ad3524af17cfdef74392907926777c3  awam/src/lib/integrations.ts
+57c9e24a1dc22aeff7fa92c2da59492848955830bb85d08d4ea6ae85f405c765  awam/src/lib/k2-verified.test.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/lib/kernel/00-FOUNDER-TECH-RULE.md
 562c6e9a5dc66dc44527438e661e02cfa33e6467f1f35f50b9f949275350e9fd  awam/src/lib/kernel/boot.ts
 15ef13d655f4121f80e1b5f30969590de36915dd9faceb4764ea72887a794da8  awam/src/lib/kernel/kernel.test.ts
@@ -907,7 +908,7 @@ be4189a43830b343b98c67144079f67b443d0a5c5aebe8de5748272163937f8e  awam/src/lib/r
 00580f8dc36581356cb4afa1a7ef1a82295923e1e7fa54885e2acb81504fd606  awam/src/lib/rpc-contract.test.ts
 ffc9c1bd3ee846f004b695e132afe8edd6aca5f333ee4a6f3b7084523de45b68  awam/src/lib/rpc-contract.ts
 93c9ee70fd45028b0d73cd06582dbb2c371f5f422b106e2c7f8a1c1c4a95e5e8  awam/src/lib/rpc.test.ts
-d0ce7124001770ec647a6cdc9ffdeaeb168579ba8bb28cce22f030d6b16ab5b3  awam/src/lib/rpc.ts
+abafc18dbd45090c861c669ed42b22efb93d9e9355ad7b0623a0fe0683f6633d  awam/src/lib/rpc.ts
 52998ad57fb1685e5a1555c8b10dacd71f3f44babb087347a8981fb5978a447b  awam/src/lib/safety-plan-label.test.ts
 3d6820cfeacae1d62aef527b33d86ef069751be945bf09d77193b3d5c805a368  awam/src/lib/schedule-presets.test.ts
 62836a1be6a6a45afb2cc5213bd074c8ab03df4de8a9b6d322bc5bdf1df4b6e8  awam/src/lib/schedule-presets.ts

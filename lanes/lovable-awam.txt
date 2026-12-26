@@ -736,6 +736,7 @@ src/lib/i18n.ts
 src/lib/ia.ts
 src/lib/ics.ts
 src/lib/integrations.ts
+src/lib/k2-verified.test.ts
 src/lib/kernel/00-FOUNDER-TECH-RULE.md
 src/lib/kernel/boot.ts
 src/lib/kernel/kernel.test.ts

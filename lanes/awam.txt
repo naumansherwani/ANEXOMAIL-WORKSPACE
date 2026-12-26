@@ -1844,6 +1844,7 @@ src/lib/i18n.ts
 src/lib/ia.ts
 src/lib/ics.ts
 src/lib/integrations.ts
+src/lib/k2-verified.test.ts
 src/lib/knowledge.ts
 src/lib/live-core.test.ts
 src/lib/live-core.ts

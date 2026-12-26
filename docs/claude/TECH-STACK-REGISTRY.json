@@ -391,6 +391,12 @@
    "status": "engine",
    "note": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2). SQL AD85, Hub server keycopy.rs, Hub kernel keycopy.rs, DeskKeyCopy.tsx. Hub only: no awam footer or card line changes; the footer already promises Merkle logs (RFC 9162), SHA-256 + SHA-512 hash chains and dual-signed responses, and AD85 cp.key_copy_footer85 checks those words against the footer record.",
    "rule52_entry": "SIXTY-SECOND"
+  },
+  {
+   "id": "k11-2-signed-doors",
+   "name": "Every awam answer signed Ed25519 AND ML-DSA-65 and checked by the Rust WASM kernel: the 59 session doors with the HMAC and the SHA-256 + SHA-512 seal, the 13 public doors over the browser nonce",
+   "status": "engine",
+   "note": "K11.2 K2-1..K2-11 (his 26 Dec 2026 words). server/rust/ansign_core.rs SIGNED_EXACT_K2 and SIGNED_EXACT_K2P, key page k2, src/lib/answer-verify.ts and rpc.ts. The footer already promises 'A Rust WebAssembly kernel verifies every answer'; this makes the kernel line of the footer census 0."
   }
  ],
  "pricing_heading": "Feature Matrix by Plan",

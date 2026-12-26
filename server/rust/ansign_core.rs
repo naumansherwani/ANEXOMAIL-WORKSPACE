@@ -112,8 +112,17 @@ pub const SIGNED_EXACT_PRICE: &[&str] = &["/rpc/billing.subscription", "/rpc/bil
 /// M3 (21 Dec 2026): the customer's own Move-In doors (his deal, his answers, his reply to the written plan) carry the four proofs. Exact names only;
 /// equal to MOVEIN_VERIFIED in src/lib/answer-verify.ts (a test keeps them equal). The founder Move-In doors and the public ones are NOT in this list.
 pub const SIGNED_EXACT_MOVEIN: &[&str] = &["/rpc/movein.deal", "/rpc/movein.answers.set", "/rpc/movein.plan.reply", "/rpc/movein.receipts", "/rpc/movein.receipt"];
+/// K11.2 (his 26 Dec 2026 10:35, 11:17 and 11:50 words: "K11.2 SHURU KERO", auth.session "YEH VAADA MAIN LIKHA HAI YANI WEBSITE KA CORE HAI", billing "YEH JAWAB MAIN JO
+/// SIGNATURE LENA HAI WOH ADVANCE RAKHO"): every awam door that was still unsigned. Exact names only, never a prefix. A call WITH its session ticket gets the four
+/// proofs (Ed25519 AND ML-DSA-65 over the browser nonce, the HMAC and the SHA-256 + SHA-512 seal with the session key); a call WITHOUT a session (a sign-up step
+/// before the first sign-in) gets both signatures over the nonce, the S1b way. Only the ANSWER is signed: no payment, checkout or plan logic is touched.
+/// Equal to K2_VERIFIED in src/lib/answer-verify.ts and to "session" in docs/claude/state/K11-2-DOORS.json (tests keep them equal).
+pub const SIGNED_EXACT_K2: &[&str] = &["/rpc/account.delete.cancel", "/rpc/account.delete.request", "/rpc/account.delete.state", "/rpc/account.export.ticket", "/rpc/account.integrity.appeal", "/rpc/account.integrity.me", "/rpc/account.signup.activate", "/rpc/account.signup.address", "/rpc/account.signup.claim", "/rpc/account.signup.events", "/rpc/account.signup.holds", "/rpc/account.signup.security", "/rpc/account.signup.start", "/rpc/account.signup.state", "/rpc/appeal.evidence.limits", "/rpc/appeal.evidence.list", "/rpc/appeal.evidence.remove", "/rpc/booking.host.cancel", "/rpc/booking.list", "/rpc/booking.page.delete", "/rpc/booking.page.get", "/rpc/booking.page.set", "/rpc/caldav.apppw.create", "/rpc/caldav.apppw.list", "/rpc/caldav.apppw.revoke", "/rpc/caldav.feed.create", "/rpc/caldav.feed.list", "/rpc/caldav.feed.revoke", "/rpc/commit.economics", "/rpc/commit.rate", "/rpc/commit.record", "/rpc/commit.verify", "/rpc/emoji.pack.add", "/rpc/emoji.pack.alt", "/rpc/emoji.pack.get", "/rpc/emoji.pack.list", "/rpc/emoji.pack.remove", "/rpc/locale.pref", "/rpc/locale.pref.set", "/rpc/locale.uipref", "/rpc/locale.uipref.set", "/rpc/migration.cancel", "/rpc/migration.list", "/rpc/migration.providers", "/rpc/migration.resume", "/rpc/migration.start", "/rpc/migration.verify", "/rpc/outbox.send", "/rpc/signx.country.set", "/rpc/signx.phones.add", "/rpc/billing.state", "/rpc/billing.stateHealth", "/rpc/support.sla", "/rpc/auth.session", "/rpc/billing.changePlan", "/rpc/billing.portal", "/rpc/billing.previewChange", "/rpc/billing.saveTax", "/rpc/perf.runQuery"];
+/// K11.2: the public doors (no session at all: a booking page, the status page, the language bundle, the Move-In request, the sign-up checks). Both signatures over
+/// the browser nonce, no mac. Equal to K2P_VERIFIED in src/lib/answer-verify.ts and to "public" in docs/claude/state/K11-2-DOORS.json.
+pub const SIGNED_EXACT_K2P: &[&str] = &["/rpc/booking.public.book", "/rpc/booking.public.page", "/rpc/booking.public.slots", "/rpc/booking.manage.cancel", "/rpc/booking.manage.lookup", "/rpc/booking.manage.reschedule", "/rpc/status.public", "/rpc/locale.bundle", "/rpc/movein.capacity", "/rpc/movein.request", "/rpc/signx.check", "/rpc/signx.policy", "/rpc/signx.token"];
 pub fn is_signed_path(path: &str) -> bool {
-    SIGNED_EXACT_MOVEIN.contains(&path) || SIGNED_EXACT_PRICE.contains(&path) || SIGNED_EXACT.contains(&path) || SIGNED_EXACT_S2.contains(&path) || SIGNED_EXACT_S4.contains(&path) || SIGNED_EXACT_AFTER.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).chain(SIGNED_AREAS_B.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
+    SIGNED_EXACT_K2.contains(&path) || SIGNED_EXACT_K2P.contains(&path) || SIGNED_EXACT_MOVEIN.contains(&path) || SIGNED_EXACT_PRICE.contains(&path) || SIGNED_EXACT.contains(&path) || SIGNED_EXACT_S2.contains(&path) || SIGNED_EXACT_S4.contains(&path) || SIGNED_EXACT_AFTER.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).chain(SIGNED_AREAS_B.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
 }
 
 /// A nonce is exactly 32 lowercase hex characters (16 random bytes from the browser).
@@ -363,8 +372,9 @@ mod tests {
         assert!(is_signed_path("/rpc/dashboard.summary"));
         assert!(is_signed_path("/rpc/dashboard.ai-usage"));
         assert!(is_signed_path("/rpc/mail.list"), "mail is a signed area now");
-        assert!(!is_signed_path("/rpc/booking.public.book"), "a public door is never signed");
-        assert!(!is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/kernel.ticket") && !is_signed_path("/rpc/locale.bundle"));
+        // K11.2 (26 Dec 2026, his word): the public doors, the session read and the language bundle are signed now (exact names); the ticket door never is
+        assert!(is_signed_path("/rpc/booking.public.book") && is_signed_path("/rpc/auth.session") && is_signed_path("/rpc/locale.bundle"), "K11.2: signed by exact name");
+        assert!(!is_signed_path("/rpc/kernel.ticket") && !is_signed_path("/rpc/booking.public.bookx") && !is_signed_path("/rpc/auth.sessions"));
         assert!(!is_signed_path("/rpc/mailx.list"), "a look-alike area name is not signed");
         // AW-SIGNIN S1 (13 Dec 2026): the sign-in session doors are signed; the session read of every page load (auth.session) and look-alike names are not
         assert!(is_signed_path("/rpc/session.list") && is_signed_path("/rpc/session.end"));
@@ -372,12 +382,12 @@ mod tests {
         assert!(!is_signed_path("/rpc/dashboard"));
         assert!(is_signed_path("/rpc/movein.deal") && is_signed_path("/rpc/movein.answers.set") && is_signed_path("/rpc/movein.plan.reply"), "M3: the customer's Move-In doors are signed");
         assert!(is_signed_path("/rpc/movein.receipts") && is_signed_path("/rpc/movein.receipt") && !is_signed_path("/rpc/movein.receipt.x"), "M4: the receipt doors are signed, exact names only");
-        assert!(is_signed_path("/rpc/billing.receipts") && is_signed_path("/rpc/billing.receipt") && !is_signed_path("/rpc/billing.receiptx") && !is_signed_path("/rpc/billing.state"), "payment receipts: signed, exact names only");
+        assert!(is_signed_path("/rpc/billing.receipts") && is_signed_path("/rpc/billing.receipt") && !is_signed_path("/rpc/billing.receiptx") && is_signed_path("/rpc/billing.state") && !is_signed_path("/rpc/billing.statex"), "payment receipts: signed, exact names only (billing.state joined in K11.2)");
         assert!(is_signed_path("/rpc/billing.settle") && !is_signed_path("/rpc/billing.settlex") && !is_signed_path("/rpc/billing.settle/") && !is_signed_path("/rpc/billing.claimGuest"), "B1: the checkout-done answer is signed, exact name only");
-        assert!(!is_signed_path("/rpc/movein.capacity") && !is_signed_path("/rpc/movein.request") && !is_signed_path("/rpc/founder.movein.deal") && !is_signed_path("/rpc/movein.dealx") && !is_signed_path("/rpc/movein.answers"), "M3: exact names only; public and founder doors are not in the list");
+        assert!(is_signed_path("/rpc/movein.capacity") && is_signed_path("/rpc/movein.request") && !is_signed_path("/rpc/founder.movein.deal") && !is_signed_path("/rpc/movein.dealx") && !is_signed_path("/rpc/movein.answers"), "M3: exact names only; the founder doors are not in any list (the two public Move-In doors joined in K11.2)");
         assert!(is_signed_path("/rpc/auth.login") && is_signed_path("/rpc/auth.refresh"), "the two sign-in doors are signed (S1b)");
         assert!(!is_signed_path("/rpc/auth.login2") && !is_signed_path("/rpc/auth.loginx") && !is_signed_path("/rpc/auth.refreshes"), "exact paths only");
-        assert!(!is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/auth.mfa") && !is_signed_path("/rpc/auth.signupx"), "the session read and look-alike names stay unsigned");
+        assert!(is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/auth.mfa") && !is_signed_path("/rpc/auth.signupx"), "K11.2: the session read is signed (his word: the core of the site); look-alike names stay unsigned");
         // S2 and S3: every door before sign-in and the passkey doors are signed, by exact path
         for p in ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.oauth.callback", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem",
                   "auth.passkey.status", "auth.passkey.list", "auth.passkey.delete", "auth.passkey.register.options", "auth.passkey.register.verify", "auth.recovery.generate"] {
@@ -488,5 +498,23 @@ mod tests {
         assert!(parse_seal(&format!("v2.{}", "0f".repeat(32))).is_none(), "a SHA-256 sized tag is not a seal");
         assert!(parse_seal(&format!("v2.{}", "0F".repeat(64))).is_none(), "upper case is refused");
         assert!(parse_seal("v2.").is_none() && parse_seal("").is_none());
+    }
+
+    #[test]
+    fn k112_every_k2_door_is_signed_exactly_and_nothing_near_it_is() {
+        assert_eq!(SIGNED_EXACT_K2.len(), 59);
+        assert_eq!(SIGNED_EXACT_K2P.len(), 13);
+        for p in SIGNED_EXACT_K2.iter().chain(SIGNED_EXACT_K2P.iter()) {
+            assert!(is_signed_path(p), "{p} must be a signed door");
+            assert!(p.starts_with("/rpc/") && p.len() <= 128 && !p.ends_with('.'), "{p} is an exact name, never a prefix");
+            assert!(!is_signed_path(&format!("{p}x")), "{p}x is not signed: exact names only");
+        }
+        assert!(SIGNED_EXACT_K2.iter().all(|p| !SIGNED_EXACT_K2P.contains(p)), "a door is in one list only");
+        // his 11:17 and 11:50 decisions: the session read and the four billing doors are signed; the founder door never is
+        for p in ["/rpc/auth.session", "/rpc/billing.saveTax", "/rpc/billing.changePlan", "/rpc/billing.portal", "/rpc/billing.previewChange", "/rpc/perf.runQuery"] {
+            assert!(SIGNED_EXACT_K2.contains(&p), "{p}");
+        }
+        assert!(!is_signed_path("/rpc/billing.markFounderReplySent"), "the founder door is never signed by the awam engine");
+        assert!(!is_signed_path("/rpc/kernel.ticket") && !is_signed_path("/rpc/auth.sessionx") && !is_signed_path("/rpc/booking.public"));
     }
 }

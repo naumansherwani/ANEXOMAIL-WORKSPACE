@@ -69,6 +69,10 @@ def signed_rules():
     for line in s.splitlines():
         if re.match(r"\s*(pub )?const SIGNED_\w+: &\[&str\]", line):
             names.update(re.findall(r'"/rpc/([^"]+)"', line))
+    # K11.2 K2-9: the two K2 lists must be among the lists read here; if the engine file loses one, the census says so instead of counting silently.
+    for need in ("SIGNED_EXACT_K2", "SIGNED_EXACT_K2P"):
+        if not re.search(r"pub const %s: &\[&str\]" % need, s):
+            sys.stderr.write("footer-truth: %s is missing from server/rust/ansign_core.rs\n" % need)
     return {n for n in names if n.endswith(".")}, {n for n in names if not n.endswith(".")}
 
 def rule52_unproven():
