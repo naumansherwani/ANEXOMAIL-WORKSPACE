@@ -2592,6 +2592,7 @@ docs/cursor-work/server/founder-k5-front-switch.sh,founder,"founder deploy tooli
 docs/cursor-work/server/founder-legacy.sh,founder,"founder deploy tooling"
 docs/cursor-work/server/founder-polar.sh,founder,"founder deploy tooling"
 docs/cursor-work/server/founder-ports-audit.sh,founder,"founder deploy tooling"
+docs/cursor-work/server/founder-reach-look.sh,founder,"founder deploy tooling"
 docs/cursor-work/server/founder-signin-peek.sh,founder,"founder deploy tooling"
 docs/cursor-work/server/founder-tech-proof.sh,founder,"founder deploy tooling"
 docs/cursor-work/server/founder-telemetry.sh,founder,"founder deploy tooling"

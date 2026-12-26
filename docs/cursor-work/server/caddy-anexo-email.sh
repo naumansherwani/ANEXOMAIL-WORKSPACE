@@ -8,10 +8,14 @@
 # Anexomail account. NO port, NO listener, NO site block, NO header, NO key file is touched or deleted. A site block that names
 # nexatect is only reported (it moves to server 1 with the backup of nexatect-keep.sh, by his word); the old ACME account folder stays
 # where it is until that backup is on server 1.
+# His 27 Dec 2026 04:22 word: "admin@anexomail.com kyun hai yeh mamala security se realted hai toh yeh security@anexomail.com":
+# the ACME contact is now security@anexomail.com (the restricted Hub security mailbox). Allowed old emails: the nexatect address or
+# admin@anexomail.com; Caddy makes a NEW Let's Encrypt account for the new email at its next certificate, so the CAA account binding
+# (K2-22) waits for that new account number.
 #   plan (default)  -> shows the change, changes nothing
 #   MODE=apply      -> backup, change, caddy validate, per-name policy proof, reload, every name answers as before, rollback on any failure
 set -uo pipefail
-MODE="${MODE:-plan}"; CF="${CADDYFILE:-/etc/caddy/Caddyfile}"; NEW_EMAIL="admin@anexomail.com"
+MODE="${MODE:-plan}"; CF="${CADDYFILE:-/etc/caddy/Caddyfile}"; NEW_EMAIL="security@anexomail.com"
 [ -r "$CF" ] || { echo "FAIL: $CF nahi mili"; exit 2; }
 STAMP="$(date +%Y%m%d-%H%M%S)"; BAK="$CF.bak.anexoemail-$STAMP"
 T="$(mktemp)"; trap 'rm -f "$T"' EXIT
@@ -128,7 +132,7 @@ for n, p in sorted(new.items()):
     for io, inew in zip(o.get("issuers", []), p.get("issuers", [])):
         eo, en = io.get("email"), inew.get("email")
         if eo == en: continue
-        if "nexatect" in (eo or "").lower() and en == ne: moved += 1; continue
+        if ("nexatect" in (eo or "").lower() or eo == "admin@anexomail.com") and en == ne: moved += 1; continue
         wrong = True
     emails = [i.get("email") for i in p.get("issuers", []) if i.get("email")]
     if wrong: print("   FAIL %s: an issuer email changed in a way not allowed" % n); bad += 1; continue
