@@ -30,4 +30,14 @@ ORDER OF THE MOVE (each step its own command, read-only first):
 4. Mail: nexatect.com MX points at mail.anexomail.com today and opendkim on server 2 signs for nexatect.com, so postfix and opendkim keep nexatect until server 1 receives its mail and the MX is moved at Namecheap by his hands; removing them earlier would lose nexatect mail. HIS WORD NEEDED for that order.
 5. Only after 3 and 4 are proven: the nexatect lines, ACME folder and key leave server 2.
 
-Status: READ-ONLY LOOK RUN BY HIM; steps 1 and 2 IN CODE, NOT RUN; NOT GREEN.
+HIS DECISION, 27 Dec 2026 03:56 PKT, copied as given (it settles step 4 and replaces it):
+
+> JO KERNA HAI KERO, BUS MAINAY NEXATECT KI EMAILS ANEXOMAIL PE LAND KARAY GI YEH MAINAY IS KE LIYE ALAG ACCOUNT BANANA HAI YEH MERA ANEXOMAIL COMPLETE KERNE KE BAAD NEXATECT KO REVIEVE KERNA HAI WOH BHIKAR GAYA HAI GITHHUB PE 3 REPO ALAG BANYE SE KAAM BHUT ZEDIA HAI. MERI BAAT SAMJAO NEXATECT KI EMAILS AYE GI JAISE HUB BANA HAI WASIA SAME NEXATECT KA BHI HUB BNAYE GA SAMJHAY
+
+8. NEXATECT MAIL STAYS ON ANEXOMAIL. nexatect.com mail keeps landing on the Anexomail mail server (MX mail.anexomail.com), as a customer of Anexomail with its OWN separate account (made later by his hands). postfix and opendkim keep nexatect.com; they are NEVER removed from server 2. What leaves server 2 is only the web side of nexatect (the Caddy email and the nexatect ACME account), never its mail.
+9. REVIVAL ORDER: Anexomail is completed first. Only then is nexatect revived (its three scattered GitHub repos brought together), on server 1, with its own Hub built the same way as the Resolution Hub. Until his word, no nexatect code is written and nothing of it is mixed into Anexomail code, the Hub or the founder side.
+10. The ACME account folder of nexatect stays on server 2 untouched (it is already in the backup bundle); Caddy simply stops using it once the email line is the Anexomail address.
+
+DONE BY HIS PASTES (27 Dec 2026 03:56): step 1 bundle /root/nexatect-keep/nexatect-server2-20261226-224730.tar.gz, 12 entries, SHA-256 83c87b1a1685584f..., SHA-512 f302a225f783b6c9...; step 2 plan: no nexatect site block, real validate OK, every name moves from the nexatect email to the Anexomail email and nothing else changes (the Hub block has no email of its own on his live file, so it also moves to the Anexomail company account; its policy is otherwise unchanged).
+
+Status: bundle MADE; email plan PROVEN; apply waits for his MODE=apply line; mail stays by his word; revival parked until Anexomail is complete.
