@@ -22,38 +22,69 @@ src = open(sys.argv[1]).read(); profile = sys.argv[3]
 MARK = "# awam security headers (K2-25)"
 lines = src.split("\n")
 
-def code(l):
-    """The line without its comment and without quoted text or placeholders, so only real block braces are counted."""
-    l = re.sub(r'"(?:\\.|[^"\\])*"', '""', l)
-    l = re.sub(r"(^|\s)#.*$", r"\1", l)
-    return re.sub(r"\{[A-Za-z0-9_.$%-][^\s{}]*\}", "", l)
+def mask(text):
+    """Caddy's own token rules, line count kept: quoted text ("..." and backtick text, which may run over lines), heredoc bodies
+    (<<MARKER ... MARKER, Caddy v2.7+) and comments become blanks, so only real block braces and directive words stay.
+    A heredoc or backtick text that never closes is refused (Caddy itself refuses it)."""
+    out, i, n, line_start = [], 0, len(text), True
+    while i < n:
+        ch = text[i]
+        if ch == "\n":
+            out.append(ch); i += 1; line_start = True; continue
+        prev_ws = i == 0 or text[i - 1] in " \t\n"
+        if ch == "#" and prev_ws:
+            while i < n and text[i] != "\n": i += 1
+            continue
+        if ch == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            if j >= n: raise SystemExit("STOP: a quoted text never closes; nothing changed")
+            out.append('""' + "\n" * text.count("\n", i, j)); i = j + 1; continue
+        if ch == "`":
+            j = text.find("`", i + 1)
+            if j < 0: raise SystemExit("STOP: a backtick text never closes; nothing changed")
+            out.append('""' + "\n" * text.count("\n", i, j)); i = j + 1; continue
+        m = re.match(r"<<([A-Za-z0-9_]+)[ \t]*\n", text[i:]) if prev_ws else None
+        if m:
+            marker = m.group(1); body = i + m.end()
+            close = re.compile(r"^[ \t]*" + re.escape(marker) + r"(?=[ \t]|$)", re.M).search(text, body)
+            if not close: raise SystemExit("STOP: a heredoc <<%s never closes; nothing changed" % marker)
+            out.append('""' + "\n" * text.count("\n", i, close.end())); i = close.end(); continue
+        out.append(ch); i += 1
+    return "".join(out)
 
-if any("<<" in code(l) for l in lines) or "`" in src:
-    print("STOP: the file has a heredoc or a backtick text; this script does not guess, nothing changed"); sys.exit(4)
+masked = mask(src).split("\n")
+if len(masked) != len(lines):
+    print("STOP: the file could not be read line for line; nothing changed"); sys.exit(4)
+def code(l):
+    """A masked line with placeholders removed, so only real block braces are counted."""
+    return re.sub(r"\{[A-Za-z0-9_.$%-][^\s{}]*\}", "", l)
+lines_code = [code(m) for m in masked]
 
 tops, depth, start = [], 0, None          # (first line, last line) of every top-level block
 for i, l in enumerate(lines):
-    c = code(l); o, cl = c.count("{"), c.count("}")
+    c = lines_code[i]; o, cl = c.count("{"), c.count("}")
     if depth == 0 and o: start = i
     depth += o - cl
     if depth < 0: print("STOP: the braces do not match at line %d" % (i + 1)); sys.exit(4)
     if depth == 0 and start is not None: tops.append((start, i)); start = None
 if depth: print("STOP: the braces do not match at the end"); sys.exit(4)
 
-glob = [b for b in tops if code(lines[b[0]]).strip() == "{"]
+glob = [b for b in tops if lines_code[b[0]].strip() == "{"]
 if len(glob) != 1 or glob[0] != tops[0]:
     print("STOP: the global options block was not found at the top"); sys.exit(4)
 
 def hosts(i):
     """Address names of the block that starts at line i (an address list may run over several lines ending in a comma)."""
-    j, text = i, code(lines[i]).rsplit("{", 1)[0]
-    while j > 0 and code(lines[j - 1]).rstrip().endswith(","):
-        j -= 1; text = code(lines[j]) + " " + text
+    j, text = i, lines_code[i].rsplit("{", 1)[0]
+    while j > 0 and lines_code[j - 1].rstrip().endswith(","):
+        j -= 1; text = lines_code[j] + " " + text
     out = []
     for a in re.split(r"[,\s]+", text):
         a = re.sub(r"^https?://", "", a); a = re.sub(r"[:/].*$", "", a)
         if a: out.append(a.lower())
-    return out, code(lines[i])
+    return out, lines_code[i]
 
 sites = []
 for b in tops:
@@ -66,7 +97,7 @@ if not sites:
 add = {}                                   # after line n -> new lines
 done = []
 g0, g1 = glob[0]
-gtext = "\n".join(code(l) for l in lines[g0:g1 + 1])
+gtext = "\n".join(lines_code[g0:g1 + 1])
 if re.search(r"^\s*key_type\b", gtext, re.M):
     if not re.search(r"^\s*key_type\s+p384\b", gtext, re.M): print("STOP: another key_type is already set"); sys.exit(4)
 else:
@@ -77,10 +108,10 @@ if m:
 else:
     add.setdefault(g0, []).append("\t# K2-23: Let's Encrypt only (our CAA allows no other), newest profile\n\tcert_issuer acme {\n\t\tprofile %s\n\t}" % profile); done.append("cert_issuer profile " + profile)
 for i, l in enumerate(lines):
-    if i > g1 and re.match(r"^\s*issuer\s+acme\s*\{\s*$", code(l)):
+    if i > g1 and re.match(r"^\s*issuer\s+acme\s*\{\s*$", lines_code[i]):
         d, j, inner = 1, i + 1, []
         while d and j < len(lines):
-            d += code(lines[j]).count("{") - code(lines[j]).count("}"); inner.append(code(lines[j])); j += 1
+            d += lines_code[j].count("{") - lines_code[j].count("}"); inner.append(lines_code[j]); j += 1
         if not any(re.match(r"^\s*profile\b", x) for x in inner):
             ind = re.match(r"^\s*", l).group(0)
             add.setdefault(i, []).append(ind + "\tprofile " + profile); done.append("issuer block line %d profile" % (i + 1))
