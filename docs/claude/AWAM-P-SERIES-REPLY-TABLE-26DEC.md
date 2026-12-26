@@ -12,14 +12,14 @@ LAW: every reply after a commit carries THIS table in full (all rows below, upda
 | P4 | Kernel har jawab check kare | GREEN | Ed25519 + ML-DSA-65, pin SHA-256 aur SHA-512 | Kuch nahi | Koi nahi |
 | P5 | WebTransport primary, HTTP/3 fallback | GREEN | Live | Kuch nahi | Koi nahi |
 | P6 | HTTP/3, AES-256, X25519MLKEM768 | GREEN | Live | Kuch nahi | Koi nahi |
-| P7 | Migration, K11 | NAHI | P7.1, P7.2 GREEN; K11.1 ke zyada hisse | Neeche sub-rows | - |
+| P7 | Migration, K11 | NAHI | P7.1, P7.2, K11.1 GREEN | Neeche sub-rows | - |
 | P7.1 | P7 wave D: files ke 11 darwaze | GREEN | 25 Dec 01:2x live | Kuch nahi | 13 loophole band |
 | P7.2 | AW-DX: Org ka one-click export | GREEN | E277, engine orgexp | Kuch nahi | Koi nahi |
 | P7.3 | ORG-S3 role button | NAHI (aadha) | SQL darwaza, demo v2 | Engine ka darwaza aur screen par button | K4 |
 | P7.4 | ORG-138 se 146 (Premium aur Max) | NAHI | - | Signed head, receipt viewer, evidence pack, auditor view | - |
 | P7.5 | P7 wave E: mail ke hisse | NAHI | Mail ke twins | Translate, filter rules, ek message delete, Mark unread | Pehle demo |
 | P7.6 | ORG-S4: Hub ke saath ek darwaza | NAHI | Hub demos manzoor | Hub lane ka code | Kabhi mix nahi |
-| K11.1 | Attachment ka raasta aur chabi ki copy (V14-1 se V14-21) | NAHI (sirf aakhri qadam) | ATT 43/43; E281, AD84, AD85, AD86, E282, E283 GREEN; security folder live; V14-11 seedha raasta GREEN (13 good hellos, direct only); security@anexomail.com mailbox GREEN (26 Dec 09:37: RCPT 250, notices 16 se 19 sent, mail log delivered) | V14-16/17 engine log mein dekhna | LV-12 step b Aap ke haath (IPv4 62.238.98.98/32, IPv6 2a01:4f9:c014:5df6::1/128) |
+| K11.1 | Attachment ka raasta aur chabi ki copy (V14-1 se V14-21) | GREEN | ATT 43/43; E281, AD84, AD85, AD86, E282, E283 (19/19) GREEN; security folder live; security@anexomail.com notices deliver; LV-12 step b: Supabase Network Restrictions 62.238.98.98/32 aur 2a01:4f9:c014:5df6::/64 save, phir 26 Dec 10:26 PKT seedhe raaste ka good hello (IPv6) aur SQL line pooler se (IPv4) | Kuch nahi | Koi nahi |
 | P7-AUTH | AW-SIGNIN | NAHI (55 of 64) | Sessions, sign-in, DBSC, passkeys | AUTH-1..3, 34, 39, 58..60, 63 | - |
 | P8 | Mails | NAHI | - | Receipt aur grace mails | K5 |
 | P9 | Account aur naam | NAHI | P9.1 | Neeche sub-rows | - |
