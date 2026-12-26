@@ -165,6 +165,35 @@ async fn request(req: Request<()>, mut stream: h3::server::RequestStream<h3_quin
     let _ = stream.finish().await;
 }
 
+/// SELF-CHECK (his 27 Dec 2026 04:41 word "MERA FAISLA HAI KE FIX KERO"): the founder TCP 443 closes every connection by design (K8e, HTTP/3 only),
+/// and the server's own curl has no HTTP/3, so a curl check of the founder name can only print 000. `anexomail-founder h3check <host> [ip:port]`
+/// is the founder's OWN HTTP/3 client (never the Hub's, Desk isolation law): TLS 1.3 only, AES-256-GCM first (AES-128 only for the QUIC Initial,
+/// RFC 9001), X25519MLKEM768 first, ALPN h3 only, the public WebPKI roots (the real certificate is checked with its name), GET /, 8 s limit.
+/// It prints only the HTTP status; the answer can exist only after a TLS 1.3 + h3 handshake with a valid certificate for the name. Never a body, cookie or header.
+pub async fn check(addr: SocketAddr, host: &str, roots: rustls::RootCertStore) -> Result<String, String> {
+    let mut p = rustls::crypto::ring::default_provider();
+    p.cipher_suites = vec![rustls::crypto::ring::cipher_suite::TLS13_AES_256_GCM_SHA384, rustls::crypto::ring::cipher_suite::TLS13_AES_128_GCM_SHA256];
+    p.kx_groups.insert(0, rustls_post_quantum::X25519MLKEM768);
+    let mut cc = rustls::ClientConfig::builder_with_provider(Arc::new(p)).with_protocol_versions(&[&rustls::version::TLS13]).map_err(|e| e.to_string())?.with_root_certificates(roots).with_no_client_auth();
+    cc.alpn_protocols = vec![b"h3".to_vec()];
+    let qc = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(cc).map_err(|e| e.to_string())?));
+    let work = async {
+        let bind: SocketAddr = if addr.is_ipv6() { "[::]:0" } else { "0.0.0.0:0" }.parse().map_err(|_| "bind".to_string())?;
+        let mut ep = quinn::Endpoint::client(bind).map_err(|e| format!("client: {e}"))?; ep.set_default_client_config(qc);
+        let conn = ep.connect(addr, host).map_err(|e| format!("connect: {e}"))?.await.map_err(|e| format!("handshake: {e}"))?;
+        let (mut driver, mut send) = h3::client::new(h3_quinn::Connection::new(conn)).await.map_err(|e| format!("h3: {e}"))?;
+        tokio::spawn(async move { let _ = std::future::poll_fn(|cx| driver.poll_close(cx)).await; });
+        let r = Request::builder().method("GET").uri(format!("https://{host}/")).body(()).map_err(|e| e.to_string())?;
+        let mut s = send.send_request(r).await.map_err(|e| format!("request: {e}"))?; s.finish().await.map_err(|e| format!("request: {e}"))?;
+        let status = s.recv_response().await.map_err(|e| format!("answer: {e}"))?.status().as_u16();
+        ep.close(0u32.into(), b"");
+        Ok::<String, String>(format!("HTTP/3 {status}"))
+    };
+    tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "timed out after 8 s".to_string())?
+}
+/// The public WebPKI roots (the same set the bridge reader trusts).
+pub fn web_roots() -> rustls::RootCertStore { rustls::RootCertStore { roots: webpki_roots::TLS_SERVER_ROOTS.to_vec() } }
+
 /// FOUNDER_H3_ADDR (UDP, e.g. 0.0.0.0:443) + FOUNDER_H3_HOST (default the founder host). None = off (default).
 pub fn from_env() -> Option<Result<(SocketAddr, String), String>> {
     let a = std::env::var("FOUNDER_H3_ADDR").ok().filter(|a| !a.trim().is_empty())?;
@@ -198,6 +227,21 @@ mod tests {
             "-addext", "subjectAltName=DNS:localhost", "-addext", "basicConstraints=critical,CA:FALSE", "-keyout", k.to_str()?, "-out", c.to_str()?]).output().ok()?.status.success();
         if !ok { return None; }
         Some((std::fs::read(c).ok()?, std::fs::read(k).ok()?))
+    }
+
+    /// h3check (his 27 Dec 04:41 word): the founder's own checker gets 200 over HTTP/3 from a real listener, and a certificate it does not trust is refused.
+    #[tokio::test]
+    async fn h3check_reads_the_status_over_http3_and_refuses_an_untrusted_certificate() {
+        let Some((c, k)) = test_cert() else { eprintln!("openssl missing: skipped"); return };
+        let cfg = crate::tls256::server_config(&c, &k).unwrap();
+        let ep = endpoint("127.0.0.1:0".parse().unwrap(), &cfg).unwrap();
+        let addr: SocketAddr = ([127, 0, 0, 1], ep.local_addr().unwrap().port()).into();
+        let app = axum::Router::new().route("/", axum::routing::get(|| async { "founder" }));
+        tokio::spawn(serve(ep, Arc::new(CertStore::fixed(cfg)), app, "localhost".into(), None));
+        let mut roots = rustls::RootCertStore::empty(); roots.add(rustls::pki_types::CertificateDer::from_pem_slice(&c).unwrap()).unwrap();
+        assert_eq!(check(addr, "localhost", roots).await.unwrap(), "HTTP/3 200");
+        let e = check(addr, "localhost", web_roots()).await.unwrap_err();
+        assert!(e.starts_with("handshake"), "{e}");
     }
 
     /// END TO END: a real HTTP/3 client (QUIC, AES-256-GCM) asks the axum app through the h3 listener: the answer is 200, the app saw Version::HTTP_3, x-real-ip is the peer,

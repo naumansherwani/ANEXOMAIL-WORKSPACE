@@ -2,22 +2,22 @@
   "law": "CADDY REAL VALIDATE (his 27 Dec 2026 03:10)",
   "scripts": {
     "docs/cursor-work/server/caddy-awam-top.sh": {
-      "sha256": "a9dd1846c8240bb091a9d601cce92596a62e677152b4428a2f7e0632f8062de5",
+      "sha256": "c31c4cbad3d55623239bb2eb77d904e29d7dfaf0ad1c17ec0fde2a2a7720226c",
       "caddy": "v2.11.4",
       "samples": {
         "awam-catchall.Caddyfile": "13aabef004305884d6af7d9b98082522fa37dabd4706bb8347d1d39d7b6a927c",
         "awam-hub-founder.Caddyfile": "8a6db5ea77913fbe2f4b53ea6e1ed54d18c95ce76768ef24af9101079457e79f"
       },
-      "at": "2026-12-26 22:14 UTC"
+      "at": "2026-12-26 23:51 UTC"
     },
     "docs/cursor-work/server/caddy-anexo-email.sh": {
-      "sha256": "337671dda4d238d1110b97a3358bcec75c219e49239c94030431023ffe6ad5d4",
+      "sha256": "270f163ab7bea6a919e40ea9b0573ec21e1b4e6adef56d07ac26882bf133cd01",
       "caddy": "v2.11.4",
       "samples": {
         "awam-catchall.Caddyfile": "13aabef004305884d6af7d9b98082522fa37dabd4706bb8347d1d39d7b6a927c",
         "awam-hub-founder.Caddyfile": "8a6db5ea77913fbe2f4b53ea6e1ed54d18c95ce76768ef24af9101079457e79f"
       },
-      "at": "2026-12-26 23:26 UTC"
+      "at": "2026-12-26 23:50 UTC"
     }
   }
 }

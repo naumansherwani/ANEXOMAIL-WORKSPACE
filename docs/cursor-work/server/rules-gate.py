@@ -750,6 +750,16 @@ if "CLAUDE.md" in staged and os.path.exists("CLAUDE.md"):
             _lzp = re.split(r"REVIEW:|DONE:|NEXT:|SUMMARY:|TESTED:|P-SERIES:", _lzn.split("LOOPHOLES:", 1)[1], maxsplit=1)[0]
             if re.search(r"(?i)\b(open|not fixed|unfixed|khula|later)\b", _lzp) and "HIS WORD NEEDED" not in _lzp:
                 fail("LOOPHOLE ZERO", "the newest record leaves a loophole open; fix it before the commit, or write HIS WORD NEEDED with the plain reason")
+            # AUTOFIX NO EXCUSE (his 27 Dec 2026 04:41 word: "MERA FAISLA HAI KE FIX KERO AUR MADARCHOD MAINAY BOLA THA KE AUTOFIX KA QANOON HAI
+            # YEHGATES KAISE MISS KER RAHAY HAIN GATES KO MILTARTY GRADE HARD KERO STRICT KERO"): he gave a standing yes for every loophole fix, so a
+            # loophole may stay open ONLY for a step that needs his own hands; asking for his "decision" on a fix Claude can write is refused.
+            if "HIS WORD NEEDED" in _lzp and re.search(r"(?:20(?:2[7-9]|[3-9]\d)|27 Dec 2026 0[4-9]|27 Dec 2026 [12]\d|2[89] Dec 2026|3[01] Dec 2026)", _lzn[:80]):
+                _why = _lzp.split("HIS WORD NEEDED", 1)[1][:400]
+                _hands = r"(?i)(passkey|his phone|namecheap|hardware key|payment|polar|price|supabase dashboard|his hands|his server|his paste|his unfreeze|read-only look)"
+                if not re.search(_hands, _why):
+                    fail("LOOPHOLE ZERO", "AUTOFIX NO EXCUSE: an open loophole must name a step of HIS hands (passkey, his phone, Namecheap, payment or price, Supabase dashboard, his server command or paste, his unfreeze words); otherwise fix it now (his 27 Dec 04:41 word)")
+                if re.search(r"(?i)\b(decide|decision|faisla|choose|choice|prefer)\b", _why) and not re.search(r"(?i)(payment|price|polar)", _why):
+                    fail("LOOPHOLE ZERO", "AUTOFIX NO EXCUSE: a loophole fix is never put to him as a decision; he gave a standing yes (his 27 Dec 04:41 word)")
 # LOOPHOLE ZERO, photo details (his 24 Dec 2026 05:41 word: "iPhone ki HEIC photos saaf nahi hoti. YEH FIX KERO"): the photo cleaner must
 # cover every photo kind a phone sends (JPEG, PNG, WebP, HEIC/HEIF/AVIF) for BOTH switches, and its test must carry a real photo of each kind.
 _ps, _pst = "src/lib/photo-strip-pure.ts", "src/lib/photo-strip-pure.test.ts"
@@ -1130,7 +1140,22 @@ except Exception as _e:
     fail("HUB DASHBOARD NO NEW CARD", f"the check could not run: {_e}")
 
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+# ONE TECHNOLOGY THREE SIDES (his 27 Dec 2026 04:52 word, STANDING, "YEH KAANOON NAHI TOOTAY"): the footer technology is the technology of the founder,
+# awam and Hub sides alike; only the code stays apart. The law file with his words must stay, CLAUDE.md must name it at the top, and the founder's own
+# checker may never reach into the Hub's code (Desk isolation) or the reverse.
+from pathlib import Path as _P
+_otl = _P("docs/claude/ONE-TECHNOLOGY-THREE-SIDES-LAW-27DEC.md")
+if not _otl.exists() or "FOOTER WALI TECHNOLOGY PURI WEEBSITE KE LIYE HAIN FOUNDER, AWAM AUR HUB SAB KI TECHNOLOGY SAME HAIN SIRF CODES LIKHTE WAQAT MIX NAHI KERNA HAI" not in _otl.read_text(errors="ignore"):
+    fail("ONE TECHNOLOGY THREE SIDES", "docs/claude/ONE-TECHNOLOGY-THREE-SIDES-LAW-27DEC.md with his 27 Dec 04:52 words must stay")
+elif "RULE 52 MAIN JITNI TECHNOLOGY ADD HOGI SAB KO MILE GI UN KE KAAM KE HISAB SE" not in _otl.read_text(errors="ignore"):
+    fail("ONE TECHNOLOGY THREE SIDES", "his 27 Dec 04:53 Rule 52 words (every new technology reaches all three sides by their work) must stay in the law file")
+if "ONE-TECHNOLOGY-THREE-SIDES-LAW-27DEC.md" not in _P("CLAUDE.md").read_text(errors="ignore")[:74000]:
+    fail("ONE TECHNOLOGY THREE SIDES", "CLAUDE.md must name the one-technology law in its top block")
+for _sf, _bad in (("server/founder/src/wt.rs", "anexomail-desk"), ("server/founder/src/h3.rs", "anexomail-desk"), ("server/founder/src/main.rs", "admin_desk::")):
+    _sx = _P(_sf)
+    if _sx.exists() and _bad in _sx.read_text(errors="ignore"):
+        fail("ONE TECHNOLOGY THREE SIDES", f"{_sf} reaches into the Hub ({_bad}): same technology, never the same code")
+_forever = ["ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

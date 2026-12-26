@@ -38,6 +38,39 @@ pub type Handler = Arc<dyn Fn(HeaderMap) -> Pin<Box<dyn Future<Output = Response
 pub struct Cfg { pub host: String, pub handler: Handler, pub rpc: Option<axum::Router> }
 
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
+/// SELF-CHECK of the PRIMARY road (his 27 Dec 2026 04:46 word: "FOUNDER WEBTRANSPORT HAI, HTTPS3 FOUNDER KA FALLBACK HAI"): opens a real WebTransport
+/// session to https://<host>/wt/rpc (TLS 1.3, AES-256-GCM, X25519MLKEM768 first, ALPN h3, public WebPKI roots, the name checked) and sends ONE call in the
+/// wtrpc wire (GET /founder/v1/health) with NO authorization header. The founder router (all its layers) must answer `S <status>`: that proves the session
+/// opened and the router answered over WebTransport, and nothing is signed in. Only the status is printed; 8 s limit.
+pub async fn check(authority: &str, roots: rustls::RootCertStore) -> Result<String, String> {
+    let mut p = rustls::crypto::ring::default_provider();
+    p.cipher_suites = vec![rustls::crypto::ring::cipher_suite::TLS13_AES_256_GCM_SHA384];
+    p.kx_groups.insert(0, rustls_post_quantum::X25519MLKEM768);
+    let mut c = rustls::ClientConfig::builder_with_provider(Arc::new(p)).with_protocol_versions(&[&rustls::version::TLS13]).map_err(|e| e.to_string())?.with_root_certificates(roots).with_no_client_auth();
+    c.alpn_protocols = vec![b"h3".to_vec()];
+    let initial = TLS13_AES_128_GCM_SHA256.tls13().and_then(|s| s.quic_suite()).ok_or("no initial suite")?;
+    let q = quinn::crypto::rustls::QuicClientConfig::with_initial(Arc::new(c), initial).map_err(|e| e.to_string())?;
+    let qc = quinn::ClientConfig::new(Arc::new(q));
+    let work = async {
+        // dual stack first ([::], also reaches IPv4), plain IPv4 only where the host has no IPv6
+        let ep = match wtransport::Endpoint::client(wtransport::ClientConfig::builder().with_bind_default().build_with_quic_config(qc.clone())) {
+            Ok(e) => e,
+            Err(_) => wtransport::Endpoint::client(wtransport::ClientConfig::builder().with_bind_address("0.0.0.0:0".parse().map_err(|_| "bind".to_string())?).build_with_quic_config(qc)).map_err(|e| format!("client: {e}"))?,
+        };
+        let conn = ep.connect(format!("https://{authority}{RPC_PATH}")).await.map_err(|e| format!("session: {e}"))?;
+        let (mut s, mut r) = conn.open_bi().await.map_err(|e| format!("stream: {e}"))?.await.map_err(|e| format!("stream: {e}"))?;
+        // the wtrpc wire (wtrpc.rs): one JSON line + LF, stream end = request end; NO authorization header, so nothing is signed in
+        s.write_all(b"{\"m\":\"GET\",\"p\":\"/founder/v1/health\",\"h\":{}}\n").await.map_err(|e| format!("call: {e}"))?;
+        s.finish().await.map_err(|e| format!("call: {e}"))?;
+        let mut out = Vec::new(); let mut b = [0u8; 256];
+        while out.len() < 256 && !out.contains(&b'\n') { match r.read(&mut b).await { Ok(Some(n)) => out.extend_from_slice(&b[..n]), _ => break } }
+        let line = String::from_utf8_lossy(&out).lines().next().unwrap_or("").to_string();
+        let code = line.strip_prefix("S ").and_then(|x| x.split(' ').next()).filter(|c| c.len() == 3 && c.chars().all(|ch| ch.is_ascii_digit()));
+        match code { Some(c) => Ok(format!("WebTransport {RPC_PATH} session open, the founder router answered {c}")), None => Err(format!("session opened but no router answer ({} bytes)", out.len())) }
+    };
+    tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "timed out after 8 s".to_string())?
+}
+
 static TOTAL: AtomicUsize = AtomicUsize::new(0);
 
 /// `ANX1 <token> [<last-event-id>]` -> (token, last id). Pure, so it is tested hard. The token may only contain base64url / JWT / `.` characters (no spaces,
@@ -230,6 +263,24 @@ mod tests {
         let ok = std::process::Command::new("openssl").args(["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1", "-addext", "basicConstraints=critical,CA:FALSE", "-addext", "extendedKeyUsage=serverAuth", "-keyout"]).arg(&k).arg("-out").arg(&c).output().ok()?.status.success();
         if !ok { return None; }
         Some((std::fs::read(c).ok()?, std::fs::read(k).ok()?))
+    }
+
+    /// h3check, PRIMARY road (his 27 Dec 04:46 word): the founder own checker opens a real WebTransport session to /wt/rpc and the router answers an unsigned call
+    /// with S <status>; a certificate the checker does not trust never opens a session.
+    #[tokio::test]
+    async fn check_opens_the_webtransport_session_and_the_founder_router_answers() {
+        let Some((c, k)) = test_cert() else { eprintln!("openssl missing: skipped"); return };
+        let tls = crate::tls256::server_config(&c, &k).unwrap();
+        let ep = endpoint("127.0.0.1:0".parse().unwrap(), &tls).unwrap();
+        let port = ep.local_addr().unwrap().port();
+        let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+        tokio::spawn(serve(ep, Arc::new(CertStore::fixed(tls)), Arc::new(Cfg { host: "127.0.0.1".into(), handler: handler(seen, 200), rpc: Some(axum::Router::new()) })));
+        use rustls::pki_types::{CertificateDer, pem::PemObject};
+        let mut roots = rustls::RootCertStore::empty(); for x in CertificateDer::pem_slice_iter(&c) { roots.add(x.unwrap()).unwrap(); }
+        let m = check(&format!("127.0.0.1:{port}"), roots).await.unwrap();
+        assert!(m.starts_with("WebTransport /wt/rpc session open, the founder router answered "), "{m}");
+        let e = check(&format!("127.0.0.1:{port}"), rustls::RootCertStore::empty()).await.unwrap_err();
+        assert!(e.starts_with("session"), "{e}");
     }
 
     /// A client whose rustls provider offers only the given suite; the Initial packet is AES-128 as the standard demands.

@@ -209,7 +209,19 @@ rm -f "$A0" "$A1"
 [ "$MODE" = "apply" ] || { echo; echo "Yeh sirf PLAN tha. Kuch nahi badla. Lagane ke liye: MODE=apply"; exit 0; }
 
 NAMES="${NAMES:-anexomail.com www.anexomail.com anexochat.anexomail.com commandcenteros.anexomail.com founderworkspace.anexomail.com polarpayments.anexomail.com}"
-codes() { for n in $NAMES; do printf '%s=%s ' "$n" "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "https://$n/")"; done; }
+# His 27 Dec 2026 04:41 word: the founder name is HTTP/3 only (K8e, its TCP 443 closes every connection by design) and this server's curl has no
+# HTTP/3, so curl can only print 000 for it. The founder road is WebTransport primary, HTTP/3 fallback (his 04:46 word): such a name is asked
+# with the founder's OWN checker (anexomail-founder h3check: WebTransport session first, then HTTP/3 on every address); never 000.
+H3_ONLY="${H3_ONLY:-founderworkspace.anexomail.com}"; FB="${FOUNDER_BIN:-/opt/anexomail-founder/anexomail-founder}"
+name_code() {
+  case " $H3_ONLY " in *" $1 "*)
+    if [ -x "$FB" ] && grep -aq "h3check" "$FB" 2>/dev/null; then
+      # the PRIMARY road (WebTransport) and the HTTP/3 fallback must both answer; h3check exits 0 only then
+      if "$FB" h3check "$1" >/dev/null 2>&1; then echo "wt+h3:ok"; else echo "wt+h3:FAIL"; fi
+    else echo "h3-only"; fi ;;
+  *) curl -s -m 10 -o /dev/null -w '%{http_code}' "https://$1/" ;; esac
+}
+codes() { for n in $NAMES; do printf '%s=%s ' "$n" "$(name_code "$n")"; done; }
 BEFORE="$(codes)"
 cp -p "$CF" "$BAK" || { echo "FAIL: backup nahi bana, kuch nahi badla"; exit 1; }
 rollback() { echo "!!! ROLLBACK: $1"; cp -p "$BAK" "$CF"; caddy validate --config "$CF" >/dev/null 2>&1 && systemctl reload caddy; echo "    purani Caddyfile wapas. Backup: $BAK"; exit 1; }

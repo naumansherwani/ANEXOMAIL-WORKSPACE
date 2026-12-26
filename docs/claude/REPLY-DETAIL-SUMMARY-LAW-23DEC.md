@@ -83,3 +83,13 @@ Every step: read the code, SQL and web code it touches for loopholes, fix them a
 ## LOOPHOLES: FIND THEM, KNOW WHY, FIX AT ONCE (his 26 Dec 2026 11:50 PKT word)
 "LOOPHOLE TALASH KER KER KE DHUND KE NIKALO AUR USI WAQAT AUTOFIX YEH KAAM RUKNA NAHI CHAIYE HAI, LOOPHOLE PEHLE DEKHO KYUN HAI OLD CODES NEW CODES REPO READ KERO SOCHO PEHLE PHIR USE KO USE KE MUTABIQ AUTOFIX KERO"
 Every step: search the repo (SQL first, then the website code) for loopholes, read the old and the new code to find WHY the hole is there, then fix it at its root in the same step. The gate checks LOOPHOLE ZERO and REPLY DETAIL SUMMARY keep this section.
+
+## THE NEXATECT ROW IS NEVER REPEATED (his 27 Dec 2026 04:41 word)
+His words: "Baad mein Nexatect revive (server 1, apna Hub) ... (YEH LINE ABB DOBARA REPEEAT NAHI HO) YEH LIKH DO".
+The row "Baad mein | Nexatect revive (server 1, apna Hub)" is NOT printed again in any reply table. The Nexatect law
+(docs/claude/NEXATECT-SEPARATE-SERVER1-LAW-27DEC.md) still stands; it is simply not repeated in replies.
+
+## FOUNDER ROAD (his 27 Dec 2026 04:43 and 04:46 words)
+His words: "FOUNDER KO WEBTRANSPORT PE THA YEH KAISE HUWA HAI" and "HTTPS3 FOUNDER KA FALLBACK HAI FOUNDER WEBTRANSPORT HAI SAME FOOTER WALI TECHNOLOGY HAI".
+The founder road is named exactly like the footer: WebTransport primary (the kernel's /wt/rpc and /wt/live), HTTP/3 fallback; the founder TCP 443
+closes every connection by design (K8e). A check of the founder name uses the founder's own checker (anexomail-founder h3check), never curl.

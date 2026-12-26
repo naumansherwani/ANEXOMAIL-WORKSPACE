@@ -1118,6 +1118,20 @@ async fn asset_cache(req: axum::extract::Request, next: axum::middleware::Next) 
 
 #[tokio::main]
 async fn main() {
+    if let Some(i) = std::env::args().position(|a| a == "h3check") {   // his 27 Dec 04:41 word: the founder's own HTTP/3 check (TCP 443 is closed by design, K8e)
+        let host = std::env::args().nth(i + 1).unwrap_or_default().to_ascii_lowercase();
+        if host.is_empty() || host.contains(['/', ' ']) { eprintln!("usage: anexomail-founder h3check <host> [ip:port]"); std::process::exit(2); }
+        let targets: Vec<std::net::SocketAddr> = match std::env::args().nth(i + 2) {
+            Some(a) => match a.parse() { Ok(x) => vec![x], Err(_) => { eprintln!("h3check: ip:port is not valid"); std::process::exit(2); } },
+            None => tokio::net::lookup_host((host.as_str(), 443)).await.map(|it| it.collect()).unwrap_or_default(),
+        };
+        if targets.is_empty() { println!("h3check {host}: the name did not resolve"); std::process::exit(1); }
+        let mut ok = true;
+        // PRIMARY road first (WebTransport), then the HTTP/3 fallback on every address of the name.
+        match wt::check(&host, h3::web_roots()).await { Ok(m) => println!("h3check {host}: {m}"), Err(e) => { ok = false; println!("h3check {host}: WebTransport FAIL {e}"); } }
+        for t in targets { match h3::check(t, &host, h3::web_roots()).await { Ok(m) => println!("h3check {host} {t}: fallback {m}"), Err(e) => { ok = false; println!("h3check {host} {t}: fallback FAIL {e}"); } } }
+        std::process::exit(if ok { 0 } else { 1 });
+    }
     if std::env::args().any(|a| a == "bridge-witness-keys") { match bridge_witness::print_keys() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-witness-keys FAILED: {e}"); std::process::exit(1); } } }   // F4-61: the witness PUBLIC key only
     if std::env::args().any(|a| a == "bridge-keys") { match bridge_reader::print_keys() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-keys FAILED: {e}"); std::process::exit(1); } } }   // F2-3: prints the two PUBLIC keys and the fingerprint to register, never a seed
     if std::env::args().any(|a| a == "bridge-ceremony") { match bridge_reader::print_ceremony() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-ceremony FAILED: {e}"); std::process::exit(1); } } }   // D4a-2: both fingerprints in groups of four, never a seed

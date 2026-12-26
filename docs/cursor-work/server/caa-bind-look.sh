@@ -12,7 +12,8 @@
 #   4. the live CAA records through three resolvers
 # Nothing is written, moved, restarted or deleted.
 set -u
-hide() { sed -E 's/admin@anexomail\.com/ADMINANEXO/g; s/[A-Za-z0-9._%+-]+@/***@/g; s/ADMINANEXO/admin@anexomail.com/g'; }
+# Anexomail's own role addresses are shown (his 04:22 word made security@ the ACME contact); every other address keeps its user part hidden.
+hide() { sed -E 's/(admin|security)@anexomail\.com/ANX_\1_ANX/g; s/[A-Za-z0-9._%+-]+@/***@/g; s/ANX_(admin|security)_ANX/\1@anexomail.com/g'; }
 
 echo "== 1. the running Caddy"
 PID="$(pgrep -xo caddy 2>/dev/null || true)"
