@@ -13,7 +13,7 @@ const HIS = [
   "None of that is a technical accident. It is what happens when mail is a free add-on to something else being sold, and your attention or your data is the real product. We wanted the opposite: a paid, self-funded system with no ad network, no venture pressure to monetize your data, and only one mandate\u2014speed, truth, and closure, engineered on:",
   "Modern Transport & Real-Time Layer:", " WebTransport, QUIC, HTTP/3, and Media over QUIC (IETF MoQ) for ultra-low-latency communication.",
   "Cryptographic Proof & Verification:", " RFC 9421 message signatures with verified hashes, IETF WIMSE workload identity, key commitment, HKDF-SHA512 per-copy derivation, SHA-512 hash chains, and hybrid quantum-resistant signatures.",
-  "Local & Engine Execution:", " Rust WebAssembly client-side verification kernel and our LV-14 Core Engine\u2014a high-speed, AES-256-GCM encrypted storage engine built in Rust and Tokio\u2014paired with 60-second single-use DBSC-style machine proofs.",
+  "Local & Engine Execution:", " Rust WebAssembly client-side verification kernel and our Zero-Trust Sovereign Vault Engine\u2014a high-speed, AES-256-GCM encrypted storage engine built in Rust and Tokio\u2014paired with 60-second single-use DBSC-style machine proofs.",
   "Hard Database & Operational Governance:", " Forced RLS, RESTRICTIVE deny walls, DDL event-trigger guards, strict daily read budgets (12 reads / 24h), 30-minute enrollment holds, 6-hour silence windows, and purge-safe key rotation.",
   "One rule. Written in code.",
   "ANEXOMAIL was written from scratch around one idea: a conversation is a piece of work, and work should end. Not be archived. Not be starred. Ended with verifiable proof, hard boundaries, and exit rights you never have to ask permission for.",
@@ -25,5 +25,7 @@ describe("About top, his words", () => {
     expect(src.includes("hasn't really changed in twenty years")).toBe(false);
     expect(src.includes("dedicated hardware in the UK and EU")).toBe(false);
     expect(src.includes("dedicated hardware in the EU under our direct stewardship")).toBe(true);
+    // his 26 Dec 2026 09:37 word: "LV-14 Core Engine" becomes "Zero-Trust Sovereign Vault Engine", everything else intact
+    expect(src.includes("LV-14 Core Engine")).toBe(false);
   });
 });

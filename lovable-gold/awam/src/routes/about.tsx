@@ -180,7 +180,7 @@ function AboutPage() {
             <ul className="list-disc space-y-2 pl-5">
               <li><b className="text-foreground">{"Modern Transport & Real-Time Layer:"}</b>{" WebTransport, QUIC, HTTP/3, and Media over QUIC (IETF MoQ) for ultra-low-latency communication."}</li>
               <li><b className="text-foreground">{"Cryptographic Proof & Verification:"}</b>{" RFC 9421 message signatures with verified hashes, IETF WIMSE workload identity, key commitment, HKDF-SHA512 per-copy derivation, SHA-512 hash chains, and hybrid quantum-resistant signatures."}</li>
-              <li><b className="text-foreground">{"Local & Engine Execution:"}</b>{" Rust WebAssembly client-side verification kernel and our LV-14 Core Engine\u2014a high-speed, AES-256-GCM encrypted storage engine built in Rust and Tokio\u2014paired with 60-second single-use DBSC-style machine proofs."}</li>
+              <li><b className="text-foreground">{"Local & Engine Execution:"}</b>{" Rust WebAssembly client-side verification kernel and our Zero-Trust Sovereign Vault Engine\u2014a high-speed, AES-256-GCM encrypted storage engine built in Rust and Tokio\u2014paired with 60-second single-use DBSC-style machine proofs."}</li>
               <li><b className="text-foreground">{"Hard Database & Operational Governance:"}</b>{" Forced RLS, RESTRICTIVE deny walls, DDL event-trigger guards, strict daily read budgets (12 reads / 24h), 30-minute enrollment holds, 6-hour silence windows, and purge-safe key rotation."}</li>
             </ul>
           </div>
