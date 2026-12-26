@@ -25159,6 +25159,90 @@
    "must": "pub fn door_sql(",
    "status": "ok",
    "why": "V14-11 every direct door call built in named notation from a closed signature table checked against the SQL files. his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
+  },
+  {
+   "id": "BL-AWAM-K112-1",
+   "file": "server/rust/ansign_core.rs",
+   "must": "pub const SIGNED_EXACT_K2: &[&str]",
+   "status": "planned",
+   "why": "K2-1 Engine signs the 53 session doors: exact list SIGNED_EXACT_K2 in server/rust/ansign_core.rs, joined to is_signed_path (Ed25519 AND ML-DSA-65 over the . his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-2",
+   "file": "server/rust/ansign_core.rs",
+   "must": "pub const SIGNED_EXACT_K2P: &[&str]",
+   "status": "planned",
+   "why": "K2-2 Engine signs the 13 public doors (no session): exact list SIGNED_EXACT_K2P, both signatures over the browser nonce, no mac (the S1b way). his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-3",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "\"k2\"",
+   "status": "planned",
+   "why": "K2-3 Key page says \"k2\":1 only when the engine carries both lists, so an older engine never makes a browser show Data unavailable. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-4",
+   "file": "src/lib/answer-verify.ts",
+   "must": "export const K2_VERIFIED: readonly string[]",
+   "status": "planned",
+   "why": "K2-4 Browser lists K2_VERIFIED and K2P_VERIFIED equal to the engine lists (a test keeps them equal). his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-5",
+   "file": "src/lib/rpc.ts",
+   "must": "isK2Verified(procedure)",
+   "status": "planned",
+   "why": "K2-5 rpc(): a K2 session door goes through rpcVerified when the engine says k2; an answer that failed its check is Data unavailable and a write is never re. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-6",
+   "file": "src/lib/answer-verify.ts",
+   "must": "K2P_VERIFIED.includes(proc)",
+   "status": "planned",
+   "why": "K2-6 rpc(): a K2 public door goes through the public verified road (both signatures over the nonce) when the engine says k2. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-7",
+   "file": "server/rust/ansign_core.rs",
+   "must": "SIGNED_EXACT_K2P.contains(&path)",
+   "status": "planned",
+   "why": "K2-7 Every K2 answer also carries the RFC 9421 members (two labels, Ed25519 and ML-DSA-65) and the RFC 9530 Content-Digest sha-256 and sha-512 when asked. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-8",
+   "file": "src/lib/rpc.ts",
+   "must": "isK2PublicVerified(procedure)",
+   "status": "planned",
+   "why": "K2-8 rpcOrRest callers reach the same verified road first (booking, migration, caldav, locale, status), the old road only when the check can not be tried. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-9",
+   "file": "docs/cursor-work/server/footer-truth.py",
+   "must": "SIGNED_EXACT_K2",
+   "status": "planned",
+   "why": "K2-9 footer-truth.py reads both new lists; the kernel line falls from 73 to 7 and the ledger only goes down. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-10",
+   "file": "docs/claude/state/K11-2-DOORS.json",
+   "must": "\"target_kernel_count\": 7",
+   "status": "planned",
+   "why": "K2-10 The 7 left doors are named with their reason in docs/claude/state/K11-2-DOORS.json (auth.session design, billing-sync 5 by his NO TOUCH word, perf.run. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-11",
+   "file": "src/lib/k2-verified.test.ts",
+   "must": "K2_VERIFIED",
+   "status": "planned",
+   "why": "K2-11 Tests: engine unit tests (every K2 path signed, a non-K2 path not), browser tests (a changed body, a wrong nonce, a missing header are refused; an old. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-12",
+   "file": "docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md",
+   "must": "LIVE PROOF K11.2:",
+   "status": "planned",
+   "why": "K2-12 Live proof in my own Chrome tab: a session door and a public door answer with x-ax-sig, the kernel accepts them, no Data unavailable on Account, Booki. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
   }
  ]
 }

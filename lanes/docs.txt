@@ -373,6 +373,7 @@ docs/claude/HUB-UNFREEZE-OK.txt
 docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md
 docs/claude/J8-LEASE-ADVANCED-DESIGN-06NOV.md
 docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md
+docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md
 docs/claude/K4-REAL-443-DESIGN-07NOV.md
 docs/claude/K7-DBSC-DESIGN-09NOV.md
 docs/claude/KP3-CODE-MAP-14NOV.md
@@ -1266,6 +1267,8 @@ docs/claude/state/CHECKLIST-GREEN.json
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/HUB-DASHBOARD-CARDS.json
 docs/claude/state/K11-1-ATT-IDS.json
+docs/claude/state/K11-2-DOORS.json
+docs/claude/state/K11-2-IDS.json
 docs/claude/state/LV13-BENCH-IDS.json
 docs/claude/state/LV13-DEMO-V2-LINES.json
 docs/claude/state/LV13-FOOTER-CODE.json

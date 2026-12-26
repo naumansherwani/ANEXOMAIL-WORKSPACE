@@ -870,6 +870,57 @@ try:
 except (OSError, KeyError, ValueError) as _e:
     fail("ATTACHMENT ROAD", f"the K11.1 checklist could not be read: {_e}")
 
+# SIGNED DOORS K11.2 (his 26 Dec 2026 10:35 word: "K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY WEBSEARCH KERO PLAN
+# BANAO AUR GATES KO DO HARD KERO"). The checklist docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md and the door list
+# docs/claude/state/K11-2-DOORS.json are read before EVERY commit: his words stay, no line K2-n and no gate id disappears (ids only grow), a line whose gate
+# id is ok must be found in its code file now, every unsigned door the footer census counts must be named in the door list (signed later or left with a
+# reason), and no record may call K11.2 GREEN while a line is open or the kernel line of the footer is above the named target.
+try:
+    _k2f = "docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md"
+    _k2t = open(_k2f, errors="ignore").read()
+    _k2ids = json.load(open("docs/claude/state/K11-2-IDS.json"))["ids"]
+    _k2d = json.load(open("docs/claude/state/K11-2-DOORS.json"))
+    _k2g = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    if "## HIS WORDS (26 Dec 2026 10:35 PKT)" not in _k2t or "GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY" not in _k2t:
+        fail("SIGNED DOORS K11.2", f"{_k2f} lost his 10:35 words; they are the source of the checklist")
+    if "## WEB SEARCH" not in _k2t:
+        fail("SIGNED DOORS K11.2", f"{_k2f} lost its web search section (his law: no phase without the web search in the checklist)")
+    _k2open = []
+    for _ki in _k2ids:
+        _kn = _ki.rsplit("-", 1)[1]
+        if not re.search(rf"^K2-{_kn} .+\| {re.escape(_ki)}\s*$", _k2t, re.M):
+            fail("SIGNED DOORS K11.2", f"line K2-{_kn} ({_ki}) is missing or broken in {_k2f}: a line is never dropped")
+        _kc = _k2g.get(_ki)
+        if not _kc:
+            fail("SIGNED DOORS K11.2", f"{_ki} is not in docs/claude/TECH-LAW-GATE.json"); continue
+        if _kc.get("status") == "ok":
+            _kfp = _kc.get("file", "")
+            if not os.path.exists(_kfp) or _kc.get("must", "\x00") not in open(_kfp, errors="ignore").read():
+                fail("SIGNED DOORS K11.2", f"{_ki} says ok but its text is not in {_kfp} now")
+        else:
+            _k2open.append(_ki)
+    _k2named = set(_k2d.get("session", [])) | set(_k2d.get("public", [])) | set(_k2d.get("excluded", {}).keys())
+    if len(_k2d.get("excluded", {})) != _k2d.get("target_kernel_count"):
+        fail("SIGNED DOORS K11.2", "the target kernel count is not the number of doors left with a reason")
+    for _kx, _kr in _k2d.get("excluded", {}).items():
+        if len(str(_kr)) < 12:
+            fail("SIGNED DOORS K11.2", f"{_kx} is left unsigned without a plain reason")
+    try:
+        import importlib.util as _ilu
+        _ks = _ilu.spec_from_file_location("_ft_k2", "docs/cursor-work/server/footer-truth.py"); _km = _ilu.module_from_spec(_ks); _ks.loader.exec_module(_km)
+        _kms = _km.measure()
+        _kun = set(_kms.get("_unsigned_names", []))
+        for _ku in sorted(_kun - _k2named):
+            fail("SIGNED DOORS K11.2", f"the screens call {_ku} unsigned but it is in no list of docs/claude/state/K11-2-DOORS.json (sign it or name it with a reason)")
+        if re.search(r"K11\.2[^.]{0,40}(= ?GREEN|IS GREEN|GREEN BY|POORA GREEN)", _new or "", re.I) and (_k2open or len(_kun) > _k2d.get("target_kernel_count", 0)):
+            fail("SIGNED DOORS K11.2", f"the newest record calls K11.2 GREEN while {len(_k2open)} lines are open and the kernel line is {len(_kun)}")
+    except Exception as _ke:
+        fail("SIGNED DOORS K11.2", f"the footer census could not run: {_ke}")
+    if _k2open:
+        warn("SIGNED DOORS K11.2", f"K11.2 open lines ({len(_k2open)} of {len(_k2ids)}): {', '.join(_k2open)}")
+except (OSError, KeyError, ValueError) as _e:
+    fail("SIGNED DOORS K11.2", f"the K11.2 checklist could not be read: {_e}")
+
 # MANAGED DATABASE SAFE (his 25 Dec 2026 06:47 paste: E279 stopped on "permission denied to set parameter session_replication_role"; his database is
 # managed, the SQL role is not a superuser). From E279 every new E-file that sets replica mode in a selftest must catch insufficient_privilege around
 # it, so a selftest fact that the role may not test never stops his install. The walls themselves stay proven by the CHECK file (ENABLE ALWAYS).
@@ -1025,7 +1076,7 @@ except Exception as _e:
     fail("HUB DASHBOARD NO NEW CARD", f"the check could not run: {_e}")
 
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

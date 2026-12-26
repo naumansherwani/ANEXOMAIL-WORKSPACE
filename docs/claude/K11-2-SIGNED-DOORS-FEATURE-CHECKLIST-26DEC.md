@@ -1,0 +1,35 @@
+# K11.2: SIGNED ANSWERS FOR THE 73 AWAM DOORS (FEATURE CHECKLIST, GIVEN TO THE GATE)
+
+## HIS WORDS (26 Dec 2026 10:35 PKT)
+"K11.2 SHURU KERO ... RULES SAME HAI GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY WEBSEARCH KERO PLAN BANAO AUR GATES KO DO HARD KERO"
+
+SIDE: AWAM, every package. PHASE: P7 K11.2 (footer line: Built into your browser: A Rust WebAssembly kernel verifies every answer). ROAD: WebTransport primary, HTTP/3 fallback; Rust + Tokio + Axum only the engine.
+
+## WHAT IS OPEN TODAY (footer-truth.py, 26 Dec 2026 10:3x)
+73 doors that awam screens call answer without a signature, so the kernel can not check them. They are split below; every name is in docs/claude/state/K11-2-DOORS.json.
+
+- Session doors (53): account.delete.cancel, account.delete.request, account.delete.state, account.export.ticket, account.integrity.appeal, account.integrity.me, account.signup.activate, account.signup.address, account.signup.claim, account.signup.events, account.signup.holds, account.signup.security, account.signup.start, account.signup.state, appeal.evidence.limits, appeal.evidence.list, appeal.evidence.remove, booking.host.cancel, booking.list, booking.page.delete, booking.page.get, booking.page.set, caldav.apppw.create, caldav.apppw.list, caldav.apppw.revoke, caldav.feed.create, caldav.feed.list, caldav.feed.revoke, commit.economics, commit.rate, commit.record, commit.verify, emoji.pack.add, emoji.pack.alt, emoji.pack.get, emoji.pack.list, emoji.pack.remove, locale.pref, locale.pref.set, locale.uipref, locale.uipref.set, migration.cancel, migration.list, migration.providers, migration.resume, migration.start, migration.verify, outbox.send, signx.country.set, signx.phones.add, billing.state, billing.stateHealth, support.sla
+- Public doors, no session (13): booking.public.book, booking.public.page, booking.public.slots, booking.manage.cancel, booking.manage.lookup, booking.manage.reschedule, status.public, locale.bundle, movein.capacity, movein.request, signx.check, signx.policy, signx.token
+- Left with a reason (7): auth.session (read on every page load, must answer even when a browser has no kernel (ansign_core.rs design); HIS WORD NEEDED to sign it with a plain fallback); billing.changePlan (billing-sync, his NO TOUCH word); billing.portal (billing-sync, his NO TOUCH word); billing.previewChange (billing-sync, his NO TOUCH word); billing.saveTax (billing-sync, his NO TOUCH word); billing.markFounderReplySent (billing-sync, his NO TOUCH word); perf.runQuery (no Rust door yet; it moves to Rust in K11.3 and is signed there)
+
+## WEB SEARCH (26 Dec 2026)
+- RFC 9421 HTTP Message Signatures: response signatures cover @status, content-digest and the request line with ;req, so an answer is bound to the call it answers (already the shape of AW-HTTPSIG; applied to K2 lines K2-7).
+- IETF LAMPS draft-ietf-lamps-pq-composite-sigs (ML-DSA-65 with a classic key): the two signatures are each checked and BOTH must pass; separate context strings stop one being replayed as the other (applied: K2 keeps the two independent members with their own contexts; no new algorithm).
+- draft-ietf-wimse-http-signature: response binding by nonce and created/expires window (applied: the 120 s window and the one-call nonce of every K2 answer).
+
+## LINES (each has its gate id BL-AWAM-K112-n; a line is in code only when the gate finds its text in its file)
+
+K2-1 Engine signs the 53 session doors: exact list SIGNED_EXACT_K2 in server/rust/ansign_core.rs, joined to is_signed_path (Ed25519 AND ML-DSA-65 over the browser nonce, HMAC-SHA512 mac and SHA-256 + SHA-512 seal with the session key) | server/rust/ansign_core.rs | BL-AWAM-K112-1
+K2-2 Engine signs the 13 public doors (no session): exact list SIGNED_EXACT_K2P, both signatures over the browser nonce, no mac (the S1b way) | server/rust/ansign_core.rs | BL-AWAM-K112-2
+K2-3 Key page says "k2":1 only when the engine carries both lists, so an older engine never makes a browser show Data unavailable | server/rust/ansign_glue.rs | BL-AWAM-K112-3
+K2-4 Browser lists K2_VERIFIED and K2P_VERIFIED equal to the engine lists (a test keeps them equal) | src/lib/answer-verify.ts | BL-AWAM-K112-4
+K2-5 rpc(): a K2 session door goes through rpcVerified when the engine says k2; an answer that failed its check is Data unavailable and a write is never repeated on another road | src/lib/rpc.ts | BL-AWAM-K112-5
+K2-6 rpc(): a K2 public door goes through the public verified road (both signatures over the nonce) when the engine says k2 | src/lib/answer-verify.ts | BL-AWAM-K112-6
+K2-7 Every K2 answer also carries the RFC 9421 members (two labels, Ed25519 and ML-DSA-65) and the RFC 9530 Content-Digest sha-256 and sha-512 when asked | server/rust/ansign_core.rs | BL-AWAM-K112-7
+K2-8 rpcOrRest callers reach the same verified road first (booking, migration, caldav, locale, status), the old road only when the check can not be tried | src/lib/rpc.ts | BL-AWAM-K112-8
+K2-9 footer-truth.py reads both new lists; the kernel line falls from 73 to 7 and the ledger only goes down | docs/cursor-work/server/footer-truth.py | BL-AWAM-K112-9
+K2-10 The 7 left doors are named with their reason in docs/claude/state/K11-2-DOORS.json (auth.session design, billing-sync 5 by his NO TOUCH word, perf.runQuery to K11.3); the gate refuses a door that is neither signed nor named | docs/claude/state/K11-2-DOORS.json | BL-AWAM-K112-10
+K2-11 Tests: engine unit tests (every K2 path signed, a non-K2 path not), browser tests (a changed body, a wrong nonce, a missing header are refused; an older engine falls back) | src/lib/k2-verified.test.ts | BL-AWAM-K112-11
+K2-12 Live proof in my own Chrome tab: a session door and a public door answer with x-ax-sig, the kernel accepts them, no Data unavailable on Account, Booking, Calendar sharing, Migration, Settings language | docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md | BL-AWAM-K112-12
+
+STATE: PLANNED (26 Dec 2026 10:4x). K11.2 is GREEN only when every line is ok, the kernel line of the footer reads 7 and the live proof line stands.
