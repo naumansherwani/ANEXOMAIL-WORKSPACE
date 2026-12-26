@@ -39,7 +39,7 @@ export function DeskSecurity() {
       {!no && bad && <section className="dsc-box"><p role="status" style={{ margin: 0 }}><b>{UNAVAILABLE_TEXT}</b> The numbers could not be verified, so none are shown.</p></section>}
       {!no && !bad && v === null && <section className="dsc-box"><small>Loading…</small></section>}
       {v && <>
-        <section className="dsc-box"><h3>Security health of the Desk</h3>
+        <section className="dsc-box"><h3>Security health of the Resolution Hub</h3>
           <div className="dsc-top"><span className="dsc-n">{v.score === null ? "–" : v.score}</span><span>{scoreWords(v)}<br /><small>{v.staff} active staff account{v.staff === 1 ? "" : "s"} · {TREND_WORDS[v.trend]}</small></span>
             <div className="dsc-sp"><Line v={v.spark} /><small>Last 24 hours</small></div></div>
         </section>

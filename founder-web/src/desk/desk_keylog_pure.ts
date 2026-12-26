@@ -40,9 +40,9 @@ export const WHY: Record<string, string> = {
   head_not_canonical: "The signed head of the key log is malformed.", head_fields_differ: "The key log shows one head and signed another.", proof_failed: "A key in the log could not be proven to be in it.",
   proof_for_another_head: "A proof belongs to another version of the log.", proof_root_differs: "A proof leads to a different log than the signed one.", leaf_twice: "The log answered twice for the same entry.",
   leaf_not_canonical: "A key log entry is malformed.", log_shrank: "The key log is shorter than this browser saw before.", log_forked: "The key log changed without growing.",
-  past_rewritten: "The key log changed an entry this browser saw before.", bad_pinned_key: "The Desk key in this browser is unusable.",
+  past_rewritten: "The key log changed an entry this browser saw before.", bad_pinned_key: "The Resolution Hub key in this browser is unusable.",
   pq_missing: "The key log lost its post-quantum signature, which this browser has relied on before.", bad_pq_signature: "The post-quantum signature on the key log is wrong.",
-  pq_other_key: "The post-quantum signature comes from a key this browser does not trust.", pq_other_algorithm: "The post-quantum signature is of another kind than agreed.", bad_pinned_pq_key: "The post-quantum Desk key in this browser is unusable.",
+  pq_other_key: "The post-quantum signature comes from a key this browser does not trust.", pq_other_algorithm: "The post-quantum signature is of another kind than agreed.", bad_pinned_pq_key: "The post-quantum Resolution Hub key in this browser is unusable.",
 };
 /** The second line of the card: what kind of signature the head carries. */
 export const SIGNED_TWICE = "Signed twice, with a classical and a post-quantum signature, and both were checked here.";

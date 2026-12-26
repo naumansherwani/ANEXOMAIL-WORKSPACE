@@ -79,3 +79,7 @@ The table lives in docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md; every reply a
 ## LOOPHOLES ARE HUNTED ALL THE TIME AND FIXED AT THE ROOT (his 26 Dec 2026 08:08 PKT word, STANDING)
 His words: "GATES KO BOLO TUM LOOPHOLE DEKHTE RAHA KERO AUR USE KO AUTOFIX KERO. YEH QANOON HAI TUM HER TIME REPO MAIN LOOPHOLE KO ROOT SE KHATHAM KERO SQL HO YA CODES WEB WALAY BUS SEEDHA AUTOFIX KERO".
 Every step: read the code, SQL and web code it touches for loopholes, fix them at the root in the same step, and name them in the record (LOOPHOLES: n found, n fixed).
+
+## LOOPHOLES: FIND THEM, KNOW WHY, FIX AT ONCE (his 26 Dec 2026 11:50 PKT word)
+"LOOPHOLE TALASH KER KER KE DHUND KE NIKALO AUR USI WAQAT AUTOFIX YEH KAAM RUKNA NAHI CHAIYE HAI, LOOPHOLE PEHLE DEKHO KYUN HAI OLD CODES NEW CODES REPO READ KERO SOCHO PEHLE PHIR USE KO USE KE MUTABIQ AUTOFIX KERO"
+Every step: search the repo (SQL first, then the website code) for loopholes, read the old and the new code to find WHY the hole is there, then fix it at its root in the same step. The gate checks LOOPHOLE ZERO and REPLY DETAIL SUMMARY keep this section.

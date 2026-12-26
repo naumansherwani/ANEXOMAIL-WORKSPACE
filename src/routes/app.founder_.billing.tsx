@@ -3,12 +3,8 @@ import { Check, Clock3, TrendingUp } from "lucide-react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Button } from "@/components/ui/button";
-import {
-  gbp,
-  useFounderReplyQueue,
-  useMarkFounderReplySent,
-  useRevenueTruth,
-} from "@/lib/billing-platform";
+import { gbp } from "@/lib/billing-platform";
+import { useFounderReplyQueue, useMarkFounderReplySent, useRevenueTruth } from "@/lib/founder-billing";
 
 export const Route = createFileRoute("/app/founder_/billing")({
   head: () => ({

@@ -780,6 +780,9 @@ try:
             continue
         if _k not in _ftled:
             fail("FOOTER TRUTH", f"docs/claude/FOOTER-TRUTH.json has no count for {_k}: run python3 docs/cursor-work/server/footer-truth.py --lower")
+        elif _k == "other_side_unsigned_doors" and _v > _ftled[_k] and _v - _ftled[_k] <= _ftm.get("_moved_to_founder", 0) and _ftm.get("kernel_unsigned_doors", 999) <= _ftled.get("kernel_unsigned_doors", 0) - (_v - _ftled[_k]):
+            # K11.2 separation (his 26 Dec 2026 11:50 word): a founder door named founder_side moved out of the awam line; the sum did not rise
+            warn("FOOTER TRUTH", f"other_side_unsigned_doors {_ftled[_k]} -> {_v} only by the founder doors moved out of the awam line (kernel line fell by the same)")
         elif _v > _ftled[_k]:
             fail("FOOTER TRUTH", f"{_k} rose {_ftled[_k]} -> {_v}: new code must be on the footer technology (signed door, WebTransport primary with HTTP/3 fallback); the count only goes down")
         elif _v < _ftled[_k]:
@@ -920,6 +923,22 @@ try:
         warn("SIGNED DOORS K11.2", f"K11.2 open lines ({len(_k2open)} of {len(_k2ids)}): {', '.join(_k2open)}")
 except (OSError, KeyError, ValueError) as _e:
     fail("SIGNED DOORS K11.2", f"the K11.2 checklist could not be read: {_e}")
+
+# MTC WATCH (his 26 Dec 2026 11:50 word: "YEH REMINDER LAGA DO JIS DIN YEH TECHNOLOGY AYE GI SAB SE PEHLE ANEXOMAIL ADOPT KARAY GI"): until K2-18 is ok,
+# every commit prints the reminder: Merkle Tree Certificates (draft-ietf-plants-merkle-tree-certs) go first on every name of his server the day a CA
+# issues them; and from 1 Feb 2027 a commit FAILS while K2-19 (leaf keys off P-256, chain checked before Chrome's 15 Mar 2027 cut-off) is still open.
+try:
+    import datetime as _mdt
+    _mg = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    if _mg.get("BL-AWAM-K112-18", {}).get("status") != "ok":
+        warn("MTC WATCH", "Merkle Tree Certificates: Let's Encrypt aims for early February 2027, Google Trust Services test January 2027; the day one issues them they go first on anexomail.com, www, anexochat, commandcenteros, the founder name, mta-sts and openpgpkey (Caddy and the Rust edges)")
+    if _mg.get("BL-AWAM-K112-19", {}).get("status") != "ok":
+        if _mdt.date.today() >= _mdt.date(2027, 2, 1):
+            fail("MTC WATCH", "Chrome stops trusting chains with a P-256 CA key on 15 March 2027 and K2-19 (P-384 leaf keys, chain checked) is still open")
+        else:
+            warn("MTC WATCH", "K2-19: move the served certificate keys from P-256 to P-384 and check the chain before 15 March 2027 (gate fails from 1 Feb 2027)")
+except (OSError, ValueError, KeyError) as _e:
+    fail("MTC WATCH", f"the watch could not read the gate list: {_e}")
 
 # MANAGED DATABASE SAFE (his 25 Dec 2026 06:47 paste: E279 stopped on "permission denied to set parameter session_replication_role"; his database is
 # managed, the SQL role is not a superuser). From E279 every new E-file that sets replica mode in a selftest must catch insufficient_privilege around
@@ -1076,7 +1095,7 @@ except Exception as _e:
     fail("HUB DASHBOARD NO NEW CARD", f"the check could not run: {_e}")
 
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

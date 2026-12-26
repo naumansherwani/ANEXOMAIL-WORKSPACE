@@ -19,7 +19,16 @@ LEDGER = os.path.join(ROOT, "docs/claude/FOOTER-TRUTH.json")
 
 # doors that are not the awam workspace: the AI product (its own host, his 24 Dec word: never in awam) and the founder's own pages.
 # They are counted and SHOWN apart, never hidden, never mixed into the awam number (founder, awam, Hub never mixed).
+_FOUNDER_PROCS = set()
 OTHER_SIDES = ("ai", "aiBilling", "knowledge", "founder", "revenue", "admin")
+# K11.2 (his 26 Dec 2026 11:50 word: "AWAM AUR FOUNDER AUR HUB KABHI MIX NAHI HO SAKTAY FORERVER"): a founder procedure that carries an awam-looking
+# name (billing.markFounderReplySent, the founder reply queue) is named in docs/claude/state/K11-2-DOORS.json "founder_side" and counted with the
+# founder side, never in the awam kernel line. The gate lets the founder count rise ONLY by the doors so moved, and only when the awam count fell by them.
+def _founder_procs():
+    try:
+        return set(json.load(open(os.path.join(ROOT, "docs/claude/state/K11-2-DOORS.json"))).get("founder_side", {}).keys())
+    except (OSError, ValueError):
+        return set()
 
 def footer_lines():
     s = open(os.path.join(ROOT, "src/components/site/SiteFooter.tsx"), errors="ignore").read()
@@ -124,6 +133,8 @@ def files_without_proof():
     return n
 
 def measure():
+    global _FOUNDER_PROCS
+    _FOUNDER_PROCS = _founder_procs()
     pre, exact = signed_rules()
     unsigned, other, old_awam, old_chat, http_file, http_file_chat = set(), set(), 0, 0, 0, 0
     old_ai, ai_files = 0, 0
@@ -144,7 +155,7 @@ def measure():
             for m in re.findall(r"""\brpc(?:OrRest|Verified)?(?:<[^()]*?>)?\(\s*["'`]([a-z][A-Za-z0-9_.]*)["'`]""", text):
                 if m.startswith("chat.") or m.startswith("call."):
                     continue
-                if m.split(".")[0] in OTHER_SIDES:
+                if m.split(".")[0] in OTHER_SIDES or m in _FOUNDER_PROCS:
                     other.add(m)
                     continue
                 if m in exact or any(m.startswith(x) for x in pre):
@@ -153,7 +164,7 @@ def measure():
     wimse_src = open(os.path.join(ROOT, "server/rust/polar-payment/intentcheckout.rs"), errors="ignore").read()
     wimse_open = 0 if re.search(r'_\s*=>\s*"enforce"', wimse_src) else 1
     return {
-        "kernel_unsigned_doors": len(unsigned), "_unsigned_names": sorted(unsigned),
+        "kernel_unsigned_doors": len(unsigned), "_unsigned_names": sorted(unsigned), "_moved_to_founder": len(_FOUNDER_PROCS & other),
         "old_road_awam": old_awam, "http_only_file_roads": http_file, "wimse_not_enforced": wimse_open,
         "rule52_unproven": len(rule52_unproven()), "_rule52_names": rule52_unproven(),
         "other_side_unsigned_doors": len(other), "ai_product_old_road": old_ai, "anexochat_old_road": old_chat, "anexochat_http_only_file_roads": http_file_chat,

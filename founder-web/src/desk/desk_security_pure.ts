@@ -27,7 +27,7 @@ export function parseHealth(j: unknown): SecHealth | null {
   return { score: o.score as number | null, ok: o.ok, fail: o.fail, na: o.na, staff: o.staff, checks, spark: o.spark as (number | null)[], trend: o.trend as SecTrend };
 }
 export const TREND_WORDS: Record<SecTrend, string> = { up: "Better than 24 hours ago", steady: "Steady over 24 hours", down: "Worse than 24 hours ago", unknown: "No 24-hour history yet" };
-export const SCORE_NOTE = "The score is the weight of the checks that pass out of the checks that apply. A check with nobody to check is left out. It counts what the Desk can measure; it is not a certificate.";
+export const SCORE_NOTE = "The score is the weight of the checks that pass out of the checks that apply. A check with nobody to check is left out. It counts what the Resolution Hub can measure; it is not a certificate.";
 export const NOT_YOURS = "This is for people who manage staff.";
 export function scoreWords(s: SecHealth): string {
   if (s.score === null) return "Nothing to score yet.";

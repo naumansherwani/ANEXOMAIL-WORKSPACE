@@ -637,7 +637,7 @@ d877b5e41b7fb816165bf358d5704e2d48f5f49c0fcc0a44204a6a710816d927  awam/src/lib/a
 49f39c8d5f7cbd20b1c3a5cc13725d7d32d2527fda75d928b7ed2645f72cd7d0  awam/src/lib/awam-keys.ts
 8c29771dc977244b8210b191e9d697b4126333837fef33e617e00364da97ac29  awam/src/lib/basic-pro-skin-pure.test.ts
 57ed8f995b93e2b4890c6cca24445f122dc6d449b393f56cf59b55e9366104a2  awam/src/lib/basic-pro-skin-pure.ts
-ccd4b7d71257898938c6b6b3e953eb30be0f4c41c6e17f5800f28d79c1473c29  awam/src/lib/billing-platform.ts
+ef2cfcddb7904fb94d622d14fbf3097d4239f3d0b51eb31b66682bdf30946ad2  awam/src/lib/billing-platform.ts
 f8a353666a293b382a3ce68ce3172730f32d752d13bc8167282d473ee72c3bba  awam/src/lib/billing-policy-seats.test.ts
 d35772e11f710df88f2b163898c64d3481bbe318dbc7dbddbe1429a5cff719a6  awam/src/lib/billing-products-rust.test.ts
 1d58980ef690999cc681ce41060d6f30c5e96f305a47c387c71522755ec4e0ef  awam/src/lib/billing-rhythm.test.ts
@@ -736,6 +736,8 @@ f973f03401572251a827af044fcf60735afb5be9f32fa9206bea0c4028b16f74  awam/src/lib/e
 adfcffbb33979c2c918dd4d86d929e3f308aece2d8f154f55288d09bc95db78e  awam/src/lib/experience.ts
 0ceb310c152494f545f29e48151788b5610a7f8d813307f2cc46f2d209517bf5  awam/src/lib/expiry.ts
 e7543c590cc1df23a9c8bba501d53a428a5b896d85b8de5772925ee56a3b4d88  awam/src/lib/find-time.ts
+5787c250603547fa961a140886185bcc9616a9c2a4a0b017fd60361ef96d266f  awam/src/lib/founder-billing.test.ts
+7ad0160cc3dd9a5348e663323e5d34ce543572f1d02084110be66b9b839bae87  awam/src/lib/founder-billing.ts
 5d2056bdba0fb7f64951f612c137612e8e42c56e733b70d4593929314639818f  founder/src/lib/founder-plan.ts
 97c84be9c8b77baf528b96bafec538d617d363e7ed22aae704e022bc3f202dc7  founder/src/lib/founder-preview.ts
 c15873e975f5b5dd0555b232c46a340db021e2cfc5a913391ea84c9da5e7d592  founder/src/lib/founder.ts
@@ -1032,7 +1034,7 @@ fa473295e1810cc3537052b6c3edf2af2fef98885a62aa9e05450c2220f8ca45  founder/src/ro
 57165741540f605ff5c93d5ea6b3d98237b08aa25813ba7a7d7c9c0fe79e05c5  founder/src/routes/app.founder_.ai.studio.tsx
 8d36dd101f4fc3541595522728c91624df86dca81bb69d7be89bf3b45cb16e2e  founder/src/routes/app.founder_.ai.tsx
 d76d82881e92a4b8d378cba216b19765632366fca79e3cc6f05fdd6630412c9c  founder/src/routes/app.founder_.analytics.tsx
-66c2dc943a5fb57bbc3b01f3c0d92b8d6c9f1857896ffac09f7d9e1d2c866c0c  founder/src/routes/app.founder_.billing.tsx
+c3d427637d48f5aa8e0290b41aff09c28a778754f451cca94d376d369d1a7c66  founder/src/routes/app.founder_.billing.tsx
 bd3322c20d5841c5ecd8d6fee4b8b997b615c477ed822bdf4e1f73b0ceba9c8f  founder/src/routes/app.founder_.calls.tsx
 00e19e0b1f55902ef4d8439ce9736db3f10c8e2ec0ac615d2f98077590b6e266  founder/src/routes/app.founder_.crm.tsx
 a102d89e60ddcc497768157365b851780faadee329c220f3c816cd7f56b06cf4  founder/src/routes/app.founder_.integrations.tsx

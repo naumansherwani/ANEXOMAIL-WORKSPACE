@@ -75,11 +75,13 @@
   "signx.policy",
   "signx.token"
  ],
- "excluded": {
-  "billing.markFounderReplySent": "a FOUNDER door (/api/founder/support/replies/<id>/replied, the founder reply queue of billing-platform.ts), never an awam door; counted with the founder side, signed by the founder code; it stays counted in the awam kernel line until the founder reply queue leaves the awam code (the founder side is never signed by the awam engine, his separation law), so the target is 1"
- },
- "target_kernel_count": 1,
+ "excluded": {},
+ "target_kernel_count": 0,
  "his_decisions": {
-  "26 Dec 2026 11:17 PKT": "auth.session: WASM KERNEL BUILTIN CRPTOGRAPHY WITH SIGNATURES HTTPS/3 RUST TOKIO AXUM YEH TOH BUILTIN HAI ... YEH BASE HAI; billing: NO TOUCH KAHAN KA REH GAYA HAI ALREADY TUMNE IS KO GREEN KIYA HAI; perf.runQuery: YEH YEHI PE IS KO GREEN KERO"
+  "26 Dec 2026 11:17 PKT": "auth.session: WASM KERNEL BUILTIN CRPTOGRAPHY WITH SIGNATURES HTTPS/3 RUST TOKIO AXUM YEH TOH BUILTIN HAI ... YEH BASE HAI; billing: NO TOUCH KAHAN KA REH GAYA HAI ALREADY TUMNE IS KO GREEN KIYA HAI; perf.runQuery: YEH YEHI PE IS KO GREEN KERO",
+  "26 Dec 2026 11:50 PKT": "FIX KERO YEH LOOPHOLE GATES CHAIRMAN KA ORDER HAI YEH KAAM ZARURI HAI AWAM AUR FOUNDER AUR HUB KABHI MIX NAHI HO SAKTAY FORERVER SIRF APAS MAIN KISI KAAM KE LIYE JOD SAKAY HAIN; billing answers: YEH JAWAB MAIN JO SIGNATURE LENA HAI WOH ADVANCE RAKHO; perf.runQuery: IS TARTEEB MAIN GREEN KARAY GAY"
+ },
+ "founder_side": {
+  "billing.markFounderReplySent": "a FOUNDER door (the founder reply queue, /api/founder/support/replies/<id>/replied), called only from src/lib/founder-billing.ts for src/routes/app.founder_.billing.tsx; counted with the founder side, never signed by the awam engine (his 26 Dec 2026 11:50 word: AWAM AUR FOUNDER AUR HUB KABHI MIX NAHI HO SAKTAY FORERVER)"
  }
 }

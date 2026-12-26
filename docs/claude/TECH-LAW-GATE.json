@@ -25226,7 +25226,7 @@
   {
    "id": "BL-AWAM-K112-10",
    "file": "docs/claude/state/K11-2-DOORS.json",
-   "must": "\"target_kernel_count\": 1",
+   "must": "\"target_kernel_count\": 0",
    "status": "planned",
    "why": "K2-10 The 7 left doors are named with their reason in docs/claude/state/K11-2-DOORS.json (auth.session design, billing-sync 5 by his NO TOUCH word, perf.run. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x. Re-pointed 26 Dec 11:2x by his 11:17 decision: no door left, target 0."
   },
@@ -25278,6 +25278,34 @@
    "must": "P-256",
    "status": "planned",
    "why": "K2-17 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x."
+  },
+  {
+   "id": "BL-AWAM-K112-18",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "must": "MTC WATCH",
+   "status": "planned",
+   "why": "K2-18 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x."
+  },
+  {
+   "id": "BL-AWAM-K112-19",
+   "file": "docs/cursor-work/server/cert-chain-look.sh",
+   "must": "P-384",
+   "status": "planned",
+   "why": "K2-19 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x."
+  },
+  {
+   "id": "BL-AWAM-K112-20",
+   "file": "docs/cursor-work/server/cert-chain-look.sh",
+   "must": "CAA",
+   "status": "planned",
+   "why": "K2-20 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x."
+  },
+  {
+   "id": "BL-AWAM-K112-21",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "business_pro",
+   "status": "planned",
+   "why": "K2-21 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x."
   }
  ]
 }

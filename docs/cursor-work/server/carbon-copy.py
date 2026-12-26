@@ -41,7 +41,9 @@ SERVER_SIG_RENAMES = [
 ]
 UI = "founder-web/src/desk/"
 UI_RENAMES = [(r"DeskKeyLog", "FounderKeyLog"), (r"desk_keylog_pure", "keylog_pure"), (r"ADMIN DESK key directory screen", "FOUNDER key directory screen"), (r"ADMIN DESK company keys", "FOUNDER company keys"),
-    (r"This is for the owner of the Desk\.", "This is for the founder."), (r"\bthe Desk's\b", "the founder's"), (r"\bthe Desk\b", "the founder"), (r"\bDesk\b", "founder")]
+    (r"This is for the owner of the Desk\.", "This is for the founder."), (r"\bthe Desk's\b", "the founder's"), (r"\bthe Desk\b", "the founder"), (r"\bDesk\b", "founder"),
+    # his 26 Dec 2026 11:50 word: the Hub speaks of the Resolution Hub; the founder copy still speaks of the founder (never mixed)
+    (r"\bthe Resolution Hub's\b", "the founder's"), (r"\bthe Resolution Hub\b", "the founder"), (r"\bResolution Hub\b", "founder")]
 LAYERS = {  # layer -> {desk: [file or (file, first line, last line)], founder: file, renames: [(regex, replacement)]}
     "vault-pure": _ts("founder-web/src/desk/desk_vault_pure.ts", "founder-web/src/vault/vault_pure.ts"),
     "vault-doors": _ts("founder-web/src/desk/desk_vault.ts", "founder-web/src/vault/vault_api.ts"),
