@@ -15,6 +15,7 @@ remind() {
   python3 docs/cursor-work/server/qstate.py brief 2>/dev/null | grep -m1 "^NOW:" | cut -c1-300
   echo "PULL COMMAND ONCE (his 25 Dec 2026 09:28, in anger): every server command is written ONCE in a reply; when the install lines are listed, NOTHING is repeated at the end; when nothing is to be installed, NO command and NO install line at all (his 10:38 and 19:14). No AI word in awam replies (his 19:14). STRICT K ORDER: the next K step only after the one before is GREEN."
   echo "EVERY REPLY AFTER A COMMIT (his 26 Dec 2026 04:04, in anger): a DETAILED SUMMARY plus three tables in full: (1) the P SERIES BLUEPRINT with its six columns (Phase, Kaam, Haalat, GREEN hissa, Kya baqi hai, Loophole aur hone wala kaam) for P1..P12 from docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md, (2) the PACKAGE TABLE under its road heading 'WebTransport primary, HTTP/3 fallback' (python3 docs/cursor-work/server/package-table.py), (3) the AWAM BLUEPRINT IMPLEMENTATION ORDER rows of the work in hand. Never a short P-series line in place of the table."
+  echo "FULL P SERIES (his 26 Dec 2026 07:40): the P SERIES table in every reply is the WHOLE table with every sub-row: P7.1..P7.6, K11.1 with its V14 lines, P7-AUTH, P9.1..P9.4 and the K rows; never only P1..P12."
   echo "Read order after compaction: WORKING-NOW.md, RESUME-POINT.md, tech-contracts/CURRENT.md. Commit only via rec.sh."
 }
 case "${1:-}" in

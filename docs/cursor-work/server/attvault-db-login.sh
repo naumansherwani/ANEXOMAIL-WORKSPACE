@@ -28,8 +28,16 @@ REF="$(printf '%s' "$USERPART" | sed -nE 's#^postgres\.([a-z0-9]{20})$#\1#p')"
 [ -n "$REF" ] || REF="$(printf '%s' "$HOSTPART" | sed -nE 's#^db\.([a-z0-9]{20})\.supabase\.co$#\1#p')"
 [ -n "$REF" ] || { echo "FAIL: project ref not found in WORKING_URL (user or host); nothing changed"; exit 2; }
 
-ROLE_OK="$(psql "$WORKING_URL" -X -Atq -c "select count(*) from pg_roles where rolname = 'attach_vault_engine'" 2>/dev/null)"
-[ "$ROLE_OK" = 1 ] || { echo "FAIL: role attach_vault_engine not in the database: run the SQL line (E283) first; nothing changed"; exit 3; }
+# the role question is asked up to 4 times (the pooler can refuse a moment when it is busy); a refusal of the database itself is told as it is,
+# never as "role missing" (his 26 Dec 2026 07:40 paste: a misleading FAIL line after E283 had made the role)
+ROLE_OK=""; ROLE_ERR=""
+for t in 1 2 3 4; do
+  out="$(PGCONNECT_TIMEOUT=10 psql "$WORKING_URL" -X -Atq -c "select count(*) from pg_roles where rolname = 'attach_vault_engine'" 2>&1)"; rc=$?
+  if [ "$rc" -eq 0 ]; then ROLE_OK="$out"; break; fi
+  ROLE_ERR="$(printf '%s' "$out" | head -1 | sed -E 's#postgres(ql)?://[^ ]*#<address>#g; s#(password|host)=[^ ]*#\1=<hidden>#g; s#user "[^"]*"#user <hidden>#g; s#at "[^"]*" \([^)]*\)#at <host>#g' | cut -c1-140)"; sleep 3
+done
+if [ -z "$ROLE_OK" ]; then echo "   KEY COPY DIRECT ROAD: the database did not answer this time ($ROLE_ERR); nothing changed, the next WEB line tries again"; exit 0; fi
+[ "$ROLE_OK" = 1 ] || { echo "   KEY COPY DIRECT ROAD: waits for SQL E283 (the login role is not made yet); nothing changed"; exit 0; }
 
 hello(){ # $1 host $2 user $3 password -> prints the hello answer
   PGPASSWORD="$3" PGCONNECT_TIMEOUT=10 psql "host=$1 port=5432 dbname=postgres user=$2 sslmode=verify-full sslrootcert=$CAF application_name=anexomail-attvault-login" \

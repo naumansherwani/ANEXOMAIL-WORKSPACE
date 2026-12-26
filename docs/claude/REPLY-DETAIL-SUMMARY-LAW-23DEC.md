@@ -67,3 +67,7 @@ His words: "KSERIES KI TARTEEB KO MAT TODO. STRICT TARTEEB FOLLOW KERO".
 ## EVERY REPLY AFTER A COMMIT, THREE TABLES (his 26 Dec 2026 04:04 PKT word, STANDING)
 His words: "YEH QANOON THA KE DETAIL MAIN MUJHE SUMAARY DIYA KERO BLUWPRINT P SERIES KA JO KAAM KER RAHAY HO WOH BHI PACKAGE KE PLAN WEBTRANSPORT KI HEAADING KE SAATH NAHI MILA HAI GATE KO BOLO TUJHE YAAD KERWAYE."
 Every reply after a commit carries a detailed summary and, in full: (1) the P SERIES BLUEPRINT six-column table P1..P12, (2) the package table under its road heading "WebTransport primary, HTTP/3 fallback" (package-table.py), (3) the AWAM BLUEPRINT IMPLEMENTATION ORDER rows of the work in hand. A one-line P series is never enough. autoref.sh prints this before every message.
+
+## THE FULL P SERIES WITH ITS SUB-PHASES IN EVERY REPLY (his 26 Dec 2026 07:40 PKT word, STANDING)
+His words: "AUR PSERIES P7.1 P7.2 P7.3 MUHJEH JASIE PEHLE BLUEPRINT SEND KERO PURA KIYA KERO IS MAIN GATE JO BATAO COMMIT TAB HOGA".
+The P SERIES BLUEPRINT table of every reply after a commit is the WHOLE table of docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md, never shortened: P1..P12 AND every sub-row under them: P7.1, P7.2, P7.3, P7.4, P7.5, P7.6, the K11 rows (K11.1 with its V14 lines), P7-AUTH, P9.1, P9.2, P9.3, P9.4, and the K rows (K1..K11) with their state. A reply that shows only P1..P12 breaks this law.
