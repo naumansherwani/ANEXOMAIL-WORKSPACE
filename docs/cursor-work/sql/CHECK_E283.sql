@@ -50,4 +50,8 @@ union all select 'the install line is on the E225 system ledger (or that ledger 
        case when to_regclass('public.org_system_ledger225') is null or exists (select 1 from public.org_system_ledger225 where kind = 'vault.direct283') then 'OK' else 'FAIL' end
 union all select 'info: direct road ' || case when (public.attach_vault_direct_state283() ->> 'direct_only')::boolean then 'is the only road for the lock' else 'not proven yet' end
                  || ', good hellos 24h ' || coalesce(public.attach_vault_direct_state283() ->> 'good_24h', '0')
-                 || ', login ready ' || coalesce(public.attach_vault_direct_state283() ->> 'login_ready', 'false'), 'OK';
+                 || ', login ready ' || coalesce(public.attach_vault_direct_state283() ->> 'login_ready', 'false'), 'OK'
+union all select 'when the direct road is the only road, the HTTPS road can not write size or copy evidence',
+       case when not coalesce((select direct_only from public.attach_vault_direct_policy283 where id = 1), false)
+              or not exists (select 1 from pg_roles where rolname = 'service_role')
+              or not exists (select 1 from unnest(public.attach_vault_evidence_doors283()) f where has_function_privilege('service_role', f, 'execute')) then 'OK' else 'FAIL' end;

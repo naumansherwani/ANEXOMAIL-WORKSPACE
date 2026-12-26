@@ -242,6 +242,14 @@ language sql immutable set search_path = pg_catalog as $f$
                'public.attach_vault_read281(uuid,text,text,text)']
 $f$;
 
+-- the doors that WRITE size and copy evidence (V14-16, V14-17): once the direct road is the only road they leave the HTTPS road too, so a leaked HTTPS
+-- service key can never forge a rescale or a storage move record (audit of 26 Dec 2026 10:0x, his word "AUDIT KERO AGAR LOOPHOLE HO AUTOFIX KERO")
+create or replace function public.attach_vault_evidence_doors283() returns text[]
+language sql immutable set search_path = pg_catalog as $f$
+  select array['public.attach_vault_size_report283(text,text,integer,integer,integer,integer,integer)', 'public.attach_vault_move_put283(text,jsonb)',
+               'public.attach_vault_move_close283(text)']
+$f$;
+
 -- the TLS facts of the calling backend, read by the database (never told by the client)
 create or replace function public.attach_vault_tls283() returns jsonb
 language sql stable security definer set search_path = pg_catalog as $f$
@@ -289,15 +297,15 @@ begin
   if p.direct_only then
     -- keep it closed: a right given back by hand is taken away again
     if exists (select 1 from pg_roles where rolname = 'service_role') then
-      foreach f in array public.attach_vault_lock_doors283() loop
-        if has_function_privilege('service_role', f, 'execute') then execute format('revoke execute on function %s from service_role', f); end if;
+      foreach f in array public.attach_vault_lock_doors283() || public.attach_vault_evidence_doors283() loop
+        if to_regprocedure(f) is not null and has_function_privilege('service_role', f, 'execute') then execute format('revoke execute on function %s from service_role', f); end if;
       end loop;
     end if;
     return jsonb_build_object('ok', true, 'direct_only', true);
   end if;
   select count(*) into good from public.attach_vault_direct283 where outcome = 'good' and at > clock_timestamp() - make_interval(hours => p.window_hours);
   if good < p.need_hellos then return jsonb_build_object('ok', true, 'direct_only', false, 'good', good, 'need', p.need_hellos); end if;
-  foreach f in array public.attach_vault_lock_doors283() loop
+  foreach f in array public.attach_vault_lock_doors283() || public.attach_vault_evidence_doors283() loop
     execute format('grant execute on function %s to attach_vault_engine', f);
     if exists (select 1 from pg_roles where rolname = 'service_role') then execute format('revoke execute on function %s from service_role', f); end if;
   end loop;
@@ -613,6 +621,9 @@ begin
    where (select direct_only from public.attach_vault_direct_policy283 where id = 1)
      and exists (select 1 from unnest(public.attach_vault_lock_doors283()) f join pg_roles r on r.rolname = 'service_role' where has_function_privilege('service_role', f, 'execute'))
   union all
+  select 'the HTTPS road can still write size or copy evidence although the direct road is the only one', 1
+   where (select direct_only from public.attach_vault_direct_policy283 where id = 1)
+     and exists (select 1 from unnest(public.attach_vault_evidence_doors283()) f join pg_roles r on r.rolname = 'service_role' where has_function_privilege('service_role', f, 'execute'))  union all
   select 'the direct road chain is broken', 1 where not (public.attach_vault_direct_verify283() ->> 'ok')::boolean
   union all
   select 'the copy close chain is broken', 1 where not (public.attach_vault_close_verify283() ->> 'ok')::boolean
@@ -726,9 +737,16 @@ begin
     perform pg_temp.e283_ddl(format('grant execute on function %s to attach_vault_engine', f));
   end loop;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
-    foreach f in array array['public.attach_vault_size_report283(text,text,integer,integer,integer,integer,integer)', 'public.attach_vault_move_list283(text,uuid,text,integer)',
-                             'public.attach_vault_move_put283(text,jsonb)', 'public.attach_vault_move_close283(text)', 'public.attach_vault_direct_state283()', 'public.attach_vault_audit283()'] loop
+    foreach f in array array['public.attach_vault_move_list283(text,uuid,text,integer)', 'public.attach_vault_direct_state283()', 'public.attach_vault_audit283()'] loop
       perform pg_temp.e283_ddl(format('grant execute on function %s to service_role', f));
+    end loop;
+    -- the evidence doors stay on the HTTPS road only while the direct road has not proven itself; after that a re-run never gives them back
+    foreach f in array public.attach_vault_evidence_doors283() loop
+      if coalesce((select direct_only from public.attach_vault_direct_policy283 where id = 1), false) then
+        perform pg_temp.e283_ddl(format('revoke execute on function %s from service_role', f));
+      else
+        perform pg_temp.e283_ddl(format('grant execute on function %s to service_role', f));
+      end if;
     end loop;
   end if;
   if exists (select 1 from pg_roles where rolname = 'cp_lookup') then

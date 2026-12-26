@@ -248,14 +248,22 @@ language sql immutable set search_path = pg_catalog as $f$
                'public.attach_vault_read281(uuid,text,text,text)']
 $f$
 $s0017$;
-  execute $s0018$-- the TLS facts of the calling backend, read by the database (never told by the client)
+  execute $s0018$-- the doors that WRITE size and copy evidence (V14-16, V14-17): once the direct road is the only road they leave the HTTPS road too, so a leaked HTTPS
+-- service key can never forge a rescale or a storage move record (audit of 26 Dec 2026 10:0x, his word "AUDIT KERO AGAR LOOPHOLE HO AUTOFIX KERO")
+create or replace function public.attach_vault_evidence_doors283() returns text[]
+language sql immutable set search_path = pg_catalog as $f$
+  select array['public.attach_vault_size_report283(text,text,integer,integer,integer,integer,integer)', 'public.attach_vault_move_put283(text,jsonb)',
+               'public.attach_vault_move_close283(text)']
+$f$
+$s0018$;
+  execute $s0019$-- the TLS facts of the calling backend, read by the database (never told by the client)
 create or replace function public.attach_vault_tls283() returns jsonb
 language sql stable security definer set search_path = pg_catalog as $f$
   select jsonb_build_object('ssl', coalesce(s.ssl, false), 'version', s.version, 'cipher', s.cipher)
     from (select 1) one left join pg_stat_ssl s on s.pid = pg_backend_pid()
 $f$
-$s0018$;
-  execute $s0019$-- the pure rule: a hello is good only from the engine role, over TLS 1.3, with an AES-256-GCM or ChaCha20 cipher
+$s0019$;
+  execute $s0020$-- the pure rule: a hello is good only from the engine role, over TLS 1.3, with an AES-256-GCM or ChaCha20 cipher
 create or replace function public.attach_vault_hello_rule283(p_role text, p_ssl boolean, p_tls text, p_cipher text) returns text
 language sql immutable set search_path = pg_catalog as $f$
   select case when p_role <> 'attach_vault_engine' then 'refused_role'
@@ -263,8 +271,8 @@ language sql immutable set search_path = pg_catalog as $f$
               when coalesce(p_tls, '') <> 'TLSv1.3' or coalesce(p_cipher, '') not in ('TLS_AES_256_GCM_SHA384', 'TLS_CHACHA20_POLY1305_SHA256') then 'refused_old_tls'
               else 'good' end
 $f$
-$s0019$;
-  execute $s0020$-- the hello of the engine over the direct road: one chained line; when the road proved itself the switch closes the HTTPS road for the lock doors
+$s0020$;
+  execute $s0021$-- the hello of the engine over the direct road: one chained line; when the road proved itself the switch closes the HTTPS road for the lock doors
 create or replace function public.attach_vault_direct_hello283() returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare t jsonb := public.attach_vault_tls283(); last public.attach_vault_direct283; s bigint; at_now timestamptz := clock_timestamp(); outcome text;
@@ -285,8 +293,8 @@ begin
   return jsonb_build_object('ok', true, 'tls', t ->> 'version', 'cipher', t ->> 'cipher', 'direct_only', (sw ->> 'direct_only')::boolean);
 end
 $f$
-$s0020$;
-  execute $s0021$-- the switch: after need_hellos good hellos inside the window, the HTTPS service road loses the three lock doors BY ITSELF; it is never opened again by itself
+$s0021$;
+  execute $s0022$-- the switch: after need_hellos good hellos inside the window, the HTTPS service road loses the three lock doors BY ITSELF; it is never opened again by itself
 create or replace function public.attach_vault_direct_switch283() returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare p public.attach_vault_direct_policy283; good int; f text;
@@ -295,15 +303,15 @@ begin
   if p.direct_only then
     -- keep it closed: a right given back by hand is taken away again
     if exists (select 1 from pg_roles where rolname = 'service_role') then
-      foreach f in array public.attach_vault_lock_doors283() loop
-        if has_function_privilege('service_role', f, 'execute') then execute format('revoke execute on function %s from service_role', f); end if;
+      foreach f in array public.attach_vault_lock_doors283() || public.attach_vault_evidence_doors283() loop
+        if to_regprocedure(f) is not null and has_function_privilege('service_role', f, 'execute') then execute format('revoke execute on function %s from service_role', f); end if;
       end loop;
     end if;
     return jsonb_build_object('ok', true, 'direct_only', true);
   end if;
   select count(*) into good from public.attach_vault_direct283 where outcome = 'good' and at > clock_timestamp() - make_interval(hours => p.window_hours);
   if good < p.need_hellos then return jsonb_build_object('ok', true, 'direct_only', false, 'good', good, 'need', p.need_hellos); end if;
-  foreach f in array public.attach_vault_lock_doors283() loop
+  foreach f in array public.attach_vault_lock_doors283() || public.attach_vault_evidence_doors283() loop
     execute format('grant execute on function %s to attach_vault_engine', f);
     if exists (select 1 from pg_roles where rolname = 'service_role') then execute format('revoke execute on function %s from service_role', f); end if;
   end loop;
@@ -317,8 +325,8 @@ begin
   return jsonb_build_object('ok', true, 'direct_only', true, 'switched_now', true);
 end
 $f$
-$s0021$;
-  execute $s0022$create or replace function public.attach_vault_direct_verify283() returns jsonb
+$s0022$;
+  execute $s0023$create or replace function public.attach_vault_direct_verify283() returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $f$
 declare r public.attach_vault_direct283; prev public.attach_vault_direct283; n int := 0;
 begin
@@ -334,8 +342,8 @@ begin
   return jsonb_build_object('ok', true, 'lines', n);
 end
 $f$
-$s0022$;
-  execute $s0023$-- the state of the direct road (numbers only; the Hub may read it)
+$s0023$;
+  execute $s0024$-- the state of the direct road (numbers only; the Hub may read it)
 create or replace function public.attach_vault_direct_state283() returns jsonb
 language sql stable security definer set search_path = pg_catalog, public as $f$
   select jsonb_build_object('schema', 'e283.direct.v1',
@@ -349,8 +357,8 @@ language sql stable security definer set search_path = pg_catalog, public as $f$
     'chain', public.attach_vault_direct_verify283() -> 'ok')
     from public.attach_vault_direct_policy283 p where p.id = 1
 $f$
-$s0023$;
-  execute $s0024$-- the direct road day by day (the last 30 days): good hellos and each refusal reason (numbers only; the Hub may read it)
+$s0024$;
+  execute $s0025$-- the direct road day by day (the last 30 days): good hellos and each refusal reason (numbers only; the Hub may read it)
 create or replace function public.attach_vault_direct_days283(p_days int default 30) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $f$
 begin
@@ -363,8 +371,8 @@ begin
               from (select tls, cipher, count(*) as n from public.attach_vault_direct283 where at > now() - make_interval(days => p_days) group by 1, 2) y));
 end
 $f$
-$s0024$;
-  execute $s0025$-- what the direct road looked like at an earlier time, rebuilt from the chain that only grows (look back for support)
+$s0025$;
+  execute $s0026$-- what the direct road looked like at an earlier time, rebuilt from the chain that only grows (look back for support)
 create or replace function public.attach_vault_direct_as_of283(p_at timestamptz) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $f$
 declare p public.attach_vault_direct_policy283;
@@ -378,8 +386,8 @@ begin
     'last_good_before', (select max(at) from public.attach_vault_direct283 where outcome = 'good' and at <= p_at));
 end
 $f$
-$s0025$;
-  execute $s0026$-- the rule of the switch may be made STRICTER only (more hellos, a shorter window), through this door, dry run first, with its E225 line; never looser
+$s0026$;
+  execute $s0027$-- the rule of the switch may be made STRICTER only (more hellos, a shorter window), through this door, dry run first, with its E225 line; never looser
 create or replace function public.attach_vault_direct_policy_set283(p_need int, p_window_hours int, p_reason text, p_apply boolean default false) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare p public.attach_vault_direct_policy283;
@@ -398,8 +406,8 @@ begin
   return jsonb_build_object('ok', true, 'dry_run', false, 'need_hellos', p_need, 'window_hours', p_window_hours);
 end
 $f$
-$s0026$;
-  execute $s0027$-- 5) THE SIZE REPORT (V14-16): one wrapper door to AD86, so the engine needs no right in the Hub schema ----------------------------------------------------------------
+$s0027$;
+  execute $s0028$-- 5) THE SIZE REPORT (V14-16): one wrapper door to AD86, so the engine needs no right in the Hub schema ----------------------------------------------------------------
 create or replace function public.attach_vault_size_report283(p_place text, p_identity256 text, p_cores int, p_memory_gb int, p_disk_gb int, p_used_gb int, p_fs_gb int default null)
 returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare r jsonb;
@@ -410,8 +418,8 @@ begin
   return r;
 end
 $f$
-$s0027$;
-  execute $s0028$-- 6) THE COPY TO A NEW BACKUP STORAGE (V14-17) ---------------------------------------------------------------------------------------------------------------------------
+$s0028$;
+  execute $s0029$-- 6) THE COPY TO A NEW BACKUP STORAGE (V14-17) ---------------------------------------------------------------------------------------------------------------------------
 -- the next stored files that have no manifest line for this storage yet (keyset paging by org and hash)
 create or replace function public.attach_vault_move_list283(p_to256 text, p_after_org uuid default null, p_after_sha text default null, p_limit int default 200)
 returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $f$
@@ -428,8 +436,8 @@ begin
                        order by x.org_id, x.sha256 limit greatest(1, least(coalesce(p_limit, 200), 1000))) b));
 end
 $f$
-$s0028$;
-  execute $s0029$-- the engine reports a batch: a line is written only for a real stored file whose two hashes and sizes agree; everything else goes to the exception ledger
+$s0029$;
+  execute $s0030$-- the engine reports a batch: a line is written only for a real stored file whose two hashes and sizes agree; everything else goes to the exception ledger
 create or replace function public.attach_vault_move_put283(p_to256 text, p_rows jsonb) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare r jsonb; b record; ok_n int := 0; miss_n int := 0; why text;
@@ -465,8 +473,8 @@ begin
   return jsonb_build_object('ok', true, 'proven', ok_n, 'exceptions', miss_n);
 end
 $f$
-$s0029$;
-  execute $s0030$-- one chained close line (only when something changed since the last close of this storage)
+$s0030$;
+  execute $s0031$-- one chained close line (only when something changed since the last close of this storage)
 create or replace function public.attach_vault_close_note283(p_to text, p_done bigint, p_total bigint, p_bytes bigint, p_root text, p_complete boolean, p_reported boolean) returns bigint
 language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare last public.attach_vault_move_close283; same public.attach_vault_move_close283; n bigint; t timestamptz := clock_timestamp();
@@ -485,8 +493,8 @@ begin
   return n;
 end
 $f$
-$s0030$;
-  execute $s0031$-- the close chain verifies (SHA-256 AND SHA-512)
+$s0031$;
+  execute $s0032$-- the close chain verifies (SHA-256 AND SHA-512)
 create or replace function public.attach_vault_close_verify283() returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $f$
 declare r public.attach_vault_move_close283; prev public.attach_vault_move_close283; n int := 0;
@@ -503,15 +511,15 @@ begin
   return jsonb_build_object('ok', true, 'lines', n);
 end
 $f$
-$s0031$;
-  execute $s0032$-- the manifest leaves of one storage in order (one leaf per stored file: org, key, stored hash, size)
+$s0032$;
+  execute $s0033$-- the manifest leaves of one storage in order (one leaf per stored file: org, key, stored hash, size)
 create or replace function public.attach_vault_move_leaves283(p_to256 text) returns bytea[]
 language sql stable security definer set search_path = pg_catalog, public as $f$
   select coalesce(array_agg(public.attach_vault_leaf282('sha256', convert_to(m.org_id::text || '|' || m.sha256 || '|' || m.stored256 || '|' || m.bytes::text, 'UTF8'))
                             order by m.org_id, m.sha256), '{}') from public.attach_vault_move283 m where m.to256 = p_to256
 $f$
-$s0032$;
-  execute $s0033$-- RFC 9162 inclusion proof of ONE stored file inside the copy root of a storage (anybody holding the root can check one file without the whole list)
+$s0033$;
+  execute $s0034$-- RFC 9162 inclusion proof of ONE stored file inside the copy root of a storage (anybody holding the root can check one file without the whole list)
 create or replace function public.attach_vault_move_proof283(p_to256 text, p_org uuid, p_sha256 text) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $f$
 declare lv bytea[]; idx int; leaf bytea;
@@ -527,8 +535,8 @@ begin
     'path', (select coalesce(jsonb_agg(encode(p, 'hex') order by o), '[]'::jsonb) from unnest(public.attach_vault_path282('sha256', lv, idx)) with ordinality u(p, o)));
 end
 $f$
-$s0033$;
-  execute $s0034$-- the exceptions of a copy that are still open (a file that later got a proven manifest line is resolved, the exception line itself stays for ever)
+$s0034$;
+  execute $s0035$-- the exceptions of a copy that are still open (a file that later got a proven manifest line is resolved, the exception line itself stays for ever)
 create or replace function public.attach_vault_move_open_misses283(p_to256 text) returns jsonb
 language sql stable security definer set search_path = pg_catalog, public as $f$
   select jsonb_build_object('storage', left(p_to256, 12),
@@ -538,8 +546,8 @@ language sql stable security definer set search_path = pg_catalog, public as $f$
               and exists (select 1 from public.attach_vault_move283 m where m.to256 = e.to256 and m.org_id = e.org_id and m.sha256 = e.sha256)),
     'by_reason', (select coalesce(jsonb_object_agg(reason, n), '{}'::jsonb) from (select reason, count(*) as n from public.attach_vault_move_miss283 where to256 = p_to256 group by 1) r))
 $f$
-$s0034$;
-  execute $s0035$-- the progress of every copy (numbers only; the Hub may read it)
+$s0035$;
+  execute $s0036$-- the progress of every copy (numbers only; the Hub may read it)
 create or replace function public.attach_vault_move_state283() returns jsonb
 language sql stable security definer set search_path = pg_catalog, public as $f$
   select jsonb_build_object('schema', 'e283.move.v1',
@@ -551,8 +559,8 @@ language sql stable security definer set search_path = pg_catalog, public as $f$
                          from public.attach_vault_move283 m group by m.to256) x),
     'chain', public.attach_vault_close_verify283() -> 'ok')
 $f$
-$s0035$;
-  execute $s0036$-- the database checks coverage BY ITSELF, works out the RFC 9162 root over the manifest and only then reports to AD86
+$s0036$;
+  execute $s0037$-- the database checks coverage BY ITSELF, works out the RFC 9162 root over the manifest and only then reports to AD86
 create or replace function public.attach_vault_move_close283(p_to256 text) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare total bigint := 0; done bigint; bytes bigint; leaves bytea[]; root text; r jsonb;
@@ -571,8 +579,8 @@ begin
                             'reported', coalesce(r, jsonb_build_object('ok', false, 'why', case when done < total then 'not_complete' else 'ad86_not_installed' end)));
 end
 $f$
-$s0036$;
-  execute $s0037$-- 7) THE SECURITY MAILBOX (V14-18): notices go to security@anexomail.com; the Hub reads that folder (key copy notices only) --------------------------------------------
+$s0037$;
+  execute $s0038$-- 7) THE SECURITY MAILBOX (V14-18): notices go to security@anexomail.com; the Hub reads that folder (key copy notices only) --------------------------------------------
 create or replace function public.attach_vault_security_box283(p_limit int default 50) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $f$
 -- one envelope {schema, text, sha256, sha512}: `text` is EXACTLY the folder the database hashed, passed on byte for byte by the Control Plane and the Hub,
@@ -591,8 +599,8 @@ begin
                             'sha256', encode(sha256(convert_to(t, 'UTF8')), 'hex'), 'sha512', encode(sha512(convert_to(t, 'UTF8')), 'hex'));
 end
 $f$
-$s0037$;
-  execute $s0038$-- 8) CENSUS, DRIFT, SELF-AUDIT -------------------------------------------------------------------------------------------------------------------------------------------
+$s0038$;
+  execute $s0039$-- 8) CENSUS, DRIFT, SELF-AUDIT -------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.attach_vault_drift283() returns table (what text, n bigint)
 language plpgsql stable security definer set search_path = pg_catalog, public as $f$
 begin
@@ -619,6 +627,9 @@ begin
    where (select direct_only from public.attach_vault_direct_policy283 where id = 1)
      and exists (select 1 from unnest(public.attach_vault_lock_doors283()) f join pg_roles r on r.rolname = 'service_role' where has_function_privilege('service_role', f, 'execute'))
   union all
+  select 'the HTTPS road can still write size or copy evidence although the direct road is the only one', 1
+   where (select direct_only from public.attach_vault_direct_policy283 where id = 1)
+     and exists (select 1 from unnest(public.attach_vault_evidence_doors283()) f join pg_roles r on r.rolname = 'service_role' where has_function_privilege('service_role', f, 'execute'))  union all
   select 'the direct road chain is broken', 1 where not (public.attach_vault_direct_verify283() ->> 'ok')::boolean
   union all
   select 'the copy close chain is broken', 1 where not (public.attach_vault_close_verify283() ->> 'ok')::boolean
@@ -634,8 +645,8 @@ begin
   select 'the DDL guard is not ENABLE ALWAYS', 1 where exists (select 1 from pg_event_trigger where evtname in ('attach_vault_ddl283', 'attach_vault_ddl283_drop') and evtenabled <> 'A');
 end
 $f$
-$s0038$;
-  execute $s0039$create or replace function public.attach_vault_audit283() returns jsonb
+$s0039$;
+  execute $s0040$create or replace function public.attach_vault_audit283() returns jsonb
 language sql stable security definer set search_path = pg_catalog, public as $f$
   select jsonb_build_object('ok', not exists (select 1 from public.attach_vault_drift283()),
                             'drift', (select coalesce(jsonb_agg(jsonb_build_object('what', what, 'n', n)), '[]'::jsonb) from public.attach_vault_drift283()),
@@ -643,8 +654,8 @@ language sql stable security definer set search_path = pg_catalog, public as $f$
                             'moves', (select coalesce(jsonb_object_agg(to256, n), '{}'::jsonb) from (select left(to256, 12) as to256, count(*) as n from public.attach_vault_move283 group by 1) x),
                             'exceptions', (select count(*) from public.attach_vault_move_miss283))
 $f$
-$s0039$;
-  execute $s0040$-- the numbers of E283 in one answer for the Hub census (no address, no key, no path)
+$s0040$;
+  execute $s0041$-- the numbers of E283 in one answer for the Hub census (no address, no key, no path)
 create or replace function public.attach_vault_census283() returns jsonb
 language sql stable security definer set search_path = pg_catalog, public as $f$
   select jsonb_build_object('schema', 'e283.census.v1',
@@ -658,26 +669,26 @@ language sql stable security definer set search_path = pg_catalog, public as $f$
     'closes', (select count(*) from public.attach_vault_move_close283),
     'security_mailbox', exists (select 1 from public.attach_vault_mailto282 where address = 'security@anexomail.com'))
 $f$
-$s0040$;
-  execute $s0041$comment on function public.attach_vault_direct_hello283() is 'E283 V14-11: the hello of the engine over the direct road; TLS facts read by the database from pg_stat_ssl; one chained line; runs the switch.'
 $s0041$;
-  execute $s0042$comment on function public.attach_vault_direct_switch283() is 'E283 V14-11: after enough good hellos the HTTPS service road loses the three lock doors by itself; never opened again by itself.'
+  execute $s0042$comment on function public.attach_vault_direct_hello283() is 'E283 V14-11: the hello of the engine over the direct road; TLS facts read by the database from pg_stat_ssl; one chained line; runs the switch.'
 $s0042$;
-  execute $s0043$comment on function public.attach_vault_direct_state283() is 'E283 V14-11: the state of the direct road, numbers only (Hub may read).'
+  execute $s0043$comment on function public.attach_vault_direct_switch283() is 'E283 V14-11: after enough good hellos the HTTPS service road loses the three lock doors by itself; never opened again by itself.'
 $s0043$;
-  execute $s0044$comment on function public.attach_vault_size_report283(text,text,integer,integer,integer,integer,integer) is 'E283 V14-16: the size report of the server or the backup storage, handed to AD86 cp.rescale86_report.'
+  execute $s0044$comment on function public.attach_vault_direct_state283() is 'E283 V14-11: the state of the direct road, numbers only (Hub may read).'
 $s0044$;
-  execute $s0045$comment on function public.attach_vault_move_list283(text,uuid,text,integer) is 'E283 V14-17: the stored files still to copy to a new backup storage (keyset paging).'
+  execute $s0045$comment on function public.attach_vault_size_report283(text,text,integer,integer,integer,integer,integer) is 'E283 V14-16: the size report of the server or the backup storage, handed to AD86 cp.rescale86_report.'
 $s0045$;
-  execute $s0046$comment on function public.attach_vault_move_put283(text,jsonb) is 'E283 V14-17: one batch of copied files; a line only when both SHA-256 and both sizes agree; the rest goes to the exception ledger.'
+  execute $s0046$comment on function public.attach_vault_move_list283(text,uuid,text,integer) is 'E283 V14-17: the stored files still to copy to a new backup storage (keyset paging).'
 $s0046$;
-  execute $s0047$comment on function public.attach_vault_move_close283(text) is 'E283 V14-17: coverage checked by the database, RFC 9162 root over the manifest, then AD86 cp.rescale86_files_report; one chained close line.'
+  execute $s0047$comment on function public.attach_vault_move_put283(text,jsonb) is 'E283 V14-17: one batch of copied files; a line only when both SHA-256 and both sizes agree; the rest goes to the exception ledger.'
 $s0047$;
-  execute $s0048$comment on function public.attach_vault_move_proof283(text,uuid,text) is 'E283 V14-17: RFC 9162 inclusion proof of one stored file inside the copy root.'
+  execute $s0048$comment on function public.attach_vault_move_close283(text) is 'E283 V14-17: coverage checked by the database, RFC 9162 root over the manifest, then AD86 cp.rescale86_files_report; one chained close line.'
 $s0048$;
-  execute $s0049$comment on function public.attach_vault_security_box283(integer) is 'E283 V14-18: the security@anexomail.com folder of the Hub, key copy notices only.'
+  execute $s0049$comment on function public.attach_vault_move_proof283(text,uuid,text) is 'E283 V14-17: RFC 9162 inclusion proof of one stored file inside the copy root.'
 $s0049$;
-  execute $s0050$-- 9) DDL GUARD -------------------------------------------------------------------------------------------------------------------------------------------------------------
+  execute $s0050$comment on function public.attach_vault_security_box283(integer) is 'E283 V14-18: the security@anexomail.com folder of the Hub, key copy notices only.'
+$s0050$;
+  execute $s0051$-- 9) DDL GUARD -------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.attach_vault_guard283() returns event_trigger language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare r record;
 begin
@@ -696,8 +707,8 @@ begin
   end if;
 end
 $f$
-$s0050$;
-  execute $s0051$do $g$
+$s0051$;
+  execute $s0052$do $g$
 begin
   if not exists (select 1 from pg_event_trigger where evtname = 'attach_vault_ddl283') then
     begin
@@ -713,8 +724,8 @@ begin
   end if;
 end
 $g$
-$s0051$;
-  execute $s0052$-- 10) RIGHTS (after the last function): no client right; the engine login role gets the doors the engine uses; the HTTPS road keeps its doors until the switch ---------
+$s0052$;
+  execute $s0053$-- 10) RIGHTS (after the last function): no client right; the engine login role gets the doors the engine uses; the HTTPS road keeps its doors until the switch ---------
 do $r$
 declare f text; engine_doors text[] := array[
   'public.attach_vault_direct_hello283()', 'public.attach_vault_direct_state283()', 'public.attach_vault_size_report283(text,text,integer,integer,integer,integer,integer)',
@@ -740,9 +751,16 @@ begin
     perform pg_temp.e283_ddl(format('grant execute on function %s to attach_vault_engine', f));
   end loop;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
-    foreach f in array array['public.attach_vault_size_report283(text,text,integer,integer,integer,integer,integer)', 'public.attach_vault_move_list283(text,uuid,text,integer)',
-                             'public.attach_vault_move_put283(text,jsonb)', 'public.attach_vault_move_close283(text)', 'public.attach_vault_direct_state283()', 'public.attach_vault_audit283()'] loop
+    foreach f in array array['public.attach_vault_move_list283(text,uuid,text,integer)', 'public.attach_vault_direct_state283()', 'public.attach_vault_audit283()'] loop
       perform pg_temp.e283_ddl(format('grant execute on function %s to service_role', f));
+    end loop;
+    -- the evidence doors stay on the HTTPS road only while the direct road has not proven itself; after that a re-run never gives them back
+    foreach f in array public.attach_vault_evidence_doors283() loop
+      if coalesce((select direct_only from public.attach_vault_direct_policy283 where id = 1), false) then
+        perform pg_temp.e283_ddl(format('revoke execute on function %s from service_role', f));
+      else
+        perform pg_temp.e283_ddl(format('grant execute on function %s to service_role', f));
+      end if;
     end loop;
   end if;
   if exists (select 1 from pg_roles where rolname = 'cp_lookup') then
@@ -756,8 +774,8 @@ begin
   end if;
 end
 $r$
-$s0052$;
-  execute $s0053$-- the key copy notices go to the security mailbox (idempotent: only added when missing, through the E282 door, with its E225 line)
+$s0053$;
+  execute $s0054$-- the key copy notices go to the security mailbox (idempotent: only added when missing, through the E282 door, with its E225 line)
 do $m$
 begin
   if not exists (select 1 from public.attach_vault_mailto282 where address = 'security@anexomail.com') then
@@ -765,16 +783,16 @@ begin
   end if;
 end
 $m$
-$s0053$;
-  execute $s0054$-- the guard on again, ENABLE ALWAYS
+$s0054$;
+  execute $s0055$-- the guard on again, ENABLE ALWAYS
 do $on$
 begin
   if exists (select 1 from pg_event_trigger where evtname = 'attach_vault_ddl283') then execute 'alter event trigger attach_vault_ddl283 enable always'; end if;
   if exists (select 1 from pg_event_trigger where evtname = 'attach_vault_ddl283_drop') then execute 'alter event trigger attach_vault_ddl283_drop enable always'; end if;
 end
 $on$
-$s0054$;
-  execute $s0055$-- 11) THE INSTALL LINE on the E225 system ledger, once per body of this file
+$s0055$;
+  execute $s0056$-- 11) THE INSTALL LINE on the E225 system ledger, once per body of this file
 do $i$
 declare b text; h256 text; h512 text; seen boolean;
 begin
@@ -791,8 +809,8 @@ begin
   end if;
 end
 $i$
-$s0055$;
-  execute $s0056$-- 12) SELFTEST (rolled back) ------------------------------------------------------------------------------------------------------------------------------------------------
+$s0056$;
+  execute $s0057$-- 12) SELFTEST (rolled back) ------------------------------------------------------------------------------------------------------------------------------------------------
 do $st$
 declare facts int := 0; refused int := 0; j jsonb; o text; k int; to1 text := encode(sha256('E283 selftest storage'::bytea), 'hex'); org uuid := gen_random_uuid();
         s1 text := encode(sha256('E283 selftest file one'::bytea), 'hex'); s2 text := encode(sha256('E283 selftest file two'::bytea), 'hex'); has_store boolean;
@@ -933,9 +951,9 @@ begin
 exception when sqlstate 'P0E86' then null;
 end
 $st$
-$s0056$;
-  execute $s0057$select set_config('anexo.e283_install', 'off', false)
 $s0057$;
+  execute $s0058$select set_config('anexo.e283_install', 'off', false)
+$s0058$;
 end
 $one_e283$;
 select 'E283 installed in one statement' as result;
