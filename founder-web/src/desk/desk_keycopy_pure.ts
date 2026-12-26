@@ -145,7 +145,7 @@ export function parseHead(s: string | null): { size: number; root256: string } |
 
 /** His 26 Dec 2026 02:30 word: no backend text on the screen. Every sentence that comes from the database is shown through this filter; the sealed answer itself is never changed. */
 const PLAIN_WORDS: readonly [RegExp, string][] = [
-  [/\s*\((?:E|AD)\d{2,3}[^)]*\)/g, ""], [/\b(?:E|AD)\d{2,3}\b/g, "the system"], [/\bLV-\d+\b/g, "the next part"], [/\bdatabase\b/g, "system"], [/\bDatabase\b/g, "System"], [/\bregistry\b/g, "list"], [/Supabase Vault|Supabase project|Supabase/g, "the lock store"],
+  [/\s*\((?:E|AD)\d{2,3}[^)]*\)/g, ""], [/\b(?:E|AD)\d{2,3}\b/g, "the system"], [/\bLV-\d+\b/g, "the next part"], [/\bdatabase\b/g, "system"], [/\bDatabase\b/g, "System"], [/\bregistry\b/g, "list"], [/(?:\b[Tt]he )?(?:Supabase Vault|Supabase project|Supabase)/g, "the lock store"],
   [/Hetzner Storage Box|Storage Box/g, "backup storage"], [/Hetzner server/g, "your server"], [/\bHetzner\b/g, "your provider"], [/the Vault secret|Vault secret/g, "the lock"], [/\bVault\b/g, "lock store"],
   [/lock key/g, "lock"], [/\bledger\b/g, "record"], [/\bLedger\b/g, "Record"], [/engine machine/g, "key machine"], [/[Tt]he engine/g, "the system"], [/\bengine\b/g, "system"],
   [/\s*\(AES-256-GCM\)/g, ""], [/HMAC-SHA512|HMAC-SHA-512/g, "a hash-based secret"], [/SHA-256 AND SHA-512|SHA-256 and SHA-512/g, "two fingerprints"], [/Ed25519 AND ML-DSA-65|Ed25519 and ML-DSA-65/g, "two signatures"],

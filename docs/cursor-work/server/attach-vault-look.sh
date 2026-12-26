@@ -39,4 +39,12 @@ done | sort -u
 echo "== 2c. how the database name answers from here (IPv4 and IPv6 both matter for the restriction)"
 H="$(printf '%s' "$WORKING_URL" | sed -E 's#^postgres(ql)?://(.*@)?([^:/?@]+).*#\3#')"
 getent ahosts "$H" 2>/dev/null | awk '{print $1}' | sort -u | sed 's/^/   /'
+echo "== 3. the key copy notices to security@anexomail.com (his 26 Dec 2026 06:29 word): newest 6, state, tries and the last reason (no mail text)"
+psql "$WORKING_URL" -X -Atq -F ' | ' -c "select 'notice ' || alert_id, state, 'tries ' || tries, coalesce(why, '-'), to_char(queued_at at time zone 'Asia/Karachi', 'DD Mon HH24:MI') from public.attach_vault_mail282 order by id desc limit 6" 2>&1 | cut -c1-200 | sed 's/^/   /'
+psql "$WORKING_URL" -X -Atq -c "select 'recipients: ' || coalesce(string_agg(address, ', '), 'none') from public.attach_vault_mailto282" 2>&1 | sed 's/^/   /'
+echo "   the engine's own lines about the notices (last 6):"
+journalctl -u anexomail-rust --since "-3 hours" --no-pager 2>/dev/null | grep -E "key copy notice|attvault\] (direct road|server size|storage size|copy to the next)" | tail -6 | cut -c1-220 | sed 's/^/   /'
+echo "   does the mail server know the mailbox security@anexomail.com (read only):"
+for m in $(postconf -h virtual_mailbox_maps virtual_alias_maps 2>/dev/null | tr ', ' '\n\n' | grep -E '^[a-z]+:' ); do printf '   %s -> %s\n' "$m" "$(postmap -q security@anexomail.com "$m" 2>/dev/null || echo 'not found')"; done
+postconf -h mydestination virtual_mailbox_domains 2>/dev/null | sed 's/^/   postfix: /' | cut -c1-200
 echo "== done (nothing changed)"

@@ -34,3 +34,9 @@ describe("security@anexomail.com folder in the Security Vault", () => {
     expect(JSON.parse(key_copy_mailbox("00".repeat(32), "11", NOW, "not json")).why).toBe("shape");
   });
 });
+describe("plain words never double a word", () => {
+  test("the Supabase project becomes the lock store, once", () => {
+    expect(K.plain("Check the Supabase project; the engine retries by itself.")).toBe("Check the lock store; the system retries by itself.");
+    expect(K.plain("Supabase Vault not reachable")).toBe("The lock store not reachable");
+  });
+});
