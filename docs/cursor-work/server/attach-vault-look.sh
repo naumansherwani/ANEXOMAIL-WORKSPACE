@@ -45,6 +45,9 @@ q "select 'notice ' || alert_id, state, 'tries ' || tries, coalesce(why, '-'), t
 q "select 'recipients: ' || coalesce(string_agg(address, ', '), 'none') from public.attach_vault_mailto282" | sed 's/^/   /'
 q "select 'the Hub address row: ' || coalesce((select local_part || ' kind ' || kind || ' visibility ' || visibility from desk.fadm_address where local_part = 'security'), 'none')" | sed 's/^/   /'
 q "select 'direct road: good hellos 24h ' || (j->>'good_24h') || ', direct only ' || (j->>'direct_only') || ', HTTPS road still has the lock doors ' || (j->>'service_road_has_lock_doors') from (select public.attach_vault_direct_state283() j) x" | sed 's/^/   /'
+# his 26 Dec 2026 10:18 Supabase Network Restrictions (62.238.98.98/32 and 2a01:4f9:c014:5df6::/64): the newest hellos with their time in PKT,
+# so a good hello AFTER the save proves the direct road (IPv6) still reaches the database through the restriction
+q "select 'direct road hello at ' || to_char(at at time zone 'Asia/Karachi', 'DD Mon HH24:MI') || ' PKT: ' || outcome from public.attach_vault_direct283 order by at desc limit 3" | sed 's/^/   /'
 echo "   the services of this server named anexomail (to find the engine's log):"
 systemctl list-units --type=service --no-legend 2>/dev/null | awk '{print $1}' | grep -i anexomail | tr '\n' ' ' | sed 's/^/   /'; echo
 echo "   the engine's own key copy lines (last 8, any anexomail service):"
