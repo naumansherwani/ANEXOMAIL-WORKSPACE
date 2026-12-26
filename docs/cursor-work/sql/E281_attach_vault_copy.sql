@@ -953,8 +953,14 @@ begin
   perform pg_temp.e281_ok((public.attach_vault_verify281() ->> 'ok')::boolean, 'the ledger verifies (SHA-256 AND SHA-512)');
 
   begin
-    -- the whole story, only when Supabase Vault is present (it is on his database; the scratch copy uses a stand-in vault schema)
-    if public.attach_vault_present281() then
+    -- the whole story, only when Supabase Vault is present (it is on his database; the scratch copy uses a stand-in vault schema) AND the record is still
+    -- empty: on a live database the engine machine and its proven copy already exist (ATT-40 proven live 26 Dec 2026), so a second "first machine" would be
+    -- refused by the very rules this story proves (his 26 Dec 2026 07:17 paste from the Supabase editor). The rules stay proven by the facts and refusals
+    -- above and below; the story is skipped with a notice and nothing of the live record is touched (the whole selftest is rolled back anyway).
+    if public.attach_vault_present281() and (exists (select 1 from public.attach_vault_machine281) or exists (select 1 from public.attach_vault_copy281)) then
+      raise notice 'E281 selftest: the record already holds a machine or a copy (live), so the first-machine story is skipped; the rules are proven by the facts and refusals';
+    end if;
+    if public.attach_vault_present281() and not exists (select 1 from public.attach_vault_machine281) and not exists (select 1 from public.attach_vault_copy281) then
       perform set_config('anexo.e281_clock', base::text, true);
       v := public.attach_vault_enroll281(sec, 'first engine machine of this server');
       perform pg_temp.e281_ok((v ->> 'ok')::boolean and (v ->> 'hold_minutes')::int = 0, 'first machine without a copy has no hold');
