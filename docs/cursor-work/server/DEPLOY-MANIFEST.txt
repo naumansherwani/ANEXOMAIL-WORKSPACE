@@ -1258,7 +1258,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md b8d6b4329a516d5f
 docs/claude/RESUME-POINT.md 229f6bd5b1cd5889
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json a9916be7f46a351c
+docs/claude/TECH-LAW-GATE.json e7db2704db49fd17
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1812,6 +1812,6 @@ founder-web/src/desk/desk_keycopy_mailbox.test.tsx c44618ad109e5192
 docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md 8a8021eb0289b486
 src/lib/about-words.test.ts 70bda7f4c583640c
 docs/cursor-work/server/security-mailbox-on.sh 2063b31d3ce985e5
-docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md cac33d979218148c
-docs/claude/state/K11-2-DOORS.json 5b9b7373b91f6d1b
-docs/claude/state/K11-2-IDS.json 0b39a400feebed5e
+docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md 3418fc92e9de20e3
+docs/claude/state/K11-2-DOORS.json 0464f8c4d50d65c3
+docs/claude/state/K11-2-IDS.json 3ab8ac7a2e7484d2

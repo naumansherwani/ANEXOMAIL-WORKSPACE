@@ -52,7 +52,13 @@
   "signx.phones.add",
   "billing.state",
   "billing.stateHealth",
-  "support.sla"
+  "support.sla",
+  "auth.session",
+  "billing.changePlan",
+  "billing.portal",
+  "billing.previewChange",
+  "billing.saveTax",
+  "perf.runQuery"
  ],
  "public": [
   "booking.public.book",
@@ -70,13 +76,10 @@
   "signx.token"
  ],
  "excluded": {
-  "auth.session": "read on every page load, must answer even when a browser has no kernel (ansign_core.rs design); HIS WORD NEEDED to sign it with a plain fallback",
-  "billing.changePlan": "billing-sync, his NO TOUCH word",
-  "billing.portal": "billing-sync, his NO TOUCH word",
-  "billing.previewChange": "billing-sync, his NO TOUCH word",
-  "billing.saveTax": "billing-sync, his NO TOUCH word",
-  "billing.markFounderReplySent": "billing-sync, his NO TOUCH word",
-  "perf.runQuery": "no Rust door yet; it moves to Rust in K11.3 and is signed there"
+  "billing.markFounderReplySent": "a FOUNDER door (/api/founder/support/replies/<id>/replied, the founder reply queue of billing-platform.ts), never an awam door; counted with the founder side, signed by the founder code; it stays counted in the awam kernel line until the founder reply queue leaves the awam code (the founder side is never signed by the awam engine, his separation law), so the target is 1"
  },
- "target_kernel_count": 7
+ "target_kernel_count": 1,
+ "his_decisions": {
+  "26 Dec 2026 11:17 PKT": "auth.session: WASM KERNEL BUILTIN CRPTOGRAPHY WITH SIGNATURES HTTPS/3 RUST TOKIO AXUM YEH TOH BUILTIN HAI ... YEH BASE HAI; billing: NO TOUCH KAHAN KA REH GAYA HAI ALREADY TUMNE IS KO GREEN KIYA HAI; perf.runQuery: YEH YEHI PE IS KO GREEN KERO"
+ }
 }

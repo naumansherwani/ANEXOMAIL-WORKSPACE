@@ -25226,9 +25226,9 @@
   {
    "id": "BL-AWAM-K112-10",
    "file": "docs/claude/state/K11-2-DOORS.json",
-   "must": "\"target_kernel_count\": 7",
+   "must": "\"target_kernel_count\": 1",
    "status": "planned",
-   "why": "K2-10 The 7 left doors are named with their reason in docs/claude/state/K11-2-DOORS.json (auth.session design, billing-sync 5 by his NO TOUCH word, perf.run. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+   "why": "K2-10 The 7 left doors are named with their reason in docs/claude/state/K11-2-DOORS.json (auth.session design, billing-sync 5 by his NO TOUCH word, perf.run. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x. Re-pointed 26 Dec 11:2x by his 11:17 decision: no door left, target 0."
   },
   {
    "id": "BL-AWAM-K112-11",
@@ -25243,6 +25243,41 @@
    "must": "LIVE PROOF K11.2:",
    "status": "planned",
    "why": "K2-12 Live proof in my own Chrome tab: a session door and a public door answer with x-ax-sig, the kernel accepts them, no Data unavailable on Account, Booki. his 26 Dec 2026 10:35 word: \"K11.2 SHURU KERO ... GATES KO PHASE KA LIST DI GATES APPROVED KARAY GAY\". PLANNED 26 Dec 2026 10:4x."
+  },
+  {
+   "id": "BL-AWAM-K112-13",
+   "file": "server/rust/perfq_glue.rs",
+   "must": "pub async fn perf_run_query(",
+   "status": "planned",
+   "why": "K2-13 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x."
+  },
+  {
+   "id": "BL-AWAM-K112-14",
+   "file": "server/rust/ansign_core.rs",
+   "must": "\"/rpc/auth.session\"",
+   "status": "planned",
+   "why": "K2-14 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x."
+  },
+  {
+   "id": "BL-AWAM-K112-15",
+   "file": "server/rust/ansign_core.rs",
+   "must": "\"/rpc/billing.saveTax\"",
+   "status": "planned",
+   "why": "K2-15 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x."
+  },
+  {
+   "id": "BL-AWAM-K112-16",
+   "file": "docs/claude/TECH-STACK-REGISTRY.json",
+   "must": "k11-2-signed-doors",
+   "status": "planned",
+   "why": "K2-16 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x."
+  },
+  {
+   "id": "BL-AWAM-K112-17",
+   "file": "docs/cursor-work/server/cert-chain-look.sh",
+   "must": "P-256",
+   "status": "planned",
+   "why": "K2-17 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x."
   }
  ]
 }
