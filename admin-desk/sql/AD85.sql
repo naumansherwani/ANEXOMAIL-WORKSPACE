@@ -30,22 +30,27 @@
 --   5b. The anchors: every install writes the size and the head of the ledger into its own chained line; the drift census works them out again for ever.
 --   6. Walls ENABLE ALWAYS, FORCE ROW LEVEL SECURITY with a RESTRICTIVE deny, append-only install ledger with SHA-256 AND SHA-512, DDL guard, drift census, self-audit, rights after the last function,
 --      a property proof over every pair of tree sizes, known-answer tests, refusals, all rolled back.
-
-create schema if not exists cp;
-do $$ begin if not exists (select 1 from pg_roles where rolname = 'cp_lookup') then create role cp_lookup nologin; end if; end $$;
-do $$ begin
+-- ONE STATEMENT INSTALL (his 26 Dec 2026 05:15 word): every statement of this file runs in order inside the ONE DO block below,
+-- so the install switch and the helpers live for the whole run in every road (Supabase SQL editor, psql, the Hub SQL line).
+do $one_ad85$
+begin
+  execute $s0001$create schema if not exists cp
+$s0001$;
+  execute $s0002$do $$ begin if not exists (select 1 from pg_roles where rolname = 'cp_lookup') then create role cp_lookup nologin; end if; end $$
+$s0002$;
+  execute $s0003$do $$ begin
   if to_regprocedure('cp.attach_vault()') is null or to_regprocedure('cp.attach_vault_as_of(timestamp with time zone)') is null or to_regprocedure('cp.attach_vault_alerts(integer)') is null then
     raise exception 'AD85 needs AD84 on the awam database first (the Hub SQL line runs AD84, then AD85)';
   end if;
   if to_regclass('public.attach_vault_ledger281') is null or to_regprocedure('public.attach_vault_hmac512_281(bytea,bytea)') is null then
     raise exception 'AD85 needs E281 on the awam database first (the awam SQL line runs it)';
   end if;
-end $$;
-
--- the install switch: walls and the DDL guard let changes pass only while this file runs
-select set_config('anexo.ad85_install', 'on', false);
-
--- ROOT FIX (his 26 Dec 2026 04:44 word, "ROOT SE FIX KERO SUPABASE SQL FAILED HAI"): the DDL guard of the last install is switched off for this run by its owner,
+end $$
+$s0003$;
+  execute $s0004$-- the install switch: walls and the DDL guard let changes pass only while this file runs
+select set_config('anexo.ad85_install', 'on', false)
+$s0004$;
+  execute $s0005$-- ROOT FIX (his 26 Dec 2026 04:44 word, "ROOT SE FIX KERO SUPABASE SQL FAILED HAI"): the DDL guard of the last install is switched off for this run by its owner,
 -- so no change of this file can be stopped by a guard that does not see the install switch (his Supabase editor did not keep it); ALTER EVENT TRIGGER is never
 -- seen by an event trigger. Section 12 switches both guards on again, ENABLE ALWAYS, and the CHECK file proves it.
 do $off$
@@ -54,9 +59,9 @@ begin
   if exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85_drop') then execute 'alter event trigger key_copy_ddl85_drop disable'; end if;
 exception when insufficient_privilege then raise notice 'AD85: this role does not own the DDL guard; the install switch is used instead';
 end
-$off$;
-
--- catalog race helper (the E275 lesson): wait and try again on "tuple concurrently updated", raise every other error at once
+$off$
+$s0005$;
+  execute $s0006$-- catalog race helper (the E275 lesson): wait and try again on "tuple concurrently updated", raise every other error at once
 create or replace function pg_temp.ad85_ddl(p_sql text) returns void language plpgsql as $f$
 declare tries int := 0;
 begin
@@ -74,32 +79,32 @@ begin
     end;
   end loop;
 end
-$f$;
-
--- 1) THE MERKLE TREE OF THE LEDGER (RFC 9162 section 2.1), SHA-256 AND SHA-512 ---------------------------------------------------------------------------------
+$f$
+$s0006$;
+  execute $s0007$-- 1) THE MERKLE TREE OF THE LEDGER (RFC 9162 section 2.1), SHA-256 AND SHA-512 ---------------------------------------------------------------------------------
 -- A leaf is one E281 ledger line: its number and both of its chain hashes. The line hashes already cover the time, the kind, the version, the detail and the line before, so no detail is needed here.
 create or replace function cp.key_copy_leaf_data85(p_seq bigint, p_row256 text, p_row512 text) returns bytea
 language sql immutable set search_path = pg_catalog as $f$
   select convert_to('anexo-key-copy-line-v1|' || p_seq::text || '|' || p_row256 || '|' || p_row512, 'UTF8')
-$f$;
-
-create or replace function cp.key_copy_h85(p_alg text, p_data bytea) returns bytea
+$f$
+$s0007$;
+  execute $s0008$create or replace function cp.key_copy_h85(p_alg text, p_data bytea) returns bytea
 language sql immutable strict set search_path = pg_catalog as $f$
   select case p_alg when 'sha256' then sha256(p_data) when 'sha512' then sha512(p_data) end
-$f$;
-
--- RFC 9162: a leaf hash starts with 0x00 and a node hash with 0x01, so a node can never be passed off as a leaf (second preimage)
+$f$
+$s0008$;
+  execute $s0009$-- RFC 9162: a leaf hash starts with 0x00 and a node hash with 0x01, so a node can never be passed off as a leaf (second preimage)
 create or replace function cp.key_copy_leaf85(p_alg text, p_data bytea) returns bytea
 language sql immutable strict set search_path = pg_catalog, cp as $f$
   select cp.key_copy_h85(p_alg, '\x00'::bytea || p_data)
-$f$;
-
-create or replace function cp.key_copy_node85(p_alg text, p_left bytea, p_right bytea) returns bytea
+$f$
+$s0009$;
+  execute $s0010$create or replace function cp.key_copy_node85(p_alg text, p_left bytea, p_right bytea) returns bytea
 language sql immutable strict set search_path = pg_catalog, cp as $f$
   select cp.key_copy_h85(p_alg, '\x01'::bytea || p_left || p_right)
-$f$;
-
--- the whole tree as a map "level:index" -> hex, worked out level by level; the last node of an odd level is carried up unchanged, which gives exactly the RFC 9162 tree head
+$f$
+$s0010$;
+  execute $s0011$-- the whole tree as a map "level:index" -> hex, worked out level by level; the last node of an odd level is carried up unchanged, which gives exactly the RFC 9162 tree head
 create or replace function cp.key_copy_tree85(p_leaves bytea[], p_alg text) returns jsonb
 language plpgsql immutable set search_path = pg_catalog, cp as $f$
 declare cur bytea[] := coalesce(p_leaves, '{}'); nxt bytea[]; n bigint := coalesce(array_length(p_leaves, 1), 0); l int := 0; i int; m int; map jsonb := '{}'::jsonb; part jsonb;
@@ -122,9 +127,9 @@ begin
   end loop;
   return jsonb_build_object('size', n, 'root', encode(cur[1], 'hex'), 'map', map);
 end
-$f$;
-
--- the head of the leaves from p_from up to (not including) p_to; every range the proofs ask for starts on its own power of two, so it is one node of the map
+$f$
+$s0011$;
+  execute $s0012$-- the head of the leaves from p_from up to (not including) p_to; every range the proofs ask for starts on its own power of two, so it is one node of the map
 create or replace function cp.key_copy_range85(p_tree jsonb, p_from bigint, p_to bigint) returns text
 language plpgsql immutable strict set search_path = pg_catalog as $f$
 declare l int := 0; w bigint := p_to - p_from; r text;
@@ -136,9 +141,9 @@ begin
   if r is null then raise exception 'AD85: the tree has no node for this range (refused)' using errcode = '22023'; end if;
   return r;
 end
-$f$;
-
--- 2) INCLUSION PROOF (RFC 9162 2.1.3.1) and its check (2.1.3.2) ----------------------------------------------------------------------------------------------
+$f$
+$s0012$;
+  execute $s0013$-- 2) INCLUSION PROOF (RFC 9162 2.1.3.1) and its check (2.1.3.2) ----------------------------------------------------------------------------------------------
 create or replace function cp.key_copy_inclusion85(p_tree jsonb, p_index bigint) returns text[]
 language plpgsql immutable strict set search_path = pg_catalog as $f$
 declare fn bigint := p_index; sn bigint := (p_tree ->> 'size')::bigint - 1; l int := 0; path text[] := '{}';
@@ -152,9 +157,9 @@ begin
   end loop;
   return path;
 end
-$f$;
-
-create or replace function cp.key_copy_inclusion_ok85(p_alg text, p_leaf text, p_index bigint, p_size bigint, p_path text[], p_root text) returns boolean
+$f$
+$s0013$;
+  execute $s0014$create or replace function cp.key_copy_inclusion_ok85(p_alg text, p_leaf text, p_index bigint, p_size bigint, p_path text[], p_root text) returns boolean
 language plpgsql immutable strict set search_path = pg_catalog, cp as $f$
 declare fn bigint := p_index; sn bigint := p_size - 1; r bytea := decode(p_leaf, 'hex'); p text;
 begin
@@ -171,9 +176,9 @@ begin
   end loop;
   return sn = 0 and encode(r, 'hex') = p_root;
 end
-$f$;
-
--- 3) CONSISTENCY PROOF (RFC 9162 2.1.4.1, SUBPROOF) and its check (2.1.4.2) ------------------------------------------------------------------------------------
+$f$
+$s0014$;
+  execute $s0015$-- 3) CONSISTENCY PROOF (RFC 9162 2.1.4.1, SUBPROOF) and its check (2.1.4.2) ------------------------------------------------------------------------------------
 create or replace function cp.key_copy_subproof85(p_tree jsonb, p_m bigint, p_from bigint, p_to bigint, p_whole boolean) returns text[]
 language plpgsql immutable strict set search_path = pg_catalog, cp as $f$
 declare w bigint := p_to - p_from; k bigint := 1;
@@ -187,9 +192,9 @@ begin
   end if;
   return cp.key_copy_subproof85(p_tree, p_m - k, p_from + k, p_to, false) || cp.key_copy_range85(p_tree, p_from, p_from + k);
 end
-$f$;
-
-create or replace function cp.key_copy_consistency85(p_tree jsonb, p_old bigint) returns text[]
+$f$
+$s0015$;
+  execute $s0016$create or replace function cp.key_copy_consistency85(p_tree jsonb, p_old bigint) returns text[]
 language plpgsql immutable strict set search_path = pg_catalog, cp as $f$
 declare n bigint := (p_tree ->> 'size')::bigint;
 begin
@@ -197,9 +202,9 @@ begin
   if p_old = n then return '{}'::text[]; end if;
   return cp.key_copy_subproof85(p_tree, p_old, 0, n, true);
 end
-$f$;
-
-create or replace function cp.key_copy_consistency_ok85(p_alg text, p_first bigint, p_second bigint, p_root1 text, p_root2 text, p_path text[]) returns boolean
+$f$
+$s0016$;
+  execute $s0017$create or replace function cp.key_copy_consistency_ok85(p_alg text, p_first bigint, p_second bigint, p_root1 text, p_root2 text, p_path text[]) returns boolean
 language plpgsql immutable strict set search_path = pg_catalog, cp as $f$
 declare fn bigint; sn bigint; fr bytea; sr bytea; path text[] := p_path; i int; c bytea;
 begin
@@ -225,29 +230,29 @@ begin
   end loop;
   return sn = 0 and encode(fr, 'hex') = p_root1 and encode(sr, 'hex') = p_root2;
 end
-$f$;
-
--- 4) THE LEDGER AS A TREE AND ITS CHECKPOINT ---------------------------------------------------------------------------------------------------------------------
+$f$
+$s0017$;
+  execute $s0018$-- 4) THE LEDGER AS A TREE AND ITS CHECKPOINT ---------------------------------------------------------------------------------------------------------------------
 create or replace function cp.key_copy_ledger_leaves85(p_alg text, p_upto timestamptz default null) returns bytea[]
 language sql stable security definer set search_path = pg_catalog, cp as $f$
   select coalesce(array_agg(cp.key_copy_leaf85(p_alg, cp.key_copy_leaf_data85(l.seq, l.row256, l.row512)) order by l.seq), '{}')
     from public.attach_vault_ledger281 l
    where p_upto is null or l.seq <= coalesce((select max(x.seq) from public.attach_vault_ledger281 x where x.at <= p_upto), 0)
-$f$;
-
--- C2SP tlog-checkpoint: origin, size, base64 root, each on its own line. The Hub signs the whole answer that carries this text with Ed25519 AND ML-DSA-65.
+$f$
+$s0018$;
+  execute $s0019$-- C2SP tlog-checkpoint: origin, size, base64 root, each on its own line. The Hub signs the whole answer that carries this text with Ed25519 AND ML-DSA-65.
 create or replace function cp.key_copy_checkpoint_text85(p_size bigint, p_root256 text) returns text
 language sql immutable strict set search_path = pg_catalog as $f$
   select 'anexomail.com/attachment-key-copy' || E'\n' || p_size::text || E'\n' || translate(encode(decode(p_root256, 'hex'), 'base64'), E'\n', '') || E'\n'
-$f$;
-
--- THE SHORT MARK for the second channel: the first 16 hex characters of the head in four groups, easy to read aloud. The card and the look line on the server show the same number and the same mark.
+$f$
+$s0019$;
+  execute $s0020$-- THE SHORT MARK for the second channel: the first 16 hex characters of the head in four groups, easy to read aloud. The card and the look line on the server show the same number and the same mark.
 create or replace function cp.key_copy_mark85(p_root256 text) returns text
 language sql immutable strict set search_path = pg_catalog as $f$
   select upper(substr(p_root256, 1, 4) || ' ' || substr(p_root256, 5, 4) || ' ' || substr(p_root256, 9, 4) || ' ' || substr(p_root256, 13, 4))
-$f$;
-
--- 5) THE BENCHMARK AS DATA -----------------------------------------------------------------------------------------------------------------------------------------
+$f$
+$s0020$;
+  execute $s0021$-- 5) THE BENCHMARK AS DATA -----------------------------------------------------------------------------------------------------------------------------------------
 -- stage 'now'    = the code of this row is in the database today; its probe must be true, otherwise the row is shown as broken
 -- stage 'engine' = the engine half (LV-14) does it; the row turns live by itself when its probe sees the work in the ledger
 -- stage 'card'   = the card itself does it in the browser (both signatures, both fingerprints, the growth proof); the kernel proves it at every look
@@ -269,10 +274,11 @@ create table if not exists cp.key_copy_bench85 (
   constraint key_copy_bench85_source check (source ~ '^https://[a-z0-9.-]+/'),
   constraint key_copy_bench85_stage  check (stage in ('now', 'engine', 'card')),
   constraint key_copy_bench85_probe  check (probe ~ '^[a-z_]{4,40}$')
-);
-comment on table cp.key_copy_bench85 is 'AD85: the benchmark against Bitcoin key custody (B-1 to B-19). A row is shown Live only when its probe is true now; nobody can type Live.';
-
--- 6) THE FOOTER PROMISE AS DATA ------------------------------------------------------------------------------------------------------------------------------------
+)
+$s0021$;
+  execute $s0022$comment on table cp.key_copy_bench85 is 'AD85: the benchmark against Bitcoin key custody (B-1 to B-19). A row is shown Live only when its probe is true now; nobody can type Live.'
+$s0022$;
+  execute $s0023$-- 6) THE FOOTER PROMISE AS DATA ------------------------------------------------------------------------------------------------------------------------------------
 create table if not exists cp.key_copy_footer85 (
   id          int primary key,
   line_name   text not null,
@@ -284,10 +290,11 @@ create table if not exists cp.key_copy_footer85 (
   constraint key_copy_footer85_needle check (length(btrim(needle)) between 3 and 120 and needle !~* 'http/2|http/1'),
   constraint key_copy_footer85_how    check (length(btrim(how)) between 10 and 300),
   constraint key_copy_footer85_one    unique (line_name, needle)
-);
-comment on table cp.key_copy_footer85 is 'AD85: which awam footer line each part of the key copy card stands on; compared with the real footer record (E275 transport_footer275).';
-
--- 7) THE INSTALL LEDGER (APPEND-ONLY, SHA-256 AND SHA-512, worked out by the database when written) -----------------------------------------------------------------
+)
+$s0023$;
+  execute $s0024$comment on table cp.key_copy_footer85 is 'AD85: which awam footer line each part of the key copy card stands on; compared with the real footer record (E275 transport_footer275).'
+$s0024$;
+  execute $s0025$-- 7) THE INSTALL LEDGER (APPEND-ONLY, SHA-256 AND SHA-512, worked out by the database when written) -----------------------------------------------------------------
 create table if not exists cp.key_copy_install85 (
   seq      bigint primary key,
   at       timestamptz not null default now(),
@@ -302,16 +309,17 @@ create table if not exists cp.key_copy_install85 (
   constraint key_copy_install85_anchor check (led_size >= 0 and led_root ~ '^[0-9a-f]{64}$'),
   constraint key_copy_install85_hex  check (body256 ~ '^[0-9a-f]{64}$' and body512 ~ '^[0-9a-f]{128}$' and row256 ~ '^[0-9a-f]{64}$' and row512 ~ '^[0-9a-f]{128}$'),
   constraint key_copy_install85_prev check ((seq = 1 and prev256 is null and prev512 is null) or (seq > 1 and prev256 ~ '^[0-9a-f]{64}$' and prev512 ~ '^[0-9a-f]{128}$'))
-);
-comment on table cp.key_copy_install85 is 'AD85: APPEND-ONLY install ledger, one line per new body (functions, benchmark rows, footer rows), chained SHA-256 AND SHA-512.';
-
-create or replace function cp.key_copy_row85(p_seq bigint, p_at timestamptz, p_b256 text, p_b512 text, p_size bigint, p_root text, p_p256 text, p_p512 text, p_alg text) returns text
+)
+$s0025$;
+  execute $s0026$comment on table cp.key_copy_install85 is 'AD85: APPEND-ONLY install ledger, one line per new body (functions, benchmark rows, footer rows), chained SHA-256 AND SHA-512.'
+$s0026$;
+  execute $s0027$create or replace function cp.key_copy_row85(p_seq bigint, p_at timestamptz, p_b256 text, p_b512 text, p_size bigint, p_root text, p_p256 text, p_p512 text, p_alg text) returns text
 language sql immutable set search_path = pg_catalog, cp as $f$
   select encode(cp.key_copy_h85(p_alg, convert_to(concat_ws('|', 'ad85', p_seq, to_char(p_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
                                                             p_b256, p_b512, p_size, p_root, coalesce(p_p256, '-'), coalesce(p_p512, '-')), 'UTF8')), 'hex')
-$f$;
-
-create or replace function cp.key_copy_install_wall85() returns trigger language plpgsql set search_path = pg_catalog, cp as $f$
+$f$
+$s0027$;
+  execute $s0028$create or replace function cp.key_copy_install_wall85() returns trigger language plpgsql set search_path = pg_catalog, cp as $f$
 declare last cp.key_copy_install85; t jsonb;
 begin
   if tg_op = 'TRUNCATE' then raise exception 'cp.key_copy_install85 is APPEND-ONLY: no truncate (refused)' using errcode = 'P0A86'; end if;
@@ -333,9 +341,9 @@ begin
   new.row512 := cp.key_copy_row85(new.seq, new.at, new.body256, new.body512, new.led_size, new.led_root, new.prev256, new.prev512, 'sha512');
   return new;
 end
-$f$;
-
--- one wall for both data tables: changed only while this file runs; a benchmark row is never deleted, not even by the install (rows only grow, his rule)
+$f$
+$s0028$;
+  execute $s0029$-- one wall for both data tables: changed only while this file runs; a benchmark row is never deleted, not even by the install (rows only grow, his rule)
 create or replace function cp.key_copy_data_wall85() returns trigger language plpgsql set search_path = pg_catalog, cp as $f$
 begin
   if tg_op = 'TRUNCATE' then raise exception '% may not be truncated (refused)', tg_table_name using errcode = 'P0A86'; end if;
@@ -349,9 +357,9 @@ begin
   new.changed_at := now();
   return new;
 end
-$f$;
-
-do $w$
+$f$
+$s0029$;
+  execute $s0030$do $w$
 declare t text;
 begin
   execute 'drop trigger if exists key_copy_install85_wall on cp.key_copy_install85';
@@ -365,8 +373,9 @@ begin
     execute format('create trigger %I before truncate on cp.%I for each statement execute function cp.key_copy_data_wall85()', t || '_truncate', t);
   end loop;
 end
-$w$;
--- ENABLE ALWAYS: replica mode does not pass a wall
+$w$
+$s0030$;
+  execute $s0031$-- ENABLE ALWAYS: replica mode does not pass a wall
 -- (26 Dec 2026 04:2x, his word "MUJHE AD 85 FIX KER KE DO": the install switch is set again before each guarded part, so an editor that keeps a fresh state per statement still installs)
 do $w$
 begin
@@ -379,9 +388,9 @@ begin
   perform pg_temp.ad85_ddl('alter table cp.key_copy_footer85  enable always trigger key_copy_footer85_wall');
   perform pg_temp.ad85_ddl('alter table cp.key_copy_footer85  enable always trigger key_copy_footer85_truncate');
 end
-$w$;
-
--- FORCE ROW LEVEL SECURITY with a RESTRICTIVE deny (the E281 and AD84 way)
+$w$
+$s0031$;
+  execute $s0032$-- FORCE ROW LEVEL SECURITY with a RESTRICTIVE deny (the E281 and AD84 way)
 do $p$
 declare t text;
 begin
@@ -394,9 +403,9 @@ begin
     end if;
   end loop;
 end
-$p$;
-
--- the 19 rows (upsert while the install switch is on). The words are the approved demo v2, word for word, except B-11 and B-17: the demo said the alert mail and witness b already carry the number; they do
+$p$
+$s0032$;
+  execute $s0033$-- the 19 rows (upsert while the install switch is on). The words are the approved demo v2, word for word, except B-11 and B-17: the demo said the alert mail and witness b already carry the number; they do
 -- not until the engine half, so those two rows say what is true now. B-19 is new (the growth proof of this file).
 do $seed$
 begin
@@ -482,9 +491,9 @@ on conflict (id) do update set sort = excluded.sort, what = excluded.what, bitco
   where (cp.key_copy_bench85.sort, cp.key_copy_bench85.what, cp.key_copy_bench85.bitcoin, cp.key_copy_bench85.source, cp.key_copy_bench85.ours, cp.key_copy_bench85.stage, cp.key_copy_bench85.probe)
         is distinct from (excluded.sort, excluded.what, excluded.bitcoin, excluded.source, excluded.ours, excluded.stage, excluded.probe);
 end
-$seed$;
-
-do $seed$
+$seed$
+$s0033$;
+  execute $s0034$do $seed$
 begin
   perform set_config('anexo.ad85_install', 'on', false);
 insert into cp.key_copy_footer85 (id, line_name, needle, how) values
@@ -506,14 +515,14 @@ insert into cp.key_copy_footer85 (id, line_name, needle, how) values
 on conflict (id) do update set line_name = excluded.line_name, needle = excluded.needle, how = excluded.how
   where (cp.key_copy_footer85.line_name, cp.key_copy_footer85.needle, cp.key_copy_footer85.how) is distinct from (excluded.line_name, excluded.needle, excluded.how);
 end
-$seed$;
-
--- 8) THE PROBES: one closed list; each looks at the real objects NOW. An unknown probe is refused, so a row can never be shown on a word nobody checks ----------------------------
+$seed$
+$s0034$;
+  execute $s0035$-- 8) THE PROBES: one closed list; each looks at the real objects NOW. An unknown probe is refused, so a row can never be shown on a word nobody checks ----------------------------
 create or replace function cp.key_copy_src85(p_name text) returns text language sql stable security definer set search_path = pg_catalog as $f$
   select coalesce(string_agg(p.prosrc, E'\n' order by p.oid), '') from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = p_name
-$f$;
-
-create or replace function cp.key_copy_probe85(p_probe text) returns boolean
+$f$
+$s0035$;
+  execute $s0036$create or replace function cp.key_copy_probe85(p_probe text) returns boolean
 language plpgsql stable security definer set search_path = pg_catalog, cp as $f$
 declare s text; pol record; a int; b int; c int; k text := repeat('0b', 32); salt text := repeat('01', 32); kid text := repeat('02', 16); box text := repeat('03', 64);
 begin
@@ -576,9 +585,9 @@ begin
       raise exception 'AD85: no probe named % (refused)', p_probe using errcode = '22023';
   end case;
 end
-$f$;
-
--- the benchmark as the card draws it: the state is worked out, never read from a column
+$f$
+$s0036$;
+  execute $s0037$-- the benchmark as the card draws it: the state is worked out, never read from a column
 create or replace function cp.key_copy_bench_rows85() returns table (id text, sort int, what text, bitcoin text, source text, ours text, state text)
 language sql stable security definer set search_path = pg_catalog, cp as $f$
   select b.id, b.sort, b.what, b.bitcoin, b.source, b.ours,
@@ -587,9 +596,9 @@ language sql stable security definer set search_path = pg_catalog, cp as $f$
               when b.stage = 'engine' then 'engine'
               else 'broken' end
     from cp.key_copy_bench85 b
-$f$;
-
--- the footer match: 'match' = the needle stands in that footer line now, 'missing' = the footer record has no such words, 'no_record' = this database has no footer record (a test database)
+$f$
+$s0037$;
+  execute $s0038$-- the footer match: 'match' = the needle stands in that footer line now, 'missing' = the footer record has no such words, 'no_record' = this database has no footer record (a test database)
 create or replace function cp.key_copy_footer_rows85() returns table (id int, line_name text, needle text, how text, state text)
 language plpgsql stable security definer set search_path = pg_catalog, cp as $f$
 declare r record; hit boolean; has_table boolean := to_regclass('public.transport_footer275') is not null;
@@ -604,18 +613,18 @@ begin
     return next;
   end loop;
 end
-$f$;
-
--- 9) THE DOORS (STABLE, read only, 8 s statement and 1 s lock timeouts) ----------------------------------------------------------------------------------------------
+$f$
+$s0038$;
+  execute $s0039$-- 9) THE DOORS (STABLE, read only, 8 s statement and 1 s lock timeouts) ----------------------------------------------------------------------------------------------
 -- the envelope: the text is what is hashed, signed and checked; the reader works on exactly these bytes
 create or replace function cp.key_copy_envelope85(p_body jsonb) returns jsonb
 language sql immutable strict set search_path = pg_catalog as $f$
   select jsonb_build_object('schema', p_body ->> 'schema', 'text', p_body::text,
                             'sha256', encode(sha256(convert_to(p_body::text, 'UTF8')), 'hex'),
                             'sha512', encode(sha512(convert_to(p_body::text, 'UTF8')), 'hex'))
-$f$;
-
--- the checkpoint of a tree and the proof from an older size; seen = 0 means the reader has no older head
+$f$
+$s0039$;
+  execute $s0040$-- the checkpoint of a tree and the proof from an older size; seen = 0 means the reader has no older head
 create or replace function cp.key_copy_checkpoint85(p_upto timestamptz, p_seen bigint) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, cp as $f$
 declare t256 jsonb := cp.key_copy_tree85(cp.key_copy_ledger_leaves85('sha256', p_upto), 'sha256'); n bigint := (t256 ->> 'size')::bigint; r512 text;
@@ -628,9 +637,9 @@ begin
     -- a reader that saw MORE lines than exist now gets no proof: its kernel then says the record shrank
     'path', case when p_seen between 1 and n then to_jsonb(cp.key_copy_consistency85(t256, p_seen)) else '[]'::jsonb end);
 end
-$f$;
-
-create or replace function cp.key_copy_card(p_seen bigint default 0) returns jsonb
+$f$
+$s0040$;
+  execute $s0041$create or replace function cp.key_copy_card(p_seen bigint default 0) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, pg_temp set statement_timeout = '8s' set lock_timeout = '1s' as $f$
 declare card jsonb; bench jsonb; foot jsonb; ck jsonb;
 begin
@@ -644,9 +653,9 @@ begin
   return cp.key_copy_envelope85(jsonb_build_object(
     'schema', 'ad85.card.v1', 'card', card, 'alerts', cp.attach_vault_alerts(30), 'checkpoint', ck, 'benchmark', bench, 'footer', foot));
 end
-$f$;
-
-create or replace function cp.key_copy_past(p_days int, p_seen bigint default 0) returns jsonb
+$f$
+$s0041$;
+  execute $s0042$create or replace function cp.key_copy_past(p_days int, p_seen bigint default 0) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, pg_temp set statement_timeout = '8s' set lock_timeout = '1s' as $f$
 declare at_ timestamptz; past jsonb; ck jsonb; now_ck jsonb;
 begin
@@ -660,9 +669,9 @@ begin
   now_ck := cp.key_copy_checkpoint85(null, (ck ->> 'size')::bigint);
   return cp.key_copy_envelope85(jsonb_build_object('schema', 'ad85.past.v1', 'days_back', p_days, 'past', past, 'then', ck, 'checkpoint', now_ck));
 end
-$f$;
-
-create or replace function cp.key_copy_line_proof(p_line bigint) returns jsonb
+$f$
+$s0042$;
+  execute $s0043$create or replace function cp.key_copy_line_proof(p_line bigint) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, pg_temp set statement_timeout = '8s' set lock_timeout = '1s' as $f$
 declare r record; t jsonb;
 begin
@@ -673,9 +682,9 @@ begin
     'leaf', encode(cp.key_copy_leaf85('sha256', cp.key_copy_leaf_data85(r.seq, r.row256, r.row512)), 'hex'), 'size', t -> 'size', 'root256', t -> 'root',
     'path', to_jsonb(cp.key_copy_inclusion85(t, r.seq - 1))));
 end
-$f$;
-
--- THE SECOND CHANNEL: one plain line for the look script on the server. It is read by the owner of the database over his own shell, never through the Hub, so a changed Hub screen can not change it too.
+$f$
+$s0043$;
+  execute $s0044$-- THE SECOND CHANNEL: one plain line for the look script on the server. It is read by the owner of the database over his own shell, never through the Hub, so a changed Hub screen can not change it too.
 -- It gives the same ledger number and the same short mark that the card shows, and how many benchmark rows are true now. Closed to every client role and to the Hub role.
 create or replace function cp.key_copy_look85() returns text
 language plpgsql stable security definer set search_path = pg_catalog, cp as $f$
@@ -688,9 +697,9 @@ begin
       || '  since installs ' || case when breaks = 0 then 'unchanged' else 'CHANGED' end
       || '  benchmark live ' || live_n::text || ' broken ' || broken_n::text;
 end
-$f$;
-
--- 10) VERIFY OF THE INSTALL LEDGER AND THE BODY THAT IT RECORDS -----------------------------------------------------------------------------------------------------------
+$f$
+$s0044$;
+  execute $s0045$-- 10) VERIFY OF THE INSTALL LEDGER AND THE BODY THAT IT RECORDS -----------------------------------------------------------------------------------------------------------
 create or replace function cp.key_copy_install_verify85() returns jsonb language plpgsql stable security definer set search_path = pg_catalog, cp as $f$
 declare r record; p256 text; p512 text; n bigint := 0;
 begin
@@ -703,9 +712,9 @@ begin
   end loop;
   return jsonb_build_object('ok', true, 'lines', n, 'head256', p256, 'head512', p512);
 end
-$f$;
-
--- THE ANCHORS: at every install the head of the E281 ledger was written into this chained, append-only table. Today's ledger must still give each of those heads for its first lines. A ledger written
+$f$
+$s0045$;
+  execute $s0046$-- THE ANCHORS: at every install the head of the E281 ledger was written into this chained, append-only table. Today's ledger must still give each of those heads for its first lines. A ledger written
 -- again by somebody who holds the database is caught here too, even when no browser ever looked at it before.
 create or replace function cp.key_copy_anchor_breaks85() returns table (install_seq bigint, led_size bigint, why text)
 language plpgsql stable security definer set search_path = pg_catalog, cp as $f$
@@ -718,15 +727,15 @@ begin
     end if;
   end loop;
 end
-$f$;
-
-create or replace function cp.key_copy_body85() returns text language sql stable security definer set search_path = pg_catalog, cp as $f$
+$f$
+$s0046$;
+  execute $s0047$create or replace function cp.key_copy_body85() returns text language sql stable security definer set search_path = pg_catalog, cp as $f$
   select (select string_agg(p.proname || ':' || p.prosrc, E'\n' order by p.proname, p.oid) from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname like 'key\_copy\_%')
       || E'\n' || (select string_agg(concat_ws('|', b.id, b.sort, b.what, b.bitcoin, b.source, b.ours, b.stage, b.probe), E'\n' order by b.sort) from cp.key_copy_bench85 b)
       || E'\n' || (select string_agg(concat_ws('|', f.id, f.line_name, f.needle, f.how), E'\n' order by f.id) from cp.key_copy_footer85 f)
-$f$;
-
--- 11) DRIFT CENSUS: every way this file could become untrue or unsafe, counted --------------------------------------------------------------------------------------------
+$f$
+$s0047$;
+  execute $s0048$-- 11) DRIFT CENSUS: every way this file could become untrue or unsafe, counted --------------------------------------------------------------------------------------------
 create or replace function cp.key_copy_drift85() returns table (what text, n bigint) language plpgsql stable security definer set search_path = pg_catalog, cp as $f$
 declare c bigint; x text; r record;
         doors text[] := array['cp.key_copy_card(bigint)', 'cp.key_copy_past(integer,bigint)', 'cp.key_copy_line_proof(bigint)'];
@@ -771,18 +780,18 @@ begin
   if c > 0 then what := 'ad84_drift'; n := c; return next; end if;
   if exists (select 1 from pg_event_trigger where evtname in ('key_copy_ddl85', 'key_copy_ddl85_drop') and evtenabled <> 'A') then what := 'guard_not_always'; n := 1; return next; end if;
 end
-$f$;
-
-create or replace function cp.key_copy_audit85() returns jsonb language sql stable security definer set search_path = pg_catalog, cp as $f$
+$f$
+$s0048$;
+  execute $s0049$create or replace function cp.key_copy_audit85() returns jsonb language sql stable security definer set search_path = pg_catalog, cp as $f$
   select jsonb_build_object(
     'ok', not exists (select 1 from cp.key_copy_drift85()),
     'drift', coalesce((select jsonb_agg(jsonb_build_object('what', what, 'n', n)) from cp.key_copy_drift85()), '[]'::jsonb),
     'benchmark', (select jsonb_object_agg(state, n) from (select state, count(*) as n from cp.key_copy_bench_rows85() group by state) x),
     'footer', (select jsonb_object_agg(state, n) from (select state, count(*) as n from cp.key_copy_footer_rows85() group by state) x),
     'install', cp.key_copy_install_verify85())
-$f$;
-
--- 12) DDL GUARD (ENABLE ALWAYS): doors, tables, walls and forced RLS can not be dropped, replaced or opened outside this install ---------------------------------------------
+$f$
+$s0049$;
+  execute $s0050$-- 12) DDL GUARD (ENABLE ALWAYS): doors, tables, walls and forced RLS can not be dropped, replaced or opened outside this install ---------------------------------------------
 create or replace function cp.key_copy_guard85() returns event_trigger language plpgsql security definer set search_path = pg_catalog, cp as $f$
 declare r record;
 begin
@@ -807,9 +816,9 @@ begin
     raise exception 'AD85 guard: no client role gets a right on the key copy card (refused)' using errcode = 'P0A86';
   end if;
 end
-$f$;
-
-do $g$
+$f$
+$s0050$;
+  execute $s0051$do $g$
 begin
   if not exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85') then
     begin
@@ -828,14 +837,17 @@ begin
   if exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85') then execute 'alter event trigger key_copy_ddl85 enable always'; end if;
   if exists (select 1 from pg_event_trigger where evtname = 'key_copy_ddl85_drop') then execute 'alter event trigger key_copy_ddl85_drop enable always'; end if;
 end
-$g$;
-
-comment on function cp.key_copy_card(bigint) is 'AD85: the ONE answer of the Hub key copy card, STABLE and read only: AD84 card, alerts, checkpoint, growth proof from the last seen size, benchmark, footer; one text, SHA-256 AND SHA-512.';
-comment on function cp.key_copy_past(int, bigint) is 'AD85: the look back (1 to 399 days) with the record head of that day and the proof that it is the beginning of today''s record.';
-comment on function cp.key_copy_line_proof(bigint) is 'AD85: RFC 9162 inclusion proof of one E281 ledger line; number, day, kind and hashes only.';
-comment on function cp.key_copy_probe85(text) is 'AD85: the closed list of benchmark probes; each looks at the real E281 and AD84 objects now.';
-
--- 13) RIGHTS AFTER THE LAST FUNCTION: every function of this file is closed to everybody, then exactly three doors open to cp_lookup --------------------------------------------
+$g$
+$s0051$;
+  execute $s0052$comment on function cp.key_copy_card(bigint) is 'AD85: the ONE answer of the Hub key copy card, STABLE and read only: AD84 card, alerts, checkpoint, growth proof from the last seen size, benchmark, footer; one text, SHA-256 AND SHA-512.'
+$s0052$;
+  execute $s0053$comment on function cp.key_copy_past(int, bigint) is 'AD85: the look back (1 to 399 days) with the record head of that day and the proof that it is the beginning of today''s record.'
+$s0053$;
+  execute $s0054$comment on function cp.key_copy_line_proof(bigint) is 'AD85: RFC 9162 inclusion proof of one E281 ledger line; number, day, kind and hashes only.'
+$s0054$;
+  execute $s0055$comment on function cp.key_copy_probe85(text) is 'AD85: the closed list of benchmark probes; each looks at the real E281 and AD84 objects now.'
+$s0055$;
+  execute $s0056$-- 13) RIGHTS AFTER THE LAST FUNCTION: every function of this file is closed to everybody, then exactly three doors open to cp_lookup --------------------------------------------
 do $r$
 declare f text; client text; t text;
 begin
@@ -857,9 +869,9 @@ begin
     perform pg_temp.ad85_ddl(format('grant execute on function %s to cp_lookup', f));
   end loop;
 end
-$r$;
-
--- 14) THE INSTALL LINE: once per body here, and once on the E225 system ledger where that ledger exists --------------------------------------------------------------------------
+$r$
+$s0056$;
+  execute $s0057$-- 14) THE INSTALL LINE: once per body here, and once on the E225 system ledger where that ledger exists --------------------------------------------------------------------------
 do $i$
 declare b text := cp.key_copy_body85(); h256 text; h512 text; seen boolean;
 begin
@@ -877,9 +889,9 @@ begin
     end if;
   end if;
 end
-$i$;
-
--- 15) SELFTEST (rolled back; the install switch is OFF inside it, so every wall and the guard are tried for real) ----------------------------------------------------------------
+$i$
+$s0057$;
+  execute $s0058$-- 15) SELFTEST (rolled back; the install switch is OFF inside it, so every wall and the guard are tried for real) ----------------------------------------------------------------
 do $st$
 declare
   facts int := 0; refused int := 0; e jsonb; b jsonb; t jsonb; t2 jsonb; lv bytea[]; i int; m int; q int; pr text[]; bad text[]; roots text[] := '{}'; ok boolean; r record; alg text;
@@ -1018,7 +1030,11 @@ begin
   raise exception 'AD85 selftest rollback' using errcode = 'P0A87';
 exception when sqlstate 'P0A87' then null;
 end
-$st$;
-
--- the install switch goes off: from here every wall and the DDL guard refuse
-select set_config('anexo.ad85_install', 'off', false);
+$st$
+$s0058$;
+  execute $s0059$-- the install switch goes off: from here every wall and the DDL guard refuse
+select set_config('anexo.ad85_install', 'off', false)
+$s0059$;
+end
+$one_ad85$;
+select 'AD85 installed in one statement' as result;

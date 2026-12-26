@@ -53,12 +53,17 @@
 -- DATABASE MOVE: the key copy follows any database by itself: the key stays on the server and the sealed copy on the backup storage; on a new database the engine finds no copy and puts a fresh
 --   one with a fresh lock (E281 put, proven), no hand needed. A size line is written in the database the engine talks to.
 -- IDENTITY: the engine sends only SHA-256 of the server id or of the box host and user (64 hex), never the plain value. Numbers are whole gigabytes and cores within safe limits.
-
-create schema if not exists cp;
-do $$ begin if not exists (select 1 from pg_roles where rolname = 'cp_lookup') then create role cp_lookup nologin; end if; end $$;
-do $$ begin if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if; end $$;
-
-create or replace function pg_temp.ad86_ddl(p_sql text) returns void language plpgsql as $f$
+-- ONE STATEMENT INSTALL (his 26 Dec 2026 05:15 word): every statement of this file runs in order inside the ONE DO block below,
+-- so the install switch and the helpers live for the whole run in every road (Supabase SQL editor, psql, the Hub SQL line).
+do $one_ad86$
+begin
+  execute $s0001$create schema if not exists cp
+$s0001$;
+  execute $s0002$do $$ begin if not exists (select 1 from pg_roles where rolname = 'cp_lookup') then create role cp_lookup nologin; end if; end $$
+$s0002$;
+  execute $s0003$do $$ begin if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if; end $$
+$s0003$;
+  execute $s0004$create or replace function pg_temp.ad86_ddl(p_sql text) returns void language plpgsql as $f$
 declare tries int := 0;
 begin
   loop
@@ -75,11 +80,11 @@ begin
     end;
   end loop;
 end
-$f$;
-
-select set_config('anexo.ad86_install', 'on', false);
-
--- 1. The places and the size lines -----------------------------------------------------------------------------------------------------
+$f$
+$s0004$;
+  execute $s0005$select set_config('anexo.ad86_install', 'on', false)
+$s0005$;
+  execute $s0006$-- 1. The places and the size lines -----------------------------------------------------------------------------------------------------
 create table if not exists cp.rescale86_line (
   seq          bigint primary key,
   at           timestamptz not null default now(),
@@ -101,8 +106,9 @@ create table if not exists cp.rescale86_line (
   check (place <> 'storage' or fs_gb is null),
   check (accepted = (verdict in ('first', 'grew', 'resized', 'shrank_ok', 'moved'))),
   check (level = case verdict when 'first' then 'info' when 'grew' then 'info' when 'resized' then 'info' when 'shrank_ok' then 'watch' when 'moved' then 'watch' when 'too_small' then 'high' else 'critical' end)
-);
--- 1-move. A database installed before the move edit: the three checks of the line that name the kinds are replaced by named ones that know 'moved' (only inside this install).
+)
+$s0006$;
+  execute $s0007$-- 1-move. A database installed before the move edit: the three checks of the line that name the kinds are replaced by named ones that know 'moved' (only inside this install).
 do $$ declare c record; begin
   if not exists (select 1 from pg_constraint where conname = 'rescale86_line_verdict_v2') then
     for c in select conname from pg_constraint where conrelid = 'cp.rescale86_line'::regclass and contype = 'c' and pg_get_constraintdef(oid) ~ 'verdict' loop
@@ -112,15 +118,16 @@ do $$ declare c record; begin
     alter table cp.rescale86_line add constraint rescale86_line_accepted_v2 check (accepted = (verdict in ('first', 'grew', 'resized', 'shrank_ok', 'moved')));
     alter table cp.rescale86_line add constraint rescale86_line_level_v2 check (level = case verdict when 'first' then 'info' when 'grew' then 'info' when 'resized' then 'info' when 'shrank_ok' then 'watch' when 'moved' then 'watch' when 'too_small' then 'high' else 'critical' end);
   end if;
-end $$;
-create index if not exists rescale86_line_place on cp.rescale86_line (place, seq desc);
-
-create table if not exists cp.rescale86_install (
+end $$
+$s0007$;
+  execute $s0008$create index if not exists rescale86_line_place on cp.rescale86_line (place, seq desc)
+$s0008$;
+  execute $s0009$create table if not exists cp.rescale86_install (
   seq bigint primary key, at timestamptz not null default now(), body256 text not null check (body256 ~ '^[0-9a-f]{64}$'),
   prev256 text not null, row256 text not null unique, row512 text not null unique
-);
-
--- 1b. The kinds of change as DATA ([R5] CM-3: the types of controlled changes are determined and documented). The Hub shows these plain words, never a database word.
+)
+$s0009$;
+  execute $s0010$-- 1b. The kinds of change as DATA ([R5] CM-3: the types of controlled changes are determined and documented). The Hub shows these plain words, never a database word.
 create table if not exists cp.rescale86_kind (
   verdict  text primary key check (verdict in ('first', 'same', 'grew', 'resized', 'shrank_ok', 'too_small', 'impossible', 'swapped', 'moved')),
   accepted boolean not null,
@@ -130,16 +137,18 @@ create table if not exists cp.rescale86_kind (
   meaning  text not null check (length(meaning) between 10 and 300),
   todo     text not null check (length(todo) between 10 and 300),
   check (accepted or level in ('high', 'critical'))
-);
-do $$ declare c record; begin
+)
+$s0010$;
+  execute $s0011$do $$ declare c record; begin
   if not exists (select 1 from pg_constraint where conname = 'rescale86_kind_verdict_v2') then
     for c in select conname from pg_constraint where conrelid = 'cp.rescale86_kind'::regclass and contype = 'c' and pg_get_constraintdef(oid) ~ 'swapped' loop
       execute format('alter table cp.rescale86_kind drop constraint %I', c.conname);
     end loop;
     alter table cp.rescale86_kind add constraint rescale86_kind_verdict_v2 check (verdict in ('first', 'same', 'grew', 'resized', 'shrank_ok', 'too_small', 'impossible', 'swapped', 'moved'));
   end if;
-end $$;
-insert into cp.rescale86_kind (verdict, accepted, level, sort, title, meaning, todo) values
+end $$
+$s0011$;
+  execute $s0012$insert into cp.rescale86_kind (verdict, accepted, level, sort, title, meaning, todo) values
   ('first',      true,  'info',     10, 'First report',           'This place was seen for the first time and is now the one on record.', 'Nothing to do.'),
   ('same',       true,  'info',     20, 'No change',              'The size is the same as on record.', 'Nothing to do.'),
   ('grew',       true,  'info',     30, 'Made bigger',            'The same place was made bigger. It was accepted by itself.', 'Nothing to do. If the disk grew, the system grows the usable space next.'),
@@ -149,16 +158,16 @@ insert into cp.rescale86_kind (verdict, accepted, level, sort, title, meaning, t
   ('impossible', false, 'critical', 70, 'Size that cannot be',    'The disk of the server looks smaller than before, which the provider never does. It was not accepted.', 'Check on your server that this is really your machine.'),
   ('swapped',    false, 'critical', 80, 'A different machine',    'Another server or another storage answered in this place. It is held apart until it proves it carries your key and all your files.', 'Nothing to do if you moved on purpose: it is accepted by itself once proven. If you did not move, treat it as an intrusion.'),
   ('moved',      true,  'watch',    90, 'Moved to a new machine', 'A new server or a new storage took this place. It proved it carries your key and every file, so it was accepted by itself.', 'Nothing to do. Check that this move was planned.')
-on conflict (verdict) do update set accepted = excluded.accepted, level = excluded.level, sort = excluded.sort, title = excluded.title, meaning = excluded.meaning, todo = excluded.todo;
-
--- 1c. Every size line names a kind that exists (FOREIGN KEY): a verdict outside the documented list can never be written.
+on conflict (verdict) do update set accepted = excluded.accepted, level = excluded.level, sort = excluded.sort, title = excluded.title, meaning = excluded.meaning, todo = excluded.todo
+$s0012$;
+  execute $s0013$-- 1c. Every size line names a kind that exists (FOREIGN KEY): a verdict outside the documented list can never be written.
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'rescale86_line_kind_fk') then
     alter table cp.rescale86_line add constraint rescale86_line_kind_fk foreign key (verdict) references cp.rescale86_kind (verdict);
   end if;
-end $$;
-
--- 2. The pure rule ----------------------------------------------------------------------------------------------------------------------
+end $$
+$s0013$;
+  execute $s0014$-- 2. The pure rule ----------------------------------------------------------------------------------------------------------------------
 create or replace function cp.rescale86_rule(p_place text, p_prev jsonb, p_next jsonb) returns text
 language sql immutable parallel safe set search_path = pg_catalog as $$
   select case
@@ -173,21 +182,21 @@ language sql immutable parallel safe set search_path = pg_catalog as $$
       then case when p_place = 'server' and (p_next ->> 'fs_gb') is distinct from (p_prev ->> 'fs_gb') then 'resized' else 'same' end
     else 'grew'
   end
-$$;
-
-create or replace function cp.rescale86_level(p_verdict text) returns text
+$$
+$s0014$;
+  execute $s0015$create or replace function cp.rescale86_level(p_verdict text) returns text
 language sql immutable parallel safe set search_path = pg_catalog as $$
   select case p_verdict when 'first' then 'info' when 'grew' then 'info' when 'resized' then 'info' when 'shrank_ok' then 'watch' when 'moved' then 'watch' when 'too_small' then 'high' when 'impossible' then 'critical' when 'swapped' then 'critical' else null end
-$$;
-
--- 3. The accepted state of a place: the last ACCEPTED line, never a held one --------------------------------------------------------------
+$$
+$s0015$;
+  execute $s0016$-- 3. The accepted state of a place: the last ACCEPTED line, never a held one --------------------------------------------------------------
 create or replace function cp.rescale86_accepted(p_place text) returns jsonb
 language sql stable set search_path = pg_catalog, cp as $$
   select jsonb_build_object('identity256', identity256, 'cores', cores, 'memory_gb', memory_gb, 'disk_gb', disk_gb, 'used_gb', used_gb, 'fs_gb', fs_gb, 'seq', seq, 'at', at)
     from cp.rescale86_line where place = p_place and accepted order by seq desc limit 1
-$$;
-
--- 3b. THE MOVE (his 26 Dec 2026 03:41 word): a held new server or new storage is accepted by itself ONLY by proof -------------------------------
+$$
+$s0016$;
+  execute $s0017$-- 3b. THE MOVE (his 26 Dec 2026 03:41 word): a held new server or new storage is accepted by itself ONLY by proof -------------------------------
 -- The move record: append-only, chained SHA-256 AND SHA-512, checked by the database when written. Events: opened (a new identity was seen), files (the engine copied and checked
 -- stored files to the new storage), proven (the proof held and the new place was accepted). No key, no lock, no secret, no file name: only counts, identities as SHA-256 and fingerprints.
 create table if not exists cp.rescale86_move (
@@ -209,16 +218,17 @@ create table if not exists cp.rescale86_move (
   check (event <> 'files' or (place = 'storage' and files_total is not null and files_proven is not null and bytes_proven is not null and root256 is not null)),
   check (event <> 'proven' or (proof256 is not null and proof512 is not null)),
   check (event = 'files' or (files_total is null and files_proven is null and bytes_proven is null and root256 is null) or event = 'proven')
-);
-create index if not exists rescale86_move_to on cp.rescale86_move (place, to256, seq desc);
-
-create or replace function cp.rescale86_move_body(r cp.rescale86_move) returns text
+)
+$s0017$;
+  execute $s0018$create index if not exists rescale86_move_to on cp.rescale86_move (place, to256, seq desc)
+$s0018$;
+  execute $s0019$create or replace function cp.rescale86_move_body(r cp.rescale86_move) returns text
 language sql immutable parallel safe set search_path = pg_catalog as $$
   select concat_ws('|', r.seq, r.place, r.event, coalesce(r.from256, '-'), r.to256, coalesce(r.files_total::text, '-'), coalesce(r.files_proven::text, '-'), coalesce(r.bytes_proven::text, '-'),
                    coalesce(r.root256, '-'), coalesce(r.proof256, '-'), coalesce(r.proof512, '-'), r.prev256)
-$$;
-
-create or replace function cp.rescale86_move_write(p_place text, p_event text, p_from text, p_to text, p_total int, p_proven int, p_bytes bigint, p_root text, p_proof jsonb) returns bigint
+$$
+$s0019$;
+  execute $s0020$create or replace function cp.rescale86_move_write(p_place text, p_event text, p_from text, p_to text, p_total int, p_proven int, p_bytes bigint, p_root text, p_proof jsonb) returns bigint
 language plpgsql set search_path = pg_catalog, cp as $$
 declare r cp.rescale86_move; v_text text;
 begin
@@ -232,9 +242,9 @@ begin
   insert into cp.rescale86_move values (r.*);
   return r.seq;
 end
-$$;
-
-create or replace function cp.rescale86_move_verify() returns jsonb
+$$
+$s0020$;
+  execute $s0021$create or replace function cp.rescale86_move_verify() returns jsonb
 language plpgsql stable set search_path = pg_catalog, cp as $$
 declare r cp.rescale86_move; v_prev text := repeat('0', 64); v_n bigint := 0;
 begin
@@ -247,18 +257,18 @@ begin
   end loop;
   return jsonb_build_object('ok', true, 'lines', v_n);
 end
-$$;
-
--- The open move of a new identity: the last 'opened' line for it with no 'proven' after it.
+$$
+$s0021$;
+  execute $s0022$-- The open move of a new identity: the last 'opened' line for it with no 'proven' after it.
 create or replace function cp.rescale86_move_open(p_place text, p_to text) returns cp.rescale86_move
 language sql stable set search_path = pg_catalog, cp as $$
   select o.* from cp.rescale86_move o
    where o.place = p_place and o.to256 = p_to and o.event = 'opened'
      and not exists (select 1 from cp.rescale86_move x where x.place = p_place and x.to256 = p_to and x.event = 'proven' and x.seq > o.seq)
    order by o.seq desc limit 1
-$$;
-
--- The facts of a proof, read ONLY from the E281 key copy record (append-only, chained) and, for storage, from the move record and the database's own count of stored files.
+$$
+$s0022$;
+  execute $s0023$-- The facts of a proof, read ONLY from the E281 key copy record (append-only, chained) and, for storage, from the move record and the database's own count of stored files.
 -- [R7] [R8] [R9]. Nothing here is supplied by the caller; the engine can only make the facts true by really doing the work.
 create or replace function cp.rescale86_move_facts(p_place text, p_since timestamptz, p_to text) returns jsonb
 language plpgsql stable set search_path = pg_catalog, cp, public as $$
@@ -305,9 +315,9 @@ begin
   v := v || jsonb_build_object('key_before', k_before is not null, 'key_continuous', case when k_before is null then null when k_after is null then null else k_before = k_after end);
   return v;
 end
-$$;
-
--- The pure rule of a move (IMMUTABLE, proven over a grid in the selftest): 'proven' or the plain reason it waits.
+$$
+$s0023$;
+  execute $s0024$-- The pure rule of a move (IMMUTABLE, proven over a grid in the selftest): 'proven' or the plain reason it waits.
 create or replace function cp.rescale86_move_rule(p_place text, f jsonb) returns text
 language sql immutable parallel safe set search_path = pg_catalog as $$
   select case
@@ -321,9 +331,9 @@ language sql immutable parallel safe set search_path = pg_catalog as $$
     when (f ->> 'key_before') = 'true' and (f ->> 'key_continuous') is null then 'waiting_for_check'
     else 'proven'
   end
-$$;
-
--- The plain words of a waiting move (the Hub shows these; no backend word).
+$$
+$s0024$;
+  execute $s0025$-- The plain words of a waiting move (the Hub shows these; no backend word).
 create or replace function cp.rescale86_move_words(p_reason text) returns text
 language sql immutable parallel safe set search_path = pg_catalog as $$
   select case p_reason
@@ -336,9 +346,9 @@ language sql immutable parallel safe set search_path = pg_catalog as $$
     when 'waiting_for_copy' then 'Waiting for a copy to be written and read back on the new storage.'
     when 'waiting_for_files' then 'Copying your files to the new storage and checking each one.'
     else 'Waiting.' end
-$$;
-
--- One step of a move, run by the report door every time a new identity reports: open it once, then accept by proof.
+$$
+$s0025$;
+  execute $s0026$-- One step of a move, run by the report door every time a new identity reports: open it once, then accept by proof.
 create or replace function cp.rescale86_move_step(p_place text, p_from text, p_to text) returns jsonb
 language plpgsql set search_path = pg_catalog, cp as $$
 declare o cp.rescale86_move; f jsonb; v_reason text;
@@ -355,9 +365,9 @@ begin
   end if;
   return jsonb_build_object('proven', v_reason = 'proven', 'reason', v_reason, 'opened_at', o.at);
 end
-$$;
-
--- The engine's second door (service_role): how many stored files it copied to the NEW storage and checked by their hashes, with one root fingerprint of the checked list.
+$$
+$s0026$;
+  execute $s0027$-- The engine's second door (service_role): how many stored files it copied to the NEW storage and checked by their hashes, with one root fingerprint of the checked list.
 create or replace function cp.rescale86_files_report(p_to256 text, p_proven int, p_bytes bigint, p_root256 text) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, cp, public as $$
 declare o cp.rescale86_move; v_total int := 0; v_last record;
@@ -374,9 +384,9 @@ begin
   perform cp.rescale86_move_write('storage', 'files', null, p_to256, v_total, p_proven, p_bytes, p_root256, null);
   return jsonb_build_object('ok', true, 'written', true, 'files_total', v_total, 'files_proven', p_proven);
 end
-$$;
-
--- 4. The one door of the engine (service_role): a size report -----------------------------------------------------------------------------
+$$
+$s0027$;
+  execute $s0028$-- 4. The one door of the engine (service_role): a size report -----------------------------------------------------------------------------
 create or replace function cp.rescale86_report(p_place text, p_identity256 text, p_cores int, p_memory_gb int, p_disk_gb int, p_used_gb int, p_fs_gb int default null) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, cp as $$
 declare
@@ -414,9 +424,9 @@ begin
   values (v_seq, p_place, p_identity256, p_cores, p_memory_gb, p_disk_gb, p_used_gb, p_fs_gb, v_verdict, v_verdict in ('first', 'grew', 'resized', 'shrank_ok', 'moved'), cp.rescale86_level(v_verdict), v_prev256, v_256, v_512);
   return jsonb_build_object('ok', true, 'verdict', v_verdict, 'accepted', v_verdict in ('first', 'grew', 'resized', 'shrank_ok', 'moved'), 'written', true, 'seq', v_seq, 'level', cp.rescale86_level(v_verdict), 'move', v_move ->> 'reason');
 end
-$$;
-
--- 5. The chain check: every line again from the first ----------------------------------------------------------------------------------
+$$
+$s0028$;
+  execute $s0029$-- 5. The chain check: every line again from the first ----------------------------------------------------------------------------------
 create or replace function cp.rescale86_verify() returns jsonb
 language plpgsql stable set search_path = pg_catalog, cp as $$
 declare r record; v_prev text := repeat('0', 64); v_n bigint := 0; v_body text;
@@ -431,9 +441,9 @@ begin
   end loop;
   return jsonb_build_object('ok', true, 'lines', v_n);
 end
-$$;
-
--- 6. The Hub door (cp_lookup): what the founder sees, counts and states only, hashed as one text ------------------------------------------
+$$
+$s0029$;
+  execute $s0030$-- 6. The Hub door (cp_lookup): what the founder sees, counts and states only, hashed as one text ------------------------------------------
 create or replace function cp.rescale86_state() returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, cp set statement_timeout = '5s' as $$
 declare v_body jsonb; v_text text; v_places jsonb := '[]'::jsonb; p text; v_acc jsonb; v_last record;
@@ -467,9 +477,9 @@ begin
   v_text := v_body::text;
   return jsonb_build_object('text', v_text, 'sha256', encode(sha256(convert_to(v_text, 'UTF8')), 'hex'), 'sha512', encode(sha512(convert_to(v_text, 'UTF8')), 'hex'));
 end
-$$;
-
--- 6b. AS OF a past time: what was accepted for each place then, rebuilt from the APPEND-ONLY record (nothing is guessed: before the first line the answer says not reported).
+$$
+$s0030$;
+  execute $s0031$-- 6b. AS OF a past time: what was accepted for each place then, rebuilt from the APPEND-ONLY record (nothing is guessed: before the first line the answer says not reported).
 create or replace function cp.rescale86_as_of(p_at timestamptz) returns jsonb
 language sql stable security definer set search_path = pg_catalog, cp as $$
   select jsonb_build_object('schema', 'ad86.as_of.v1', 'as_of', p_at, 'places', jsonb_agg(x order by x ->> 'place'))
@@ -479,9 +489,9 @@ language sql stable security definer set search_path = pg_catalog, cp as $$
                                        from cp.rescale86_line l where l.place = pl and l.accepted and l.at <= p_at order by seq desc limit 1),
                    'held_then', coalesce((select not accepted from cp.rescale86_line l where l.place = pl and l.at <= p_at order by seq desc limit 1), false)) x
             from unnest(array['server', 'storage']) pl) q
-$$;
-
--- 6c. Self-audit: one answer that says whether this file still stands as written (record, walls, rights, kinds, guard).
+$$
+$s0031$;
+  execute $s0032$-- 6c. Self-audit: one answer that says whether this file still stands as written (record, walls, rights, kinds, guard).
 create or replace function cp.rescale86_audit() returns jsonb
 language plpgsql stable set search_path = pg_catalog, cp as $$
 begin
@@ -490,15 +500,16 @@ begin
                             'record', cp.rescale86_verify(), 'moves', cp.rescale86_move_verify(), 'kinds', (select count(*) from cp.rescale86_kind),
                             'guard', (select count(*) from pg_event_trigger where evtname in ('rescale86_ddl', 'rescale86_ddl_drop') and evtenabled = 'A'));
 end
-$$;
-
--- 7. Walls: the record only grows; a written line is never changed or removed, also in replica mode ---------------------------------------
+$$
+$s0032$;
+  execute $s0033$-- 7. Walls: the record only grows; a written line is never changed or removed, also in replica mode ---------------------------------------
 create or replace function cp.rescale86_wall() returns trigger language plpgsql set search_path = pg_catalog as $$
 begin
   raise exception 'AD86: the size record only grows; % on % is refused', tg_op, tg_table_name using errcode = 'P0A87';
 end
-$$;
-create or replace function cp.rescale86_insert_wall() returns trigger language plpgsql set search_path = pg_catalog, cp as $$
+$$
+$s0033$;
+  execute $s0034$create or replace function cp.rescale86_insert_wall() returns trigger language plpgsql set search_path = pg_catalog, cp as $$
 declare v_expected bigint; v_prev text;
 begin
   select coalesce(max(seq), 0) + 1, coalesce((select row256 from cp.rescale86_line order by seq desc limit 1), repeat('0', 64)) into v_expected, v_prev from cp.rescale86_line;
@@ -509,8 +520,9 @@ begin
   end if;
   return new;
 end
-$$;
-create or replace function cp.rescale86_move_wall() returns trigger language plpgsql set search_path = pg_catalog, cp as $$
+$$
+$s0034$;
+  execute $s0035$create or replace function cp.rescale86_move_wall() returns trigger language plpgsql set search_path = pg_catalog, cp as $$
 declare v_expected bigint; v_prev text;
 begin
   select coalesce(max(seq), 0) + 1, coalesce((select row256 from cp.rescale86_move order by seq desc limit 1), repeat('0', 64)) into v_expected, v_prev from cp.rescale86_move;
@@ -527,14 +539,16 @@ begin
   end if;
   return new;
 end
-$$;
-create or replace function cp.rescale86_kind_wall() returns trigger language plpgsql set search_path = pg_catalog as $$
+$$
+$s0035$;
+  execute $s0036$create or replace function cp.rescale86_kind_wall() returns trigger language plpgsql set search_path = pg_catalog as $$
 begin
   if current_setting('anexo.ad86_install', true) = 'on' then return coalesce(new, old); end if;
   raise exception 'AD86: the kinds of change are written only by the install; % is refused', tg_op using errcode = 'P0A87';
 end
-$$;
-do $$ begin
+$$
+$s0036$;
+  execute $s0037$do $$ begin
   if not exists (select 1 from pg_trigger where tgname = 'rescale86_line_nochange') then
     create trigger rescale86_line_nochange before update or delete on cp.rescale86_line for each row execute function cp.rescale86_wall(); end if;
   if not exists (select 1 from pg_trigger where tgname = 'rescale86_line_notruncate') then
@@ -555,19 +569,29 @@ do $$ begin
     create trigger rescale86_move_chain before insert on cp.rescale86_move for each row execute function cp.rescale86_move_wall(); end if;
   if not exists (select 1 from pg_trigger where tgname = 'rescale86_kind_notruncate') then
     create trigger rescale86_kind_notruncate before truncate on cp.rescale86_kind for each statement execute function cp.rescale86_wall(); end if;
-end $$;
-alter table cp.rescale86_kind enable always trigger rescale86_kind_install_only;
-alter table cp.rescale86_kind enable always trigger rescale86_kind_notruncate;
-alter table cp.rescale86_line enable always trigger rescale86_line_nochange;
-alter table cp.rescale86_line enable always trigger rescale86_line_notruncate;
-alter table cp.rescale86_line enable always trigger rescale86_line_chain;
-alter table cp.rescale86_install enable always trigger rescale86_install_nochange;
-alter table cp.rescale86_install enable always trigger rescale86_install_notruncate;
-alter table cp.rescale86_move enable always trigger rescale86_move_nochange;
-alter table cp.rescale86_move enable always trigger rescale86_move_notruncate;
-alter table cp.rescale86_move enable always trigger rescale86_move_chain;
-
--- 8. Row level security forced, a RESTRICTIVE deny for every client role ------------------------------------------------------------------
+end $$
+$s0037$;
+  execute $s0038$alter table cp.rescale86_kind enable always trigger rescale86_kind_install_only
+$s0038$;
+  execute $s0039$alter table cp.rescale86_kind enable always trigger rescale86_kind_notruncate
+$s0039$;
+  execute $s0040$alter table cp.rescale86_line enable always trigger rescale86_line_nochange
+$s0040$;
+  execute $s0041$alter table cp.rescale86_line enable always trigger rescale86_line_notruncate
+$s0041$;
+  execute $s0042$alter table cp.rescale86_line enable always trigger rescale86_line_chain
+$s0042$;
+  execute $s0043$alter table cp.rescale86_install enable always trigger rescale86_install_nochange
+$s0043$;
+  execute $s0044$alter table cp.rescale86_install enable always trigger rescale86_install_notruncate
+$s0044$;
+  execute $s0045$alter table cp.rescale86_move enable always trigger rescale86_move_nochange
+$s0045$;
+  execute $s0046$alter table cp.rescale86_move enable always trigger rescale86_move_notruncate
+$s0046$;
+  execute $s0047$alter table cp.rescale86_move enable always trigger rescale86_move_chain
+$s0047$;
+  execute $s0048$-- 8. Row level security forced, a RESTRICTIVE deny for every client role ------------------------------------------------------------------
 do $$ declare t text; begin
   foreach t in array array['rescale86_line', 'rescale86_install', 'rescale86_kind', 'rescale86_move'] loop
     perform pg_temp.ad86_ddl(format('alter table cp.%I enable row level security', t));
@@ -576,9 +600,9 @@ do $$ declare t text; begin
       perform pg_temp.ad86_ddl(format('create policy %I on cp.%I as restrictive for all to public using (false) with check (false)', t || '_deny_clients', t));
     end if;
   end loop;
-end $$;
-
--- 9. Drift census: anything not as written here is named -------------------------------------------------------------------------------
+end $$
+$s0048$;
+  execute $s0049$-- 9. Drift census: anything not as written here is named -------------------------------------------------------------------------------
 create or replace function cp.rescale86_drift() returns table (what text) language sql stable set search_path = pg_catalog, cp as $$
   select 'record broken' where not (cp.rescale86_verify() ->> 'ok')::boolean
   union all select 'move record broken' where not (cp.rescale86_move_verify() ->> 'ok')::boolean
@@ -599,9 +623,9 @@ create or replace function cp.rescale86_drift() returns table (what text) langua
   union all select 'the kinds of change are not the nine' where (select count(*) from cp.rescale86_kind) <> 9
   union all select 'a backend word in the plain words of ' || k.verdict from cp.rescale86_kind k where (k.title || ' ' || k.meaning || ' ' || k.todo) ~* '(hetzner|supabase|storage box|sha-?256|sha-?512|ledger|engine|rfc|postgres|sql)'
   union all select 'search_path not pinned on ' || p.proname from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname like 'rescale86\_%' and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')
-$$;
-
--- 10. The DDL guard: these objects change only inside this install ---------------------------------------------------------------------
+$$
+$s0049$;
+  execute $s0050$-- 10. The DDL guard: these objects change only inside this install ---------------------------------------------------------------------
 create or replace function cp.rescale86_guard() returns event_trigger language plpgsql set search_path = pg_catalog as $f$
 declare r record;
 begin
@@ -619,8 +643,9 @@ begin
     raise exception 'AD86 guard: no client role gets a right on the size record (refused)' using errcode = 'P0A87';
   end if;
 end
-$f$;
-do $g$ begin
+$f$
+$s0050$;
+  execute $s0051$do $g$ begin
   if not exists (select 1 from pg_event_trigger where evtname = 'rescale86_ddl') then
     begin
       create event trigger rescale86_ddl on ddl_command_end when tag in ('ALTER TABLE', 'CREATE TRIGGER', 'ALTER TRIGGER', 'GRANT', 'CREATE FUNCTION', 'ALTER FUNCTION', 'CREATE POLICY', 'ALTER POLICY') execute function cp.rescale86_guard();
@@ -635,9 +660,9 @@ do $g$ begin
   end if;
   if exists (select 1 from pg_event_trigger where evtname = 'rescale86_ddl') then execute 'alter event trigger rescale86_ddl enable always'; end if;
   if exists (select 1 from pg_event_trigger where evtname = 'rescale86_ddl_drop') then execute 'alter event trigger rescale86_ddl_drop enable always'; end if;
-end $g$;
-
--- 11. Rights, after the last function: the engine reports, the Hub reads, nobody else ---------------------------------------------------
+end $g$
+$s0051$;
+  execute $s0052$-- 11. Rights, after the last function: the engine reports, the Hub reads, nobody else ---------------------------------------------------
 do $$ declare f text; begin
   for f in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname like 'rescale86\_%' loop
     perform pg_temp.ad86_ddl(format('revoke all on function %s from public', f));
@@ -655,9 +680,9 @@ do $$ declare f text; begin
   perform pg_temp.ad86_ddl('grant execute on function cp.rescale86_state() to cp_lookup');
   perform pg_temp.ad86_ddl('grant execute on function cp.rescale86_files_report(text,integer,bigint,text) to service_role');
   perform pg_temp.ad86_ddl('grant execute on function cp.rescale86_as_of(timestamp with time zone) to cp_lookup');
-end $$;
-
--- 12. Selftest: the whole story on this database, then rolled back; refusals must be refused ---------------------------------------------
+end $$
+$s0052$;
+  execute $s0053$-- 12. Selftest: the whole story on this database, then rolled back; refusals must be refused ---------------------------------------------
 do $t$
 declare
   s1 text := encode(sha256('AD86 selftest server one'::bytea), 'hex'); s2 text := encode(sha256('AD86 selftest server two'::bytea), 'hex'); b1 text := encode(sha256('AD86 selftest storage one'::bytea), 'hex'); b2 text := encode(sha256('AD86 selftest storage two'::bytea), 'hex'); r jsonb; v_n int := 0; ok_refused boolean;
@@ -790,9 +815,9 @@ begin
   if exists (select 1 from cp.rescale86_line where identity256 in (s1, s2, b1, b2)) or exists (select 1 from cp.rescale86_move where to256 in (s1, s2, b1, b2)) then raise exception 'AD86 selftest: test lines were left behind'; end if;
   raise notice 'AD86 selftest: ALL RULES PASSED (grid % cases, move grid 144 cases, story 16 steps plus the move, 16 refusals)', v_n;
 end
-$t$;
-
--- 13. Install line (once per body): the record of this install, chained --------------------------------------------------------------
+$t$
+$s0053$;
+  execute $s0054$-- 13. Install line (once per body): the record of this install, chained --------------------------------------------------------------
 do $$ declare v_body text; v_seq bigint; v_prev text; v_256 text; begin
   v_body := encode(sha256(convert_to((select string_agg(pg_get_functiondef(p.oid), E'\n' order by p.proname) from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname like 'rescale86\_%'), 'UTF8')), 'hex');
   if not exists (select 1 from cp.rescale86_install where body256 = v_body) then
@@ -803,7 +828,12 @@ do $$ declare v_body text; v_seq bigint; v_prev text; v_256 text; begin
   if to_regprocedure('public.org_ledger_append(text,jsonb)') is not null then
     begin perform public.org_ledger_append('install.AD86', jsonb_build_object('body256', v_body)); exception when others then raise notice 'AD86: install line on the E225 ledger skipped: %', sqlerrm; end;
   end if;
-end $$;
-
-select set_config('anexo.ad86_install', 'off', false);
-select 'AD86 installed: drift ' || count(*) from cp.rescale86_drift();
+end $$
+$s0054$;
+  execute $s0055$select set_config('anexo.ad86_install', 'off', false)
+$s0055$;
+  execute $s0056$select 'AD86 installed: drift ' || count(*) from cp.rescale86_drift()
+$s0056$;
+end
+$one_ad86$;
+select 'AD86 installed in one statement' as result;

@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Turn a multi-statement SQL install file into ONE statement (one DO block).
+
+Why (his 26 Dec 2026 05:15 word, AD85 and AD86 failed in his Supabase SQL editor):
+his editor did not keep the session install switch from one statement of a file to the
+next, so the DDL guard of the last install refused the new install. One statement keeps
+the switch, the pg_temp helpers and the order for certain, in every road (Supabase editor,
+psql, the Hub SQL line).
+
+Usage: sql-one-statement.py SOURCE.sql OUT.sql NAME
+The leading comment header stays outside (the gates read it); every top-level statement is
+run in order through EXECUTE inside one DO block, each in its own dollar quote.
+"""
+import re
+import sys
+
+
+def split(sql):
+    """Split SQL into (header, [statements]) respecting quotes, dollar quotes and comments."""
+    out, buf, i, n = [], [], 0, len(sql)
+    while i < n:
+        c = sql[i]
+        if c == '-' and sql.startswith('--', i):
+            j = sql.find('\n', i)
+            j = n if j < 0 else j + 1
+            buf.append(sql[i:j]); i = j; continue
+        if c == '/' and sql.startswith('/*', i):
+            j = sql.find('*/', i + 2)
+            if j < 0: raise SystemExit('unclosed block comment')
+            buf.append(sql[i:j + 2]); i = j + 2; continue
+        if c == "'":
+            esc = i > 0 and sql[i - 1] in 'eE' and (i < 2 or not (sql[i - 2].isalnum() or sql[i - 2] == '_'))
+            j = i + 1
+            while True:
+                if j >= n: raise SystemExit('unclosed string')
+                if esc and sql[j] == '\\': j += 2; continue
+                if sql[j] == "'":
+                    if j + 1 < n and sql[j + 1] == "'": j += 2; continue
+                    break
+                j += 1
+            buf.append(sql[i:j + 1]); i = j + 1; continue
+        if c == '"':
+            j = sql.find('"', i + 1)
+            buf.append(sql[i:j + 1]); i = j + 1; continue
+        if c == '$':
+            m = re.match(r'\$([A-Za-z_][A-Za-z0-9_]*)?\$', sql[i:])
+            if m and not (i > 0 and (sql[i - 1].isalnum() or sql[i - 1] == '_')):
+                tag = m.group(0)
+                j = sql.find(tag, i + len(tag))
+                if j < 0: raise SystemExit('unclosed dollar quote ' + tag)
+                buf.append(sql[i:j + len(tag)]); i = j + len(tag); continue
+        if c == ';':
+            out.append(''.join(buf)); buf = []; i += 1; continue
+        buf.append(c); i += 1
+    rest = ''.join(buf)
+    if re.sub(r'(--[^\n]*\n?)|\s', '', rest):
+        raise SystemExit('text after the last semicolon')
+    return out
+
+
+def is_blank(s):
+    return not re.sub(r'(--[^\n]*(\n|$))|\s', '', s)
+
+
+def main():
+    src, dst, name = sys.argv[1], sys.argv[2], sys.argv[3]
+    sql = open(src, encoding='utf-8').read()
+    if re.search(r'^\\', sql, re.M):
+        raise SystemExit('psql meta command found; cannot wrap')
+    stmts = split(sql)
+    # leading header = comment lines before the first real statement
+    head_lines = []
+    first = stmts[0]
+    lines = first.split('\n')
+    k = 0
+    while k < len(lines) and (lines[k].startswith('--') or not lines[k].strip()):
+        head_lines.append(lines[k]); k += 1
+    stmts[0] = '\n'.join(lines[k:])
+    outer = '$one_' + name.lower() + '$'
+    body = []
+    for idx, s in enumerate(stmts, 1):
+        if is_blank(s):
+            continue
+        tag = '$s%04d$' % idx
+        if tag in s or outer in s:
+            raise SystemExit('tag clash at statement %d' % idx)
+        body.append('  execute ' + tag + s.strip('\n') + '\n' + tag + ';')
+    text = '\n'.join(head_lines).rstrip('\n') + '\n'
+    text += ('-- ONE STATEMENT INSTALL (his 26 Dec 2026 05:15 word): every statement of this file runs in order inside the ONE DO block below,\n'
+             '-- so the install switch and the helpers live for the whole run in every road (Supabase SQL editor, psql, the Hub SQL line).\n')
+    text += 'do ' + outer + '\nbegin\n' + '\n'.join(body) + '\nend\n' + outer + ';\n'
+    text += "select '" + name + " installed in one statement' as result;\n"
+    open(dst, 'w', encoding='utf-8').write(text)
+    print(name, 'statements wrapped:', len(body))
+
+
+if __name__ == '__main__':
+    main()
