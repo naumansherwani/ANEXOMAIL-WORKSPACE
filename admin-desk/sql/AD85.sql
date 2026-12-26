@@ -839,6 +839,7 @@ comment on function cp.key_copy_probe85(text) is 'AD85: the closed list of bench
 do $r$
 declare f text; client text; t text;
 begin
+  perform set_config('anexo.ad85_install', 'on', false);
   for f in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname like 'key\_copy\_%' loop
     perform pg_temp.ad85_ddl(format('revoke all on function %s from public', f));
     foreach client in array array['anon', 'authenticated', 'cp_lookup', 'service_role'] loop
