@@ -25142,9 +25142,9 @@
   {
    "id": "BL-HUB-ATTVAULT-19",
    "file": "docs/cursor-work/server/attvault-db-login.sh",
-   "must": "alter role attach_vault_engine login password :'pw'",
+   "must": "alter role attach_vault_engine login password :'ver'",
    "status": "ok",
-   "why": "V14-11 the login of the direct road: random password through psql stdin, pinned trust anchor read over STARTTLS, verify-full test, 0600 file. his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
+   "why": "V14-11 the login of the direct road (re-pointed by the final audit, stricter): only a SCRAM-SHA-256 verifier through psql stdin, the root of the real chain pinned with intermediates and host name verified, verify-full test, 0600 file. his 26 Dec 2026 06:29 word: \"V14-11, V14-16 AND V14-17 YEH TEENO ONE GO MAIN GREEN HOGA\". IN CODE 26 Dec 2026 07:0x, tested, not installed."
   },
   {
    "id": "BL-HUB-ATTVAULT-20",

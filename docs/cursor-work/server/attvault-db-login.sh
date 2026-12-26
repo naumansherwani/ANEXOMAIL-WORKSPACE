@@ -58,20 +58,37 @@ if C="$(chain "$DIRECT")" && printf '%s' "$C" | grep -q 'BEGIN CERTIFICATE'; the
 elif [ -n "$POOLER" ] && C="$(chain "$POOLER")" && printf '%s' "$C" | grep -q 'BEGIN CERTIFICATE'; then HOST="$POOLER"; USER_NAME="attach_vault_engine.$REF"
 else echo "FAIL: neither the direct host nor the pooler answered STARTTLS from this server; nothing changed"; exit 4; fi
 
-# 2) the trust anchor = the LAST certificate the database sends (the top of its chain); the chain must verify against it with the host name
-printf '%s\n' "$C" | awk '/BEGIN CERTIFICATE/{buf=""} {buf=buf $0 "\n"} /END CERTIFICATE/{last=buf} END{printf "%s", last}' >"$CAF.new"
-openssl x509 -in "$CAF.new" -noout 2>/dev/null || { rm -f "$CAF.new"; echo "FAIL: the database certificate could not be read; nothing changed"; exit 4; }
-printf '%s\n' "$C" | awk '/BEGIN CERTIFICATE/{n++} n==1' | sed -n '/BEGIN CERTIFICATE/,/END CERTIFICATE/p' >"$CAF.leaf"
-if ! openssl verify -CAfile "$CAF.new" -partial_chain -verify_hostname "$HOST" "$CAF.leaf" >/dev/null 2>&1; then
-  ISS="$(openssl x509 -in "$CAF.new" -noout -subject 2>/dev/null)"
-  openssl verify -CAfile "$CAF.new" -partial_chain "$CAF.leaf" >/dev/null 2>&1 || { rm -f "$CAF.new" "$CAF.leaf"; echo "FAIL: the chain does not verify against its own top ($ISS); nothing changed"; exit 4; }
-fi
-rm -f "$CAF.leaf"; mv -f "$CAF.new" "$CAF"; chmod 600 "$CAF"
+# 2) the trust anchor = the TOP of the chain the database sends, and it must be a self-signed CA (the root, e.g. "Supabase Root 2021 CA"), never a
+#    leaf or an intermediate; the leaf must verify up to it through the intermediates the server sent (as untrusted), with the host name
+D="$(mktemp -d)"; trap 'rm -rf "$D"' EXIT
+printf '%s\n' "$C" | awk '/BEGIN CERTIFICATE/{n++; buf=""} {buf=buf $0 "\n"} /END CERTIFICATE/{print buf > (dir "/c" n ".pem")}' dir="$D"
+N="$(ls "$D"/c*.pem 2>/dev/null | wc -l)"
+cleanup(){ rm -f "$CAF.new" "$CAF.mid"; }
+[ "$N" -ge 2 ] || { cleanup; echo "FAIL: the database sent no chain to a root ($N certificate); nothing changed"; exit 4; }
+cp "$D/c$N.pem" "$CAF.new"; : >"$CAF.mid"; i=2; while [ "$i" -lt "$N" ]; do cat "$D/c$i.pem" >>"$CAF.mid"; i=$((i+1)); done
+SUBJ="$(openssl x509 -in "$CAF.new" -noout -subject 2>/dev/null)"; ISSU="$(openssl x509 -in "$CAF.new" -noout -issuer 2>/dev/null)"
+[ "${SUBJ#subject=}" = "${ISSU#issuer=}" ] && openssl x509 -in "$CAF.new" -noout -text 2>/dev/null | grep -q "CA:TRUE" \
+  || { cleanup; echo "FAIL: the top of the chain is not a self-signed root ($SUBJ); nothing changed"; exit 4; }
+UNT=""; [ -s "$CAF.mid" ] && UNT="-untrusted $CAF.mid"
+# shellcheck disable=SC2086
+openssl verify -CAfile "$CAF.new" $UNT -verify_hostname "$HOST" "$D/c1.pem" >/dev/null 2>&1 \
+  || { cleanup; echo "FAIL: the chain does not verify to its root with the host name $HOST ($SUBJ); nothing changed"; exit 4; }
+mv -f "$CAF.new" "$CAF"; chmod 600 "$CAF"; rm -f "$CAF.mid"
 
-# 3) a long random password, set on the role through psql stdin (never in a process list or a log)
+# 3) a long random password. Only its SCRAM-SHA-256 verifier (RFC 5802 / RFC 7677, 4096 rounds, random salt) is sent to the database, through psql
+#    stdin: the clear password never reaches a process list, a database log or a statement history; it stays only in the root file of step 5
 PW="$(openssl rand -hex 32)"
-printf "alter role attach_vault_engine login password :'pw';\n" | psql "$WORKING_URL" -X -q -v ON_ERROR_STOP=1 -v pw="$PW" >/dev/null 2>&1 \
+VER="$(PW="$PW" python3 -I -c '
+import os,hashlib,hmac,base64
+p=os.environ["PW"].encode(); s=os.urandom(16); i=4096
+k=hashlib.pbkdf2_hmac("sha256",p,s,i)
+ck=hmac.new(k,b"Client Key","sha256").digest(); sk=hmac.new(k,b"Server Key","sha256").digest()
+b=lambda x: base64.b64encode(x).decode()
+print("SCRAM-SHA-256$%d:%s$%s:%s"%(i,b(s),b(hashlib.sha256(ck).digest()),b(sk)))')"
+case "$VER" in SCRAM-SHA-256\$4096:*) ;; *) echo "FAIL: the password verifier could not be made; nothing changed"; exit 5;; esac
+printf "\\set ver '%s'\nalter role attach_vault_engine login password :'ver';\n" "$VER" | psql "$WORKING_URL" -X -q -v ON_ERROR_STOP=1 >/dev/null 2>&1 \
   || { echo "FAIL: the role could not get its login (the database refused); nothing else changed"; exit 5; }
+unset VER
 
 # 4) the test: verify-full, then the database reads TLS itself
 A="$(hello "$HOST" "$USER_NAME" "$PW")"
