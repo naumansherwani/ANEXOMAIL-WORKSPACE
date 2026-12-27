@@ -1261,6 +1261,7 @@ except FileNotFoundError:
     fail("HUB MAILBOX DEMO V5 APPROVED", f"{_hdv5} must stay")
 # SERVER REPO MATCH (his 27 Dec 2026 22:23 law, STANDING FOREVER): every install compares the repo with the live server and his paste shows it.
 _srm = "docs/claude/SERVER-REPO-MATCH-LAW-27DEC.md"
+_srt = ""
 try:
     _srt = open(_srm, errors="ignore").read()
     if "HER INSTALL MAIN REPO SE MATCH KIYA JAYE GA" not in _srt or "REPO MAIN DIFF HAMEHS HER COMMAND MAIN CHECK HOGA" not in _srt:
@@ -1268,8 +1269,19 @@ try:
 except FileNotFoundError:
     fail("SERVER REPO MATCH", _srm + " must stay (his law: server and repo are compared on every install)")
 _pls = open("docs/cursor-work/server/pull.sh", errors="ignore").read()
-if "== BRAIN MATCH: same=" not in _pls or "^== BRAIN MATCH:|^   !! BRAIN DIFF:" not in _pls:
+if "== BRAIN MATCH: same=" not in _pls or "^== BRAIN (MATCH|SYNC):" not in _pls:
     fail("SERVER REPO MATCH", "pull.sh must print the BRAIN MATCH line on every install and carry it into the SHORT SUMMARY (his 27 Dec 22:23 law)")
+if "docs/cursor-work/server/brain-sync-install.sh" not in _pls or 'exec >"$PULL_LOG" 2>&1' not in _pls:
+    fail("SERVER REPO MATCH", "pull.sh must bring the live old server to the repo by itself (brain-sync-install.sh) and keep the no-tail screen (his 27 Dec 22:54 word)")
+if "REPO AUR SERVER KA CODES HAMESHA MATCH HOGA" not in _srt:
+    fail("SERVER REPO MATCH", "his 27 Dec 22:54 words must stay in " + _srm)
+try:
+    _bsy = open("docs/cursor-work/server/brain-sync-install.sh", errors="ignore").read()
+    for _n in ("restore()", "--target=bun", "PROOF brain:", 'KEEP_APART=" routes/billing-sync.ts "'):
+        if _n not in _bsy:
+            fail("SERVER REPO MATCH", "brain-sync-install.sh lost its safety part: " + _n)
+except FileNotFoundError:
+    fail("SERVER REPO MATCH", "docs/cursor-work/server/brain-sync-install.sh must stay")
 _forever = ["SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:

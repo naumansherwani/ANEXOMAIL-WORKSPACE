@@ -24,14 +24,26 @@ MEMORY="docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md"
 # line needs only tail -20. The full log stays on the server for Claude when something fails.
 PULL_LOG="${PULL_LOG:-/root/i9/pull-last.log}"
 mkdir -p "$(dirname "$PULL_LOG")" 2>/dev/null
-exec > >(tee "$PULL_LOG") 2>&1
-short_summary(){  # $1 = OK or FAIL
+# NO TAIL (his 27 Dec 2026 22:54 word: "YEH TAIL WALA MASLA KERTA HAI"): the whole output goes ONLY to PULL_LOG; the screen gets one start line and,
+# at the end, the SHORT SUMMARY, so the install line needs no tail and nothing important is ever cut off. If the script stops early, the last
+# 25 lines of the log come to the screen by themselves.
+exec 3>&1
+exec >"$PULL_LOG" 2>&1
+SUM_DONE=""
+trap '[ -n "$SUM_DONE" ] || { echo "KUCH GALAT - install beech mein ruk gaya, aakhri lines (poora log: $PULL_LOG):" >&3; tail -25 "$PULL_LOG" >&3; }' EXIT
+echo "Install chal raha hai (kuch minute). Poora log: $PULL_LOG — aakhir mein SHORT SUMMARY yahan aayegi." >&3
+short_summary(){  # $1 = OK or FAIL; written to the log AND to the screen
   sleep 0.5
+  SUM_DONE=1
+  short_body "$1" > "$PULL_LOG.summary" 2>&1
+  cat "$PULL_LOG.summary"; cat "$PULL_LOG.summary" >&3
+}
+short_body(){
   echo "================ SHORT SUMMARY ($1) — full log: $PULL_LOG"
   grep -E '^(build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -3
-  grep -E '^== BRAIN MATCH:|^   !! BRAIN DIFF:' "$PULL_LOG" 2>/dev/null | head -2 | cut -c1-400
+  grep -E '^== BRAIN (MATCH|SYNC):|^   PROOF brain:|^   !! BRAIN (DIFF|SYNC)' "$PULL_LOG" 2>/dev/null | tail -6 | cut -c1-600
   grep -E '^   PROOF (kernel|answers|pin|road|direct road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -12
-  grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | cut -c1-200 | tail -6
+  grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | grep -v 'BRAIN' | cut -c1-300 | tail -8
 }
 T_ALL=$SECONDS
 cd "$W" || { echo "FAIL: $W nahi mila"; exit 1; }
@@ -451,25 +463,40 @@ except Exception: print("")' 2>/dev/null)"
     fi
     rm -f "$MAS"
   fi
-  # SERVER = REPO MATCH (his 27 Dec 2026 22:23 law, docs/claude/SERVER-REPO-MATCH-LAW-27DEC.md): every install compares the repo's server/routes and
-  # server/lib with the live old server, read only, and the SHORT SUMMARY carries the result. Nothing is changed here.
+  # SERVER = REPO MATCH (his 27 Dec 2026 22:23 + 22:54 law, docs/claude/SERVER-REPO-MATCH-LAW-27DEC.md: "REPO AUR SERVER KA CODES HAMESHA MATCH HOGA").
+  # Every install compares the repo's Bun server files (server/*.ts, accounts, config, lib, mail, routes) with the live old server; when they differ,
+  # brain-sync-install.sh brings the live files to the repo by itself (build first, backup, one restart, door proofs, restore on any failure), then
+  # the match is counted again. routes/billing-sync.ts stays apart by his NO TOUCH word on Polar and is shown, never changed here.
   BSRC="${BRAIN_SRC:-/opt/anexomail/src}"
-  if [ -d "$BSRC" ]; then
-    bs=0; bd=0; bm=0; blist=""
-    for bp in $(git -C "$W" ls-tree -r --name-only origin/main server/routes server/lib 2>/dev/null | grep '\.ts$' | grep -v '\.test\.ts$'); do
+  brain_count() {
+    bs=0; bd=0; bm=0; blist=""; bapart=""
+    for bp in $(git -C "$W" ls-tree -r --name-only origin/main server 2>/dev/null | grep -E '^server/([^/]+|accounts/[^/]+|config/[^/]+|lib/[^/]+|mail/[^/]+|routes/[^/]+)\.ts$' | grep -v '\.test\.ts$'); do
       brel="${bp#server/}"
       if [ ! -f "$BSRC/$brel" ]; then bm=$((bm+1)); blist="$blist $brel(missing)"; continue; fi
-      if [ "$(git -C "$W" show "origin/main:$bp" | sha256sum | cut -c1-16)" = "$(sha256sum "$BSRC/$brel" | cut -c1-16)" ]; then bs=$((bs+1)); else bd=$((bd+1)); blist="$blist $brel"; fi
+      if cmp -s <(git -C "$W" show "origin/main:$bp") "$BSRC/$brel"; then bs=$((bs+1));
+      elif [ "$brel" = "routes/billing-sync.ts" ]; then bapart=" (routes/billing-sync.ts differs and stays apart by his NO TOUCH word)";
+      else bd=$((bd+1)); blist="$blist $brel"; fi
     done
-    echo "== BRAIN MATCH: same=$bs diff=$bd missing=$bm (repo server/routes + server/lib against the live old server)"
+  }
+  if [ -d "$BSRC" ]; then
+    brain_count
+    if [ $((bd+bm)) -gt 0 ] && [ -z "${SKIP_BRAIN_SYNC:-}" ]; then
+      BSY="$(mktemp)"
+      if git -C "$W" show "origin/main:docs/cursor-work/server/brain-sync-install.sh" >"$BSY" 2>/dev/null && [ -s "$BSY" ]; then
+        bash "$BSY" </dev/null 2>&1 | cut -c1-600
+      fi
+      rm -f "$BSY"
+      brain_count
+    fi
+    echo "== BRAIN MATCH: same=$bs diff=$bd missing=$bm (repo Bun server files against the live old server)$bapart"
     [ $((bd+bm)) -eq 0 ] || echo "   !! BRAIN DIFF:$blist" | cut -c1-600
   else
     echo "== BRAIN MATCH: the live old server folder $BSRC is not on this machine"
   fi
   short_summary OK
-  echo "OK - memory taza, server taza. Browser mein Ctrl+Shift+R."
+  m="OK - memory taza, server taza. Browser mein Ctrl+Shift+R."; echo "$m"; echo "$m" >&3
 else
   short_summary FAIL
-  echo "KUCH GALAT - yeh SHORT SUMMARY Claude ko paste karo (poora log: $PULL_LOG)."
+  m="KUCH GALAT - yeh SHORT SUMMARY Claude ko paste karo (poora log: $PULL_LOG)."; echo "$m"; echo "$m" >&3
   exit 1
 fi

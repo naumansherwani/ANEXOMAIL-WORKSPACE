@@ -6,7 +6,7 @@ set -uo pipefail
 REPO="${REPO:-/opt/anexomail-web}"; SRC="${BRAIN_SRC:-/opt/anexomail/src}"
 git -C "$REPO" fetch -q origin main 2>/dev/null
 same=0; diff=0; miss=0
-for p in $(git -C "$REPO" ls-tree -r --name-only origin/main server/routes server/lib | grep '\.ts$' | grep -v '\.test\.ts$'); do
+for p in $(git -C "$REPO" ls-tree -r --name-only origin/main server | grep -E '^server/([^/]+|accounts/[^/]+|config/[^/]+|lib/[^/]+|mail/[^/]+|routes/[^/]+)\.ts$' | grep -v '\.test\.ts$'); do
   rel="${p#server/}"; live="$SRC/$rel"
   if [ ! -f "$live" ]; then echo "MISSING live: $rel"; miss=$((miss+1)); continue; fi
   a="$(git -C "$REPO" show "origin/main:$p" | sha256sum | cut -c1-12)"; b="$(sha256sum "$live" | cut -c1-12)"
