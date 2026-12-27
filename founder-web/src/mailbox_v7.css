@@ -104,9 +104,15 @@
 @media (max-width:760px){.mbx.v7 .mbx-wl{display:none}.mbx.v7 .mbx-rt{display:grid;gap:2px;min-width:0}}
 
 /* 7. the founder scroll bar (styles.css), with a soft glow in the middle that fades to both sides */
+/* V6 scroll bar (his 27 Dec 10:34 word, photo of demo V6): always shown, blue glow in the middle, brighter on hover.
+   The global rule in styles.css sets scrollbar-width and scrollbar-color, and Chrome then ignores every ::-webkit-scrollbar rule;
+   these three areas set both back to auto so the V6 thumb is drawn. Firefox has no ::-webkit-scrollbar and gets the blue colour. */
+.mbx.v7 .mbx-rows,.mbx.v7 .mbx-apps,.mbx.v7 .mbx-read{scrollbar-width:auto;scrollbar-color:auto}
 .mbx.v7 .mbx-rows::-webkit-scrollbar,.mbx.v7 .mbx-apps::-webkit-scrollbar,.mbx.v7 .mbx-read::-webkit-scrollbar{width:10px;height:10px}
-.mbx.v7 .mbx-rows::-webkit-scrollbar-thumb,.mbx.v7 .mbx-apps::-webkit-scrollbar-thumb,.mbx.v7 .mbx-read::-webkit-scrollbar-thumb{border-radius:10px;border:2px solid transparent;background-clip:padding-box;background-color:transparent}
-.mbx.v7 .mbx-rows:hover::-webkit-scrollbar-thumb,.mbx.v7 .mbx-apps:hover::-webkit-scrollbar-thumb,.mbx.v7 .mbx-read:hover::-webkit-scrollbar-thumb{background-image:linear-gradient(90deg,rgba(111,166,242,.10),rgba(111,166,242,.62) 50%,rgba(111,166,242,.10));box-shadow:inset 0 0 6px rgba(150,190,255,.55)}
+.mbx.v7 .mbx-rows::-webkit-scrollbar-track,.mbx.v7 .mbx-apps::-webkit-scrollbar-track,.mbx.v7 .mbx-read::-webkit-scrollbar-track{background:transparent}
+.mbx.v7 .mbx-rows::-webkit-scrollbar-thumb,.mbx.v7 .mbx-apps::-webkit-scrollbar-thumb,.mbx.v7 .mbx-read::-webkit-scrollbar-thumb{border-radius:10px;border:2px solid transparent;background-clip:padding-box;background-color:transparent;background-image:linear-gradient(90deg,rgba(111,166,242,.18),rgba(111,166,242,.62) 50%,rgba(111,166,242,.18));box-shadow:inset 0 0 6px rgba(150,190,255,.45)}
+.mbx.v7 .mbx-rows::-webkit-scrollbar-thumb:hover,.mbx.v7 .mbx-apps::-webkit-scrollbar-thumb:hover,.mbx.v7 .mbx-read::-webkit-scrollbar-thumb:hover{background-image:linear-gradient(90deg,rgba(111,166,242,.26),rgba(130,182,255,.92) 50%,rgba(111,166,242,.26));box-shadow:inset 0 0 8px rgba(170,205,255,.75)}
+@supports not selector(::-webkit-scrollbar){.mbx.v7 .mbx-rows,.mbx.v7 .mbx-apps,.mbx.v7 .mbx-read{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.62) transparent}}
 
 @media (prefers-reduced-motion:reduce){.mbx.v7 .mbx-body,.mbx.v7 .mbx-rfold svg{transition:none}}
 /* Empty folder (his 27 Dec 10:18 word): plain words and the founder's own 3D crystal, no address card */
@@ -117,3 +123,10 @@
 .mbx.v7 .mxe-css{position:relative;width:46%;aspect-ratio:1;transform:rotate(45deg);border-radius:18%;border:1.5px solid var(--mxe);background:linear-gradient(135deg,color-mix(in srgb,var(--mxe) 45%,transparent),color-mix(in srgb,var(--mxe) 8%,transparent));box-shadow:0 0 28px color-mix(in srgb,var(--mxe) 45%,transparent)}
 .mbx.v7 .mxe-t{margin:4px 0 0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .mbx.v7 .mxe-l{margin:0;font-size:13.5px;color:var(--dim)}
+/* V6 height (his 27 Dec 10:34 word, photo of demo V6): the mailbox fits the screen like V6, so the folders and the open mail scroll inside it
+   with the V6 scroll bar, instead of the whole page growing past the screen and Quarantine and Vault falling below it. */
+@media (min-width:761px){
+  .mbx.v7 .mbx-body{height:max(460px,calc(100dvh - 186px));min-height:0;grid-template-rows:minmax(0,1fr)}
+  .mbx.v7 .mbx-apps{overflow-y:auto;min-height:0}
+  .mbx.v7 .mbx-list,.mbx.v7 .mbx-read{max-height:none;min-height:0}
+}

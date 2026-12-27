@@ -23,3 +23,9 @@ test("27 Dec: V7 rules never leak outside the founder mailbox and never touch th
   // one glow on click: the founder ring turns off while the V7 border shows (his 09:02 word)
   expect(css).toContain(".mbx.v7 .mbx-tsearch .mbx-sbox.on::before,.mbx.v7 .mbx-tsearch .mbx-sbox.on::after{opacity:0}");
 });
+
+test("V6 scroll bar is really drawn in Chrome: the global scrollbar-width and colour are set back to auto for the mailbox areas", () => {
+  const css = require("node:fs").readFileSync(new URL("./mailbox_v7.css", import.meta.url), "utf8");
+  expect(css).toContain(".mbx.v7 .mbx-rows,.mbx.v7 .mbx-apps,.mbx.v7 .mbx-read{scrollbar-width:auto;scrollbar-color:auto}");
+  expect(css).toMatch(/\.mbx-read::-webkit-scrollbar-thumb\{[^}]*background-image:linear-gradient/);
+});
