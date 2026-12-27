@@ -25303,9 +25303,9 @@
   {
    "id": "BL-AWAM-K112-21",
    "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
-   "must": "business_pro",
-   "status": "planned",
-   "why": "K2-21 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x."
+   "must": "trust_plan_may284",
+   "status": "ok",
+   "why": "K2-21 by his 26 Dec 2026 11:50 word. PLANNED 26 Dec 2026 12:0x. IN CODE 27 Dec 2026 21:3x PKT (SQL E284, 14 lines E284-1..14), not installed."
   },
   {
    "id": "BL-AWAM-K112-22",
@@ -25530,6 +25530,104 @@
    "must": "pub fn header_safe",
    "status": "ok",
    "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-1",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "constraint trust_packages284_only_business_pro_up",
+   "status": "ok",
+   "why": "K2-21 E284-1 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-2",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "'ladder_broken'",
+   "status": "ok",
+   "why": "K2-21 E284-2 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-3",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "position('\"@status\"' in p) > 0",
+   "status": "ok",
+   "why": "K2-21 E284-3 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-4",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "'digest_not_body'",
+   "status": "ok",
+   "why": "K2-21 E284-4 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-5",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "trust_receipts_seal284",
+   "status": "ok",
+   "why": "K2-21 E284-5 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-6",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "'head_would_shrink'",
+   "status": "ok",
+   "why": "K2-21 E284-6 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-7",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "public.mail_trust_path_ok273(r.line256",
+   "status": "ok",
+   "why": "K2-21 E284-7 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-8",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "'accounturi_mismatch'",
+   "status": "ok",
+   "why": "K2-21 E284-8 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-9",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "'waiting_for_ca'",
+   "status": "ok",
+   "why": "K2-21 E284-9 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-10",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "public.trust_as_of284",
+   "status": "ok",
+   "why": "K2-21 E284-10 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-11",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "create event trigger trust_ddl284",
+   "status": "ok",
+   "why": "K2-21 E284-11 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-12",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "public.trust_parity284",
+   "status": "ok",
+   "why": "K2-21 E284-12 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-13",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "'trust.repair'",
+   "status": "ok",
+   "why": "K2-21 E284-13 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-E284-14",
+   "file": "docs/cursor-work/sql/E284_trust_package_business_pro_up.sql",
+   "must": "do $one_e284$",
+   "status": "ok",
+   "why": "K2-21 E284-14 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
   }
  ]
 }

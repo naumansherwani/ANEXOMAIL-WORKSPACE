@@ -27,13 +27,19 @@ LAW: every reply after a commit carries THIS table in full (all rows below, upda
 | P9.2 | S2 AW-RENAME | NAHI (0 of 12) | - | Poora kaam | - |
 | P9.3 | S3 Hub, madad, chhote address | NAHI (1 of 4) | AUTH-73 | AUTH-74, 75, 89 | K3 |
 | P9.4 | AUTH-76 aur baqi | NAHI (parked) | - | AUTH-76, naam ka label, password, people phases | - |
-| P10 | Restrictions aur Max baqi | HAAN | Settings, photo, mail trust | Translate, filter rules, slow-down, Premium skin, AW-LIMITS | - |
-| P11 | ANEXOChat | NAHI | - | Sab se aakhir | - |
+| P10 | Restrictions aur Max baqi | HAAN | Settings, photo, mail trust | Translate, filter rules, Premium skin, AW-LIMITS | - |
+| P11 | ANEXOChat | NAHI | Sky Clock design mehfooz | Sab se aakhir | - |
 | P12 | Transport ka qanoon | HAAN | E275, E276; footer PostgreSQL 17 GREEN (E280 CHECK 12/12) | Kuch nahi | Koi nahi |
 | K1, K2, K6 se K10 | Purani khamiyan | GREEN | 25 Dec | Kuch nahi | Band |
 | K3 | Chhote address | NAHI | - | P9.3 | Khula |
 | K4 | Role button aadha | NAHI | - | P7.3 | Khula |
 | K5 | hello@ mailbox nahi | NAHI | - | P8 | Aap ka faisla |
-| K11.2 | Kernel har jawab jaanche, headers, certificate | NAHI (18 of 25) | Har darwaza signed, headers, CAA, DNSSEC live | K2-24 alert watch, K2-21 SQL E284, K2-22 CAA account, K2-19 aur K2-23 naya certificate, K2-17 aur K2-18 MTC nigrani | Naya certificate Caddy ke apne waqt par |
+| K11.2 | Kernel har jawab jaanche, headers, certificate | NAHI (20 of 25) | Signed darwaze, headers, CAA, DNSSEC, K2-24 aur K2-17 watch live | E284 (code mein, install baqi), CSP script-src, K2-22 CAA account, K2-19 aur K2-23 naya certificate, MTC | Naya certificate Caddy ke waqt par |
 | K11.3 | Purane 402 raaste band | NAHI | - | 402 se 0 | K11.2 ke baad |
 | K11 | Footer ke vaade | 3b | kernel 0 | road 402, WIMSE 1 | K11.2 se aage |
+
+## HIS 27 DEC 2026 21:11 WORD: THIS EXACT SHAPE, EVERY TIME (STANDING)
+His words: "YEH GATES KO BATAO AINDA MUJHE UPDATED BLUEPRINT IS TARAH ANA CHAIYE HAI YEH QANOON HAI."
+The table in every reply has exactly these six columns, in this order: Phase | Kaam | Haalat | GREEN hissa | Kya baqi hai | Loophole aur hone wala kaam.
+It carries every one of these rows, in this order, updated: P1, P2, P3, P4, P5, P6, P7, P7.1, P7.2, P7.3, P7.4, P7.5, P7.6, K11.1, P7-AUTH, P8, P9, P9.1, P9.2, P9.3, P9.4, P10, P11, P12, K3, K4, K5, K11.2, K11.3.
+A row leaves the reply only when he says so. The gate (REPLY DETAIL SUMMARY, P SERIES SHAPE) refuses a commit when this section or a row is missing.
