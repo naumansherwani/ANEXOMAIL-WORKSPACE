@@ -6,6 +6,9 @@
 
 pub const LE_DIRECTORY: &str = "https://acme-v02.api.letsencrypt.org/directory";
 pub const MTC_DRAFT: &str = "draft-ietf-plants-merkle-tree-certs";
+/// Our own programs speak this draft (wimse2_core PROFILE). A newer revision or the RFC is news for security@ (his 28 Dec 2026 02:00 word).
+pub const WIMSE_DRAFT: &str = "draft-ietf-wimse-http-signature";
+pub const WIMSE_PINNED_REV: &str = "09";
 pub const APEX: &str = "anexomail.com";
 /// Chrome stops trusting chains that include a CA with an ECDSA P-256 key from 15 March 2027 00:00 UTC (Chrome root policy, Dec 2026).
 pub const P256_CUTOFF: i64 = 1_805_068_800;
@@ -339,6 +342,8 @@ pub struct Facts {
     pub caa: Option<Vec<Caa>>,
     pub caa_dnssec: bool,
     pub draft: Option<Draft>,
+    /// the WIMSE HTTP signature draft (None = not read this round)
+    pub wimse: Option<Draft>,
     /// (name, Ok(chain) or Err(plain reason))
     pub chains: Vec<(String, Result<Chain, String>)>,
 }
@@ -357,6 +362,10 @@ pub fn facts_text(f: &Facts) -> String {
     match &f.draft {
         Some(d) => s.push_str(&format!("mtc draft: {} {}\n", d.rev, if d.rfc { "rfc" } else { "draft" })),
         None => s.push_str("mtc draft: unread\n"),
+    }
+    match &f.wimse {
+        Some(d) => s.push_str(&format!("wimse draft: {} {}\n", d.rev, if d.rfc { "rfc" } else { "draft" })),
+        None => s.push_str("wimse draft: unread\n"),
     }
     let mut ch = f.chains.clone();
     ch.sort_by(|a, b| a.0.cmp(&b.0));
@@ -416,6 +425,14 @@ pub fn conditions(f: &Facts, now: i64) -> Vec<Cond> {
             v.push(Cond { key: "mtcrfc".into(), level: "high", words: format!("The Merkle Tree Certificates draft ({MTC_DRAFT}) is now published as an RFC. By the first adopter law Anexomail takes it first."), base: true });
         }
     }
+    // quiet while the revision is the one we built to: only a change is news
+    if let Some(d) = &f.wimse {
+        if d.rfc {
+            v.push(Cond { key: "wimserfc".into(), level: "high", words: format!("The WIMSE HTTP signature draft ({WIMSE_DRAFT}) is now published as an RFC. Add its profile to wimse2_core PROFILES, receivers first, then the senders."), base: false });
+        } else if d.rev != WIMSE_PINNED_REV {
+            v.push(Cond { key: format!("wimsedraft:{}", d.rev), level: "high", words: format!("The WIMSE HTTP signature draft ({WIMSE_DRAFT}) has revision {}; our programs are built to revision {WIMSE_PINNED_REV}. Check the header names and the covered parts.", d.rev), base: false });
+        }
+    }
     for (n, r) in &f.chains {
         if let Ok(c) = r {
             if chain_has_p256_ca(c) {
@@ -454,6 +471,7 @@ pub fn next_open(prev: &[String], now: &[Cond], f: &Facts) -> Vec<String> {
         (f.profiles.is_none() && k.starts_with("profile:"))
             || (f.caa.is_none() && k.starts_with("caa:"))
             || (f.draft.is_none() && (k.starts_with("mtcdraft:") || k == "mtcrfc"))
+            || (f.wimse.is_none() && (k.starts_with("wimsedraft:") || k == "wimserfc"))
             || k.strip_prefix("p256:").map(|n| f.chains.iter().any(|(m, r)| m == n && r.is_err()) || !f.chains.iter().any(|(m, _)| m == n)).unwrap_or(false)
     };
     v.extend(prev.iter().filter(|k| keep(k)).cloned());
@@ -677,6 +695,7 @@ mod tests {
             caa: Some(vec![Caa { flags: 0, tag: "issue".into(), value: "letsencrypt.org".into() }, Caa { flags: 0, tag: "iodef".into(), value: "mailto:security@anexomail.com".into() }]),
             caa_dnssec: true,
             draft: draft_of("09", "Active", "I-D Exists"),
+            wimse: draft_of(WIMSE_PINNED_REV, "Active", "I-D Exists"),
             chains: vec![],
         };
         assert_eq!(f.profiles.as_ref().unwrap().len(), 3);
@@ -695,6 +714,21 @@ mod tests {
         let bad = conditions(&f, 0);
         let first = to_alert(&bad, &[], true);
         assert!(first.iter().any(|c| c.level == "critical" && c.key.starts_with("caa:bad:")));
+    }
+
+    #[test]
+    fn the_wimse_draft_is_quiet_at_our_revision_and_news_when_it_moves() {
+        let mut f = Facts::default();
+        f.wimse = draft_of(WIMSE_PINNED_REV, "Active", "I-D Exists");
+        assert!(conditions(&f, 0).is_empty());
+        f.wimse = draft_of("10", "Active", "I-D Exists");
+        let c = conditions(&f, 0);
+        assert_eq!(c.iter().map(|x| x.key.as_str()).collect::<Vec<_>>(), vec!["wimsedraft:10"]);
+        assert_eq!(to_alert(&c, &[], true).len(), 1);   // told even in a first round
+        f.wimse = draft_of("12", "RFC", "RFC Published");
+        assert_eq!(conditions(&f, 0).iter().map(|x| x.key.as_str()).collect::<Vec<_>>(), vec!["wimserfc"]);
+        f.wimse = None;
+        assert_eq!(next_open(&["wimsedraft:10".to_string()], &[], &f), vec!["wimsedraft:10".to_string()]);
     }
 
     #[test]

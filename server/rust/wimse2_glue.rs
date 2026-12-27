@@ -53,7 +53,29 @@ fn engine_wit() -> Option<String> {
         let wit = h::issue_wit(issuer()?, w::ENGINE, &e.ed_pub, &h::sha256_hex(&e.pq_pub), t, &h::nonce()?)?;
         *g = Some((wit, t + w::WIT_LIFE));
     }
+    publish_mesh_pub();
     g.as_ref().map(|(wit, _)| wit.clone())
+}
+
+/// The PUBLIC values the checkout engine needs to check our calls (it runs as its own user and can read no seed): the issuer key and the
+/// SHA-256 of the engine's ML-DSA-65 key, pinned there so a stolen issuer key alone can never pass. Written only when it changed.
+fn publish_mesh_pub() {
+    use std::os::unix::fs::PermissionsExt;
+    let (Some(iss), Some(e)) = (issuer(), engine()) else { return };
+    let want = json!({ "issuer_ed_pub": w::hex(&iss.ed_pub), "issuer_kid": iss.kid, "engine_pq_sha256": h::sha256_hex(&e.pq_pub) }).to_string();
+    let path = dir().join("mesh.pub");
+    if std::fs::read_to_string(&path).map(|t| t == want).unwrap_or(false) { return; }
+    let tmp = dir().join("mesh.pub.tmp");
+    let _ = std::fs::set_permissions(dir(), std::fs::Permissions::from_mode(0o755));   // the folder holds public files; every seed inside is 600 or in a 700 folder
+    if std::fs::write(&tmp, &want).is_ok() && std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o644)).is_ok() { let _ = std::fs::rename(&tmp, &path); }
+}
+
+/// The mesh headers of one call from the awam engine to our checkout engine: identity token, Content-Digest and two signatures
+/// (Ed25519 AND ML-DSA-65). None = a key or random source is not there (the caller then uses the older single-signature proof).
+pub fn checkout_headers(path: &str, body: &[u8]) -> Option<Vec<(&'static str, String)>> {
+    let (k, wit) = (engine()?, engine_wit()?);
+    let s = h::sign_request(k, &wit, "POST", path, None, body, now(), w::POLAR, false)?;
+    Some(vec![("workload-identity-token", wit), ("content-digest", s.digest), ("signature-input", s.input), ("signature", s.signature), ("x-wimse-pq-key", w::b64(&k.pq_pub)), (w::PROFILE_HEADER, w::PROFILE.to_string())])
 }
 
 /* ------------------------------------------------------------------ the proven mark (made and checked only in this process) */
@@ -127,6 +149,7 @@ struct Proven { witness: String, workload: String, req_nonce: String }
 async fn check(method: &str, path: &str, query: Option<&str>, headers: &HeaderMap, body: &[u8]) -> Result<Proven, (w::Fail, Option<String>)> {
     use w::Fail as F;
     let hv = |n: &str| headers.get(n).and_then(|v| v.to_str().ok());
+    if !w::profile_ok(hv(w::PROFILE_HEADER)) { return Err((F::InputShape, None)); }
     let wit = hv("workload-identity-token").ok_or((F::NoToken, None))?;
     let iss = issuer().ok_or((F::Unavailable, None))?;
     let t = now();
@@ -206,7 +229,7 @@ async fn sign_answer(answer: Response, method: &str, path: &str, query: Option<&
     let Some(s) = h::sign_response(k, &wit, head.status.as_u16(), method, path, query, &bytes, now(), req_nonce) else { return refuse(w::Fail::Unavailable) };
     let pq = w::b64(&k.pq_pub);
     for (name, value) in [("content-type", h::CTYPE), ("content-digest", s.digest.as_str()), ("signature-input", s.input.as_str()), ("signature", s.signature.as_str()),
-                          ("workload-identity-token", wit.as_str()), ("x-wimse-pq-key", pq.as_str())] {
+                          ("workload-identity-token", wit.as_str()), ("x-wimse-pq-key", pq.as_str()), (w::PROFILE_HEADER, w::PROFILE)] {
         match HeaderValue::from_str(value) { Ok(v) => { head.headers.insert(axum::http::HeaderName::from_static(name), v); } Err(_) => return refuse(w::Fail::Unavailable) }
     }
     head.headers.remove(axum::http::header::CONTENT_LENGTH);
@@ -219,6 +242,8 @@ async fn sign_answer(answer: Response, method: &str, path: &str, query: Option<&
 /// renewed, a burst of refusals, a replay, the old way after the move, an open wall) and writes every finding to its log, so a quiet
 /// failure is never quiet. WIMSE_AUDIT=off stops it. It changes nothing.
 pub async fn audit_loop() {
+    publish_mesh_pub();
+    tokio::spawn(checkout_watch());
     if std::env::var("WIMSE_AUDIT").map(|v| v == "off").unwrap_or(false) { return; }
     tokio::time::sleep(std::time::Duration::from_secs(90)).await;
     let mut last = String::new();
@@ -244,7 +269,29 @@ pub async fn audit_loop() {
     }
 }
 
+/// The checkout road is proven every minute with a real signed call that asks nothing of the payment company (the checkout engine answers
+/// a probe before it reads any order). A refusal is in the log within a minute, not at a customer's click; the proof record gets one line
+/// when the outcome changes and at most one every ten minutes after that.
+async fn checkout_watch() {
+    let (mut last, mut written) = (String::new(), 0i64);
+    tokio::time::sleep(std::time::Duration::from_secs(10)).await;
+    loop {
+        let outcome = crate::billx_glue::checkout_probe().await;
+        if let Some(o) = outcome {
+            if o != last { if o == "ok" { println!("[wimse] checkout road proven (two signatures)"); } else { eprintln!("[wimse] AUDIT checkout road: {o}"); } }
+            if o != last || now() - written >= 600 {
+                let _ = prove(w::ENGINE, "checkout.intent", &o, "wimse", 0).await;
+                (last, written) = (o, now());
+            }
+        }
+        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+    }
+}
+
 /* ------------------------------------------------------------------ issuing an identity */
+
+/// True when the call came through a proxy (Caddy always adds these; a client cannot remove them).
+fn from_outside(headers: &HeaderMap) -> bool { ["x-forwarded-for", "x-real-ip", "forwarded", "x-forwarded-host"].iter().any(|h| headers.contains_key(*h)) }
 
 /// The brake of the identity door: at most 30 asks in one minute (window start, count).
 fn wit_door_allows(t: i64) -> bool {
@@ -268,6 +315,10 @@ fn fail(status: StatusCode, code: &str, msg: &str) -> Response { (status, axum::
 /// REGISTERED cosign keys over wimse2_core::wit_request_text. Every failure answers the same "denied".
 pub async fn public(_proc: &str, input: &Value, headers: &HeaderMap) -> Response {
     let denied = || fail(StatusCode::UNAUTHORIZED, "denied", "denied");
+    // LIVE AUDIT 28 Dec 2026 (found in his own browser): /rpc/wimse.wit answers from the internet through Caddy, so a stranger could use up
+    // the brake below and starve the real witnesses. Both witnesses run on THIS machine and call 127.0.0.1 directly (port 3200 is closed from
+    // outside), so a call that came through a proxy is refused here, before the brake and before any work.
+    if from_outside(headers) { return denied(); }
     // AUDIT 28 Dec: this door costs a database read and a post-quantum check, so it has its own brake: 30 asks a minute for the whole
     // engine (a real witness asks about once in 50 minutes). Past it the door answers "slow down" before any work is done.
     if !wit_door_allows(now()) { return fail(StatusCode::TOO_MANY_REQUESTS, "slow_down", "too many requests, wait a minute"); }
@@ -314,6 +365,13 @@ mod wimse2_glue_tests {
         assert_eq!(utc(0), "1970-01-01T00:00:00Z");
         assert_eq!(utc(1_800_000_000), "2027-01-15T08:00:00Z");
         assert_eq!(utc(951_827_696), "2000-02-29T12:34:56Z");
+    }
+    #[test]
+    fn a_call_through_a_proxy_is_from_outside() {
+        let mut h = HeaderMap::new();
+        assert!(!from_outside(&h));
+        h.insert("x-forwarded-for", HeaderValue::from_static("203.0.113.9"));
+        assert!(from_outside(&h));
     }
     #[test]
     fn the_identity_door_has_a_brake() {

@@ -69,7 +69,7 @@ for f in maxrhythm.rs; do
   echo "    synced: $ENGINE_DIR/src/$f"
 done
 # WIMSE between our own programs (22 Dec 2026): the new file, added lines only
-for f in wimse_core.rs; do
+for f in wimse_core.rs merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_core.rs wimse2_http.rs meshcheck.rs; do
   if [ -f "$ENGINE_DIR/src/$f" ] && ! cmp -s "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"; then cp "$ENGINE_DIR/src/$f" "$ENGINE_DIR/src/$f.bak.$STAMP"; fi
   cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
   echo "    synced: $ENGINE_DIR/src/$f"

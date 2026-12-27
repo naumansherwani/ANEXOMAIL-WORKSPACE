@@ -26,11 +26,11 @@ pub struct Signed { pub digest: String, pub input: String, pub signature: String
 
 /// Sign one request: two RFC 9421 signatures over the same covered parts, Ed25519 (tag of the draft) and ML-DSA-65 (our tag).
 #[allow(clippy::too_many_arguments)]
-pub fn sign_request(k: &sg::Keys, wit: &str, method: &str, path: &str, query: Option<&str>, body: &[u8], now: i64, aud: &str) -> Option<Signed> {
+pub fn sign_request(k: &sg::Keys, wit: &str, method: &str, path: &str, query: Option<&str>, body: &[u8], now: i64, aud: &str, want_signed: bool) -> Option<Signed> {
     let (n1, n2) = (nonce()?, nonce()?);
     let digest = digest_of(body);
     let q = w::query_value(query);
-    let p1 = w::req_params(now, &n1, aud, true);
+    let p1 = w::req_params(now, &n1, aud, want_signed);   // want_signed: ask the receiver for a signed answer (the witness doors)
     let p2 = w::req_params_pq(now, &n2, aud);
     let s1 = sg::sign_ed(k, w::req_base(method, path, &q, CTYPE, &digest, wit, &p1).as_bytes());
     let s2 = sg::sign_pq(k, w::req_base(method, path, &q, CTYPE, &digest, wit, &p2).as_bytes(), w::PQ_REQ_CTX)?;
@@ -151,7 +151,7 @@ mod tests {
         let c = read_wit(&wit, &iss.ed_pub, &iss.kid, now + 5).unwrap();
         assert_eq!(c.sub, sub); assert_eq!(c.ed_pub, wl.ed_pub.to_vec()); assert_eq!(c.pq_sha256, sha256_hex(&wl.pq_pub));
         let body = b"{\"input\":{\"limit\":20}}";
-        let s = sign_request(&wl, &wit, "POST", PATH, None, body, now, w::ENGINE).unwrap();
+        let s = sign_request(&wl, &wit, "POST", PATH, None, body, now, w::ENGINE, true).unwrap();
         let ok = verify_request(&parts(&s, &wit, body), &wl.ed_pub, &wl.pq_pub, now + 3, w::ENGINE).unwrap();
         assert_eq!(ok.0, s.nonce);
         // another body, path, method, query, audience, key, a missing post-quantum half

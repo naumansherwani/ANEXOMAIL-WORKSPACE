@@ -394,20 +394,21 @@ fn engine_url() -> String {
 
 const UNAVAILABLE: (u16, &str, &str) = (500, "checkout_unavailable", "Checkout is not available right now. Please try again later.");
 
-/// Ask the Polar engine to open (or give back) Polar's checkout for ONE intent. Err = (status, code, plain words), never a fallback status.
-pub(crate) async fn engine_checkout(intent_id: &str, return_to: Option<&str>, email: Option<&str>) -> Result<Value, (u16, &'static str, &'static str)> {
+/// One signed POST to our checkout engine: the pcp HMAC (who holds the shared key) AND the WIMSE proof (WHICH program calls). The mesh
+/// proof (two signatures, SQL E286) is used when its keys are there; the older single-signature proof stays as the second way, so a key
+/// fault can never stop a customer's checkout. None = no pcp key.
+fn signed_engine_post(body: String) -> Option<reqwest::RequestBuilder> {
     use hmac::{Hmac, Mac};
     use sha2::{Digest, Sha256};
     let key = pcp_key();
     if key.len() < 32 {
-        return Err(UNAVAILABLE);
+        return None;
     }
-    let body = json!({ "intent_id": intent_id, "return_to": return_to, "email": email }).to_string();
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
     let ts = now.as_secs() as i64;
     let nonce = c::nonce(now.as_nanos(), CTR.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
     let canon = c::canonical("POST", c::INTENT_PATH, ts, &nonce, &c::hex(&Sha256::digest(body.as_bytes())));
-    let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(&key) else { return Err(UNAVAILABLE) };
+    let mut mac = Hmac::<Sha256>::new_from_slice(&key).ok()?;
     mac.update(canon.as_bytes());
     let sig = c::hex(&mac.finalize().into_bytes());
     let mut rq = crate::http()
@@ -416,13 +417,39 @@ pub(crate) async fn engine_checkout(intent_id: &str, return_to: Option<&str>, em
         .header("x-pcp-ts", ts.to_string())
         .header("x-pcp-nonce", &nonce)
         .header("x-pcp-sig", sig);
-    // WIMSE (22 Dec 2026): which program calls, proven by a Workload Identity Token + RFC 9421 signature.
-    if let Some(wh) = crate::wimse_glue::headers(c::INTENT_PATH, body.as_bytes()) {
+    // WIMSE (22 Dec 2026, mesh since 28 Dec 2026): which program calls, proven by a Workload Identity Token + RFC 9421 signatures.
+    if let Some(headers) = crate::wimse2_glue::checkout_headers(c::INTENT_PATH, body.as_bytes()) {
+        for (name, value) in headers {
+            rq = rq.header(name, value);
+        }
+    } else if let Some(wh) = crate::wimse_glue::headers(c::INTENT_PATH, body.as_bytes()) {
         rq = rq.header("workload-identity-token", wh.wit).header("content-digest", wh.digest)
             .header("signature-input", wh.input).header("signature", wh.signature);
     }
+    Some(rq.body(body))
+}
+
+/// The probe body (the checkout engine answers it before reading any order, so the payment company is never called).
+pub const WIMSE_PROBE: &str = "{\"wimse_probe\":true}";
+
+/// One probe of the checkout road. Some("ok") = our two-signature proof verified there; Some(code) = refused or not yet proven that way;
+/// None = nothing to say (no key, engine not reachable, or an engine that does not know the probe yet).
+pub async fn checkout_probe() -> Option<String> {
+    let resp = signed_engine_post(WIMSE_PROBE.to_string())?.timeout(std::time::Duration::from_secs(8)).send().await.ok()?;
+    let status = resp.status().as_u16();
+    let j: Value = resp.json().await.ok()?;
+    if status == 200 && j.get("probe").is_some() {
+        return Some(match j.get("way").and_then(|v| v.as_str()) { Some("mesh") => "ok".to_string(), _ => "wimse_unavailable".to_string() });
+    }
+    let code = j.get("error").and_then(|v| v.as_str()).unwrap_or("");
+    if status == 401 && code.starts_with("wimse_") { Some(code.to_string()) } else { None }
+}
+
+/// Ask the Polar engine to open (or give back) Polar's checkout for ONE intent. Err = (status, code, plain words), never a fallback status.
+pub(crate) async fn engine_checkout(intent_id: &str, return_to: Option<&str>, email: Option<&str>) -> Result<Value, (u16, &'static str, &'static str)> {
+    let body = json!({ "intent_id": intent_id, "return_to": return_to, "email": email }).to_string();
+    let Some(rq) = signed_engine_post(body) else { return Err(UNAVAILABLE) };
     let sent = rq
-        .body(body)
         .timeout(std::time::Duration::from_secs(45))
         .send()
         .await;

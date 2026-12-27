@@ -367,13 +367,14 @@ async fn call_wimse(c: &Cfg, http: &reqwest::Client, proc: &str, input: &Value) 
     };
     let url = reqwest::Url::parse(&format!("{}/rpc/{proc}", c.api)).map_err(|e| e.to_string())?;
     let body = serde_json::to_vec(&json!({ "input": input })).map_err(|e| e.to_string())?;
-    let s = wh::sign_request(&wk, &wit, "POST", url.path(), url.query(), &body, now_s(), w2::ENGINE).ok_or("signing failed")?;
+    let s = wh::sign_request(&wk, &wit, "POST", url.path(), url.query(), &body, now_s(), w2::ENGINE, true).ok_or("signing failed")?;
     let r = http.post(url.clone()).header("x-witness", &c.name).header("content-type", wh::CTYPE).header("content-digest", &s.digest)
-        .header("signature-input", &s.input).header("signature", &s.signature).header("workload-identity-token", &wit)
+        .header("signature-input", &s.input).header("signature", &s.signature).header("workload-identity-token", &wit).header(w2::PROFILE_HEADER, w2::PROFILE)
         .body(body).send().await.map_err(|e| format!("the engine cannot be reached: {e}"))?;
     let status = r.status().as_u16();
     let hv = |n: &str| r.headers().get(n).and_then(|v| v.to_str().ok()).map(str::to_string);
     let (digest, sin, sig, ewit, pqk, ctype) = (hv("content-digest"), hv("signature-input"), hv("signature"), hv("workload-identity-token"), hv("x-wimse-pq-key"), hv("content-type"));
+    let profile = hv(w2::PROFILE_HEADER);
     let bytes = r.bytes().await.map_err(|e| e.to_string())?;
     let parsed: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
     if sin.is_none() {
@@ -381,6 +382,7 @@ async fn call_wimse(c: &Cfg, http: &reqwest::Client, proc: &str, input: &Value) 
         let code = parsed.pointer("/error/code").and_then(|x| x.as_str()).unwrap_or("unsigned").to_string();
         return if status == 200 { Err("the engine answered without a signature (refused)".into()) } else { Err(format!("the engine refused the call: {status} {code}")) };
     }
+    if !w2::profile_ok(profile.as_deref()) { return Err("the engine speaks a profile this witness does not know (refused)".into()); }
     let pq = pqk.as_deref().and_then(w2::b64_dec).ok_or("the engine sent no post-quantum key")?;
     if wh::sha256_hex(&pq) != engine_pq_sha256 { return Err("the engine post-quantum key is not the pinned one (refused)".into()); }
     let ewit = ewit.unwrap_or_default();

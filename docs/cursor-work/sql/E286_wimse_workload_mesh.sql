@@ -14,7 +14,7 @@
 --   4) wimse_nonces286: one-time nonces (draft-ietf-wimse-http-signature-09: at least 96 bits; draft-ietf-wimse-wpt-02: replay cache over the validity window), kept as SHA-256.
 --   5) wimse_doors286: the policy of every door AS DATA with a ladder observe < ratchet < enforce that only climbs: "ratchet" = the old witness token still opens the door UNTIL the
 --      workload proved itself once with WIMSE, then never again (a wall refuses an "ok by token" line after that moment). The checkout door of the Polar engine stays "observe" by
---      his Polar NO TOUCH word and is named honestly by the footer measure.
+--      his Polar NO TOUCH word at first; his 28 Dec 2026 01:43 word moved it to enforce (section 10b).
 --   6) wimse_proofs286: one SHA-256 AND SHA-512 chained line for every proof at a door (ok or refused, by WIMSE or by the old token), checked by the database when written.
 --   7) Walls: forced row level security with a RESTRICTIVE deny, ENABLE ALWAYS append-only walls, truncate refusal, doors that only climb, a DDL guard, a drift census, a property
 --      proof of the ladder, a bitemporal as-of answer, a self-audit that joins E224 and E225, rights through the catalog race helper, an install line on the E225 ledger.
@@ -472,7 +472,7 @@ $s0052$;
   ('wkd.witness.feed', 'witness', 'ratchet', 'ratchet', 'wimse://anexomail.com/awam-engine', 'the mail key directory head for the witness; ratchet'),
   ('wkd.witness.cosign', 'witness', 'ratchet', 'ratchet', 'wimse://anexomail.com/awam-engine', 'the witness cosignature of the key directory head; ratchet'),
   ('wimse.wit', 'witness', 'enforce', 'enforce', 'wimse://anexomail.com/awam-engine', 'a workload identity is issued only to a witness that proves itself with the keys it already registered'),
-  ('checkout.intent', 'engine', 'observe', 'observe', 'wimse://anexomail.com/polar-engine', 'the Polar engine checks and logs the engine proof; it is under his Polar NO TOUCH word, so it stays observe until his word')
+  ('checkout.intent', 'engine', 'enforce', 'enforce', 'wimse://anexomail.com/polar-engine', 'the checkout engine refuses a call without the engine proof (his 28 Dec 2026 01:43 word: the Polar call joins the mesh)')
 on conflict (door) do nothing
 $s0053$;
   execute $s0054$insert into public.wimse_workloads286 (workload, kind) values ('wimse://anexomail.com/awam-engine', 'engine') on conflict (workload) do nothing
@@ -943,11 +943,21 @@ begin
 end
 $acl$
 $s0074$;
-  execute $s0075$-- 10) SELFTEST (rolled back: SQLSTATE P0E86) ------------------------------------------------------------------------------------------------------------------------------------------------
+  execute $s0075$-- 10b) HIS 28 Dec 2026 01:43 WORD ("MAINAY BOLA THA MERI HAAN HAI YEH BHI JODO ABHI KE ABHI"): the checkout door climbs observe -> enforce on a database
+-- that installed the first version of this file; a door only climbs, so a second run changes nothing
+do $climb$
+begin
+  if exists (select 1 from public.wimse_doors286 where door = 'checkout.intent' and mode <> 'enforce') then
+    perform public.wimse_door_set286('checkout.intent', 'enforce', 'his 28 Dec 2026 01:43 word: the checkout call joins the mesh and is refused without the engine proof', false);
+  end if;
+end
+$climb$
+$s0075$;
+  execute $s0076$-- 10) SELFTEST (rolled back: SQLSTATE P0E86) ------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function pg_temp.e286_ok(c boolean, what text) returns void language plpgsql as $f$
 begin if c is not true then raise exception 'E286 selftest failed: %', what; end if; end $f$
-$s0075$;
-  execute $s0076$do $st$
+$s0076$;
+  execute $s0077$do $st$
 declare i integer; j jsonb; r text; refused boolean; data_ok boolean := true; a text; b text; e boolean; t boolean; ed1 text; pq1 text; ed2 text; pq2 text; wl text; n0 text; jti1 text; jti2 text;
         nowe bigint := extract(epoch from clock_timestamp())::bigint; facts integer := 0; refusals integer := 0;
 begin
@@ -978,7 +988,7 @@ begin
       end loop;
     end loop;
     perform pg_temp.e286_ok((select count(*) from public.wimse_outcomes286) = 28, 'outcome list'); facts := facts + 1;
-    perform pg_temp.e286_ok((select mode from public.wimse_doors286 where door = 'checkout.intent') = 'observe', 'the Polar door stays observe by his word'); facts := facts + 1;
+    perform pg_temp.e286_ok((select mode from public.wimse_doors286 where door = 'checkout.intent') = 'enforce', 'the checkout door is enforced by his 28 Dec 01:43 word'); facts := facts + 1;
 
     -- REFUSALS on the walls (the install switch is turned off for them)
     perform set_config('anexo.e286_install', '', true);
@@ -1009,7 +1019,7 @@ begin
     perform pg_temp.e286_ok((public.wimse_verify286() ->> 'ok')::boolean, 'the proof ledger verifies'); facts := facts + 1;
     perform pg_temp.e286_ok(public.wimse_required286('wimse://anexomail.com/awam-engine', 'no.such.door'), 'an unknown door is closed'); facts := facts + 1;
     perform pg_temp.e286_ok(public.wimse_required286('wimse://anexomail.com/awam-engine', 'wimse.wit'), 'the identity door is enforced'); facts := facts + 1;
-    perform pg_temp.e286_ok(not public.wimse_required286('wimse://anexomail.com/awam-engine', 'checkout.intent'), 'the observe door'); facts := facts + 1;
+    perform pg_temp.e286_ok(public.wimse_required286('wimse://anexomail.com/awam-engine', 'checkout.intent'), 'the checkout door asks the proof'); facts := facts + 1;
 
     -- DATA PART: a made-up witness, its identity, the ratchet, a rotation and a withdrawal (all rolled back)
     begin
@@ -1090,15 +1100,15 @@ begin
   end;
 end
 $st$
-$s0076$;
-  execute $s0077$-- 11) REPAIR ON EVERY RUN: the witness workloads follow the witness registry; a retired witness retires its workload ------------------------------------------------------------------------
+$s0077$;
+  execute $s0078$-- 11) REPAIR ON EVERY RUN: the witness workloads follow the witness registry; a retired witness retires its workload ------------------------------------------------------------------------
 do $sync$
 begin
   perform public.wimse_witness_sync286();   -- adds new witnesses and retires the workloads of retired ones
 end
 $sync$
-$s0077$;
-  execute $s0078$-- 12) INSTALL LINE on the E225 ledger (once per body hash of the doors) -------------------------------------------------------------------------------------------------------------------------
+$s0078$;
+  execute $s0079$-- 12) INSTALL LINE on the E225 ledger (once per body hash of the doors) -------------------------------------------------------------------------------------------------------------------------
 do $inst$
 declare src text; h256 text;
 begin
@@ -1110,11 +1120,11 @@ begin
   end if;
 end
 $inst$
-$s0078$;
-  execute $s0079$select set_config('anexo.e286_install', '', false)
 $s0079$;
-  execute $s0080$select set_config('check_function_bodies', 'on', false)
+  execute $s0080$select set_config('anexo.e286_install', '', false)
 $s0080$;
+  execute $s0081$select set_config('check_function_bodies', 'on', false)
+$s0081$;
 end
 $one_e286$;
 select 'E286 installed in one statement' as result;

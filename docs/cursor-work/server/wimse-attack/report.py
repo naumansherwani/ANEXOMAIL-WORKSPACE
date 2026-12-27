@@ -27,6 +27,13 @@ W = {  # id: (what the attacker does, what must happen)
  "H14": ("Sahi pehchaan ke saath 2 MB ka bhari matn", "Band"),
  "H15": ("Witness ke naam mein SQL injection", "Band"),
  "H16": ("Jaali nishan dobara bhejna", "Band"),
+ "H21": ("Churai hui issuer chabi se bani bilkul sahi pehchaan", "Band (register mein nahi)"),
+ "H22": ("Internet se 200 pehchaan maangne wali requests, phir muqami", "Bahar sab band, andar ki had kharch na ho"),
+ "H23": ("Anjaan wire profile (aainda ka naam)", "Band"),
+ "G1": ("Awam engine ki do signature wali checkout call, asli checkout engine par", "Qabool ho"),
+ "G2": ("Mushtarka pcp chabi chura li, engine ki pehchaan nahi", "Band"),
+ "G3": ("Checkout darwaze par internet se call", "Band"),
+ "G4": ("Purana ek signature wala tareeqa, naye ke ek din baad", "Band"),
  "H17": ("Ek hi asli request ek saath 40 dafa (race + replay)", "Sirf 1 guzray, 39 band"),
  "H18": ("Wapas li hui pehchaan, signature bilkul sahi", "Band"),
  "H19": ("150 badli hui requests ka sailab", "Sab band, record had mein"),
@@ -44,7 +51,7 @@ W = {  # id: (what the attacker does, what must happen)
 }
 log = open(LOG, errors="ignore").read()
 run = re.search(r"^RUN (\S+) engine_sha256=(\S+) witness_sha256=(\S+) postgresql=(\S+)", log, re.M)
-rows = [(m.group(1), m.group(2), m.group(4)) for m in re.finditer(r"^(PASS|FAIL) \| ([BCDEFH]\d+) (.*?) \| (.*)$", log, re.M)]
+rows = [(m.group(1), m.group(2), m.group(4)) for m in re.finditer(r"^(PASS|FAIL) \| ([BCDEFGH]\d+) (.*?) \| (.*)$", log, re.M)]
 done = re.search(r"^ATTACK RUN: passes=(\d+) fails=(\d+)", log, re.M)
 if not run or not done or len(rows) != int(done.group(1)) + int(done.group(2)) or any(r[1] not in W for r in rows):
     sys.exit("report.py: the log is not a complete attack run; no report is made")
@@ -58,6 +65,8 @@ fixed = ["Client role ko WIMSE function ka haq diya ja sakta tha", "Retire witne
  "Nakli 404 se witness token par wapas ja sakta tha (pehle imtehan mein FAIL hua, phir theek)", "Renewal nakaam hone par sahi pehchaan phenk di jati",
  "Pehchaan wale darwaze par raftaar ki had nahi thi", "Move ke baad bhi mushtarka token zinda rehta", "Muddat khatam one-time values saaf nahi hoti thin",
  "'Function maloom nahi' ko hamesha 'install nahi' samjha ja sakta tha", "Nayi shared file par witness dobara nahi banta tha, aur chabiyan jaanch se pehle pin hoti thin",
+ "Pehchaan wala darwaza internet se pahunchta tha aur bahar wala us ki raftaar had khatam kar sakta tha (Aap ke browser se saabit)",
+ "Hamle ki script beech mein gir jati to nakaami gini nahi jati thi", "Purana test program port par reh jata to run ghalat database se jaanchta",
  "REPO: E270 aur E284 ke guard ek data baat par har aglay SQL install ko rok sakte thay", "Hamle ki raseed na parkhe hue code par bhi ban sakti thi"]
 trs = "".join(f"<tr><td class=id>{i}</td><td>{E(W[i][0])}</td><td>{E(W[i][1])}</td><td class=got>{E(got)}</td><td class={s.lower()}>{'RUKA / THEEK' if s=='PASS' else 'NAKAAM'}</td></tr>" for s, i, got in rows)
 files = "".join(f"<tr><td>{E(f)}</td><td class=h>{h}</td></tr>" for f, h in receipt["sha256"].items())
@@ -65,7 +74,7 @@ page = f"""<meta charset=utf-8><style>
 body{{font:10.5px/1.45 'DejaVu Sans',Arial,sans-serif;color:#14213d;margin:0}} h1{{font-size:21px;margin:0 0 2px}} h2{{font-size:13px;border-bottom:2px solid #1b2f66;padding-bottom:3px;margin:16px 0 6px}}
 table{{width:100%;border-collapse:collapse}} th,td{{border:1px solid #c9d2e3;padding:3px 5px;text-align:left;vertical-align:top}} th{{background:#1b2f66;color:#fff}} tr{{break-inside:avoid}}
 .id{{width:26px;font-weight:700}} .got{{font-family:'DejaVu Sans Mono',monospace;font-size:8.5px;width:150px}} .pass{{color:#0a6b2d;font-weight:700;width:74px}} .fail{{color:#a40000;font-weight:700}}
-.big{{font-size:17px;font-weight:700;color:#0a6b2d;border:2px solid #0a6b2d;padding:8px 12px;display:inline-block;margin:8px 0}} .h{{font-family:'DejaVu Sans Mono',monospace;font-size:8px;word-break:break-all}}
+.big{{font-size:17px;font-weight:700;color:#0a6b2d;border:2px solid #0a6b2d;padding:8px 12px;display:inline-block;margin:8px 0}} .h{{font-family:'DejaVu Sans Mono',monospace;font-size:7px;white-space:nowrap}}
 .note{{background:#fff5d6;border:1px solid #d9b44a;padding:7px 10px}} pre{{font:7.6px/1.35 'DejaVu Sans Mono',monospace;white-space:pre-wrap;word-break:break-all;background:#f3f5fa;padding:8px}}</style>
 <h1>ANEXOMAIL: WIMSE hamlon ki raseed</h1>
 <div>Phase P7 K11.4 (AWAM). Run: {when:%d %b %Y, %H:%M} PKT. Commit: <b>{E(COMMIT)}</b>. PostgreSQL {E(run.group(4))}.</div>
@@ -78,7 +87,7 @@ aur koi test yeh daawa nahi kar sakta ke aainda kabhi koi loophole nahi niklega.
 <h2>Kaam ke dauran mile loopholes, sab theek kiye</h2><ol>{"".join(f"<li>{E(x)}</li>" for x in fixed)}</ol>
 <h2>Jo test NAHI hua ya abhi baqi hai</h2><ul>
 <li>Aap ka live server, asli Supabase, Caddy aur internet wala raasta.</li><li>Server par kisi ka root ban jana: issuer ki chabi engine ki chabiyon wale folder mein hai.</li>
-<li>Bohat bara DDoS hamla.</li><li>Polar engine wala checkout darwaza abhi sirf dekhta hai, rokta nahi (Aap ka Polar NO TOUCH hukm).</li></ul>
+<li>Bohat bara DDoS hamla.</li><li>Polar company se koi call nahi chalayi gayi: checkout engine baghair token ke chala, sirf darwaza jaancha gaya.</li></ul>
 <h2>Muhar: kin files par hamle hue (SHA-256)</h2><table><tr><th>File</th><th>SHA-256</th></tr>{files}
 <tr><td>engine program (test build)</td><td class=h>{run.group(2)}</td></tr><tr><td>witness program</td><td class=h>{run.group(3)}</td></tr></table>
 <h2>Asli log, lafz ba lafz</h2><pre>{E(log)}</pre>

@@ -25,6 +25,16 @@ pub const ISSUER: &str = "wimse://anexomail.com/issuer";
 pub const ENGINE: &str = "wimse://anexomail.com/awam-engine";
 pub const TAG: &str = "wimse-workload-to-workload";
 pub const PQ_TAG: &str = "anexo-wimse-ml-dsa-65";
+/// WIRE PROFILE FLAG (his 28 Dec 2026 02:00 word). Every call names the profile it speaks. When draft-ietf-wimse-http-signature becomes an
+/// RFC and a header name changes, the new name is ADDED to PROFILES on every receiver first, then the senders switch PROFILE: no moment
+/// without a working call. No name = a program older than this flag (draft-09). An unknown name is refused.
+pub const PROFILE_HEADER: &str = "x-wimse-profile";
+pub const PROFILE: &str = "wimse-draft-09";
+pub const PROFILES: [&str; 1] = [PROFILE];
+pub fn profile_ok(sent: Option<&str>) -> bool { sent.map(|v| PROFILES.contains(&v)).unwrap_or(true) }
+
+/// The workload of our own checkout engine (pm2 polar-rust-payment): the audience of the awam engine's checkout call.
+pub const POLAR: &str = "wimse://anexomail.com/polar-engine";
 pub const WIT_TYP: &str = "wit+jwt";
 pub const WIT_LIFE: i64 = 3600;
 pub const WIT_RENEW_BEFORE: i64 = 600;

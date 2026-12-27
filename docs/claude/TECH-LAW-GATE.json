@@ -20884,9 +20884,9 @@
   {
    "id": "BL-AWAM-AUTH-192",
    "file": "server/rust/polar-payment/intentcheckout.rs",
-   "must": "match std::env::var(\"ANEXO_WIMSE\").unwrap_or_default().as_str() { \"off\" => \"off\", \"enforce\" => \"enforce\", _ => \"observe\" }",
+   "must": "match std::env::var(\"ANEXO_WIMSE\").unwrap_or_default().as_str() { \"observe\" => \"observe\", _ => \"enforce\" }",
    "status": "ok",
-   "why": "AW-WIMSE: Polar engine checks, observe default"
+   "why": "AW-WIMSE: Polar engine checks, observe default RE-POINTED 28 Dec 2026 by his 01:43 PKT word \"MAINAY BOLA THA MERI HAAN HAI YEH BHO JODO ABHI KE ABHI\" (the checkout call): the default moved from observe to ENFORCE, a stricter check; observe stays only as an explicit emergency switch."
   },
   {
    "id": "BL-AWAM-AUTH-193",
@@ -25698,6 +25698,48 @@
    "must": "WIMSE MESH LAW",
    "status": "ok",
    "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-17",
+   "file": "server/rust/wimse2_glue.rs",
+   "must": "fn from_outside",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 01:43, 01:50 and 02:00 words; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 02:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-18",
+   "file": "server/rust/billx_glue.rs",
+   "must": "wimse2_glue::checkout_headers",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 01:43, 01:50 and 02:00 words; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 02:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-19",
+   "file": "server/rust/polar-payment/meshcheck.rs",
+   "must": "pub fn verify(p: &Pinned",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 01:43, 01:50 and 02:00 words; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 02:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-20",
+   "file": "docs/cursor-work/server/polar-engine-install.sh",
+   "must": "The OLD engine is back",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 01:43, 01:50 and 02:00 words; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 02:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-21",
+   "file": "server/rust/wimse2_core.rs",
+   "must": "PROFILE_HEADER",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 01:43, 01:50 and 02:00 words; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 02:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-22",
+   "file": "server/rust/techwatch_core.rs",
+   "must": "WIMSE_PINNED_REV",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 01:43, 01:50 and 02:00 words; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 02:3x PKT, not installed."
   },
   {
    "id": "BL-AWAM-S5-9",

@@ -1289,13 +1289,13 @@ except FileNotFoundError:
 try:
     import hashlib as _wh, json as _wj, glob as _wg, re as _wre
     _wr = _wj.load(open("docs/claude/state/WIMSE-ATTACK.json"))
-    if _wr.get("fails") != 0 or _wr.get("attacks_passed", 0) < 34:
-        fail("WIMSE MESH LAW", "the attack receipt must hold at least 34 passed attacks and no fail; run docs/cursor-work/server/wimse-attack/run.sh")
+    if _wr.get("fails") != 0 or _wr.get("attacks_passed", 0) < 41 or len(_wr.get("sha256", {})) < 11:
+        fail("WIMSE MESH LAW", "the attack receipt must hold at least 41 passed attacks and no fail; run docs/cursor-work/server/wimse-attack/run.sh")
     for _wf, _ws in _wr.get("sha256", {}).items():
         if _wh.sha256(open(_wf, "rb").read()).hexdigest() != _ws:
             fail("WIMSE MESH LAW", f"{_wf} changed after the last attack run: run docs/cursor-work/server/wimse-attack/run.sh again (it rewrites the receipt only when every attack is refused)")
-    if len(_wr.get("sha256", {})) < 7:
-        fail("WIMSE MESH LAW", "the attack receipt no longer covers all seven mesh files")
+    if len(_wr.get("sha256", {})) < 11:
+        fail("WIMSE MESH LAW", "the attack receipt no longer covers all eleven mesh files (seven of the mesh, the checkout sender, the checkout check, the checkout door)")
     for _wq in _wg.glob("docs/cursor-work/sql/E*.sql"):
         _wn = _wre.match(r"E(\d+)", os.path.basename(_wq))
         if not _wn or int(_wn.group(1)) < 286 or os.path.basename(_wq).startswith("CHECK"):
@@ -1307,6 +1307,24 @@ try:
     _wpl = open("docs/cursor-work/server/pull.sh", errors="ignore").read()
     if "show origin/main:server/org-witness/src/main.rs" not in _wpl.split("owtree=", 1)[1][:2500]:
         fail("WIMSE MESH LAW", "pull.sh must read the witness's shared files from its own #[path] lines (a fixed list lets the two programs drift apart)")
+    # his 28 Dec 2026 01:43 and 01:50 words: the checkout engine joins the mesh, everything else of it stays intact. Its five shared files are
+    # byte-identical copies (a copy that drifts would check calls by other rules than the sender), and its door default stays enforce.
+    for _wc in ("merkle_core.rs", "orghead_core.rs", "orghead_sig.rs", "wimse2_core.rs", "wimse2_http.rs"):
+        if open("server/rust/" + _wc, "rb").read() != open("server/rust/polar-payment/" + _wc, "rb").read():
+            fail("WIMSE MESH LAW", f"server/rust/polar-payment/{_wc} is not byte-identical to server/rust/{_wc}: copy it again (cp server/rust/{_wc} server/rust/polar-payment/)")
+    _wic = open("server/rust/polar-payment/intentcheckout.rs", errors="ignore").read()
+    if '_ => "enforce"' not in _wic or "crate::meshcheck::verify(" not in _wic or "meshcheck.rs" not in open("server/rust/polar-payment/deploy.sh", errors="ignore").read():
+        fail("WIMSE MESH LAW", "the checkout engine must enforce the engine proof by default, check two-signature calls with meshcheck, and deploy meshcheck.rs")
+    # his 28 Dec 2026 02:00 word: anything new is written and fixed at once; his 01:43 word: the P11 join is written and can not be lost
+    _wcore = open("server/rust/wimse2_core.rs", errors="ignore").read()
+    if "PROFILE_HEADER" not in _wcore or 'WIMSE_PINNED_REV' not in open("server/rust/techwatch_core.rs", errors="ignore").read() or not os.path.exists("docs/claude/WIMSE-WATCH-28DEC.md"):
+        fail("WIMSE MESH LAW", "the wire profile flag, the IETF draft watch and docs/claude/WIMSE-WATCH-28DEC.md must stay")
+    else:
+        warn("WIMSE MESH LAW", "WIMSE is pinned to draft revision 09; a techwatch mail about a newer one is written in docs/claude/WIMSE-WATCH-28DEC.md and fixed the same day")
+    _wp11 = open("docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md", errors="ignore").read()
+    for _wid in ("P11-W1", "P11-W2", "P11-W3", "P11-W4", "P11-W5"):
+        if _wid not in _wp11:
+            fail("WIMSE MESH LAW", f"{_wid} (the WIMSE join of ANEXOChat and the Storage Box writers in P11, his 28 Dec 2026 word) left the blueprint")
     _wsrc = open("server/org-witness/src/main.rs", errors="ignore").read()
     if "no way back to the token" not in _wsrc or "mesh_seen(c)" not in _wsrc or "fn mesh_seen" not in open("server/rust/wimse2_glue.rs", errors="ignore").read():
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")

@@ -37,7 +37,7 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | 3b.2b | K11.2 K2-24 + K2-17 watch | New technology alert, P-256 CA watch | techwatch module live, engine log round done | GREEN 27 Dec 2026 12:0x PKT | - |
 | 3b.2c | Bahar ke waqt wali lines | K2-18 MTC, K2-19 P-384, K2-22 CAA account, K2-23 profile | Reminder, P7.3 ko nahi rokti (his 27 Dec 21:53 word); techwatch roz dekhta hai | REMINDER | Caddy renewal / CA | docs/claude/AWAM-WAITING-ON-OUTSIDE-REMINDERS-27DEC.md |
 | 3b.3 | K11.3 (S1) | Purana server ka raasta band | Awam code ke 405 purane raaste hatana (zyada tar fallback; WebTransport darwaza pehle se); auth.tsx, checkout.done.tsx, app.consent.tsx ki seedhi calls | Code mein nahi | 405 -> 0; engine restart par "dobara koshish karein" (aap ka faisla) | ANEXOChat ke 115 P11 mein |
-| 3b.4 | K11.4 (S4) | WIMSE mesh | Engine aur witness programs ek doosre ko pehchaan se saabit karte hain, koi mushtarka raaz nahi; SQL E286; 34 hamle; gate qanoon WIMSE MESH LAW | CODE MEIN 28 Dec 01:2x, install baqi; checkout wala darwaza Polar NO TOUCH ki wajah se observe | 1 -> 1 (Polar) |
+| 3b.4 | K11.4 (S4) | WIMSE mesh | Engine, witness a aur b, aur checkout engine pehchaan aur do signatures se; SQL E286; 41 hamle; gate qanoon WIMSE MESH LAW | Pehla install HO GAYA 28 Dec (CHECK_E286 OK, engine aur witness); checkout ka jodna aur internet wala darwaza band CODE MEIN 02:3x, install baqi | 1 -> 0 |
 | 3b.5 | K11.5 (S7, S9) | Chhoti screen baatein | Seat held par saada jumla (team_core seat_refusal, team_glue ab database ka inkaar nahi chhupata); security score 0 se kamaya jata hai (security_core score, Bun bhi same) | IN CODE 27 Dec 2026 22:0x PKT, NOT INSTALLED | WEB line, phir live look | Aap ki haan 21:53 | GREEN 27 Dec 22:3x (his WEB paste, engine 54dcdadd34d0).
 | 3b.5a | GREEN 27 Dec 22:3x (his paste, invite door 410 live). Loophole review 27 Dec 22:0x: purana invite darwaza band (role aur seat ki jaanch nahi thi), resend ki rok aur seat inkaar, org policy device rule passkey par | CODE MEIN; install baqi | - | - | - | - |
 | 3b.7 | Server = repo milan: har WEB line purane server ko khud repo jaisa banati hai (brain sync); 2FA darwaze, purana Org export, purani settings live band honge | GREEN 27 Dec 23:5x (his WEB paste: BRAIN SYNC 20 files, BRAIN MATCH same=65 diff=0 missing=0; live Chrome: 2FA 404, Org export 410, settings 410); billing-sync: Aap ki haan 27 Dec 23:54, K11.3 ke andar theek hoga | - | - | - | - |
@@ -193,3 +193,13 @@ Order reason: P7.1 and P7.2 first (12 darwaze jo Business Max par "Not available
 | First things list on the dashboard | in code, GREEN |
 | Name label (Full legal name + Last name) | NOT changed, demo first |
 | Password length 6 to 15 | NOT changed, demo first |
+
+## P11 MEIN JODNA HAI: WIMSE MESH (his 28 Dec 2026 01:43 word: "YEH P11 KE PHASE MAIN LIKH DO DETAIL KE YEH ANA HAI AUR JODAY GA")
+Aaj WIMSE par hain: awam engine, witness a, witness b, aur checkout engine. P11 mein yeh judna LAZMI hai, P11 is ke bina GREEN nahi:
+| Id | Kya | Kaise |
+|---|---|---|
+| P11-W1 | ANEXOChat ka Rust engine apni pehchaan le: `wimse://anexomail.com/anexochat-engine` | Wahi shared files (wimse2_core, wimse2_http), apni Ed25519 + ML-DSA-65 chabi, awam issuer se token |
+| P11-W2 | Awam engine aur ANEXOChat engine ki har aapsi call do signatures ke saath, dono taraf enforce | SQL: naye darwaze `wimse_doors286` mein, ratchet se shuru, phir enforce |
+| P11-W3 | ANEXOChat ke background workers (files, voice, search) bhi isi mesh par, koi mushtarka token nahi | Har worker apna workload, auto audit unhein bhi dekhe |
+| P11-W4 | Storage Box: box khud koi program nahi chala sakta, is liye WIMSE box par nahi lag sakta (sach). Jo program box par likhte hain (witness mirror, chabi copy, attachments) un ki pehchaan WIMSE se, box tak SSH chabi hi rahegi | Box par likhne wala har naya program pehle apna workload le |
+| P11-W5 | ANEXOChat ke 34 jaisay hamle (chori, replay, downgrade, sailab) us ke asli program par, raseed ke saath | docs/cursor-work/server/wimse-attack/run.sh mein naye tests |

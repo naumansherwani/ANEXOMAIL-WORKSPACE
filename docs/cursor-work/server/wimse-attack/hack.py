@@ -47,6 +47,7 @@ T("H13 signature header of 300 KB", send(r,hs=mod(**{sg:h[sg]+", x=:"+"A"*300000
 T("H14 body of 2 MB with a real identity", send(r,body='{"input":{"x":"'+"A"*2_000_000+'"}}'), lambda g: g.startswith("401") or g.startswith("413"))
 T("H15 SQL text in the witness name", send(r,hs=mod(**{H(h,"x-witness"):"x' or '1'='1"})), "401")
 T("H16 forged proven mark sent twice", send(r,hs={"content-type":"application/json","x-witness":"w-e2e.anexomail.com","x-wimse-proven":"w-e2e.anexomail.com|"+"a"*64}), "401")
+T("H23 a wire profile nobody knows (a later draft name)", send(r,hs=mod(**{"x-wimse-profile":"wimse-v9"})), "401 wimse_signature_input")
 # --- the race: the SAME genuine request 40 times at once: exactly one may pass
 with cf.ThreadPoolExecutor(40) as ex: res=list(ex.map(lambda i: send(r), range(40)))
 T("H17 one genuine request fired 40 times at once", f'{res.count("200")} passed, {sum(1 for x in res if "wimse_replay" in x)} refused as replay', "1 passed, 39 refused")
@@ -60,6 +61,25 @@ before=int(sql("select count(*) from wimse_proofs286 where outcome<>'ok'"))
 with cf.ThreadPoolExecutor(30) as ex: fl=list(ex.map(lambda i: send(r3,body='{"x":%d}'%i), range(150)))
 after=int(sql("select count(*) from wimse_proofs286 where outcome<>'ok'"))
 T("H19 flood of 150 changed requests", f'all refused={all(x.startswith("401") for x in fl)}, new record lines={after-before}', lambda g: "all refused=True" in g and (after-before)<=60)
+# --- a STOLEN ISSUER KEY: a perfect identity signed with the real issuer private key, but never issued through the registry
+def stolen():
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    k=Ed25519PrivateKey.from_private_bytes(bytes.fromhex(open(SP+"/wimse/mesh-issuer/ed.seed").read().strip()))
+    hh,pp,_=fresh[2]["headers"][H(fresh[2]["headers"],"workload-identity-token")].split(".")
+    c=json.loads(base64.urlsafe_b64decode(pad(pp))); c["jti"]="stolen0123456789abcdefgh"
+    b=lambda x: base64.urlsafe_b64encode(x).decode().rstrip("=")
+    body=hh+"."+b(json.dumps(c,separators=(",",":")).encode())
+    return body+"."+b(k.sign(body.encode()))
+T("H21 a perfect identity made with the STOLEN issuer key", send(fresh[2],hs=dict(fresh[2]["headers"],**{H(fresh[2]["headers"],"workload-identity-token"):stolen()})), "401 wimse_revoked")
+# --- outsiders (through the proxy) flood the identity door: they get nothing and use none of the brake the real witnesses need
+def outside(i, extra=True):
+    hs={"content-type":"application/json","x-witness":"w-e2e.anexomail.com"}
+    if extra: hs["x-forwarded-for"]="203.0.113.%d"%(i%250)
+    req=urllib.request.Request("http://127.0.0.1:3200/rpc/wimse.wit",data=b'{"input":{}}',headers=hs,method="POST")
+    try: urllib.request.urlopen(req,timeout=30); return 200
+    except urllib.error.HTTPError as e: return e.code
+with cf.ThreadPoolExecutor(20) as ex: od=list(ex.map(outside, range(200)))
+T("H22 200 identity requests from the internet, then a local one", f'outside denied={od.count(401)}, local after it={outside(0,False)}', "outside denied=200, local after it=401")
 # --- identity door brute force
 def wit(i):
     req=urllib.request.Request("http://127.0.0.1:3200/rpc/wimse.wit",data=json.dumps({"input":{"ed_pub":"00"*32,"pq_pub":"00"*1952,"created":int(time.time()),"nonce":"n"*22,"ed_sig":"00"*64,"pq_sig":"00"*3309}}).encode(),headers={"content-type":"application/json","x-witness":"w-e2e.anexomail.com"},method="POST")

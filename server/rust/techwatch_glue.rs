@@ -63,8 +63,8 @@ async fn le_profiles(h: &reqwest::Client) -> Result<Vec<String>, String> {
 
 // ── TW-4: the IETF state of the Merkle Tree Certificates draft ───────────────────────────────────────────────────────────────────────────────
 
-async fn mtc_draft(h: &reqwest::Client) -> Result<c::Draft, String> {
-    let r = h.get("https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/doc.json").send().await.map_err(|_| "the IETF tracker did not answer".to_string())?;
+async fn ietf_draft(h: &reqwest::Client, name: &str) -> Result<c::Draft, String> {
+    let r = h.get(format!("https://datatracker.ietf.org/doc/{name}/doc.json")).send().await.map_err(|_| "the IETF tracker did not answer".to_string())?;
     if !r.status().is_success() {
         return Err(format!("the IETF tracker answered {}", r.status().as_u16()));
     }
@@ -277,9 +277,9 @@ async fn send_queue(st: &mut Value) {
 
 async fn round(st: &mut Value) {
     let h = http();
-    let (profiles, draft) = match &h {
-        Some(h) => (le_profiles(h).await, mtc_draft(h).await),
-        None => (Err("no web client".into()), Err("no web client".into())),
+    let (profiles, draft, wimse) = match &h {
+        Some(h) => (le_profiles(h).await, ietf_draft(h, c::MTC_DRAFT).await, ietf_draft(h, c::WIMSE_DRAFT).await),
+        None => (Err("no web client".into()), Err("no web client".into()), Err("no web client".into())),
     };
     let caa = caa().await;
     let facts = c::Facts {
@@ -287,9 +287,10 @@ async fn round(st: &mut Value) {
         caa_dnssec: caa.as_ref().map(|a| a.ad).unwrap_or(false),
         caa: caa.as_ref().ok().map(|a| a.records.clone()),
         draft: draft.as_ref().ok().cloned(),
+        wimse: wimse.as_ref().ok().cloned(),
         chains: chains().await,
     };
-    for (what, r) in [("directory", profiles.err()), ("CAA", caa.err()), ("MTC draft", draft.err())] {
+    for (what, r) in [("directory", profiles.err()), ("CAA", caa.err()), ("MTC draft", draft.err()), ("WIMSE draft", wimse.err())] {
         if let Some(e) = r {
             eprintln!("[techwatch] {what} not read this round: {e}");
         }

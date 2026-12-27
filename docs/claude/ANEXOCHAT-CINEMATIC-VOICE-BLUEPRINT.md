@@ -72,3 +72,13 @@ Low-risk, jald dikhne wale se shuru, phir bade infra bets:
 8. **V8 — Bade infra bets** (tokio-uring/io_uring, O_DIRECT, WAL binary replication, DAG ledger) — **M1-M6/L/F/B8 migration mukammal hone ke baad apna alag phase**, feasibility + crash-safety review ke sath pehle, kyunke galat kiya to data-pipeline tootne ka risk hai ("website kabhi nahi tootni" wale locked rule se takrata agar bina review ke kiya gaya).
 
 Koi bhi V-number abhi shuru nahi hua. Yeh sirf order ka faisla hai — founder confirm kare phir shuru hoga.
+
+## P11 MEIN JODNA HAI: WIMSE MESH (his 28 Dec 2026 01:43 word: "YEH P11 KE PHASE MAIN LIKH DO DETAIL KE YEH ANA HAI AUR JODAY GA")
+Aaj WIMSE par hain: awam engine, witness a, witness b, aur checkout engine. P11 mein yeh judna LAZMI hai, P11 is ke bina GREEN nahi:
+| Id | Kya | Kaise |
+|---|---|---|
+| P11-W1 | ANEXOChat ka Rust engine apni pehchaan le: `wimse://anexomail.com/anexochat-engine` | Wahi shared files (wimse2_core, wimse2_http), apni Ed25519 + ML-DSA-65 chabi, awam issuer se token |
+| P11-W2 | Awam engine aur ANEXOChat engine ki har aapsi call do signatures ke saath, dono taraf enforce | SQL: naye darwaze `wimse_doors286` mein, ratchet se shuru, phir enforce |
+| P11-W3 | ANEXOChat ke background workers (files, voice, search) bhi isi mesh par, koi mushtarka token nahi | Har worker apna workload, auto audit unhein bhi dekhe |
+| P11-W4 | Storage Box: box khud koi program nahi chala sakta, is liye WIMSE box par nahi lag sakta (sach). Jo program box par likhte hain (witness mirror, chabi copy, attachments) un ki pehchaan WIMSE se, box tak SSH chabi hi rahegi | Box par likhne wala har naya program pehle apna workload le |
+| P11-W5 | ANEXOChat ke 34 jaisay hamle (chori, replay, downgrade, sailab) us ke asli program par, raseed ke saath | docs/cursor-work/server/wimse-attack/run.sh mein naye tests |

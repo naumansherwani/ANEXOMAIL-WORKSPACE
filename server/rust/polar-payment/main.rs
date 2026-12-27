@@ -102,6 +102,18 @@ mod sweep;
 mod intentcheckout;
 // WIMSE between our own programs (22 Dec 2026, his word): the awam engine's workload identity on the checkout call (added line)
 mod wimse_core;
+// WIMSE mesh (28 Dec 2026, his word K11.4): the two-signature checks, byte-identical copies of the awam engine's files (added lines only)
+#[allow(dead_code)]
+mod merkle_core;
+#[allow(dead_code)]
+mod orghead_core;
+#[allow(dead_code)]
+mod orghead_sig;
+#[allow(dead_code)]
+mod wimse2_core;
+#[allow(dead_code)]
+mod wimse2_http;
+mod meshcheck;
 // Welcome mail from hello@anexomail.com: sends the welcome rows the payment door already queues (added line)
 mod mailout;
 // Business Max every 3 or 6 months never renews by itself (22 Dec 2026, SQL E256; added line)

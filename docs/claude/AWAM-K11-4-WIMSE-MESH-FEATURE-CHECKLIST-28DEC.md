@@ -40,3 +40,18 @@ His words (verbatim):
 
 ## Applied at once
 Draft-09 covered list and tag; find by tag and refuse two; nonce 144 bits, claimed once; body hash inside the signature; signed answers with the request nonce; identity 1 hour, renewed early; algorithm list is our policy; the post-quantum signature must verify; old secrets retired at the move; quiet failures named by the auto audit.
+
+## His words after the first install (verbatim)
+- 01:43 PKT: "MADARCHOD MAINAY BOLA THA MERI HAAN HAI YEH BHO JODO ABHI KE ABHI" (the checkout call joins); "YEH P11 KE PHASE MAIN LIKH DO DETAIL KE YEH ANA HAI AUR JODAY GA"; "EK EK LINE READ KEROJAHAN PE MASLA JO AUTOFIX KERO"
+- 01:50: "POLAR KA KAAM RECENTLY COMPLETE GREEN KIYA THA USE KO SIRF WIMSE SE CONNECT KERNA HAI BAKI SAB INTACT RAHAY GA AUR SIRF LOOPHOLE DEKHNA HAI"
+- 02:00: a version flag for the draft becoming an RFC; "JAB BHI AYE GA NAYA KUCH BHI REPO MAIN LIKHO HUM USI WAQAT FIX AUR UPDATE KARAY GAY"
+
+## Lines added
+| No. | What | Where in code |
+|---|---|---|
+| W4-17 | Identity door refuses any call that came through a proxy (found live in his browser) | server/rust/wimse2_glue.rs |
+| W4-18 | The checkout call signs with the mesh, two signatures, and is probed every minute | server/rust/billx_glue.rs |
+| W4-19 | The checkout engine checks two signatures, pinned post-quantum key, enforce by default | server/rust/polar-payment/meshcheck.rs |
+| W4-20 | Safe install: preflight, proof, old program back when no proof comes | docs/cursor-work/server/polar-engine-install.sh |
+| W4-21 | Wire profile flag x-wimse-profile (wimse-draft-09) on every call and answer | server/rust/wimse2_core.rs |
+| W4-22 | Technology watch follows the IETF WIMSE signature draft and mails security@ | server/rust/techwatch_core.rs |

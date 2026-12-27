@@ -140,12 +140,13 @@ type Row = (String, Option<String>, String, Option<String>, Option<String>, Opti
 
 // ---------------------------------------------------------------------------
 // WIMSE (22 Dec 2026, his word): the awam engine proves WHICH program calls with a Workload Identity
-// Token and an RFC 9421 signature (wimse_core.rs). ANEXO_WIMSE = off | observe (default) | enforce.
-// observe: checked and logged, never refused; enforce: a missing or failed proof is 401.
-// The pcp HMAC gate stays in front, unchanged.
+// Token and RFC 9421 signatures. 28 Dec 2026 (his word, K11.4): ENFORCE is the default: a missing or failed
+// proof is 401. Only ANEXO_WIMSE=observe (an emergency switch in .env) lets such a call through, logged.
+// Two-signature calls are checked by meshcheck.rs; the older one-signature proof ends one day after the
+// first two-signature proof. The pcp HMAC gate stays in front, unchanged.
 // ---------------------------------------------------------------------------
 pub fn wimse_mode() -> &'static str {
-    match std::env::var("ANEXO_WIMSE").unwrap_or_default().as_str() { "off" => "off", "enforce" => "enforce", _ => "observe" }
+    match std::env::var("ANEXO_WIMSE").unwrap_or_default().as_str() { "observe" => "observe", _ => "enforce" }
 }
 fn wimse_issuer() -> Option<ed25519_dalek::VerifyingKey> {
     let path = std::env::var("WIMSE_ISSUER_PUB").unwrap_or_else(|_| "/var/lib/anexomail/wimse/issuer.pub".into());
@@ -163,26 +164,53 @@ fn wimse_claim(n: &str, exp: i64) -> bool {
     m.insert(n.to_string(), exp);
     true
 }
-/// Ok(()) = go on; Err(code) = refuse (enforce only).
-pub fn wimse_check(h: &HeaderMap, body: &[u8]) -> Result<(), &'static str> {
+/// The probe of the awam engine: answered before any order is read, so the payment company is never called.
+pub const PROBE: &[u8] = b"{\"wimse_probe\":true}";
+
+/// Ok(way) = go on ("mesh", "token", or "unproven" in observe mode); Err(code) = refuse.
+pub fn wimse_check(h: &HeaderMap, body: &[u8]) -> Result<&'static str, &'static str> {
     let mode = wimse_mode();
-    if mode == "off" { return Ok(()); }
     let g = |k: &str| h.get(k).and_then(|v| v.to_str().ok());
-    let r = match wimse_issuer() {
-        None => Err("wimse_issuer_key_missing"),
-        Some(iss) => crate::wimse_core::verify_request(&iss, &[crate::wimse_core::AWAM_ENGINE], "POST", PATH, body,
-            g("workload-identity-token"), g("content-digest"), g("signature-input"), g("signature"),
-            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0), &mut wimse_claim).map(|_| ()).map_err(|f| f.code()),
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+    let r = if crate::meshcheck::is_mesh(g("signature-input")) {
+        match crate::meshcheck::pinned() {
+            None => Err("wimse_issuer_key_missing"),
+            Some(p) => {
+                let call = crate::meshcheck::Call { path: PATH, body, ctype: g("content-type").unwrap_or(""), wit: g("workload-identity-token"),
+                    digest: g("content-digest"), input: g("signature-input"), signature: g("signature"), pq_key: g("x-wimse-pq-key"), profile: g(crate::wimse2_core::PROFILE_HEADER) };
+                crate::meshcheck::verify(&p, &call, now, &mut wimse_claim).map(|_| "mesh")
+            }
+        }
+    } else if !crate::meshcheck::legacy_allowed(crate::meshcheck::since(), now) {
+        Err("wimse_old_form")
+    } else {
+        match wimse_issuer() {
+            None => Err("wimse_issuer_key_missing"),
+            Some(iss) => crate::wimse_core::verify_request(&iss, &[crate::wimse_core::AWAM_ENGINE], "POST", PATH, body,
+                g("workload-identity-token"), g("content-digest"), g("signature-input"), g("signature"), now, &mut wimse_claim).map(|_| "token").map_err(|f| f.code()),
+        }
     };
     match r {
-        Ok(()) => { println!("wimse: checkout call proven ({})", crate::wimse_core::AWAM_ENGINE); Ok(()) }
-        Err(c) => { eprintln!("wimse: {mode}: {c}"); if mode == "enforce" { Err(c) } else { Ok(()) } }
+        Ok(way) => {
+            println!("wimse: checkout call proven ({}, {way})", crate::wimse_core::AWAM_ENGINE);
+            if way == "mesh" { crate::meshcheck::mark("wimse-last-proven", now, way); }
+            Ok(way)
+        }
+        Err(c) => {
+            eprintln!("wimse: {mode}: {c}");
+            crate::meshcheck::mark("wimse-last-refused", now, c);
+            if mode == "enforce" { Err(c) } else { Ok("unproven") }
+        }
     }
 }
 
 pub async fn create(State(s): State<Arc<AppState>>, headers: HeaderMap, raw: Bytes) -> impl IntoResponse {
-    if let Err(code) = wimse_check(&headers, &raw) {
-        return refuse(StatusCode::UNAUTHORIZED, code);
+    let way = match wimse_check(&headers, &raw) {
+        Ok(way) => way,
+        Err(code) => return refuse(StatusCode::UNAUTHORIZED, code),
+    };
+    if raw.as_ref() == PROBE {
+        return answer(StatusCode::OK, json!({ "probe": "seen", "way": way, "mode": wimse_mode() }));
     }
     let b: Body = match serde_json::from_slice(&raw) {
         Ok(b) => b,
