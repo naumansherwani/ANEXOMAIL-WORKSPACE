@@ -33,6 +33,7 @@ import { sentMs } from "./trust_pure";
 import "./mail.css";
 import "./mailbox.css";
 import "./send_a.css";
+import "./mailbox_v7.css";   // approved demo V7 (his 27 Dec 09:09 + 09:58 words): the look only, every door and flow unchanged
 
 // QUI-LIVE: the founder mailbox, the living look. NEW file; MailView.tsx stays untouched (its logic is reused through mail_api / mail_pure, not copied into a second door).
 // Nothing is made up: every row, count, chip and the Mail speed number comes from the Rust mail doors through the kernel; a value the server did not give is "-".
@@ -78,6 +79,10 @@ export function MailBox() {
   // many mails at once (his approved page): the chosen ids, the last clicked one (Shift takes the range), the whole folder, and the line with Undo
   const [picked, setPicked] = useState<Set<string>>(() => new Set()), [whole, setWhole] = useState(false), anchor = useRef<string | null>(null), [busy, setBusy] = useState(false), [toast, setToast] = useState<Toast | null>(null);
   const [news, setNews] = useState(false), [oldReports, setOldReports] = useState(0);
+  // V7: fold the folders column (remembered on this device) and Full / Reader (Reader hides the folders); a broken or blocked store just means the default
+  const [fold, setFold] = useState(() => { try { return window.localStorage.getItem("anexo.mbx.fold") === "1"; } catch { return false; } });
+  const [lay, setLay] = useState<"full" | "reader">(() => { try { return window.localStorage.getItem("anexo.mbx.lay") === "reader" ? "reader" : "full"; } catch { return "full"; } });
+  const keep = (k: string, v: string) => { try { window.localStorage.setItem(k, v); } catch { /* private window: the choice lasts for this visit */ } };
   const say = useCallback((text: string, batch?: string) => setToast({ k: Date.now(), text, batch }), []), toastGone = useCallback(() => setToast(null), []);
   const go = useCallback((k: FolderKey) => { setView(k); setSel(null); setOpened(null); if (k === "inbox") setFresh(0); }, []);
   const pending = useRef<string | null>(null), searchRef = useRef<HTMLInputElement>(null), sentRef = useRef<HTMLButtonElement>(null), rowsRef = useRef<Row[]>([]);
@@ -262,10 +267,16 @@ export function MailBox() {
         {lanes && <ul className="mbx-lanes" aria-label="Mail lanes, last 24 hours">{lanes.map((l) => { const v = LANE_TO_VIEW[l.lane]; const body = <><i className={`ml-dot ${l.tone}`} aria-hidden="true" /><b><Num n={l.count} off={reduce} /></b>{l.label}{l.last_ms ? <small>{ago(l.last_ms)}</small> : null}</>; return <li key={l.lane}>{v ? <button type="button" onClick={() => go(v)} title={`Open ${nameOf(v)}`}>{body}</button> : <span>{body}</span>}</li>; })}</ul>}
   </>);
   return (
-    <section className={`mbx ${sel ? "has-sel" : ""}`} aria-label="Mail">
+    <section className={`mbx v7 ${sel ? "has-sel" : ""} ${fold ? "fold" : ""} ${lay === "reader" ? "reader" : ""}`} aria-label="Mail">
       <div key={flash} className={`mbx-edge ${flash ? "on" : ""}`} aria-hidden="true" />
       <header className="mbx-top">
         <div className="mbx-brand"><LogoMark size={36} title="ANEXOMAIL" /><div><b>ANEXOMAIL</b>{boxes && boxes.length > 1 ? <select className="mh-box" value={boxId} onChange={(e) => setBoxId(e.target.value)} aria-label="Mailbox">{boxes.map((b) => <option key={b.id} value={b.id}>{b.address}</option>)}</select> : <small>{box?.address ?? (conn === false ? "mail not set up" : "…")}</small>}</div></div>
+        <div className={`mbx-tsearch ${qFocus ? "on" : ""}`}>
+          <div className={`mbx-sbox mbx-glow ${qFocus ? "on" : "idle"} ${qText ? "has" : ""}`}>
+            <label className="mbx-sin"><span className="sr">Search mail</span><Ic k="search" s={18} /><input ref={searchRef} value={qText} onChange={(e) => setQText(e.target.value)} onFocus={() => setQFocus(true)} onBlur={() => window.setTimeout(() => setQFocus(false), 140)} placeholder="Search mail" autoComplete="off" spellCheck={false} />{qText ? <button type="button" className="mbx-x" onClick={() => setQText("")} aria-label="Clear search"><Ic k="close" s={16} /></button> : <kbd className="mbx-sk" aria-hidden="true">/</kbd>}</label>
+            {qFocus && <div className="mbx-dd" role="listbox">{said ? <p>{said}</p> : <p>Searched inside your browser. Sealed mail is never read.</p>}{sugg.length > 0 && <div>{sugg.map((s) => <button key={s} type="button" onMouseDown={(e) => { e.preventDefault(); setQText((t) => (t.match(/\S+$/) ? t.replace(/\S+$/, s) : t + s) + " "); }}>{s}</button>)}</div>}</div>}
+          </div>
+        </div>
         <div className="mbx-status"><span className="mbx-role" title="Your role on this workspace"><Ic k="shield" s={16} /><span><b>Founder / Chairman</b><small>Muhammad Nauman Sherwani</small></span></span></div>
       </header>
 
@@ -275,7 +286,8 @@ export function MailBox() {
 
       <div className="mbx-body">
         <nav className="mbx-apps" aria-label="Mail folders">
-          {box && <button type="button" className="mbx-new mbx-glow idle sa-navy" onClick={() => setCompose({})} title="New email (c)"><Ic k="pen" s={18} /><span>New mail</span><kbd>C</kbd></button>}
+          {box && <div className="mbx-nrow"><button type="button" className="mbx-new mbx-glow idle sa-navy" onClick={() => setCompose({})} title="New email (c)"><Ic k="pen" s={18} /><span>New mail</span><kbd>C</kbd></button>
+            <button type="button" className="mbx-rfold" aria-pressed={fold} aria-label={fold ? "Open the folders" : "Fold the folders"} title={fold ? "Open the folders" : "Fold the folders"} onClick={() => setFold((f) => { keep("anexo.mbx.fold", f ? "0" : "1"); return !f; })}><Ic k="back" s={16} /></button></div>}
           <MailFolders view={view} counts={counts} go={go} num={(n) => <Num n={n} off={reduce} />} sentRef={sentRef} />
           <div className="mbx-speed" title="Median time from arrival to sealed and stored, measured on your real mail (last 24 hours)">
             <p className="mbx-cap"><Ic k="gauge" s={14} /> Mail speed</p>
@@ -294,6 +306,7 @@ export function MailBox() {
               <span className="mbx-sp" />
               {view === "all" && <button type="button" className="mbx-txt" aria-pressed={news} onClick={() => setNews((x) => !x)}>{news ? "All Mail" : "Newsletters"}</button>}
               {view === "trash" && rows.length > 0 && <button type="button" className="mbx-txt" onClick={() => { const ids = foreverIds(rows.map((r) => r.id)); setForever(ids); setAsk(emptyTrashQuestion(rows.length)); }}>Empty Trash</button>}
+              <div className="mbx-lay" role="radiogroup" aria-label="Mailbox layout">{(["full", "reader"] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={lay === k} className={lay === k ? "on" : ""} title={k === "full" ? "Full: folders and mail" : "Reader: mail only, folders hidden"} onClick={() => { setLay(k); keep("anexo.mbx.lay", k); if (k === "reader" && !sel && shown[0]) void select(shown[0]); }}>{k === "full" ? <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3.5 5h17v14h-17zM8.5 5v14M14 5v14" /></svg> : <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4" /></svg>}<span>{k === "full" ? "Full" : "Reader"}</span></button>)}</div>
               <button type="button" className="mbx-ib" disabled={loading} onClick={() => { void loadList(); void loadCounts(); }} title="Refresh" aria-label="Refresh"><Ic k="refresh" /></button>
             </>)}
           </div>
@@ -302,12 +315,6 @@ export function MailBox() {
           {view === "reports" && oldReports > 0 && <p className="mbx-ban">{oldReports === 1 ? "1 older report is" : `${oldReports} older reports are`} still in your Inbox. <button type="button" disabled={busy} onClick={() => { setBusy(true); void folders.sweep(boxId, true).then(async (d) => { setBusy(false); if (d.ok) setOldReports(0); await finish(d, (n) => doneWords("move", n, "reports")); }); }}>Move here</button></p>}
           {!news && locked && <p className="mbx-ban"><Ic k="lock" s={13} /> Names are sealed until you touch your key. <button type="button" disabled={busy} onClick={() => void showNames()}>Show names</button></p>}
           {view === "scheduled" && box && <OutboxPanel box={box.id} onChanged={() => { void loadCounts(); void loadList(); }} />}
-          <div className="mbx-srow">
-          <div className={`mbx-sbox mbx-glow ${qFocus ? "on" : "idle"} ${qText ? "has" : ""}`}>
-            <label className="mbx-sin"><span className="sr">Search mail</span><Ic k="search" s={18} /><input ref={searchRef} value={qText} onChange={(e) => setQText(e.target.value)} onFocus={() => setQFocus(true)} onBlur={() => window.setTimeout(() => setQFocus(false), 140)} placeholder="Search mail" autoComplete="off" spellCheck={false} />{qText ? <button type="button" className="mbx-x" onClick={() => setQText("")} aria-label="Clear search"><Ic k="close" s={16} /></button> : null}</label>
-            {qFocus && <div className="mbx-dd" role="listbox">{said ? <p>{said}</p> : <p>Searched inside your browser. Sealed mail is never read.</p>}{sugg.length > 0 && <div>{sugg.map((s) => <button key={s} type="button" onMouseDown={(e) => { e.preventDefault(); setQText((t) => (t.match(/\S+$/) ? t.replace(/\S+$/, s) : t + s) + " "); }}>{s}</button>)}</div>}</div>}
-          </div>
-          </div>
           {isProtected(view) && <p className="mx-note"><Ic k="lock" s={14} /> {view === "vault" ? "Vault threads" : "Quarantined mail"} stay sealed in the list. Each one needs a key touch to open.</p>}
           {!isEmptyQuery(query) && <p className="mbx-qnote">{shown.length} of {rows.length} loaded</p>}
           {news && box ? <MailNewsletters box={box.id} say={say} changed={() => { void loadList(); void loadCounts(); }} /> : <ul className="mbx-rows" aria-label={`${nameOf(view)} mail`}>
@@ -320,9 +327,9 @@ export function MailBox() {
                   <button type="button" className={`mbx-r ${sel === r.id ? "on" : ""} ${r.read ? "" : "unread"} ${t.locked ? "locked" : ""} ${flashRows.includes(r.id) ? "fresh" : ""}`} onClick={() => void select(r)}>
                     <span className={`mbx-av ${t.locked ? "lk" : ""} ${r.machine ? "rp" : ""}`} style={{ ["--h" as string]: hue(r.sum?.from) }} aria-hidden="true">{r.machine ? <ReportsSign s={24} /> : t.locked ? <Ic k="lock" s={16} /> : initials(r.sum?.from_name, r.sum?.from)}</span>
                     <span className="mbx-rb">
-                      <span className="mbx-r1"><b>{!r.read && <i className="mbx-dot" aria-label="unread" />}{r.important && <span className="mbx-imp" title="Important"><FolderSign k="important" s={15} fill /></span>}<span className="mbx-who">{t.who}</span>{r.direction === "out" && <SentBadge b={sentBadges[r.id]} />}</b><span className="mbx-rm">{r.attach > 0 && <Ic k="clip" s={14} />}<time>{when(sentMs(r) ?? r.received_ms)}</time></span></span>
-                      <span className="mbx-r2">{t.subject}</span>
-                      {t.snippet && <span className="mbx-r3">{t.snippet}</span>}
+                      <span className="mbx-r1"><b>{!r.read && <i className="mbx-dot" aria-label="unread" />}{r.important && <span className="mbx-imp" title="Important"><FolderSign k="important" s={15} fill /></span>}{t.locked && <span className="mbx-wl" aria-hidden="true"><Ic k="lock" s={13} /></span>}<span className="mbx-who">{t.who}</span>{r.direction === "out" && <SentBadge b={sentBadges[r.id]} />}</b><span className="mbx-rm">{r.attach > 0 && <Ic k="clip" s={14} />}<time>{when(sentMs(r) ?? r.received_ms)}</time></span></span>
+                      <span className="mbx-rt"><span className="mbx-r2">{t.subject}</span>
+                      {t.snippet && <span className="mbx-r3">{t.snippet}</span>}</span>
                       {(r.thread_count > 1 || r.seal_mode === "recipient_pq") && <span className="mbx-r4">{r.thread_count > 1 && <span>{r.thread_count} in thread</span>}{r.seal_mode === "recipient_pq" && <span>PQC</span>}</span>}
                     </span>
                   </button>

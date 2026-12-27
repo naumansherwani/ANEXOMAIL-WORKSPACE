@@ -226,10 +226,10 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-DBxrVzwV.js
-founder-web/dist/assets/index-DBxrVzwV.js.gz
-founder-web/dist/assets/index-DjbQI-Qi.css
-founder-web/dist/assets/index-DjbQI-Qi.css.gz
+founder-web/dist/assets/index-DrlfNHXA.css
+founder-web/dist/assets/index-DrlfNHXA.css.gz
+founder-web/dist/assets/index-PnCj4Pla.js
+founder-web/dist/assets/index-PnCj4Pla.js.gz
 founder-web/dist/assets/kernel.worker-CoqXVf7T.js
 founder-web/dist/assets/kernel.worker-CoqXVf7T.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
@@ -1033,6 +1033,8 @@ founder-web/src/mailbox_icons.tsx
 founder-web/src/mailbox_pure.test.ts
 founder-web/src/mailbox_pure.ts
 founder-web/src/mailbox_title_line.test.ts
+founder-web/src/mailbox_v7.css
+founder-web/src/mailbox_v7.test.ts
 founder-web/src/main.tsx
 founder-web/src/nav_tiles.test.ts
 founder-web/src/nav_tiles.ts

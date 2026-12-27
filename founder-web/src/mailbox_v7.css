@@ -1,0 +1,111 @@
+/* APPROVED DEMO V7 IN REAL CODE (his 27 Dec 2026 09:09 word "YEH DEMO 7 SAVE KERO GATES KO DO YEH APPROVED HAI" and 09:58 "founder ke demo jo approved hai use ke codes likho sirf ui ux change huwa hai founder ka baki sab kuch same hai").
+   The look only: every door, folder, flow, key and the compose window stay as they were (MailCompose and its CSS untouched).
+   Source: docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-SEARCH-GLOW-DEMO-V7-APPROVED-PRESERVE-27DEC.html
+   ONE build for phone, tablet and laptop: only the layout flexes. Every rule is scoped to .mbx.v7. */
+
+/* 1. the search in the centre of the top band; the founder's own box at rest, the V7 colours on click with ONE glow (his 09:02 word: no double colours) */
+.mbx.v7 .mbx-top{grid-template-columns:minmax(0,1fr) minmax(220px,400px) minmax(0,1fr)}
+.mbx.v7 .mbx-top .mbx-status{justify-self:end}
+.mbx.v7 .mbx-tsearch{position:relative;min-width:0}
+.mbx.v7 .mbx-tsearch .mbx-sbox{width:100%}
+.mbx.v7 .mbx-tsearch .mbx-sin{min-height:44px}
+.mbx.v7 .mbx-tsearch .mbx-sin input{flex:1;min-width:0}
+.mbx.v7 .mbx-sk{flex:none}
+.mbx.v7 .mbx-tsearch .mbx-sbox.on::before,.mbx.v7 .mbx-tsearch .mbx-sbox.on::after{opacity:0}
+.mbx.v7 .mbx-tsearch .mbx-sbox.on .mbx-sin{border:1.5px solid transparent;color:#9cc0ff;background:linear-gradient(rgba(8,13,30,.92),rgba(8,13,30,.92)) padding-box,linear-gradient(100deg,#2c4f93,#6d5bd0 45%,#4a76c4 75%,#5eead4) border-box;box-shadow:0 0 22px rgba(109,91,208,.28)}
+.mbx.v7 .mbx-tsearch .mbx-sbox.on .mbx-sin input::placeholder{color:#8da4cc}
+@media (min-width:761px){
+  .mbx.v7 .mbx-tsearch{transform:translateY(5px)}
+  /* a very faint light line from the search down to the mailbox (his 08:43 word: it must not hang in the air) */
+  .mbx.v7 .mbx-tsearch::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:23px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(180deg,rgba(111,166,242,.45),rgba(109,91,208,.18) 60%,transparent);box-shadow:0 0 6px rgba(111,166,242,.3);transition:opacity .3s}
+  .mbx.v7 .mbx-tsearch.on::after{opacity:0}
+}
+@media (max-width:1240px){.mbx.v7 .mbx-top{grid-template-columns:minmax(0,1fr) minmax(200px,320px) auto}}
+@media (min-width:761px) and (max-width:1000px){.mbx.v7 .mbx-top{grid-template-columns:minmax(0,1fr) minmax(160px,240px) auto}}
+@media (max-width:760px){
+  .mbx.v7 .mbx-top{grid-template-columns:minmax(0,1fr) auto}
+  .mbx.v7 .mbx-tsearch{grid-column:1/-1;grid-row:2}
+  .mbx.v7 .mbx-sk{display:none}
+}
+
+/* 2. one joined surface: folders and mail inside one glass box; a mail opens in the place of the list */
+@media (min-width:761px){
+  .mbx.v7 .mbx-body{position:relative;grid-template-columns:206px minmax(0,1fr);gap:0;border:1px solid var(--mh);border-radius:16px;overflow:hidden;min-height:min(72dvh,760px);
+    background:radial-gradient(90% 60% at 55% 0,rgba(74,118,196,.10),rgba(109,91,208,.05) 45%,transparent 75%),var(--surf);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);transition:grid-template-columns .28s ease}
+  .mbx.v7 .mbx-body::before{content:"";position:absolute;z-index:2;left:10%;right:10%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(107,155,242,.75),rgba(109,91,208,.6),transparent);pointer-events:none}
+  .mbx.v7 .mbx-apps,.mbx.v7 .mbx-list,.mbx.v7 .mbx-read{border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .mbx.v7 .mbx-apps{grid-column:1;grid-row:1;position:relative;top:auto;align-self:stretch;max-height:none;padding:9px 8px;border-right:1px solid var(--mh);background:rgba(9,10,15,.32);overflow-x:hidden}
+  .mbx.v7 .mbx-list,.mbx.v7 .mbx-read{grid-column:2;grid-row:1;min-height:0}
+  .mbx.v7.has-sel .mbx-list{display:none}
+  .mbx.v7:not(.has-sel) .mbx-read{display:none}
+  .mbx.v7 .mbx-read{max-height:calc(100dvh - 140px)}
+  .mbx.v7 .mbx-back{display:grid}
+  /* Reader: the mail alone, the folders hidden (Full brings them back) */
+  .mbx.v7.reader .mbx-body{grid-template-columns:minmax(0,1fr)}
+  .mbx.v7.reader .mbx-apps{display:none}
+  .mbx.v7.reader .mbx-list,.mbx.v7.reader .mbx-read{grid-column:1}
+}
+@media (min-width:1001px) and (max-width:1240px){.mbx.v7 .mbx-body{grid-template-columns:176px minmax(0,1fr)}}
+
+/* 3. New mail (the founder's own button, unchanged) with the small Fold button beside it */
+.mbx.v7 .mbx-nrow{display:flex;align-items:center;gap:6px;margin:2px 2px 10px}
+.mbx.v7 .mbx-nrow .mbx-new{flex:1;margin:0;min-width:0;white-space:nowrap}
+.mbx.v7 .mbx-rfold{flex:none;width:34px;height:42px;display:grid;place-items:center;border-radius:12px;color:#8f9db8;border:1px solid var(--mh);background:rgba(255,255,255,.03);cursor:pointer}
+.mbx.v7 .mbx-rfold:hover{color:#eaf2ff;background:rgba(170,182,205,.10)}
+.mbx.v7 .mbx-rfold svg{transition:transform .28s}
+@media (max-width:1240px){.mbx.v7 .mbx-nrow .mbx-new kbd{display:none}}
+
+/* 4. folded folders: icons only, the count as a small badge (also the tablet look between 761 and 1000) */
+@media (min-width:761px){
+  .mbx.v7.fold .mbx-body{grid-template-columns:68px minmax(0,1fr)}
+  .mbx.v7.fold.reader .mbx-body{grid-template-columns:minmax(0,1fr)}
+  .mbx.v7.fold .mbx-rfold svg{transform:rotate(180deg)}
+}
+@media (min-width:761px) and (max-width:1000px){.mbx.v7 .mbx-body{grid-template-columns:68px minmax(0,1fr)}.mbx.v7.reader .mbx-body{grid-template-columns:minmax(0,1fr)}.mbx.v7 .mbx-rfold{display:none}}
+@media (min-width:1001px){
+  .mbx.v7.fold .mbx-apps{padding:8px 4px 8px 8px}
+  .mbx.v7.fold .mbx-nrow{flex-direction:column;gap:6px;margin:2px auto 10px}
+  .mbx.v7.fold .mbx-nrow .mbx-new{flex:none;width:44px;height:44px;padding:0;justify-content:center;border-radius:12px}
+  .mbx.v7.fold .mbx-nrow .mbx-new span,.mbx.v7.fold .mbx-nrow .mbx-new kbd{display:none}
+  .mbx.v7.fold .mbx-rfold{width:44px;height:30px}
+}
+@media (min-width:761px){
+  .mbx.v7.fold .mbx-f{position:relative;padding:0;justify-content:center}
+  .mbx.v7.fold .mbx-fl,.mbx.v7.fold .mbx-lock,.mbx.v7.fold .mbx-apps .mbx-cap,.mbx.v7.fold .mbx-speed,.mbx.v7.fold .mbx-health{display:none}
+  .mbx.v7.fold .mbx-fc:not(:empty){position:absolute;top:2px;right:5px;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;background:#4a76c4;color:#fff;padding:0 4px}
+}
+
+/* 5. the list head: Full / Reader switch */
+.mbx.v7 .mbx-lay{display:flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--mh);background:rgba(9,10,15,.45)}
+.mbx.v7 .mbx-lay button{height:36px;padding:0 11px;border:0;border-radius:9px;display:flex;align-items:center;gap:7px;background:transparent;color:var(--dim);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.mbx.v7 .mbx-lay button.on{background:linear-gradient(135deg,rgba(74,118,196,.55),rgba(109,91,208,.45));color:#fff;box-shadow:inset 0 0 0 1px rgba(157,184,234,.35)}
+@media (max-width:1240px){.mbx.v7 .mbx-lay button{padding:0 9px}}
+@media (max-width:760px){.mbx.v7 .mbx-lay{display:none}}
+
+/* 6. statement rows: one line each, name, subject with its first words, marks and time (phone keeps its two-line row) */
+@media (min-width:761px){
+  .mbx.v7 .mbx-rows{padding:0;gap:0}
+  .mbx.v7 .mbx-li{border-radius:0;border:0;border-bottom:1px solid rgba(255,255,255,.055);position:relative}
+  .mbx.v7 .mbx-li .mbx-r{grid-template-columns:minmax(0,1fr);padding:0 14px 0 2px;min-height:48px;border:0;border-radius:0}
+  .mbx.v7 .mbx-li .mbx-av{display:none}
+  .mbx.v7 .mbx-rb{grid-template-columns:minmax(120px,190px) minmax(0,1fr) auto auto;align-items:center;column-gap:12px;gap:0 12px}
+  .mbx.v7 .mbx-r1{display:contents}
+  .mbx.v7 .mbx-r1>b{grid-column:1;grid-row:1}
+  .mbx.v7 .mbx-r1>.mbx-rm{grid-column:4;grid-row:1;justify-content:flex-end;min-width:58px}
+  .mbx.v7 .mbx-rt{grid-column:2;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cfd5df}
+  .mbx.v7 .mbx-rt .mbx-r2,.mbx.v7 .mbx-rt .mbx-r3{display:inline;white-space:nowrap}
+  .mbx.v7 .mbx-rt .mbx-r3{color:var(--dim);margin-left:10px;font-weight:400}
+  .mbx.v7 .mbx-r4{grid-column:3;grid-row:1;display:flex;gap:6px;font-size:12px;color:var(--dim);white-space:nowrap}
+  .mbx.v7 .mbx-r.unread .mbx-rt .mbx-r2{color:#fff}
+  .mbx.v7 .mbx-li:has(.mbx-r.unread)::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#6b9bf2,#6d5bd0)}
+  .mbx.v7 .mbx-wl{display:inline-flex;color:#e9b44c}
+}
+@media (min-width:761px) and (max-width:1240px){.mbx.v7 .mbx-rb{grid-template-columns:minmax(100px,150px) minmax(0,1fr) auto auto}}
+@media (max-width:760px){.mbx.v7 .mbx-wl{display:none}.mbx.v7 .mbx-rt{display:grid;gap:2px;min-width:0}}
+
+/* 7. the founder scroll bar (styles.css), with a soft glow in the middle that fades to both sides */
+.mbx.v7 .mbx-rows::-webkit-scrollbar,.mbx.v7 .mbx-apps::-webkit-scrollbar,.mbx.v7 .mbx-read::-webkit-scrollbar{width:10px;height:10px}
+.mbx.v7 .mbx-rows::-webkit-scrollbar-thumb,.mbx.v7 .mbx-apps::-webkit-scrollbar-thumb,.mbx.v7 .mbx-read::-webkit-scrollbar-thumb{border-radius:10px;border:2px solid transparent;background-clip:padding-box;background-color:transparent}
+.mbx.v7 .mbx-rows:hover::-webkit-scrollbar-thumb,.mbx.v7 .mbx-apps:hover::-webkit-scrollbar-thumb,.mbx.v7 .mbx-read:hover::-webkit-scrollbar-thumb{background-image:linear-gradient(90deg,rgba(111,166,242,.10),rgba(111,166,242,.62) 50%,rgba(111,166,242,.10));box-shadow:inset 0 0 6px rgba(150,190,255,.55)}
+
+@media (prefers-reduced-motion:reduce){.mbx.v7 .mbx-body,.mbx.v7 .mbx-rfold svg{transition:none}}

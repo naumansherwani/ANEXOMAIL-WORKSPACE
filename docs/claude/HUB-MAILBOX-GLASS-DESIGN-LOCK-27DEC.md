@@ -28,3 +28,8 @@ His words: "BHAAI SAAB LOVE YOU HOGAYA HAI BHUT HI ALA HAI SIRF TWEAK HAI FULL A
 His words: "EK TOH YEH INBOX WALAY DABAY KE SIDE SHIMMER BANDH KERO BOTTOM SHIMER BANDH KERO AUR READER KI CHUDAI KERO BUS YEH HAI TWEAK BAKI SAB KUCH INTACT RAHY GA YEH DEMO SAVE KERO".
 - V4 kept word for word: HUB-MAILBOX-DEMO-V4-PRESERVE-27DEC.html (sha256 ce013a8e1c51b987...), link https://claude.ai/artifact/WvMqjzYQ5SCDPxFVYUaHzz, locked by gate check HUB MAILBOX DEMO V4.
 - V5 = V4 with three tweaks only: the moving light on the side of the folders card is gone (its rules removed), the moving light at the bottom of the mail card is gone (its rules removed), and every leftover of the old Reader switch is removed from the code (its list, its saved choice, its key, its click handler and its CSS). Opening a mail to read it works as before. The title colour line and everything else stay as in V4. Link https://claude.ai/artifact/JLuyWsceaDBcqmMkKYke6p
+
+## Hub demo V5 APPROVED (his 27 Dec 2026 09:58 words)
+His words: "FINALLAY YEH DEMO V5 APPROVED HAI SAVE KERO IS KO IS KE EK WORD KO SAVE KERO THEEK HAI YEH AWAM KA JAB MAIN COMPLETE KERUN GA USE KE BAAD SEEDHA YEH MAILBOX AWAM KA BANYE GA YEHI secuity@anexomail.com yeh sab ke liye same hoga".
+- Kept word for word: HUB-MAILBOX-DEMO-V5-APPROVED-PRESERVE-27DEC.html, link https://claude.ai/artifact/JLuyWsceaDBcqmMkKYke6p, locked by gate check HUB MAILBOX DEMO V5 APPROVED.
+- ORDER (his word): the real Hub mailbox is built from this design only after the awam side is complete. The security@anexomail.com mailbox is the same for all. Hub, founder and awam code are never mixed.
