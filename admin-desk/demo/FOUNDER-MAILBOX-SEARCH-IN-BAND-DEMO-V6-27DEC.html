@@ -152,6 +152,9 @@ kbd{font:500 11px/1 Inter,sans-serif;color:var(--dim);background:rgba(170,182,20
 /* V6: search in the marked line, in its centre; the line keeps its look */
 .mbx-top{grid-template-columns:minmax(0,1fr) minmax(220px,400px) minmax(0,1fr)}.mbx-top .mbx-role{justify-self:end}
 .mbx-top .srch{width:100%;margin:0}
+/* his 08:43 word: the search should not float; a very faint link down to the mailbox */
+@media(min-width:761px){.mbx-top{position:relative}.mbx-top .srch{transform:translateY(5px);overflow:visible}
+.mbx-top .srch::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:23px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(180deg,rgba(111,166,242,.45),rgba(109,91,208,.18) 60%,transparent);box-shadow:0 0 6px rgba(111,166,242,.35)}}
 .bar{grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:1240px){.mbx-top{grid-template-columns:minmax(0,1fr) minmax(200px,320px) auto}.bar{grid-template-columns:minmax(0,1fr) auto}}
 @media(min-width:761px) and (max-width:1000px){.mbx-top{grid-template-columns:minmax(0,1fr) minmax(160px,240px) auto}}
@@ -159,25 +162,26 @@ kbd{font:500 11px/1 Inter,sans-serif;color:var(--dim);background:rgba(170,182,20
 @media(max-width:760px){.mbx-top{grid-template-columns:minmax(0,1fr) auto}.mbx-top .srch{grid-column:1/-1;grid-row:2;order:0}.bar{grid-template-columns:minmax(0,1fr) auto}.bar .srch{display:none}}
 
 /* V6: the founder sidebar shimmer, copied from founder-web/src/cinema.css (.sb::after, sbtravel): light travels along the edge only, nothing under the text */
-.sb{position:relative}.rail{position:relative}
-.sb::after,.rail::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;opacity:.95;background:linear-gradient(180deg,transparent,#f5f8fb 35%,#9db8ea 65%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#2c4c79 20%,#4a76c4 50%,#2c4c79 80%,transparent 100%);box-shadow:0 0 10px rgba(74,118,196,.55);animation:sbtravel 4s ease-in-out infinite alternate}
-.rail::after{position:sticky;align-self:flex-end;margin-top:-100%;height:100%;min-height:100%;flex:none}
+.sb{position:relative}
+.sb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;opacity:.95;background:linear-gradient(180deg,transparent,#f5f8fb 35%,#9db8ea 65%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#2c4c79 20%,#4a76c4 50%,#2c4c79 80%,transparent 100%);box-shadow:0 0 10px rgba(74,118,196,.55);animation:sbtravel 4s ease-in-out infinite alternate}
 @keyframes sbtravel{from{background-position:0 0,0 0}to{background-position:0 100%,0 0}}
-@media(prefers-reduced-motion:reduce){.sb::after,.rail::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.sb::after{animation:none}}
 /* V6: the folders fold to their signs and open again, the same way as the founder sidebar */
 .ws.slim .nv,.ws .nv{transition:background .2s}
 .box,.box.rc{transition:grid-template-columns .28s ease}
 .box.rc{grid-template-columns:68px minmax(0,1fr)}
 .box.rc .f{justify-content:center;padding:0;position:relative}.box.rc .f span,.box.rc .rl,.box.rc .new span,.box.rc .new kbd{display:none}
 .box.rc .f em{position:absolute;top:2px;right:5px;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;background:#4a76c4;color:#fff;padding:0 4px}
-.box.rc .new{width:44px;height:44px;padding:0;margin:2px auto 10px;border-radius:12px}
-.rfold{flex:none;display:flex;align-items:center;gap:11px;height:36px;padding:0 10px;margin-top:auto;border-radius:10px;color:#8f9db8;white-space:nowrap;position:sticky;bottom:0;background:var(--panel)}
-.rfold:hover{background:rgba(170,182,205,.08);color:#dfe7f5}.box.rc .rfold{justify-content:center;padding:0}.box.rc .rfold span{display:none}.box.rc .rfold svg{transform:rotate(180deg)}
-.rfold svg{transition:transform .28s}
+.box.rc .new{width:44px;height:44px;padding:0;border-radius:12px}.box.rc .nrow{margin:2px auto 10px}
+.nrow{display:flex;align-items:center;gap:6px;margin:2px 2px 10px}.nrow .new{flex:1;margin:0;min-width:0;white-space:nowrap;padding:0 10px}.nrow .new kbd{display:none}
+.rfold{flex:none;width:34px;height:42px;display:grid;place-items:center;border-radius:12px;color:#8f9db8;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.rfold:hover{color:#eaf2ff;background:rgba(170,182,205,.10)}.rfold svg{transition:transform .28s}
+.box.rc .nrow{flex-direction:column;gap:6px}.box.rc .nrow .new{flex:none;margin:0}.box.rc .rfold{width:44px;height:30px}.box.rc .rfold svg{transform:rotate(180deg)}
+.box.rc.reader{grid-template-columns:minmax(0,1fr)}
 @media(max-width:820px){.rfold{display:none}}
 </style>
 <style>@property --fx-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }@property --mbx-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }</style>
-<div class="root"><div class="demo"><b>Demo V6, sample mail.</b><span>Search sits in the top line. Fold the sidebar and the folders; light runs along their edge.</span></div>
+<div class="root"><div class="demo"><b>Demo V6, sample mail.</b><span>Search sits in the top line. Fold the sidebar and the folders; light runs along the sidebar edge.</span></div>
 <div class="ws" id="ws"><aside class="sb" id="sb" aria-label="Navigation"></aside><div class="main">
 <header class="tp"><div class="find"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg><span>Search or jump to a page</span><kbd>⌘K</kbd></div><span class="pill"><i style="--c:#5aa9f0"></i>Live</span><span class="pill"><i style="--c:#3ccf91"></i>Trusted</span><span class="ph">NS</span></header>
 <header class="mbx-top"><div class="mbx-brand"><span id="mk" style="display:grid"></span><div><b>ANEXOMAIL</b><small>naumansherwani.founder@anexomail.com</small></div></div><label class="srch" id="srchbox"><span id="srchic" style="display:grid"></span><input id="q" placeholder="Search mail" aria-label="Search mail" autocomplete="off"><kbd>/</kbd></label><span class="mbx-role"><span id="sh" style="display:grid"></span><span><b>Founder / Chairman</b><small>Muhammad Nauman Sherwani</small></span></span></header>
@@ -232,7 +236,7 @@ function bar(){
 
 function rail(){
   const main=F.slice(0,11).map(fb).join(""),prot=F.slice(11).map(fb).join("");
-  return`<nav class="rail sc" aria-label="Folders"><button class="new" data-new aria-label="New mail">${i(U.pen)}<span>New mail</span><kbd>C</kbd></button>${main}<div class="rl">PROTECTED</div>${prot}<button class="rfold" data-rfold aria-label="${rc?"Open folders":"Fold folders"}" title="${rc?"Open folders":"Fold folders"}">${i(U.back,17)}<span>Fold folders</span></button></nav>`;
+  return`<nav class="rail sc" aria-label="Folders"><div class="nrow"><button class="new" data-new aria-label="New mail">${i(U.pen)}<span>New mail</span><kbd>C</kbd></button><button class="rfold" data-rfold aria-label="${rc?"Open folders":"Fold folders"}" title="${rc?"Open folders":"Fold folders"}">${i(U.back,16)}</button></div>${main}<div class="rl">PROTECTED</div>${prot}</nav>`;
 }
 function list(){
   const L=vis();
