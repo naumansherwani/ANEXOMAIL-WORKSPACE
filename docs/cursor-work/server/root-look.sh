@@ -35,6 +35,18 @@ if [ -n "$P" ]; then
   echo "   engine pid $P user $(ps -o user= -p "$P" 2>/dev/null)"
   ls -l /proc/"$P"/fd 2>/dev/null | awk '{print $NF}' | grep '^/' | grep -v '^/dev/' | sed -E 's#/[^/]+$##' | sort | uniq -c | sort -rn | head -15 | sed 's/^/   /'
   ss -lntupH 2>/dev/null | grep "pid=$P," | awk '{print "   listen "$1" "$5}' | sort -u
+  # ROOT-5 facts (read only, no secret shown): who starts the engine, where it runs, and owner and mode of every path it is told to use.
+  echo "   started by: $(ps -o comm= -p "$(ps -o ppid= -p "$P" | tr -d ' ')" 2>/dev/null) (parent), cwd $(readlink /proc/"$P"/cwd 2>/dev/null), program $(readlink /proc/"$P"/exe 2>/dev/null)"
+  echo "   settings that name a path (the name and the path only; a value that is not a path is never printed):"
+  tr '\0' '\n' < /proc/"$P"/environ 2>/dev/null | awk -F= '$2 ~ /^\// && $1 !~ /^(PATH|PWD|OLDPWD|HOME|SHELL|_)$/ {print $1"="$2}' | sort -u | while IFS== read -r n v; do
+    printf '     %s=%s  [%s]\n' "$n" "$v" "$(stat -c '%U:%G %a' "$v" 2>/dev/null || echo missing)"
+  done
+  echo "   paths named in the engine code: owner:group mode"
+  for v in /opt/anexomail-rust /opt/anexomail-rust/.env /etc/anexomail /etc/anexomail/pcp.key /etc/anexomail/attach-vault.key /etc/anexomail/attach-vault-db.env /etc/anexomail/attach-vault-machine.json /etc/anexomail/attach-vault-pending.json /etc/anexomail/techwatch-state.json /etc/anexomail/mail.env /var/lib/anexomail /var/lib/anexomail/wimse /var/lib/anexomail/answer-keys /var/lib/anexomail/dbsc-keys /var/lib/anexomail/org-head-keys /var/lib/anexomail/org-head-journal.jsonl /var/lib/anexomail/identity-outbox-rust.jsonl /var/lib/anexomail/expiry-watch.json /var/spool/anexomail-inbound /mnt/anexomail-box /mnt/anexomail-box/attachments /root/i9; do
+    printf '     %s  [%s]\n' "$v" "$(stat -c '%U:%G %a' "$v" 2>/dev/null || echo missing)"
+  done
+  echo "   service users on this server: $(getent passwd | awk -F: '$1 ~ /^anexomail/ {print $1}' | tr '\n' ' ')"
+  echo "   setfacl on this server: $(command -v setfacl >/dev/null 2>&1 && echo yes || echo no)   sshd: $(sshd -V 2>&1 | head -1 | cut -c1-60)"
 else
   echo "   the engine is not running under the name anexomail-rust"
 fi

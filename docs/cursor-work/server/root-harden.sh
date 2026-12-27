@@ -26,6 +26,8 @@ RB="${ROLLBACK:-$BK/root-harden-$STAMP.rollback}"
 DIRS="${DIRS:-/var/lib/anexomail /etc/anexomail /var/lib/anexomail-desk /var/lib/anexomail-founder}"
 ENVS="${ENVS:-/opt/anexomail-rust/.env /opt/anexomail-web/.env /opt/anexomail/.env}"
 SSHD_DROP="${SSHD_DROP:-/etc/ssh/sshd_config.d/00-anexomail-harden.conf}"
+SSHD_BRAKE="${SSHD_BRAKE:-/etc/ssh/sshd_config.d/01-anexomail-brake.conf}"
+UNITS_DIR="${UNITS_DIR:-/etc/systemd/system}"
 AUTHKEYS="${AUTHKEYS:-/root/.ssh/authorized_keys}"
 SSHD_MAIN="${SSHD_MAIN:-/etc/ssh/sshd_config}"
 case "$MODE" in plan|apply|rollback) ;; *) echo "FAIL: MODE must be plan, apply or rollback"; exit 2;; esac
@@ -36,10 +38,11 @@ if [ "$MODE" = rollback ]; then
   FILES="${ROLLBACK:-$(ls -1t $BK/root-harden-*.rollback 2>/dev/null)}"
   [ -n "$FILES" ] || { echo "FAIL: no rollback file"; exit 2; }
   echo "== rollback from: $(echo $FILES | tr ' ' '\n' | wc -l) file(s)"
-  if [ -f "$SSHD_DROP" ]; then rm -f "$SSHD_DROP"; { systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null; }; echo "   removed $SSHD_DROP, sign-in back as before"; fi
+  for D in "$SSHD_DROP" "$SSHD_BRAKE"; do if [ -f "$D" ]; then rm -f "$D"; { systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null; }; echo "   removed $D, sign-in back as before"; fi; done
   for F in $FILES; do [ -s "$F" ] && cat "$F"; done | while read -r kind a b; do
     case "$kind" in
       mode) [ -e "$b" ] && chmod "$a" "$b" && echo "   chmod $a $b";;
+      acl) [ -e "$b" ] && { setfacl -b "$b" 2>/dev/null; chmod "$a" "$b"; } && echo "   reader list removed, chmod $a $b";;
       sysctl) rm -f /etc/sysctl.d/90-anexomail-ptrace.conf && echo "   removed /etc/sysctl.d/90-anexomail-ptrace.conf (ptrace scope 3 stays until the next reboot; the kernel does not allow lowering it)";;
     esac
   done
@@ -76,17 +79,57 @@ keys_fix() {
 
 env_fix() {
   echo "== ROOT-8 settings files with secrets (.env: database and service keys)"
-  # only when every program that could read them runs as root; a program under another user would lose its settings
-  other="$(ps -eo user=,comm= 2>/dev/null | awk '$2 ~ /^(node|bun|PM2|anexomail|polar-rust|org-witness|control-plane)/ && $1 != "root" {print $1"/"$2}' | sort -u | head -5 | tr '\n' ' ')"
+  # programs under another user keep reading their file through a named reader list (POSIX ACL, works at once, no restart);
+  # every other user of the server is shut out. Readers = users of the running programs + User= of our service files.
+  readers="$( { ps -eo user:40=,comm= 2>/dev/null | awk '$2 ~ /^(node|bun|PM2|anexomail|polar-rust|org-witness|control-plane)/ {print $1}'
+               grep -hsE '^[[:space:]]*User=' "$UNITS_DIR"/anexomail*.service "$UNITS_DIR"/polar*.service "$UNITS_DIR"/org-witness*.service "$UNITS_DIR"/control-plane*.service 2>/dev/null | sed 's/.*User=//; s/[[:space:]]//g'; } \
+             | grep -vxE 'root|' | sort -u | while read -r u; do id -u "$u" >/dev/null 2>&1 && echo "$u"; done | tr '\n' ' ')"
   for f in $ENVS; do
     [ -f "$f" ] || continue
     cur="$(stat -c '%a' "$f")"; own="$(stat -c '%U' "$f")"
-    [ "$((8#$cur & 8#077))" -eq 0 ] && continue
-    if [ "$own" != root ] || [ -n "$other" ]; then echo "   kept $f (owner $own; programs under another user: ${other:-none}) - shown to Claude"; continue; fi
-    echo "   $f  owner $own  mode $cur -> 600"
-    if [ "$MODE" = apply ]; then echo "mode $cur $f" >> "$RB"; chmod 600 "$f"; fi
+    [ "$((8#$cur & 8#007))" -eq 0 ] && continue
+    if [ "$own" != root ]; then echo "   kept $f (owner $own, not root) - shown to Claude"; continue; fi
+    if [ -z "$readers" ]; then
+      echo "   $f  mode $cur -> 600 (no program under another user)"
+      if [ "$MODE" = apply ]; then echo "mode $cur $f" >> "$RB"; chmod 600 "$f"; fi
+      continue
+    fi
+    if ! command -v setfacl >/dev/null 2>&1; then echo "   kept $f (programs under another user and no setfacl on this server) - shown to Claude"; continue; fi
+    echo "   $f  mode $cur -> 640 + reader list: $readers(every other user shut out)"
+    [ "$MODE" = apply ] || continue
+    echo "acl $cur $f" >> "$RB"
+    spec="m::r"; for u in $readers; do spec="$spec,u:$u:r"; done
+    if ! { chmod 640 "$f" && setfacl -m "$spec" "$f"; }; then setfacl -b "$f" 2>/dev/null; chmod "$cur" "$f"; echo "   !! reader list refused on $f; put back"; continue; fi
+    lost=""; for u in $readers; do runuser -u "$u" -- test -r "$f" 2>/dev/null || lost="$lost $u"; done
+    if [ -n "$lost" ]; then setfacl -b "$f" 2>/dev/null; chmod "$cur" "$f"; echo "   !! $f: could not be read by$lost after the change; put back"; continue; fi
+    echo "   PROOF env: $f every reader can still read it, mode $(stat -c '%a' "$f"), others: none"
   done
   echo "   (a line above = a secrets file every user of the server could read; no line = already right)"
+}
+
+ssh_brake() {
+  echo "== ROOT-7a password sign-in brake (works with password sign-in, never locks Aap out)"
+  command -v sshd >/dev/null 2>&1 || { echo "   no sshd here"; return; }
+  conf="$(sshd -T 2>/dev/null)"
+  lgt="$(printf '%s\n' "$conf" | awk '$1=="logingracetime"{print $2}')"
+  pep="$(printf '%s\n' "$conf" | awk '$1=="permitemptypasswords"{print $2}')"
+  psp="$(printf '%s\n' "$conf" | awk '$1=="persourcepenalties"{print $2}')"
+  fails="$( { journalctl _COMM=sshd _COMM=sshd-session --since "7 days ago" -q -o cat 2>/dev/null; cat /var/log/auth.log 2>/dev/null; } | grep -cE 'Failed password|Invalid user' )"
+  echo "   now: logingracetime $lgt, permitemptypasswords $pep, persourcepenalties ${psp:-not offered by this sshd}; failed tries in 7 days: $fails"
+  lines="PermitEmptyPasswords no
+LoginGraceTime 30"
+  [ -n "$psp" ] && lines="$lines
+PerSourcePenalties yes"
+  if [ -f "$SSHD_BRAKE" ] && [ "$(grep -v '^#' "$SSHD_BRAKE")" = "$lines" ]; then echo "   already set"; return; fi
+  echo "   plan: $SSHD_BRAKE with: $(printf '%s' "$lines" | tr '\n' ';') (an address that keeps failing waits longer each time; Aap's own sign-in unchanged)"
+  [ "$MODE" = apply ] || return
+  grep -qiE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/' "$SSHD_MAIN" 2>/dev/null || { echo "   STOP: sshd_config does not read sshd_config.d; nothing changed (shown to Claude)"; return; }
+  { echo "# K11.2 ROOT-7a (his 28 Dec 2026 03:41 word): brake on password guessing until root signs in with a key"; printf '%s\n' "$lines"; } > "$SSHD_BRAKE"
+  chmod 644 "$SSHD_BRAKE"
+  if ! sshd -t 2>/dev/null; then rm -f "$SSHD_BRAKE"; echo "   !! sshd refused the brake; file removed, nothing changed"; return; fi
+  echo "sshconf 0 0" >> "$RB"
+  systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null
+  echo "   PROOF brake: $(sshd -T 2>/dev/null | grep -E '^(logingracetime|permitemptypasswords|persourcepenalties) ' | tr '\n' ' ')"
 }
 
 ssh_fix() {
@@ -105,7 +148,7 @@ ssh_fix() {
   last="$(printf '%s\n' "$logs" | grep . | tail -1 | awk '{print $2}')"
   echo "   keys for root: $keys; root sign-ins on record: with a key $pk, with a password $pw; the last one: ${last:-none on record}"
   if [ "${keys:-0}" -lt 1 ]; then echo "   STOP: no key for root, turning passwords off would lock Aap out; nothing changed (HIS WORD NEEDED: add a key first)"; return; fi
-  if [ "$last" != publickey ]; then echo "   STOP: the last root sign-in on record was not with a key; nothing changed (HIS WORD NEEDED: sign in once with the key, then run again)"; return; fi
+  if [ "$last" != publickey ]; then echo "   WAITS: the last root sign-in on record was with a password, so turning passwords off now would lock Aap out; the sign-in rule is not changed (HIS WORD NEEDED: sign in once with the key, then run this line again; everything else on this line is applied)"; return; fi
   echo "   plan: $SSHD_DROP with PermitRootLogin prohibit-password, PasswordAuthentication no, KbdInteractiveAuthentication no (sessions stay open)"
   [ "$MODE" = apply ] || return
   grep -qiE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/' "$SSHD_MAIN" 2>/dev/null || { echo "   STOP: sshd_config does not read sshd_config.d; nothing changed (shown to Claude)"; return; }
@@ -146,7 +189,7 @@ tpm_plan() {
   fi
 }
 
-keys_fix; env_fix; [ "${SKIP_PTRACE:-}" = 1 ] || ptrace_fix; tpm_plan; [ "${SKIP_SSH:-}" = 1 ] || ssh_fix
+keys_fix; env_fix; [ "${SKIP_PTRACE:-}" = 1 ] || ptrace_fix; tpm_plan; [ "${SKIP_SSH:-}" = 1 ] || { ssh_brake; ssh_fix; }
 if [ "$MODE" = apply ]; then
   echo "== proof"
   echo "   ptrace scope now: $(sysctl -n kernel.yama.ptrace_scope 2>/dev/null)"
@@ -165,7 +208,7 @@ except Exception as e: print("other")' "$P" 2>/dev/null)"
   bad=0; for pair in "$H0:$h" "$W0:$w" "$B0:$b"; do [ "${pair%%:*}" = 200 ] && [ "${pair##*:}" != 200 ] && bad=1; done
   if [ "$bad" = 1 ]; then
     echo "   !! a program does not answer after the change: the file modes are put back now"
-    while read -r kind a b; do [ "$kind" = mode ] && [ -e "$b" ] && chmod "$a" "$b"; done < "$RB"
+    while read -r kind a b; do case "$kind" in mode) [ -e "$b" ] && chmod "$a" "$b";; acl) [ -e "$b" ] && { setfacl -b "$b" 2>/dev/null; chmod "$a" "$b"; };; esac; done < "$RB"
   fi
   echo "   rollback file: $RB"
   echo "DONE: applied."

@@ -16,7 +16,7 @@ His words, 28 Dec 2026 02:55 PKT: "Root wala khatra ... YEH BHI FIX KERO YEH BHI
 
 ## Gate ids
 
-One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5, BL-AWAM-TRW-20 = ROOT-7, BL-AWAM-TRW-21 = ROOT-8 (ROOT-6 is the honest limit, no code id).
+One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5, BL-AWAM-TRW-20 = ROOT-7, BL-AWAM-TRW-21 = ROOT-8, BL-AWAM-TRW-22 = ROOT-9, BL-AWAM-TRW-23 = ROOT-10 (ROOT-6 is the honest limit, no code id).
 
 ## E284 writer (TRW)
 
@@ -53,6 +53,8 @@ One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on th
 | ROOT-6 | Honest limit: root on a running machine can still replace a program or read a key file at rest when there is no TPM chip; the only full cure is a hardware key store, which is a purchase and a vendor choice | his word | HIS WORD NEEDED |
 | ROOT-7 | Nobody can become root from the internet with a password: root signs in only with a key (PermitRootLogin prohibit-password, PasswordAuthentication no, KbdInteractiveAuthentication no); applies only when root has a key AND the last root sign-in was with a key; reload keeps sessions; sshd -t refusal removes the file | docs/cursor-work/server/root-harden.sh `ssh_fix` | IN CODE (his 28 Dec 03:29 word: "MAN NAHI KHAREED SAKTA HOON TOH YEH MASLA SOLVE KERO KE KOI BHI NAHI PHER SAKAY") |
 | ROOT-8 | The settings files with the database and service keys (.env) are readable only by their owner; public certificates are left as they are | docs/cursor-work/server/root-harden.sh `env_fix` | IN CODE |
+| ROOT-9 | A settings file that a program under another user must read keeps a named reader list (POSIX ACL, at once, no restart) and every other user of the server is shut out; each reader is proven to still read it, else the file is put back; rollback removes the list | docs/cursor-work/server/root-harden.sh `setfacl -m` | IN CODE |
+| ROOT-10 | While root still signs in with a password: a brake on guessing (PermitEmptyPasswords no, LoginGraceTime 30, PerSourcePenalties where this sshd offers it) that can never lock him out; own file, sshd -t refusal removes it, rollback removes it | docs/cursor-work/server/root-harden.sh `ssh_brake` | IN CODE |
 
 ## Proof in Claude's workspace (28 Dec 2026)
 
@@ -68,3 +70,10 @@ One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on th
 - WEB line: engine 8ea0d52d9e9f -> 6d6625292372 installed (trustx inside), /rpc/health 200, src same=883, BRAIN MATCH same=65.
 - My own Chrome tab: HTML answers carry Content-Security-Policy-Report-Only (script-src 'self' 'wasm-unsafe-eval' ...) and Reporting-Endpoints; a JSON answer does not; POST /csp-report = 204; a 20,000 byte report = 413. CSP-1..3 GREEN.
 - root-look facts: ptrace_scope 1; permitrootlogin yes AND passwordauthentication yes (a password sign-in to root from the whole internet: the real open road to root); /opt/anexomail-web/.env and /opt/anexomail/.env mode 644 (every user can read the keys); no TPM chip; the engine runs as root on ports 3200, 3500, 3600, 3601, 3443, 3501. The harden plan did not list the .env files and wanted to close public certificates: both fixed (ROOT-8).
+
+## His plan paste, 28 Dec 2026 03:41 PKT
+
+- ROOT-8 kept both .env files because programs run under other users (anexomail-awam, control, customer, desk, founder services): fixed by ROOT-9 (reader list).
+- ROOT-7: keys for root 1, sign-ins with a key 0, with a password 96, the last one password: the key-only rule WAITS (it would lock him out); ROOT-10 brake applies meanwhile. HIS WORD NEEDED: one sign-in with a key.
+- His 03:43 word: "MUJHE ROOT SE SARAY ONE GO MAI LOOPHOLES JITNE BHI HAI WOH FIX CHAIYE HAIN YEH MERA GATES KO AUR TUMHAY HUKAM HAI".
+- ROOT-5 (engine off root): root-look section 6 now prints who starts the engine and owner and mode of every path it uses (no secret); the code is written from those facts, never from a guess (his 0.1 percent doubt law).
