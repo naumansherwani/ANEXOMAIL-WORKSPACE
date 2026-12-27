@@ -25274,10 +25274,10 @@
   },
   {
    "id": "BL-AWAM-K112-17",
-   "file": "docs/cursor-work/server/cert-chain-look.sh",
-   "must": "P-256",
-   "status": "planned",
-   "why": "K2-17 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x."
+   "file": "server/rust/techwatch_core.rs",
+   "must": "pub const P256_CUTOFF",
+   "status": "ok",
+   "why": "K2-17 by his 26 Dec 2026 11:17 word (auth.session base, billing already Rust, perf.runQuery here, auto-add technology). PLANNED 26 Dec 2026 11:2x. RE-POINTED openly 27 Dec 2026 11:4x by his 11:29 word: the watch line is now real Rust (techwatch_core.rs p256_level, P256_CUTOFF 15 March 2027) instead of the read-only look script; stricter, not looser. IN CODE, not installed."
   },
   {
    "id": "BL-AWAM-K112-18",
@@ -25325,8 +25325,8 @@
    "id": "BL-AWAM-K112-24",
    "file": "server/rust/techwatch_glue.rs",
    "must": "acme-v02.api.letsencrypt.org/directory",
-   "status": "planned",
-   "why": "K2-24 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x."
+   "status": "ok",
+   "why": "K2-24 by his 27 Dec 2026 01:24 word. PLANNED 27 Dec 2026 01:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
   },
   {
    "id": "BL-AWAM-K112-25",
@@ -25460,6 +25460,76 @@
    "must": "<FolderSign folder={f} />",
    "status": "ok",
    "why": "The Business Max rail draws the awam folder signs (his 27 Dec 2026 06:02 word)."
+  },
+  {
+   "id": "BL-AWAM-TW-1",
+   "file": "server/rust/techwatch_glue.rs",
+   "must": "meta",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-2",
+   "file": "server/rust/techwatch_core.rs",
+   "must": "T_CAA",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-3",
+   "file": "server/rust/techwatch_core.rs",
+   "must": "pub fn caa_verdict",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-4",
+   "file": "server/rust/techwatch_glue.rs",
+   "must": "draft-ietf-plants-merkle-tree-certs",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-5",
+   "file": "server/rust/techwatch_core.rs",
+   "must": "pub fn key_kind",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-6",
+   "file": "server/rust/techwatch_core.rs",
+   "must": "pub fn p256_level",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-7",
+   "file": "server/rust/techwatch_glue.rs",
+   "must": "fn save_state",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-8",
+   "file": "server/rust/techwatch_glue.rs",
+   "must": "sign_statement(\"/hub/techwatch-alert\"",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-9",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "techwatch_glue::watch_loop",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-TW-10",
+   "file": "server/rust/techwatch_core.rs",
+   "must": "pub fn header_safe",
+   "status": "ok",
+   "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
   }
  ]
 }
