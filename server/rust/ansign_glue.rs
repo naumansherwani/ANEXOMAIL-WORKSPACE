@@ -35,6 +35,24 @@ pub struct Keys {
 
 static KEYS: OnceLock<Option<Keys>> = OnceLock::new();
 
+/// K11.2 E284 writer (his 28 Dec 2026 02:54 word "3b.2 E284 Rust writer ... ONE GO MAIN"): every signed answer of a signed-in caller is OFFERED to the
+/// receipt writer (trustx_glue) through this hook. The hook only tries to put the offer in a bounded queue and returns at once, so an answer is never
+/// slowed or changed; no hook set (module not installed, TRUST_WRITER=off) = nothing happens. The writer itself decides the company and the package.
+pub struct ReceiptOffer {
+    pub token: String,
+    pub path: String,
+    pub nonce: String,
+    pub ts: i64,
+    pub status: u16,
+    pub body: axum::body::Bytes,
+}
+pub(crate) static RECEIPT_HOOK: OnceLock<fn(ReceiptOffer)> = OnceLock::new();
+
+pub(crate) fn offer_receipt(token: Option<&str>, path: &str, nonce: &str, status: u16, body: &axum::body::Bytes) {
+    let (Some(hook), Some(t)) = (RECEIPT_HOOK.get(), token.filter(|t| !t.is_empty() && t.len() <= 8192)) else { return };
+    hook(ReceiptOffer { token: t.to_string(), path: path.to_string(), nonce: nonce.to_string(), ts: now_s(), status, body: body.clone() });
+}
+
 fn key_dir() -> std::path::PathBuf {
     std::env::var("ANEXO_ANSWER_KEY_DIR").ok().filter(|s| !s.is_empty()).map(Into::into).unwrap_or_else(|| "/var/lib/anexomail/answer-keys".into())
 }
@@ -185,6 +203,11 @@ pub fn sign_9421(k: &Keys, status: u16, path: &str, nonce: &str, created: i64, b
     Some(H9421 { digest, input: c::h9421_signature_input(&ed_params, &pq_params), signature: c::h9421_signature(&ed_sig, &pq_sig)? })
 }
 
+/// K11.2 E284 writer: the key id of the answer keys (the receipt names it in its RFC 9421 keyid). None = signing off.
+pub(crate) fn answer_kid() -> Option<String> {
+    keys().map(|k| k.kid.clone())
+}
+
 /// The same three fields for an answer that travels over WebTransport (the frame carries them as text). None = not a signed door, a malformed nonce, a too large
 /// answer or signing off: the frame then goes without them and a browser that asked refuses the answer.
 pub(crate) fn sign_9421_for_wt(proc_name: &str, nonce: &str, status: u16, body: &[u8]) -> Option<H9421> {
@@ -210,7 +233,7 @@ fn keys_page() -> Response {
     ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
 }
 
-async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u8>>, want_9421: bool) -> Response {
+async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u8>>, want_9421: bool, token: Option<String>) -> Response {
     let Some(k) = keys() else { return res };
     let (mut parts, body) = res.into_parts();
     let Ok(bytes) = to_bytes(body, c::MAX_BODY).await else {
@@ -236,6 +259,7 @@ async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u
         if let Ok(v) = HeaderValue::from_str(&h) {
             parts.headers.insert(c::SIG_HEADER, v);
         }
+        offer_receipt(token.as_deref(), path, nonce, parts.status.as_u16(), &bytes);
     }
     // AW-HTTPSIG: the browser asked with Accept-Signature (RFC 9421 section 5.1): the answer also carries Content-Digest, Signature-Input and Signature.
     // Only a JSON answer is signed this way (the covered content type is fixed); a missing content type is the JSON one every door sends.
@@ -326,9 +350,14 @@ pub async fn mw(req: Request, next: Next) -> Response {
     };
     // AW-HTTPSIG: the exact Accept-Signature ask (anything else is not an ask).
     let want_9421 = nonce.is_some() && req.headers().get(c::H9421_ACCEPT_HEADER).and_then(|v| v.to_str().ok()).is_some_and(c::h9421_asked);
+    // K11.2 E284 writer: the caller's bearer token is handed on only when a receipt hook exists and the answer is signed
+    let token = match (nonce.is_some(), RECEIPT_HOOK.get()) {
+        (true, Some(_)) => req.headers().get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).map(str::to_string),
+        _ => None,
+    };
     let res = next.run(req).await;
     match nonce {
-        Some(n) => sign_response(res, &path, &n, key, want_9421).await,
+        Some(n) => sign_response(res, &path, &n, key, want_9421, token).await,
         None => res,
     }
 }

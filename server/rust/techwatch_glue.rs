@@ -39,7 +39,7 @@ fn state_path() -> String {
 
 // ── TW-1: the Let's Encrypt production directory ────────────────────────────────────────────────────────────────────────────────────────────
 
-fn http() -> Option<reqwest::Client> {
+pub(crate) fn http() -> Option<reqwest::Client> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(20))
         .https_only(true)
@@ -50,7 +50,7 @@ fn http() -> Option<reqwest::Client> {
 }
 
 /// acme-v02.api.letsencrypt.org/directory (c::LE_DIRECTORY): the production ACME directory of RFC 8555.
-async fn le_profiles(h: &reqwest::Client) -> Result<Vec<String>, String> {
+pub(crate) async fn le_profiles(h: &reqwest::Client) -> Result<Vec<String>, String> {
     let r = h.get(c::LE_DIRECTORY).send().await.map_err(|_| "the directory did not answer".to_string())?;
     if !r.status().is_success() {
         return Err(format!("the directory answered {}", r.status().as_u16()));
@@ -151,7 +151,7 @@ fn tls_config() -> Result<Arc<rustls::ClientConfig>, String> {
     .clone()
 }
 
-fn served_chain(name: &str) -> Result<Vec<Vec<u8>>, String> {
+pub(crate) fn served_chain(name: &str) -> Result<Vec<Vec<u8>>, String> {
     let addr: SocketAddr = ([127, 0, 0, 1], 443).into();
     let tcp = TcpStream::connect_timeout(&addr, IO).map_err(|_| "no answer on 443".to_string())?;
     let _ = tcp.set_read_timeout(Some(IO));

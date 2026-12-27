@@ -270,6 +270,8 @@ async fn handle_stream(mut send: wtransport::SendStream, mut recv: wtransport::R
                                 let signed = match nonce.as_deref() {
                                     Some(n) => match crate::ansign_glue::sign_for_wt(&proc_for_sig, n, ticket.as_deref(), host, &b).await {
                                         Some((sig, mac, seal)) => {
+                                            // K11.2 E284 writer: the same offer as the HTTP/3 road (WebTransport is the primary road, so receipts must come from here too)
+                                            crate::ansign_glue::offer_receipt(Some(&req.token), &format!("/rpc/{proc_for_sig}"), n, status, &b);
                                             let f = c::signed_frame_sealed(status, &crate::ansign_core::b64url_encode(&b), &sig, mac.as_deref(), seal.as_deref());
                                             // AW-HTTPSIG: the browser asked for the LITERAL RFC 9421 fields ("h9421":"1"): they ride in the same frame.
                                             match (f, want_9421) {

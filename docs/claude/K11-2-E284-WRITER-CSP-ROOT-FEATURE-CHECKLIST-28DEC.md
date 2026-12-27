@@ -1,0 +1,63 @@
+# K11.2: E284 Rust writer, strict CSP, and the root threat (one phase, 28 Dec 2026)
+
+SIDE: AWAM (the E284 writer: Business Pro, Business Premium and Business Max only; the CSP: every page of the awam site; the root work: the whole server, founder, awam and Hub programs, code never mixed).
+ROAD: WebTransport primary, HTTP/3 fallback; Rust + Tokio + Axum only the engine.
+
+His words, 28 Dec 2026 02:54 PKT: "(ROOT SE FIX KERO HAMESHA KE LIYE IS KO FIX KERO YEH GATES KO BATAO) AUR SAATH MAIN YEH BHI KERO 3b.2 E284 Rust writer aur CSP Agla ONE GO MAIN DONO GREEN KERO KOI LOOPHOLE MILE SEEDHA AUTOFIX KERO GEATS CHECK LIST DO JAB TAK GATES APPROVED NAHI KRAY NO COMMIT, AUR TAB TAK COMMIT NAHI HOGA JAB TAK LOOPHOLES 0 NAHI HOGAY."
+His words, 28 Dec 2026 02:55 PKT: "Root wala khatra ... YEH BHI FIX KERO YEH BHI GATES KO LIST DO".
+
+## Web search (read before code)
+
+- web.dev, strict CSP: a nonce or hash based `script-src` with `'strict-dynamic'`, `object-src 'none'`, `base-uri 'none'`; roll out with `Content-Security-Policy-Report-Only` first, then enforce.
+- makerkit, TanStack Start CSP: Start reads a per-request nonce from its request context, prints it in a `csp-nonce` meta tag and on its own scripts (`router.options.ssr.nonce`); own inline scripts need the nonce attribute.
+- TanStack router PR 5981: a whitespace fix in the script injection when a nonce is used (the nonce road exists in the router).
+- man7, systemd-creds: `--with-key=tpm2` binds a secret to the TPM chip of this machine; `auto` uses the TPM and the host key together; with no TPM the host key file is readable by root, so a host-key seal does not stop root.
+- Linux Yama: `kernel.yama.ptrace_scope=3` refuses ptrace for every process, root included, and cannot be lowered until a reboot; `/proc/<pid>/mem` needs ptrace access, so root can no longer read the memory of a running program.
+
+## Gate ids
+
+One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5 (ROOT-6 is his word, no code id).
+
+## E284 writer (TRW)
+
+| Line | What | Code | State |
+|---|---|---|---|
+| TRW-1 | Every signed answer of a signed-in caller is offered to the receipt writer without slowing the answer (one try, never waits), on BOTH roads: the HTTP/3 layer and the WebTransport frames | server/rust/ansign_glue.rs `RECEIPT_HOOK`, server/rust/wtrpc_glue.rs `offer_receipt` | IN CODE |
+| TRW-2 | The company of the caller from the session (cache 60 s), the package from the database rule only (`trust_entitled284`); a refusal `not_in_plan` is remembered 10 minutes | server/rust/trustx_glue.rs `fn org_of`, `fn entitled` | IN CODE |
+| TRW-3 | The receipt carries its own ONE-member RFC 9421 Signature-Input over `@status` and `content-digest` (created, keyid, the call nonce, tag), the RFC 9530 sha-256 and sha-512 digest of the same bytes, SHA-256 AND SHA-512 of the body, and Ed25519 AND ML-DSA-65 signatures over exactly that RFC 9421 base (the answer's own two-member input covers `"@method";req`, which the E284 rule does not take, so the receipt never claims a signature it does not carry) | server/rust/trustx_glue.rs `fn write_one` | IN CODE |
+| TRW-4 | Bounded queue (8192); a full queue is counted and logged once a minute, never silent | server/rust/trustx_glue.rs `DROPPED` | IN CODE |
+| TRW-5 | Signed heads: the head text is rebuilt in Rust and must equal the database text, signed with Ed25519 AND ML-DSA-65 (`sign_statement`), stored through `trust_head_store284` (never shrinks, root recomputed) | server/rust/trustx_glue.rs `fn head_round` | IN CODE |
+| TRW-6 | Domain watch of each verified Business Pro and above domain: CAA through `/etc/resolv.conf` only, the DNSSEC bit, the key and lifetime of the `mta-sts.<domain>` certificate this server serves, whether Let's Encrypt offers MTC in production | server/rust/trustx_glue.rs `fn domain_round` | IN CODE |
+| TRW-7 | Pure rules with tests: key name, certificate lifetime read from DER, profile from lifetime, head text, request id | server/rust/trustx_core.rs | IN CODE |
+| TRW-8 | Installer module `trustx` (needs ansign, techwatch; one loop, joined once) | docs/cursor-work/server/rust-engine-install.sh | IN CODE |
+| TRW-9 | `TRUST_WRITER=off` stops the loops and the hook | server/rust/trustx_glue.rs | IN CODE |
+
+## Strict CSP (CSP)
+
+| Line | What | Code | State |
+|---|---|---|---|
+| CSP-1 | The strict policy text in one place: `script-src 'self' 'wasm-unsafe-eval'`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'`, `form-action 'self' https://polar.sh` | src/lib/csp-policy.ts | IN CODE |
+| CSP-2 | Every HTML answer of the site carries it as `Content-Security-Policy-Report-Only` (nothing can break) with a report address | src/server.ts | IN CODE |
+| CSP-3 | Reports are counted by directive and blocked origin only (no path, no query, no person), at most one log line per kind an hour | src/server.ts `cspReport` | IN CODE |
+| CSP-4 | ENFORCE: the same policy as `Content-Security-Policy` with the TanStack nonce on every script | src/lib/csp-policy.ts | PLANNED: the site build tools can not be installed in Claude's workspace (its package registry is refused), so an enforced policy can not be tried before it reaches customers; enforce follows the counted live reports |
+
+## The root threat (ROOT)
+
+| Line | What | Code | State |
+|---|---|---|---|
+| ROOT-1 | Read-only look: TPM chip, which user runs each program, owner and mode of every key file, ptrace scope, kernel lockdown, root SSH login | docs/cursor-work/server/root-look.sh | IN CODE |
+| ROOT-2 | Every key file only for its own program user (0600 or 0400, folder 0700); a file owned by another user is shown, never moved blind | docs/cursor-work/server/root-harden.sh `keys_fix` | IN CODE |
+| ROOT-3 | `kernel.yama.ptrace_scope=3`: root can not read the memory of a running program (keys in memory) until a reboot; written to `/etc/sysctl.d` so it holds after a reboot too | docs/cursor-work/server/root-harden.sh `ptrace_fix` | IN CODE |
+| ROOT-4 | Whether this machine has a TPM chip, said plainly; sealing a key to it with systemd-creds needs the engine under systemd (ROOT-5); without a chip nothing is sealed (a host-key seal would be readable by root) | docs/cursor-work/server/root-harden.sh `tpm_plan` | IN CODE (the look); the seal follows ROOT-5 |
+| ROOT-5 | The main engine stops running as root (own user, systemd sandbox) | planned | PLANNED: needs the facts of ROOT-1 (which files and ports the engine touches) before a safe move |
+| ROOT-6 | Honest limit: root on a running machine can still replace a program or read a key file at rest when there is no TPM chip; the only full cure is a hardware key store, which is a purchase and a vendor choice | his word | HIS WORD NEEDED |
+
+## Proof in Claude's workspace (28 Dec 2026)
+
+- trustx_core: 5 tests pass (RFC 5280 times, validity and profile from a real DER shape, the head text equal to SQL, the receipt member shape).
+- The whole engine compiles with the installer patch (trustx joined once, a second patch run changed nothing); the writer's tests compile (the engine test run stops on the old book and overlap tests of this workspace, known before).
+- A receipt made by the real ansign_core and trustx_core code with an Ed25519 and an ML-DSA-65 key was written into a scratch PostgreSQL 16 copy of the E284 state: accepted (line 1), the same again answered replayed, a second line 2, the chain verifies; a Basic company refused (not_in_plan), a signature older than a day refused (stale_signature), a changed body refused (digest_not_body).
+- A signed head over the two lines stored (size 2), again replayed, a smaller head and a wrong root refused, nothing more due.
+- A domain reading written the way the writer sends it: CAA lines, ecdsa-p384, tlsserver: verdicts best and newest; the same facts in another order: unchanged; no certificate yet: unknown.
+- CSP: 4 policy tests and 3 tests of the real src/server.ts wrapper pass (HTML gets the report-only header and keeps its body and headers, JSON untouched, a report answers 204, a huge one 413).
+- root-harden.sh: plan, apply and rollback tried on sample files (a world-readable seed became 0600, a public value file 0644, a group-shared key 0640, the rollback put every mode back).

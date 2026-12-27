@@ -699,6 +699,8 @@ src/lib/countries.ts
 src/lib/crm-i18n.ts
 src/lib/crm-setup.ts
 src/lib/crm.ts
+src/lib/csp-policy.test.ts
+src/lib/csp-policy.ts
 src/lib/dash-clock-pure.ts
 src/lib/dashboard.ts
 src/lib/dbsc-enforce.test.ts
@@ -1096,6 +1098,7 @@ src/routes/status.tsx
 src/routes/storage.tsx
 src/routes/trial-ended.tsx
 src/routes/work.tsx
+src/server-csp.test.ts
 src/server.ts
 src/start.ts
 src/styles.css

@@ -25845,6 +25845,139 @@
    "must": "do $one_e284$",
    "status": "ok",
    "why": "K2-21 E284-14 by his 27 Dec 2026 21:07 words. IN CODE 27 Dec 2026 21:3x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-TRW-1",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "pub(crate) static RECEIPT_HOOK",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-10",
+   "file": "server/rust/wtrpc_glue.rs",
+   "must": "crate::ansign_glue::offer_receipt(Some(&req.token)",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-2",
+   "file": "server/rust/trustx_glue.rs",
+   "must": "async fn entitled(org: &str) -> bool",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-3",
+   "file": "server/rust/trustx_glue.rs",
+   "must": "c::receipt_base(o.status, &digest, &params)",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-4",
+   "file": "server/rust/trustx_glue.rs",
+   "must": "DROPPED.fetch_add(1, Ordering::Relaxed)",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-5",
+   "file": "server/rust/trustx_glue.rs",
+   "must": "async fn head_round() -> usize",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-6",
+   "file": "server/rust/trustx_glue.rs",
+   "must": "async fn domain_round() -> usize",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-7",
+   "file": "server/rust/trustx_core.rs",
+   "must": "pub fn receipt_params(created: i64, nonce: &str, kid: &str)",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-8",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"trustx\": {\"public\": False",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-9",
+   "file": "server/rust/trustx_glue.rs",
+   "must": "TRUST_WRITER",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-11",
+   "file": "src/lib/csp-policy.ts",
+   "must": "script-src 'self' 'wasm-unsafe-eval'",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-12",
+   "file": "src/server.ts",
+   "must": "headers.set(\"content-security-policy-report-only\", strictPolicy())",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-13",
+   "file": "src/server.ts",
+   "must": "cspCounter.note(k, Date.now())",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-14",
+   "file": "src/server.ts",
+   "must": "headers.set(\"content-security-policy\", ",
+   "status": "planned",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. PLANNED, see the checklist for the plain reason."
+  },
+{
+   "id": "BL-AWAM-TRW-15",
+   "file": "docs/cursor-work/server/root-look.sh",
+   "must": "kernel.yama.ptrace_scope",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-16",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "keys_fix()",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-17",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "kernel.yama.ptrace_scope = 3",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-18",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "tpm_plan()",
+   "status": "ok",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+{
+   "id": "BL-AWAM-TRW-19",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "engine_off_root()",
+   "status": "planned",
+   "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. PLANNED, see the checklist for the plain reason."
   }
  ]
 }

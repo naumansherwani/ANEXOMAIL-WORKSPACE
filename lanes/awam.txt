@@ -356,6 +356,8 @@ docs/cursor-work/server/rec.sh
 docs/cursor-work/server/repo-capture-server.sh
 docs/cursor-work/server/repo-vs-server-audit.sh
 docs/cursor-work/server/rls-open-check.sh
+docs/cursor-work/server/root-harden.sh
+docs/cursor-work/server/root-look.sh
 docs/cursor-work/server/rules-read.py
 docs/cursor-work/server/rust-auth-harden.sh
 docs/cursor-work/server/rust-calendar-install.sh
@@ -1281,6 +1283,8 @@ server/rust/techwatch_core.rs
 server/rust/techwatch_glue.rs
 server/rust/trialx_core.rs
 server/rust/trialx_glue.rs
+server/rust/trustx_core.rs
+server/rust/trustx_glue.rs
 server/rust/turn-env-sync.sh
 server/rust/vault_core.rs
 server/rust/vaultmove_core.rs
@@ -1845,6 +1849,8 @@ src/lib/countries.ts
 src/lib/crm-i18n.ts
 src/lib/crm-setup.ts
 src/lib/crm.ts
+src/lib/csp-policy.test.ts
+src/lib/csp-policy.ts
 src/lib/dash-clock-pure.ts
 src/lib/dashboard.ts
 src/lib/dbsc-enforce.test.ts
@@ -2236,6 +2242,7 @@ src/routes/status.tsx
 src/routes/storage.tsx
 src/routes/trial-ended.tsx
 src/routes/work.tsx
+src/server-csp.test.ts
 src/server.ts
 src/start.ts
 src/styles.css
