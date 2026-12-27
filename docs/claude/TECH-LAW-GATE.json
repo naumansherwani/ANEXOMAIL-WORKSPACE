@@ -26010,9 +26010,30 @@
   {
    "id": "BL-AWAM-TRW-24",
    "file": "docs/cursor-work/server/root-harden.sh",
-   "must": "runuser -u \"$u\" -- test -r \"$f\" 2>/dev/null && can=",
+   "must": "can_read() { runuser -u \"$1\" -- sh -c 'exec 3<\"$1\"' sh \"$2\" 2>/dev/null; }",
    "status": "ok",
    "why": "K11.2 root threat by his 28 Dec 2026 03:43 word (MUJHE ROOT SE SARAY ONE GO MAI LOOPHOLES JITNE BHI HAI WOH FIX CHAIYE HAIN); his 03:51 apply paste showed no program user could reach the .env files; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-25",
+   "file": "docs/cursor-work/server/ssh-guard.sh",
+   "must": "add @ban4 { ip saddr timeout 24h } counter drop",
+   "status": "ok",
+   "why": "K11.2 root threat by his 28 Dec 2026 04:14 and 04:17 words (JITNI BHI IPS KA IN KO BLOCKED KER DO. TECHNOLOGY LEKE AAO, HACKERS CONTROL KERNE KE LIYE); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-26",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "can_read \"$u\" \"$f\" && can=",
+   "status": "ok",
+   "why": "K11.2 root threat by his 28 Dec 2026 04:14 and 04:17 words (JITNI BHI IPS KA IN KO BLOCKED KER DO. TECHNOLOGY LEKE AAO, HACKERS CONTROL KERNE KE LIYE); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-27",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "sshlog 7 | grep -c 'Failed password for root'",
+   "status": "ok",
+   "why": "K11.2 root threat by his 28 Dec 2026 04:14 and 04:17 words (JITNI BHI IPS KA IN KO BLOCKED KER DO. TECHNOLOGY LEKE AAO, HACKERS CONTROL KERNE KE LIYE); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
   }
  ]
 }

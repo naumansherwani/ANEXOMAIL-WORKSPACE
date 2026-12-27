@@ -77,6 +77,11 @@ keys_fix() {
   echo "   (a line above = a file that was open to more users than its owner; no line = already right)"
 }
 
+# can_read USER FILE: opens the file for reading as that user and reads nothing. A mode-bit test (test -r of some
+# coreutils builds) does not see a reader list, which made ROOT-9 and ROOT-11 put the files back for nothing.
+can_read() { runuser -u "$1" -- sh -c 'exec 3<"$1"' sh "$2" 2>/dev/null; }
+# sshlog DAYS: the sign-in lines, each ONCE (the journal, or the log files only when the journal has none)
+sshlog() { local o; o="$(journalctl -t sshd -t sshd-session -t sshd-auth --since "-${1}d" -q -o cat 2>/dev/null)"; if [ -n "$o" ]; then printf '%s\n' "$o"; else cat /var/log/auth.log.1 /var/log/auth.log 2>/dev/null; fi; }
 env_fix() {
   echo "== ROOT-8 settings files with secrets (.env: database and service keys)"
   # programs under another user keep reading their file through a named reader list (POSIX ACL, works at once, no restart);
@@ -90,7 +95,7 @@ env_fix() {
     [ "$((8#$cur & 8#007))" -eq 0 ] && continue
     if [ "$own" != root ]; then echo "   kept $f (owner $own, not root) - shown to Claude"; continue; fi
     # who can really read it TODAY (a folder above may already shut them out); only those keep reading after the change
-    can=""; for u in $readers; do runuser -u "$u" -- true 2>/dev/null || { can="?"; break; }; runuser -u "$u" -- test -r "$f" 2>/dev/null && can="$can $u "; done
+    can=""; for u in $readers; do runuser -u "$u" -- true 2>/dev/null || { can="?"; break; }; can_read "$u" "$f" && can="$can $u "; done
     if [ "$can" = "?" ]; then echo "   kept $f (the read test could not run as another user) - shown to Claude"; continue; fi
     if [ -z "$can" ]; then
       echo "   $f  mode $cur -> 600 (read test: no program under another user can reach it today, so none loses it)"
@@ -104,7 +109,7 @@ env_fix() {
     echo "acl $cur $f" >> "$RB"
     spec="m::r"; for u in $readers_f; do spec="$spec,u:$u:r"; done
     if ! { chmod 640 "$f" && setfacl -m "$spec" "$f"; }; then setfacl -b "$f" 2>/dev/null; chmod "$cur" "$f"; echo "   !! reader list refused on $f; put back"; continue; fi
-    lost=""; for u in $readers_f; do runuser -u "$u" -- test -r "$f" 2>/dev/null || lost="$lost $u"; done
+    lost=""; for u in $readers_f; do can_read "$u" "$f" || lost="$lost $u"; done
     if [ -n "$lost" ]; then setfacl -b "$f" 2>/dev/null; chmod "$cur" "$f"; echo "   !! $f: could not be read by$lost after the change; put back"; continue; fi
     echo "   PROOF env: $f every reader can still read it, mode $(stat -c '%a' "$f"), others: none"
   done
@@ -118,8 +123,8 @@ ssh_brake() {
   lgt="$(printf '%s\n' "$conf" | awk '$1=="logingracetime"{print $2}')"
   pep="$(printf '%s\n' "$conf" | awk '$1=="permitemptypasswords"{print $2}')"
   psp="$(printf '%s\n' "$conf" | awk '$1=="persourcepenalties"{print $2}')"
-  fails="$( { journalctl _COMM=sshd _COMM=sshd-session --since "7 days ago" -q -o cat 2>/dev/null; cat /var/log/auth.log 2>/dev/null; } | grep -cE 'Failed password|Invalid user' )"
-  echo "   now: logingracetime $lgt, permitemptypasswords $pep, persourcepenalties ${psp:-not offered by this sshd}; failed tries in 7 days: $fails"
+  fails="$(sshlog 7 | grep -c 'Failed password for root')"
+  echo "   now: logingracetime $lgt, permitemptypasswords $pep, persourcepenalties ${psp:-not offered by this sshd}; failed password tries on root in 7 days (each counted once): $fails"
   lines="PermitEmptyPasswords no
 LoginGraceTime 30"
   [ -n "$psp" ] && lines="$lines
@@ -147,7 +152,7 @@ ssh_fix() {
   case "$prl" in prohibit-password|without-password|no) ok_prl=1;; *) ok_prl=0;; esac
   if [ "$ok_prl" = 1 ] && [ "$pwa" = no ] && [ "$kbd" = no ]; then echo "   already key only"; return; fi
   keys=0; [ -r "$AUTHKEYS" ] && keys="$(grep -cE '^[[:space:]]*(ssh-ed25519|ssh-rsa|ecdsa-sha2-|sk-ssh-ed25519|sk-ecdsa-sha2-)' "$AUTHKEYS" 2>/dev/null)"
-  logs="$( { journalctl _COMM=sshd _COMM=sshd-session --since "30 days ago" -q -o cat 2>/dev/null; cat /var/log/auth.log.1 /var/log/auth.log 2>/dev/null; } | grep -oE 'Accepted (publickey|password|keyboard-interactive/pam) for root' )"
+  logs="$(sshlog 30 | grep -oE 'Accepted (publickey|password|keyboard-interactive/pam) for root')"
   pk="$(printf '%s\n' "$logs" | grep -c publickey)"; pw="$(printf '%s\n' "$logs" | grep -cE 'password|keyboard')"
   last="$(printf '%s\n' "$logs" | grep . | tail -1 | awk '{print $2}')"
   echo "   keys for root: $keys; root sign-ins on record: with a key $pk, with a password $pw; the last one: ${last:-none on record}"

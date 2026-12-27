@@ -16,7 +16,7 @@ His words, 28 Dec 2026 02:55 PKT: "Root wala khatra ... YEH BHI FIX KERO YEH BHI
 
 ## Gate ids
 
-One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5, BL-AWAM-TRW-20 = ROOT-7, BL-AWAM-TRW-21 = ROOT-8, BL-AWAM-TRW-22 = ROOT-9, BL-AWAM-TRW-23 = ROOT-10, BL-AWAM-TRW-24 = ROOT-11 (ROOT-6 is the honest limit, no code id).
+One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5, BL-AWAM-TRW-20 = ROOT-7, BL-AWAM-TRW-21 = ROOT-8, BL-AWAM-TRW-22 = ROOT-9, BL-AWAM-TRW-23 = ROOT-10, BL-AWAM-TRW-24 = ROOT-11, BL-AWAM-TRW-25 = ROOT-12, BL-AWAM-TRW-26 = ROOT-13, BL-AWAM-TRW-27 = ROOT-14 (ROOT-6 is the honest limit, no code id).
 
 ## E284 writer (TRW)
 
@@ -56,6 +56,9 @@ One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on th
 | ROOT-9 | A settings file that a program under another user must read keeps a named reader list (POSIX ACL, at once, no restart) and every other user of the server is shut out; each reader is proven to still read it, else the file is put back; rollback removes the list | docs/cursor-work/server/root-harden.sh `setfacl -m` | IN CODE |
 | ROOT-10 | While root still signs in with a password: a brake on guessing (PermitEmptyPasswords no, LoginGraceTime 30, PerSourcePenalties where this sshd offers it) that can never lock him out; own file, sshd -t refusal removes it, rollback removes it | docs/cursor-work/server/root-harden.sh `ssh_brake` | IN CODE |
 | ROOT-11 | Before a .env file changes, a read test as each program user shows who can reach it TODAY (a folder above may already shut them out); only those keep a reader list; when none can, the file becomes 600 (only root) with nobody losing it; when the test itself can not run, the file is kept | docs/cursor-work/server/root-harden.sh `runuser -u` | IN CODE |
+| ROOT-12 | Sign-in guard in the kernel firewall (own nftables table inet anexo_guard, port 22 only): every address with 20 or more failed tries in 30 days and no good sign-in is dropped for 30 days; more than 6 new connections a minute from one address = dropped 24 hours by the kernel itself; his own addresses (this session and every good sign-in) are never dropped; dry check before the load, plan by default, rollback, kept after a reboot | docs/cursor-work/server/ssh-guard.sh `add @ban4 { ip saddr timeout 24h }` | IN CODE |
+| ROOT-13 | The reader test OPENS the file as that user (reads nothing) instead of a mode-bit test that does not see a reader list | docs/cursor-work/server/root-harden.sh `can_read()` | IN CODE |
+| ROOT-14 | Sign-in lines are counted ONCE (journal, or the log files only when the journal is empty), and failed tries on root are counted apart from every other name | docs/cursor-work/server/root-harden.sh `sshlog()` and root-look.sh | IN CODE |
 
 ## Proof in Claude's workspace (28 Dec 2026)
 
@@ -87,3 +90,9 @@ One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on th
 - ROOT-9: every reader failed the read test after the change, so both files were put back at once (the safety worked): the eight program users could not reach the files before either; fixed by ROOT-11.
 - ROOT-7 waits: 96 root sign-ins with a password, 0 with a key.
 - ROOT-5 facts: PM2 (as root) starts the engine from /opt/anexomail-rust; it reads the Caddy key of anexochat (root 600), the Caddy folder of anexovideocall (caddy 700), /etc/anexomail keys (root 600), mail.env (root:vmail 640), the Storage Box and the inbound spool (vmail), and writes its logs under /root/.pm2.
+
+## His paste 04:14 (28 Dec) and the correction
+- journalctl counted once: failed password tries ON ROOT in 30 days = 12,394 (the earlier 35,411 counted every name and may have counted lines twice; corrected). Good root sign-ins: 48 from 15 addresses, every one in the 182.178, 182.185, 39.37 and 119.155 ranges, his own session 182.185.150.190 among them. Top attacker 2.57.121.25 = UNMANAGED LTD, GB (his whois).
+- The second apply put both .env files back again: all eight users passed the test before (mode 644) and failed it after the reader list. The likely cause is a test that reads mode bits only; ROOT-13 opens the file for real, which is right in either case.
+- His 04:14 and 04:17 words: "AB YEH ITNA TOUGH KERNA HAI KE YEH POOCNH NAHI SAKTA HAI, KOI BHI PASSWORD YA SSH KUCH BHI REPO MAIN NAHI HOGA SIRF PULL COMMAND HOGI", "JITNI BHI IPS KA IN KO BLOCKED KER DO. TECHNOLOGY LEKE AAO, HACKERS CONTROL KERNE KE LIYE" = ROOT-12.
+- Repo scan 28 Dec 04:2x: no .env, no ssh key file and no real private key is tracked; the 13 files that carry the words of a private key block are scanners, tests with filler letters and the vendored OpenPGP parser.

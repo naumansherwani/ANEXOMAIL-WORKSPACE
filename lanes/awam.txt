@@ -386,6 +386,7 @@ docs/cursor-work/server/serverfirst.py
 docs/cursor-work/server/signin-try.sh
 docs/cursor-work/server/sql-one-statement.py
 docs/cursor-work/server/sql-why.sh
+docs/cursor-work/server/ssh-guard.sh
 docs/cursor-work/server/switch-journey-check.sh
 docs/cursor-work/server/t16-accounts-look.sh
 docs/cursor-work/server/t7-send-identity-test.sh
