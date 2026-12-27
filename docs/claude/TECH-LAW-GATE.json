@@ -25334,6 +25334,118 @@
    "must": "?Strict-Transport-Security",
    "status": "ok",
    "why": "K2-25 by his 27 Dec 2026 01:36 word (MERE NUMBER TOP PE LEKE JAO). PLANNED 27 Dec 2026. RE-POINTED 27 Dec 2026 02:5x: the HTTP/2 road is a TLS tunnel to Caddy, so one place covers both roads; stays planned until applied on his server. APPLIED 27 Dec 2026 03:41 by his MODE=apply paste (headers 6 of 6, every name answered as before, backup Caddyfile.bak.awamtop-20261226-223448) and SEEN LIVE in my own Chrome tab (/about and /robots.txt carry all six). GREEN."
+  },
+  {
+   "id": "BL-FOUNDER-CF-1",
+   "file": "docs/cursor-work/sql/E285_founder_mail_clean_folders.sql",
+   "must": "fmail_views285",
+   "status": "planned",
+   "why": "CF-1 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-2",
+   "file": "docs/cursor-work/sql/E285_founder_mail_clean_folders.sql",
+   "must": "fmail_route285",
+   "status": "planned",
+   "why": "CF-2 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-3",
+   "file": "docs/cursor-work/sql/E285_founder_mail_clean_folders.sql",
+   "must": "fmail_reports_sweep285",
+   "status": "planned",
+   "why": "CF-3 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-4",
+   "file": "docs/cursor-work/sql/E285_founder_mail_clean_folders.sql",
+   "must": "fmail_sender_rule285",
+   "status": "planned",
+   "why": "CF-4 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-5",
+   "file": "docs/cursor-work/sql/E285_founder_mail_clean_folders.sql",
+   "must": "fmail_bulk285",
+   "status": "planned",
+   "why": "CF-5 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-6",
+   "file": "docs/cursor-work/sql/E285_founder_mail_clean_folders.sql",
+   "must": "fmail_select_all285",
+   "status": "planned",
+   "why": "CF-6 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-7",
+   "file": "docs/cursor-work/sql/E285_founder_mail_clean_folders.sql",
+   "must": "fmail_unlimited285",
+   "status": "planned",
+   "why": "CF-7 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-8",
+   "file": "docs/cursor-work/sql/E285_founder_mail_clean_folders.sql",
+   "must": "fmail_folder_ledger285",
+   "status": "planned",
+   "why": "CF-8 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-9",
+   "file": "server/founder/src/fmail_folders.rs",
+   "must": "machine_mail",
+   "status": "planned",
+   "why": "CF-9 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-10",
+   "file": "server/founder/src/fmail_folders.rs",
+   "must": "bulk_ep",
+   "status": "planned",
+   "why": "CF-10 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-11",
+   "file": "founder-web/src/mail_folders_pure.ts",
+   "must": "selectKind",
+   "status": "planned",
+   "why": "CF-11 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-12",
+   "file": "founder-web/src/MailFolders.tsx",
+   "must": "MailFolders",
+   "status": "planned",
+   "why": "CF-12 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-13",
+   "file": "founder-web/src/MailBulkBar.tsx",
+   "must": "MailBulkBar",
+   "status": "planned",
+   "why": "CF-13 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-14",
+   "file": "founder-web/src/mail_pure.ts",
+   "must": "is not on this device",
+   "status": "planned",
+   "why": "CF-14 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-15",
+   "file": "founder-web/src/MailNewsletters.tsx",
+   "must": "MailNewsletters",
+   "status": "planned",
+   "why": "CF-15 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-FOUNDER-CF-16",
+   "file": "docs/cursor-work/server/expiry-watch/anexomail-expiry-watch.py",
+   "must": "security@anexomail.com",
+   "status": "planned",
+   "why": "CF-16 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
   }
  ]
 }

@@ -1155,7 +1155,21 @@ for _sf, _bad in (("server/founder/src/wt.rs", "anexomail-desk"), ("server/found
     _sx = _P(_sf)
     if _sx.exists() and _bad in _sx.read_text(errors="ignore"):
         fail("ONE TECHNOLOGY THREE SIDES", f"{_sf} reaches into the Hub ({_bad}): same technology, never the same code")
-_forever = ["ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+# FOUNDER CLEAN MAILBOX (his 27 Dec 2026 05:46 word, STANDING): his words and all 16 checklist lines stay, and the demo is drawn like the real screen:
+# no blueprint, phase, checklist or backend word in what it shows.
+_cf = _P("docs/claude/CF-FOUNDER-CLEAN-MAILBOX-FEATURE-CHECKLIST-27DEC.md")
+_cft = _cf.read_text(errors="ignore") if _cf.exists() else ""
+if "FOUNDER UNLIMITED HAI WOH JITNI MARZI SPACE LE STORAGE BOX MAIN JAYE GI" not in _cft or "demo waisye banao jaise real screen hoti hai gates ko batao" not in _cft:
+    fail("FOUNDER CLEAN MAILBOX", f"{_cf} with his 27 Dec 05:46 words must stay")
+_cfg = _P("docs/claude/TECH-LAW-GATE.json").read_text(errors="ignore")
+for _n in range(1, 17):
+    if f"| CF-{_n} |" not in _cft or f'"BL-FOUNDER-CF-{_n}"' not in _cfg:
+        fail("FOUNDER CLEAN MAILBOX", f"line CF-{_n} left the checklist or the gate list; lines are only added, never dropped")
+_cfd = _P("docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-27DEC.html")
+_cfw = re.search(r"\b(blueprint|checklist|phase|gate|SQL|Rust|Tokio|Axum|WebTransport|HTTP/3|Postgres|Supabase|Hetzner|ML-DSA|SHA-?(?:256|512)|RFC)\b", _cfd.read_text(errors="ignore"), re.I) if _cfd.exists() else None
+if _cfw:
+    fail("FOUNDER CLEAN MAILBOX", f"the demo shows the backend or blueprint word '{_cfw.group(1)}'; a demo looks like the real screen")
+_forever = ["FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

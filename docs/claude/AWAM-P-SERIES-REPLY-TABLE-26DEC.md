@@ -34,4 +34,6 @@ LAW: every reply after a commit carries THIS table in full (all rows below, upda
 | K3 | Chhote address | NAHI | - | P9.3 | Khula |
 | K4 | Role button aadha | NAHI | - | P7.3 | Khula |
 | K5 | hello@ mailbox nahi | NAHI | - | P8 | Aap ka faisla |
-| K11 | Footer ke vaade | 3b | - | kernel 73, road 405, WIMSE 1 | K11.2 se aage |
+| K11.2 | Kernel har jawab jaanche, headers, certificate | NAHI (18 of 25) | Har darwaza signed, headers, CAA, DNSSEC live | K2-24 alert watch, K2-21 SQL E284, K2-22 CAA account, K2-19 aur K2-23 naya certificate, K2-17 aur K2-18 MTC nigrani | Naya certificate Caddy ke apne waqt par |
+| K11.3 | Purane 402 raaste band | NAHI | - | 402 se 0 | K11.2 ke baad |
+| K11 | Footer ke vaade | 3b | kernel 0 | road 402, WIMSE 1 | K11.2 se aage |

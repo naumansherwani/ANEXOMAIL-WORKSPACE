@@ -14,3 +14,6 @@ The law:
 
 His words (03:25): "YEH EK LINE YEH CARD MUJHE AB NAHI DIKHAY MERE LIVE HUB MAN, MAINAY BOLA BHI THA PHIR BHI YEH AYA HAI YEH DELETE KERO YEH DEMO KA PART HAI YEH ABHI KE ABHI DELETE KERO GATES CHAIRMAN KA HUKAM HAI KE KOI BHI BLUEPRINT KA TEXT YA INFORMATION NAHI AYE GI HUB KI SCREEN PE."
 6. No blueprint text or information on the Hub screen: no comparison table (Bitcoin), no plan lines (Coming next, next part, planned steps), no phase or checklist words. Such text lives in the repo, never on a live screen. The screen test proves the absence on the real card (gate LV13 ON THE SCREEN).
+
+His words (27 Dec 05:46, FOUNDER mailbox demo): "yeh qanoon hai ke blueprint aur backend engine ka kuch nahi ata hai jaise misal hai whatsapp ki ke frontend secreen pe sab hota hai backend pe se sab support ati hai yeh gmail ka bhi dekho ke saaf suthra hota hai lekin yeh matlab nahi hota hai ke reality main woh cheeze nahi hoti hai toh demo waisye banao jaise real screen hoti hai gates ko batao."
+7. A demo is drawn like the real screen: real layout, real colours, real buttons, and no blueprint, phase or backend word (gate FOUNDER CLEAN MAILBOX).

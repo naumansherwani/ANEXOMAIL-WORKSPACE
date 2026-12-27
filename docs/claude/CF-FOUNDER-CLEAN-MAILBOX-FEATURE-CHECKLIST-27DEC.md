@@ -1,0 +1,39 @@
+# CF: CLEAN FOUNDER MAILBOX, FEATURE CHECKLIST (27 Dec 2026, SIDE: FOUNDER, phase Q)
+
+His words (27 Dec 05:28): "MERE INBOX MAIN KAL KO MAIL AYE GI PROFFESSSIONAL COMPANIES KI ... GAMIL KI TARAH MERA SAAF SUTHRA HONA CHAIYE HAIN MUJHE MEHSSOS KE YEH MERA HAI AUR SQL MAIN FOUNDER KI INBOX YA KOI BHI KAAM KI LIMIT NAHI HOGI".
+His words (27 Dec 05:46): "FOUNDER UNLIMITED HAI WOH JITNI MARZI SPACE LE STORAGE BOX MAIN JAYE GI", "REPORT WALI EMAIL security@anexomail.com ka kaam hai lekin filkal reports ke naam se folder mailbox main bana do ... inbox main sirf kaam ki mails personal and proffessinnal jaye gi gnail ki tarah", "demo waisye banao jaise real screen hoti hai gates ko batao", "blueprint aur backend engine ka kuch nahi ata hai".
+His words (27 Dec 05:49): "WEB SEARCH MAIN ADVANCE TECHNOLOLOGY BHI SEARCH KERO AUR SAATH MAIN COLOURS ICONS BHI SHAMIL KERO". His words (05:53): "REPORT KA FOLDER NAHI ADD KIYA HIA?" (it was hidden low in the list). His words (05:54): "REPORTS KO END PE RAKHO AUR YEH ICON REPORTS KA COLOURS BANAO AUR LOGO ORIGINAL AB KA BANAO WEB SEARCH SE" (final place: the last folder, after Trash, with its own colour icon).
+
+State: DEMO SHOWN, code waits for his look at the demo (UI law). Demo: docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-27DEC.html (sample people, never real data).
+Road: WebTransport primary, HTTP/3 fallback; Rust + Tokio + Axum only the engine. Founder code only: awam Max mailbox is the pattern, never an import; Hub code never touched.
+E-SERIES to read first: E167, E168, E169, E171, E177, E183, E186, E187, E195, E196; the new SQL E285 stands on top of E169 and E183 (E284 stays kept for K2-21).
+
+| No. | Part | Code file | Must be in the code | What he gets | Taken from |
+|---|---|---|---|---|---|
+| CF-1 | SQL | docs/cursor-work/sql/E285_founder_mail_clean_folders.sql | `fmail_views285` | Folders as data: Inbox, Reports, Starred, Snoozed, Sent, Drafts, Important, Scheduled, All Mail, Spam, Trash; Quarantine and Vault stay under Protected; no Purchases, no Manage subscriptions | IANA mailbox attributes, RFC 6154, RFC 8457, RFC 9979; Gmail |
+| CF-2 | SQL | docs/cursor-work/sql/E285_founder_mail_clean_folders.sql | `fmail_route285` | Reports folder: a machine mail is filed there when it arrives, decided in the database by one pure rule | HEY Paper Trail, Zoho Smart Filters (headers only), Outlook Focused |
+| CF-3 | SQL | docs/cursor-work/sql/E285_founder_mail_clean_folders.sql | `fmail_reports_sweep285` | The monitor mails already in the Inbox move to Reports, dry run first, nothing deleted, one signed ledger line | Tuta reapply rules, Yandex apply to existing mail |
+| CF-4 | SQL | docs/cursor-work/sql/E285_founder_mail_clean_folders.sql | `fmail_sender_rule285` | Block sender in one click, and Always send to Reports or Inbox for a sender, with undo | Proton block sender, Apple Categorize Sender, Outlook Always move |
+| CF-5 | SQL | docs/cursor-work/sql/E285_founder_mail_clean_folders.sql | `fmail_bulk285` | One door for many mails: delete, read, unread, star, unstar, important, move, spam; all or nothing, undo by the batch | Gmail toolbar, JMAP keywords RFC 8621 |
+| CF-6 | SQL | docs/cursor-work/sql/E285_founder_mail_clean_folders.sql | `fmail_select_all285` | Select all conversations in a folder, beyond the page | Gmail select all conversations banner |
+| CF-7 | SQL | docs/cursor-work/sql/E285_founder_mail_clean_folders.sql | `fmail_unlimited285` | No limit for the founder on mailbox size, mail count, folders or selection; the 100 row page is only a page | his 27 Dec 05:28 and 05:46 words |
+| CF-8 | SQL | docs/cursor-work/sql/E285_founder_mail_clean_folders.sql | `fmail_folder_ledger285` | Every filing, rule and bulk act in a SHA-256 AND SHA-512 chained record; forced RLS, ENABLE ALWAYS walls, DDL guard, drift census, selftest with refusals | SQL SUPER ADVANCE LAW |
+| CF-9 | Rust | server/founder/src/fmail_folders.rs | `machine_mail` | Header facts at arrival (Auto-Submitted RFC 3834, List-Id RFC 2919, List-Unsubscribe RFC 8058, own monitor address), never the content | Zoho headers rule, RFC 3834 |
+| CF-10 | Rust | server/founder/src/fmail_folders.rs | `bulk_ep` | Signed founder doors for views, bulk, rule, sweep over WebTransport primary, HTTP/3 fallback | ONE TECHNOLOGY THREE SIDES |
+| CF-11 | Screen | founder-web/src/mail_folders_pure.ts | `selectKind` | Select menu All, None, Read, Unread, Starred, Unstarred; tri-state checkbox; Ctrl+A; Shift range | Gmail, WAI-ARIA APG checkbox and grid, Tuta multi-select |
+| CF-12 | Screen | founder-web/src/MailFolders.tsx | `MailFolders` | The folder list with its icons and the founder's own colours, Reports the last folder after Trash with its own original colour icon (his 05:54 word) | his photo, Petal Mail minimal list |
+| CF-13 | Screen | founder-web/src/MailBulkBar.tsx | `MailBulkBar` | Bar for the chosen mails with Undo | Gmail toolbar |
+| CF-14 | Screen | founder-web/src/mail_pure.ts | `is not on this device` | A mail whose key is not in this browser says so in plain words, never 'does not verify'; a really broken seal keeps its warning | found live 27 Dec 05:2x |
+| CF-15 | Screen | founder-web/src/MailNewsletters.tsx | `MailNewsletters` | Newsletters in one place inside All Mail, unsubscribe by RFC 8058 on click; no Manage subscriptions item in the sidebar | Proton Newsletters view |
+| CF-16 | Script | docs/cursor-work/server/expiry-watch/anexomail-expiry-watch.py | `security@anexomail.com` | Monitor and certificate programs send their report to security@ (Hub) and carry Auto-Submitted: auto-generated, so anything that still reaches the founder goes to Reports | his 05:46 word |
+
+## WEB SEARCH (27 Dec 2026): 23 searches, 59 pages opened, 55 with useful content
+Honest count: 59 pages, from about 30 different sites; not 50 different sites. Four gave little: Yandex letter-works, Google 15263077, Huawei UK 15819360, RFC 8621 (read in part).
+- Proton (newsletters view, block sender, categories, blog), It's FOSS on Proton: one place for lists, one click block.
+- Tuta (inbox rules, spam filter, hidden features, organising, how-to, signatures, post-quantum page: X25519 with Kyber-1024), AlternativeTo.
+- Google (toolbar, right-click menu, sender rules, design update), 9to5Google Material 3 (one rounded container, filled buttons), Incogni and groovyPost (select all, the banner).
+- Huawei Petal Mail (features, manage emails), Huawei Central, XDA (minimal menu: Inbox, Starred, Draft, Sent, Trash, Spam).
+- Microsoft Focused Inbox, Sweep, organise; Apple iCloud categories, 9to5Mac Categorize Sender; Fastmail; HEY Screener, Feed, Paper Trail; Superhuman (three pages, one on TechCrunch); Spark (three pages); Zoho (three pages); Yandex filters and categories; mailbox.org Sieve; Lifehacker Japan smart folders.
+- Standards: IANA mailbox attributes, RFC 9979 (Snoozed, Scheduled, $canunsubscribe), its draft, RFC 8579, RFC 8621, one-click unsubscribe pages (Valimail, Mailgun), Precedence and Auto-Submitted (Suped), WAI-ARIA APG checkbox and grid, arXiv 2612.10319 (hybrid key exchange on incoming mail: the sender must offer the hybrid group first).
+- Icons (05:54): Dezeen on the Microsoft 365 icon change, Apple WWDC25 session 220 on app icons, Fluent 2 iconography. The Reports icon is Anexomail's own drawing: two layers, rounded corners, blue to violet, three bars, one green dot.
+RULE 52: already ours: X25519MLKEM768 first, ML-DSA-65 signatures (Tuta says its own signatures are classical only). New for this phase: RFC 9979 names, header-only machine mail rule, tri-state select.
