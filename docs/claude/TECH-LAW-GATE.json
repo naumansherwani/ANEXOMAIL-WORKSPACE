@@ -15508,9 +15508,9 @@
   {
    "id": "BL-AWAM-BPS-37",
    "file": "docs/cursor-work/server/rust-engine-install.sh",
-   "must": "\"meterx\": {\"public\": False, \"label\": \"meterx\", \"procs\": ['\"dashboard.transfer\"']},",
+   "must": "\"meterx\": {\"public\": False, \"label\": \"meterx\", \"procs\": ['\"dashboard.transfer\"'], \"need_mods\": [\"pace_core\"]},",
    "status": "ok",
-   "why": "the installer carries the meter module inside the one web line"
+   "why": "the installer carries the meter module inside the one web line; RE-POINTED openly 28 Dec 2026 00:2x PKT for K11.6 S5 (his 23:54 word): the same meterx line now also joins pace_core (stricter, same module)"
   },
   {
    "id": "BL-AWAM-BPS-38",
@@ -25530,6 +25530,69 @@
    "must": "pub fn header_safe",
    "status": "ok",
    "why": "K11.2 K2-24 + K2-17 code list by his 27 Dec 2026 11:29 words (GATES KO CHECK LIST DO). PLANNED 27 Dec 2026 11:3x. IN CODE 27 Dec 2026 11:4x PKT (techwatch module), not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-1",
+   "file": "server/rust/pace_core.rs",
+   "must": "pub fn slowed",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-2",
+   "file": "server/rust/pace_core.rs",
+   "must": "pub fn take(&mut self",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-3",
+   "file": "server/rust/pace_core.rs",
+   "must": "MAX_BUCKETS",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-4",
+   "file": "server/rust/attroad_glue.rs",
+   "must": "pub async fn pace_key",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-5",
+   "file": "server/rust/attroad_glue.rs",
+   "must": "pace_wait(k, b - a).await;",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-6",
+   "file": "server/rust/attroad_glue.rs",
+   "must": "Body::from_stream(paced_stream(pace, bytes))",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-7",
+   "file": "server/rust/attach_glue.rs",
+   "must": "crate::attroad_glue::pace_key(&uid, &org, want)",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-8",
+   "file": "server/rust/meterx_glue.rs",
+   "must": "\"slowed\": level == \"100\"",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-S5-9",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "attroad|meterx) echo \"pace_core.rs\";;",
+   "status": "ok",
+   "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
   },
   {
    "id": "BL-AWAM-E284-1",

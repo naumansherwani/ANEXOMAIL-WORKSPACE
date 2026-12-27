@@ -3,7 +3,7 @@
  "files": {
   "server/mail/deploy-mail.sh": "0dd1bb27e017616520d4f7a45612c8496e0cd4e2774dba3c0cb60b62b1e439d7",
   "server/rust/attach_core.rs": "24f9c1079ccf3d797fd5ee7765c78f6e31891852a90171d2e2262199b4cd410a",
-  "server/rust/attach_glue.rs": "fb2fbe60d7c94b4ef4323f9eed1beee312d74fdff3a67fecb49942b31befcf43",
+  "server/rust/attach_glue.rs": "f6c813e4d90d14fffd5bb9204b68b771beff299561fbeb1230f0a997afe644fe",
   "server/rust/cal_core.rs": "c26b1d9d6bc53dbedd4a7581f5a1bb5862d9d11c15e0d23a271fdc74b823453e",
   "server/rust/cal_glue.rs": "1b9885a7994aeebe877e8e9e1b9fb57f1f6de74a8d7df2938f80b596e8411bc4",
   "server/rust/calexp_core.rs": "edd198327112e2ac78541d2a5b6efc24e369b1d83884e3d8a6859b37e48d3bba",

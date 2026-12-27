@@ -1,5 +1,5 @@
 // meterx_glue — the monthly transfer meter door (SQL E245 transfer_state245), Rust PRIMARY, read only. Every package (the pool size comes from his table, E201).
-//   dashboard.transfer   AUTH {}  -> the caller's company, this month (see meterx_core). Before E245 is installed the door answers 503 meter_not_ready (never a made-up number).
+//   dashboard.transfer   AUTH {}  -> the caller's company, this month (see meterx_core). At 100 percent the answer says slowed and names the slower large downloads (K11.6 S5). Before E245 is installed the door answers 503 meter_not_ready (never a made-up number).
 
 use crate::meterx_core as c;
 use axum::{http::StatusCode, response::IntoResponse};
@@ -55,9 +55,14 @@ pub async fn dispatch(proc: &str, token: &str, _input: &Value) -> Resp {
                 "percent": r.get("percent").cloned().unwrap_or(Value::Null),
                 "level": level,
                 "plan": r.get("plan").cloned().unwrap_or(Value::Null),
-                "slowed": false,
+                // K11.6 S5: at 100 percent large downloads (25 MB and more) go through the company shaper (pace_core); never refused, never billed
+                "slowed": level == "100",
                 "billed": false,
-                "words": c::words(level, used, pool),
+                "words": if level == "100" {
+                    format!("{} {}", c::words(level, used, pool), crate::pace_core::slow_words(r.get("resets_on").and_then(|x| x.as_str()).unwrap_or("")))
+                } else {
+                    c::words(level, used, pool)
+                },
             });
             crate::ok(body).into_response()
         }

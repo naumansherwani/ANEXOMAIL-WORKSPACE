@@ -30,3 +30,4 @@ exactly (only routes/security.ts equals the repo of 27 Dec 22:01 minus one commi
 Files only on the live server (lib/leo-brain, lib/rag-memory and others) are imported by the repo code and are never deleted.
 
 After the next WEB line, BRAIN MATCH must show diff=0 missing=0 with only routes/billing-sync.ts named as kept apart.
+- 27 Dec 2026 23:54 PKT, his word: "billing-sync(YEH MERI HAAN HAI LEKINN YEH USI PHASE MAIN K11.3 KE NADAR FIX HOGAY". So routes/billing-sync.ts is brought to the repo (old checkout doors closed on the old server, Polar Rust program never touched) INSIDE K11.3, not before.

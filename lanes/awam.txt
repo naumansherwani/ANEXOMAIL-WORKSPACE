@@ -1207,6 +1207,7 @@ server/rust/orgx_core.rs
 server/rust/orgx_glue.rs
 server/rust/overlap_core.rs
 server/rust/overlap_glue.rs
+server/rust/pace_core.rs
 server/rust/passkey_core.rs
 server/rust/passkey_glue.rs
 server/rust/people_core.rs

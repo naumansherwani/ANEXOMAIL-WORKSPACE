@@ -15,7 +15,7 @@ turn (P11) by his word and is not counted as a surprise.
 | S2 | BAND (25 Dec 09:2x live): files ka download ab WebTransport primary (/wt/attachdown), HTTP/3 fallback, har tukda SHA-256 AND SHA-512 aur RFC 9162 saboot ke saath (K11.1, meri live Chrome jaanch) | - | Ho gaya |
 | S3 | "Kernel har jawab jaanchta hai" har jawab par nahi | Signed: dashboard, org, mail, calendar, crm, work, people, analytics, team, security, contacts, workspace, storage, companies, search, file, session, me, settings, sign-in doors, 5 billing doors, movein. Bina signature: booking, account, caldav, signx, emoji, commit, locale, appeal, support, status, perf, aur baqi billing doors (state, invoices, methods, portal, intent, changePlan, tax) | K11 ke saath |
 | S4 | IETF WIMSE | Sirf do engines ke beech checkout call par, aur woh bhi observe mode mein (sirf likhta hai, rokta nahi) | K11 ke baad |
-| S5 | 100% transfer par slow-down | Meter live hai; 100% par bari files dheemi karna attach_glue.rs mein hai jo CORE FREEZE hai | Aap ki unfreeze line |
+| S5 | 100% transfer par slow-down | CODE MEIN 28 Dec 00:1x (pace_core + attroad_glue + attach_glue + meterx): 100% par 25 MB aur bari files company ke liye 10 Mbit/s, teeno raaston par; kuch band ya bill nahi | WEB line, phir live jaanch |
 | S6 | Lock wali mail device par kholna (N2) (REMINDER, his 27 Dec 21:53 word: rokta nahi) | Code install hai, live kabhi nahi dekha, kyun ke test account ke paas verified domain par company mailbox nahi | Pehli asli company mailbox par |
 
 ## B. Chhoti screen ki baatein jo khuli hain = 3

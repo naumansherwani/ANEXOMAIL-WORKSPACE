@@ -430,19 +430,41 @@ pub async fn download(headers: HeaderMap, axum::extract::Query(q): axum::extract
     // K11.1 ATT-30 (reader census): this old door opens the store through the SHARED OPENER (attroad_glue), so a sealed file goes out readable
     // with every GCM tag checked, and a plain file from before the move is read as it is. A changed file is refused before a byte leaves.
     let mut parts = crate::attroad_glue::open_stream(path, want);
+    // K11.6 S5: a large file of a company at 100 percent of its monthly transfer goes out through the shared company shaper (every road uses the same one)
+    // this door's answer does not name the company, so the company comes from the same identity the mail screens use (one bucket per company, never per person)
+    let pace = if want >= crate::pace_core::BIG_BYTES {
+        let org = match s_of(&r, "org_id") {
+            "" => crate::mail_identity(&token, "").await.map(|m| m.org_id).unwrap_or_default(),
+            o => o.to_string(),
+        };
+        crate::attroad_glue::pace_key(&uid, &org, want).await
+    } else {
+        None
+    };
     match parts.recv().await {
         Some(Ok(first)) => {
             let (tx, rx) = tokio::sync::mpsc::channel::<Result<axum::body::Bytes, std::io::Error>>(2);
             tokio::spawn(async move {
-                if tx.send(Ok(axum::body::Bytes::from(first))).await.is_err() {
-                    return;
-                }
-                while let Some(p) = parts.recv().await {
-                    let item = p.map(axum::body::Bytes::from).map_err(|c| std::io::Error::other(c.to_string()));
-                    let stop = item.is_err();
-                    if tx.send(item).await.is_err() || stop {
-                        return;
+                let mut next: Option<Result<Vec<u8>, &'static str>> = Some(Ok(first));
+                while let Some(p) = next.take() {
+                    match p {
+                        Ok(buf) => {
+                            let all = axum::body::Bytes::from(buf);
+                            for (a, b) in crate::pace_core::slices(all.len()) {
+                                if let Some(k) = pace.as_deref() {
+                                    crate::attroad_glue::pace_wait(k, b - a).await;
+                                }
+                                if tx.send(Ok(all.slice(a..b))).await.is_err() {
+                                    return;
+                                }
+                            }
+                        }
+                        Err(c) => {
+                            let _ = tx.send(Err(std::io::Error::other(c.to_string()))).await;
+                            return;
+                        }
                     }
+                    next = parts.recv().await;
                 }
             });
             return stream_answer(&r, want, tokio_stream::wrappers::ReceiverStream::new(rx));

@@ -14,6 +14,9 @@
 // recorded as a failure and never sent. The browser checks the same part again against the signed root before it keeps it.
 // Sealed files (AES-256-GCM per part, K11.1 ATT-18) are opened here part by part with every tag checked (ATT-21); the background sealer (ATT-27)
 // turns plain files into sealed ones only after the database switch is on, which needs zero plain readers (ATT-30) and his key copy (ATT-40).
+// K11.6 S5 (his bandwidth rule; his 27 Dec 2026 23:54 word "3b.6 K11.6: S5 SHURU KERO"): when the company has used 100 percent of its monthly transfer
+// (SQL E245 transfer_state245), a LARGE file (25 MB and more) goes out through one shared company shaper (pace_core, 10 Mbit/s) on every road: the
+// WebTransport parts, the HTTP/3 parts and the old single download door (attach_glue). Nothing is refused, nothing is billed; a meter that cannot be read never slows.
 
 use crate::attroad_core as rc;
 use axum::{
@@ -34,6 +37,77 @@ pub const MANIFEST_PATH: &str = "/receipt/attach.manifest";
 pub const WT_PATH: &str = "/wt/attachdown";
 pub const PART_PATH: &str = "/file/attach/part";
 const WT_HEADER_MAX: usize = 8 * 1024;
+
+// ── K11.6 S5: the company shaper at 100 percent of the monthly transfer ────────────────────────────────────────────────────────────────────────────────
+fn pace_buckets() -> &'static crate::pace_core::Buckets {
+    static B: std::sync::OnceLock<crate::pace_core::Buckets> = std::sync::OnceLock::new();
+    B.get_or_init(crate::pace_core::Buckets::new)
+}
+
+fn pace_levels() -> &'static std::sync::Mutex<std::collections::HashMap<String, (String, std::time::Instant)>> {
+    static L: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, (String, std::time::Instant)>>> = std::sync::OnceLock::new();
+    L.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+}
+
+/// The meter level of the caller's company (E245), trusted for one minute; "unknown" when the meter does not answer (unknown never slows).
+pub async fn pace_level(uid: &str) -> String {
+    let now = std::time::Instant::now();
+    if let Some((l, at)) = pace_levels().lock().unwrap_or_else(|p| p.into_inner()).get(uid).cloned() {
+        if now.saturating_duration_since(at) < crate::pace_core::LEVEL_TTL {
+            return l;
+        }
+    }
+    let level = match crate::sb_rpc("transfer_state245", json!({ "_user": uid })).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::pace_core::level_ok(s(&v, "level")).to_string(),
+        _ => "unknown".to_string(),
+    };
+    let mut m = pace_levels().lock().unwrap_or_else(|p| p.into_inner());
+    if m.len() >= crate::pace_core::MAX_BUCKETS {
+        m.retain(|_, (_, at)| now.saturating_duration_since(*at) < crate::pace_core::LEVEL_TTL);
+        if m.len() >= crate::pace_core::MAX_BUCKETS {
+            m.clear();
+        }
+    }
+    m.insert(uid.to_string(), (level.clone(), now));
+    level
+}
+
+/// The shaper key of a transfer when it must be slowed (the company first, the person when the door does not name the company); None = full speed.
+pub async fn pace_key(uid: &str, org: &str, total_bytes: u64) -> Option<String> {
+    if total_bytes < crate::pace_core::BIG_BYTES {
+        return None;
+    }
+    let level = pace_level(uid).await;
+    if !crate::pace_core::slowed(&level, total_bytes) {
+        return None;
+    }
+    crate::pace_core::key_of(org, uid)
+}
+
+/// Wait until the company shaper allows `n` more bytes.
+pub async fn pace_wait(key: &str, n: usize) {
+    let w = pace_buckets().take(key, crate::pace_core::SLOW_BPS, n, std::time::Instant::now());
+    if !w.is_zero() {
+        tokio::time::sleep(w).await;
+    }
+}
+
+/// A buffer as a stream of slices, paced when `key` is set (used by the HTTP/3 parts road); a client that goes away stops the task.
+pub fn paced_stream(key: Option<String>, bytes: Vec<u8>) -> tokio_stream::wrappers::ReceiverStream<Result<axum::body::Bytes, std::io::Error>> {
+    let (tx, rx) = tokio::sync::mpsc::channel::<Result<axum::body::Bytes, std::io::Error>>(2);
+    let all = axum::body::Bytes::from(bytes);
+    tokio::spawn(async move {
+        for (a, b) in crate::pace_core::slices(all.len()) {
+            if let Some(k) = key.as_deref() {
+                pace_wait(k, b - a).await;
+            }
+            if tx.send(Ok(all.slice(a..b))).await.is_err() {
+                return;
+            }
+        }
+    });
+    tokio_stream::wrappers::ReceiverStream::new(rx)
+}
 
 pub fn owns(proc: &str) -> bool {
     matches!(proc, "file.attach.plan" | "file.attach.done" | "file.attach.upload.state")
@@ -459,7 +533,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
 }
 
 /// One part of a granted download, checked again by the engine before it leaves. Used by BOTH roads.
-async fn part_fetch(token: &str, grant: &str, idx: &str, road: &'static str) -> Result<(Value, Vec<u8>), &'static str> {
+async fn part_fetch(token: &str, grant: &str, idx: &str, road: &'static str) -> Result<(Value, Vec<u8>, Option<String>), &'static str> {
     let Some((uid, _e)) = crate::auth_user(token).await else { return Err("unauthorized") };
     if !grant_ok(grant) {
         return Err("grant_refused");
@@ -503,7 +577,9 @@ async fn part_fetch(token: &str, grant: &str, idx: &str, road: &'static str) -> 
     if !rc::inclusion_ok(&h256, i as u64, v.get("parts").and_then(|x| x.as_u64()).unwrap_or(0), s(&v, "root"), &path) {
         return Err("failed");
     }
-    Ok((json!({ "idx": i, "size": b - a, "sha256": h256, "sha512": h512, "path": path, "root": s(&v, "root"), "parts": v.get("parts"), "total": total }), bytes))
+    // K11.6 S5: the shaper key is decided by the engine from the database's own company and meter, never from the browser
+    let pace = pace_key(&uid, s(&v, "org_id"), total).await;
+    Ok((json!({ "idx": i, "size": b - a, "sha256": h256, "sha512": h512, "path": path, "root": s(&v, "root"), "parts": v.get("parts"), "total": total }), bytes, pace))
 }
 
 // ── K11.1 ATT-7: resume. The browser asks which parts of its upload the engine already holds and sends only the missing ones. ─────────────────────
@@ -663,7 +739,7 @@ async fn part_http(headers: HeaderMap, query: &str) -> Resp {
     let grant = headers.get("x-attach-grant").and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
     let idx = query.split('&').find_map(|kv| kv.strip_prefix("part=")).unwrap_or("").to_string();
     match part_fetch(&token, &grant, &idx, "http3").await {
-        Ok((m, bytes)) => {
+        Ok((m, bytes, pace)) => {
             let path = m.get("path").and_then(|p| p.as_array()).map(|p| p.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default();
             (
                 StatusCode::OK,
@@ -679,7 +755,7 @@ async fn part_http(headers: HeaderMap, query: &str) -> Resp {
                     (header::HeaderName::from_static("x-part-root"), s(&m, "root").to_string()),
                     (header::HeaderName::from_static("x-part-path"), path),
                 ],
-                Body::from(bytes),
+                Body::from_stream(paced_stream(pace, bytes)),
             )
                 .into_response()
         }
@@ -730,19 +806,32 @@ async fn wt_ask(recv: &mut wtransport::RecvStream) -> Option<(String, String, St
 
 async fn wt_stream(mut send: wtransport::SendStream, mut recv: wtransport::RecvStream) {
     let ask = tokio::time::timeout(Duration::from_secs(15), wt_ask(&mut recv)).await.ok().flatten();
-    let (head, bytes) = match ask {
-        None => (json!({ "status": 400, "code": "part_outside" }), Vec::new()),
+    let (head, bytes, pace) = match ask {
+        None => (json!({ "status": 400, "code": "part_outside" }), Vec::new(), None),
         Some((token, grant, part)) => match tokio::time::timeout(Duration::from_secs(120), part_fetch(&token, &grant, &part, "webtransport")).await {
-            Ok(Ok((m, b))) => (json!({ "status": 200, "meta": m }), b),
-            Ok(Err(c)) => (json!({ "status": status_of(c).as_u16(), "code": c, "message": rc::words(word_code(c)) }), Vec::new()),
-            Err(_) => (json!({ "status": 503, "code": "busy", "message": rc::words("busy") }), Vec::new()),
+            Ok(Ok((m, b, p))) => (json!({ "status": 200, "meta": m }), b, p),
+            Ok(Err(c)) => (json!({ "status": status_of(c).as_u16(), "code": c, "message": rc::words(word_code(c)) }), Vec::new(), None),
+            Err(_) => (json!({ "status": 503, "code": "busy", "message": rc::words("busy") }), Vec::new(), None),
         },
     };
     let h = head.to_string();
     let _ = send.write_all(&(h.len() as u32).to_be_bytes()).await;
     let _ = send.write_all(h.as_bytes()).await;
     if !bytes.is_empty() {
-        let _ = send.write_all(&bytes).await;
+        match pace.as_deref() {
+            None => {
+                let _ = send.write_all(&bytes).await;
+            }
+            // K11.6 S5: a large file of a company at 100 percent goes out slice by slice through the shared company shaper
+            Some(k) => {
+                for (a, b) in crate::pace_core::slices(bytes.len()) {
+                    pace_wait(k, b - a).await;
+                    if send.write_all(&bytes[a..b]).await.is_err() {
+                        return;
+                    }
+                }
+            }
+        }
     }
     let _ = send.finish().await;
 }
@@ -780,6 +869,32 @@ mod tests {
             let w = rc::words(word_code(c)).to_lowercase();
             assert!(!w.contains("grant") && !w.contains("manifest") && !w.contains("merkle") && !w.contains("webtransport"), "{c}");
         }
+    }
+
+    #[tokio::test]
+    async fn k116_s5_a_paced_stream_keeps_the_company_rate_and_loses_no_byte() {
+        use tokio_stream::StreamExt;
+        let org = "1b8e1c2a-1111-4222-8333-444455556666".to_string();
+        let data: Vec<u8> = (0..3_000_000u32).map(|i| (i % 251) as u8).collect();
+        let t0 = std::time::Instant::now();
+        let mut st = paced_stream(Some(org.clone()), data.clone());
+        let mut got = Vec::new();
+        while let Some(b) = st.next().await {
+            got.extend_from_slice(&b.unwrap());
+        }
+        let took = t0.elapsed().as_secs_f64();
+        assert_eq!(got, data, "every byte arrives once and in order");
+        // 1.25 MB goes at once (one second of depth), the other 1.75 MB at 1.25 MB a second = about 1.4 s
+        assert!(took >= 1.3 && took < 3.0, "took {took}");
+        // without a key the same bytes go at full speed
+        let t1 = std::time::Instant::now();
+        let mut fast = paced_stream(None, data.clone());
+        let mut n = 0;
+        while let Some(b) = fast.next().await {
+            n += b.unwrap().len();
+        }
+        assert_eq!(n, data.len());
+        assert!(t1.elapsed().as_secs_f64() < 0.5);
     }
 
     #[tokio::test]

@@ -1,6 +1,6 @@
 // The monthly transfer meter (SQL E245, Rust meterx dashboard.transfer): the caller's company, this month, read through the signed dashboard area
 // (WebTransport first, signed HTTP/3 fallback, the browser kernel checks Ed25519 AND ML-DSA-65 plus the HMAC and the SHA-512 seal before a number is shown).
-// Every package (the pool comes from his table). Nothing is blocked or billed; at 70, 85 and 100 percent the line says so in plain words.
+// Every package (the pool comes from his table). Nothing is blocked or billed; at 70, 85 and 100 percent the line says so in plain words; at 100 percent large downloads go slower (K11.6 S5).
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 
@@ -17,7 +17,8 @@ export interface TransferMeter {
   percent: number | null;
   level: TransferLevel;
   plan: string | null;
-  slowed: false;
+  /** K11.6 S5: true at 100 percent, when large downloads (25 MB and more) go slower until the month resets; nothing is refused or billed. */
+  slowed: boolean;
   billed: false;
   words: string;
 }
