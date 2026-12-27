@@ -98,7 +98,19 @@
    "pricing": [
     "Workload identity between our own programs (IETF WIMSE)"
    ],
+   "rule52_entry": "SIXTY-FIFTH",
+   "e_files": [
+    286
+   ],
    "code": [
+    {
+     "file": "server/rust/wimse2_glue.rs",
+     "must": "pub async fn mw"
+    },
+    {
+     "file": "server/org-witness/src/main.rs",
+     "must": "async fn wimse_identity"
+    },
     {
      "file": "server/rust/wimse_core.rs",
      "must": "wit+jwt"

@@ -228,6 +228,15 @@ fn header(h: &HeaderMap, name: &str) -> String {
 /// witness name + token (headers x-witness, x-witness-token). Same "denied" and the same 250 ms for every failure.
 pub(crate) async fn witness_login(headers: &HeaderMap) -> Result<(String, Value), Resp> {
     let denied = || fail(StatusCode::UNAUTHORIZED, "denied", "denied");
+    // K11.4 (his 28 Dec 2026 word): a call this process already proved by WIMSE (wimse2_glue::mw: identity token, both request signatures,
+    // one-time nonce, registry record) needs no shared token; its cosign-key record is read again for the doors that use it.
+    if let Some(name) = crate::wimse2_glue::proven_name(headers) {
+        return match crate::sb_rpc("org_witness_keys225", json!({ "p_witness": name })).await {
+            Ok(v) if v.is_object() && v.get("retired").and_then(|x| x.as_bool()) == Some(false) => Ok((name, v)),
+            Ok(_) => Err(denied()),
+            Err(_) => Err(fail(StatusCode::SERVICE_UNAVAILABLE, "unavailable", "try again")),
+        };
+    }
     let who = client_key(headers);
     if too_many_failed_logins(&who) { return Err(fail(StatusCode::TOO_MANY_REQUESTS, "slow_down", "too many failed logins, wait a minute")); }
     let name = header(headers, "x-witness").to_ascii_lowercase();
@@ -239,7 +248,23 @@ pub(crate) async fn witness_login(headers: &HeaderMap) -> Result<(String, Value)
     }
     let hash = oc::hex_encode(&Sha512::digest(tok.as_bytes()));
     match crate::sb_rpc("org_witness_authenticate225", json!({ "p_witness": name, "p_token_hash": hash })).await {
-        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => Ok((name, v)),
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {
+            // the ratchet: once this witness moved to WIMSE, the shared token never opens a door for it again (SQL E286 also refuses it)
+            let Some(workload) = crate::wimse2_core::witness_workload(&name) else { return Err(denied()) };
+            let door = headers.get(crate::wimse2_core::WITNESS_DOOR).and_then(|x| x.to_str().ok()).unwrap_or("org.witness.feed").to_string();
+            match crate::wimse2_glue::required(&name, &door).await {
+                Ok(false) => {}
+                Ok(true) => {
+                    let _ = crate::wimse2_glue::prove(&workload, &door, "wimse_required", "none", 0).await;
+                    return Err(denied());
+                }
+                Err(()) => return Err(fail(StatusCode::SERVICE_UNAVAILABLE, "unavailable", "try again")),
+            }
+            if crate::wimse2_glue::prove(&workload, &door, "ok", "token", 0).await.is_err() {
+                return Err(fail(StatusCode::SERVICE_UNAVAILABLE, "unavailable", "try again"));
+            }
+            Ok((name, v))
+        }
         Ok(_) => {
             note_failed_login(&who);
             tokio::time::sleep(Duration::from_millis(250)).await;

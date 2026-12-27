@@ -16,7 +16,10 @@ the /rpc/health check fails. The first build after this change recompiles every 
 import re
 import sys
 
-WANT = [("opt-level", "2"), ("lto", '"thin"'), ("codegen-units", "16")]
+# 28 Dec 2026 (his word "WEB INTALLL BHUT TIME LETA HAI YEH BHI FIX KERO"): incremental = true keeps the compiled pieces of the
+# engine between installs, so a change to a few files rebuilds only those pieces; LTO across crates cannot run incrementally, so
+# lto = false (the per-crate local optimisation stays on). Same code, same behaviour; only the build reuses its earlier work.
+WANT = [("opt-level", "2"), ("lto", "false"), ("codegen-units", "16"), ("incremental", "true")]
 
 
 def main(path):
@@ -49,7 +52,7 @@ def main(path):
     if changed:
         s = s[:start] + body + s[end:]
         open(path, "w", encoding="utf-8").write(s)
-        print("cargo_fast_profile: [profile.release] set to opt-level 2, thin LTO, 16 codegen units")
+        print("cargo_fast_profile: [profile.release] set to opt-level 2, local LTO, 16 codegen units, incremental")
     else:
         print("cargo_fast_profile: already fast, nothing to change")
     return 0

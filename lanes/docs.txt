@@ -160,6 +160,7 @@ docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md
 docs/claude/AWAM-INHERIT-MANIFEST.json
 docs/claude/AWAM-INHERITS-FOUNDER-TECH-LAW-13NOV.md
 docs/claude/AWAM-INSTALL-FORMULA-10DEC.md
+docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md
 docs/claude/AWAM-LANDING-PACKAGE-FEATURES-12DEC.md
 docs/claude/AWAM-LAUNCH-ORDER-ADVICE-13DEC.md
 docs/claude/AWAM-LAUNCH-PLAN-19NOV.md
@@ -1317,6 +1318,7 @@ docs/claude/state/PHASES.json
 docs/claude/state/PORTS-LIVE.md
 docs/claude/state/Q-STATE.jsonl
 docs/claude/state/SERVER-FIRST.jsonl
+docs/claude/state/WIMSE-ATTACK.json
 docs/claude/state/WORKING-NOW.md
 docs/claude/tech-contracts/00-FOUNDER-TECH-RULE.md
 docs/claude/tech-contracts/CURRENT.md
@@ -1481,6 +1483,7 @@ docs/cursor-work/sql-src/E282_attach_vault_witness.sql
 docs/cursor-work/sql-src/E283_attach_vault_direct_move.sql
 docs/cursor-work/sql-src/E284_trust_package_business_pro_up.sql
 docs/cursor-work/sql-src/E285_founder_mail_clean_folders.sql
+docs/cursor-work/sql-src/E286_wimse_workload_mesh.sql
 docs/glitch-whatsapp.md
 docs/package-feature-map.md
 docs/polar-products.md

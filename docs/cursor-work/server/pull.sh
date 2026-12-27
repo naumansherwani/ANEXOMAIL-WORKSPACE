@@ -44,6 +44,8 @@ short_body(){
   grep -E '^== BRAIN (MATCH|SYNC):|^   PROOF brain:|^   !! BRAIN (DIFF|SYNC)' "$PULL_LOG" 2>/dev/null | tail -6 | cut -c1-600
   grep -E '^   PROOF (kernel|answers|pin|road|direct road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -12
   grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | grep -v 'BRAIN' | cut -c1-300 | tail -8
+  # 28 Dec 2026 (his word: WEB INTALLL BHUT TIME LETA HAI): every timed step on one line, so the slow step is a fact, never a guess
+  printf 'time        : %s\n' "$(grep -oE 'TIME [a-z -]*\(seconds\): [^ ]+( [a-z-]+=[0-9]+)*|TIME tests \(seconds\): [0-9]+' "$PULL_LOG" 2>/dev/null | sed -E 's/TIME //; s/ ?\(seconds\)//; s/^: /web: /' | tr '\n' ';' | sed 's/;$//')"
 }
 T_ALL=$SECONDS
 cd "$W" || { echo "FAIL: $W nahi mila"; exit 1; }
@@ -371,6 +373,8 @@ except Exception: print("")' 2>/dev/null)"
     fi
     echo "TIME mail-deliver (seconds): $((SECONDS - T_MD_START))"
   fi
+  # FINAL AUDIT 28 Dec 2026 (root): the shared files of the witness are read from the program's own #[path] lines (before: a fixed list, so a change of a
+  # NEW shared file such as wimse2_core.rs would never have rebuilt the witness and the two programs could drift apart).
   # ORG-S2 (phase BL-AWAM-ORG, his 11 Dec 2026 words: S2 shuru kero; the head signer is inside the Rust step above, the witness is its own program): org-witness-install.sh from origin/main runs ONLY when the
   # witness sources, the four shared Rust files or the installer changed (marker holds a git tree id, no secret): tests first, one build, own system user, keys and token made once (never printed), registration with
   # PUBLIC values only, hardened systemd unit, proof. It writes NO data into any company (no fake rows, ever). It never changes this script's exit code. SKIP_ORG_WITNESS=1 skips it.
@@ -379,7 +383,7 @@ except Exception: print("")' 2>/dev/null)"
     OWMARK="${ORG_WITNESS_MARK:-/var/lib/anexomail/org-witness-installed.tree}"
     owtree="$(git -C "$W" rev-parse "origin/main:server/org-witness" 2>/dev/null </dev/null)"
     if [ -n "$owtree" ]; then
-      owtree="$({ printf '%s\n' "$owtree"; for owf in server/rust/merkle_core.rs server/rust/orghead_core.rs server/rust/orghead_journal.rs server/rust/orghead_sig.rs server/rust/vaultwit_core.rs docs/cursor-work/server/org-witness-install.sh; do git -C "$W" rev-parse "origin/main:$owf" 2>/dev/null </dev/null; done; printf 'witness-b-env=%s\n' "$( [ -s "${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" ] && sha1sum <"${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" | cut -c1-40 || echo none )"; } | sha1sum | cut -c1-40)"
+      owtree="$({ printf '%s\n' "$owtree"; for owf in $(git -C "$W" show origin/main:server/org-witness/src/main.rs 2>/dev/null </dev/null | grep -oE '#\[path = "\.\./\.\./rust/[a-z0-9_]+\.rs"\]' | sed -E 's#.*/rust/([a-z0-9_]+\.rs).*#server/rust/\1#' | sort -u) docs/cursor-work/server/org-witness-install.sh; do git -C "$W" rev-parse "origin/main:$owf" 2>/dev/null </dev/null; done; printf 'witness-b-env=%s\n' "$( [ -s "${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" ] && sha1sum <"${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" | cut -c1-40 || echo none )"; } | sha1sum | cut -c1-40)"
     fi
     owhave="$(cat "$OWMARK" 2>/dev/null </dev/null)"
     T_OW_START=$SECONDS

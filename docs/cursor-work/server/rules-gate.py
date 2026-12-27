@@ -1282,7 +1282,37 @@ try:
             fail("SERVER REPO MATCH", "brain-sync-install.sh lost its safety part: " + _n)
 except FileNotFoundError:
     fail("SERVER REPO MATCH", "docs/cursor-work/server/brain-sync-install.sh must stay")
-_forever = ["SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+# WIMSE MESH LAW (K11.4, his 28 Dec 2026 words 00:31 "GATES KO BOLO AUTO AUDIT KERO", 00:39 "REPO AUDIT KERO GATES KO BOLO YEH QANOON HAI KOI BHI LOOPHOLE MILE SEEDHA AUTOFIX",
+# 00:51 "ROOT SE FIX KERO KE AINDA KABHI LOOPHOLE NAHI AYE"): (1) the mesh files may only be committed with the receipt of a full attack run over these exact bytes
+# (docs/cursor-work/server/wimse-attack/run.sh); (2) a DDL guard of a new E-file (286 up) may never ask a census that reads data facts (*_drift), only walls; (3) the witness
+# rebuild list stays derived from the program's own #[path] lines; (4) a failed proof is never rescued by the old token and the downgrade refusal stays.
+try:
+    import hashlib as _wh, json as _wj, glob as _wg, re as _wre
+    _wr = _wj.load(open("docs/claude/state/WIMSE-ATTACK.json"))
+    if _wr.get("fails") != 0 or _wr.get("attacks_passed", 0) < 34:
+        fail("WIMSE MESH LAW", "the attack receipt must hold at least 34 passed attacks and no fail; run docs/cursor-work/server/wimse-attack/run.sh")
+    for _wf, _ws in _wr.get("sha256", {}).items():
+        if _wh.sha256(open(_wf, "rb").read()).hexdigest() != _ws:
+            fail("WIMSE MESH LAW", f"{_wf} changed after the last attack run: run docs/cursor-work/server/wimse-attack/run.sh again (it rewrites the receipt only when every attack is refused)")
+    if len(_wr.get("sha256", {})) < 7:
+        fail("WIMSE MESH LAW", "the attack receipt no longer covers all seven mesh files")
+    for _wq in _wg.glob("docs/cursor-work/sql/E*.sql"):
+        _wn = _wre.match(r"E(\d+)", os.path.basename(_wq))
+        if not _wn or int(_wn.group(1)) < 286 or os.path.basename(_wq).startswith("CHECK"):
+            continue
+        _wt = open(_wq, errors="ignore").read()
+        for _wm in _wre.finditer(r"function\s+[a-z0-9_.]+\(\)\s*returns\s+event_trigger.*?(\$[a-z0-9_]*\$)(.*?)\1", _wt, _wre.S | _wre.I):
+            if _wre.search(r"public\.[a-z0-9_]*_drift[a-z0-9_]*\(\)\s*d?\s*;", _wm.group(2)) or _wre.search(r"from public\.[a-z0-9_]*_drift[a-z0-9_]*\(\)(?![^;]*where)", _wm.group(2)):
+                fail("WIMSE MESH LAW", f"{_wq}: a DDL guard asks a full drift census (data facts would block every later install, the E270 and E284 loophole of 28 Dec): ask a walls-only census")
+    _wpl = open("docs/cursor-work/server/pull.sh", errors="ignore").read()
+    if "show origin/main:server/org-witness/src/main.rs" not in _wpl.split("owtree=", 1)[1][:2500]:
+        fail("WIMSE MESH LAW", "pull.sh must read the witness's shared files from its own #[path] lines (a fixed list lets the two programs drift apart)")
+    _wsrc = open("server/org-witness/src/main.rs", errors="ignore").read()
+    if "no way back to the token" not in _wsrc or "mesh_seen(c)" not in _wsrc or "fn mesh_seen" not in open("server/rust/wimse2_glue.rs", errors="ignore").read():
+        fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
+except FileNotFoundError as _we:
+    fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
+_forever = ["WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

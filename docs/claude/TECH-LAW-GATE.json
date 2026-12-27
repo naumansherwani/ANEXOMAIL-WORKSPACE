@@ -25588,6 +25588,118 @@
    "why": "K11.6 S5 by his 27 Dec 2026 23:54 word (3b.6 K11.6: S5 SHURU KERO); checklist docs/claude/K11-6-S5-SLOWDOWN-FEATURE-CHECKLIST-27DEC.md. IN CODE 28 Dec 2026 00:1x PKT, not installed."
   },
   {
+   "id": "BL-AWAM-W4-1",
+   "file": "server/rust/wimse2_core.rs",
+   "must": "pub fn workload_ok",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-2",
+   "file": "server/rust/wimse2_core.rs",
+   "must": "pub const REQ_COVERED",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-3",
+   "file": "server/rust/wimse2_http.rs",
+   "must": "w::find_by_tag(&all, w::PQ_TAG)",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-4",
+   "file": "server/rust/wimse2_http.rs",
+   "must": "w::digest_header(&Sha512::digest(body))",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-5",
+   "file": "server/rust/wimse2_glue.rs",
+   "must": "sg::verify_pair(&ks(\"ed_pub\")",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-6",
+   "file": "server/rust/wimse2_glue.rs",
+   "must": "pub async fn mw",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-7",
+   "file": "server/rust/orghead_glue.rs",
+   "must": "crate::wimse2_glue::required(&name, &door)",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-8",
+   "file": "server/org-witness/src/main.rs",
+   "must": "no way back to the token",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-9",
+   "file": "docs/cursor-work/sql/E286_wimse_workload_mesh.sql",
+   "must": "create table if not exists public.wimse_proofs286",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-10",
+   "file": "server/rust/wimse2_glue.rs",
+   "must": "pub async fn audit_loop",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-11",
+   "file": "docs/cursor-work/sql/E286_wimse_workload_mesh.sql",
+   "must": "'old_token_retired', true",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-12",
+   "file": "docs/cursor-work/sql/E286_wimse_workload_mesh.sql",
+   "must": "REPAIR OF TWO OLDER GUARDS",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-13",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "wimse2_glue::mw",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-14",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "RUST_TEST_CACHE",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-15",
+   "file": "docs/cursor-work/server/wimse-attack/run.sh",
+   "must": "ATTACK RUN",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
+   "id": "BL-AWAM-W4-16",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "must": "WIMSE MESH LAW",
+   "status": "ok",
+   "why": "K11.4 by his 28 Dec 2026 00:17 word; checklist docs/claude/AWAM-K11-4-WIMSE-MESH-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026 01:2x PKT, not installed."
+  },
+  {
    "id": "BL-AWAM-S5-9",
    "file": "docs/cursor-work/server/rust-engine-install.sh",
    "must": "attroad|meterx) echo \"pace_core.rs\";;",

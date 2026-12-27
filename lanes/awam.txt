@@ -420,6 +420,11 @@ docs/cursor-work/server/tests/membership_guard_test.py
 docs/cursor-work/server/tier-sweep.sh
 docs/cursor-work/server/vault-match.py
 docs/cursor-work/server/wave-b-look.sh
+docs/cursor-work/server/wimse-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/wimse-attack/hack.py
+docs/cursor-work/server/wimse-attack/proxy.py
+docs/cursor-work/server/wimse-attack/run.sh
+docs/cursor-work/server/wimse-attack/wimse_stub.py
 docs/cursor-work/server/wimse-look.sh
 docs/cursor-work/server/workspace-api-check.sh
 docs/cursor-work/server/wsx-live-test.sh
@@ -626,6 +631,7 @@ docs/cursor-work/sql/CHECK_E282.sql
 docs/cursor-work/sql/CHECK_E283.sql
 docs/cursor-work/sql/CHECK_E284.sql
 docs/cursor-work/sql/CHECK_E285.sql
+docs/cursor-work/sql/CHECK_E286.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -779,6 +785,7 @@ docs/cursor-work/sql/E281_attach_vault_copy.sql
 docs/cursor-work/sql/E282_attach_vault_witness.sql
 docs/cursor-work/sql/E283_attach_vault_direct_move.sql
 docs/cursor-work/sql/E284_trust_package_business_pro_up.sql
+docs/cursor-work/sql/E286_wimse_workload_mesh.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
@@ -1272,6 +1279,9 @@ server/rust/vault_core.rs
 server/rust/vaultmove_core.rs
 server/rust/vaultwit_core.rs
 server/rust/vaultwit_glue.rs
+server/rust/wimse2_core.rs
+server/rust/wimse2_glue.rs
+server/rust/wimse2_http.rs
 server/rust/wimse_core.rs
 server/rust/wimse_glue.rs
 server/rust/wkd_core.rs

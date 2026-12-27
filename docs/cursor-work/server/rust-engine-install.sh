@@ -67,9 +67,9 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
+extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs wimse2_core.rs wimse2_glue.rs wimse2_http.rs";; wimse2) echo "merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_http.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -126,6 +126,8 @@ case " $MODS " in *" vaultwit "*) for need in orghead attvault; do case " $MODS 
 for m in dnsauth export attach evidence; do case " $MODS " in *" $m "*) case " $MODS " in *" attroad "*) ;; *) echo "FAIL: module $m reads the attachment store through the shared opener; install attroad with it"; exit 2;; esac;; esac; done
 case " $MODS " in *" attroad "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module attroad needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; };; esac
 case " $MODS " in *" calrec "*) for need in ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module calrec needs module $need; install both"; exit 2;; esac; done;; esac
+# K11.4: orghead (the witness login) asks the WIMSE mesh first, so it is never joined without it
+case " $MODS " in *" orghead "*) case " $MODS " in *" wimse2 "*) ;; *) echo "FAIL: module orghead needs module wimse2; install both"; exit 2;; esac;; esac
 case " $MODS " in *" loginx "*) for need in sessx authx ansign dnsauth; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 # S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its
 # device key check needs the ring crate, which the passkey install put into Cargo.toml (no new crate is added here).
@@ -138,11 +140,45 @@ echo "modules: $MODS"
 EDITION="$(grep -E '^edition[[:space:]]*=' "$TARGET/Cargo.toml" 2>/dev/null | head -1 | tr -d ' "' | cut -d= -f2)"; EDITION="${EDITION:-2021}"
 echo "== 0) pre-flight: unit tests (server par)"
 echo "   (rustc $(cd "$TARGET" && rustc --version | cut -d' ' -f2), edition $EDITION)"
+# FAST TESTS (his 28 Dec 2026 00:17 word: "YEH SERVER PE WEB INTALLL BHUT TIME LETA HAI YEH BHI FIX KERO"): before, every
+# module's core tests were compiled one after another on every Rust install (about 120 rustc runs). Now (1) a core file whose
+# exact bytes already passed with the same compiler and edition is NOT compiled again (pass cache keyed by SHA-256 of the file,
+# the rustc version and the edition; a changed byte or a new compiler = tested again), and (2) the rest compile in parallel, one per
+# core. A failure still stops everything before anything is installed, exactly as before.
+RTC="${RUST_TEST_CACHE:-/var/lib/anexomail/rust-core-tests}"; mkdir -p "$RTC" 2>/dev/null; chmod 700 "$RTC" 2>/dev/null
+RVER="$(cd "$TARGET" && rustc --version 2>/dev/null)"; RBIN="$(cd "$TARGET" && (rustup which rustc 2>/dev/null || command -v rustc))"
+JOBS="$(nproc 2>/dev/null || echo 2)"; [ "$JOBS" -ge 1 ] 2>/dev/null || JOBS=2
+T_TESTS=$SECONDS; n_cached=0; n_run=0; todo=""
 for m in $MODS; do
-  ( cd "$TARGET" && R="$(rustup which rustc 2>/dev/null || command -v rustc)"; cd "$T" && "$R" --edition "$EDITION" --test "${m}_core.rs" -o "${m}_core_test" >"$T/rustc-$m.log" 2>&1 && "./${m}_core_test" >"$T/test-$m.log" 2>&1 ); trc=$?
-  echo "   $m: $(grep -E '^test result' "$T/test-$m.log" 2>/dev/null | head -1)"
-  [ "$trc" -eq 0 ] || { echo "!! $m unit tests FAIL — kuch install nahi hua. Output Claude ko paste karein:"; head -20 "$T/rustc-$m.log" | cut -c1-180; tail -15 "$T/test-$m.log" 2>/dev/null | cut -c1-180; exit 1; }
+  # the key also covers every file the core pulls in (#[path = ".."], include_str!/include_bytes!), so a change there tests again
+  inc=""; queue="${m}_core.rs"
+  while [ -n "$queue" ]; do   # every file pulled in, also by a pulled-in file (nested), each once
+    next=""
+    for q in $queue; do
+      for f in $(grep -oE '#\[path *= *"[^"]+"\]|include_(str|bytes)!\( *"[^"]+"' "$T/$q" 2>/dev/null | sed -E 's/.*"([^"]+)".*/\1/' | sort -u); do
+        case " $inc " in *" $f "*) ;; *) inc="$inc $f"; case "$f" in *.rs) next="$next $f";; esac;; esac
+      done
+    done
+    queue="$next"
+  done
+  k="$({ cat "$T/${m}_core.rs" 2>/dev/null; for f in $inc; do printf '\n#%s\n' "$f"; cat "$T/$f" 2>/dev/null || echo MISSING; done; printf '%s|%s' "$RVER" "$EDITION"; } | sha256sum | cut -c1-64)"
+  if [ -f "$RTC/$m.$k" ]; then n_cached=$((n_cached+1)); else todo="$todo $m:$k"; fi
 done
+for mk in $todo; do
+  m="${mk%%:*}"
+  rm -f "$T/rustc-$m.log" "$T/test-$m.log" "$T/rc-$m" "$T/${m}_core_test"
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 0.2; done
+  ( cd "$T" && "$RBIN" --edition "$EDITION" --test "${m}_core.rs" -o "${m}_core_test" >"$T/rustc-$m.log" 2>&1 && "./${m}_core_test" >"$T/test-$m.log" 2>&1; echo $? >"$T/rc-$m" ) &
+  n_run=$((n_run+1))
+done
+wait
+for mk in $todo; do
+  m="${mk%%:*}"; k="${mk#*:}"; trc="$(cat "$T/rc-$m" 2>/dev/null || echo 1)"
+  echo "   $m: $(grep -E '^test result' "$T/test-$m.log" 2>/dev/null | head -1)"
+  [ "$trc" = 0 ] || { echo "!! $m unit tests FAIL — kuch install nahi hua. Output Claude ko paste karein:"; head -20 "$T/rustc-$m.log" | cut -c1-180; tail -15 "$T/test-$m.log" 2>/dev/null | cut -c1-180; exit 1; }
+  : >"$RTC/$m.$k"
+done
+echo "   tests: $n_run compiled now ($JOBS at a time), $n_cached unchanged and already passed; TIME tests (seconds): $((SECONDS - T_TESTS))"
 
 # live main.rs par patch (idempotent) — pre-flight aur asli dono mein yehi
 patch_main() { python3 - "$1" "$MODS" <<'PY'
@@ -237,7 +273,7 @@ CFG={
               '    tokio::spawn(start_safety_worker());\n    // AW-PQC N5: Business Max key directory head signer (Ed25519 AND ML-DSA-65), WKD_HEAD_SIGNING=off switches it off\n    tokio::spawn(wkd_glue::signer_loop());\n',
               'main: wkd head signer loop', 'wkd_glue::signer_loop')
            ]},
- "orghead": {"public": True, "label": "orghead", "procs": ['"org.head.keys"','"org.witness.feed"','"org.witness.cosign"'], "public_call": "public(&proc, &input, &headers)", "need_mods": ["merkle_core", "orghead_journal", "orghead_sig"],
+ "orghead": {"public": True, "label": "orghead", "procs": ['"org.head.keys"','"org.witness.feed"','"org.witness.cosign"'], "public_call": "public(&proc, &input, &headers)", "need_mods": ["merkle_core", "orghead_journal", "orghead_sig", "wimse2_http", "wimse2_core", "wimse2_glue"],
            "late_replace": [
              ('    tokio::spawn(start_safety_worker());\n',
               '    tokio::spawn(start_safety_worker());\n    // ORG-S2 — head signer of the company audit chains (Ed25519 AND ML-DSA-65), default ON, ORG_HEAD_SIGNING=off switches it off\n    tokio::spawn(orghead_glue::signer_loop());\n',
@@ -249,6 +285,18 @@ CFG={
  # wsx (Rule 52/56): onboarding workspace banana (personal/organisations), sab plans (login). Koi SQL nahi. Bun twin fallback.
  "wsx": {"public": False, "label": "wsx", "procs": ['"workspace.personal"','"workspace.organisations"']},
  # billx (Batch C1, Rule 52/56/57): billing padhne wale 3 raaste, Polar ko call nahi. stateHealth founder-only. Koi SQL nahi.
+ # wimse2 (K11.4, SQL E286, his 28 Dec 2026 word): the WIMSE mesh of our own programs: door wimse.wit (a witness proves itself with its
+ # registered keys and gets a workload identity), one middleware over the six witness doors (both request signatures, one-time nonce,
+ # chained proof line, signed answer). The old witness token closes for a witness once it proved itself (the ratchet, in the database).
+ "wimse2": {"public": True, "label": "wimse2", "procs": ['"wimse.wit"'], "public_call": "public(&proc, &input, &headers)", "need_mods": ["merkle_core", "orghead_core", "orghead_sig", "wimse2_http"],
+           "late_replace": [
+             ('        .layer(cors);\n',
+              '        .layer(axum::middleware::from_fn(wimse2_glue::mw))\n        .layer(cors);\n',
+              'router: WIMSE proof of our own programs', 'wimse2_glue::mw'),
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // K11.4: the WIMSE auto audit (WIMSE_AUDIT=off stops it)\n    tokio::spawn(wimse2_glue::audit_loop());\n',
+              'main: WIMSE auto audit loop', 'wimse2_glue::audit_loop')
+           ]},
  "billx": {"public": False, "label": "billx", "procs": ['"billing.state"','"billing.stateHealth"','"billing.claimGuest"','"billing.settle"','"billing.intent"','"billing.changePlan"','"billing.receipts"','"billing.receipt"','"billing.rhythm"'], "need_mods": ["wimse_core", "wimse_glue"]},
  # billpub (B4, 20 Dec 2026, row 10 P7 AW-MIGRATE): checkout for a VISITOR (no sign-in). PUBLIC; headers for the brake per network address.
  # Uses billx_core (product list) and billx_glue (the signed Polar engine call), so billx comes first in ALL_MODULES. Koi SQL nahi.
@@ -589,7 +637,7 @@ NEED_CARGO=0
 NEED_EMOJI=0
 case " $MODS " in *" mig "*|*" security "*) NEED_CARGO=1;; esac
 case " $MODS " in *" emoji "*) NEED_CARGO=1; NEED_EMOJI=1;; esac
-case " $MODS " in *" ansign "*|*" orghead "*) NEED_CARGO=1; NEED_ANSIGN=1;; esac   # ansign: ed25519-dalek + fips204 (pure Rust)   # emoji: image-webp + png (pure Rust, no unsafe, no C)   # security bhi rustls/webpki-roots (wohi 2 crate) istemal karta hai
+case " $MODS " in *" ansign "*|*" orghead "*|*" wimse2 "*) NEED_CARGO=1; NEED_ANSIGN=1;; esac   # ansign: ed25519-dalek + fips204 (pure Rust)   # emoji: image-webp + png (pure Rust, no unsafe, no C)   # security bhi rustls/webpki-roots (wohi 2 crate) istemal karta hai
 # FAST BUILD (his 10 Dec 2026 20:58 PKT word: FIX THE COMPILE TIME): the release profile (opt-level z + fat LTO + 1 codegen unit) made one build ~257 s.
 # cargo_fast_profile.py sets opt-level 2, thin LTO, 16 codegen units on the COPY (idempotent); the normal Cargo.toml backup, install and rollback below carry it.
 NEED_CARGO=1

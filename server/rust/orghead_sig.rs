@@ -69,6 +69,18 @@ pub fn sign_pair(k: &Keys, msg: &str, ctx: &[u8]) -> Option<(String, String)> {
     Some((oc::hex_encode(&ed_sig), oc::hex_encode(&pq_sig)))
 }
 
+/// One algorithm at a time, for protocols whose two signatures cover two different texts (WIMSE: two RFC 9421 signatures, each with its own parameters).
+pub fn sign_ed(k: &Keys, msg: &[u8]) -> [u8; 64] { k.ed.sign(msg).to_bytes() }
+pub fn sign_pq(k: &Keys, msg: &[u8], ctx: &[u8]) -> Option<Vec<u8>> { k.pq.try_sign(msg, ctx).ok().map(|s: [u8; m::SIG_LEN]| s.to_vec()) }
+pub fn verify_ed(ed_pub: &[u8], msg: &[u8], sig: &[u8]) -> bool {
+    let (Ok(p), Ok(s)) = (<[u8; 32]>::try_from(ed_pub), <[u8; 64]>::try_from(sig)) else { return false };
+    VerifyingKey::from_bytes(&p).map(|k| k.verify_strict(msg, &Signature::from_bytes(&s)).is_ok()).unwrap_or(false)
+}
+pub fn verify_pq(pq_pub: &[u8], msg: &[u8], sig: &[u8], ctx: &[u8]) -> bool {
+    let (Ok(p), Ok(s)) = (<[u8; m::PK_LEN]>::try_from(pq_pub), <[u8; m::SIG_LEN]>::try_from(sig)) else { return false };
+    m::PublicKey::try_from_bytes(p).map(|k| k.verify(msg, &s, ctx)).unwrap_or(false)
+}
+
 /// Verify BOTH signatures of a text with two public keys (hex). One alone is never enough; any malformed value = false.
 pub fn verify_pair(ed_pub: &str, pq_pub: &str, msg: &str, ed_sig: &str, pq_sig: &str, ctx: &[u8]) -> bool {
     if !oc::is_hex_len(ed_pub, oc::ED_PUB_HEX) || !oc::is_hex_len(pq_pub, oc::PQ_PUB_HEX) || !oc::is_hex_len(ed_sig, oc::ED_SIG_HEX) || !oc::is_hex_len(pq_sig, oc::PQ_SIG_HEX) { return false; }

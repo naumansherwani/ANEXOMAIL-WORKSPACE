@@ -26,11 +26,17 @@ mod orghead_journal;
 mod orghead_sig;
 #[path = "../../rust/vaultwit_core.rs"]
 mod vaultwit_core;
+#[path = "../../rust/wimse2_core.rs"]
+mod wimse2_core;
+#[path = "../../rust/wimse2_http.rs"]
+mod wimse2_http;
 
 use orghead_core as oc;
 use orghead_journal as oj;
 use orghead_sig as sg;
 use vaultwit_core as vw;
+use wimse2_core as w2;
+use wimse2_http as wh;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256, Sha512};
 use std::path::{Path, PathBuf};
@@ -261,7 +267,130 @@ fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder().timeout(Duration::from_secs(25)).redirect(reqwest::redirect::Policy::none()).build().map_err(|e| e.to_string())
 }
 
+/* ------------------------------------------------------------------ K11.4: WIMSE, no shared secret (his 28 Dec 2026 word) */
+// The witness has its OWN WIMSE key pair (Ed25519 AND ML-DSA-65, folder wimse/ inside the state folder, mode 600, never the cosign keys).
+// It asks the engine for a Workload Identity Token by signing the request with its REGISTERED cosign keys, then signs every call with the
+// WIMSE keys (two RFC 9421 signatures, draft-ietf-wimse-http-signature-09) and checks the engine's signed answer, bound to its own nonce.
+// The engine keys it trusts are pinned the first time (wimse-pin.json, the same trust-on-first-use as the head keys) and never change
+// silently. An engine without the mesh (not installed yet) answers 404 and the old token is used until it is there.
+
+struct Held { wit: String, exp: i64, engine_ed: Vec<u8>, engine_pq_sha256: String }
+static HELD: std::sync::Mutex<Option<Held>> = std::sync::Mutex::new(None);
+
+fn wimse_keys(c: &Cfg) -> Option<sg::Keys> { sg::load_keys_from(&c.state.join("wimse")) }
+
+fn pin_path(c: &Cfg) -> PathBuf { c.state.join("wimse-pin.json") }
+
+/// The engine keys of the answer must be the pinned ones (the first answer pins them).
+fn pin_check(c: &Cfg, issuer_ed: &str, engine_ed: &str, engine_pq_sha256: &str) -> Result<(), String> {
+    let now = json!({ "issuer_ed_pub": issuer_ed, "engine_ed_pub": engine_ed, "engine_pq_sha256": engine_pq_sha256 });
+    match std::fs::read_to_string(pin_path(c)).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) {
+        Some(p) if p == now => Ok(()),
+        Some(_) => Err("the engine offered other WIMSE keys than the pinned ones (refused; a person must check and remove wimse-pin.json)".into()),
+        None => write_atomic(&pin_path(c), now.to_string().as_bytes(), 0o600),
+    }
+}
+
+/// A fresh identity token, or None when the engine has no mesh yet. An Err is a real refusal (journaled by the caller).
+async fn wimse_identity(c: &Cfg, http: &reqwest::Client) -> Result<Option<()>, String> {
+    if HELD.lock().map(|g| g.as_ref().map(|h| !w2::renew_due(h.exp, now_s())).unwrap_or(false)).unwrap_or(false) { return Ok(Some(())); }
+    // AUDIT 28 Dec: a renewal that fails (the engine restarts for a moment) must not throw away an identity that is still inside its time
+    let still_good = || HELD.lock().map(|g| g.as_ref().map(|h| h.exp > now_s() + w2::CLOCK_SKEW).unwrap_or(false)).unwrap_or(false);
+    match wimse_renew(c, http).await {
+        Ok(v) => Ok(v),
+        Err(_) if still_good() => Ok(Some(())),
+        Err(e) => Err(e),
+    }
+}
+
+/// True once this witness ever held a WIMSE identity (the pin file exists). From then on a "not here" answer is a refusal, never a way back.
+fn mesh_seen(c: &Cfg) -> bool { pin_path(c).exists() }
+
+async fn wimse_renew(c: &Cfg, http: &reqwest::Client) -> Result<Option<()>, String> {
+    let cosign = load_keys(c)?;
+    let wk = wimse_keys(c).ok_or("the WIMSE key seeds cannot be read or made")?;
+    let workload = w2::witness_workload(&c.name).ok_or("the witness name has no workload shape")?;
+    let nonce = wh::nonce().ok_or("no random bytes")?;
+    let created = now_s();
+    let (ed_hex, pq_hex) = (oc::hex_encode(&wk.ed_pub), oc::hex_encode(&wk.pq_pub));
+    let text = w2::wit_request_text(&c.name, &workload, &ed_hex, &wh::sha256_hex(&wk.pq_pub), created, &nonce);
+    let (ed_sig, pq_sig) = sg::sign_pair(&cosign, &text, w2::WIT_REQ_CTX).ok_or("signing failed")?;
+    let r = http.post(format!("{}/rpc/wimse.wit", c.api)).header("x-witness", &c.name)
+        .json(&json!({ "input": { "ed_pub": ed_hex, "pq_pub": pq_hex, "created": created, "nonce": nonce, "ed_sig": ed_sig, "pq_sig": pq_sig } }))
+        .send().await.map_err(|e| format!("the engine cannot be reached: {e}"))?;
+    let status = r.status().as_u16();
+    let body: Value = r.json().await.unwrap_or(Value::Null);
+    // AUDIT 28 Dec (downgrade): before the mesh was ever seen, 404 means an older engine and the old token is used. After the first
+    // identity, a 404 is NEVER a way back to the token: whoever answers 404 in the engine's place gets a refusal, not a weaker login.
+    if status == 404 {
+        return if mesh_seen(c) { Err("the engine says it has no identity door, but this witness already moved to WIMSE (refused, no way back to the token)".into()) } else { Ok(None) };
+    }
+    if status != 200 { return Err(format!("the identity was refused: {status} {}", body.pointer("/error/code").and_then(|x| x.as_str()).unwrap_or("?"))); }
+    let d = body.pointer("/result/data").cloned().unwrap_or(Value::Null);
+    let (wit, issuer_ed, engine_ed, engine_pq) = (st(&d, "wit"), st(&d, "issuer_ed_pub"), st(&d, "engine_ed_pub"), st(&d, "engine_pq_sha256"));
+    let iss = oc::hex_decode(&issuer_ed).ok_or("issuer key shape")?;
+    let claims = wh::read_wit(&wit, &iss, &st(&d, "issuer_kid"), now_s()).map_err(|f| format!("the identity does not verify: {}", f.code()))?;
+    if claims.sub != workload || claims.ed_pub != wk.ed_pub.to_vec() || claims.pq_sha256 != wh::sha256_hex(&wk.pq_pub) {
+        return Err("the identity is bound to other keys than ours".into());
+    }
+    // AUDIT 28 Dec: keys are pinned only AFTER the whole answer verified; a garbage first answer can never pin wrong keys and lock the witness out
+    pin_check(c, &issuer_ed, &engine_ed, &engine_pq)?;
+    let held = Held { wit, exp: claims.exp, engine_ed: oc::hex_decode(&engine_ed).ok_or("engine key shape")?, engine_pq_sha256: engine_pq };
+    if let Ok(mut g) = HELD.lock() { *g = Some(held); }
+    Ok(Some(()))
+}
+
+fn drop_identity() { if let Ok(mut g) = HELD.lock() { *g = None; } }
+
+/// One call to the engine. WIMSE first; the old token only while the engine has no mesh. A failed WIMSE proof is never retried with the token.
 async fn call(c: &Cfg, http: &reqwest::Client, token: &str, proc: &str, input: Value) -> Result<(u16, Value), String> {
+    match wimse_identity(c, http).await {
+        Ok(Some(())) => match call_wimse(c, http, proc, &input).await {
+            Err(e) if e.contains("wimse_revoked") || e.contains("wimse_token") => {
+                drop_identity();
+                wimse_identity(c, http).await?.ok_or("the engine lost its identity door")?;
+                call_wimse(c, http, proc, &input).await
+            }
+            other => other,
+        },
+        Ok(None) => call_token(c, http, token, proc, input).await,
+        Err(e) => Err(e),
+    }
+}
+
+async fn call_wimse(c: &Cfg, http: &reqwest::Client, proc: &str, input: &Value) -> Result<(u16, Value), String> {
+    let wk = wimse_keys(c).ok_or("the WIMSE key seeds cannot be read")?;
+    let (wit, engine_ed, engine_pq_sha256) = {
+        let g = HELD.lock().map_err(|_| "lock")?;
+        let h = g.as_ref().ok_or("no identity")?;
+        (h.wit.clone(), h.engine_ed.clone(), h.engine_pq_sha256.clone())
+    };
+    let url = reqwest::Url::parse(&format!("{}/rpc/{proc}", c.api)).map_err(|e| e.to_string())?;
+    let body = serde_json::to_vec(&json!({ "input": input })).map_err(|e| e.to_string())?;
+    let s = wh::sign_request(&wk, &wit, "POST", url.path(), url.query(), &body, now_s(), w2::ENGINE).ok_or("signing failed")?;
+    let r = http.post(url.clone()).header("x-witness", &c.name).header("content-type", wh::CTYPE).header("content-digest", &s.digest)
+        .header("signature-input", &s.input).header("signature", &s.signature).header("workload-identity-token", &wit)
+        .body(body).send().await.map_err(|e| format!("the engine cannot be reached: {e}"))?;
+    let status = r.status().as_u16();
+    let hv = |n: &str| r.headers().get(n).and_then(|v| v.to_str().ok()).map(str::to_string);
+    let (digest, sin, sig, ewit, pqk, ctype) = (hv("content-digest"), hv("signature-input"), hv("signature"), hv("workload-identity-token"), hv("x-wimse-pq-key"), hv("content-type"));
+    let bytes = r.bytes().await.map_err(|e| e.to_string())?;
+    let parsed: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    if sin.is_none() {
+        // an unsigned answer is accepted only as a refusal (we asked for a signed answer; a success must be signed)
+        let code = parsed.pointer("/error/code").and_then(|x| x.as_str()).unwrap_or("unsigned").to_string();
+        return if status == 200 { Err("the engine answered without a signature (refused)".into()) } else { Err(format!("the engine refused the call: {status} {code}")) };
+    }
+    let pq = pqk.as_deref().and_then(w2::b64_dec).ok_or("the engine sent no post-quantum key")?;
+    if wh::sha256_hex(&pq) != engine_pq_sha256 { return Err("the engine post-quantum key is not the pinned one (refused)".into()); }
+    let ewit = ewit.unwrap_or_default();
+    let p = wh::Parts { method: "POST", path: url.path(), query: url.query(), ctype: ctype.as_deref().unwrap_or(""), body: &bytes, wit: &ewit,
+        digest: digest.as_deref(), input: sin.as_deref(), signature: sig.as_deref() };
+    wh::verify_response(&p, status, &engine_ed, &pq, now_s(), &s.nonce).map_err(|f| format!("the engine answer does not verify: {}", f.code()))?;
+    Ok((status, parsed))
+}
+
+async fn call_token(c: &Cfg, http: &reqwest::Client, token: &str, proc: &str, input: Value) -> Result<(u16, Value), String> {
     let r = http.post(format!("{}/rpc/{proc}", c.api)).header("x-witness", &c.name).header("x-witness-token", token).json(&json!({ "input": input })).send().await.map_err(|e| format!("the engine cannot be reached: {e}"))?;
     let status = r.status().as_u16();
     let body: Value = r.json().await.unwrap_or(Value::Null);
