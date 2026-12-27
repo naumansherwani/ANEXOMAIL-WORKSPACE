@@ -18,3 +18,8 @@ HUB-MAILBOX-DEMO-V2-27DEC.html (link https://claude.ai/artifact/DTQFZrSUhcM9sqLq
 
 ## Hub mailbox demo V3 (his 27 Dec 09:24, 09:26, 09:27 and 09:29 words)
 HUB-MAILBOX-DEMO-V3-27DEC.html = the Hub Settings page layout and lights (breadcrumb, gradient title, the colour-changing line, side list card with its edge light, glass card with the running top light) over the V2 colours and orbs. Folder list long and open like the founder's (44 px lines) with the Hub scroll bar always visible; the mail list and the reading place are the V2 ones; the search is the V2 size (400 x 44). Built only on his word, under the Hub freeze rules.
+
+## Hub demo V3 KEPT and V4 made (his 27 Dec 2026 09:43 words)
+His words: "BHAAI SAAB LOVE YOU HOGAYA HAI BHUT HI ALA HAI SIRF TWEAK HAI FULL AUR READER KO REMOVE KERO BAKI INTACT RAKHO AUR SHIMMER KO NEECHAY BOTTOM PE PE LE JAO UPER WALA USE SE UPER WALA INTACT RAHY GA AUR YEH DEMO INTACT RAHY GA CODES SAVE KERO ... DEMO V3 SAVE KERO".
+- V3 kept word for word: HUB-MAILBOX-DEMO-V3-PRESERVE-27DEC.html (sha256 8a21cb4ba8c2f341...), link https://claude.ai/artifact/WN7aqmAbvTMGV5uYAMZAUP, locked by gate check HUB MAILBOX DEMO V3.
+- V4 = V3 with two tweaks only: the layout switch (Full/Reader) is gone from the page code itself, not only hidden; the running light of the mail card moved from its top edge to its bottom edge. The colour line under the title row stays where it was. Everything else is V3. Link https://claude.ai/artifact/WvMqjzYQ5SCDPxFVYUaHzz
