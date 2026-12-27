@@ -4,3 +4,6 @@ His words: "YEH COLOURS MAILBOX STYLE KA DEMO HUB KE LIYE RAKHO"; "YEH V4 KE COL
 - What is taken when the Hub mailbox is built: the navy, blue and violet glass, the slow light behind it, the statement rows, folders at the side, the search ring and the layout switch.
 - What is NOT taken: the founder name, address and chip, the founder folders and the founder compose window. The Hub gets its own words, folders and its own code. Founder, awam and Hub code are never mixed: the look is copied, no file is imported.
 - Not built. No Hub screen changed. It starts only on his word, with the Hub freeze rules.
+
+## Reserved for the Hub from founder demo V6 (his 27 Dec 08:58 word)
+The V6 New mail button colours (135deg #4a76c4 to #6d5bd0, shadow rgba(109,91,208,.3)) go to the Hub, from FOUNDER-MAILBOX-SEARCH-IN-BAND-DEMO-V6-APPROVED-PRESERVE-27DEC.html. Copy, never import; founder and Hub never mixed.

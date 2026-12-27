@@ -825,7 +825,9 @@ docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-GLASS-DEMO-
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-GLASS-DEMO-V3-PRESERVE-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-JOINED-STATEMENT-DEMO-V5-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-JOINED-STATEMENT-DEMO-V5-APPROVED-PRESERVE-27DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-SEARCH-GLOW-DEMO-V7-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-SEARCH-IN-BAND-DEMO-V6-27DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-SEARCH-IN-BAND-DEMO-V6-APPROVED-PRESERVE-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-STATEMENT-GLASS-DEMO-V4-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-STATEMENT-GLASS-DEMO-V4-PRESERVE-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HAND-FOUNDER-COLOURS-DEMO-08DEC.html
