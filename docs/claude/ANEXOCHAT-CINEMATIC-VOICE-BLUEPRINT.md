@@ -4,6 +4,8 @@
 
 Founder ne yeh sab chat mein diya (duplicate "Frontend Audio Extraction" block do baar paste hua tha — neeche sirf ek baar hai, founder ke apne hukm "duplicate ko delete ker daina hai" ke mutabiq). Koi code abhi nahi likha — yeh implementation-order blueprint hai; jab founder "ab likho" bole tabhi.
 
+> DESIGN RESERVED (his 27 Dec 2026 06:09 word): SKY CLOCK, docs/claude/anexochat-reserved/SKY-CLOCK-DESIGN-RESERVED-27DEC.md
+
 ## Scope — 2 alag cheezein, do alag jagah
 
 1. **General ANEXOMAIL WASM compute kernel** — founder: "yeh humne anexomail ke browser main dalna hai yaad rakho" — yeh poori website ke liye hai, sirf chat ke liye nahi. Client-side heavy-lifting (jahan bhi website par bhari calculation ho) ko Rust→WASM module se browser ke andar hi microseconds mein karna. Scope abhi general hai — konsi exact cheezein is WASM kernel mein jayengi (search, file hashing, bade CRM/calendar filters, PDF/preview processing) founder decide karega jab implement hoga.

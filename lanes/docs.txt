@@ -512,6 +512,7 @@ docs/claude/WORKING-NOW.md
 docs/claude/WORLD-CLOCK-BLUEPRINT.md
 docs/claude/anexochat-reserved/00-FOUNDER-TECH-RULE.md
 docs/claude/anexochat-reserved/SHORTCODE-MOTION-RESERVED-20NOV.md
+docs/claude/anexochat-reserved/SKY-CLOCK-DESIGN-RESERVED-27DEC.md
 docs/claude/anexomail-command-center/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/COMMAND-CENTER-BRAIN-LAW-24NOV.md
 docs/claude/anexomail-command-center/COMMAND-CENTER-OS-PHASES-24NOV.md
@@ -664,6 +665,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V2-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V3-08DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-SKY-CLOCK-DESIGN-PRESERVE-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-CLOCK-DEVICES-TRANSFER-DEMO-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-CLOCK-DEVICES-TRANSFER-DEMO-V1-PRESERVE-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-DASHBOARD-CLOCK-DEMO-V2-16DEC.html

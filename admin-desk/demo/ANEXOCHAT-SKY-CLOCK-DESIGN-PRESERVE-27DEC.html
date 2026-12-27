@@ -1,0 +1,69 @@
+<title>ANEXOChat Sky Clock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#08090d;--fg:#eceff4;--dim:#98a1b1;--faint:#6b7384;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+/* the stage */
+.st{--card:rgba(18,20,26,.92);--line:rgba(255,255,255,.08);--ac:#2b88d8;--ac2:#5aa9f0;--on:rgba(43,136,216,.2);--t:var(--fg);--d:#98a1b1;position:relative;overflow:hidden;border-radius:22px;border:1px solid #20232c;background:#0b0c10;min-height:640px;padding:20px;isolation:isolate;color:var(--t)}
+.bgx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.hd b{font-size:22px;font-weight:650;letter-spacing:-.01em}
+.hd i{margin-left:auto;font-style:normal;color:var(--d);font-size:13px}
+.g{display:grid;grid-template-columns:216px minmax(0,1fr) minmax(0,1.1fr);gap:14px}
+.p{min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--card);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.fo{padding:10px;align-self:start}
+.nw{width:100%;min-height:46px;border:0;border-radius:12px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(180deg,#4ea0ec,#2b88d8);color:#04101e;cursor:pointer}
+.f{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:11px;background:none;color:var(--d);cursor:pointer;text-align:left}
+.f:hover{color:var(--t)}.f.on{background:var(--on);color:var(--t);font-weight:600}
+.f em{margin-left:auto;font-style:normal;font-size:12px;opacity:.8}
+.li{padding:8px}
+.r{display:flex;gap:11px;width:100%;padding:11px;border:1px solid transparent;border-radius:13px;background:none;text-align:left;cursor:pointer;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.r.on{background:var(--on)}
+.r>span:last-child{min-width:0;flex:1}
+.r b,.r u,.r s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.r b{font-weight:600}.r u{font-size:13.5px}.r s{font-size:12.5px;color:var(--d)}
+.a{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:650;font-size:13px;color:#fff;background:#3b557d}
+.rd{padding:24px;display:flex;flex-direction:column;gap:14px;min-height:470px}
+.rd h2{margin:0;font-size:22px;font-weight:650;line-height:1.25;text-wrap:balance}
+.rd .w{color:var(--d);font-size:13px}.rd p{margin:0;line-height:1.7;max-width:56ch}
+.ac{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ac button{min-height:40px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer}
+.ac button:first-child{background:var(--ac);border-color:transparent;color:#fff;font-weight:600}
+/* 3 Sky clock */
+.d3{--card:rgba(9,14,28,.78);--line:rgba(255,255,255,.16);--d:#c3cddf}
+.d3 .p{backdrop-filter:blur(20px)}
+.d3 .bgx{background:linear-gradient(180deg,#0d1b3d,#27457c 45%,#b7745a 78%,#f0b27a);transition:background 1.2s}
+.d3[data-h=day] .bgx{background:linear-gradient(180deg,#1b4f93,#4a8bc9 55%,#a9cfe6)}
+.d3[data-h=dusk] .bgx{background:linear-gradient(180deg,#1a1440,#5a3a7a 45%,#c75c5c 78%,#f2a65e)}
+.d3[data-h=night] .bgx{background:linear-gradient(180deg,#04060f,#0b1530 60%,#1b2f66)}
+.d3 .bgx i{position:absolute;width:90px;height:90px;border-radius:50%;right:9%;top:62%;background:#ffe1b0;box-shadow:0 0 120px 40px rgba(255,205,140,.55);transition:all 1.4s cubic-bezier(.2,.8,.2,1)}
+.d3[data-h=day] .bgx i{top:-20px;background:#fff6dc}.d3[data-h=dusk] .bgx i{top:74%;right:55%;background:#ffb27a}.d3[data-h=night] .bgx i{top:6%;right:12%;width:54px;height:54px;background:#dfe8fb;box-shadow:0 0 70px 14px rgba(190,210,255,.35)}
+.d3[data-h=day]{--card:rgba(12,30,58,.72)}
+.hr{display:none;gap:6px;margin-left:12px}.d3 .hr{display:flex}
+.hr button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);cursor:pointer}.hr button.on{background:#fff;color:#12203f}
+@media (max-width:900px){.g{grid-template-columns:56px minmax(0,1fr)}.rd{grid-column:1/-1;min-height:300px;padding:20px}.f span,.f em,.nw span{display:none}.f{justify-content:center;padding:0;min-height:44px}.hd{flex-wrap:wrap}.hd i{display:none}.hr{margin-left:0}.st{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<section class="st d3" id="st"><div class="bgx"><i></i><i></i><i></i><u></u></div>
+<div class="hd"><b>Mail</b><div class="hr" id="hr"></div><i>Nauman Sherwani</i></div>
+<div class="g"><nav class="p fo" id="fo" aria-label="Folders"></nav><div class="p li" id="li"></div><article class="p rd" id="rd"></article></div></section>
+<script>
+const S={inbox:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 13.5H8a4 4 0 0 0 8 0h4.5"/>',starred:'<path d="M12 3.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 17l-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/>',snoozed:'<circle cx="12" cy="12" r="8.75"/><path d="M12 7v5.2l3.4 2.1"/>',sent:'<path d="M4 5.5l16 6.5-16 6.5v-5l8-1.5-8-1.5z"/>',drafts:'<path d="M7 3h6.5L19 8.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M13.2 3.2v5.6h5.6"/>',important:'<path d="M4 5.5h10.6a2 2 0 0 1 1.6.8l4.3 5.7-4.3 5.7a2 2 0 0 1-1.6.8H4l4.6-6.5z"/>',scheduled:'<path d="M9.6 15.4L3.5 18V4.5l14.6 6M3.5 13l6.4-1.7-6.4-1.8"/><circle cx="17" cy="17" r="4.6"/><path d="M17 14.6V17l1.6 1.1"/>',all:'<rect x="6.5" y="4" width="14.5" height="11.5" rx="1.8"/><path d="M6.8 5.6l7 4.8 6.9-4.8"/><path d="M3 8v9.5a2 2 0 0 0 2 2h12.5"/>',spam:'<path d="M8.4 3.5h7.2l4.9 4.9v7.2l-4.9 4.9H8.4l-4.9-4.9V8.4z"/><path d="M12 7.6v5M12 16.2v.1"/>',trash:'<path d="M4 6.2h16M9 6V3.8h6V6M6 6.4V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6.4"/><path d="M10 10.2v6.6M14 10.2v6.6"/>',reports:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 16.5v-3M12 16.5V8M15.5 16.5v-5"/>',pen:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/>'};
+const ic=k=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${S[k]}</svg>`;
+const F=[["inbox","Inbox",3],["starred","Starred"],["snoozed","Snoozed"],["sent","Sent"],["drafts","Drafts"],["important","Important",2],["scheduled","Scheduled"],["all","All Mail"],["spam","Spam"],["trash","Trash"],["reports","Reports",2]];
+const M=[["Hana Ortega","Seminar venue contract, signed copy","Please find the countersigned contract attached. We hold the hall for 16 January, with the stage from noon and the doors at six.","09:12",18,58,20],["Daniel Weiss","Partnership call on Tuesday","Thank you for the introduction. Would 15:00 Zurich time suit you? I will bring our two partners from Geneva.","08:40",38,26,16],["Sara Malik","Trademark filing: two questions","Before I file, could you confirm the class list and the owner name? Everything else is ready to go.","Yesterday",55,66,13],["Li Wei","Quotation for 200 hardware keys","Our price list and delivery time are below. Samples can ship on Monday if you confirm the address.","25 Dec",73,34,10],["Amelia Clarke","Interview request","I am writing a piece on private mail in 2027 and would value twenty minutes of your time.","24 Dec",89,62,8]];
+const $=i=>document.getElementById(i),st=$("st");let m=0,f="inbox",h=(n=>n<5||n>=20?"night":n<9?"dawn":n<17?"day":"dusk")(new Date().getHours());
+const ini=n=>n.split(" ").map(x=>x[0]).join("");
+function draw(){
+ st.dataset.h=h;
+ $("fo").innerHTML=`<button class="nw" aria-label="New mail">${ic("pen")}<span>New mail</span></button>`+F.map(x=>`<button class="f ${x[0]===f?"on":""}" data-f="${x[0]}" title="${x[1]}" aria-label="${x[1]}">${ic(x[0])}<span>${x[1]}</span>${x[2]?`<em>${x[2]}</em>`:""}</button>`).join("");
+ $("li").innerHTML=M.map((x,i)=>`<button class="r ${i===m?"on":""}" data-m="${i}"><span class="a">${ini(x[0])}</span><span><b>${x[0]}</b><u>${x[1]}</u><s>${x[2]}</s></span></button>`).join("");
+ const x=M[m];$("rd").innerHTML=`<h2>${x[1]}</h2><div class="w">${x[0]} · ${x[3]}</div><p>${x[2]}</p><div class="ac"><button>Reply</button><button>Snooze</button><button>Block sender</button></div>`;
+ $("hr").innerHTML=[["dawn","Subah"],["day","Din"],["dusk","Shaam"],["night","Raat"]].map(y=>`<button class="${y[0]===h?"on":""}" data-h="${y[0]}">${y[1]}</button>`).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset;if(s.m)m=+s.m;else if(s.f)f=s.f;else if(s.h)h=s.h;else return;draw();});
+draw();
+</script>
