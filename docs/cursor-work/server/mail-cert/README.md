@@ -10,7 +10,7 @@
 1. Caddy ke store mein `mail.anexomail.com` ka sab se door expiry wala valid cert (cert aur key ka public key milta ho).
 2. Installed se naya ho to atomic lagao (purana `/var/lib/anexomail/cert-backup/<ts>/`), `postfix reload` + `doveadm reload`.
 3. LIVE verify: 993 (IMAPS) aur 587 (SMTP STARTTLS) wahi cert de rahe hain. Nahi to Dovecot restart; phir bhi nahi to purana wapas + alert.
-4. Alert email (founder inbox `naumansherwani.founder@anexomail.com` + `/etc/anexomail/alert.env` ka `ALERT_TO`): 21 din se kam bache ho (`warn`), 7 din se kam (`urgent`), ya monitor ko masla mile (`problem`) — same level din mein ek baar. Cert khud taza ho to ek "renewed" email. Sab theek ho to khamosh.
+4. Alert email (`security@anexomail.com` + `/etc/anexomail/alert.env` ka `ALERT_TO`): 21 din se kam bache ho (`warn`), 7 din se kam (`urgent`), ya monitor ko masla mile (`problem`) — same level din mein ek baar. Cert khud taza ho to ek "renewed" email. Sab theek ho to khamosh.
 5. `/var/lib/anexomail/cert-status.json` (`days_left`, `ok`, `problem`) — app/monitoring ke liye.
 
 **Install (founder, ek command):**

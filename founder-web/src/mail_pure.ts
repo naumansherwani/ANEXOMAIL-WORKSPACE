@@ -6,6 +6,9 @@ export type Row = {
   id: string; thread_id: string; folder: string; direction: "in" | "out"; received_ms: number; size: number; attach: number; read: boolean; starred: boolean; draft: boolean; thread_count: number;
   spf: string; dkim: string; dmarc: string; arc: string; lookalike: boolean; scan: string; tls: string | null; domain: string | null; seal_mode: Seal; gated: boolean;
   sum?: Sum | null; broken?: boolean; score?: number | null; grade?: string | null; sent_ms?: number | null;
+  important?: boolean; machine?: boolean; newsletter?: boolean; rule?: "block" | "reports" | "inbox" | null;
+  /** The mail is sealed to a key that this browser does not hold (true), or holds but has not been unlocked with a touch yet (false). Unset = the server or the kernel opened it. */
+  nokey?: boolean;
 };
 export type Box = { id: string; address: string; brand?: string; display_name?: string; seal_mode: Seal; status: string; key_id?: string | null; vault_key_id?: string | null };
 export type Lane = { lane: string; label: string; dir: "in" | "out"; count: number; last_ms: number; tone: "ok" | "warn" | "bad" };
@@ -50,6 +53,10 @@ export const fmtSize = (b: number) => (b < 1024 ? `${b} B` : b < 1024 * 1024 ? `
 /** The sender line and subject of a row. A gated row shows NO content (not even a placeholder that leaks a length). */
 export function rowText(r: Row): { who: string; subject: string; snippet: string; locked: boolean } {
   if (r.gated) return { who: r.folder === "quarantine" ? "Quarantined message" : "Confidential thread", subject: "Touch your key to open", snippet: "", locked: true };
+  // CF-14 (27 Dec 2026): a mail whose key is simply somewhere else is NOT a broken mail; only a seal that really fails says so.
+  if (!r.broken && !r.sum && r.seal_mode === "recipient_pq") return r.nokey
+    ? { who: "Sealed message", subject: "The key for this mail is not on this device", snippet: "Open it on the device that holds your mail key.", locked: true }
+    : { who: "Sealed message", subject: "Touch your key to see it", snippet: "", locked: true };
   if (r.broken || !r.sum) return { who: "Unreadable", subject: "This message does not verify", snippet: "The seal or its mailbox binding failed. It is kept, not shown.", locked: false };
   const s = r.sum;
   return { who: s.from_name || s.from || "Unknown sender", subject: s.subject || "(no subject)", snippet: s.snippet || "", locked: false };

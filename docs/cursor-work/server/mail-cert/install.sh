@@ -30,7 +30,7 @@ install -m 644 /tmp/.amc.anexomail-mail-cert.service "$UNITS/anexomail-mail-cert
 install -m 644 /tmp/.amc.anexomail-mail-cert.timer "$UNITS/anexomail-mail-cert.timer"
 rm -f /tmp/.amc.*
 if [ ! -f /etc/anexomail/alert.env ]; then
-  printf '# Founder inbox (naumansherwani.founder@anexomail.com) par alert HAMESHA jata hai.\n# Bahar ke email par bhi chahiye to yahan likho (space se alag), jaise:\n# ALERT_TO="aap@gmail.com"\n' >/etc/anexomail/alert.env
+  printf '# Report security@anexomail.com par HAMESHA jati hai.\n# Bahar ke email par bhi chahiye to yahan likho (space se alag), jaise:\n# ALERT_TO="aap@gmail.com"\n' >/etc/anexomail/alert.env
   chmod 640 /etc/anexomail/alert.env
 fi
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
@@ -60,5 +60,5 @@ for r in ${CADDY_ROOTS:-/var/lib/caddy/.local/share/caddy /root/.local/share/cad
   [ -d "$r" ] && find "$r" -type f -name 'mail.anexomail.com.crt' 2>/dev/null | while read -r c; do echo "    $c  $(openssl x509 -noout -enddate -in "$c" 2>&1)"; done
 done
 echo " -- Caddyfile mein mail.anexomail.com (sirf dekha, badla nahi)"; grep -n "mail.anexomail.com" /etc/caddy/Caddyfile 2>&1 | head -5 | sed 's/^/   /'
-echo "== 4) alert ka rasta: founder inbox mein '[ANEXOMAIL] Test alert' aani chahiye (1-2 minute). Bahar ke email ke liye /etc/anexomail/alert.env"
+echo "== 4) alert ka rasta: security@anexomail.com (Hub ka Security Vault folder) mein '[ANEXOMAIL] Test alert' aani chahiye (1-2 minute). Bahar ke email ke liye /etc/anexomail/alert.env"
 exit "$rc"

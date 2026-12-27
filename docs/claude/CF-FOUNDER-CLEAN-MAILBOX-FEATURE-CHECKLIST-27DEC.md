@@ -4,7 +4,7 @@ His words (27 Dec 05:28): "MERE INBOX MAIN KAL KO MAIL AYE GI PROFFESSSIONAL COM
 His words (27 Dec 05:46): "FOUNDER UNLIMITED HAI WOH JITNI MARZI SPACE LE STORAGE BOX MAIN JAYE GI", "REPORT WALI EMAIL security@anexomail.com ka kaam hai lekin filkal reports ke naam se folder mailbox main bana do ... inbox main sirf kaam ki mails personal and proffessinnal jaye gi gnail ki tarah", "demo waisye banao jaise real screen hoti hai gates ko batao", "blueprint aur backend engine ka kuch nahi ata hai".
 His words (27 Dec 05:49): "WEB SEARCH MAIN ADVANCE TECHNOLOLOGY BHI SEARCH KERO AUR SAATH MAIN COLOURS ICONS BHI SHAMIL KERO". His words (05:53): "REPORT KA FOLDER NAHI ADD KIYA HIA?" (it was hidden low in the list). His words (05:54): "REPORTS KO END PE RAKHO AUR YEH ICON REPORTS KA COLOURS BANAO AUR LOGO ORIGINAL AB KA BANAO WEB SEARCH SE" (final place: the last folder, after Trash, with its own colour icon).
 
-State: DEMO SHOWN, code waits for his look at the demo (UI law). Demo: docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-27DEC.html (sample people, never real data).
+State: IN CODE since 27 Dec 2026 06:5x by his 06:07 word "DEMO V1 IS APPROVED CODES LIKHO" (all 16 lines found in code by the gate); NOT INSTALLED, NOT GREEN until his install lines and the live look. Demo: docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-27DEC.html (sample people, never real data).
 Road: WebTransport primary, HTTP/3 fallback; Rust + Tokio + Axum only the engine. Founder code only: awam Max mailbox is the pattern, never an import; Hub code never touched.
 E-SERIES to read first: E167, E168, E169, E171, E177, E183, E186, E187, E195, E196; the new SQL E285 stands on top of E169 and E183 (E284 stays kept for K2-21).
 
@@ -46,3 +46,10 @@ RULE 52: already ours: X25519MLKEM768 first, ML-DSA-65 signatures (Tuta says its
 
 ## HIS 06:06 WORD (27 Dec 2026): "ALL REJECTED"
 All seven cinematic designs are REJECTED. None of them is built, shown again or mixed into the founder mailbox. The preserved demo v1 is the base until he names a new direction.
+
+## IN CODE (27 Dec 2026, his 06:07 word "DEMO V1 IS APPROVED CODES LIKHO"; his 06:30 word "ONE GO MAIN BANA HAI ... DEMO KE CODES GATES KO DO, WEBSEARCH KA SAB KUCH GATES KO DO")
+- SQL: docs/cursor-work/sql/E285_founder_mail_clean_folders.sql (920 lines, one statement install; source docs/cursor-work/sql-src/) and CHECK_E285.sql (15 rows). New arrival door fmail_deliver285 stores AND files in one transaction; the old doors are untouched and proven equal for the ten older folders.
+- Engine: server/founder/src/fmail_folders.rs; nine new signed doors: mail/folders, mail/folder, mail/bulk, mail/bulk/undo, mail/rule, mail/reports/sweep, mail/newsletters, mail/unsubscribe, mail/snooze.
+- Screen: founder-web/src/MailFolders.tsx, MailBulkBar.tsx, MailNewsletters.tsx, mail_folder_signs.tsx, mail_folders.ts, mail_folders_pure.ts, and the live page MailBox.tsx.
+- Scripts: expiry watch and mail certificate reports go to security@anexomail.com and carry Auto-Submitted: auto-generated.
+- DECIDED BY CLAUDE, TOLD TO HIM: (1) only OUR OWN machine mail (monitor address, automatic mail of our own domain) is filed in Reports by itself; an automatic mail of another company (a bank notice, a sign-in code, a receipt) stays in the Inbox until he says Always send to Reports, so nothing important can hide; (2) Block sends that sender's mail to Trash, read, so a wrong block loses nothing; (3) Trash is not emptied by a timer: the sentence of the demo "removed for good after 30 days" is NOT shown, because no such timer exists and a screen never promises what the code does not do; (4) Undo takes back only mails that are still where the act left them.

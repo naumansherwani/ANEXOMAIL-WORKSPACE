@@ -620,6 +620,7 @@ docs/cursor-work/sql/CHECK_E280.sql
 docs/cursor-work/sql/CHECK_E281.sql
 docs/cursor-work/sql/CHECK_E282.sql
 docs/cursor-work/sql/CHECK_E283.sql
+docs/cursor-work/sql/CHECK_E285.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql

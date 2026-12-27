@@ -14,7 +14,7 @@ union all select 'E167 every fmail_ function (doors and helpers) is service_role
                       and p.prokind = 'f' and p.prorettype <> 'trigger'::regtype
                       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))), 5
 union all select 'E167 policy row exists and every number is in range', (select count(*) from public.fmail_policy where id = 1) = 1, 6
-union all select 'E167 every mailbox has its nine system folders', not exists (select 1 from public.fmail_mailboxes m where (select count(*) from public.fmail_folders f where f.mailbox_id = m.id and f.kind <> 'custom') <> 9), 7
+union all select 'E167 every mailbox has at least its nine system folders', not exists (select 1 from public.fmail_mailboxes m where (select count(*) from public.fmail_folders f where f.mailbox_id = m.id and f.kind <> 'custom') < 9), 7
 union all select 'E167 ledger and draft versions are append-only (update / delete triggers present)',
        (select count(*) from pg_trigger where tgrelid in ('public.fmail_ledger'::regclass, 'public.fmail_draft_versions'::regclass) and tgname like '%\_ro%' and not tgisinternal) = 4, 8
 ) t order by ord;

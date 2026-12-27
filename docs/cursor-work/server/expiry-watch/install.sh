@@ -41,7 +41,7 @@ if [ ! -f /etc/anexomail/expiry-watch.env ]; then
 ENVEOF
   chmod 640 /etc/anexomail/expiry-watch.env
 fi
-[ -f /etc/anexomail/alert.env ] || printf '# Founder inbox par alert HAMESHA jata hai.\n# Bahar ke email par bhi chahiye to: ALERT_TO="aap@gmail.com"\n' >/etc/anexomail/alert.env
+[ -f /etc/anexomail/alert.env ] || printf '# Report security@anexomail.com par HAMESHA jati hai.\n# Bahar ke email par bhi chahiye to: ALERT_TO="aap@gmail.com"\n' >/etc/anexomail/alert.env
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
   systemctl daemon-reload
   systemctl enable --now anexomail-expiry-watch.timer >/dev/null 2>&1 || echo "WARN: timer enable nahi hua"
@@ -49,7 +49,7 @@ else
   echo "WARN: systemd nahi mila — timer nahi laga (script haath se chala sakte hain)"
 fi
 
-echo "== 2) abhi ek baar poora check + pehla report email (founder inbox)"
+echo "== 2) abhi ek baar poora check + pehla report email (security@anexomail.com)"
 "$BIN" --test-alert >/tmp/.aew.run 2>&1; rc=$?
 tail -3 /tmp/.aew.run | cut -c1-200 | sed 's/^/   /'; rm -f /tmp/.aew.run
 echo "   exit code: $rc  (0 = sab theek ya sirf unknown; 1 = kuch warn/crit)"
@@ -71,5 +71,5 @@ sleep 3
 echo " -- Postfix ne email ka kya kiya (mail.log):"
 grep -h "monitor@anexomail.com" /var/log/mail.log 2>/dev/null | tail -2 | cut -c1-180 | sed 's/^/   /'
 grep -h "status=" /var/log/mail.log 2>/dev/null | grep "naumansherwani.founder@" | tail -2 | cut -c1-180 | sed 's/^/   /'
-echo "== 4) founder inbox mein '[ANEXOMAIL] Expiry watch chalu hai' aani chahiye. Founder dashboard par bhi tile (Rust build ke baad)."
+echo "== 4) security@anexomail.com (Hub ka Security Vault folder) mein '[ANEXOMAIL] Expiry watch chalu hai' aani chahiye. Founder dashboard par bhi tile (Rust build ke baad)."
 exit "$rc"

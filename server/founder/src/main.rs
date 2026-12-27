@@ -80,6 +80,7 @@ mod fmail_timeline;
 mod fmail_rich_ep;
 mod fmail_live;
 mod fmail_followup;
+mod fmail_folders;
 
 use axum::{Json, Router, extract::State, http::{HeaderMap, HeaderName, HeaderValue, StatusCode}, response::IntoResponse, routing::get};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as B64};
@@ -1016,6 +1017,15 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/mail/counts", get(fmail_ep::counts_ep))
         .route("/founder/v1/mail/list", get(fmail_ep::list_ep))
         .route("/founder/v1/mail/lanes", get(fmail_ep::lanes_ep))
+        .route("/founder/v1/mail/folders", get(fmail_folders::views_ep))
+        .route("/founder/v1/mail/folder", get(fmail_folders::list_ep))
+        .route("/founder/v1/mail/bulk", axum::routing::post(fmail_folders::bulk_ep))
+        .route("/founder/v1/mail/bulk/undo", axum::routing::post(fmail_folders::undo_ep))
+        .route("/founder/v1/mail/rule", axum::routing::post(fmail_folders::rule_ep))
+        .route("/founder/v1/mail/reports/sweep", axum::routing::post(fmail_folders::sweep_ep))
+        .route("/founder/v1/mail/newsletters", get(fmail_folders::newsletters_ep))
+        .route("/founder/v1/mail/unsubscribe", axum::routing::post(fmail_folders::unsubscribe_ep))
+        .route("/founder/v1/mail/snooze", axum::routing::post(fmail_folders::snooze_ep))
         .route("/founder/v1/mail/proof", get(fmail_ep::proof_ep))
         .route("/founder/v1/mail/ledger-rows", get(fmail_ep::ledger_rows_ep))
         .route("/founder/v1/mail/anchor-proof", get(fmail_ep::anchor_ep))

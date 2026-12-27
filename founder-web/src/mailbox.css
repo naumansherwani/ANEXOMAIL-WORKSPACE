@@ -322,3 +322,28 @@ html[data-motion="slow"] .mbx-compose .mc[data-fx="sent"]::after,html[data-motio
 .mbx-fu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 .mbx-fu-menu{display:flex;flex-wrap:wrap;gap:8px}
 .mx-chip.fu-due{outline:1px solid currentColor}
+
+/* CLEAN FOLDERS (his 27 Dec 2026 word: demo v1 approved): the familiar signs in the founder's own colours, choosing many mails, Reports last. Same navy and blue; nothing of another side. */
+.mbx-body{grid-template-columns:232px minmax(0,1.1fr) minmax(0,1fr)}
+.mbx-ft{display:grid;place-items:center;width:22px;flex:none}.mbx-sign{display:block;flex:none}.mbx-f .mbx-lock{opacity:.7}
+.mbx-lh{flex-wrap:wrap;gap:6px;min-height:61px;padding:8px 10px}
+.mbx-selb{display:flex;align-items:center;border-radius:10px}.mbx-cbb,.mbx-cbd,.mbx-st{display:grid;place-items:center;min-height:44px;border:0;background:transparent;color:var(--faint,#6b7384);cursor:pointer;padding:0;border-radius:10px}
+.mbx-selb .mbx-cbb{width:36px}.mbx-cbd{width:28px;color:var(--dim)}.mbx-cbb:hover,.mbx-cbd:hover:not(:disabled),.mbx-st:hover{background:var(--surf2)}.mbx-cbb:disabled,.mbx-cbd:disabled{opacity:.35;cursor:default}
+.mbx-cb{width:18px;height:18px;border:1.5px solid var(--faint,#6b7384);border-radius:5px;display:grid;place-items:center}.mbx-cb.on,.mbx-cb.mix{background:var(--mbx-ac);border-color:var(--mbx-ac);color:#04101e}
+.mbx-bulk{display:flex;align-items:center;gap:2px;flex-wrap:wrap;min-width:0}.mbx-n{font-size:13px;color:var(--mbx-ac2);font-weight:600;margin:0 6px;white-space:nowrap}
+.mbx-menu{z-index:95;min-width:170px;padding:6px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#171a22;color:#eceff4;box-shadow:0 18px 50px rgba(0,0,0,.5);font-size:14px}
+.mbx-menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 12px;border:0;background:transparent;color:inherit;font:inherit;border-radius:8px;cursor:pointer}.mbx-menu button:hover,.mbx-menu button:focus-visible{background:rgba(255,255,255,.07)}
+.mbx-ban{margin:0;padding:9px 14px;font-size:13px;line-height:1.5;color:var(--dim);background:var(--surf);border-bottom:1px solid var(--mh)}.mbx-ban .mbx-ic{display:inline-block;vertical-align:-2px}
+.mbx-ban button{border:0;background:transparent;color:var(--mbx-ac2);font-weight:600;font-size:inherit;cursor:pointer;padding:0 4px;min-height:32px}
+.mbx-txt{min-height:44px;padding:0 14px;border:1px solid var(--mh2);background:transparent;border-radius:10px;cursor:pointer;font-size:13px;color:var(--fg);white-space:nowrap}.mbx-txt:hover:not(:disabled){background:var(--surf2)}.mbx-txt:disabled{opacity:.5}
+.mbx-li{display:grid;grid-template-columns:32px 32px minmax(0,1fr);align-items:center;border:1px solid transparent;border-radius:12px}.mbx-li:hover{background:var(--surf2)}.mbx-li.on{background:var(--surf2);border-color:var(--mh2)}.mbx-li.sel{background:var(--mbx-acs);border-color:rgba(43,136,216,.35)}
+.mbx-li .mbx-r,.mbx-li .mbx-r:hover,.mbx-li .mbx-r.on{background:transparent;border-color:transparent}.mbx-li .mbx-r{padding-left:4px}
+.mbx-st.on{color:#e9b44c}.mbx-imp{color:#e9b44c;display:inline-grid;flex:none}.mbx-who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbx-av.rp{background:#1a2133}
+.mbx-sacts{display:flex;gap:8px;flex-wrap:wrap}
+.mbx-toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:85;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);padding:6px 16px;min-height:44px;border:1px solid var(--mh2);border-radius:12px;background:#1b1f29;color:#eceff4;font-size:14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.mbx-toast button{border:0;background:transparent;color:var(--mbx-ac2);font-weight:600;font-size:inherit;cursor:pointer;min-height:44px;padding:0 6px}
+.mbx-news{list-style:none;margin:0;padding:6px;display:grid;gap:2px;overflow:auto}.mbx-news li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:12px}.mbx-news li:hover{background:var(--surf2)}
+.mbx-news b,.mbx-news small{display:block;overflow:hidden;text-overflow:ellipsis}.mbx-news b{font-weight:600;font-size:14px;white-space:nowrap}.mbx-news small{color:var(--dim);font-size:12.5px}.mbx-newsa{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:1000px) and (min-width:761px){.mbx-body{grid-template-columns:64px minmax(0,1.1fr) minmax(0,1fr)}.mbx-ft{width:auto}.mbx-li .mbx-av{display:none}.mbx-li .mbx-r{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.mbx-body{grid-template-columns:minmax(0,1fr)}.mbx-toast{bottom:calc(var(--tabh,64px) + 92px + env(safe-area-inset-bottom,0px));width:max-content}.mbx-news li{grid-template-columns:minmax(0,1fr)}.mbx-news .mbx-av{display:none}.mbx-newsa{justify-content:flex-start}}
+@media (pointer:coarse){.mbx-li{grid-template-columns:44px 44px minmax(0,1fr)}.mbx-selb .mbx-cbb,.mbx-cbd{width:44px}.mbx-ban button{min-height:44px}}

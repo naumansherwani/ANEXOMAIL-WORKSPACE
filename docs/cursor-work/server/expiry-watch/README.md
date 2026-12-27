@@ -15,7 +15,7 @@ cheez ke saath na ho — isliye ek hi monitor sab dekhta hai, din mein 2 baar (0
 
 * `unknown` = check nahi ho paya (jaise DNS ne jawab nahi diya). Pehle chup rehta hai; **3 run lagataar unknown** rahe to khud
   alert banta hai — monitor ka apna andha-pan bhi chup nahi rehta.
-* Alert: sirf email (founder inbox + `/etc/anexomail/alert.env` ka `ALERT_TO`), har level (crit/warn) din mein ek baar, aur theek hone
+* Alert: sirf email (security@anexomail.com + `/etc/anexomail/alert.env` ka `ALERT_TO`), har level (crit/warn) din mein ek baar, aur theek hone
   par ek "sab theek ho gaya". Sab theek ho to khamosh.
 * Output: `/var/lib/anexomail/expiry-watch.json` — Rust `founder.expiry.watch` yahi file parhta hai (founder dashboard par "Mail TLS: N din").
   File 36 ghante se purani ho to dashboard khud "monitor chal nahi raha" dikhata hai.

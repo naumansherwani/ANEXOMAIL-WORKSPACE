@@ -1169,6 +1169,27 @@ _cfd = _P("docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-
 _cfw = re.search(r"\b(blueprint|checklist|phase|gate|SQL|Rust|Tokio|Axum|WebTransport|HTTP/3|Postgres|Supabase|Hetzner|ML-DSA|SHA-?(?:256|512)|RFC)\b", _cfd.read_text(errors="ignore"), re.I) if _cfd.exists() else None
 if _cfw:
     fail("FOUNDER CLEAN MAILBOX", f"the demo shows the backend or blueprint word '{_cfw.group(1)}'; a demo looks like the real screen")
+# his 27 Dec 2026 06:07 word "DEMO V1 IS APPROVED CODES LIKHO" and 06:30 word "DEMO KE CODES GATES KO DO, WEBSEARCH KA SAB KUCH GATES KO DO": the approved page stays byte for byte, the web search
+# list stays in the checklist, the screen keeps his folder order and its test, and no line that is in code may go back to planned.
+_cfp = _P("docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-V1-PRESERVE-27DEC.html")
+import hashlib as _cfh
+if not _cfp.exists() or _cfh.sha256(_cfp.read_bytes()).hexdigest() != "61b9ca0c5be0bb3a5650454c409bae364b6396a7bdf204121a64223e22ecd4a2":
+    fail("FOUNDER CLEAN MAILBOX", "the approved demo v1 must stay exactly as he approved it")
+if "## WEB SEARCH (27 Dec 2026): 23 searches, 59 pages opened" not in _cft or "RFC 9979" not in _cft or "DEMO V1 IS APPROVED CODES LIKHO" not in _cft:
+    fail("FOUNDER CLEAN MAILBOX", "the web search list and his approval words must stay in the checklist")
+_cfo = _P("founder-web/src/mail_folders_pure.ts").read_text(errors="ignore") if _P("founder-web/src/mail_folders_pure.ts").exists() else ""
+_cfk = re.findall(r'key: "([a-z]+)", label: "', _cfo.split("export type Kind")[0])
+if _cfk != "inbox starred snoozed sent drafts important scheduled all spam trash reports quarantine vault".split() or "equals the list in the database" not in (_P("founder-web/src/mail_folders_pure.test.ts").read_text(errors="ignore") if _P("founder-web/src/mail_folders_pure.test.ts").exists() else ""):
+    fail("FOUNDER CLEAN MAILBOX", f"the founder folder list is {_cfk}; his order is Inbox to Trash, Reports last, then Quarantine and Vault, and its test against the database must stay")
+if re.search(r"(?i)purchases|manage subscriptions", _cfo):
+    fail("FOUNDER CLEAN MAILBOX", "Purchases and Manage subscriptions are not in the founder mailbox (his photo)")
+for _n in range(1, 17):
+    _m = re.search(r'"id":\s*"BL-FOUNDER-CF-%d",.*?"status":\s*"([a-z]+)"' % _n, _cfg, re.S)
+    if not _m or _m.group(1) != "ok":
+        fail("FOUNDER CLEAN MAILBOX", f"CF-{_n} is in code since 27 Dec 2026 and may not go back to planned")
+for _sf2, _bad2 in (("founder-web/src/MailFolders.tsx", "components/app/mail"), ("founder-web/src/mail_folder_signs.tsx", "MailFolderSigns"), ("server/founder/src/fmail_folders.rs", "server/rust")):
+    if _P(_sf2).exists() and _bad2 in _P(_sf2).read_text(errors="ignore"):
+        fail("FOUNDER CLEAN MAILBOX", f"{_sf2} reaches into awam code ({_bad2}); founder and awam are never mixed")
 # ANEXOCHAT SKY CLOCK (his 27 Dec 2026 06:09 word, STANDING): the design he chose for ANEXOChat stays as it is until P11.
 _sky = "docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-SKY-CLOCK-DESIGN-PRESERVE-27DEC.html"
 try:

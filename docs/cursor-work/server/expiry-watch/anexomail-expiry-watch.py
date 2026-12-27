@@ -12,7 +12,7 @@ monitor SAB kuch dekhta hai, din mein 2 baar (systemd timer), aur founder ko ema
   spf / dmarc / mx / ptr   mail domain ka DNS haal (kisi ne record chupke se hata diya?)
 
 Output: /var/lib/anexomail/expiry-watch.json  (Rust `founder.expiry.watch` yahi file parhta hai).
-Alert: sirf email (founder inbox + /etc/anexomail/alert.env ka ALERT_TO), har level din mein ek hi baar; theek hone
+Alert: sirf email (security@anexomail.com + /etc/anexomail/alert.env ka ALERT_TO), har level din mein ek hi baar; theek hone
 par ek "all clear". Jo cheez baar baar "check nahi ho pa rahi" (unknown) wo 3 run baad khud alert banti hai —
 yaani monitor ka apna andha-pan bhi chup nahi rehta.
 
@@ -80,7 +80,8 @@ OUT_FILE = os.path.join(STATE_DIR, "expiry-watch.json")
 STATE_FILE = os.path.join(STATE_DIR, "expiry-watch-state.json")
 MAILHOST = cfg("MAILHOST", "mail.anexomail.com")
 MAIL_DOMAIN = cfg("MAIL_DOMAIN", "anexomail.com")
-FOUNDER_INBOX = cfg("FOUNDER_INBOX", "naumansherwani.founder@anexomail.com")
+# CF-16 (his 27 Dec 2026 word): a machine report belongs to the security mailbox, not to the founder Inbox. The old name FOUNDER_INBOX still works for a server that sets it.
+FOUNDER_INBOX = cfg("REPORT_TO", cfg("FOUNDER_INBOX", "security@anexomail.com"))
 ALERT_TO = cfg("ALERT_TO", "")
 SENDMAIL = cfg("WATCH_SENDMAIL", "/usr/sbin/sendmail")
 CADDYFILE = cfg("WATCH_CADDYFILE", "/etc/caddy/Caddyfile")
@@ -682,6 +683,8 @@ def send_mail(subject, body):
     to = [x for x in re.split(r"[,\s]+", FOUNDER_INBOX + " " + ALERT_TO) if x]
     msg = EmailMessage()
     msg["From"] = "ANEXOMAIL Monitor <monitor@anexomail.com>"
+    msg["Auto-Submitted"] = "auto-generated"   # RFC 3834: a machine wrote this; a mailbox files it under Reports and never answers it
+    msg["X-Auto-Response-Suppress"] = "All"
     msg["To"] = ", ".join(to)
     msg["Subject"] = subject
     msg["Date"] = datetime.datetime.now(datetime.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")

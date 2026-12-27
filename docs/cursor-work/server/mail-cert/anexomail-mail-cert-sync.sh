@@ -28,7 +28,8 @@ STATE_DIR="${STATE_DIR:-/var/lib/anexomail}"
 ALERT_ENV="${ALERT_ENV:-/etc/anexomail/alert.env}"
 WARN_DAYS="${WARN_DAYS:-21}"
 URGENT_DAYS="${URGENT_DAYS:-7}"
-FOUNDER_INBOX="${FOUNDER_INBOX:-naumansherwani.founder@anexomail.com}"
+# CF-16 (his 27 Dec 2026 word): a machine report belongs to the security mailbox, not to the founder Inbox.
+FOUNDER_INBOX="${REPORT_TO:-${FOUNDER_INBOX:-security@anexomail.com}}"
 SENDMAIL="${SENDMAIL:-/usr/sbin/sendmail}"
 CADDY_ROOTS="${CADDY_ROOTS:-/var/lib/caddy/.local/share/caddy /root/.local/share/caddy /home/caddy/.local/share/caddy}"
 RELOAD_CMD="${RELOAD_CMD:-postfix reload; doveadm reload}"
@@ -91,7 +92,7 @@ send_alert() { # level subject body — same level din mein ek hi baar (FORCE_AL
   fi
   log "ALERT[$level] $subj"
   to="$(echo "$FOUNDER_INBOX $ALERT_TO" | tr -s ' ' ',' | sed 's/^,//; s/,$//; s/,/, /g')"
-  if printf 'From: ANEXOMAIL Monitor <monitor@anexomail.com>\nTo: %s\nSubject: %s\nDate: %s\nX-Priority: 1\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\n\n%s\n' \
+  if printf 'From: ANEXOMAIL Monitor <monitor@anexomail.com>\nTo: %s\nSubject: %s\nDate: %s\nAuto-Submitted: auto-generated\nX-Auto-Response-Suppress: All\nX-Priority: 1\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\n\n%s\n' \
     "$to" "$subj" "$(date -R)" "$body" | "$SENDMAIL" -t -f monitor@anexomail.com; then
     echo "$TODAY" >"$day_file"
   else

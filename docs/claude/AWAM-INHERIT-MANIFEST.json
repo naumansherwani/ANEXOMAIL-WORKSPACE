@@ -1,12 +1,12 @@
 {
  "note": "AWAM INHERITS (founder 16 Nov 2026): same mailbox UI for Business Premium + Business MAX; change a file only with this manifest in the same commit",
  "files": {
-  "founder-web/src/mailbox_pure.ts": "8ab06f79e019b19acf49e1fe1c145aec15d115afe2640cb259b56ba7352489bf",
+  "founder-web/src/mailbox_pure.ts": "02378fea76f34aabf473a0ea0c4fc678965b363bbfeb0101ba36ffa7f8b25f06",
   "founder-web/src/mailbox_pure.test.ts": "34312e85d0f71efbbabef71157361f1226ffa13a5a533a7065b62ef214100350",
-  "founder-web/src/mailbox_icons.tsx": "437aa30eea28b7413e957d095096fb14d19fa78e2600ae1535cebc35e1190405",
-  "founder-web/src/mailbox.css": "ecd31e1606ee03e5929884e20e4018767c39f99abc174b04121ac52e98465e1b",
-  "founder-web/src/MailBox.tsx": "909fd3aac7192305d20ad2e62265fcf3273551b6c9ec7ed0e93133590d5f9081",
-  "founder-web/src/mail_pure.ts": "ded4b719456698375759b7d9de5d218805386f07e571dc4e3f69108c29367026",
+  "founder-web/src/mailbox_icons.tsx": "a1d3a5ba5d4a802c89c9249b4117b31805f6da4b44bd889be3b4a760182f0658",
+  "founder-web/src/mailbox.css": "3981ab7a7a25afca129bfdc7c310d836c85b1014872230021c68237df887b53c",
+  "founder-web/src/MailBox.tsx": "ce93cffad4655073100a5fd8da3e474c6dea262d7f796e6d708e3709a81c260f",
+  "founder-web/src/mail_pure.ts": "9c112fef062274f65d90773c6d0ff6e54418b7b57098a3e8e7df12c5c451f56c",
   "founder-web/src/MailCompose.tsx": "51f7adc5a6e24dc53d3074fa1d7b170b0338e9961eaf85e25eb38817bb3c958a"
  }
 }

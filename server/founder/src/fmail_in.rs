@@ -246,14 +246,17 @@ impl Live {
         crate::fmail_perf::record("seal", "ok", sz, t_seal);
         let t_commit = std::time::Instant::now();
         let opt = |b: &Option<[u8; 32]>| b.as_ref().map(|x| Value::String(bytea(x))).unwrap_or(Value::Null);
-        let out = self.sb.rpc_msg("fmail_deliver_inbound", json!({
+        let mail = json!({
             "p_mailbox": r.mailbox_id, "p_folder_kind": folder_for(scan), "p_seal_mode": r.seal_mode,
             "p_sealed_body": bytea(&sealed.sealed_body), "p_sealed_meta": bytea(&sealed.sealed_meta), "p_nonce_body": bytea(&sealed.nonce_body), "p_nonce_meta": bytea(&sealed.nonce_meta),
             "p_key_id": sealed.key_id, "p_key_wrap": bytea(&sealed.key_wrap), "p_aad_hash": bytea(&sealed.aad_hash),
             "p_msgid_blind": bytea(&sealed.msgid_blind), "p_parent_blind": opt(&sealed.parent_blind), "p_subject_blind": bytea(&sealed.subject_blind), "p_sender_blind": opt(&sealed.sender_blind),
             "p_sender_domain": sealed.sender_domain, "p_size": raw.len() as i64, "p_spf": "none", "p_dkim": "none", "p_dmarc": "none", "p_arc": "none",
             "p_lookalike": false, "p_spam": Value::Null, "p_tls": Value::Null,
-        })).await.map_err(|(c, m)| { crate::fmail_perf::record("commit", "error", sz, t_commit); format!("database {c}: {m}") })?;
+        });
+        // CF (27 Dec 2026): E285 stores the mail AND files it (his own sender rule, our own machine reports) in one transaction, so a report never flashes in the Inbox. Before E285 is installed the old door still stores it.
+        let facts = crate::fmail_folders::facts(&self.master, &r.mailbox_id, raw, &s.from_addr);
+        let out = match self.sb.rpc_msg("fmail_deliver285", json!({"p_mail": mail, "p_facts": facts})).await { Err((404, _)) => self.sb.rpc_msg("fmail_deliver_inbound", mail).await, x => x }.map_err(|(c, m)| { crate::fmail_perf::record("commit", "error", sz, t_commit); format!("database {c}: {m}") })?;
         crate::fmail_perf::record("commit", if folder_for(scan) == "inbox" { "ok" } else { "quarantine" }, sz, t_commit);
         if out["stored"] != true {
             // a duplicate is fine (the mail is already stored); a full or locked mailbox is a temporary no
@@ -271,7 +274,7 @@ impl Live {
             let ok = match v.verify(raw, mail_from).await {
                 Some((ev, sigs)) => {
                     // QC1b: a personal, clean, DMARC-passing mail in the inbox counts its sender in the sealed address book (never bulk, never a display-name spoof, never his own domain); errors are only logged
-                    if folder_for(scan) == "inbox" && crate::fmail_book::received_ok(scan, &ev, raw) && !s.from_addr.is_empty() {
+                    if folder_for(scan) == "inbox" && !matches!(out["folder"].as_str(), Some("trash" | "reports")) && crate::fmail_book::received_ok(scan, &ev, raw) && !s.from_addr.is_empty() {
                         if let Some(owner) = crate::fmail_book::owner_of(&self.sb, &r.mailbox_id).await {
                             crate::fmail_book::touch(&self.sb, &self.master, &owner, &r.mailbox_id, &r.addr, &r.key_id, "received", mid, &s.from_addr, &s.from_name).await;
                             dtls_real_received(&self.sb, &self.master, &owner, &r.mailbox_id, &r.key_id, &s.from_addr, raw).await;

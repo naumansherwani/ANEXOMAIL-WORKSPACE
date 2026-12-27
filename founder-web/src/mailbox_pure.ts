@@ -76,6 +76,7 @@ export function freshRows(before: Row[], after: Row[], max = 3): Row[] {
 /** The text of the arrival pill: who and what, or the honest plain words for a sealed row (no content leaks). */
 export function arrivalLine(r: Row): { who: string; what: string } {
   if (r.gated) return { who: r.folder === "quarantine" ? "Quarantined message" : "Confidential thread", what: "needs your key to open" };
+  if (!r.broken && !r.sum && r.seal_mode === "recipient_pq") return { who: "A message arrived", what: r.nokey ? "its key is not on this device" : "touch your key to see it" };
   if (r.broken || !r.sum) return { who: "A message arrived", what: "it does not verify and is kept, not shown" };
   return { who: r.sum.from_name || r.sum.from || "Unknown sender", what: r.sum.subject || "(no subject)" };
 }
