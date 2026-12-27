@@ -19,6 +19,25 @@ const HIS = [
   "ANEXOMAIL was written from scratch around one idea: a conversation is a piece of work, and work should end. Not be archived. Not be starred. Ended with verifiable proof, hard boundaries, and exit rights you never have to ask permission for.",
   "Others are still building their empires inside somebody else\u2019s inbox. We built the sovereign standard backed by three decades of lessons, first-principles engineering, and code you don't have to rent.",
 ];
+// His 28 Dec 2026 02:28 PKT order: "sirf yeh ek ek line about main dalo gates ko mera hukam hai". THE FOUNDER VISION, every line word for word.
+const VISION = [
+  "The Founder Vision", "Who is behind it",
+  "I built ANEXOMAIL because business communication should belong to the organizations that depend on it\u2014not to the platforms that host it.",
+  "For more than three decades, business email has operated like rented territory. A company owns its name, builds its reputation, and accumulates decades of critical history, yet its messages, cryptographic keys, audit trails, and exit rights remain hostage to someone else's terms.",
+  "I am here to end rented communication.",
+  "ANEXOMAIL is engineered and operated by a small, self-funded team. There are no venture investors waiting for an exit and no hidden data business subsidizing the price. Incentives decide everything: a company built to sell out will eventually monetize your dependency. A company sustained purely by its customers has to earn every single renewal.",
+  "Our infrastructure runs on dedicated hardware in the EU under our direct stewardship\u2014never white-labeled capacity resold behind an invoice. When something breaks, you do not reach a script. There is no tier-one shield and no ticket graveyard; the minds that architected the kernel own the failure.",
+  "I do not ask for blind trust. We write the law into the code. As I believe, security should be proven by design, not promised in prose. Rather than asking for trust on faith, we enforce key constraints through cryptography, system boundaries, and hash verification that can be independently checked.",
+  "Every answer is verified by a Rust WebAssembly kernel inside your own browser before it renders. WebTransport is locked to post-quantum standards. Audit records prove what happened without exposing who you are. And our rule on ownership is absolute: you should be able to take your data with you at any time, and when you choose to erase it, delete means delete. No quiet shadow archives. No retained leverage.",
+  "Beneath the cryptography, the interface itself is built as a cinematic living workspace\u2014time-aware, subtly illuminated, and designed to respond to your day rather than feel like another static inbox.",
+  "Honesty also means refusing to stage perfection. When a component is degraded, our status page says so plainly. When an operation fails, you see the failure\u2014not a polite illusion. When a future tool consumes credits, you see the exact cost before it runs.",
+  "The product will keep evolving. The principles will not. I say it plainly, and I always will: I build ANEXOMAIL, but you own it.",
+  "One more system is in development: ANEXOMAIL AI is coming soon. It will operate behind its own separate boundary and is not yet open. We would rather ship something earned than an unfinished promise. Your email plan does not depend on it and does not include it.",
+  "Built for freedom. Designed for control. Owned by you.",
+  "I am not building just another inbox. I am building a new relationship between people, technology, and ownership.",
+  "The future is yours to shape. Yours to control.",
+  "Muhammad Nauman Sherwani", "Founder &amp; Chairman, ANEXOMAIL",
+];
 describe("About top, his words", () => {
   test("every sentence is on the page word for word", () => { for (const s of HIS) expect(src.includes(s) ? "" : s).toBe(""); });
   test("the old top lines are gone and UK is out of the founder note", () => {
@@ -27,5 +46,11 @@ describe("About top, his words", () => {
     expect(src.includes("dedicated hardware in the EU under our direct stewardship")).toBe(true);
     // his 26 Dec 2026 09:37 word: "LV-14 Core Engine" becomes "Zero-Trust Sovereign Vault Engine", everything else intact
     expect(src.includes("LV-14 Core Engine")).toBe(false);
+  });
+  test("the founder vision is on the page word for word, in his order, and the older wording is gone", () => {
+    const flat = src.replace(/\u2014/g, "\u2014");
+    let at = -1;
+    for (const line of VISION) { const i = flat.indexOf(line, at + 1); expect(i > at ? "" : line).toBe(""); at = i; }
+    for (const old of ["We are here to end rented communication.", "We do not ask for blind trust.", "A note from the founder", "our status page should say so plainly", "We are not building just another inbox."]) expect(src.includes(old)).toBe(false);
   });
 });

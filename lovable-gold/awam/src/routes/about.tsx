@@ -304,9 +304,9 @@ function AboutPage() {
 
         <section className="ax-container pb-16">
           <div className="ax-plane rounded-3xl p-8 md:p-10">
-            <p className="ax-eyebrow">A note from the founder</p>
+            <p className="ax-eyebrow">The Founder Vision</p>
             <h2 className="mt-4 text-2xl text-foreground md:text-3xl">Who is behind it</h2>
-            {/* His founder note, word for word (his 25 Dec 2026 09:10 word: "MERA MSG FOUNDER WALA ABOUT MAN JAYE GA"); "UK" removed by his 26 Dec 2026 08:56 word ("IS MAIN UK KHATHAM KERO"). */}
+            {/* THE FOUNDER VISION, word for word (his 28 Dec 2026 02:28 word: "sirf yeh ek ek line about main dalo gates ko mera hukam hai"); it replaces his 25 Dec note. */}
             <div className="mt-6 max-w-2xl space-y-4 text-sm leading-relaxed text-muted-foreground">
               <p className="text-base leading-relaxed text-foreground">
                 {"I built ANEXOMAIL because business communication should belong to the organizations that depend on it—not to the platforms that host it."}
@@ -315,25 +315,25 @@ function AboutPage() {
                 {"For more than three decades, business email has operated like rented territory. A company owns its name, builds its reputation, and accumulates decades of critical history, yet its messages, cryptographic keys, audit trails, and exit rights remain hostage to someone else's terms."}
               </p>
               <p className="text-base font-semibold text-foreground">
-                {"We are here to end rented communication."}
+                {"I am here to end rented communication."}
               </p>
               <p>
                 {"ANEXOMAIL is engineered and operated by a small, self-funded team. There are no venture investors waiting for an exit and no hidden data business subsidizing the price. Incentives decide everything: a company built to sell out will eventually monetize your dependency. A company sustained purely by its customers has to earn every single renewal."}
               </p>
               <p>
-                {"Our infrastructure runs on dedicated hardware in the EU under our direct stewardship, and never white-labeled capacity resold behind an invoice. When something breaks, you do not reach a script. When something breaks, there is no tier-one shield and no ticket graveyard; the minds that architected the kernel own the failure."}
+                {"Our infrastructure runs on dedicated hardware in the EU under our direct stewardship—never white-labeled capacity resold behind an invoice. When something breaks, you do not reach a script. There is no tier-one shield and no ticket graveyard; the minds that architected the kernel own the failure."}
               </p>
               <p>
-                {"We do not ask for blind trust. We write the law into the code. As I believe, security should be proven by design, not promised in prose. Rather than asking for trust on faith, we enforce key constraints through cryptography, system boundaries, and hash verification that can be independently checked."}
+                {"I do not ask for blind trust. We write the law into the code. As I believe, security should be proven by design, not promised in prose. Rather than asking for trust on faith, we enforce key constraints through cryptography, system boundaries, and hash verification that can be independently checked."}
               </p>
               <p>
                 {"Every answer is verified by a Rust WebAssembly kernel inside your own browser before it renders. WebTransport is locked to post-quantum standards. Audit records prove what happened without exposing who you are. And our rule on ownership is absolute: you should be able to take your data with you at any time, and when you choose to erase it, delete means delete. No quiet shadow archives. No retained leverage."}
               </p>
               <p>
-                {"And beneath the cryptography, the interface itself is built as a cinematic living workspace—time-aware, subtly illuminated, and designed to respond to your day rather than feel like another static inbox."}
+                {"Beneath the cryptography, the interface itself is built as a cinematic living workspace—time-aware, subtly illuminated, and designed to respond to your day rather than feel like another static inbox."}
               </p>
               <p>
-                {"Honesty also means refusing to stage perfection. When a component is degraded, our status page should say so plainly. When an operation fails, you should see the failure—not a polite illusion. When a future tool consumes credits, you should see the exact cost before it runs."}
+                {"Honesty also means refusing to stage perfection. When a component is degraded, our status page says so plainly. When an operation fails, you see the failure—not a polite illusion. When a future tool consumes credits, you see the exact cost before it runs."}
               </p>
               <p className="text-base font-semibold text-foreground">
                 {"The product will keep evolving. The principles will not. I say it plainly, and I always will: I build ANEXOMAIL, but you own it."}
@@ -345,7 +345,7 @@ function AboutPage() {
                 {"Built for freedom. Designed for control. Owned by you."}
               </p>
               <p>
-                {"We are not building just another inbox. We are building a new relationship between people, technology, and ownership."}
+                {"I am not building just another inbox. I am building a new relationship between people, technology, and ownership."}
               </p>
               <p className="text-base font-semibold text-foreground">
                 {"The future is yours to shape. Yours to control."}

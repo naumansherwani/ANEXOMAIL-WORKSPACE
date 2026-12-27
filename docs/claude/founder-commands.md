@@ -12,3 +12,6 @@ docs/cursor-work/server/rules-gate.py | 26 Dec 2026 | HIS WORD: "GATES CHAIMAN K
 - 26 Dec 2026 08:13 PKT, his verbatim order for the footer Data line (PostgreSQL 16 -> 17): "SUPABASE MAIN POSTGRES 17 KI UPDATE AYE THI MAINAY UPDATE LATEST VERSION PE KIYA HAI. YEH UPDATE FOOTER PE BHI KERO"
 - 26 Dec 2026 08:56 PKT, his verbatim order for the About top (and "IS MAIN UK KHATHAM KERO" for the founder note): "FAISLA DIYA HAI. ABOUT KE TOP PE YEH AYE GA EK WORD BHI KAAM NAHI HOGA GATES CHAIRMAN KA ORDER HAI SMAJAHY"
 - 26 Dec 2026 09:37 PKT, his verbatim order for the About technology line: "YEH ABOUT MAIN IS LINE KO REPLACE KERO  LV-14 Core Engine KO IS LINE SE YEH NEW LINE LIKHO, Zero-Trust Sovereign Vault Engine BAKI SAB INTACT GATES CHAIRMAN YANI MERA HUKAM HAI ORDER MAANO"
+
+## 28 Dec 2026 02:28 PKT, About page (verbatim)
+"sirf yeh ek ek line about main dalo gates ko mera hukam hai. sirf is ki web install chaiye hai about page main yeh likkho" : THE FOUNDER VISION text, word for word, in src/routes/about.tsx (section Who is behind it); test src/lib/about-words.test.ts.
