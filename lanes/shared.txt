@@ -336,6 +336,8 @@ admin-desk/demo/HUB-MAILBOX-DEMO-V2-PRESERVE-27DEC.html
 admin-desk/demo/HUB-MAILBOX-DEMO-V3-27DEC.html
 admin-desk/demo/HUB-MAILBOX-DEMO-V3-PRESERVE-27DEC.html
 admin-desk/demo/HUB-MAILBOX-DEMO-V4-27DEC.html
+admin-desk/demo/HUB-MAILBOX-DEMO-V4-PRESERVE-27DEC.html
+admin-desk/demo/HUB-MAILBOX-DEMO-V5-27DEC.html
 admin-desk/demo/HUB-MAILBOX-GLASS-DESIGN-LOCKED-27DEC.html
 admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
