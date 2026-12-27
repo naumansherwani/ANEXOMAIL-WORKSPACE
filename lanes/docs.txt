@@ -826,6 +826,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-GLASS-DEMO-
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-JOINED-STATEMENT-DEMO-V5-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-JOINED-STATEMENT-DEMO-V5-APPROVED-PRESERVE-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-SEARCH-GLOW-DEMO-V7-27DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-SEARCH-GLOW-DEMO-V7-APPROVED-PRESERVE-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-SEARCH-IN-BAND-DEMO-V6-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-SEARCH-IN-BAND-DEMO-V6-APPROVED-PRESERVE-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-STATEMENT-GLASS-DEMO-V4-27DEC.html
@@ -840,6 +841,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-25DE
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-V1-PRESERVE-25DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-KEY-COPY-CARD-DEMO-V2-APPROVED-PRESERVE-26DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-M5-MANAGED-MOVEIN-CARD-DEMO-21DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/HUB-MAILBOX-DEMO-V1-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-MAILBOX-GLASS-DESIGN-LOCKED-27DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html

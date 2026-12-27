@@ -7,3 +7,6 @@ His words: "YEH COLOURS MAILBOX STYLE KA DEMO HUB KE LIYE RAKHO"; "YEH V4 KE COL
 
 ## Reserved for the Hub from founder demo V6 (his 27 Dec 08:58 word)
 The V6 New mail button colours (135deg #4a76c4 to #6d5bd0, shadow rgba(109,91,208,.3)) go to the Hub, from FOUNDER-MAILBOX-SEARCH-IN-BAND-DEMO-V6-APPROVED-PRESERVE-27DEC.html. Copy, never import; founder and Hub never mixed.
+
+## Hub mailbox demo V1 (his 27 Dec 09:09 word "HUB KA DEMO BANAO YEH DEMO 6 LO NEW MAIL WALA COLORS BAKI HUB KA ORIGINAL COLOURS")
+HUB-MAILBOX-DEMO-V1-27DEC.html = the founder V6 layout (search in the band, folding folders, scroll glow, sidebar edge light) in the locked Hub navy glass colours above, with the V6 New mail button, the Hub sidebar groups and Hub words (Administrator, Resolution Hub). Demo only; no Hub screen changed; Hub freeze rules apply when it is built.
