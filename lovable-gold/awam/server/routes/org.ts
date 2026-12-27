@@ -163,14 +163,21 @@ org.get("/org/overview", guard(async (_req, res, c) => {
   const anomalies = await safe<any[]>(() => admin.from("org_anomalies").select("id,state").eq("org_id", c.org_id), []);
   const o: any = await orgRowById(c.org_id);
   const active = members.filter((m) => (m.status ?? "active") === "active");
-  const mfaOn = active.filter((m) => m.mfa === true).length;
+  // 27 Dec 2026: the same rule as the Rust engine (orgx_core overview_score): the 55 points go to people who sign in with a passkey,
+  // never to a second factor (awam has none, his 10 Nov word), and a company where nothing was measured shows 0 (his 13 Dec word).
+  const ids = active.map((m) => String(m.user_id ?? "")).filter((u) => /^[0-9a-f-]{36}$/i.test(u));
+  const keyRows = ids.length
+    ? await safe<any[]>(() => admin.from("webauthn_credentials").select("user_id").in("user_id", ids.slice(0, 1000)), [])
+    : [];
+  const withKey = new Set(keyRows.map((r) => String(r.user_id)));
+  const passkeyOn = ids.filter((u) => withKey.has(u)).length;
   const dnsGreen = proof.length ? proof.every((p) => p.state === "ok") : null;
   const openRisks = anomalies.filter((a) => a.state === "open").length;
-  const score = active.length
-    ? Math.round(
-        (mfaOn / active.length) * 55 + (dnsGreen ? 30 : dnsGreen === false ? 5 : 15) + (openRisks ? 0 : 15),
-      )
-    : null;
+  const score = !active.length
+    ? null
+    : passkeyOn === 0 && dnsGreen === null
+      ? 0
+      : Math.round((passkeyOn / active.length) * 55 + (dnsGreen ? 30 : dnsGreen === false ? 5 : 0) + (openRisks ? 0 : 15));
   res.json({
     name: o.name ?? "ANEXOMAIL Workspace",
     primary_domain: o.primary_domain ?? o.domain ?? null,

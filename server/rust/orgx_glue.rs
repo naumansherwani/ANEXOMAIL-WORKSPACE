@@ -287,10 +287,21 @@ async fn overview(c: &Ctx) -> Resp {
         }
     };
     let active: Vec<&Value> = members.iter().filter(|m| status_of(m) == "active").collect();
-    let mfa_on = active.iter().filter(|m| m.get("mfa").and_then(|x| x.as_bool()) == Some(true)).count();
+    // Loophole closed 27 Dec 2026 (his 10 Nov word: awam has NO 2FA at all, and his 27 Dec 21:53 "SAB PE HAAN HAI"): the score gave 55 of its
+    // 100 points to a second factor that no awam customer can ever turn on, so no company could pass 45. The same 55 points now go to the
+    // share of active people who sign in with a passkey (E269 passkey-only sign-in), read from webauthn_credentials in pieces of 150.
+    let ids: Vec<String> = active.iter().map(|m| st(m, "user_id")).filter(|u| oc::is_uuid(u)).collect();
+    let mut with_passkey: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for chunk in ids.chunks(150) {
+        let q = format!("webauthn_credentials?select=user_id&user_id=in.({})", chunk.join(","));
+        for r in sel(&q).await {
+            with_passkey.insert(st(&r, "user_id"));
+        }
+    }
+    let passkey_on = ids.iter().filter(|u| with_passkey.contains(*u)).count();
     let dns_green = if proof.is_empty() { None } else { Some(proof.iter().all(|p| st(p, "state") == "ok")) };
     let open_risks = anomalies.iter().filter(|a| st(a, "state") == "open").count();
-    let score = oc::overview_score(active.len(), mfa_on, dns_green, open_risks);
+    let score = oc::overview_score(active.len(), passkey_on, dns_green, open_risks);
     // E237 (his 13 Dec 2026 word: only his note counts): the seats of a company are the seat cap of ITS package (his table: Business 60, Business Pro 570,
     // Business Premium 7000, Business Max unlimited on the card), never the number of people already in it. organisations has no seats column, so the page showed 1/1.
     // Before E237 is installed the old way stays (a seats column if one exists, else the active count).

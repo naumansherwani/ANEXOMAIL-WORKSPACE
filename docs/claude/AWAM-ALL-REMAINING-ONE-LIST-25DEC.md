@@ -16,15 +16,15 @@ turn (P11) by his word and is not counted as a surprise.
 | S3 | "Kernel har jawab jaanchta hai" har jawab par nahi | Signed: dashboard, org, mail, calendar, crm, work, people, analytics, team, security, contacts, workspace, storage, companies, search, file, session, me, settings, sign-in doors, 5 billing doors, movein. Bina signature: booking, account, caldav, signx, emoji, commit, locale, appeal, support, status, perf, aur baqi billing doors (state, invoices, methods, portal, intent, changePlan, tax) | K11 ke saath |
 | S4 | IETF WIMSE | Sirf do engines ke beech checkout call par, aur woh bhi observe mode mein (sirf likhta hai, rokta nahi) | K11 ke baad |
 | S5 | 100% transfer par slow-down | Meter live hai; 100% par bari files dheemi karna attach_glue.rs mein hai jo CORE FREEZE hai | Aap ki unfreeze line |
-| S6 | Lock wali mail device par kholna (N2) | Code install hai, live kabhi nahi dekha, kyun ke test account ke paas verified domain par company mailbox nahi | Pehli asli company mailbox par |
+| S6 | Lock wali mail device par kholna (N2) (REMINDER, his 27 Dec 21:53 word: rokta nahi) | Code install hai, live kabhi nahi dekha, kyun ke test account ke paas verified domain par company mailbox nahi | Pehli asli company mailbox par |
 
 ## B. Chhoti screen ki baatein jo khuli hain = 3
 
 | No. | Kya | Kis par ruka |
 |---|---|---|
-| S7 | O-65: seat "held" ho to invite par saada jumla nahi, general error aata hai | Claude ka chhota kaam (P7.3 ke saath) |
-| S8 | O-50: Outbox ka jumla "until the server confirms delivery" | CORE FREEZE, aap ka lafz |
-| S9 | O-52: Security centre ka score 100 se shuru hota hai | Aap ka faisla |
+| S7 | O-65: seat "held" ho to invite par saada jumla nahi, general error aata hai | IN CODE 27 Dec 2026 22:0x (team_core seat_refusal), install baqi |
+| S8 | O-50: Outbox ka jumla "until the server confirms delivery" | IN CODE 27 Dec 2026 22:0x by his unfreeze haan, refrozen; install baqi |
+| S9 | O-52: Security centre ka score 100 se shuru hota hai | IN CODE 27 Dec 2026 22:0x: score 0 se kamaya jata hai; install baqi |
 
 ## C. Sirf aap ke haath = 4
 Firefox aur Safari ki look; aap ki apni 390/820 looks; Storage Box ke automatic snapshots (0 of 10); test account par passkey ka step (O-14, aap ka faisla).

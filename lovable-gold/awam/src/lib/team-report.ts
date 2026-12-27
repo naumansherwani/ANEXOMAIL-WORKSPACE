@@ -18,6 +18,8 @@ export type InviteResult = {
   over_cap?: number;
   /** valid new invitations not created because the plan has no free seat for them */
   over_seats?: number;
+  /** O-65: the seat rule of the database stopped the rest of the list; one plain sentence from the engine */
+  seat_refused?: string | null;
   /** "sara@acme.com" when a work address will be created at join; null/absent otherwise */
   work_address?: string | null;
 };
@@ -92,6 +94,7 @@ export function summariseInvites(res: InviteResult | undefined, asked: number): 
     bits.push(
       `${plural(res.over_seats, "more person", "more people")} would go over your seats — not invited. Add seats in Billing, then invite them.`,
     );
+  if (res.seat_refused) bits.push(res.seat_refused);
   if (res.work_address) bits.push(`Work address ${res.work_address} is created when they join.`);
   if (res.resent?.length) bits.push(`Sent again: ${res.resent.join(", ")}.`);
   if (failed.length) {

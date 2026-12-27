@@ -35,7 +35,7 @@ function OutboxPage() {
           </>
         }
         title="Queued on this device, sent only when proven"
-        blurb="Offline mail waits here with its own retry clock. Nothing moves to Sent until the server confirms delivery — we do not fake a send."
+        blurb="Mail you send while offline waits here and tries again by itself. It moves to Sent only after it has been delivered."
       >
         <div className="flex flex-wrap items-center gap-ax-3">
           <button

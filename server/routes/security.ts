@@ -174,18 +174,24 @@ router.get("/dashboard", async (req, res) => {
         severity: "high",
       });
 
-    const penalty =
-      pending * 3 +
-      openAnomalies.reduce(
-        (n, a) => n + (a.severity === "high" ? 18 : a.severity === "medium" ? 8 : 3),
-        0,
-      ) +
-      (encryptionOk ? 0 : 20) +
-      (ownershipOk ? 0 : 15) +
-      Math.min(15, failed24);
+    // O-52 (his 27 Dec 2026 21:53 word): the score is EARNED from measured facts and starts at 0, the same rule as the Rust engine
+    // (security_core.rs score); nothing measured shows 0, never a made-up high number.
+    const liveSessions = (sessions.data ?? []).length;
+    const measured = encryptionOk || ownershipOk || trusted > 0 || liveSessions > 0;
+    let earned = 0;
+    if (encryptionOk) earned += 25;
+    if (ownershipOk) earned += 25;
+    if (trusted > 0) earned += pending === 0 ? 20 : 10;
+    if (liveSessions > 0) earned += 15;
+    if (failed24 <= 10) earned += 15;
+    const penalty = openAnomalies.reduce(
+      (n, a) => n + (a.severity === "high" ? 18 : a.severity === "medium" ? 8 : 3),
+      0,
+    );
+    const earnedScore = measured ? Math.max(0, Math.min(100, earned) - penalty) : 0;
 
     res.json({
-      score: Math.max(0, 100 - penalty),
+      score: earnedScore,
       devices_trusted: trusted,
       devices_pending: pending,
       sessions_live: (sessions.data ?? []).length,

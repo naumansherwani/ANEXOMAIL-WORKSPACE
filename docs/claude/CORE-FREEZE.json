@@ -43,6 +43,6 @@
   "src/routes/app.mail.$folder.index.tsx": "c9ee76cdaeba078e740eeb63e412c6cb5af0534fd6770cb7b44a36d8e6394733",
   "src/routes/app.mail.$folder.tsx": "f21adcce5a1b1e1a4153331269b2c06d5c6870715cc99dfc1227cf130cf70f50",
   "src/routes/app.mail.index.tsx": "ecb5467a811097e049c7f1373258956f70df3145ed3723abe7ddb20268215625",
-  "src/routes/app.mail.outbox.tsx": "a68ab86384a65b74887a581b5ab3474d3ff22c11320d3a01ea3697cb4eccb481"
+  "src/routes/app.mail.outbox.tsx": "c175e9c0e1f64fa8566756ff446f9bed9cf7cd39a19a450ecd3c4bb016ddc62b"
  }
 }

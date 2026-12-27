@@ -911,6 +911,7 @@ src/lib/slash-blocks.ts
 src/lib/storage-client.ts
 src/lib/sun.test.ts
 src/lib/sun.ts
+src/lib/team-report-seat.test.ts
 src/lib/team-report.ts
 src/lib/team.ts
 src/lib/telemetry.ts

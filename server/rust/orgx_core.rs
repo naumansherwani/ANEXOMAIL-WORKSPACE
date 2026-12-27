@@ -128,14 +128,14 @@ pub fn js_round(x: f64) -> i64 {
     (x + 0.5).floor() as i64
 }
 
-/// Overview security score: mfa share x 55 + DNS (30 green, 5 not green, 15 unknown) + 15 when no open risk. None when nobody is active.
-pub fn overview_score(active: usize, mfa_on: usize, dns_green: Option<bool>, open_risks: usize) -> Option<i64> {
+/// Overview security score: passkey share x 55 (was a second-factor share, which awam never offers; closed 27 Dec 2026) + DNS (30 green, 5 not green, 15 unknown) + 15 when no open risk. None when nobody is active.
+pub fn overview_score(active: usize, passkey_on: usize, dns_green: Option<bool>, open_risks: usize) -> Option<i64> {
     if active == 0 {
         return None;
     }
     // BASE-15 (his 13 Dec 2026 word: a company where nothing was measured shows ZERO, never a made-up 30): a domain nobody measured earns
     // nothing (the old formula gave 15), and "no open risks" earns nothing until something real has been measured.
-    if mfa_on == 0 && dns_green.is_none() {
+    if passkey_on == 0 && dns_green.is_none() {
         return Some(0);
     }
     let dns = match dns_green {
@@ -144,7 +144,7 @@ pub fn overview_score(active: usize, mfa_on: usize, dns_green: Option<bool>, ope
         None => 0.0,
     };
     let risk = if open_risks > 0 { 0.0 } else { 15.0 };
-    Some(js_round((mfa_on as f64 / active as f64) * 55.0 + dns + risk))
+    Some(js_round((passkey_on as f64 / active as f64) * 55.0 + dns + risk))
 }
 
 /// Days since an admin power was last used; 9999 = never.

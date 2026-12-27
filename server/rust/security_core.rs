@@ -67,18 +67,35 @@ pub enum Proof {
     Failed,
 }
 
-/// Posture score 0..=100 from real findings only.
-pub fn score(pending_devices: u32, anomalies_high: u32, anomalies_med: u32, anomalies_low: u32, encryption_ok: bool, proof: Proof, failed_24h: u32, stale_sessions: u32) -> u32 {
-    let mut penalty: u32 = pending_devices * 3 + anomalies_high * 18 + anomalies_med * 8 + anomalies_low * 3 + failed_24h.min(15) + stale_sessions.min(5) * 2;
-    if !encryption_ok {
-        penalty += 20;
+/// Posture score 0..=100, EARNED from real findings only (his 27 Dec 2026 21:53 word on O-52 "HAAN HAI MERI YEH BHI KHATHAM KERO",
+/// and his 13 Dec 2026 BASE-15 word: nothing measured shows ZERO, never a made-up high number). Before, the score started at 100 and
+/// only lost points, so a brand new account with nothing checked showed 95. Now every point is earned by a fact that was measured:
+/// the live encryption check passed 25, a signed ownership proof passed 25, trusted devices with none waiting 20 (some waiting 10),
+/// live sessions with none forgotten 15, and 15 for a quiet day (no failed-login storm) once something real was measured.
+/// Open anomalies still take points off (high 18, medium 8, low 3), never below 0.
+pub fn score(pending_devices: u32, anomalies_high: u32, anomalies_med: u32, anomalies_low: u32, encryption_ok: bool, proof: Proof, failed_24h: u32, stale_sessions: u32, trusted_devices: u32, live_sessions: u32) -> u32 {
+    let measured = encryption_ok || proof == Proof::Passed || trusted_devices > 0 || live_sessions > 0;
+    if !measured {
+        return 0;
     }
-    penalty += match proof {
-        Proof::Failed => 15,
-        Proof::None => 5,
-        Proof::Passed => 0,
-    };
-    100u32.saturating_sub(penalty)
+    let mut earned: u32 = 0;
+    if encryption_ok {
+        earned += 25;
+    }
+    if proof == Proof::Passed {
+        earned += 25;
+    }
+    if trusted_devices > 0 {
+        earned += if pending_devices == 0 { 20 } else { 10 };
+    }
+    if live_sessions > 0 && stale_sessions == 0 {
+        earned += 15;
+    }
+    if failed_24h <= 10 {
+        earned += 15;
+    }
+    let penalty: u32 = anomalies_high * 18 + anomalies_med * 8 + anomalies_low * 3;
+    earned.min(100).saturating_sub(penalty)
 }
 
 /// Login risk 0..=100: a network (ip) this user has never signed in from before is worth a look.
@@ -147,10 +164,16 @@ mod tests {
         assert_eq!(session_risk(true, 40), "low");
         assert_eq!(session_risk(false, 13), "low");
         assert_eq!(session_risk(false, 14), "medium");
-        assert_eq!(score(0, 0, 0, 0, true, Proof::Passed, 0, 0), 100);
-        assert_eq!(score(0, 0, 0, 0, true, Proof::None, 0, 0), 95);
-        assert_eq!(score(0, 0, 0, 0, false, Proof::Failed, 0, 0), 65);
-        assert_eq!(score(10, 10, 0, 0, false, Proof::Failed, 99, 9), 0);
+        // O-52: nothing measured = 0 (the old score showed 95 for a brand new account)
+        assert_eq!(score(0, 0, 0, 0, false, Proof::None, 0, 0, 0, 0), 0);
+        assert_eq!(score(0, 0, 0, 0, false, Proof::Failed, 0, 0, 0, 0), 0);
+        // everything measured and clean = 100, every point earned
+        assert_eq!(score(0, 0, 0, 0, true, Proof::Passed, 0, 0, 2, 1), 100);
+        assert_eq!(score(0, 0, 0, 0, true, Proof::None, 0, 0, 2, 1), 75);
+        assert_eq!(score(1, 0, 0, 0, true, Proof::Passed, 0, 1, 2, 1), 75); // one device waiting, one forgotten session
+        assert_eq!(score(0, 0, 0, 0, true, Proof::Passed, 30, 0, 2, 1), 85); // a failed-login storm earns no quiet points
+        assert_eq!(score(0, 1, 1, 0, true, Proof::Passed, 0, 0, 2, 1), 74); // open anomalies still take points off
+        assert_eq!(score(10, 10, 0, 0, false, Proof::Failed, 99, 9, 1, 1), 0);
         assert_eq!(login_risk(Some("1.2.3.4"), true), 5);
         assert_eq!(login_risk(Some("1.2.3.4"), false), 35);
         assert_eq!(login_risk(None, false), 10);

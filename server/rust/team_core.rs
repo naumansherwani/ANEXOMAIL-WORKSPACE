@@ -225,6 +225,38 @@ pub fn plan_invites(
     plan
 }
 
+/* ------------------------------------------------------------------- O-65: the database refused an invitation for seats */
+
+/// O-65 (his 27 Dec 2026 21:53 word "HAAN HAI MERI YEH BHI KHATHAM KERO"): the E238 guard of the database refuses an invitation when
+/// the package has no seat left (people, invitations waiting and seats still held after someone left all count). The engine used to
+/// ignore that refusal, so the screen showed a general error. This reads the refusal and gives one plain sentence and a short code.
+/// Returns None for any other error, so nothing unrelated is renamed.
+pub fn seat_refusal(err: &str) -> Option<(&'static str, String)> {
+    let e = err.to_ascii_lowercase();
+    if e.contains("no active package on this account yet") {
+        return Some(("no_plan", "Invitations can be sent once a plan is active. Choose a plan in Billing, then invite again.".to_string()));
+    }
+    if !e.contains("seat limit reached") {
+        return None;
+    }
+    let held = e
+        .find(" held after leaving")
+        .and_then(|i| e[..i].rsplit(|c: char| !c.is_ascii_digit()).next().map(|d| d.to_string()))
+        .and_then(|d| d.parse::<i64>().ok())
+        .unwrap_or(0);
+    if held > 0 {
+        return Some((
+            "seat_held",
+            format!(
+                "{held} seat{} still held after someone left. Write to resolved@anexomail.com to release {}, then invite again.",
+                if held == 1 { " is" } else { "s are" },
+                if held == 1 { "it" } else { "them" }
+            ),
+        ));
+    }
+    Some(("seats_full", "All seats of your package are in use. Remove someone or add seats in Billing, then invite again.".to_string()))
+}
+
 /* ------------------------------------------------------------------- seats (E34) */
 
 /// Seats still free for NEW invitations, or None when nothing is enforced (unlimited plan, or the seat count is not known — a guess
@@ -1045,6 +1077,20 @@ mod tests {
         let head = raw.split("\r\n\r\n").next().unwrap();
         assert!(head.is_ascii());
         assert!(head.contains("=?UTF-8?B?"));
+    }
+
+    #[test]
+    fn o65_seat_refusal_words() {
+        let held = r#"{"code":"23514","message":"seat limit reached: the business package allows 60 people; this account uses 60 (57 active, 1 invited, 2 held after leaving). No new invitation can be sent","hint":"E238"}"#;
+        assert_eq!(seat_refusal(held).map(|x| x.0), Some("seat_held"));
+        assert!(seat_refusal(held).unwrap().1.starts_with("2 seats are still held"));
+        let one = "seat limit reached: the pro package allows 5 people; this account uses 5 (4 active, 0 invited, 1 held after leaving). No new invitation can be sent";
+        assert_eq!(seat_refusal(one).unwrap().1, "1 seat is still held after someone left. Write to resolved@anexomail.com to release it, then invite again.");
+        let full = "seat limit reached: the pro package allows 5 people; this account uses 5 (4 active, 1 invited, 0 held after leaving). No new invitation can be sent";
+        assert_eq!(seat_refusal(full).map(|x| x.0), Some("seats_full"));
+        assert_eq!(seat_refusal("no active package on this account yet: invitations can be sent once a plan is active").map(|x| x.0), Some("no_plan"));
+        assert_eq!(seat_refusal("duplicate key value violates unique constraint"), None);
+        assert!(!seat_refusal(held).unwrap().1.contains("E238"));
     }
 
     #[test]

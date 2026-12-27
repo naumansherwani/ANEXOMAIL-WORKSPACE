@@ -308,7 +308,7 @@ async fn dashboard(user: &str, cur: &Value) -> Result<Value, String> {
     }
 
     Ok(json!({
-        "score": sc::score(pending, count_sev("high"), count_sev("medium"), count_sev("low"), encryption_ok, proof, failed, stale),
+        "score": sc::score(pending, count_sev("high"), count_sev("medium"), count_sev("low"), encryption_ok, proof, failed, stale, n(&d, "devices_trusted") as u32, live),
         "devices_trusted": n(&d, "devices_trusted"),
         "devices_pending": pending,
         "sessions_live": live,

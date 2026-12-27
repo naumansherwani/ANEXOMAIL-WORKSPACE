@@ -14500,9 +14500,9 @@
   {
    "id": "BL-AWAM-BASE-29",
    "file": "server/rust/orgx_core.rs",
-   "must": "if mfa_on == 0 && dns_green.is_none() {",
+   "must": "if passkey_on == 0 && dns_green.is_none() {",
    "status": "ok",
-   "why": "BASE-15: a company where nothing was measured has the Org Security score 0, never a made-up 30."
+   "why": "BASE-15: a company where nothing was measured has the Org Security score 0, never a made-up 30. RE-POINTED openly 27 Dec 2026 22:0x PKT (same rule, same strictness): the 55 points now go to the passkey share, never to a second factor awam does not offer (his 10 Nov word, his 27 Dec 21:53 SAB PE HAAN)."
   },
   {
    "id": "BL-AWAM-BASE-30",

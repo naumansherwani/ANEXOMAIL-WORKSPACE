@@ -1227,6 +1227,8 @@ async fn invites_create(c: &Ctx, input: &Value) -> Resp {
 
     let t = now();
     let expires = tc::fmt_iso(t + 14 * 86400);
+    let mut inserted = 0usize;
+    let mut seat_refused: Option<String> = None;
     for e in &plan.fresh {
         let mut row = json!({
             "org_id": c.org_id, "email": e, "role": role, "invited_by": c.id,
@@ -1236,8 +1238,21 @@ async fn invites_create(c: &Ctx, input: &Value) -> Resp {
             o.insert("mailbox_local".to_string(), json!(l));
             o.insert("mailbox_domain_id".to_string(), json!(domain_used));
         }
-        // a parallel request may have created it a moment ago: the pending-unique index refuses, the refresh below covers it
-        let _ = rest("POST", "org_invitations", Some(row), "return=minimal").await;
+        // a parallel request may have created it a moment ago: the pending-unique index refuses, the refresh below covers it.
+        // O-65: a refusal of the E238 seat guard is no longer swallowed; the organiser gets one plain sentence and nothing is mailed.
+        match rest("POST", "org_invitations", Some(row), "return=minimal").await {
+            Ok(_) => inserted += 1,
+            Err(e) => {
+                if let Some((code, words)) = tc::seat_refusal(&e) {
+                    if inserted == 0 && plan.resend.is_empty() {
+                        return fail(StatusCode::CONFLICT, code, &words);
+                    }
+                    // some invitations were already made: they are mailed below, the rest stop here and the organiser is told why
+                    seat_refused = Some(words);
+                    break;
+                }
+            }
+        }
     }
     if !plan.resend.is_empty() {
         let mut patch = json!({ "role": role, "expires_at": expires, "invited_by": c.id, "invited_by_email": c.email });
@@ -1312,6 +1327,7 @@ async fn invites_create(c: &Ctx, input: &Value) -> Resp {
         "duplicate": plan.duplicate,
         "over_cap": plan.over_cap,
         "over_seats": over_seats,
+        "seat_refused": seat_refused,
         "work_address": if workmail.is_empty() { Value::Null } else { json!(workmail) },
     }))
     .into_response()
