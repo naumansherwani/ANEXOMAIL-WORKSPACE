@@ -1,0 +1,6 @@
+# HUB MAILBOX GLASS DESIGN, LOCKED (SIDE: RESOLUTION HUB; 27 Dec 2026 08:21 PKT)
+His words: "YEH COLOURS MAILBOX STYLE KA DEMO HUB KE LIYE RAKHO"; "YEH V4 KE COLOURS HUB SE MILTE HAIN YEH HUB KE LIYE DESIGN LOCKED KERO".
+- Locked file: docs/claude/anexomail-command-center/admin-desk/demo/HUB-MAILBOX-GLASS-DESIGN-LOCKED-27DEC.html (sha256 336b973278d848ef...), the founder demo V4 word for word. The gate check HUB MAILBOX GLASS refuses any change.
+- What is taken when the Hub mailbox is built: the navy, blue and violet glass, the slow light behind it, the statement rows, folders at the side, the search ring and the layout switch.
+- What is NOT taken: the founder name, address and chip, the founder folders and the founder compose window. The Hub gets its own words, folders and its own code. Founder, awam and Hub code are never mixed: the look is copied, no file is imported.
+- Not built. No Hub screen changed. It starts only on his word, with the Hub freeze rules.

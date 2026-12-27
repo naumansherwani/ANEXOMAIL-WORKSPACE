@@ -86,3 +86,10 @@ His 07:57 and 08:01 words: "MUJHE UPER JO MAILBOX YEH NAHI LIKE KIYA HAI MUJHE S
 - New behaviour: opening a mail in Full folds the statement into Spine, closing it unfolds; Spine shows name, time and subject, not faces only; Reader has previous and next.
 - COMPOSE LAW: his compose window (MailCompose.tsx, its CSS, the inline reply panel) is never changed by the redesign. The demo shows the live component's own markup and rules.
 - Not in the backend: the Board / Team / Money words at the end of a row are sample only.
+
+## DEMO V5: ONE JOINED SURFACE, STATEMENT COLOURS WITH V4 LIGHT (27 Dec 2026 08:3x PKT, waits for his word)
+His 08:21 words: "STATEMENT WALA IMAGE MUJHE PASAND HAI AUR COLOURS BHI MUJHE STATEMENT WALAY PASAND HAI ... SEARCH BAR KO WAHIN RAKHO JAISE STATMENT WALA HAI SIZE HAI LEKIN CENTER MAIN RAKHO ... INBOX SIDE PE JO BANA HAI USE KO UPER LEKE JAO ... MAIL PE CLICK KERUN MUJHE ACHA KHASA WIDTH ... V4 KE COLORS AUR AJJ KE ORIGINAL COLOURS KO MILE KA BANAO DEMO ... FULL AUR READER RAKHO SPINE KO NAHI RAKHO ... V4 DEMO CODES SAVE KERO".
+- V4 preserved: demo/FOUNDER-MAILBOX-STATEMENT-GLASS-DEMO-V4-PRESERVE-27DEC.html (sha256 336b973278d848ef...). Its look is locked for the Hub: docs/claude/HUB-MAILBOX-GLASS-DESIGN-LOCK-27DEC.md.
+- V5: demo/FOUNDER-MAILBOX-JOINED-STATEMENT-DEMO-V5-27DEC.html. Folders, search and statement are one surface; the folders start right under the marked line; the search is 400 px, in the centre, in the same line as the folder name, so the statement starts higher; ground colours of the live founder screen, V4 light only on the search ring, New mail, the chosen folder, unread mark and the layout switch.
+- Spine is gone. A mail opens in the place of the statement at full width; Reader hides the folders as well.
+- The marked line and his compose window are unchanged. Board / Team / Money are sample words, not in the backend.
