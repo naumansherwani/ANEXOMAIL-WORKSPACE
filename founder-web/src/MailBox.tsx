@@ -16,7 +16,7 @@ import { CheckMark, MailBulkBar, MailSelect, MailToast, WholeFolder, type Toast 
 import { MailNewsletters } from "./MailNewsletters";
 import { FolderSign, ReportsSign } from "./mail_folder_signs";
 import * as folders from "./mail_folders";
-import { backWords, boxState, doneWords, emptyWords, flip, folderNote, folderOf, isProtected, nameOf, ruleWords, selectKind, senderChoices, snoozeChoices, stillThere, toggle, unsent, uptoOf, type FolderKey, type Kind, type Op, type To } from "./mail_folders_pure";
+import { backWords, boxState, doneWords, flip, folderNote, folderOf, isProtected, nameOf, ruleWords, selectKind, senderChoices, snoozeChoices, stillThere, toggle, unsent, uptoOf, type FolderKey, type Kind, type Op, type To } from "./mail_folders_pure";
 import { arrivalLine, describeQuery, freshRows, isEmptyQuery, matchQuery, parseQuery, speedWords, suggest } from "./mailbox_pure";
 import { ago, compact, fmtSize, glide, hue, initials, keyCmd, ledgerChip, merge, pill, proofChip, quoteReply, replySubject, rowText, touchAction, verdicts, when, type Box, type Counts, type Lane, type Proof, type Row } from "./mail_pure";
 import { TrustRing, OutFactsLine } from "./TrustRing";
@@ -33,7 +33,8 @@ import { sentMs } from "./trust_pure";
 import "./mail.css";
 import "./mailbox.css";
 import "./send_a.css";
-import "./mailbox_v7.css";   // approved demo V7 (his 27 Dec 09:09 + 09:58 words): the look only, every door and flow unchanged
+import "./mailbox_v7.css";
+import { MailEmpty } from "./MailEmpty";   // approved demo V7 (his 27 Dec 09:09 + 09:58 words): the look only, every door and flow unchanged
 
 // QUI-LIVE: the founder mailbox, the living look. NEW file; MailView.tsx stays untouched (its logic is reused through mail_api / mail_pure, not copied into a second door).
 // Nothing is made up: every row, count, chip and the Mail speed number comes from the Rust mail doors through the kernel; a value the server did not give is "-".
@@ -72,7 +73,7 @@ export function MailBox() {
   const [sel, setSel] = useState<string | null>(null), [opened, setOpened] = useState<api.Opened | null>(null), [openErr, setOpenErr] = useState(""), [opening, setOpening] = useState(false);
   const [proof, setProof] = useState<Proof | null>(null), [proofBusy, setProofBusy] = useState(false), [chain, setChain] = useState<Proof | null>(null), [chainBusy, setChainBusy] = useState(false), [kernelLedger, setKernelLedger] = useState<Awaited<ReturnType<typeof api.verifyLedgerInKernel>>>(null);
   const [bound, setBound] = useState<boolean | null>(null), [liveState, setLiveState] = useState<"live" | "reconnecting" | "off">("off"), [fresh, setFresh] = useState(0);
-  const [qText, setQText] = useState(""), [qFocus, setQFocus] = useState(false), [copied, setCopied] = useState(false);
+  const [qText, setQText] = useState(""), [qFocus, setQFocus] = useState(false);
   const [compose, setCompose] = useState<Start | null>(null), [queued, setQueued] = useState<api.Queued | null>(null);
   const [speed, setSpeed] = useState<ReturnType<typeof speedWords>>(null);
   const [arrival, setArrival] = useState<{ k: number; who: string; what: string } | null>(null), [flash, setFlash] = useState(0), [flashRows, setFlashRows] = useState<string[]>([]);
@@ -253,7 +254,6 @@ export function MailBox() {
     } catch { /* decoration only */ }
   }, [reduce]);
 
-  const copyAddr = async () => { try { await navigator.clipboard.writeText(box?.address ?? ""); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch { /* clipboard refused */ } };
   const p = pill(h3, bound, box);
   const lc = ledgerChip(chain, chainBusy, ledgerHead, kernelLedger);
   const sugg = qFocus ? suggest(rows, qText) : [];
@@ -337,12 +337,7 @@ export function MailBox() {
                 </motion.li>); })}
             </AnimatePresence>
           </ul>}
-          {!loading && rows.length === 0 && conn && view === "inbox" && box && (
-            <div className="mx-ready">
-              <h3>Your inbox is ready</h3><p className="dim">Anything sent to your address lands here the moment it is delivered, already sealed.</p>
-              <div className="mx-addr"><span className="mx-cap">Your address</span><b>{box.address}</b><div className="mx-addr-act"><button type="button" className="mx-btn alt" onClick={() => void copyAddr()}>{copied ? "Copied" : "Copy"}</button></div></div>
-            </div>)}
-          {!news && !loading && rows.length === 0 && conn && view !== "inbox" && <p className="mx-empty">{emptyWords(view)}</p>}
+          {!news && !loading && rows.length === 0 && conn && <MailEmpty k={view} />}
           {!loading && rows.length > 0 && shown.length === 0 && <p className="mx-empty">No loaded message matches this search.</p>}
           {!news && more && <button type="button" className="mx-more" disabled={loading} onClick={() => void loadList(more)}>{loading ? "Loading…" : "Older messages"}</button>}
         </div>
