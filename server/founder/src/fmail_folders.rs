@@ -137,7 +137,11 @@ async fn write<'a>(st: &'a crate::St, uri: &Uri, h: &HeaderMap, body: &axum::bod
     Ok((uid, j, sb))
 }
 /// The database says why in plain words; the file number in front of them is for us, not for him.
-fn plain((c, m): (u16, String)) -> (u16, String) { let t = m.split_once(": ").filter(|(p, _)| p.len() <= 5 && p.starts_with('E')).map(|(_, t)| t.to_string()).unwrap_or(m); (c, t) }
+/// Before the database step of this phase is installed a door is unknown (404); he then reads one calm sentence, never the text of another step.
+fn plain((c, m): (u16, String)) -> (u16, String) {
+    if c == 404 { return (503, "This part of your mailbox is being set up. Please try again in a few minutes.".into()); }
+    let t = m.split_once(": ").filter(|(p, _)| p.len() <= 5 && p.starts_with('E')).map(|(_, t)| t.to_string()).unwrap_or(m); (c, t)
+}
 fn answer(st: &crate::St, r: Result<Value, (u16, String)>) -> Response { match r { Ok(v) => crate::signed(st, json!({"ok": true, "result": v})), Err(e) => pk::sql_err(plain(e)) } }
 
 /// GET /founder/v1/mail/folders?box= : the folder list in its order, with counts and how many rules exist.
@@ -293,6 +297,6 @@ mod tests {
         assert!(parse_list(Some(&format!("box={B}&view=purchases"))).is_err()); assert!(parse_list(Some("view=inbox")).is_err()); assert!(parse_list(Some(&format!("box={B}&view=all&view=inbox"))).is_err());
         assert_eq!(parse_list(Some(&format!("box={B}"))).unwrap().view, "inbox");
     }
-    #[test] fn the_answer_drops_only_our_file_number() { assert_eq!(plain((400, "E285: no mail is selected".into())).1, "no mail is selected"); assert_eq!(plain((400, "Trash: full".into())).1, "Trash: full"); }
+    #[test] fn the_answer_drops_only_our_file_number() { assert_eq!(plain((400, "E285: no mail is selected".into())).1, "no mail is selected"); assert_eq!(plain((400, "Trash: full".into())).1, "Trash: full"); assert_eq!(plain((404, "The server's settings time machine is older".into())).0, 503); }
     #[tokio::test] async fn an_unsafe_address_is_never_called() { for u in ["http://a.example/", "https://127.0.0.1/", "https://localhost/x"] { assert!(call_one_click(u).await.is_err()); } }
 }
