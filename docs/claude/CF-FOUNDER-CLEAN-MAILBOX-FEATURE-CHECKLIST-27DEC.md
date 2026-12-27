@@ -37,3 +37,9 @@ Honest count: 59 pages, from about 30 different sites; not 50 different sites. F
 - Standards: IANA mailbox attributes, RFC 9979 (Snoozed, Scheduled, $canunsubscribe), its draft, RFC 8579, RFC 8621, one-click unsubscribe pages (Valimail, Mailgun), Precedence and Auto-Submitted (Suped), WAI-ARIA APG checkbox and grid, arXiv 2612.10319 (hybrid key exchange on incoming mail: the sender must offer the hybrid group first).
 - Icons (05:54): Dezeen on the Microsoft 365 icon change, Apple WWDC25 session 220 on app icons, Fluent 2 iconography. The Reports icon is Anexomail's own drawing: two layers, rounded corners, blue to violet, three bars, one green dot.
 RULE 52: already ours: X25519MLKEM768 first, ML-DSA-65 signatures (Tuta says its own signatures are classical only). New for this phase: RFC 9979 names, header-only machine mail rule, tri-state select.
+
+## HIS 06:02 WORD (27 Dec 2026)
+"ORIGINAL SIGNS IN KO DEKH AWAM KO BHI YEHI SIGNS KO DO LEKIN AWAM SIRF AWAM KA BHI ADD KER LENA ... BAKI YEH DEMO V1 KE CODES KO SAVE KERO MUJHE SIRF IDEA DO KE YEH MAZAEED CINEMATIC KAISE HO SAKTA HAI IDEAS DO 6 AUR 7 SIRF DESIGNS ... YEH MERE SAATH MIX NAHI KERNA HAI"
+- Demo v1 kept word for word: FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-V1-PRESERVE-27DEC.html.
+- Seven cinematic designs, ideas only: FOUNDER-MAILBOX-CINEMATIC-IDEAS-27DEC.html (1 Aurora, 2 Crimson Core, 3 Sky Clock, 4 Director's Focus, 5 Glass Depth, 6 Obsidian and Gold, 7 Constellation). His pick decides CF-12; the founder screen takes the same familiar signs in its own copy.
+- Awam folder signs are awam code (src/components/app/mail/MailFolderSigns.tsx), never imported by the founder.

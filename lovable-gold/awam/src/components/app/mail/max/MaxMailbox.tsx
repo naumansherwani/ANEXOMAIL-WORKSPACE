@@ -11,27 +11,19 @@ import {
   Archive,
   ChevronDown,
   ChevronUp,
-  Clock,
-  FileText,
   HardDrive,
-  Inbox,
-  Layers,
   Mail,
   MailOpen,
   MailX,
   PenLine,
   Search,
-  Send,
-  ShieldAlert,
-  ShoppingBag,
-  Star,
   Tag,
   Trash2,
-  UserCheck,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
+import { FolderSign } from "@/components/app/mail/MailFolderSigns";
 import { AccountGroups } from "@/components/app/mail/MailRail";
 import { MaxLabelTools } from "@/components/app/mail/MaxLabelTools";
 import { ThreadList } from "@/components/app/mail/ThreadList";
@@ -59,23 +51,6 @@ import {
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import type { ApiError } from "@/lib/api";
-
-const ICON: Record<MailFolder, ComponentType<{ className?: string }>> = {
-  inbox: Inbox,
-  starred: Star,
-  snoozed: AlarmClock,
-  sent: Send,
-  drafts: FileText,
-  purchases: ShoppingBag,
-  important: Tag,
-  scheduled: Clock,
-  allmail: Layers,
-  assigned: UserCheck,
-  waiting: Clock,
-  archive: Archive,
-  spam: ShieldAlert,
-  trash: Trash2,
-};
 
 const STORE_KEY = "ax.max.store-card.v2"; // his 23 Dec 04:24 word: the Storage update card is shown as in demo v4 (old dismissal key retired once)
 
@@ -161,11 +136,10 @@ export function MaxMailbox(p: MaxMailboxProps) {
   };
 
   const tile = (f: MailFolder) => {
-    const Icon = ICON[f];
     const [c1, c2] = MAX_TILE[f] ?? ["#5FA8FF", "#2F6FD0"];
     return (
       <span className="mxv3-tile" style={{ "--c1": c1, "--c2": c2 } as CSSProperties} aria-hidden="true">
-        <Icon />
+        <FolderSign folder={f} />
       </span>
     );
   };

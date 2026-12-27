@@ -1,0 +1,174 @@
+<title>Founder mailbox demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0b0c10;--card:#12141a;--line:#272a33;--fg:#eceff4;--dim:#98a1b1;--faint:#6b7384;--ac:#2b88d8;--ac2:#5aa9f0;--acs:rgba(43,136,216,.2);--mh:rgba(255,255,255,.07);--surf:rgba(255,255,255,.025);--surf2:rgba(255,255,255,.05);--amber:#e9b44c;--red:#ef6a58;--green:#3ccf91;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.top h1{font-size:20px;font-weight:650;margin:0}
+.top .who{color:var(--dim);font-size:13px}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--dim)}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--fg);font:inherit}
+.body{display:grid;grid-template-columns:232px minmax(0,1.1fr) minmax(0,1fr);gap:12px;min-width:0}
+.pane{border:1px solid var(--mh);border-radius:16px;background:linear-gradient(180deg,#14171e,var(--card));min-width:0}
+nav.side{padding:10px;display:flex;flex-direction:column;gap:2px;align-self:start}
+.new{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-bottom:10px;border:0;border-radius:12px;cursor:pointer;font-size:14.5px;font-weight:600;color:#04101e;background:linear-gradient(180deg,#4ea0ec,#2b88d8);box-shadow:0 8px 24px rgba(43,136,216,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.f{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--dim);border-radius:11px;cursor:pointer;text-align:left;width:100%}
+.f:hover{background:var(--surf2);color:var(--fg)}
+.f.on{background:var(--acs);color:var(--fg);font-weight:600}
+.f .l{flex:1;min-width:0}.f .ti{display:grid;place-items:center;width:22px;flex:none}
+.f .c{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.f .c.u{color:var(--ac2);font-weight:700}
+.cap{margin:10px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
+svg.ic{flex:none}
+.list{display:flex;flex-direction:column;min-height:560px;overflow:hidden}
+.lh{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--mh);flex-wrap:wrap;position:relative}
+.lh h2{margin:0 6px 0 4px;font-size:16px;font-weight:650}
+.sp{flex:1}
+.ib{display:grid;place-items:center;min-width:44px;min-height:44px;border:0;background:transparent;color:var(--dim);border-radius:10px;cursor:pointer}
+.ib:hover{background:var(--surf2);color:var(--fg)}
+.selbtn{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 6px;border:0;background:transparent;border-radius:10px;cursor:pointer;color:var(--dim)}
+.selbtn:hover{background:var(--surf2)}
+.cb{width:18px;height:18px;border:1.5px solid var(--faint);border-radius:5px;display:grid;place-items:center;flex:none;background:transparent}
+.cb.on,.cb.mix{background:var(--ac);border-color:var(--ac);color:#04101e}
+.menu{position:absolute;top:50px;left:10px;z-index:5;min-width:170px;padding:6px;border:1px solid var(--line);border-radius:12px;background:#171a22;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.menu button{display:block;width:100%;text-align:left;min-height:40px;padding:0 12px;border:0;background:transparent;border-radius:8px;cursor:pointer}
+.menu button:hover{background:var(--surf2)}
+.bulk{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.bulk .n{font-size:13px;color:var(--ac2);font-weight:600;margin:0 6px}
+.txt{min-height:36px;padding:0 10px;border:1px solid var(--line);background:transparent;border-radius:9px;cursor:pointer;font-size:13px;color:var(--fg)}
+.txt:hover{background:var(--surf2)}
+.banner{padding:9px 14px;font-size:13px;color:var(--dim);background:var(--surf);border-bottom:1px solid var(--mh)}
+.banner button{border:0;background:transparent;color:var(--ac2);font-weight:600;cursor:pointer;padding:0 4px}
+ul.rows{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1}
+.r{display:grid;grid-template-columns:26px 26px 40px minmax(0,1fr);gap:8px;align-items:center;padding:8px 8px;border:1px solid transparent;border-radius:12px;cursor:pointer}
+.r:hover{background:var(--surf2)}
+.r.sel{background:var(--acs);border-color:rgba(43,136,216,.35)}
+.r.open{border-color:var(--line);background:var(--surf2)}
+.r .cbw,.r .st{display:grid;place-items:center;width:26px;height:36px;border:0;background:transparent;cursor:pointer;color:var(--faint);padding:0}
+.r .st.on{color:var(--amber)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:13.5px;color:#fff}
+.r1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.r1 b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;min-width:0}
+.r1 time{font-size:12px;color:var(--faint);flex:none}
+.r2{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3{font-size:12.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r.un .r1 b,.r.un .r2{font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ac2);flex:none}
+.imp{color:var(--amber);display:inline-grid}
+.empty{padding:48px 20px;text-align:center;color:var(--dim)}
+.read{padding:18px;display:flex;flex-direction:column;gap:12px;min-height:560px}
+.read h3{margin:0;font-size:18px;font-weight:650}
+.from{display:flex;align-items:center;gap:10px;position:relative}
+.from .nm{font-weight:600}
+.from .ad{color:var(--dim);font-size:13px}
+.read p{margin:0;line-height:1.6;color:#d6dbe4}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--green);border:1px solid rgba(60,207,145,.3);border-radius:999px;padding:3px 10px;align-self:flex-start}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1b1f29;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9;max-width:calc(100% - 32px)}
+.toast button{border:0;background:transparent;color:var(--ac2);font-weight:600;cursor:pointer}
+@media (max-width:1040px){.body{grid-template-columns:64px minmax(0,1fr)}.read{display:none}.f .l,.f .c,.cap,.new span{display:none}.f{justify-content:center;padding:0}}
+@media (max-width:620px){.body{grid-template-columns:minmax(0,1fr)}nav.side{flex-direction:row;overflow-x:auto;padding:6px}.new{min-width:48px;margin:0 6px 0 0}.f{flex:none;width:auto;padding:0 12px;gap:8px}.f .l,.f .c{display:inline}.r{grid-template-columns:26px 26px minmax(0,1fr)}.av{display:none}}
+</style>
+
+<div class="top">
+  <h1>Mail</h1><span class="who">Nauman Sherwani · Founder</span>
+  <label class="search"><span id="sic"></span><input placeholder="Search mail" aria-label="Search mail" id="q"></label>
+</div>
+<div class="body">
+  <nav class="pane side" aria-label="Mail folders" id="side"></nav>
+  <section class="pane list" aria-label="Messages">
+    <div class="lh" id="lh"></div>
+    <div id="banner"></div>
+    <ul class="rows" id="rows" role="listbox" aria-multiselectable="true"></ul>
+  </section>
+  <section class="pane read" id="read" aria-label="Message"></section>
+</div>
+<div id="toast"></div>
+
+<script>
+const P={inbox:"M3.5 13.5h5l1.2 2.5h4.6l1.2-2.5h5M3.5 13.5L6 6.5h12l2.5 7v5.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z",star:"M12 3.8l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z",snooze:"M12 7.5V12l3 2M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z",send:"M20.5 3.5L10 14M20.5 3.5l-6.5 17-3.5-7.5-7-3.5z",draft:"M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17zM14.5 7.5l3 3",important:"M4 6.5h10.5l5 5.5-5 5.5H4l4.5-5.5z",scheduled:"M3.5 5.5l9 4-9 4 1.5-4zM17 13a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM17 15.5v2.2l1.5 1",all:"M4 8.5h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 8.5l8 5.5 8-5.5M6.5 5.5h11",spam:"M12 3.8l9 15.7H3zM12 10v4.2M12 17h.01",trash:"M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5",reports:"M6 3.5h9l4 4v13H6zM15 3.5v4h4M9 17v-3M12 17v-6M15 17v-4",shield:"M12 3.5l7.5 2.7v5.6c0 4.3-3 7.6-7.5 8.7-4.5-1.1-7.5-4.4-7.5-8.7V6.2zM9 12l2.2 2.2L15.2 10",vault:"M5 4.5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM15.5 12H18",pen:"M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17zM14.5 7.5l3 3",search:"M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5",check:"M5 12.5l4.2 4.2L19 7",minus:"M6 12h12",down:"M7 10l5 5 5-5",unread:"M3.5 7.5h17v10h-17zM3.5 7.5l8.5 6 8.5-6",read:"M3.5 10l8.5-5.5 8.5 5.5v9h-17zM3.5 10l8.5 5.5 8.5-5.5",move:"M3.5 6.5h6l2 2.5h9v10.5h-17zM10 14h5M13 11.5l2.5 2.5-2.5 2.5",block:"M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM6 6l12 12",lock:"M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z",refresh:"M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4"};
+const ic=(k,s=20,fill)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+const TINT={inbox:"#5aa9f0",starred:"#e9b44c",snoozed:"#b08cf0",sent:"#4fc3d9",drafts:"#8fa3c7",important:"#f0a35a",scheduled:"#7c9cf5",all:"#6fb6e8",spam:"#ef6a58",trash:"#98a1b1",quarantine:"#3ccf91",vault:"#c2a46b"};
+// Reports: an original two-layer sheet with rising bars and a trend dot, in the founder navy, blue and violet
+let rn=0;const reportsIcon=(s=22)=>{const u="rp"+(++rn);return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa9f0"/><stop offset="1" stop-color="#6d5bd0"/></linearGradient><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a9a"/><stop offset="1" stop-color="#2c4f93"/></linearGradient></defs><rect x="6.5" y="1.5" width="14.5" height="18" rx="4" fill="url(#${u}b)"/><rect x="2.5" y="4" width="15.5" height="18.5" rx="4.2" fill="url(#${u}a)"/><rect x="5.6" y="14.6" width="2.5" height="4.6" rx="1.25" fill="#fff" fill-opacity=".75"/><rect x="9.1" y="11.8" width="2.5" height="7.4" rx="1.25" fill="#fff" fill-opacity=".88"/><rect x="12.6" y="8.8" width="2.5" height="10.4" rx="1.25" fill="#fff"/><circle cx="6.9" cy="9.2" r="1.7" fill="#3ccf91"/></svg>`;};
+const FOLDERS=[["inbox","Inbox"],["starred","Starred","star"],["snoozed","Snoozed","snooze"],["sent","Sent","send"],["drafts","Drafts","draft"],["important","Important"],["scheduled","Scheduled"],["all","All Mail"],["spam","Spam"],["trash","Trash"],["reports","Reports"]];
+const PROT=[["quarantine","Quarantine","shield"],["vault","Vault","vault"]];
+const hue=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+let id=0;const M=(o)=>({id:++id,folder:"inbox",unread:true,star:false,imp:false,...o});
+let mails=[
+ M({from:"Hana Ortega",ad:"hana@northbridge.example",sub:"Seminar venue contract, signed copy",pre:"Please find the countersigned contract attached. We hold the hall for 16 January.",t:"09:12",imp:true}),
+ M({from:"Daniel Weiss",ad:"d.weiss@helvetia-partners.example",sub:"Partnership call on Tuesday",pre:"Thank you for the introduction. Would 15:00 Zurich time suit you?",t:"08:40",star:true}),
+ M({from:"Sara Malik",ad:"sara@malik-legal.example",sub:"Trademark filing: two questions",pre:"Before I file, could you confirm the class list and the owner name?",t:"Yesterday",unread:false,imp:true}),
+ M({from:"Omar Farooq",ad:"omar@farooq.example",sub:"Dinner on Friday?",pre:"We are in Karachi this week. It would be good to see you.",t:"Yesterday",unread:false}),
+ M({from:"Li Wei",ad:"li.wei@shenzhen-devices.example",sub:"Quotation for 200 hardware keys",pre:"Our price list and delivery time are below. Samples can ship on Monday.",t:"25 Dec"}),
+ M({from:"Amelia Clarke",ad:"amelia@clarke-press.example",sub:"Interview request",pre:"I am writing a piece on private mail in 2027 and would value twenty minutes.",t:"24 Dec",unread:false}),
+ ...Array.from({length:6},(_,i)=>M({folder:"reports",from:"Server monitor",ad:"monitor@anexomail.com",sub:"Daily report: everything is healthy",pre:"Certificates, storage and services were checked. Nothing needs you.",t:(26-i)+" Dec",unread:i<2,auto:true})),
+ M({folder:"sent",from:"To: Daniel Weiss",ad:"d.weiss@helvetia-partners.example",sub:"Re: Partnership call on Tuesday",pre:"15:00 Zurich time is fine. I will send the invite.",t:"08:55",unread:false}),
+ M({folder:"scheduled",from:"To: Hana Ortega",ad:"hana@northbridge.example",sub:"Guest list for the seminar",pre:"Sends tomorrow at 9:00 AM.",t:"Tomorrow",unread:false}),
+ M({folder:"snoozed",from:"Yusuf Demir",ad:"yusuf@demir-capital.example",sub:"Term sheet draft",pre:"Comes back on Monday at 8:00 AM.",t:"Mon",unread:false}),
+ M({folder:"spam",from:"Prize Centre",ad:"win@prizes.example",sub:"You have been selected",pre:"Claim your reward today.",t:"23 Dec"}),
+ M({folder:"trash",from:"Old newsletter",ad:"news@letters.example",sub:"Weekly digest",pre:"Deleted mail is removed for good after 30 days.",t:"20 Dec",unread:false}),
+];
+let view="inbox",sel=new Set(),openId=null,menu=false,allPicked=false,moveMenu=false,toRule=null;
+const inView=m=>view==="starred"?m.star&&m.folder!=="trash":view==="important"?m.imp&&m.folder!=="trash"&&m.folder!=="spam":view==="all"?!["spam","trash"].includes(m.folder):m.folder===view;
+const shown=()=>{const q=document.getElementById("q").value.trim().toLowerCase();return mails.filter(inView).filter(m=>!q||(m.from+m.sub+m.pre+m.ad).toLowerCase().includes(q));};
+const count=k=>{const v=view;view=k;const a=mails.filter(inView);view=v;return{u:a.filter(m=>m.unread).length,t:a.length};};
+function toast(text,undo){const t=document.getElementById("toast");t.innerHTML=`<div class="toast" role="status"><span>${text}</span>${undo?'<button id="undo">Undo</button>':''}</div>`;if(undo)document.getElementById("undo").onclick=()=>{undo();t.innerHTML="";draw();};clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML="",5000);}
+function act(a,arg){const before=JSON.stringify(mails),ids=[...sel],n=ids.length;if(!n)return;const each=f=>mails.forEach(m=>sel.has(m.id)&&f(m));
+ if(a==="read")each(m=>m.unread=false);if(a==="unread")each(m=>m.unread=true);if(a==="star")each(m=>m.star=true);if(a==="imp")each(m=>m.imp=true);
+ if(a==="trash")each(m=>m.folder="trash");if(a==="spam")each(m=>m.folder="spam");if(a==="move")each(m=>m.folder=arg);
+ const words={read:"marked as read",unread:"marked as unread",star:"starred",imp:"marked important",trash:"moved to Trash",spam:"moved to Spam",move:"moved to "+(arg==="inbox"?"Inbox":arg==="reports"?"Reports":arg)}[a];
+ if(["trash","spam","move"].includes(a)){sel.clear();allPicked=false;openId=null;}
+ moveMenu=false;draw();toast(`${n} conversation${n>1?"s":""} ${words}.`,()=>{mails=JSON.parse(before);});}
+function pick(kind){const s=shown();sel=new Set(s.filter(m=>kind==="all"||(kind==="read"&&!m.unread)||(kind==="unread"&&m.unread)||(kind==="starred"&&m.star)||(kind==="unstarred"&&!m.star)).map(m=>m.id));if(kind==="none")sel.clear();allPicked=false;menu=false;draw();}
+function draw(){
+ document.getElementById("sic").innerHTML=ic("search",18);
+ const fb=([k,l,i])=>{const c=count(k);return `<button class="f ${view===k?"on":""}" data-f="${k}" title="${l}" ${view===k?'aria-current="page"':""}>${k==="reports"?reportsIcon():`<span class="ti" style="color:${TINT[k]}">${ic(i||k)}</span>`}<span class="l">${l}</span><span class="c ${c.u?"u":""}">${c.u||c.t||""}</span></button>`;};
+ document.getElementById("side").innerHTML=`<button class="new" title="New mail">${ic("pen",18)}<span>New mail</span></button>`+FOLDERS.map(fb).join("")+`<p class="cap">Protected</p>`+PROT.map(fb).join("");
+ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{view=b.dataset.f;sel.clear();openId=null;menu=false;allPicked=false;draw();});
+ const s=shown(),n=sel.size,state=n===0?"":n===s.length?"on":"mix";
+ const name=[...FOLDERS,...PROT].find(f=>f[0]===view)[1];
+ document.getElementById("lh").innerHTML=`<button class="selbtn" id="selb" aria-haspopup="menu" aria-expanded="${menu}" title="Select"><span class="cb ${state}" id="selc" role="checkbox" aria-checked="${state==="on"?"true":state==="mix"?"mixed":"false"}" aria-label="Select all">${state==="on"?ic("check",14):state==="mix"?ic("minus",14):""}</span>${ic("down",16)}</button>`+
+ (n?`<div class="bulk" role="toolbar" aria-label="Actions for selected mail"><span class="n">${allPicked?"All "+s.length:n} selected</span>
+ <button class="ib" data-a="trash" title="Delete" aria-label="Delete">${ic("trash")}</button>
+ <button class="ib" data-a="read" title="Mark as read" aria-label="Mark as read">${ic("read")}</button>
+ <button class="ib" data-a="unread" title="Mark as unread" aria-label="Mark as unread">${ic("unread")}</button>
+ <button class="ib" data-a="star" title="Star" aria-label="Star">${ic("star")}</button>
+ <button class="ib" data-a="imp" title="Mark as important" aria-label="Mark as important">${ic("important")}</button>
+ <button class="ib" id="mv" title="Move to" aria-label="Move to" aria-haspopup="menu">${ic("move")}</button>
+ <button class="ib" data-a="spam" title="Report spam" aria-label="Report spam">${ic("spam")}</button></div>`
+ :`<h2>${name}</h2><span class="sp"></span><button class="ib" title="Refresh" aria-label="Refresh" id="rf">${ic("refresh")}</button>`)+
+ (menu?`<div class="menu" role="menu">${["All","None","Read","Unread","Starred","Unstarred"].map(x=>`<button role="menuitem" data-p="${x.toLowerCase()}">${x}</button>`).join("")}</div>`:"")+
+ (moveMenu?`<div class="menu" role="menu" style="left:auto;right:10px">${[["inbox","Inbox"],["reports","Reports"],["vault","Vault"]].filter(x=>x[0]!==view).map(x=>`<button role="menuitem" data-m="${x[0]}">${x[1]}</button>`).join("")}</div>`:"");
+ document.getElementById("selb").onclick=e=>{if(e.target.closest("#selc")){pick(n?"none":"all");}else{menu=!menu;moveMenu=false;draw();}};
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>pick(b.dataset.p));
+ document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));
+ document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>act("move",b.dataset.m));
+ const mv=document.getElementById("mv");if(mv)mv.onclick=()=>{moveMenu=!moveMenu;menu=false;draw();};
+ const rf=document.getElementById("rf");if(rf)rf.onclick=()=>toast("Up to date.");
+ document.getElementById("banner").innerHTML=(n&&n===s.length&&s.length>1)?`<div class="banner">${allPicked?`All ${s.length} conversations in ${name} are selected.`:`All ${n} conversations on this page are selected.`} <button id="ap">${allPicked?"Clear selection":`Select all conversations in ${name}`}</button></div>`:(view==="reports"?`<div class="banner">Automatic reports arrive here, not in your Inbox.</div>`:view==="trash"?`<div class="banner">Mail in Trash is removed for good after 30 days.</div>`:"");
+ const ap=document.getElementById("ap");if(ap)ap.onclick=()=>{if(allPicked){sel.clear();allPicked=false;}else allPicked=true;draw();};
+ document.getElementById("rows").innerHTML=s.length?s.map(m=>`<li class="r ${m.unread?"un":""} ${sel.has(m.id)?"sel":""} ${openId===m.id?"open":""}" data-id="${m.id}" role="option" aria-selected="${sel.has(m.id)}">
+ <button class="cbw" data-c="${m.id}" aria-label="Select"><span class="cb ${sel.has(m.id)?"on":""}">${sel.has(m.id)?ic("check",14):""}</span></button>
+ <button class="st ${m.star?"on":""}" data-s="${m.id}" aria-label="${m.star?"Remove star":"Star"}" aria-pressed="${m.star}">${ic("star",18,m.star)}</button>
+ <span class="av" style="background:${m.auto?"#1a2133":`hsl(${hue(m.from)} 28% 37%)`}">${m.auto?reportsIcon(24):m.from.replace(/^To: /,"").split(" ").map(w=>w[0]).slice(0,2).join("")}</span>
+ <span style="min-width:0"><span class="r1"><b>${m.unread?'<i class="dot" aria-label="unread"></i>':""}${m.imp?`<span class="imp" title="Important">${ic("important",15,true)}</span>`:""}<span style="overflow:hidden;text-overflow:ellipsis">${m.from}</span></b><time>${m.t}</time></span><div class="r2">${m.sub}</div><div class="r3">${m.pre}</div></span></li>`).join(""):`<li class="empty">${view==="inbox"?"Your Inbox is clear.":name+" is empty."}</li>`;
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.c;sel.has(i)?sel.delete(i):sel.add(i);allPicked=false;menu=false;draw();});
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=e=>{e.stopPropagation();const m=mails.find(x=>x.id===+b.dataset.s);m.star=!m.star;draw();});
+ document.querySelectorAll("li[data-id]").forEach(li=>li.onclick=()=>{openId=+li.dataset.id;mails.find(x=>x.id===openId).unread=false;draw();});
+ const m=mails.find(x=>x.id===openId),R=document.getElementById("read");
+ R.innerHTML=m?`<h3>${m.sub}</h3><div class="from"><span class="av" style="background:hsl(${hue(m.from)} 28% 37%)">${m.from.replace(/^To: /,"").split(" ").map(w=>w[0]).slice(0,2).join("")}</span><span><span class="nm">${m.from}</span><br><span class="ad">${m.ad}</span></span></div><span class="chip">${ic("lock",13)} Sealed for you · Sender verified</span><p>${m.pre}</p>
+ <div class="acts">${m.auto&&m.folder==="inbox"?`<button class="txt" id="rr">Always send to Reports</button>`:""}${m.folder==="reports"?`<button class="txt" id="ri">Move to Inbox</button>`:""}<button class="txt" id="bl">${ic("block",14)} Block sender</button><button class="txt" id="sn">Snooze</button></div>`:`<div class="empty" style="margin:auto">Select a message to read it.</div>`;
+ const g=i=>document.getElementById(i);
+ if(g("bl"))g("bl").onclick=()=>{const before=JSON.stringify(mails);mails=mails.filter(x=>x.ad!==m.ad);openId=null;draw();toast(`${m.ad} is blocked. Their mail will not reach you.`,()=>{mails=JSON.parse(before);});};
+ if(g("ri"))g("ri").onclick=()=>{sel=new Set([m.id]);act("move","inbox");};
+ if(g("rr"))g("rr").onclick=()=>{const before=JSON.stringify(mails);mails.forEach(x=>x.ad===m.ad&&(x.folder="reports"));openId=null;draw();toast(`Mail from ${m.from} now goes to Reports.`,()=>{mails=JSON.parse(before);});};
+ if(g("sn"))g("sn").onclick=()=>{sel=new Set([m.id]);act("move","snoozed");};
+}
+document.getElementById("q").oninput=()=>{sel.clear();draw();};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"){e.preventDefault();pick("all");}if(e.key==="Escape"){menu=false;moveMenu=false;sel.clear();draw();}});
+draw();
+</script>

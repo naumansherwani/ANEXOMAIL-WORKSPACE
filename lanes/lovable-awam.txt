@@ -360,6 +360,7 @@ src/components/app/mail/DiscussInChat.tsx
 src/components/app/mail/InboxWelcome.tsx
 src/components/app/mail/InlineReply.tsx
 src/components/app/mail/LockedMailBody.tsx
+src/components/app/mail/MailFolderSigns.tsx
 src/components/app/mail/MailRail.tsx
 src/components/app/mail/MailSecurityBadges.tsx
 src/components/app/mail/MaxLabelTools.tsx
@@ -372,6 +373,7 @@ src/components/app/mail/ThreadInsights.tsx
 src/components/app/mail/ThreadList.tsx
 src/components/app/mail/ThreadNote.tsx
 src/components/app/mail/ThreadRescue.tsx
+src/components/app/mail/mail-folder-signs.test.tsx
 src/components/app/mail/max/00-FOUNDER-TECH-RULE.md
 src/components/app/mail/max/MaxComposeGuards.tsx
 src/components/app/mail/max/MaxComposeWindow.tsx

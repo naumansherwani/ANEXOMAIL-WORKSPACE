@@ -1,27 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import {
-  AlarmClock,
-  Archive,
   AtSign,
   ChevronDown,
   ChevronUp,
-  Clock,
-  Layers,
-  FileText,
-  Inbox,
   PenLine,
-  Send,
-  ShieldAlert,
-  Star,
   Tag,
-  Trash2,
-  UserCheck,
 } from "lucide-react";
-import { useState, type ComponentType } from "react";
+import { useState } from "react";
 
 import { NotWired } from "@/components/app/dashboard/DashboardCard";
 import { SkeletonLine } from "@/components/state/Skeletons";
 import { mailFoldersFor, maxMailFolders, type MailFolder } from "@/lib/ia";
+import { FolderSign } from "@/components/app/mail/MailFolderSigns";
 import { MaxLabelTools } from "@/components/app/mail/MaxLabelTools";
 import { useAuth } from "@/lib/auth";
 import { isMaxPlan, showProMailTools, surfaceFromSession } from "@/lib/plan-surface";
@@ -29,23 +19,6 @@ import { useLocale } from "@/lib/i18n";
 import { useAccounts, useFolderCounts, useLabels, type MailAccount } from "@/lib/mail";
 import { addressTone } from "@/lib/mail-identity";
 import { cn } from "@/lib/utils";
-
-const FOLDER_ICON: Record<MailFolder, ComponentType<{ className?: string }>> = {
-  inbox: Inbox,
-  snoozed: AlarmClock,
-  assigned: UserCheck,
-  waiting: Clock,
-  sent: Send,
-  drafts: FileText,
-  archive: Archive,
-  spam: ShieldAlert,
-  trash: Trash2,
-  starred: Star,
-  allmail: Layers,
-  scheduled: Clock,
-  important: Tag,
-  purchases: Layers,
-};
 
 /**
  * Column 1 of the mail surface: folders, labels, accounts.
@@ -83,7 +56,6 @@ export function MailRail({
   const maxFolders = [...maxMailFolders("main"), ...(moreOpen || inMore ? maxMailFolders("more") : [])];
 
   const folderRow = (f: { id: MailFolder; label: string }) => {
-          const Icon = FOLDER_ICON[f.id];
           const unread = counts.data?.folders[f.id]?.unread ?? 0;
           const active = f.id === folder;
           return (
@@ -104,7 +76,7 @@ export function MailRail({
                   className="absolute inset-y-[18%] left-0 w-[3px] rounded-full bg-primary"
                 />
               )}
-              <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+              <FolderSign folder={f.id} className="size-4 shrink-0" />
               <span className="truncate">{t(f.label)}</span>
               {unread > 0 && (
                 <span className="ml-auto tabular-nums text-[10px] font-semibold text-foreground">

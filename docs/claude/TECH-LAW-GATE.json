@@ -25446,6 +25446,20 @@
    "must": "security@anexomail.com",
    "status": "planned",
    "why": "CF-16 by his 27 Dec 2026 05:46 haan. PLANNED 27 Dec 2026, code after his look at the demo."
+  },
+  {
+   "id": "BL-AWAM-AUTH-602",
+   "file": "src/components/app/mail/MailFolderSigns.tsx",
+   "must": "export const FOLDER_SIGN: Record<MailFolder, ReactNode>",
+   "status": "ok",
+   "why": "AWAM mailbox folder signs by his 27 Dec 2026 06:02 word; awam only, never shared with the founder."
+  },
+  {
+   "id": "BL-AWAM-AUTH-603",
+   "file": "src/components/app/mail/max/MaxMailbox.tsx",
+   "must": "<FolderSign folder={f} />",
+   "status": "ok",
+   "why": "The Business Max rail draws the awam folder signs (his 27 Dec 2026 06:02 word)."
   }
  ]
 }

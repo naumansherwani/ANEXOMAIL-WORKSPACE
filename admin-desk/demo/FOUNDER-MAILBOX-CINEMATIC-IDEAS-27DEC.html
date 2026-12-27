@@ -1,0 +1,128 @@
+<title>Cinematic mailbox ideas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&family=Sora:wght@500;600&display=swap">
+<style>
+:root{--bg:#08090d;--fg:#eceff4;--dim:#98a1b1;--faint:#6b7384;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.pick{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+.pick button{flex:none;min-height:44px;padding:0 14px;border:1px solid #272a33;border-radius:12px;background:#12141a;color:var(--dim);cursor:pointer;white-space:nowrap}
+.pick button[aria-selected=true]{background:#1b2f66;border-color:#4a76c4;color:#fff;font-weight:600}
+.say{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline;margin:0 0 14px;max-width:980px}
+.say h1{margin:0;font-size:20px;font-weight:650}
+.say p{margin:0;color:var(--dim);flex:1 1 420px}
+/* the stage */
+.st{--card:rgba(18,20,26,.92);--line:rgba(255,255,255,.08);--ac:#2b88d8;--ac2:#5aa9f0;--on:rgba(43,136,216,.2);--t:var(--fg);--d:#98a1b1;position:relative;overflow:hidden;border-radius:22px;border:1px solid #20232c;background:#0b0c10;min-height:640px;padding:20px;isolation:isolate;color:var(--t)}
+.bgx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.hd b{font-size:22px;font-weight:650;letter-spacing:-.01em}
+.hd i{margin-left:auto;font-style:normal;color:var(--d);font-size:13px}
+.g{display:grid;grid-template-columns:216px minmax(0,1fr) minmax(0,1.1fr);gap:14px}
+.p{min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--card);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.fo{padding:10px;align-self:start}
+.nw{width:100%;min-height:46px;border:0;border-radius:12px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(180deg,#4ea0ec,#2b88d8);color:#04101e;cursor:pointer}
+.f{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:11px;background:none;color:var(--d);cursor:pointer;text-align:left}
+.f:hover{color:var(--t)}.f.on{background:var(--on);color:var(--t);font-weight:600}
+.f em{margin-left:auto;font-style:normal;font-size:12px;opacity:.8}
+.li{padding:8px}
+.r{display:flex;gap:11px;width:100%;padding:11px;border:1px solid transparent;border-radius:13px;background:none;text-align:left;cursor:pointer;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.r.on{background:var(--on)}
+.r>span:last-child{min-width:0;flex:1}
+.r b,.r u,.r s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.r b{font-weight:600}.r u{font-size:13.5px}.r s{font-size:12.5px;color:var(--d)}
+.a{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:650;font-size:13px;color:#fff;background:#3b557d}
+.rd{padding:24px;display:flex;flex-direction:column;gap:14px;min-height:470px}
+.rd h2{margin:0;font-size:22px;font-weight:650;line-height:1.25;text-wrap:balance}
+.rd .w{color:var(--d);font-size:13px}.rd p{margin:0;line-height:1.7;max-width:56ch}
+.ac{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ac button{min-height:40px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer}
+.ac button:first-child{background:var(--ac);border-color:transparent;color:#fff;font-weight:600}
+/* 1 Aurora */
+.d1{--card:rgba(13,17,30,.62);--line:rgba(120,160,230,.18)}
+.d1 .p{backdrop-filter:blur(26px) saturate(1.3)}
+.d1 .bgx i{position:absolute;width:75%;height:70%;border-radius:50%;filter:blur(70px);opacity:.75;animation:au 22s ease-in-out infinite alternate}
+.d1 .bgx i:nth-child(1){background:#2c4f93;left:-15%;top:-25%}.d1 .bgx i:nth-child(2){background:#6d5bd0;right:-20%;top:5%;animation-delay:-8s}.d1 .bgx i:nth-child(3){background:#1b2f66;left:15%;bottom:-35%;animation-delay:-15s}
+@keyframes au{to{transform:translate(14%,10%) scale(1.25)}}
+/* 2 Crimson */
+.d2{--card:rgba(20,14,18,.86);--line:rgba(229,228,226,.12);--ac:#9B1B30;--ac2:#E11D48;--on:rgba(155,27,48,.28);background:#0a0709}
+.d2 .bgx i{position:absolute;right:-140px;bottom:-190px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#E11D48,#9B1B30 38%,#2a060e 70%);box-shadow:0 0 160px 30px rgba(225,29,72,.28);animation:br 7s ease-in-out infinite}
+.d2 .bgx u{position:absolute;right:-200px;bottom:-250px;width:680px;height:680px;border-radius:50%;border:1.5px solid rgba(229,228,226,.35)}
+@keyframes br{50%{transform:scale(1.045);filter:brightness(1.15)}}
+.d2 .nw{background:linear-gradient(180deg,#f3f2f0,#cfcdc9);color:#2a060e}
+.d2 .f.on,.d2 .r.on{box-shadow:inset 3px 0 0 #E11D48}
+/* 3 Sky clock */
+.d3{--card:rgba(9,14,28,.78);--line:rgba(255,255,255,.16);--d:#c3cddf}
+.d3 .p{backdrop-filter:blur(20px)}
+.d3 .bgx{background:linear-gradient(180deg,#0d1b3d,#27457c 45%,#b7745a 78%,#f0b27a);transition:background 1.2s}
+.d3[data-h=day] .bgx{background:linear-gradient(180deg,#1b4f93,#4a8bc9 55%,#a9cfe6)}
+.d3[data-h=dusk] .bgx{background:linear-gradient(180deg,#1a1440,#5a3a7a 45%,#c75c5c 78%,#f2a65e)}
+.d3[data-h=night] .bgx{background:linear-gradient(180deg,#04060f,#0b1530 60%,#1b2f66)}
+.d3 .bgx i{position:absolute;width:90px;height:90px;border-radius:50%;right:9%;top:62%;background:#ffe1b0;box-shadow:0 0 120px 40px rgba(255,205,140,.55);transition:all 1.4s cubic-bezier(.2,.8,.2,1)}
+.d3[data-h=day] .bgx i{top:-20px;background:#fff6dc}.d3[data-h=dusk] .bgx i{top:74%;right:55%;background:#ffb27a}.d3[data-h=night] .bgx i{top:6%;right:12%;width:54px;height:54px;background:#dfe8fb;box-shadow:0 0 70px 14px rgba(190,210,255,.35)}
+.d3[data-h=day]{--card:rgba(12,30,58,.72)}
+.hr{display:none;gap:6px;margin-left:12px}.d3 .hr{display:flex}
+.hr button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);cursor:pointer}.hr button.on{background:#fff;color:#12203f}
+/* 4 Focus */
+.d4{background:#000;padding-block:52px}
+.d4::before,.d4::after{content:"";position:absolute;left:0;right:0;height:34px;background:#000;z-index:3}.d4::before{top:0}.d4::after{bottom:0}
+.d4 .g{grid-template-columns:150px minmax(0,.62fr) minmax(0,1.9fr)}
+.d4 .fo,.d4 .li{opacity:.38;filter:blur(1.2px);transform:scale(.985)}.d4 .fo:hover,.d4 .li:hover,.d4 .fo:focus-within,.d4 .li:focus-within{opacity:1;filter:none;transform:none}
+.d4 .rd{background:radial-gradient(120% 90% at 50% 0,#1d2433,#0d1017 70%);box-shadow:0 40px 120px rgba(74,118,196,.25);padding:40px;border-color:rgba(255,255,255,.14)}
+.d4 .rd h2{font-size:32px}.d4 .rd p{font-size:17px}
+.d4 .r s,.d4 .a,.d4 .f em{display:none}
+/* 5 Depth */
+.d5{perspective:1300px;background:radial-gradient(90% 80% at 60% 0,#16223d,#090b11 70%)}
+.d5 .g{transform-style:preserve-3d;transform:scale(.95) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.d5 .fo{transform:translateZ(-30px)}.d5 .li{transform:translateZ(8px);box-shadow:0 30px 60px rgba(0,0,0,.5)}.d5 .rd{transform:translateZ(46px);box-shadow:0 50px 90px rgba(0,0,0,.65),0 0 0 1px rgba(90,169,240,.25)}
+.d5 .r.on{transform:translateZ(26px) scale(1.02);background:#1a2a45;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.d5 .bgx{background-image:linear-gradient(rgba(90,169,240,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(90,169,240,.07) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(80% 70% at 50% 40%,#000,transparent)}
+/* 6 Obsidian and gold */
+.d6{--card:linear-gradient(180deg,#15130f,#0e0d0b);--line:rgba(212,175,106,.28);--ac:#b8904a;--ac2:#d4af6a;--on:rgba(212,175,106,.1);--d:#a39a88;--t:#f3ecdd;background:#080706}
+.d6 .p{border-radius:4px}.d6 .hd b,.d6 .rd h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:0}
+.d6 .hd b{font-size:36px}.d6 .rd h2{font-size:34px}
+.d6 .hd{border-bottom:1px solid var(--line);padding-bottom:12px}
+.d6 .nw{background:none;border:1px solid #d4af6a;color:#e9cf98;border-radius:3px}.d6 .f,.d6 .r,.d6 .ac button{border-radius:3px}
+.d6 .f.on,.d6 .r.on{box-shadow:inset 2px 0 0 #d4af6a}.d6 .f.on{color:#e9cf98}
+.d6 .a{background:none;border:1px solid rgba(212,175,106,.6);color:#e9cf98;font-family:"Cormorant Garamond",serif;font-size:17px}
+.d6 .bgx i{position:absolute;top:-60%;left:-20%;width:34%;height:220%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(233,207,152,.09),transparent);animation:sw 11s linear infinite}
+@keyframes sw{to{left:125%}}
+/* 7 Constellation */
+.d7{--card:rgba(9,12,24,.72);--line:rgba(140,165,220,.16);background:radial-gradient(100% 70% at 50% 0,#13204a,#05070f 65%)}
+.sky{display:none;position:relative;height:170px;margin-bottom:14px}.d7 .sky{display:block}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky button{position:absolute;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;display:grid;justify-items:center;gap:6px;font-size:12px;color:#c9d6f2;min-width:44px}
+.sky button i{display:block;border-radius:50%;background:#dfe9ff;box-shadow:0 0 18px 5px rgba(140,180,255,.6);animation:tw 4s ease-in-out infinite}
+.sky button.on i{background:#ffe1a6;box-shadow:0 0 30px 10px rgba(255,205,130,.7)}
+@keyframes tw{50%{opacity:.6}}
+@media (max-width:900px){.g,.d4 .g{grid-template-columns:56px minmax(0,1fr)}.rd{grid-column:1/-1;min-height:300px;padding:20px}.f span,.f em,.nw span{display:none}.f{justify-content:center;padding:0;min-height:44px}.hd{flex-wrap:wrap}.d4 .rd{padding:24px}.d4 .rd h2{font-size:25px}.hd i{display:none}.hr{margin-left:0}.st{padding-inline:14px}}
+@media (hover:none),(max-width:900px){.d4 .fo,.d4 .li{opacity:.8;filter:none;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="pick" role="tablist" id="pick"></div>
+<div class="say"><h1 id="nm"></h1><p id="tx"></p></div>
+<section class="st" id="st"><div class="bgx"><i></i><i></i><i></i><u></u></div>
+<div class="hd"><b>Mail</b><div class="hr" id="hr"></div><i>Nauman Sherwani</i></div>
+<div class="sky" id="sky"></div>
+<div class="g"><nav class="p fo" id="fo" aria-label="Folders"></nav><div class="p li" id="li"></div><article class="p rd" id="rd"></article></div></section>
+<script>
+const S={inbox:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 13.5H8a4 4 0 0 0 8 0h4.5"/>',starred:'<path d="M12 3.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 17l-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/>',snoozed:'<circle cx="12" cy="12" r="8.75"/><path d="M12 7v5.2l3.4 2.1"/>',sent:'<path d="M4 5.5l16 6.5-16 6.5v-5l8-1.5-8-1.5z"/>',drafts:'<path d="M7 3h6.5L19 8.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M13.2 3.2v5.6h5.6"/>',important:'<path d="M4 5.5h10.6a2 2 0 0 1 1.6.8l4.3 5.7-4.3 5.7a2 2 0 0 1-1.6.8H4l4.6-6.5z"/>',scheduled:'<path d="M9.6 15.4L3.5 18V4.5l14.6 6M3.5 13l6.4-1.7-6.4-1.8"/><circle cx="17" cy="17" r="4.6"/><path d="M17 14.6V17l1.6 1.1"/>',all:'<rect x="6.5" y="4" width="14.5" height="11.5" rx="1.8"/><path d="M6.8 5.6l7 4.8 6.9-4.8"/><path d="M3 8v9.5a2 2 0 0 0 2 2h12.5"/>',spam:'<path d="M8.4 3.5h7.2l4.9 4.9v7.2l-4.9 4.9H8.4l-4.9-4.9V8.4z"/><path d="M12 7.6v5M12 16.2v.1"/>',trash:'<path d="M4 6.2h16M9 6V3.8h6V6M6 6.4V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6.4"/><path d="M10 10.2v6.6M14 10.2v6.6"/>',reports:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 16.5v-3M12 16.5V8M15.5 16.5v-5"/>',pen:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/>'};
+const ic=k=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${S[k]}</svg>`;
+const F=[["inbox","Inbox",3],["starred","Starred"],["snoozed","Snoozed"],["sent","Sent"],["drafts","Drafts"],["important","Important",2],["scheduled","Scheduled"],["all","All Mail"],["spam","Spam"],["trash","Trash"],["reports","Reports",2]];
+const M=[["Hana Ortega","Seminar venue contract, signed copy","Please find the countersigned contract attached. We hold the hall for 16 January, with the stage from noon and the doors at six.","09:12",18,58,20],["Daniel Weiss","Partnership call on Tuesday","Thank you for the introduction. Would 15:00 Zurich time suit you? I will bring our two partners from Geneva.","08:40",38,26,16],["Sara Malik","Trademark filing: two questions","Before I file, could you confirm the class list and the owner name? Everything else is ready to go.","Yesterday",55,66,13],["Li Wei","Quotation for 200 hardware keys","Our price list and delivery time are below. Samples can ship on Monday if you confirm the address.","25 Dec",73,34,10],["Amelia Clarke","Interview request","I am writing a piece on private mail in 2027 and would value twenty minutes of your time.","24 Dec",89,62,8]];
+const D=[["Aurora","Poore mailbox ke peeche navy, neele aur violet rang ki roshni dheere dheere chalti hai, aur khane sheeshe ke hain. Yeh Aap ke ring wale rang hain."],["Crimson Core","Aap ke crimson aur platinum orb ki roshni kone se aati hai aur saans leti hai. Chuna hua folder angaare ki lakeer pakarta hai."],["Sky Clock","Mailbox ka aasman Karachi ke waqt ke saath badalta hai: subah, din, shaam, raat. Upar ke button daba kar dekhein."],["Director's Focus","Cinema ki patti. Khuli hui mail bari screen le leti hai aur baqi sab dhundla ho jata hai. Mouse le jayein to wapas saaf."],["Glass Depth","Folders peeche, list beech mein, mail sab se aage. Mouse hilayein to gehrai mehsoos hoti hai."],["Obsidian and Gold","Kaala pathar, baareek sone ki lakeerein, kitaab jaisa khat. Kisi private office jaisa, sab se khamosh."],["Constellation","Aaj likhne wale log upar sitaron ki tarah hain: jitni nayi mail, utna roshan. Sitara dabayein, mail khul jati hai."]];
+const $=i=>document.getElementById(i),st=$("st");let d=0,m=0,f="inbox",h="dawn";
+const ini=n=>n.split(" ").map(x=>x[0]).join("");
+function draw(){
+ $("pick").innerHTML=D.map((x,i)=>`<button role="tab" aria-selected="${i===d}" data-d="${i}">${i+1}. ${x[0]}</button>`).join("");
+ $("nm").textContent=`${d+1}. ${D[d][0]}`;$("tx").textContent=D[d][1];st.className="st d"+(d+1);st.dataset.h=h;
+ $("fo").innerHTML=`<button class="nw" aria-label="New mail">${ic("pen")}<span>New mail</span></button>`+F.map(x=>`<button class="f ${x[0]===f?"on":""}" data-f="${x[0]}" title="${x[1]}" aria-label="${x[1]}">${ic(x[0])}<span>${x[1]}</span>${x[2]?`<em>${x[2]}</em>`:""}</button>`).join("");
+ $("li").innerHTML=M.map((x,i)=>`<button class="r ${i===m?"on":""}" data-m="${i}"><span class="a">${ini(x[0])}</span><span><b>${x[0]}</b><u>${x[1]}</u><s>${x[2]}</s></span></button>`).join("");
+ const x=M[m];$("rd").innerHTML=`<h2>${x[1]}</h2><div class="w">${x[0]} · ${x[3]}</div><p>${x[2]}</p><div class="ac"><button>Reply</button><button>Snooze</button><button>Block sender</button></div>`;
+ $("hr").innerHTML=[["dawn","Subah"],["day","Din"],["dusk","Shaam"],["night","Raat"]].map(y=>`<button class="${y[0]===h?"on":""}" data-h="${y[0]}">${y[1]}</button>`).join("");
+ $("sky").innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${M.map(y=>y[4]+","+(y[5]-8)).join(" ")}" fill="none" stroke="rgba(150,180,240,.4)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`+M.map((y,i)=>`<button class="${i===m?"on":""}" data-m="${i}" style="left:${y[4]}%;top:${y[5]}%"><i style="width:${y[6]}px;height:${y[6]}px;animation-delay:-${i}s"></i>${y[0].split(" ")[0]}</button>`).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset;if(s.d)d=+s.d;else if(s.m)m=+s.m;else if(s.f)f=s.f;else if(s.h)h=s.h;else return;draw();});
+st.addEventListener("pointermove",e=>{if(d!==4)return;const r=st.getBoundingClientRect();st.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*9+"deg");st.style.setProperty("--rx",(.5-(e.clientY-r.top)/r.height)*7+"deg");});
+draw();
+</script>
