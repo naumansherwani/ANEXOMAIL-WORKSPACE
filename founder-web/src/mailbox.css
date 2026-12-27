@@ -347,3 +347,5 @@ html[data-motion="slow"] .mbx-compose .mc[data-fx="sent"]::after,html[data-motio
 @media (max-width:1000px) and (min-width:761px){.mbx-body{grid-template-columns:64px minmax(0,1.1fr) minmax(0,1fr)}.mbx-ft{width:auto}.mbx-li .mbx-av{display:none}.mbx-li .mbx-r{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.mbx-body{grid-template-columns:minmax(0,1fr)}.mbx-toast{bottom:calc(var(--tabh,64px) + 92px + env(safe-area-inset-bottom,0px));width:max-content}.mbx-news li{grid-template-columns:minmax(0,1fr)}.mbx-news .mbx-av{display:none}.mbx-newsa{justify-content:flex-start}}
 @media (pointer:coarse){.mbx-li{grid-template-columns:44px 44px minmax(0,1fr)}.mbx-selb .mbx-cbb,.mbx-cbd{width:44px}.mbx-ban button{min-height:44px}}
+/* The page rule .pg h2 (dx.css) pushed the folder name 9 px below its select box and made it smaller; the mailbox sizes written above win again (27 Dec 2026). */
+.pg .mbx-lh h2{margin:0;font:650 16px Inter,sans-serif}.pg .mbx-empty h2{margin:0;font:650 20px Inter,sans-serif}

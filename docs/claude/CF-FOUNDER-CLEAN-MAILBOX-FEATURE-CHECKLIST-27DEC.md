@@ -63,3 +63,11 @@ All seven cinematic designs are REJECTED. None of them is built, shown again or 
 - Found from his photo: the mailbox floats in the page with empty bands on both sides, an extra name band pushes it down, and the reading side is empty.
 - Demo: demo/FOUNDER-MAILBOX-COMMAND-LAYOUT-DEMO-27DEC.html. Starts under the top bar and fills the screen; sidebar collapsed on Mail; name band joined to the top bar; the empty reading side shows what needs him; mail splits Board, Team, Money; a sealed letter opens with one key touch. His folder order, folder signs, select menu and colours stay.
 - NOT in the backend yet, told to him: the splits and the "needs you" list. The layout itself needs no new SQL.
+
+## DEMO V2: FIVE DESIGNS (27 Dec 2026 07:21 and 07:24 PKT, waits for his pick)
+- His words: "CODES KO PERSERVE KERO YEH DEMO KA LEKIN MUJHE 5 DESIGNS AUR BANAO ALAG ALAG AUR YEH NISHAN LAGYA HAI LINE INTACT RAKHY YEH DESIGN INTACT LIVE CHORME PE DEKHO"; "SAB SAHI HAI MAINAY MOVE KIYA HAI AUR TUMNE SEARCH MAIL WALA BHI NAHI ADD KIYA HAI DEMO MAIN ... DEMO V2 BANAO DEMO 1 CODES PERSERVE KERO".
+- Demo v1 preserved byte for byte: demo/FOUNDER-MAILBOX-COMMAND-LAYOUT-DEMO-V1-PRESERVE-27DEC.html (sha256 2f06f0cc37d32abf...).
+- LAW FOR THIS SCREEN: the marked line (A mark, ANEXOMAIL, his address, FOUNDER / CHAIRMAN chip) is never removed, joined or redrawn; its look is taken from mailbox.css (.mbx-top, .mbx-brand, .mbx-role) and measured live (62 px high, 16 px corners). Only its width follows the mailbox.
+- Demo v2: demo/FOUNDER-MAILBOX-FIVE-DESIGNS-DEMO-27DEC.html: 1 Statement, 2 Front page, 3 People, 4 One at a time, 5 Three lanes. Every design has the Search mail box, his folder order and signs, the select menu, delete with Undo and the key touch.
+- NOT in the backend yet, told to him: the Board, Team, Money word (1), the short headlines (2), the needs you and waiting lanes (5). Designs 3 and 4 need the least new backend.
+- FOUND LIVE AND FIXED IN CODE (not installed): the folder title sat about 9 px lower than its select box because the page rule .pg h2 (dx.css) reached it; mailbox.css wins again, test mailbox_title_line.test.ts.
