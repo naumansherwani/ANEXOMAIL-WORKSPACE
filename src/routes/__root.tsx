@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { CrossPlatformBar } from "@/components/app/CrossPlatformBar";
 import { BootSplash, BOOT_CSS, BOOT_SCRIPT, useBootRelease } from "@/components/site/BootSplash";
+import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
 import { SiteLock } from "@/components/site/SiteLock";
 import { FounderBar } from "@/components/site/FounderBar";
 import { VisitorBadge } from "@/components/site/VisitorBadge";
@@ -72,10 +73,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 
   if (cure !== "none" && !stuck) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-busy="true">
-        <span className="size-6 animate-spin rounded-full border-2 border-border border-t-primary" aria-hidden />
-        <span className="sr-only">{t("Loading")}</span>
-      </div>
+      <WorkspaceLoader />
     );
   }
 

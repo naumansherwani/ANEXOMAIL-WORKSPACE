@@ -753,6 +753,7 @@ src/lib/live-core.ts
 src/lib/live-sse.test.ts
 src/lib/live-sse.ts
 src/lib/live.ts
+src/lib/loader-handoff.ts
 src/lib/locale-sync.ts
 src/lib/locales.ts
 src/lib/lovable-fix-settings.test.ts
@@ -826,6 +827,7 @@ src/lib/no-two-step.test.ts
 src/lib/notify.ts
 src/lib/nudge-pure.ts
 src/lib/offline.ts
+src/lib/one-loading-screen.test.ts
 src/lib/org-export.test.ts
 src/lib/org-export.ts
 src/lib/org-ledger-pure.test.ts

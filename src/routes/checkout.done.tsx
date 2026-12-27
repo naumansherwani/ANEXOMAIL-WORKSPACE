@@ -192,7 +192,7 @@ function CheckoutDonePage() {
     };
   }, [status, settled, checkoutId]);
 
-  if (view === "loader") return <WorkspaceLoader label={t("Opening your workspace")} />;
+  if (view === "loader") return <WorkspaceLoader />;
   if (view === "activating" || view === "opening") {
     return (
       <PlanSetup steps={setupSteps(view)}>

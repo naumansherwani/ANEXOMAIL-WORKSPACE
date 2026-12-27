@@ -20,6 +20,7 @@ background:radial-gradient(60% 45% at 50% 42%,#14203a 0%,#0b0b0c 70%);
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);opacity:1;visibility:visible}
 #ax-boot svg{width:88px;height:88px;filter:drop-shadow(0 0 30px rgba(86,120,210,.38));animation:axBootIn .75s cubic-bezier(.2,.7,.2,1) both,axBootFloat 3.4s ease-in-out .75s infinite}
 #ax-boot .w{font:800 14px/1 Inter,system-ui,-apple-system,sans-serif;letter-spacing:.34em;text-indent:.34em;color:#c9ced8;animation:axBootFade .7s .3s both}
+#ax-boot .s{font:500 12px/1 Inter,system-ui,-apple-system,sans-serif;letter-spacing:.02em;color:#8d97a8;animation:axBootFade .7s .4s both}
 #ax-boot .b{width:104px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;animation:axBootFade .7s .45s both}
 #ax-boot .b i{display:block;height:100%;width:42%;border-radius:2px;background:linear-gradient(90deg,transparent,#8fa6e6,transparent);animation:axBootSweep 1.15s ease-in-out infinite}
 html[data-ax-ready] #ax-boot{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
@@ -27,7 +28,7 @@ html[data-ax-ready] #ax-boot{opacity:0;visibility:hidden;pointer-events:none;tra
 @keyframes axBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes axBootFade{from{opacity:0}to{opacity:1}}
 @keyframes axBootSweep{from{transform:translateX(-120%)}to{transform:translateX(260%)}}
-@media (prefers-reduced-motion:reduce){#ax-boot svg,#ax-boot .w,#ax-boot .b,#ax-boot .b i{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#ax-boot svg,#ax-boot .w,#ax-boot .s,#ax-boot .b,#ax-boot .b i{animation:none!important}}
 `;
 
 /** Runs in <head> before first paint. Public SSR pages (landing etc.): overlay off at once. Client-rendered (ssr:false) pages — /app, /auth, /checkout/done, /claim, /join, /onboarding, /rsvp, /trial-ended, /founder/preview — overlay on, 15 s failsafe. */
@@ -38,6 +39,7 @@ export function BootSplash() {
     <div id="ax-boot" aria-hidden="true">
       <BrandMark compact home={false} />
       <div className="w">ANEXOMAIL</div>
+      <div className="s">Loading your workspace</div>
       <div className="b">
         <i />
       </div>
