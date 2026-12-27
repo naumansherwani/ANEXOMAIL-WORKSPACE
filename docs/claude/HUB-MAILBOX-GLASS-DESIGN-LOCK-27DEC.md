@@ -14,3 +14,7 @@ HUB-MAILBOX-DEMO-V1-27DEC.html = the founder V6 layout (search in the band, fold
 
 ## Hub mailbox demo V2 (his 27 Dec 09:17 and 09:18 words)
 HUB-MAILBOX-DEMO-V2-27DEC.html (link https://claude.ai/artifact/DTQFZrSUhcM9sqLqbPCAWN) = the Hub demo V1 layout with every colour and light from the Hub code, copied not imported: DeskShell.tsx background (060B19 to 0F3460) and the amber light, desk_sidebar_pure.ts sidebar items and the colour-changing edge light, desk_settings_look.ts glass box with the running top light, side list with its edge light, row light bar and search focus ring; the slow light orbs of the founder demos kept (his 09:18 word); no Full or Reader switch (his word). Demo V1 stays kept and locked.
+- V2 KEPT (his 27 Dec 09:24 word "HUB KA YEH DEMO KO SAVE KERO"): HUB-MAILBOX-DEMO-V2-PRESERVE-27DEC.html (sha256 c4e0a13afdf55e56), gate check HUB MAILBOX DEMO V2 (in GATE FOREVER).
+
+## Hub mailbox demo V3 (his 27 Dec 09:24, 09:26, 09:27 and 09:29 words)
+HUB-MAILBOX-DEMO-V3-27DEC.html = the Hub Settings page layout and lights (breadcrumb, gradient title, the colour-changing line, side list card with its edge light, glass card with the running top light) over the V2 colours and orbs. Folder list long and open like the founder's (44 px lines) with the Hub scroll bar always visible; the mail list and the reading place are the V2 ones; the search is the V2 size (400 x 44). Built only on his word, under the Hub freeze rules.
