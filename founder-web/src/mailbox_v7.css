@@ -126,7 +126,9 @@
 /* V6 height (his 27 Dec 10:34 word, photo of demo V6): the mailbox fits the screen like V6, so the folders and the open mail scroll inside it
    with the V6 scroll bar, instead of the whole page growing past the screen and Quarantine and Vault falling below it. */
 @media (min-width:761px){
-  .mbx.v7 .mbx-body{height:max(460px,calc(100dvh - 186px));min-height:0;grid-template-rows:minmax(0,1fr)}
+  /* his 27 Dec 10:45 word (photo): bigger on the screen like the Statement design: the page's 1080 px cap (ui.css .pg>*) is lifted for the mailbox only, and it reaches down to the page footer */
+  .mbx.v7{max-width:none;margin-left:0;margin-right:0;padding-bottom:0}
+  .mbx.v7 .mbx-body{height:max(460px,calc(100dvh - 172px));min-height:0;grid-template-rows:minmax(0,1fr)}
   .mbx.v7 .mbx-apps{overflow-y:auto;min-height:0}
   .mbx.v7 .mbx-list,.mbx.v7 .mbx-read{max-height:none;min-height:0}
 }

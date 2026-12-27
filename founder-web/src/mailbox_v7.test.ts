@@ -29,3 +29,9 @@ test("V6 scroll bar is really drawn in Chrome: the global scrollbar-width and co
   expect(css).toContain(".mbx.v7 .mbx-rows,.mbx.v7 .mbx-apps,.mbx.v7 .mbx-read{scrollbar-width:auto;scrollbar-color:auto}");
   expect(css).toMatch(/\.mbx-read::-webkit-scrollbar-thumb\{[^}]*background-image:linear-gradient/);
 });
+
+test("the mailbox is wide on laptop and computer: the 1080 px page cap is lifted for .mbx.v7 only", () => {
+  const css = R("./mailbox_v7.css");
+  expect(css).toContain(".mbx.v7{max-width:none;margin-left:0;margin-right:0;padding-bottom:0}");
+  expect(css).toContain("calc(100dvh - 172px)");
+});
