@@ -10,3 +10,4 @@ The V6 New mail button colours (135deg #4a76c4 to #6d5bd0, shadow rgba(109,91,20
 
 ## Hub mailbox demo V1 (his 27 Dec 09:09 word "HUB KA DEMO BANAO YEH DEMO 6 LO NEW MAIL WALA COLORS BAKI HUB KA ORIGINAL COLOURS")
 HUB-MAILBOX-DEMO-V1-27DEC.html = the founder V6 layout (search in the band, folding folders, scroll glow, sidebar edge light) in the locked Hub navy glass colours above, with the V6 New mail button, the Hub sidebar groups and Hub words (Administrator, Resolution Hub). Demo only; no Hub screen changed; Hub freeze rules apply when it is built.
+- KEPT (his 27 Dec 09:13 word "YEH SAVE KERO HUB KA DEMO JALDI KERO, YEH CODES LOST NAHI HO"): name "Hub mailbox demo V1", copy HUB-MAILBOX-DEMO-V1-PRESERVE-27DEC.html (sha256 bd1a962edff0b172), locked by the gate check HUB MAILBOX DEMO V1 (in GATE FOREVER). Link: https://claude.ai/artifact/4TKqovSFUHTQfyGED7CP1U
