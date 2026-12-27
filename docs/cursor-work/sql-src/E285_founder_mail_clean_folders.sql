@@ -707,6 +707,34 @@ begin
 end
 $f$;
 
+-- 16b) THE OLDER DOOR AUDIT (E179) READ RIGHT (his 27 Dec 2026 06:54 paste: the live audit named fmail_keys_posture200() = stable, calls fmail_keys_log200).
+-- posture200 only names fmail_keys_log200 inside a quoted text for has_function_privilege, it never runs it. The audit matched a name followed by "(" anywhere,
+-- quoted text included, so it called that a write. Now a CALL is looked for only outside quoted text; a WRITE is still looked for in the whole body (stricter, so
+-- a write hidden in dynamic SQL is still caught). Same name, same columns, same rights; every older selftest that asks this audit keeps working.
+create or replace function public.fmail_door_audit179()
+returns table (door text, volatility text, why text)
+language sql stable security definer set search_path = pg_catalog, public as $a$
+  with d as (
+    select p.oid, p.proname, p.provolatile as v, p.prosrc,
+           regexp_replace(p.prosrc, '''([^'']|'''')*''', '''''', 'g') as code,
+           (p.prosrc ~* '(^|[^a-z_])(insert[[:space:]]+into|update[[:space:]]+(only[[:space:]]+)?(public\.)?[a-z_]+[[:space:]]+set|delete[[:space:]]+from|truncate)([^a-z_]|$)'
+            or p.prosrc ~* 'fmail_ledger_append') as writes
+      from pg_proc p
+     where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.prolang in (select oid from pg_language where lanname in ('sql', 'plpgsql'))
+       and (p.proname like 'fmail\_%' or p.proname like '%dkim%') and p.proname <> 'fmail_door_audit179'
+       and has_function_privilege('service_role', p.oid, 'execute'))
+  select d.oid::regprocedure::text, case d.v when 's' then 'stable' else 'immutable' end,
+         case when d.writes then 'writes in its own body' else 'calls ' || (select string_agg(w.proname, ', ' order by w.proname) from d w where w.writes and w.oid <> d.oid and d.code ~ ('(^|[^a-z_0-9])' || w.proname || '[[:space:]]*\(')) end
+    from d
+   where d.v in ('s', 'i')
+     and (d.writes or exists (select 1 from d w where w.writes and w.oid <> d.oid and d.code ~ ('(^|[^a-z_0-9])' || w.proname || '[[:space:]]*\(')))
+$a$;
+do $x$ begin
+  perform pg_temp.e285_ddl('revoke all on function public.fmail_door_audit179() from public');
+  if exists (select 1 from pg_roles where rolname = 'anon') then perform pg_temp.e285_ddl('revoke all on function public.fmail_door_audit179() from anon, authenticated'); end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then perform pg_temp.e285_ddl('grant execute on function public.fmail_door_audit179() to service_role'); end if;
+end $x$;
+
 -- 17) RIGHTS, after the last function: the founder engine runs the doors; nobody gets a table; the inner helpers stay inside
 do $r$
 declare f text; g text; doors text[] := array[
