@@ -41,9 +41,9 @@ short_summary(){  # $1 = OK or FAIL; written to the log AND to the screen
 short_body(){
   echo "================ SHORT SUMMARY ($1) — full log: $PULL_LOG"
   grep -E '^(build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -3
-  grep -E '^== BRAIN (MATCH|SYNC):|^   PROOF brain:|^   !! BRAIN (DIFF|SYNC)' "$PULL_LOG" 2>/dev/null | tail -6 | cut -c1-600
-  grep -E '^   PROOF (kernel|answers|pin|road|direct road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -12
-  grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | grep -v 'BRAIN' | cut -c1-300 | tail -8
+  grep -E '^== BRAIN (MATCH|SYNC):|^   PROOF brain:|^   !! BRAIN (DIFF|SYNC)' "$PULL_LOG" 2>/dev/null | awk '!seen[$0]++' | tail -6 | cut -c1-600
+  grep -E '^   PROOF (rust|witness|kernel|answers|pin|road|direct road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | awk '!seen[$0]++' | cut -c1-200 | head -16
+  grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | grep -v 'BRAIN' | awk '!seen[$0]++' | cut -c1-300 | tail -8
   # 28 Dec 2026 (his word: WEB INTALLL BHUT TIME LETA HAI): every timed step on one line, so the slow step is a fact, never a guess
   printf 'time        : %s\n' "$(grep -oE 'TIME [a-z -]*\(seconds\): [^ ]+( [a-z-]+=[0-9]+)*|TIME tests \(seconds\): [0-9]+' "$PULL_LOG" 2>/dev/null | sed -E 's/TIME //; s/ ?\(seconds\)//; s/^: /web: /' | tr '\n' ';' | sed 's/;$//')"
 }
@@ -399,6 +399,7 @@ except Exception: print("")' 2>/dev/null)"
         echo "$owout" | tail -16
         if [ "$owrc" -eq 0 ] && ! echo "$owout" | grep -q "^SKIP:"; then
           mkdir -p "$(dirname "$OWMARK")" 2>/dev/null; printf '%s\n' "$owtree" >"$OWMARK" 2>/dev/null
+          echo "   PROOF witness: org witness installed = origin/main server/org-witness (tree ${owtree:0:12})"
         elif [ "$owrc" -ne 0 ]; then
           echo "!! ORG WITNESS FAIL (rc=$owrc): kuch bhi adhoora nahi chhoda gaya; upar ki lines Claude ko bhejein. Web install khud theek hai."
         fi

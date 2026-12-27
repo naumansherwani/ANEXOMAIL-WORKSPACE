@@ -12,7 +12,7 @@ Pinned: draft-ietf-wimse-http-signature revision 09; wire profile `wimse-draft-0
 | PostgreSQL 16 sandbox against live 17 | E286 installed on his live database, CHECK_E286 all OK (his paste 28 Dec 01:2x) |
 | Root on the server can read every key | Not solved: no hardware key store on this server. Stolen issuer key ALONE is refused (attack H21, registry and pinned post-quantum key) |
 | Large network floods (DDoS) | Not tested: needs the network provider's protection, not code of ours |
-| Live internet path | Probed from his browser: forged mark and forged identity refused; identity door closed to the internet after the 28 Dec fix (check again after install) |
+| Live internet path | Probed from his browser: forged mark and forged identity refused; identity door closed to the internet: proven live after the install (35 outside calls, all refused, none rate-limited) |
 | IETF draft becomes RFC | Watched by the engine; profile flag ready |
 
 ## Log of news
