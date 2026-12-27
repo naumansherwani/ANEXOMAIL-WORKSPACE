@@ -91,6 +91,7 @@ docs/cursor-work/server/brain-drift-check.sh
 docs/cursor-work/server/brain-drift-report.sh
 docs/cursor-work/server/brain-identity-install.sh
 docs/cursor-work/server/brain-integrity-install.sh
+docs/cursor-work/server/brain-invite-close-install.sh
 docs/cursor-work/server/brain-kernel-install.sh
 docs/cursor-work/server/brain-mail-install.sh
 docs/cursor-work/server/brain-org-install.sh
@@ -107,6 +108,7 @@ docs/cursor-work/server/brain-refresh-install.sh
 docs/cursor-work/server/brain-sender-close-install.sh
 docs/cursor-work/server/brain.py
 docs/cursor-work/server/brain_identity_patch.py
+docs/cursor-work/server/brain_invite_close_patch.py
 docs/cursor-work/server/brain_mail_patch.py
 docs/cursor-work/server/brain_passkey_harden.py
 docs/cursor-work/server/brain_portal_patch.py
