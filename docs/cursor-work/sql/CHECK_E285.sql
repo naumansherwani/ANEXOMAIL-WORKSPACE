@@ -23,3 +23,4 @@ union all select 13, 'E285 the drift census is empty', not exists (select 1 from
 union all select 14, 'E285 the older door audit (E179) is still clean', not exists (select 1 from public.fmail_door_audit179())
 union all select 15, 'E285 every founder mailbox has its install line', not exists (select 1 from public.fmail_mailboxes b where not exists (select 1 from public.fmail_folder_ledger285 l where l.mailbox_id = b.id and l.act = 'install'))
 ) t order by n;
+select 'E285 info: what the older door audit (E179) names (empty when clean): ' || coalesce((select string_agg(door || ' = ' || volatility || ', ' || why, '; ') from public.fmail_door_audit179()), 'none'), 'OK';
