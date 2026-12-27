@@ -51,3 +51,9 @@ test("his 27 Dec 11:44 photo: folded signs stand on one centre line (an empty co
   expect(css).toContain(".mbx.v7.fold .mbx-fc:empty{display:none}");
   expect(css).toContain(".mbx.v7.fold .mbx-ft{margin:0 auto}");
 });
+
+test("his 27 Dec 11:57 photo: the folders scroll bar keeps off the mail rows", () => {
+  const css = require("fs").readFileSync(__dirname + "/mailbox_v7.css", "utf8");
+  expect(css).toContain(".mbx.v7 .mbx-apps::-webkit-scrollbar-thumb{border-width:2px 5px 2px 2px}");
+  expect(css).toContain("position:absolute;left:3px;top:13px;bottom:13px;width:3px;border-radius:3px;");
+});

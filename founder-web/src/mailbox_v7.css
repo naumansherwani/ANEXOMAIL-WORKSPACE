@@ -100,7 +100,7 @@
   .mbx.v7 .mbx-rt .mbx-r3{color:var(--dim);margin-left:10px;font-weight:400}
   .mbx.v7 .mbx-r4{grid-column:3;grid-row:1;display:flex;gap:6px;font-size:12px;color:var(--dim);white-space:nowrap}
   .mbx.v7 .mbx-r.unread .mbx-rt .mbx-r2{color:#fff}
-  .mbx.v7 .mbx-li:has(.mbx-r.unread)::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#6b9bf2,#6d5bd0)}
+  .mbx.v7 .mbx-li:has(.mbx-r.unread)::before{content:"";position:absolute;left:3px;top:13px;bottom:13px;width:3px;border-radius:3px;background:linear-gradient(#6b9bf2,#6d5bd0)}
   .mbx.v7 .mbx-wl{display:inline-flex;color:#e9b44c}
 }
 @media (min-width:761px) and (max-width:1240px){.mbx.v7 .mbx-rb{grid-template-columns:minmax(100px,150px) minmax(0,1fr) auto auto}}
@@ -115,6 +115,9 @@
 .mbx.v7 .mbx-rows::-webkit-scrollbar-track,.mbx.v7 .mbx-apps::-webkit-scrollbar-track,.mbx.v7 .mbx-read::-webkit-scrollbar-track{background:transparent}
 .mbx.v7 .mbx-rows::-webkit-scrollbar-thumb,.mbx.v7 .mbx-apps::-webkit-scrollbar-thumb,.mbx.v7 .mbx-read::-webkit-scrollbar-thumb{border-radius:10px;border:2px solid transparent;background-clip:padding-box;background-color:transparent;background-image:linear-gradient(90deg,rgba(111,166,242,.18),rgba(111,166,242,.62) 50%,rgba(111,166,242,.18));box-shadow:inset 0 0 6px rgba(150,190,255,.45)}
 .mbx.v7 .mbx-rows::-webkit-scrollbar-thumb:hover,.mbx.v7 .mbx-apps::-webkit-scrollbar-thumb:hover,.mbx.v7 .mbx-read::-webkit-scrollbar-thumb:hover{background-image:linear-gradient(90deg,rgba(111,166,242,.26),rgba(130,182,255,.92) 50%,rgba(111,166,242,.26));box-shadow:inset 0 0 8px rgba(170,205,255,.75)}
+/* his 27 Dec 11:57 photo: the folders scroll bar sat on the border and touched the unread mark of the mail rows, so it looked
+   as if it rode over the list; the folders thumb now keeps 5 px off the border and the unread mark 3 px off the edge. */
+.mbx.v7 .mbx-apps::-webkit-scrollbar-thumb{border-width:2px 5px 2px 2px}
 @supports not selector(::-webkit-scrollbar){.mbx.v7 .mbx-rows,.mbx.v7 .mbx-apps,.mbx.v7 .mbx-read{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.62) transparent}}
 
 @media (prefers-reduced-motion:reduce){.mbx.v7 .mbx-body,.mbx.v7 .mbx-rfold svg{transition:none}}

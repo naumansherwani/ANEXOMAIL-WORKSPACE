@@ -226,10 +226,10 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-DOYVsYCk.js
-founder-web/dist/assets/index-DOYVsYCk.js.gz
-founder-web/dist/assets/index-TYA98NN0.css
-founder-web/dist/assets/index-TYA98NN0.css.gz
+founder-web/dist/assets/index-BcvlLLih.js
+founder-web/dist/assets/index-BcvlLLih.js.gz
+founder-web/dist/assets/index-DpCQGrrc.css
+founder-web/dist/assets/index-DpCQGrrc.css.gz
 founder-web/dist/assets/kernel.worker-CoqXVf7T.js
 founder-web/dist/assets/kernel.worker-CoqXVf7T.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
