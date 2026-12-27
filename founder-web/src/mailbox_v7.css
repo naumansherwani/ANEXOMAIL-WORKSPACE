@@ -72,6 +72,9 @@
 @media (min-width:761px){
   .mbx.v7.fold .mbx-f{position:relative;padding:0;justify-content:center}
   .mbx.v7.fold .mbx-fl,.mbx.v7.fold .mbx-lock,.mbx.v7.fold .mbx-apps .mbx-cap,.mbx.v7.fold .mbx-speed,.mbx.v7.fold .mbx-health{display:none}
+  /* his 27 Dec 11:44 photo: an empty count still took 18 px beside the sign, so signs without a count sat left of the ones with a badge; now every sign stands on one centre line */
+  .mbx.v7.fold .mbx-fc:empty{display:none}
+  .mbx.v7.fold .mbx-ft{margin:0 auto}
   .mbx.v7.fold .mbx-fc:not(:empty){position:absolute;top:2px;right:5px;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;background:#4a76c4;color:#fff;padding:0 4px}
 }
 

@@ -45,3 +45,9 @@ test("his 27 Dec 11:08 word: New mail sits in the search line above the mailbox,
   expect(css).toContain("@media (max-width:760px){.mbx.v7>.mbx-nrow{display:none}}");
   expect(css).toContain("calc(100dvh - 216px)");
 });
+
+test("his 27 Dec 11:44 photo: folded signs stand on one centre line (an empty count takes no room)", () => {
+  const css = require("node:fs").readFileSync(new URL("./mailbox_v7.css", import.meta.url), "utf8");
+  expect(css).toContain(".mbx.v7.fold .mbx-fc:empty{display:none}");
+  expect(css).toContain(".mbx.v7.fold .mbx-ft{margin:0 auto}");
+});
