@@ -1229,7 +1229,25 @@ async fn invites_create(c: &Ctx, input: &Value) -> Resp {
     let expires = tc::fmt_iso(t + 14 * 86400);
     let mut inserted = 0usize;
     let mut seat_refused: Option<String> = None;
+    let mut not_saved: Vec<String> = Vec::new();
+    // an address that was mailed less than a minute ago is not mailed again (the same gap as the Resend button)
+    let mut just_sent: Vec<String> = Vec::new();
+    if !plan.resend.is_empty() {
+        let q = format!(
+            "org_invitations?select=email,last_sent_at&org_id=eq.{org}&status=eq.pending&{}",
+            tc::in_filter("email", &plan.resend)
+        );
+        if let Ok(v) = rest("GET", &q, None, "").await {
+            for r in rows(&v) {
+                if tc::resend_wait(&st(&r, "last_sent_at"), t).is_some() {
+                    just_sent.push(st(&r, "email"));
+                }
+            }
+        }
+    }
+    let mut resend: Vec<String> = plan.resend.iter().filter(|e| !just_sent.contains(e)).cloned().collect();
     for e in &plan.fresh {
+        let row_email = e.clone();
         let mut row = json!({
             "org_id": c.org_id, "email": e, "role": role, "invited_by": c.id,
             "invited_by_email": c.email, "expires_at": expires,
@@ -1244,42 +1262,69 @@ async fn invites_create(c: &Ctx, input: &Value) -> Resp {
             Ok(_) => inserted += 1,
             Err(e) => {
                 if let Some((code, words)) = tc::seat_refusal(&e) {
-                    if inserted == 0 && plan.resend.is_empty() {
+                    if inserted == 0 && resend.is_empty() {
                         return fail(StatusCode::CONFLICT, code, &words);
                     }
                     // some invitations were already made: they are mailed below, the rest stop here and the organiser is told why
                     seat_refused = Some(words);
                     break;
                 }
+                // any other fault is said, never swallowed (a duplicate means a parallel request already made it)
+                if !tc::is_duplicate(&e) {
+                    not_saved.push(row_email);
+                }
             }
         }
     }
-    if !plan.resend.is_empty() {
+    let mut not_renewed: Vec<String> = Vec::new();
+    if !resend.is_empty() {
         let mut patch = json!({ "role": role, "expires_at": expires, "invited_by": c.id, "invited_by_email": c.email });
         if let (Some(l), Some(o)) = (&mailbox_local, patch.as_object_mut()) {
             o.insert("mailbox_local".to_string(), json!(l));
             o.insert("mailbox_domain_id".to_string(), json!(domain_used));
         }
-        let _ = rest(
+        let patched = rest(
             "PATCH",
             &format!(
                 "org_invitations?org_id=eq.{org}&status=eq.pending&{}",
-                tc::in_filter("email", &plan.resend)
+                tc::in_filter("email", &resend)
             ),
             Some(patch),
             "return=minimal",
         )
         .await;
+        // reviving an expired invitation takes a seat: when the database says no, nothing is mailed for it
+        if let Err(e) = patched {
+            match tc::seat_refusal(&e) {
+                Some((code, words)) => {
+                    if inserted == 0 {
+                        return fail(StatusCode::CONFLICT, code, &words);
+                    }
+                    seat_refused = Some(words);
+                }
+                None => not_renewed = resend.clone(),
+            }
+            resend.clear();
+        }
     }
     let all: Vec<String> = plan
         .fresh
         .iter()
-        .chain(plan.resend.iter())
+        .chain(resend.iter())
         .cloned()
         .collect();
     let mut sent: Vec<String> = Vec::new();
     let mut resent: Vec<String> = Vec::new();
     let mut failed: Vec<Value> = Vec::new();
+    for a in &not_saved {
+        failed.push(json!({ "email": a, "error": "The invitation could not be saved. Please try again." }));
+    }
+    for a in &not_renewed {
+        failed.push(json!({ "email": a, "error": "The invitation could not be renewed. Please try again." }));
+    }
+    for a in &just_sent {
+        failed.push(json!({ "email": a, "error": "Sent less than a minute ago. Please wait a moment." }));
+    }
     if !all.is_empty() {
         let q = format!(
             "org_id=eq.{org}&status=eq.pending&{}",
@@ -1299,7 +1344,7 @@ async fn invites_create(c: &Ctx, input: &Value) -> Resp {
             let addr = st(inv, "email");
             match deliver(c, inv).await {
                 Ok(()) => {
-                    if plan.resend.contains(&addr) {
+                    if resend.contains(&addr) {
                         resent.push(addr);
                     } else {
                         sent.push(addr);
@@ -1311,7 +1356,7 @@ async fn invites_create(c: &Ctx, input: &Value) -> Resp {
         log(
             c,
             "invite.sent",
-            &format!("{} address{}", all.len(), if all.len() == 1 { "" } else { "es" }),
+            &format!("{} address{}", sent.len() + resent.len(), if sent.len() + resent.len() == 1 { "" } else { "es" }),
             json!({ "role": role, "sent": sent.len(), "resent": resent.len(), "failed": failed.len(), "over_seats": over_seats, "work_address": workmail }),
         )
         .await;
@@ -1432,14 +1477,42 @@ async fn invites_resend(c: &Ctx, input: &Value) -> Resp {
         Ok(v) => v,
         Err(r) => return r,
     };
+    let last = rest(
+        "GET",
+        &format!("org_invitations?select=last_sent_at&id=eq.{}&limit=1", tc::pct(&st(&inv, "id"))),
+        None,
+        "",
+    )
+    .await
+    .ok()
+    .and_then(|v| rows(&v).into_iter().next())
+    .map(|r| st(&r, "last_sent_at"))
+    .unwrap_or_default();
+    if let Some(wait) = tc::resend_wait(&last, now()) {
+        return fail(
+            StatusCode::TOO_MANY_REQUESTS,
+            "too_soon",
+            &format!("This invitation was just sent. You can send it again in {wait} seconds."),
+        );
+    }
     let expires = tc::fmt_iso(now() + 14 * 86400);
-    let _ = rest(
+    let patched = rest(
         "PATCH",
         &format!("org_invitations?id=eq.{}", tc::pct(&st(&inv, "id"))),
         Some(json!({ "expires_at": expires })),
         "return=minimal",
     )
     .await;
+    if let Err(e) = patched {
+        return match tc::seat_refusal(&e) {
+            Some((code, words)) => fail(StatusCode::CONFLICT, code, &words),
+            None => fail(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "server_error",
+                "The invitation could not be renewed. Please try again.",
+            ),
+        };
+    }
     let mut fresh = inv.clone();
     if let Some(o) = fresh.as_object_mut() {
         o.insert("expires_at".to_string(), json!(expires));

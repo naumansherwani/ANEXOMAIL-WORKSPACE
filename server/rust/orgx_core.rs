@@ -171,7 +171,7 @@ pub fn radar_recommendation(role: &str, days: i64) -> String {
 /// Which members/sessions a policy simulation counts.
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum SimKind {
-    NoMfa,    // kind "device": members without MFA
+    NoPasskey, // kind "device": members without a passkey (awam has no second factor)
     Country,  // kind "access": sessions outside the allowed country
     Viewers,  // kind "sending": viewers cannot send
     Nothing,  // every other kind
@@ -179,7 +179,7 @@ pub enum SimKind {
 
 pub fn sim_kind(kind: &str) -> SimKind {
     match kind {
-        "device" => SimKind::NoMfa,
+        "device" => SimKind::NoPasskey,
         "access" => SimKind::Country,
         "sending" => SimKind::Viewers,
         _ => SimKind::Nothing,
@@ -407,7 +407,7 @@ mod tests {
 
     #[test]
     fn policy_simulation_rules() {
-        assert_eq!(sim_kind("device"), SimKind::NoMfa);
+        assert_eq!(sim_kind("device"), SimKind::NoPasskey);
         assert_eq!(sim_kind("access"), SimKind::Country);
         assert_eq!(sim_kind("sending"), SimKind::Viewers);
         assert_eq!(sim_kind("retention"), SimKind::Nothing);

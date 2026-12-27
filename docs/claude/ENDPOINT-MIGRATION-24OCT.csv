@@ -521,4 +521,4 @@ trial.ts,POST,/api/trial/sweep,,BUN-ONLY or client wiring not proven
 workspace.ts,POST,/api/workspace/personal,workspace.personal,RUST-FIRST (Bun fallback)
 workspace.ts,POST,/api/workspace/organisations,workspace.organisations,RUST-FIRST (Bun fallback)
 workspace.ts,PATCH,/api/workspace/active-organisation,workspace.setActive,RUST-FIRST (Bun fallback)
-workspace.ts,POST,/api/workspace/invitations,team.invites.create,RUST-FIRST (Bun fallback)
+workspace.ts,POST,/api/workspace/invitations,team.invites.create,RETIRED

@@ -257,6 +257,27 @@ pub fn seat_refusal(err: &str) -> Option<(&'static str, String)> {
     Some(("seats_full", "All seats of your package are in use. Remove someone or add seats in Billing, then invite again.".to_string()))
 }
 
+/// The pending-unique index refused a second invitation to the same address: a parallel request made it, so it is not a fault.
+pub fn is_duplicate(err: &str) -> bool {
+    let e = err.to_ascii_lowercase();
+    e.contains("23505") || e.contains("duplicate key")
+}
+
+/// Smallest gap between two e-mails of the same invitation. The daily cap counts invitations, not e-mails, so without this an
+/// organiser could mail one person without end.
+pub const RESEND_GAP_SECS: i64 = 60;
+
+/// Seconds still to wait before this invitation may be mailed again, or None when it may go now (never sent, or unreadable time).
+pub fn resend_wait(last_sent_at: &str, now: i64) -> Option<i64> {
+    let at = parse_ts(last_sent_at)?;
+    let gone = now - at;
+    if gone >= 0 && gone < RESEND_GAP_SECS {
+        Some(RESEND_GAP_SECS - gone)
+    } else {
+        None
+    }
+}
+
 /* ------------------------------------------------------------------- seats (E34) */
 
 /// Seats still free for NEW invitations, or None when nothing is enforced (unlimited plan, or the seat count is not known — a guess
@@ -1077,6 +1098,17 @@ mod tests {
         let head = raw.split("\r\n\r\n").next().unwrap();
         assert!(head.is_ascii());
         assert!(head.contains("=?UTF-8?B?"));
+    }
+
+    #[test]
+    fn invite_duplicate_and_resend_gap() {
+        assert!(is_duplicate(r#"{"code":"23505","message":"duplicate key value violates unique constraint"}"#));
+        assert!(!is_duplicate("connection closed"));
+        let now = 1_800_000_000;
+        assert_eq!(resend_wait(&fmt_iso(now - 10), now), Some(50));
+        assert_eq!(resend_wait(&fmt_iso(now - 60), now), None);
+        assert_eq!(resend_wait("", now), None);
+        assert_eq!(resend_wait(&fmt_iso(now + 500), now), None);
     }
 
     #[test]

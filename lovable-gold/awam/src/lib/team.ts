@@ -120,7 +120,7 @@ export function useSeats(orgId: string | undefined, enabled: boolean) {
 export function useInvitations(orgId: string | undefined, enabled: boolean) {
   return useQuery<{ invitations: TeamInvitation[] }, ApiError>({
     queryKey: ["workspace", "invitations", orgId],
-    queryFn: () => call("team.invites.list", { org_id: orgId }, { path: "/api/workspace/invitations" }),
+    queryFn: () => call("team.invites.list", { org_id: orgId }, null),
     enabled: Boolean(orgId) && enabled,
     retry: false,
   });
@@ -149,18 +149,18 @@ export function useTeamMutations(orgId: string | undefined) {
     ApiError,
     { emails: string[]; role: TeamRole; mailbox?: string; domain_id?: string }
   >({
-    // the optional work address (mailbox / domain_id) exists only in Rust; the old route simply invites
+    // Rust or nothing: the old invite door is retired (it had no role check and no seat rule)
     mutationFn: ({ emails, role, mailbox, domain_id }) =>
       call(
         "team.invites.create",
         { org_id: orgId, emails, role, ...(mailbox ? { mailbox } : {}), ...(domain_id ? { domain_id } : {}) },
-        mailbox ? null : { path: "/api/workspace/invitations", body: { emails, role } },
+        null,
       ),
     onSuccess: refresh,
   });
   const revoke = useMutation<unknown, ApiError, string>({
     mutationFn: (id) =>
-      call("team.invites.revoke", { org_id: orgId, id }, { path: `/api/workspace/invitations/${id}`, method: "DELETE" }),
+      call("team.invites.revoke", { org_id: orgId, id }, null),
     onSuccess: refresh,
   });
   const resend = useMutation<{ ok: boolean; sent: boolean }, ApiError, string>({

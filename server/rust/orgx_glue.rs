@@ -267,6 +267,18 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
 
 /* ----------------------------------------------------------- reads */
 
+/// The people of this list who sign in with a passkey, read in pieces of 150.
+async fn passkey_holders(ids: &[String]) -> std::collections::HashSet<String> {
+    let mut out = std::collections::HashSet::new();
+    for chunk in ids.chunks(150) {
+        let q = format!("webauthn_credentials?select=user_id&user_id=in.({})", chunk.join(","));
+        for r in sel(&q).await {
+            out.insert(st(&r, "user_id"));
+        }
+    }
+    out
+}
+
 async fn overview(c: &Ctx) -> Resp {
     let members = sel(&org_q("org_members", "*", &c.org)).await;
     let departments = sel(&org_q("org_departments", "id", &c.org)).await;
@@ -291,13 +303,7 @@ async fn overview(c: &Ctx) -> Resp {
     // 100 points to a second factor that no awam customer can ever turn on, so no company could pass 45. The same 55 points now go to the
     // share of active people who sign in with a passkey (E269 passkey-only sign-in), read from webauthn_credentials in pieces of 150.
     let ids: Vec<String> = active.iter().map(|m| st(m, "user_id")).filter(|u| oc::is_uuid(u)).collect();
-    let mut with_passkey: std::collections::HashSet<String> = std::collections::HashSet::new();
-    for chunk in ids.chunks(150) {
-        let q = format!("webauthn_credentials?select=user_id&user_id=in.({})", chunk.join(","));
-        for r in sel(&q).await {
-            with_passkey.insert(st(&r, "user_id"));
-        }
-    }
+    let with_passkey = passkey_holders(&ids).await;
     let passkey_on = ids.iter().filter(|u| with_passkey.contains(*u)).count();
     let dns_green = if proof.is_empty() { None } else { Some(proof.iter().all(|p| st(p, "state") == "ok")) };
     let open_risks = anomalies.iter().filter(|a| st(a, "state") == "open").count();
@@ -439,9 +445,11 @@ async fn policy_simulate(c: &Ctx, input: &Value) -> Resp {
     let sk = oc::sim_kind(&kind);
     let mut examples: Vec<String> = vec![];
     let blocked = match sk {
-        oc::SimKind::NoMfa => {
+        oc::SimKind::NoPasskey => {
             let m = sel(&org_q("org_members", "*", &c.org)).await;
-            let b: Vec<&Value> = m.iter().filter(|x| x.get("mfa").and_then(|y| y.as_bool()) != Some(true)).collect();
+            let ids: Vec<String> = m.iter().map(|x| st(x, "user_id")).filter(|u| oc::is_uuid(u)).collect();
+            let with_passkey = passkey_holders(&ids).await;
+            let b: Vec<&Value> = m.iter().filter(|x| !with_passkey.contains(&st(x, "user_id"))).collect();
             for x in b.iter().take(5) {
                 examples.push(so(x, "email").or_else(|| so(x, "user_id")).unwrap_or_else(|| "unknown".to_string()));
             }

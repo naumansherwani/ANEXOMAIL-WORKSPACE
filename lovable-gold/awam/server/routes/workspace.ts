@@ -266,42 +266,9 @@ workspaceRouter.patch("/active-organisation", async (req, res) => {
   return res.json({ ok: true, active_organisation_id: orgId });
 });
 
-workspaceRouter.post("/invitations", async (req, res) => {
-  const uid = await userId(req, res);
-  if (!uid) return;
-  const emails = Array.isArray(req.body?.emails)
-    ? req.body.emails.filter((v: unknown) => typeof v === "string")
-    : [];
-  if (!emails.length) return res.status(400).json({ error: "At least one email is required." });
-  let orgId: string | null = null;
-  const { data: membership } = await db!
-    .from("account_org_members")
-    .select("org_id,role")
-    .eq("user_id", uid)
-    .in("role", ["owner", "admin"])
-    .limit(1)
-    .maybeSingle();
-  if (membership?.org_id) orgId = membership.org_id;
-  if (!orgId) {
-    const { data: ops } = await db!
-      .from("org_members")
-      .select("org_id,role")
-      .eq("user_id", uid)
-      .limit(1)
-      .maybeSingle();
-    if (ops?.org_id) orgId = ops.org_id;
-  }
-  if (!orgId) return res.status(403).json({ error: "organisation_admin_required" });
-  const invited: string[] = [];
-  for (const raw of emails) {
-    const email = String(raw).trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
-    const { error } = await db!.auth.admin.inviteUserByEmail(email, {
-      redirectTo: "https://anexomail.com/auth/callback",
-      data: { organisation_id: orgId, role: "member" },
-    });
-    if (!error) invited.push(email);
-  }
-  if (!invited.length) return res.status(502).json({ error: "invitations_not_sent" });
-  res.json({ invited });
+// RETIRED 27 Dec 2026 (loophole): this door let ANY member of a company (no owner or admin check on org_members) send invitations,
+// with no seat rule and no daily cap. Invitations go only through the Rust engine (team.invites.create). Old code: git history.
+workspaceRouter.post("/invitations", (_req, res) => {
+  res.status(410).json({ error: "moved_to_rust" });
 });
+

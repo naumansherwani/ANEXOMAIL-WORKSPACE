@@ -329,12 +329,21 @@ org.get("/org/policies", guard(async (_req, res, c) => {
 org.post("/org/policies/simulate", guard(async (req, res, c) => {
   const policy_id = String(req.body?.policy_id || "");
   if (!policy_id) return res.status(400).json({ error: "policy_id_required" });
-  const pol = (await safe<any[]>(() => admin.from("org_policies").select("*").eq("id", policy_id).limit(1), []))[0];
+  // only a policy of the caller's own company is read (before, any company's policy could be looked up by its id)
+  const pol = (await safe<any[]>(() => admin.from("org_policies").select("*").eq("id", policy_id).eq("org_id", c.org_id).limit(1), []))[0];
   if (!pol) return res.status(404).json({ error: "policy_not_found" });
   const members = await safe<any[]>(() => admin.from("org_members").select("*").eq("org_id", c.org_id), []);
   const sessions = await safe<any[]>(() => admin.from("org_sessions").select("*").eq("org_id", c.org_id), []);
   let blocked: any[] = [];
-  if (pol.kind === "device") blocked = members.filter((m) => m.mfa !== true);
+  if (pol.kind === "device") {
+    // awam has no second factor: the device rule counts the people who have no passkey yet (the same as the Rust engine)
+    const ids = members.map((m) => String(m.user_id ?? "")).filter((u) => /^[0-9a-f-]{36}$/i.test(u));
+    const keys = ids.length
+      ? await safe<any[]>(() => admin.from("webauthn_credentials").select("user_id").in("user_id", ids.slice(0, 1000)), [])
+      : [];
+    const withKey = new Set(keys.map((r) => String(r.user_id)));
+    blocked = members.filter((m) => !withKey.has(String(m.user_id ?? "")));
+  }
   else if (pol.kind === "access") blocked = sessions.filter((s) => s.country && s.country !== (pol.allowed_country ?? "PK"));
   else if (pol.kind === "sending") blocked = members.filter((m) => (m.role ?? "member") === "viewer");
   else blocked = [];
