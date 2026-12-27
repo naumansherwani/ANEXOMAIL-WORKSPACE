@@ -29,6 +29,7 @@ short_summary(){  # $1 = OK or FAIL
   sleep 0.5
   echo "================ SHORT SUMMARY ($1) — full log: $PULL_LOG"
   grep -E '^(build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -3
+  grep -E '^== BRAIN MATCH:|^   !! BRAIN DIFF:' "$PULL_LOG" 2>/dev/null | head -2 | cut -c1-400
   grep -E '^   PROOF (kernel|answers|pin|road|direct road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -12
   grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | cut -c1-200 | tail -6
 }
@@ -449,6 +450,21 @@ except Exception: print("")' 2>/dev/null)"
       [ "$mrc" -eq 0 ] || echo "!! TEST ACCOUNTS FAIL (upar ki lines Claude ko bhejein; web install khud theek hai)"
     fi
     rm -f "$MAS"
+  fi
+  # SERVER = REPO MATCH (his 27 Dec 2026 22:23 law, docs/claude/SERVER-REPO-MATCH-LAW-27DEC.md): every install compares the repo's server/routes and
+  # server/lib with the live old server, read only, and the SHORT SUMMARY carries the result. Nothing is changed here.
+  BSRC="${BRAIN_SRC:-/opt/anexomail/src}"
+  if [ -d "$BSRC" ]; then
+    bs=0; bd=0; bm=0; blist=""
+    for bp in $(git -C "$W" ls-tree -r --name-only origin/main server/routes server/lib 2>/dev/null | grep '\.ts$' | grep -v '\.test\.ts$'); do
+      brel="${bp#server/}"
+      if [ ! -f "$BSRC/$brel" ]; then bm=$((bm+1)); blist="$blist $brel(missing)"; continue; fi
+      if [ "$(git -C "$W" show "origin/main:$bp" | sha256sum | cut -c1-16)" = "$(sha256sum "$BSRC/$brel" | cut -c1-16)" ]; then bs=$((bs+1)); else bd=$((bd+1)); blist="$blist $brel"; fi
+    done
+    echo "== BRAIN MATCH: same=$bs diff=$bd missing=$bm (repo server/routes + server/lib against the live old server)"
+    [ $((bd+bm)) -eq 0 ] || echo "   !! BRAIN DIFF:$blist" | cut -c1-600
+  else
+    echo "== BRAIN MATCH: the live old server folder $BSRC is not on this machine"
   fi
   short_summary OK
   echo "OK - memory taza, server taza. Browser mein Ctrl+Shift+R."
