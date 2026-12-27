@@ -1,6 +1,17 @@
 # FOUNDER MAILBOX: PHASE ORDER + STATUS (updated 19 Nov 2026 11:1x PKT; first written 18 Nov 10:5x, his word: "mujhe updated blueprint send kero")
 Rule: one phase at a time; GREEN only WIRED: YES / REAL: YES / TECH-LAW CHECKED with proof, seen on 390 / 820 / 1200+. Technology law: Rust + Tokio + axum, WASM kernel, HTTP/3 + WebTransport, X25519MLKEM768, AES-256-GCM, React 19, forced-RLS Postgres.
 
+## >>> QCF CLEAN FOUNDER MAILBOX = GREEN (27 Dec 2026 07:1x PKT, his word: "YEH HISA GREEN HAI TUM LIVE CHORME SE TASALI KERO")
+Phase Q CF, gate id BL-FOUNDER-CF-1..16, SIDE: FOUNDER mailbox (awam and Hub never mixed). Road: WebTransport primary, HTTP/3 fallback; Rust + Tokio + Axum only the engine; Rust WASM kernel; SHA-256 AND SHA-512; AES-256-GCM.
+| Date and time (PKT) | Commit | What |
+|---|---|---|
+| 27 Dec 2026 06:1x | 8065007fa | Sky Clock (design 3) kept for ANEXOChat only, never in the founder mailbox |
+| 27 Dec 2026 06:40 | 9aaa05657 | Clean founder mailbox in real code: SQL E285 (920 lines, CHECK 15 rows), fmail_folders.rs (nine signed doors), the mail screen, the report scripts to security@anexomail.com |
+| 27 Dec 2026 06:43 | 9b976fc52 | Review fix: calm words before the SQL step is installed |
+| 27 Dec 2026 06:51 | 8e73c208d | CHECK_E285 names what the old E179 door audit finds; E284 written as reserved for awam K2-21 |
+| 27 Dec 2026 06:56 | 63649a735 | E179 door audit reads a call only outside quoted text (false match of fmail_keys_posture200 since E200) |
+PROOF (WIRED: YES / REAL: YES): his server pastes 27 Dec 07:06: CHECK_E285 15 of 15 OK and the E179 info line "none"; founder install SPA 200, doors closed 401, healthz 200; awam WEB src same=877; expiry watch and mail certificate timers installed, reports to security@anexomail.com. My live Chrome (own tab, closed after): folders Inbox, Starred, Snoozed, Sent, Drafts, Important, Scheduled, All Mail, Spam, Trash, Reports last, Protected with Quarantine and Vault; counts Inbox 44, Sent 10, Trash 7, Quarantine 1; a sealed mail says "Touch your key to see it"; the Reports folder says "Automatic reports arrive here, not in your Inbox" and "39 older reports are still in your Inbox. Move here" (worked out by the database, the move is his click); select menu All, None, Read, Unread, Starred, Unstarred; Unread chose 43 and the bar showed Delete, Read, Unread, Star, Important, Move, Spam; Esc cleared it; no sideways scroll.
+
 | # | Phase | What | Status 18 Nov 10:5x |
 |---|---|---|---|
 | 1 | QC0 | Compose polish | GREEN (his word 02:11) |
