@@ -93,3 +93,11 @@ His 08:21 words: "STATEMENT WALA IMAGE MUJHE PASAND HAI AUR COLOURS BHI MUJHE ST
 - V5: demo/FOUNDER-MAILBOX-JOINED-STATEMENT-DEMO-V5-27DEC.html. Folders, search and statement are one surface; the folders start right under the marked line; the search is 400 px, in the centre, in the same line as the folder name, so the statement starts higher; ground colours of the live founder screen, V4 light only on the search ring, New mail, the chosen folder, unread mark and the layout switch.
 - Spine is gone. A mail opens in the place of the statement at full width; Reader hides the folders as well.
 - The marked line and his compose window are unchanged. Board / Team / Money are sample words, not in the backend.
+
+## DEMO V6 (27 Dec 2026 08:3x PKT, his 08:29, 08:31, 08:34 words; demo only, not built)
+- V5 approved by his word ("SAB KUCH BEST HAI V5 APPROVED HAI"), kept word for word: FOUNDER-MAILBOX-JOINED-STATEMENT-DEMO-V5-APPROVED-PRESERVE-27DEC.html.
+- V6 FOUNDER-MAILBOX-SEARCH-IN-BAND-DEMO-V6-27DEC.html: Search mail sits in the centre of the ANEXOMAIL line (400 px wide, as in his first V6 picture; 320 px up to 1240, 240 px up to 1000, own row on a phone).
+- Scroll bar: the founder's own rule (founder-web/src/styles.css: hidden until the pointer is over a list, then blue), with a soft glow in the middle that fades to both sides.
+- Collapse: the app sidebar folds to its signs, and the folders fold to their signs with a "Fold folders" button (unread count stays as a small badge; remembered on this device).
+- Shimmer: the founder sidebar edge light copied from founder-web/src/cinema.css (.sb::after, sbtravel) runs on the sidebar edge and on the folders edge, nothing under the text; stops when the device asks for less motion.
+- His compose window and the marked line look unchanged.
