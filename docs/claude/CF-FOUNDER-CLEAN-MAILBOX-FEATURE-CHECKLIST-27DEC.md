@@ -57,3 +57,9 @@ All seven cinematic designs are REJECTED. None of them is built, shown again or 
 ## GREEN (27 Dec 2026 07:1x PKT, his word "YEH HISA GREEN HAI TUM LIVE CHORME SE TASALI KERO")
 - LIVE PROOF CF: his pastes 07:06 (CHECK_E285 15 of 15 OK, E179 info none; founder install SPA 200, doors 401, healthz 200; awam WEB same=877; expiry watch and mail certificate to security@anexomail.com) and my live Chrome (folders in his order, Reports last, Protected group; "Touch your key to see it"; Reports dry run "39 older reports are still in your Inbox. Move here"; select menu six choices; Unread chose 43, bar with seven actions; Esc cleared; no sideways scroll). WIRED: YES / REAL: YES. Commits 8065007fa, 9aaa05657, 9b976fc52, 8e73c208d, 63649a735.
 - The move of the 39 older reports is his own click ("Move here"); nothing was moved by me.
+
+## NEW LAYOUT DEMO, NO SITE CODE (27 Dec 2026 07:14 and 07:16 PKT, waits for his word)
+- His words: "MAIN APNE UI UX SE SATISFIED NAHI HOON MUJHE IS KO THORA UPER LEKE JAO YEH LATKA HUWA HAI", "DEMO BANAO", "IN COLOURS MAIN INTACT RAKHO AUR IS MAIN DESIGN BANAO", "SOCHO EK BUSINESSMAN KA KYA MAILBOX HOGA UI UX".
+- Found from his photo: the mailbox floats in the page with empty bands on both sides, an extra name band pushes it down, and the reading side is empty.
+- Demo: demo/FOUNDER-MAILBOX-COMMAND-LAYOUT-DEMO-27DEC.html. Starts under the top bar and fills the screen; sidebar collapsed on Mail; name band joined to the top bar; the empty reading side shows what needs him; mail splits Board, Team, Money; a sealed letter opens with one key touch. His folder order, folder signs, select menu and colours stay.
+- NOT in the backend yet, told to him: the splits and the "needs you" list. The layout itself needs no new SQL.
