@@ -16,7 +16,7 @@ His words, 28 Dec 2026 02:55 PKT: "Root wala khatra ... YEH BHI FIX KERO YEH BHI
 
 ## Gate ids
 
-One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5, BL-AWAM-TRW-20 = ROOT-7, BL-AWAM-TRW-21 = ROOT-8, BL-AWAM-TRW-22 = ROOT-9, BL-AWAM-TRW-23 = ROOT-10 (ROOT-6 is the honest limit, no code id).
+One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5, BL-AWAM-TRW-20 = ROOT-7, BL-AWAM-TRW-21 = ROOT-8, BL-AWAM-TRW-22 = ROOT-9, BL-AWAM-TRW-23 = ROOT-10, BL-AWAM-TRW-24 = ROOT-11 (ROOT-6 is the honest limit, no code id).
 
 ## E284 writer (TRW)
 
@@ -55,6 +55,7 @@ One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on th
 | ROOT-8 | The settings files with the database and service keys (.env) are readable only by their owner; public certificates are left as they are | docs/cursor-work/server/root-harden.sh `env_fix` | IN CODE |
 | ROOT-9 | A settings file that a program under another user must read keeps a named reader list (POSIX ACL, at once, no restart) and every other user of the server is shut out; each reader is proven to still read it, else the file is put back; rollback removes the list | docs/cursor-work/server/root-harden.sh `setfacl -m` | IN CODE |
 | ROOT-10 | While root still signs in with a password: a brake on guessing (PermitEmptyPasswords no, LoginGraceTime 30, PerSourcePenalties where this sshd offers it) that can never lock him out; own file, sshd -t refusal removes it, rollback removes it | docs/cursor-work/server/root-harden.sh `ssh_brake` | IN CODE |
+| ROOT-11 | Before a .env file changes, a read test as each program user shows who can reach it TODAY (a folder above may already shut them out); only those keep a reader list; when none can, the file becomes 600 (only root) with nobody losing it; when the test itself can not run, the file is kept | docs/cursor-work/server/root-harden.sh `runuser -u` | IN CODE |
 
 ## Proof in Claude's workspace (28 Dec 2026)
 
@@ -77,3 +78,12 @@ One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on th
 - ROOT-7: keys for root 1, sign-ins with a key 0, with a password 96, the last one password: the key-only rule WAITS (it would lock him out); ROOT-10 brake applies meanwhile. HIS WORD NEEDED: one sign-in with a key.
 - His 03:43 word: "MUJHE ROOT SE SARAY ONE GO MAI LOOPHOLES JITNE BHI HAI WOH FIX CHAIYE HAIN YEH MERA GATES KO AUR TUMHAY HUKAM HAI".
 - ROOT-5 (engine off root): root-look section 6 now prints who starts the engine and owner and mode of every path it uses (no secret); the code is written from those facts, never from a guess (his 0.1 percent doubt law).
+
+## His apply paste, 28 Dec 2026 03:51 PKT
+
+- ROOT-3 GREEN: ptrace scope 3, kept after a reboot; PROOF the engine's memory can not be opened, even by root.
+- ROOT-10 GREEN: PROOF brake logingracetime 30, permitemptypasswords no, persourcepenalties authfail:5 grace-exceeded:10 max:600; failed password tries on root: 22,861 in 7 days, 35,411 in 30 days.
+- Health: engine, web and old server 200 -> 200.
+- ROOT-9: every reader failed the read test after the change, so both files were put back at once (the safety worked): the eight program users could not reach the files before either; fixed by ROOT-11.
+- ROOT-7 waits: 96 root sign-ins with a password, 0 with a key.
+- ROOT-5 facts: PM2 (as root) starts the engine from /opt/anexomail-rust; it reads the Caddy key of anexochat (root 600), the Caddy folder of anexovideocall (caddy 700), /etc/anexomail keys (root 600), mail.env (root:vmail 640), the Storage Box and the inbound spool (vmail), and writes its logs under /root/.pm2.

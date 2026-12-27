@@ -26006,6 +26006,13 @@
    "must": "ssh_brake() {",
    "status": "ok",
    "why": "K11.2 root threat by his 28 Dec 2026 03:43 word (MUJHE ROOT SE SARAY ONE GO MAI LOOPHOLES JITNE BHI HAI WOH FIX CHAIYE HAIN); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-24",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "runuser -u \"$u\" -- test -r \"$f\" 2>/dev/null && can=",
+   "status": "ok",
+   "why": "K11.2 root threat by his 28 Dec 2026 03:43 word (MUJHE ROOT SE SARAY ONE GO MAI LOOPHOLES JITNE BHI HAI WOH FIX CHAIYE HAIN); his 03:51 apply paste showed no program user could reach the .env files; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
   }
  ]
 }

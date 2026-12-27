@@ -89,18 +89,22 @@ env_fix() {
     cur="$(stat -c '%a' "$f")"; own="$(stat -c '%U' "$f")"
     [ "$((8#$cur & 8#007))" -eq 0 ] && continue
     if [ "$own" != root ]; then echo "   kept $f (owner $own, not root) - shown to Claude"; continue; fi
-    if [ -z "$readers" ]; then
-      echo "   $f  mode $cur -> 600 (no program under another user)"
-      if [ "$MODE" = apply ]; then echo "mode $cur $f" >> "$RB"; chmod 600 "$f"; fi
+    # who can really read it TODAY (a folder above may already shut them out); only those keep reading after the change
+    can=""; for u in $readers; do runuser -u "$u" -- true 2>/dev/null || { can="?"; break; }; runuser -u "$u" -- test -r "$f" 2>/dev/null && can="$can $u "; done
+    if [ "$can" = "?" ]; then echo "   kept $f (the read test could not run as another user) - shown to Claude"; continue; fi
+    if [ -z "$can" ]; then
+      echo "   $f  mode $cur -> 600 (read test: no program under another user can reach it today, so none loses it)"
+      if [ "$MODE" = apply ]; then echo "mode $cur $f" >> "$RB"; chmod 600 "$f"; echo "   PROOF env: $f mode $(stat -c '%a' "$f"), only root"; fi
       continue
     fi
+    readers_f="$(echo $can)"
     if ! command -v setfacl >/dev/null 2>&1; then echo "   kept $f (programs under another user and no setfacl on this server) - shown to Claude"; continue; fi
-    echo "   $f  mode $cur -> 640 + reader list: $readers(every other user shut out)"
+    echo "   $f  mode $cur -> 640 + reader list: $readers_f(every other user shut out)"
     [ "$MODE" = apply ] || continue
     echo "acl $cur $f" >> "$RB"
-    spec="m::r"; for u in $readers; do spec="$spec,u:$u:r"; done
+    spec="m::r"; for u in $readers_f; do spec="$spec,u:$u:r"; done
     if ! { chmod 640 "$f" && setfacl -m "$spec" "$f"; }; then setfacl -b "$f" 2>/dev/null; chmod "$cur" "$f"; echo "   !! reader list refused on $f; put back"; continue; fi
-    lost=""; for u in $readers; do runuser -u "$u" -- test -r "$f" 2>/dev/null || lost="$lost $u"; done
+    lost=""; for u in $readers_f; do runuser -u "$u" -- test -r "$f" 2>/dev/null || lost="$lost $u"; done
     if [ -n "$lost" ]; then setfacl -b "$f" 2>/dev/null; chmod "$cur" "$f"; echo "   !! $f: could not be read by$lost after the change; put back"; continue; fi
     echo "   PROOF env: $f every reader can still read it, mode $(stat -c '%a' "$f"), others: none"
   done
