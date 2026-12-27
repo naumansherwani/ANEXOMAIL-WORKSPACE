@@ -567,6 +567,8 @@ if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors
    or not all(("| " + r + " |") in open("docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md", errors="ignore").read() for r in ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P7.1", "P7.2", "P7.3", "P7.4", "P7.5", "P7.6", "K11.1", "P7-AUTH", "P8", "P9", "P9.1", "P9.2", "P9.3", "P9.4", "P10", "P11", "P12", "K3", "K4", "K5", "K11.2", "K11.3", "K11"]) \
    or "HIS 27 DEC 2026 21:11 WORD: THIS EXACT SHAPE, EVERY TIME" not in open("docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md", errors="ignore").read() \
    or "EVERY REPLY AFTER A COMMIT" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read() \
+   or "FIXED CLOSING BLOCK, WORD FOR WORD" not in open(_rlaw, errors="ignore").read() \
+   or "FIXED CLOSING BLOCK (his 27 Dec 2026 21:29" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read() \
         or "PULL COMMAND ONCE" not in open("CLAUDE.md", errors="ignore").read()[:20000]:  # his 25 Dec 2026 09:28 word: a listed command is never repeated at the end
     fail("REPLY DETAIL SUMMARY", f"{_rlaw} is missing or changed: his 23 Dec 20:51 law (detail summary and P series in every reply) can never be removed")
 else:

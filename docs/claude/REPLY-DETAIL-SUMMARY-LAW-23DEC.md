@@ -93,3 +93,15 @@ The row "Baad mein | Nexatect revive (server 1, apna Hub)" is NOT printed again 
 His words: "FOUNDER KO WEBTRANSPORT PE THA YEH KAISE HUWA HAI" and "HTTPS3 FOUNDER KA FALLBACK HAI FOUNDER WEBTRANSPORT HAI SAME FOOTER WALI TECHNOLOGY HAI".
 The founder road is named exactly like the footer: WebTransport primary (the kernel's /wt/rpc and /wt/live), HTTP/3 fallback; the founder TCP 443
 closes every connection by design (K8e). A check of the founder name uses the founder's own checker (anexomail-founder h3check), never curl.
+
+## FIXED CLOSING BLOCK, WORD FOR WORD (his 27 Dec 2026 21:29 word, in anger, STANDING)
+His words: "Kya Aap SQL wali line server par chala kar us ka output yahan paste karenge? YEH LINE MUJHE AB NAHI SEND KERNA ... PEHLE TUM MUJHE
+RESUME POINT, WORKING-NOW, CLAUDE.md, package table aur awam blueprint update ho gaye hain. FOOTER-TRUTH ... RULE 52 COMBO ... Open list ...
+YEH SEND KERTE THAY PHIR BOLETE THA OUTPUT SEND KER DAI PHIR MAIN LIVE CHORME DEKH GREEN KERUN GA YEH HER BAR LINES CHNAGES KYUN HOTI HAI ORIGINAL RAKHO."
+Every reply after a commit ends with this block, these exact words, never reworded, nothing after it except the install line(s):
+  RESUME POINT, WORKING-NOW, CLAUDE.md, package table aur awam blueprint update ho gaye hain.
+  FOOTER-TRUTH: kernel=<n> road=<n> wimse=<n> sach=<n>/<n> r52=<n>
+  RULE 52 COMBO: S=yes M=N/A L=yes.
+  Open list: docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md
+  Install line(s), numbered, with one plain sentence: "Install ke baad output bhej dein, phir main live Chrome dekh kar GREEN karunga."
+NEVER end a reply with "Kya Aap ... paste karenge?" or any question asking him to run or paste; a question goes at the end ONLY when a real decision of his is needed.
