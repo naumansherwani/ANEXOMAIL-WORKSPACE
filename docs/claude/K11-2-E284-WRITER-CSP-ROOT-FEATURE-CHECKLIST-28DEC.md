@@ -16,7 +16,7 @@ His words, 28 Dec 2026 02:55 PKT: "Root wala khatra ... YEH BHI FIX KERO YEH BHI
 
 ## Gate ids
 
-One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5 (ROOT-6 is his word, no code id).
+One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on the WebTransport road, BL-AWAM-TRW-11..14 = CSP-1..4, BL-AWAM-TRW-15..19 = ROOT-1..5, BL-AWAM-TRW-20 = ROOT-7, BL-AWAM-TRW-21 = ROOT-8 (ROOT-6 is the honest limit, no code id).
 
 ## E284 writer (TRW)
 
@@ -51,6 +51,8 @@ One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on th
 | ROOT-4 | Whether this machine has a TPM chip, said plainly; sealing a key to it with systemd-creds needs the engine under systemd (ROOT-5); without a chip nothing is sealed (a host-key seal would be readable by root) | docs/cursor-work/server/root-harden.sh `tpm_plan` | IN CODE (the look); the seal follows ROOT-5 |
 | ROOT-5 | The main engine stops running as root (own user, systemd sandbox) | planned | PLANNED: needs the facts of ROOT-1 (which files and ports the engine touches) before a safe move |
 | ROOT-6 | Honest limit: root on a running machine can still replace a program or read a key file at rest when there is no TPM chip; the only full cure is a hardware key store, which is a purchase and a vendor choice | his word | HIS WORD NEEDED |
+| ROOT-7 | Nobody can become root from the internet with a password: root signs in only with a key (PermitRootLogin prohibit-password, PasswordAuthentication no, KbdInteractiveAuthentication no); applies only when root has a key AND the last root sign-in was with a key; reload keeps sessions; sshd -t refusal removes the file | docs/cursor-work/server/root-harden.sh `ssh_fix` | IN CODE (his 28 Dec 03:29 word: "MAN NAHI KHAREED SAKTA HOON TOH YEH MASLA SOLVE KERO KE KOI BHI NAHI PHER SAKAY") |
+| ROOT-8 | The settings files with the database and service keys (.env) are readable only by their owner; public certificates are left as they are | docs/cursor-work/server/root-harden.sh `env_fix` | IN CODE |
 
 ## Proof in Claude's workspace (28 Dec 2026)
 
@@ -61,3 +63,8 @@ One phase, one prefix: BL-AWAM-TRW-1..9 = TRW-1..9, BL-AWAM-TRW-10 = TRW-1 on th
 - A domain reading written the way the writer sends it: CAA lines, ecdsa-p384, tlsserver: verdicts best and newest; the same facts in another order: unchanged; no certificate yet: unknown.
 - CSP: 4 policy tests and 3 tests of the real src/server.ts wrapper pass (HTML gets the report-only header and keeps its body and headers, JSON untouched, a report answers 204, a huge one 413).
 - root-harden.sh: plan, apply and rollback tried on sample files (a world-readable seed became 0600, a public value file 0644, a group-shared key 0640, the rollback put every mode back).
+
+## Live proof and his server facts, 28 Dec 2026 03:3x PKT
+- WEB line: engine 8ea0d52d9e9f -> 6d6625292372 installed (trustx inside), /rpc/health 200, src same=883, BRAIN MATCH same=65.
+- My own Chrome tab: HTML answers carry Content-Security-Policy-Report-Only (script-src 'self' 'wasm-unsafe-eval' ...) and Reporting-Endpoints; a JSON answer does not; POST /csp-report = 204; a 20,000 byte report = 413. CSP-1..3 GREEN.
+- root-look facts: ptrace_scope 1; permitrootlogin yes AND passwordauthentication yes (a password sign-in to root from the whole internet: the real open road to root); /opt/anexomail-web/.env and /opt/anexomail/.env mode 644 (every user can read the keys); no TPM chip; the engine runs as root on ports 3200, 3500, 3600, 3601, 3443, 3501. The harden plan did not list the .env files and wanted to close public certificates: both fixed (ROOT-8).

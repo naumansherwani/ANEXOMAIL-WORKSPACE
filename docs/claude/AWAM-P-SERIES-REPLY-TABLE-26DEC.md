@@ -34,7 +34,7 @@ LAW: every reply after a commit carries THIS table in full (all rows below, upda
 | K3 | Chhote address | NAHI | - | P9.3 | Khula |
 | K4 | Role button aadha | NAHI | - | P7.3 | Khula |
 | K5 | hello@ mailbox nahi | NAHI | - | P8 | Aap ka faisla |
-| K11.2 | Kernel har jawab jaanche, headers, certificate, E284 writer, CSP, root | NAHI (21 of 25) | Signed darwaze, headers, CAA, DNSSEC, K2-24 aur K2-17 watch, E284 installed | E284 writer, CSP report-only aur root-harden code mein (install baqi); CSP enforce live report ke baad | K2-18, K2-19, K2-22, K2-23 reminder; root ki aakhri had: hardware key store (Aap ka faisla) |
+| K11.2 | Kernel har jawab jaanche, headers, certificate, E284 writer, CSP, root | NAHI (21 of 25) | Signed darwaze, headers, CAA, DNSSEC, E284; writer installed; CSP report-only live GREEN 28 Dec; loading screen live | Root harden apply (key-only sign-in, .env, ptrace 3); engine off root (ROOT-5); CSP enforce live report ke baad | K2-18, K2-19, K2-22, K2-23 reminders; hardware chip nahi: root ka raasta band (ROOT-7) |
 | K11.3 | Purane 402 raaste band | NAHI | - | 402 se 0 | K11.2 ke baad |
 | K11 | Footer ke vaade | 3b | kernel 0 | road 402, WIMSE 1 | K11.2 se aage |
 

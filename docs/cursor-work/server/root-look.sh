@@ -11,7 +11,8 @@ ps -eo user:20,pid,comm --no-headers 2>/dev/null | awk '$3 ~ /anexomail|polar-ru
 echo "== 3 key files: owner, mode, name (the contents are never read)"
 for d in /var/lib/anexomail /etc/anexomail /opt/anexomail-rust /opt/anexomail-desk /var/lib/anexomail-desk /var/lib/anexomail-founder /root/.anexomail; do
   [ -d "$d" ] || continue
-  find "$d" -maxdepth 3 \( -iname '*key*' -o -iname '*seed*' -o -iname '*.pem' -o -iname '*secret*' -o -iname 'mesh.pub' -o -iname '*.env' \) -type f 2>/dev/null | head -40 | while read -r f; do
+  find "$d" -maxdepth 3 \( -iname '*key*' -o -iname '*seed*' -o -iname '*.pem' -o -iname '*secret*' -o -iname 'mesh.pub' -o -iname '*.env' \) -type f \
+    ! -name '*.rs' ! -name '*.rs.bak*' ! -name '*.bak.*' ! -path '*/src/*' ! -path '*/target/*' 2>/dev/null | head -40 | while read -r f; do
     echo "   $(stat -c '%U:%G %a' "$f" 2>/dev/null)  $f"
   done
 done
@@ -24,6 +25,10 @@ ls /etc/sysctl.d/90-anexomail-ptrace.conf >/dev/null 2>&1 && echo "   /etc/sysct
 echo "== 5 sign-in to the server"
 if command -v sshd >/dev/null 2>&1; then sshd -T 2>/dev/null | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication) ' | sed 's/^/   /'; fi
 echo "   members of sudo: $(getent group sudo 2>/dev/null | cut -d: -f4)"
+echo "   keys for root: $(grep -cE '^[[:space:]]*(ssh-ed25519|ssh-rsa|ecdsa-sha2-|sk-)' /root/.ssh/authorized_keys 2>/dev/null || echo 0)"
+L="$( { journalctl _COMM=sshd _COMM=sshd-session --since "30 days ago" -q -o cat 2>/dev/null; cat /var/log/auth.log.1 /var/log/auth.log 2>/dev/null; } | grep -oE 'Accepted (publickey|password|keyboard-interactive/pam) for root')"
+echo "   root sign-ins in 30 days: with a key $(printf '%s\n' "$L" | grep -c publickey), with a password $(printf '%s\n' "$L" | grep -cE 'password|keyboard'); last: $(printf '%s\n' "$L" | grep . | tail -1 | awk '{print $2}')"
+echo "   failed password tries in 30 days: $( { journalctl _COMM=sshd _COMM=sshd-session --since "30 days ago" -q -o cat 2>/dev/null; cat /var/log/auth.log.1 /var/log/auth.log 2>/dev/null; } | grep -c 'Failed password')"
 echo "== 6 what the main engine touches (for moving it off root, ROOT-5): open files by folder, listening ports"
 P="$(pgrep -x anexomail-rust 2>/dev/null | head -1)"
 if [ -n "$P" ]; then

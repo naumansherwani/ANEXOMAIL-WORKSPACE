@@ -25978,6 +25978,20 @@
    "must": "engine_off_root()",
    "status": "planned",
    "why": "K11.2 E284 writer, strict CSP and the root threat by his 28 Dec 2026 02:54 and 02:55 words; checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. PLANNED, see the checklist for the plain reason."
+  },
+  {
+   "id": "BL-AWAM-TRW-20",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "PermitRootLogin prohibit-password",
+   "status": "ok",
+   "why": "K11.2 root threat by his 28 Dec 2026 03:29 word (MAN NAHI KHAREED SAKTA HOON TOH YEH MASLA SOLVE KERO KE KOI BHI NAHI PHER SAKAY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
+  },
+  {
+   "id": "BL-AWAM-TRW-21",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "env_fix() {",
+   "status": "ok",
+   "why": "K11.2 root threat by his 28 Dec 2026 03:29 word (MAN NAHI KHAREED SAKTA HOON TOH YEH MASLA SOLVE KERO KE KOI BHI NAHI PHER SAKAY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md. IN CODE 28 Dec 2026, not installed."
   }
  ]
 }
