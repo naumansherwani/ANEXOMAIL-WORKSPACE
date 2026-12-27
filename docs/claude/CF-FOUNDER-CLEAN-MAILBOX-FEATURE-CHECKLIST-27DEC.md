@@ -43,3 +43,6 @@ RULE 52: already ours: X25519MLKEM768 first, ML-DSA-65 signatures (Tuta says its
 - Demo v1 kept word for word: FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-V1-PRESERVE-27DEC.html.
 - Seven cinematic designs, ideas only: FOUNDER-MAILBOX-CINEMATIC-IDEAS-27DEC.html (1 Aurora, 2 Crimson Core, 3 Sky Clock, 4 Director's Focus, 5 Glass Depth, 6 Obsidian and Gold, 7 Constellation). His pick decides CF-12; the founder screen takes the same familiar signs in its own copy.
 - Awam folder signs are awam code (src/components/app/mail/MailFolderSigns.tsx), never imported by the founder.
+
+## HIS 06:06 WORD (27 Dec 2026): "ALL REJECTED"
+All seven cinematic designs are REJECTED. None of them is built, shown again or mixed into the founder mailbox. The preserved demo v1 is the base until he names a new direction.
