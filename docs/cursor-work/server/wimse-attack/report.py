@@ -74,7 +74,7 @@ page = f"""<meta charset=utf-8><style>
 body{{font:10.5px/1.45 'DejaVu Sans',Arial,sans-serif;color:#14213d;margin:0}} h1{{font-size:21px;margin:0 0 2px}} h2{{font-size:13px;border-bottom:2px solid #1b2f66;padding-bottom:3px;margin:16px 0 6px}}
 table{{width:100%;border-collapse:collapse}} th,td{{border:1px solid #c9d2e3;padding:3px 5px;text-align:left;vertical-align:top}} th{{background:#1b2f66;color:#fff}} tr{{break-inside:avoid}}
 .id{{width:26px;font-weight:700}} .got{{font-family:'DejaVu Sans Mono',monospace;font-size:8.5px;width:150px}} .pass{{color:#0a6b2d;font-weight:700;width:74px}} .fail{{color:#a40000;font-weight:700}}
-.big{{font-size:17px;font-weight:700;color:#0a6b2d;border:2px solid #0a6b2d;padding:8px 12px;display:inline-block;margin:8px 0}} .h{{font-family:'DejaVu Sans Mono',monospace;font-size:7px;white-space:nowrap}}
+.big{{font-size:17px;font-weight:700;color:#0a6b2d;border:2px solid #0a6b2d;padding:8px 12px;display:inline-block;margin:8px 0}} .h{{font-family:'DejaVu Sans Mono',monospace;font-size:7px;white-space:nowrap}} table.files{{table-layout:fixed}} table.files th:first-child,table.files td:first-child{{width:40%;font-size:8px;word-break:break-all}}
 .note{{background:#fff5d6;border:1px solid #d9b44a;padding:7px 10px}} pre{{font:7.6px/1.35 'DejaVu Sans Mono',monospace;white-space:pre-wrap;word-break:break-all;background:#f3f5fa;padding:8px}}</style>
 <h1>ANEXOMAIL: WIMSE hamlon ki raseed</h1>
 <div>Phase P7 K11.4 (AWAM). Run: {when:%d %b %Y, %H:%M} PKT. Commit: <b>{E(COMMIT)}</b>. PostgreSQL {E(run.group(4))}.</div>
@@ -88,7 +88,7 @@ aur koi test yeh daawa nahi kar sakta ke aainda kabhi koi loophole nahi niklega.
 <h2>Jo test NAHI hua ya abhi baqi hai</h2><ul>
 <li>Aap ka live server, asli Supabase, Caddy aur internet wala raasta.</li><li>Server par kisi ka root ban jana: issuer ki chabi engine ki chabiyon wale folder mein hai.</li>
 <li>Bohat bara DDoS hamla.</li><li>Polar company se koi call nahi chalayi gayi: checkout engine baghair token ke chala, sirf darwaza jaancha gaya.</li></ul>
-<h2>Muhar: kin files par hamle hue (SHA-256)</h2><table><tr><th>File</th><th>SHA-256</th></tr>{files}
+<h2>Muhar: kin files par hamle hue (SHA-256)</h2><table class=files><tr><th>File</th><th>SHA-256</th></tr>{files}
 <tr><td>engine program (test build)</td><td class=h>{run.group(2)}</td></tr><tr><td>witness program</td><td class=h>{run.group(3)}</td></tr></table>
 <h2>Asli log, lafz ba lafz</h2><pre>{E(log)}</pre>
 <div>Dobara chalane ki script: docs/cursor-work/server/wimse-attack/run.sh</div>"""
