@@ -284,10 +284,11 @@ export function MailBox() {
       {conn === false && <p className="mx-warn" role="alert">Your mail did not load. {err || "Try again in a minute."}</p>}
       {conn && boxes && boxes.length === 0 && <p className="mx-warn">No mailbox exists for this account yet.</p>}
 
+      {/* his 27 Dec 11:03 and 11:08 words: New mail sits up in the search line, filling the empty place left of it */}
+      {box && <div className="mbx-nrow"><button type="button" className="mbx-new mbx-glow idle sa-navy" onClick={() => setCompose({})} title="New email (c)"><Ic k="pen" s={18} /><span>New mail</span><kbd>C</kbd></button>
+        <button type="button" className="mbx-rfold" aria-pressed={fold} aria-label={fold ? "Open the folders" : "Fold the folders"} title={fold ? "Open the folders" : "Fold the folders"} onClick={() => setFold((f) => { keep("anexo.mbx.fold", f ? "0" : "1"); return !f; })}><Ic k="back" s={16} /></button></div>}
       <div className="mbx-body">
         <nav className="mbx-apps" aria-label="Mail folders">
-          {box && <div className="mbx-nrow"><button type="button" className="mbx-new mbx-glow idle sa-navy" onClick={() => setCompose({})} title="New email (c)"><Ic k="pen" s={18} /><span>New mail</span><kbd>C</kbd></button>
-            <button type="button" className="mbx-rfold" aria-pressed={fold} aria-label={fold ? "Open the folders" : "Fold the folders"} title={fold ? "Open the folders" : "Fold the folders"} onClick={() => setFold((f) => { keep("anexo.mbx.fold", f ? "0" : "1"); return !f; })}><Ic k="back" s={16} /></button></div>}
           <MailFolders view={view} counts={counts} go={go} num={(n) => <Num n={n} off={reduce} />} sentRef={sentRef} />
           <div className="mbx-speed" title="Median time from arrival to sealed and stored, measured on your real mail (last 24 hours)">
             <p className="mbx-cap"><Ic k="gauge" s={14} /> Mail speed</p>

@@ -35,3 +35,13 @@ test("the mailbox is wide on laptop and computer: the 1080 px page cap is lifted
   expect(css).toContain(".mbx.v7{max-width:none;margin-left:0;margin-right:0;padding-bottom:0}");
   expect(css).toContain("calc(100dvh - 172px)");
 });
+
+test("his 27 Dec 11:08 word: New mail sits in the search line above the mailbox, search between band and box", () => {
+  const box = readFileSync(new URL("./MailBox.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./mailbox_v7.css", import.meta.url), "utf8");
+  const nrow = box.indexOf('className="mbx-nrow"'), body = box.indexOf('<div className="mbx-body">'), nav = box.indexOf('<nav className="mbx-apps"');
+  expect(nrow).toBeGreaterThan(0); expect(nrow).toBeLessThan(body); expect(nav).toBeGreaterThan(body);
+  expect(css).toContain(".mbx.v7 .mbx-tsearch{transform:translateY(59px);z-index:3}");
+  expect(css).toContain("@media (max-width:760px){.mbx.v7>.mbx-nrow{display:none}}");
+  expect(css).toContain("calc(100dvh - 216px)");
+});

@@ -132,3 +132,19 @@
   .mbx.v7 .mbx-apps{overflow-y:auto;min-height:0}
   .mbx.v7 .mbx-list,.mbx.v7 .mbx-read{max-height:none;min-height:0}
 }
+/* his 27 Dec 11:03 + 11:08 words ("PERFECT", "YEH SAHI HAI YEH KERO", seen first in his live Chrome): the mailbox sits lower; Search mail
+   stands between the ANEXOMAIL band and the mailbox, joined to both by short light lines (5 px up, 7 px down); New mail and the Fold
+   button move up into the same line, left of the search, filling the empty place. Phone keeps its own round New mail button. */
+@media (min-width:761px){
+  .mbx.v7 .mbx-tsearch{transform:translateY(59px);z-index:3}
+  .mbx.v7 .mbx-tsearch::before{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:5px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(0deg,rgba(111,166,242,.55),rgba(111,166,242,.15))}
+  .mbx.v7 .mbx-tsearch::after{height:6px}
+  .mbx.v7>.mbx-nrow{height:46px;margin:-7px 0 -5px;padding-left:8px;width:198px;box-sizing:content-box}
+  .mbx.v7>.mbx-nrow .mbx-new{min-height:46px;height:46px}
+  .mbx.v7.fold>.mbx-nrow{flex-direction:row;width:fit-content;margin:-7px 0 -5px}
+  .mbx.v7.fold>.mbx-nrow .mbx-rfold{width:34px;height:42px}
+  .mbx.v7 .mbx-body{height:max(420px,calc(100dvh - 216px))}
+}
+@media (min-width:1001px) and (max-width:1240px){.mbx.v7>.mbx-nrow{width:168px}}
+@media (min-width:761px) and (max-width:1000px){.mbx.v7>.mbx-nrow{width:fit-content}.mbx.v7>.mbx-nrow .mbx-new{flex:none;width:46px}}
+@media (max-width:760px){.mbx.v7>.mbx-nrow{display:none}}
