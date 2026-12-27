@@ -557,7 +557,7 @@ for f in staged:
         if re.search(r"account_purge|account_erase|delete means delete", _t, re.I) and "AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md" not in _t:
             fail("AWAM DATA OWNERSHIP", f + ": an erase SQL must name docs/claude/parked-may-2027/AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md (his 25 Dec 09:50 law)")
 _rlaw = "docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md"
-if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors="ignore").read() or "PULL COMMAND ONCE" not in open(_rlaw, errors="ignore").read() \
+if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors="ignore").read() or "PULL COMMAND ONCE" not in open(_rlaw, errors="ignore").read() or "YEH EK JAGA DO SIRF AINDA" not in open(_rlaw, errors="ignore").read() \
    or "EVERY REPLY AFTER A COMMIT, THREE TABLES" not in open(_rlaw, errors="ignore").read() \
    or "THE FULL P SERIES WITH ITS SUB-PHASES IN EVERY REPLY" not in open(_rlaw, errors="ignore").read() \
    or "FULL P SERIES" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read() \
