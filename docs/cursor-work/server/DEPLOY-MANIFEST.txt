@@ -1187,12 +1187,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv c3c7ee0e8e228960
-lanes/awam.txt bcf542335b0f5d56
+lanes/ALL-FILES.csv 4b89f8d774fd40a7
+lanes/awam.txt a8411d006451f1e6
 lanes/docs.txt 53561d02eb1f644d
 lanes/founder.txt 7aa2299f7108eb2d
 lanes/shared.txt 32ed25ba90c5786e
-lovable-gold/README.md 5f7e8a5f3be24dcc
+lovable-gold/README.md c9ac9a53fdf97b99
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1852,3 +1852,4 @@ docs/claude/BRAIN-DRIFT-27DEC.md 0637f8c493d1253f
 server/rust/wimse2_core.rs 4dffa4bc58e9636a
 server/rust/wimse2_http.rs 3518021f4f1c3490
 server/rust/wimse2_glue.rs 3748097648a2d706
+docs/cursor-work/server/wimse-attack/report.py a0a8d68da1527f40

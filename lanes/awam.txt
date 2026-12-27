@@ -423,6 +423,7 @@ docs/cursor-work/server/wave-b-look.sh
 docs/cursor-work/server/wimse-attack/00-FOUNDER-TECH-RULE.md
 docs/cursor-work/server/wimse-attack/hack.py
 docs/cursor-work/server/wimse-attack/proxy.py
+docs/cursor-work/server/wimse-attack/report.py
 docs/cursor-work/server/wimse-attack/run.sh
 docs/cursor-work/server/wimse-attack/wimse_stub.py
 docs/cursor-work/server/wimse-look.sh
