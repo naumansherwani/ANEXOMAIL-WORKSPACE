@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { liveRefetch } from "@/lib/live";
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 /* ------------------------------------------------------------------ types */
 
@@ -168,11 +168,13 @@ export type FounderCrmState = {
 
 const get = <T>(procedure: string, path: string, input?: unknown) =>
   rpcOrRest<T>(procedure, { path }, input);
+// K11.3.C (28 Dec 2026): awam CRM doors are answered only by the Rust engine (signed crm. area, WebTransport first, checked by the kernel).
+const getRust = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 
 export function useCrmOverview() {
   return useQuery<CrmOverview, ApiError>({
     queryKey: ["crm", "overview"],
-    queryFn: () => get<CrmOverview>("crm.overview", "/api/crm/overview"),
+    queryFn: () => getRust<CrmOverview>("crm.overview"),
     retry: false,
   });
 }
@@ -201,7 +203,7 @@ export type CrmLive = {
 export function useCrmLive() {
   return useQuery<CrmLive, ApiError>({
     queryKey: ["crm", "live"],
-    queryFn: () => get<CrmLive>("crm.live", "/api/crm/live"),
+    queryFn: () => getRust<CrmLive>("crm.live"),
     retry: false,
     refetchInterval: liveRefetch(30_000),
   });
@@ -220,7 +222,7 @@ export function useCrmMemory(email: string | undefined) {
   const clean = String(email || "").trim().toLowerCase();
   return useQuery<CrmMemory, ApiError>({
     queryKey: ["crm", "memory", clean],
-    queryFn: () => get<CrmMemory>("crm.memory", `/api/crm/memory?email=${encodeURIComponent(clean)}`, { email: clean }),
+    queryFn: () => getRust<CrmMemory>("crm.memory", { email: clean }),
     enabled: clean.includes("@"),
     retry: false,
   });
@@ -229,7 +231,7 @@ export function useCrmMemory(email: string | undefined) {
 export function useCrmLeads(state: Lead["state"] | "all") {
   return useQuery<{ leads: Lead[] }, ApiError>({
     queryKey: ["crm", "leads", state],
-    queryFn: () => get<{ leads: Lead[] }>("crm.leads", `/api/crm/leads?state=${state}`, { state }),
+    queryFn: () => getRust<{ leads: Lead[] }>("crm.leads", { state }),
     retry: false,
   });
 }
@@ -240,7 +242,7 @@ export type SuggestedLead = { email: string; message_count: number; last_mail_at
 export function useCrmLeadSuggestions() {
   return useQuery<{ suggestions: SuggestedLead[] }, ApiError>({
     queryKey: ["crm", "leads", "suggest"],
-    queryFn: () => get<{ suggestions: SuggestedLead[] }>("crm.leads.suggest", "/api/crm/leads/suggest"),
+    queryFn: () => getRust<{ suggestions: SuggestedLead[] }>("crm.leads.suggest"),
     retry: false,
     staleTime: 60_000,
   });
@@ -249,7 +251,7 @@ export function useCrmLeadSuggestions() {
 export function useCrmDeals() {
   return useQuery<{ deals: Deal[] }, ApiError>({
     queryKey: ["crm", "deals"],
-    queryFn: () => get<{ deals: Deal[] }>("crm.deals", "/api/crm/deals"),
+    queryFn: () => getRust<{ deals: Deal[] }>("crm.deals"),
     retry: false,
   });
 }
@@ -258,9 +260,8 @@ export function useCrmActivities(dealId?: string) {
   return useQuery<{ activities: CrmActivity[] }, ApiError>({
     queryKey: ["crm", "activities", dealId ?? "all"],
     queryFn: () =>
-      get<{ activities: CrmActivity[] }>(
+      getRust<{ activities: CrmActivity[] }>(
         "crm.activities",
-        `/api/crm/activities${dealId ? `?deal_id=${dealId}` : ""}`,
         dealId ? { deal_id: dealId } : {},
       ),
     retry: false,
@@ -271,9 +272,8 @@ export function useCrmInsights(dealId?: string) {
   return useQuery<{ insights: AiInsight[] }, ApiError>({
     queryKey: ["crm", "insights", dealId ?? "all"],
     queryFn: () =>
-      get<{ insights: AiInsight[] }>(
+      getRust<{ insights: AiInsight[] }>(
         "crm.insights",
-        `/api/crm/insights${dealId ? `?deal_id=${dealId}` : ""}`,
         dealId ? { deal_id: dealId } : {},
       ),
     retry: false,
@@ -284,7 +284,7 @@ export function useSharedItems(kind: SharedItem["kind"]) {
   return useQuery<{ items: SharedItem[] }, ApiError>({
     queryKey: ["crm", "shared", kind],
     queryFn: () =>
-      get<{ items: SharedItem[] }>("crm.shared", `/api/crm/shared?kind=${kind}`, { kind }),
+      getRust<{ items: SharedItem[] }>("crm.shared", { kind }),
     retry: false,
   });
 }
@@ -292,7 +292,7 @@ export function useSharedItems(kind: SharedItem["kind"]) {
 export function useMentions() {
   return useQuery<{ mentions: Mention[] }, ApiError>({
     queryKey: ["crm", "mentions"],
-    queryFn: () => get<{ mentions: Mention[] }>("crm.mentions", "/api/crm/mentions"),
+    queryFn: () => getRust<{ mentions: Mention[] }>("crm.mentions"),
     retry: false,
   });
 }
@@ -300,7 +300,7 @@ export function useMentions() {
 export function useApprovals() {
   return useQuery<{ approvals: Approval[] }, ApiError>({
     queryKey: ["crm", "approvals"],
-    queryFn: () => get<{ approvals: Approval[] }>("crm.approvals", "/api/crm/approvals"),
+    queryFn: () => getRust<{ approvals: Approval[] }>("crm.approvals"),
     retry: false,
   });
 }
@@ -308,7 +308,7 @@ export function useApprovals() {
 export function useCrmAudit() {
   return useQuery<{ entries: CrmAuditEntry[] }, ApiError>({
     queryKey: ["crm", "audit"],
-    queryFn: () => get<{ entries: CrmAuditEntry[] }>("crm.audit", "/api/crm/audit"),
+    queryFn: () => getRust<{ entries: CrmAuditEntry[] }>("crm.audit"),
     retry: false,
   });
 }
@@ -317,7 +317,7 @@ export function useTeamPermissions() {
   return useQuery<{ members: TeamMemberPermission[] }, ApiError>({
     queryKey: ["crm", "permissions"],
     queryFn: () =>
-      get<{ members: TeamMemberPermission[] }>("crm.permissions", "/api/crm/permissions"),
+      getRust<{ members: TeamMemberPermission[] }>("crm.permissions"),
     retry: false,
   });
 }
@@ -332,6 +332,16 @@ export function useFounderCrmState() {
 
 /* --------------------------------------------------------------- mutations */
 
+function useCrmMutationRust<TOut, TIn>(procedure: string, invalidate: string[]) {
+  const qc = useQueryClient();
+  return useMutation<TOut, ApiError, TIn>({
+    mutationFn: (input) => rpc<TOut>(procedure, input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["crm", ...invalidate] });
+    },
+  });
+}
+
 function useCrmMutation<TOut, TIn>(procedure: string, path: string, invalidate: string[]) {
   const qc = useQueryClient();
   return useMutation<TOut, ApiError, TIn>({
@@ -344,48 +354,44 @@ function useCrmMutation<TOut, TIn>(procedure: string, path: string, invalidate: 
 
 /** Move a deal between stages. Server rewrites probability + writes audit. */
 export function useMoveDeal() {
-  return useCrmMutation<{ deal: Deal }, { id: string; stage: DealStage }>(
+  return useCrmMutationRust<{ deal: Deal }, { id: string; stage: DealStage }>(
     "crm.moveDeal",
-    "/api/crm/deals/stage",
     ["deals", "live", "evidence"],
   );
 }
 
 export function useCreateLead() {
-  return useCrmMutation<{ ok: boolean; id?: string }, { email: string; display_name?: string; company?: string }>(
+  return useCrmMutationRust<{ ok: boolean; id?: string }, { email: string; display_name?: string; company?: string }>(
     "crm.createLead",
-    "/api/crm/leads",
     ["leads", "overview", "live", "evidence"],
   );
 }
 
 /** Imported leads -> People (one bulk confirm in the UI). The server only ever moves the caller's own organisation's leads. */
 export function useMoveLeadsToPeople() {
-  return useCrmMutation<
+  return useCrmMutationRust<
     { ok: boolean; moved: number; added_to_people: number; already_in_people: number },
     { source: "import" } | { ids: string[] }
-  >("crm.leadsMoveToPeople", "/api/crm/leads/move-to-people", ["leads", "overview", "live", "evidence"]);
+  >("crm.leadsMoveToPeople", ["leads", "overview", "live", "evidence"]);
 }
 
 export function useCreateDeal() {
-  return useCrmMutation<
+  return useCrmMutationRust<
     { ok: boolean; id?: string },
     { title: string; company?: string; contact_email?: string; value?: number; next_step?: string }
-  >("crm.createDeal", "/api/crm/deals", ["deals", "overview", "live", "evidence"]);
+  >("crm.createDeal", ["deals", "overview", "live", "evidence"]);
 }
 
 export function useDealToWork() {
-  return useCrmMutation<{ ok: boolean; task_id?: string }, { id: string }>(
+  return useCrmMutationRust<{ ok: boolean; task_id?: string }, { id: string }>(
     "crm.dealWork",
-    "/api/crm/deals/work",
     ["deals", "live", "evidence"],
   );
 }
 
 export function useAttachDealThread() {
-  return useCrmMutation<{ ok: boolean; thread_id?: string }, { id: string }>(
+  return useCrmMutationRust<{ ok: boolean; thread_id?: string }, { id: string }>(
     "crm.dealThread",
-    "/api/crm/deals/thread",
     ["deals", "live", "overview", "evidence"],
   );
 }
@@ -405,31 +411,28 @@ export type CrmEvidenceEntry = {
 export function useCrmEvidence() {
   return useQuery<{ entries: CrmEvidenceEntry[] }, ApiError>({
     queryKey: ["crm", "evidence"],
-    queryFn: () => get<{ entries: CrmEvidenceEntry[] }>("crm.evidence", "/api/crm/evidence"),
+    queryFn: () => getRust<{ entries: CrmEvidenceEntry[] }>("crm.evidence"),
     retry: false,
   });
 }
 
 export function useConvertLead() {
-  return useCrmMutation<{ deal_id: string }, { id: string }>(
+  return useCrmMutationRust<{ deal_id: string }, { id: string }>(
     "crm.convertLead",
-    "/api/crm/leads/convert",
     ["leads", "deals", "overview", "live", "evidence"],
   );
 }
 
 export function useAssignShared() {
-  return useCrmMutation<{ ok: boolean }, { id: string; assignee: string }>(
+  return useCrmMutationRust<{ ok: boolean }, { id: string; assignee: string }>(
     "crm.assignShared",
-    "/api/crm/shared/assign",
     ["shared"],
   );
 }
 
 export function useDecideApproval() {
-  return useCrmMutation<{ ok: boolean }, { id: string; decision: "approved" | "rejected" }>(
+  return useCrmMutationRust<{ ok: boolean }, { id: string; decision: "approved" | "rejected" }>(
     "crm.decideApproval",
-    "/api/crm/approvals/decide",
     ["approvals"],
   );
 }

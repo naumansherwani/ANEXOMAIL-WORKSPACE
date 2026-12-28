@@ -221,11 +221,13 @@ export type FounderOrgRow = {
 
 const get = <T>(procedure: string, path: string, input?: unknown) =>
   rpcOrRest<T>(procedure, { path }, input);
+// K11.3.C (28 Dec 2026): awam Org doors are answered only by the Rust engine (signed org. area, WebTransport first, checked by the kernel).
+const getRust = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 
 export function useOrgOverview() {
   return useQuery<OrgOverview, ApiError>({
     queryKey: ["org", "overview"],
-    queryFn: () => get<OrgOverview>("org.overview", "/api/org/overview"),
+    queryFn: () => getRust<OrgOverview>("org.overview"),
     retry: false,
   });
 }
@@ -234,7 +236,7 @@ export function useOrgMembers(status: OrgMember["status"] | "all") {
   return useQuery<{ members: OrgMember[] }, ApiError>({
     queryKey: ["org", "members", status],
     queryFn: () =>
-      get<{ members: OrgMember[] }>("org.members", `/api/org/members?status=${status}`, { status }),
+      getRust<{ members: OrgMember[] }>("org.members", { status }),
     retry: false,
   });
 }
@@ -243,7 +245,7 @@ export function useOrgRoles() {
   return useQuery<{ roles: RoleSummary[]; capabilities: Capability[] }, ApiError>({
     queryKey: ["org", "roles"],
     queryFn: () =>
-      get<{ roles: RoleSummary[]; capabilities: Capability[] }>("org.roles", "/api/org/roles"),
+      getRust<{ roles: RoleSummary[]; capabilities: Capability[] }>("org.roles"),
     retry: false,
   });
 }
@@ -252,7 +254,7 @@ export function usePrivilegeRadar() {
   return useQuery<{ findings: PrivilegeFinding[] }, ApiError>({
     queryKey: ["org", "privilege-radar"],
     queryFn: () =>
-      get<{ findings: PrivilegeFinding[] }>("org.privilegeRadar", "/api/org/privilege-radar"),
+      getRust<{ findings: PrivilegeFinding[] }>("org.privilegeRadar"),
     retry: false,
   });
 }
@@ -260,7 +262,7 @@ export function usePrivilegeRadar() {
 export function useDepartments() {
   return useQuery<{ departments: Department[] }, ApiError>({
     queryKey: ["org", "departments"],
-    queryFn: () => get<{ departments: Department[] }>("org.departments", "/api/org/departments"),
+    queryFn: () => getRust<{ departments: Department[] }>("org.departments"),
     retry: false,
   });
 }
@@ -268,7 +270,7 @@ export function useDepartments() {
 export function usePolicies() {
   return useQuery<{ policies: Policy[] }, ApiError>({
     queryKey: ["org", "policies"],
-    queryFn: () => get<{ policies: Policy[] }>("org.policies", "/api/org/policies"),
+    queryFn: () => getRust<{ policies: Policy[] }>("org.policies"),
     retry: false,
   });
 }
@@ -276,7 +278,7 @@ export function usePolicies() {
 export function useOrgSessions() {
   return useQuery<{ sessions: SessionDevice[] }, ApiError>({
     queryKey: ["org", "sessions"],
-    queryFn: () => get<{ sessions: SessionDevice[] }>("org.sessions", "/api/org/sessions"),
+    queryFn: () => getRust<{ sessions: SessionDevice[] }>("org.sessions"),
     retry: false,
   });
 }
@@ -284,7 +286,7 @@ export function useOrgSessions() {
 export function useAnomalies() {
   return useQuery<{ alerts: AnomalyAlert[] }, ApiError>({
     queryKey: ["org", "anomalies"],
-    queryFn: () => get<{ alerts: AnomalyAlert[] }>("org.anomalies", "/api/org/anomalies"),
+    queryFn: () => getRust<{ alerts: AnomalyAlert[] }>("org.anomalies"),
     retry: false,
   });
 }
@@ -293,9 +295,8 @@ export function useOwnershipProof() {
   return useQuery<{ tiles: ProofTile[]; domain: string | null; pdf_url: string | null }, ApiError>({
     queryKey: ["org", "proof"],
     queryFn: () =>
-      get<{ tiles: ProofTile[]; domain: string | null; pdf_url: string | null }>(
+      getRust<{ tiles: ProofTile[]; domain: string | null; pdf_url: string | null }>(
         "org.proof",
-        "/api/org/proof",
       ),
     retry: false,
   });
@@ -304,7 +305,7 @@ export function useOwnershipProof() {
 export function useOrgLedger() {
   return useQuery<{ entries: LedgerEntry[] }, ApiError>({
     queryKey: ["org", "audit"],
-    queryFn: () => get<{ entries: LedgerEntry[] }>("org.audit", "/api/org/audit"),
+    queryFn: () => getRust<{ entries: LedgerEntry[] }>("org.audit"),
     retry: false,
   });
 }
@@ -330,7 +331,7 @@ export type OrgMailboxList = {
 export function useOrgMailboxes() {
   return useQuery<OrgMailboxList, ApiError>({
     queryKey: ["org", "mailboxes"],
-    queryFn: () => get<OrgMailboxList>("org.mailboxes.list", "/api/org/mailboxes"),
+    queryFn: () => getRust<OrgMailboxList>("org.mailboxes.list"),
     retry: false,
   });
 }
@@ -338,7 +339,7 @@ export function useOrgMailboxes() {
 export function useOrgGraph(days: number) {
   return useQuery<OrgGraph, ApiError>({
     queryKey: ["org", "graph", days],
-    queryFn: () => get<OrgGraph>("org.graph", `/api/org/graph?days=${days}`, { days }),
+    queryFn: () => getRust<OrgGraph>("org.graph", { days }),
     retry: false,
   });
 }
@@ -346,7 +347,7 @@ export function useOrgGraph(days: number) {
 export function useCompliance() {
   return useQuery<ComplianceSnapshot, ApiError>({
     queryKey: ["org", "compliance"],
-    queryFn: () => get<ComplianceSnapshot>("org.compliance", "/api/org/compliance"),
+    queryFn: () => getRust<ComplianceSnapshot>("org.compliance"),
     retry: false,
   });
 }
@@ -354,7 +355,7 @@ export function useCompliance() {
 export function useBreakGlass() {
   return useQuery<{ grants: BreakGlassGrant[] }, ApiError>({
     queryKey: ["org", "break-glass"],
-    queryFn: () => get<{ grants: BreakGlassGrant[] }>("org.breakGlass", "/api/org/break-glass"),
+    queryFn: () => getRust<{ grants: BreakGlassGrant[] }>("org.breakGlass"),
     retry: false,
   });
 }
@@ -378,6 +379,16 @@ export function useFounderOrgList() {
 
 /* -------------------------------------------------------------- mutations */
 
+function useOrgMutationRust<TInput, TOutput>(procedure: string, invalidate: string[][]) {
+  const qc = useQueryClient();
+  return useMutation<TOutput, ApiError, TInput>({
+    mutationFn: (input) => rpc<TOutput>(procedure, input),
+    onSuccess: () => {
+      for (const key of invalidate) void qc.invalidateQueries({ queryKey: key });
+    },
+  });
+}
+
 function useOrgMutation<TInput, TOutput>(procedure: string, path: string, invalidate: string[][]) {
   const qc = useQueryClient();
   return useMutation<TOutput, ApiError, TInput>({
@@ -391,9 +402,8 @@ function useOrgMutation<TInput, TOutput>(procedure: string, path: string, invali
 
 /** Instant revoke — one call, server does sessions + devices + aliases + handover. */
 export function useRevokeMember() {
-  return useOrgMutation<{ user_id: string; transfer_to?: string }, { ok: true; ms: number }>(
+  return useOrgMutationRust<{ user_id: string; transfer_to?: string }, { ok: true; ms: number }>(
     "org.members.revoke",
-    "/api/org/members/revoke",
     [
       ["org", "members"],
       ["org", "overview"],
@@ -404,10 +414,10 @@ export function useRevokeMember() {
 }
 
 export function useCreateMailbox() {
-  return useOrgMutation<
+  return useOrgMutationRust<
     { address: string },
     { ok: true; mailbox: OrgMailbox; plan: string; remaining: boolean }
-  >("org.mailboxes.create", "/api/org/mailboxes", [
+  >("org.mailboxes.create", [
     ["org", "mailboxes"],
     ["org", "overview"],
     ["org", "audit"],
@@ -416,17 +426,15 @@ export function useCreateMailbox() {
 
 /** Blast radius preview — never destructive, read-only POST. */
 export function useBlastRadius() {
-  return useOrgMutation<{ user_id: string }, BlastRadius>(
+  return useOrgMutationRust<{ user_id: string }, BlastRadius>(
     "org.members.blastRadius",
-    "/api/org/members/blast-radius",
     [],
   );
 }
 
 export function useKillSession() {
-  return useOrgMutation<{ session_id: string }, { ok: true }>(
+  return useOrgMutationRust<{ session_id: string }, { ok: true }>(
     "org.sessions.kill",
-    "/api/org/sessions/kill",
     [
       ["org", "sessions"],
       ["org", "audit"],
@@ -435,17 +443,15 @@ export function useKillSession() {
 }
 
 export function useSimulatePolicy() {
-  return useOrgMutation<{ policy_id: string }, PolicySimulation>(
+  return useOrgMutationRust<{ policy_id: string }, PolicySimulation>(
     "org.policies.simulate",
-    "/api/org/policies/simulate",
     [],
   );
 }
 
 export function useTogglePolicy() {
-  return useOrgMutation<{ policy_id: string; enabled: boolean }, { ok: true }>(
+  return useOrgMutationRust<{ policy_id: string; enabled: boolean }, { ok: true }>(
     "org.policies.toggle",
-    "/api/org/policies/toggle",
     [
       ["org", "policies"],
       ["org", "overview"],
@@ -455,17 +461,15 @@ export function useTogglePolicy() {
 }
 
 export function useVerifyLedger() {
-  return useOrgMutation<Record<string, never>, LedgerVerdict>(
+  return useOrgMutationRust<Record<string, never>, LedgerVerdict>(
     "org.audit.verify",
-    "/api/org/audit/verify",
     [],
   );
 }
 
 export function useGrantBreakGlass() {
-  return useOrgMutation<{ reason: string; minutes: number }, BreakGlassGrant>(
+  return useOrgMutationRust<{ reason: string; minutes: number }, BreakGlassGrant>(
     "org.breakGlass.grant",
-    "/api/org/break-glass",
     [
       ["org", "break-glass"],
       ["org", "audit"],

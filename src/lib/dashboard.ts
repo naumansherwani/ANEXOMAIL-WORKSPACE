@@ -10,9 +10,9 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
-/** GET /api/dashboard/summary */
+/** Rust door dashboard.summary */
 export type DashboardSummary = {
   unread: number;
   assigned_to_me: number;
@@ -33,7 +33,7 @@ export type DashboardSummary = {
   domain_hosted?: boolean;
 };
 
-/** GET /api/dashboard/activity */
+/** Rust door dashboard.activity */
 export type ActivityKind =
   | "message_received"
   | "message_sent"
@@ -53,7 +53,7 @@ export type ActivityItem = {
   created_at: string;
 };
 
-/** GET /api/dashboard/ai-usage */
+/** Rust door dashboard.ai-usage */
 export type AiUsage = {
   enabled: boolean;
   plan: string | null;
@@ -62,7 +62,7 @@ export type AiUsage = {
   period_end: string | null;
 };
 
-/** GET /api/dashboard/analytics */
+/** Rust door dashboard.analytics */
 export type Analytics = {
   range_days: number;
   received: number;
@@ -72,7 +72,7 @@ export type Analytics = {
   series: { date: string; received: number; sent: number }[];
 };
 
-/** GET /api/dashboard/calendar */
+/** Rust door dashboard.calendar */
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -83,20 +83,17 @@ export type CalendarEvent = {
 };
 
 /**
- * Rust :3200 PRIMARY → Bun :3100 FALLBACK.
- * rpcOrRest() tries POST /rpc/{procedure} on Rust first;
- * on 404/501/502/503 falls through to Bun /api/dashboard/* route.
- * No duplicate: Bun routes untouched, no mock data ever.
+ * K11.3.C (28 Dec 2026): the dashboard is answered only by the Rust engine (signed dashboard. area,
+ * WebTransport first, signed HTTP/3 fallback, checked by the Rust WASM kernel). The old Bun way back is gone. No mock data ever.
  */
 function useDashboardQuery<T>(
   key: string,
   procedure: string,
-  restPath: string,
   enabled: boolean,
 ) {
   return useQuery<T, ApiError>({
     queryKey: ["dashboard", key],
-    queryFn: () => rpcOrRest<T>(procedure, { path: restPath }),
+    queryFn: () => rpc<T>(procedure),
     enabled,
     retry: false,
     staleTime: 30_000,
@@ -107,7 +104,6 @@ export const useSummary = (enabled: boolean) =>
   useDashboardQuery<DashboardSummary>(
     "summary",
     "dashboard.summary",
-    "/api/dashboard/summary",
     enabled,
   );
 
@@ -115,7 +111,6 @@ export const useActivity = (enabled: boolean) =>
   useDashboardQuery<{ items: ActivityItem[] }>(
     "activity",
     "dashboard.activity",
-    "/api/dashboard/activity",
     enabled,
   );
 
@@ -123,7 +118,6 @@ export const useAiUsage = (enabled: boolean) =>
   useDashboardQuery<AiUsage>(
     "ai-usage",
     "dashboard.ai-usage",
-    "/api/dashboard/ai-usage",
     enabled,
   );
 
@@ -131,7 +125,6 @@ export const useAnalytics = (enabled: boolean) =>
   useDashboardQuery<Analytics>(
     "analytics",
     "dashboard.analytics",
-    "/api/dashboard/analytics",
     enabled,
   );
 
@@ -139,7 +132,6 @@ export const useUpcoming = (enabled: boolean) =>
   useDashboardQuery<{ events: CalendarEvent[] }>(
     "calendar",
     "dashboard.calendar",
-    "/api/dashboard/calendar",
     enabled,
   );
 

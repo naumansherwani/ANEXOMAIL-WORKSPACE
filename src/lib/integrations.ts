@@ -10,7 +10,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 export type ProviderId =
   "gmail" | "google_workspace" | "outlook" | "microsoft365" | "zoho" | "proton" | "imap" | "smtp";
@@ -106,12 +106,15 @@ const get = <T>(procedure: string, path: string, input?: unknown) =>
 
 const post = <T>(procedure: string, path: string, body: unknown) =>
   rpcOrRest<T>(procedure, { path, method: "POST", body }, body);
+// K11.3.C (28 Dec 2026): awam integration doors are answered only by the Rust engine.
+const getRust = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
+const postRust = <T>(procedure: string, body: unknown) => rpc<T>(procedure, body);
 
 export function useProviders() {
   return useQuery<{ providers: Provider[] }, ApiError>({
     queryKey: ["integrations", "providers"],
     queryFn: () =>
-      get<{ providers: Provider[] }>("integrations.providers", "/api/integrations/providers"),
+      getRust<{ providers: Provider[] }>("integrations.providers"),
     retry: false,
   });
 }
@@ -120,9 +123,8 @@ export function useConnections() {
   return useQuery<{ connections: Connection[] }, ApiError>({
     queryKey: ["integrations", "connections"],
     queryFn: () =>
-      get<{ connections: Connection[] }>(
+      getRust<{ connections: Connection[] }>(
         "integrations.connections",
-        "/api/integrations/connections",
       ),
     retry: false,
   });
@@ -136,7 +138,7 @@ export function useConnectProvider() {
     ApiError,
     { provider: ProviderId; account?: string; host?: string; port?: number }
   >({
-    mutationFn: (body) => post("integrations.connect", "/api/integrations/connect", body),
+    mutationFn: (body) => postRust("integrations.connect", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["integrations", "connections"] }),
   });
 }
@@ -144,7 +146,7 @@ export function useConnectProvider() {
 export function useDisconnectProvider() {
   const qc = useQueryClient();
   return useMutation<{ ok: true }, ApiError, { id: string }>({
-    mutationFn: (body) => post("integrations.disconnect", "/api/integrations/disconnect", body),
+    mutationFn: (body) => postRust("integrations.disconnect", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["integrations", "connections"] }),
   });
 }
@@ -153,7 +155,7 @@ export function useMigrations() {
   return useQuery<{ jobs: MigrationJob[] }, ApiError>({
     queryKey: ["integrations", "migrations"],
     queryFn: () =>
-      get<{ jobs: MigrationJob[] }>("integrations.migrations", "/api/integrations/migrations"),
+      getRust<{ jobs: MigrationJob[] }>("integrations.migrations"),
     refetchInterval: 15_000,
     retry: false,
   });
@@ -166,7 +168,7 @@ export function useStartMigration() {
     ApiError,
     { connection_id: string; target_mailbox: string; mode: MigrationJob["mode"] }
   >({
-    mutationFn: (body) => post("integrations.startMigration", "/api/integrations/migrations", body),
+    mutationFn: (body) => postRust("integrations.startMigration", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["integrations", "migrations"] }),
   });
 }
@@ -179,7 +181,7 @@ export function useControlMigration() {
     { id: string; action: "pause" | "resume" | "retry" | "cancel" }
   >({
     mutationFn: (body) =>
-      post("integrations.controlMigration", "/api/integrations/migrations/control", body),
+      postRust("integrations.controlMigration", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["integrations", "migrations"] }),
   });
 }
@@ -188,7 +190,7 @@ export function useDeliveryHealth() {
   return useQuery<DeliveryHealth, ApiError>({
     queryKey: ["integrations", "delivery"],
     queryFn: () =>
-      get<DeliveryHealth>("integrations.delivery", "/api/integrations/delivery/health"),
+      getRust<DeliveryHealth>("integrations.delivery"),
     retry: false,
   });
 }
@@ -196,7 +198,7 @@ export function useDeliveryHealth() {
 export function useExports() {
   return useQuery<{ jobs: ExportJob[] }, ApiError>({
     queryKey: ["integrations", "exports"],
-    queryFn: () => get<{ jobs: ExportJob[] }>("integrations.exports", "/api/integrations/exports"),
+    queryFn: () => getRust<{ jobs: ExportJob[] }>("integrations.exports"),
     retry: false,
   });
 }
@@ -209,7 +211,7 @@ export function useRequestExport() {
     ApiError,
     { scope: ExportJob["scope"]; format: ExportJob["format"] }
   >({
-    mutationFn: (body) => post("integrations.export", "/api/integrations/exports", body),
+    mutationFn: (body) => postRust("integrations.export", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["integrations", "exports"] }),
   });
 }
@@ -218,7 +220,7 @@ export function useLeoActions() {
   return useQuery<{ actions: LeoAction[] }, ApiError>({
     queryKey: ["integrations", "leo-actions"],
     queryFn: () =>
-      get<{ actions: LeoAction[] }>("integrations.leoActions", "/api/integrations/leo-actions"),
+      getRust<{ actions: LeoAction[] }>("integrations.leoActions"),
     retry: false,
   });
 }

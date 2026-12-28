@@ -675,6 +675,8 @@ try:
         if _gold_before.returncode == 0 and _gold_before.stdout != _gold_now.stdout:
             fail("K11.3 OLD ROAD CENSUS", f"his 07:07 law: the Lovable gold codes stay intact, {_gx} was changed")
     _k3law = open("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md", errors="ignore").read()
+    if "INSTALL LINES NAMED BY THEIR SIDE" not in _k3law or "LOVABLE GOLD IS READ AND ADVANCED" not in _k3law:
+        fail("K11.3 OLD ROAD CENSUS", "his 07:23 laws (install lines named by side, Lovable gold read and advanced) must stay in the reply law")
     if "K11.3 SUB-PHASE TABLE IN EVERY REPLY" not in _k3law or "K11.3 SUB-PHASE TABLE" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read():
         fail("K11.3 OLD ROAD CENSUS", "his 07:07 law: the K11.3 sub-phase table comes in every reply (law file and autoref reminder)")
     for _rec in ("docs/claude/RESUME-POINT.md",):

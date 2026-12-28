@@ -1,8 +1,8 @@
 {
- "total": 263,
+ "total": 196,
  "by_kind": {
-  "rust_door": 134,
-  "no_door": 94,
+  "rust_door": 70,
+  "no_door": 91,
   "founder": 35
  },
  "rows": [
@@ -120,55 +120,7 @@
   },
   {
    "file": "src/lib/security-platform.ts",
-   "line": 129,
-   "path": "/api/security/dashboard",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.dashboard"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 136,
-   "path": "/api/security/devices",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.devices"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 164,
-   "path": "/api/security/sessions",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.sessions"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 206,
-   "path": "/api/security/history",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.history"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 227,
-   "path": "/api/security/encryption",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.encryption"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 243,
-   "path": "/api/security/proof",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.proof"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 264,
+   "line": 265,
    "path": "/api/founder/security/overview",
    "method": "GET",
    "kind": "founder",
@@ -200,95 +152,7 @@
   },
   {
    "file": "src/lib/integrations.ts",
-   "line": 107,
-   "path": "/api/integrations/providers",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.providers"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 118,
-   "path": "/api/integrations/connections",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.connections"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 132,
-   "path": "/api/integrations/connect",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.connect"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 140,
-   "path": "/api/integrations/disconnect",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.disconnect"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 149,
-   "path": "/api/integrations/migrations",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.migrations"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 162,
-   "path": "/api/integrations/migrations",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.migrations"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 175,
-   "path": "/api/integrations/migrations/control",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.controlMigration"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 184,
-   "path": "/api/integrations/delivery/health",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.delivery"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 192,
-   "path": "/api/integrations/exports",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.export"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 205,
-   "path": "/api/integrations/exports",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "integrations.export"
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 214,
-   "path": "/api/integrations/leo-actions",
-   "method": "GET",
-   "kind": "no_door",
-   "rust_proc": ""
-  },
-  {
-   "file": "src/lib/integrations.ts",
-   "line": 223,
+   "line": 225,
    "path": "/api/integrations/leo-actions/toggle",
    "method": "GET",
    "kind": "no_door",
@@ -296,7 +160,7 @@
   },
   {
    "file": "src/lib/integrations.ts",
-   "line": 234,
+   "line": 236,
    "path": "/api/founder/integrations/overview",
    "method": "GET",
    "kind": "founder",
@@ -624,119 +488,7 @@
   },
   {
    "file": "src/lib/org.ts",
-   "line": 217,
-   "path": "/api/org/overview",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.overview"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 226,
-   "path": "/api/org/members",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.members"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 235,
-   "path": "/api/org/roles",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.roles"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 244,
-   "path": "/api/org/privilege-radar",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.privilegeRadar"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 252,
-   "path": "/api/org/departments",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.departments"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 260,
-   "path": "/api/org/policies",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.policies"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 268,
-   "path": "/api/org/sessions",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.sessions"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 276,
-   "path": "/api/org/anomalies",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.anomalies"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 287,
-   "path": "/api/org/proof",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.proof"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 296,
-   "path": "/api/org/audit",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.audit"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 322,
-   "path": "/api/org/mailboxes",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.mailboxes.create"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 330,
-   "path": "/api/org/graph",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.graph"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 338,
-   "path": "/api/org/compliance",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.compliance"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 346,
-   "path": "/api/org/break-glass",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.breakGlass"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 354,
+   "line": 355,
    "path": "/api/founder/org/state",
    "method": "GET",
    "kind": "founder",
@@ -744,7 +496,7 @@
   },
   {
    "file": "src/lib/org.ts",
-   "line": 363,
+   "line": 364,
    "path": "/api/founder/org/list",
    "method": "GET",
    "kind": "founder",
@@ -752,71 +504,7 @@
   },
   {
    "file": "src/lib/org.ts",
-   "line": 385,
-   "path": "/api/org/members/revoke",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.members.revoke"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 399,
-   "path": "/api/org/mailboxes",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.mailboxes.create"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 410,
-   "path": "/api/org/members/blast-radius",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.members.blastRadius"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 418,
-   "path": "/api/org/sessions/kill",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.sessions.kill"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 429,
-   "path": "/api/org/policies/simulate",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.policies.simulate"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 437,
-   "path": "/api/org/policies/toggle",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.policies.toggle"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 449,
-   "path": "/api/org/audit/verify",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.audit.verify"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 457,
-   "path": "/api/org/break-glass",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.breakGlass"
-  },
-  {
-   "file": "src/lib/org.ts",
-   "line": 469,
+   "line": 473,
    "path": "/api/founder/org/kill-switch",
    "method": "GET",
    "kind": "founder",
@@ -824,115 +512,11 @@
   },
   {
    "file": "src/lib/org.ts",
-   "line": 479,
+   "line": 483,
    "path": "/api/founder/org/impersonate",
    "method": "GET",
    "kind": "founder",
    "rust_proc": ""
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 169,
-   "path": "/api/crm/overview",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.overview"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 198,
-   "path": "/api/crm/live",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.live"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 217,
-   "path": "/api/crm/memory",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.memory"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 226,
-   "path": "/api/crm/leads",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.createLead"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 237,
-   "path": "/api/crm/leads/suggest",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.leads.suggest"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 246,
-   "path": "/api/crm/deals",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.createDeal"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 257,
-   "path": "/api/crm/activities${dealId ",
-   "method": "GET",
-   "kind": "no_door",
-   "rust_proc": ""
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 270,
-   "path": "/api/crm/insights${dealId ",
-   "method": "GET",
-   "kind": "no_door",
-   "rust_proc": ""
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 281,
-   "path": "/api/crm/shared",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.shared"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 289,
-   "path": "/api/crm/mentions",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.mentions"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 297,
-   "path": "/api/crm/approvals",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.approvals"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 305,
-   "path": "/api/crm/audit",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.audit"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 314,
-   "path": "/api/crm/permissions",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.permissions"
   },
   {
    "file": "src/lib/crm.ts",
@@ -944,87 +528,7 @@
   },
   {
    "file": "src/lib/crm.ts",
-   "line": 343,
-   "path": "/api/crm/deals/stage",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.moveDeal"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 351,
-   "path": "/api/crm/leads",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.createLead"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 361,
-   "path": "/api/crm/leads/move-to-people",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.leadsMoveToPeople"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 368,
-   "path": "/api/crm/deals",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.createDeal"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 374,
-   "path": "/api/crm/deals/work",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.dealWork"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 382,
-   "path": "/api/crm/deals/thread",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.dealThread"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 402,
-   "path": "/api/crm/evidence",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.evidence"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 410,
-   "path": "/api/crm/leads/convert",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.convertLead"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 418,
-   "path": "/api/crm/shared/assign",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.assignShared"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 426,
-   "path": "/api/crm/approvals/decide",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.decideApproval"
-  },
-  {
-   "file": "src/lib/crm.ts",
-   "line": 435,
+   "line": 438,
    "path": "/api/founder/crm/toggle",
    "method": "GET",
    "kind": "founder",
@@ -1037,46 +541,6 @@
    "method": "GET",
    "kind": "founder",
    "rust_proc": ""
-  },
-  {
-   "file": "src/lib/dashboard.ts",
-   "line": 98,
-   "path": "/api/dashboard/summary",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "dashboard.summary"
-  },
-  {
-   "file": "src/lib/dashboard.ts",
-   "line": 106,
-   "path": "/api/dashboard/activity",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "dashboard.activity"
-  },
-  {
-   "file": "src/lib/dashboard.ts",
-   "line": 114,
-   "path": "/api/dashboard/ai-usage",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "dashboard.ai-usage"
-  },
-  {
-   "file": "src/lib/dashboard.ts",
-   "line": 122,
-   "path": "/api/dashboard/analytics",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "dashboard.analytics"
-  },
-  {
-   "file": "src/lib/dashboard.ts",
-   "line": 130,
-   "path": "/api/dashboard/calendar",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "dashboard.calendar"
   },
   {
    "file": "src/lib/admin-center.ts",

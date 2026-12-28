@@ -54,7 +54,7 @@ File: docs/claude/K11-3-HIS-ORDER-28DEC-0707.txt (sha256 9ad2c9d241ffca0109c395d
 His 07:08 words: "YEH LIST GATES KO DO ABHI KE ABHI MERI EK EK LINE GATES KO DO".
 Laws from it, held by the gate (K11.3 OLD ROAD CENSUS):
 1. The K11.3 sub-phase table (A, B, C, D, E with Kaam, Ginti, Haalat) comes in EVERY reply until K11.3 is GREEN ("YEH LIST MUJHE HAMESHA AYE GI").
-2. Lovable gold codes stay intact (lovable-gold/ is never changed by K11.3); the live code is polished and made more advanced on top of them ("LOVABLE KE GOLD CODES KO INTACT RAKHY USE KO AUR BHI ZEDIA ADVANE POLISH KER KE ADVANCE BANAYA JAYE GA").
+2. Lovable gold codes: every feature and every piece of information in them is READ and carried forward, made more advanced with web search, into the live code; that is the law (his 07:23 words: "KYUN HAATH NAHI LAGA RAHAY HO LOVABLE KE GOLD CODES MAIN JO INFORMATIOON HAI WOH USE KO WEB SEARCH SE ADVANCE KERNA HI LAW HAI QANOON HAI GATES KO BATAO"). The frozen copy in lovable-gold/ stays as the record to read from, so nothing of the Lovable work is ever lost (his 07:07 words: "LOVABLE KE GOLD CODES KO INTACT RAKHY USE KO AUR BHI ZEDIA ADVANE POLISH KER KE ADVANCE BANAYA JAYE GA"). For every moved door the record names what the Lovable code did and what the advanced code does better.
 3. Web search is part of every sub-phase ("WEB SEARCH LAZMI HAI ... 20 WEB SITES"); honest count of pages read is written in the record.
 4. Every line of the B list (docs/claude/state/K11-3-B-LIST.json, 118 places in 31 files) is checked by the gate in code: the file calls the Rust door by its name and no old rest fallback is left.
 
@@ -66,3 +66,17 @@ Laws from it, held by the gate (K11.3 OLD ROAD CENSUS):
 
 ## K11.3.B done (28 Dec 2026)
 122 rpcOrRest calls in 31 files became rpc calls (the Rust door only); census fallback 118 -> 0; total 381 -> 263.
+
+## K11.3.B GREEN (28 Dec 2026 07:2x): his awam WEB install paste (build OK, src same=883 differ=0, kernel SAME, engine already same) and my live Chrome in my own tab (mail, calendar, people, account, settings, dashboard: 0 old /api calls, 0 Data unavailable, no sideways scroll, bundle index-BlUesXnz.js).
+
+## K11.3.C scope by his 07:23 word ("AUR FOUNDER KE BHI BUN SE KHATHAM KER KE FOOTER WALI TECNOLOGY PE LEY JAO GATES KO BATAO LIST YEH DONO KAAM HOGAY BINA MIX KIYE END PE DONO KA WEB INSTALL DAI DIYA JAYE GA ... SHURU KERO CODES GATES MERI HAAN HAI")
+List: docs/claude/state/K11-3-C-LIST.json (awam rust_door 134 + founder doors in awam code 35 = 169 rows; founder Bun-only endpoints 52 from ENDPOINT-PACKAGE-MAP).
+| # | Line | Side | Gate id | State |
+|---|---|---|---|---|
+| C-1 | the 134 direct old calls of the awam code move to their Rust doors (kernel road, WebTransport first, signed answer checked) | AWAM | BL-AWAM-K113-12 | planned |
+| C-2 | the 35 founder doors leave the awam code into founder-only modules | AWAM code, founder doors | BL-AWAM-K113-13 | planned |
+| C-3 | the 52 founder Bun-only endpoints move to the founder Rust engine (server/founder, Rust + Tokio + Axum, HTTP/3, signed answers), never mixed with awam or Hub code | FOUNDER | BL-FOUNDER-K113-1 (registered in the founder commit of its own, one phase per commit) | planned |
+| C-4 | at the end two separate installs: the awam WEB line and the founder install line | both, never mixed | BL-AWAM-K113-15 | planned |
+
+## K11.3.C progress 1 (28 Dec 2026 07:2x): C-1 134 -> 70
+org.ts 22, crm.ts 23, integrations.ts 11, security-platform.ts 6, dashboard.ts 5 now call only their Rust doors (getRust, postRust, useOrgMutationRust, useCrmMutationRust, rpc); the founder calls in those files stay on their old helper until C-2 moves them out. Lovable gold read: the old helpers tried the Rust door first and fell back to Bun on 404, 501, 502, 503; the advanced code keeps the same Rust door and the same input, and a missing Rust answer is said plainly, never run on Bun.

@@ -115,3 +115,11 @@ Never bullet points, never one line per row in prose. Rows: the work in hand and
 ## K11.3 SUB-PHASE TABLE IN EVERY REPLY (his 28 Dec 2026 07:07 and 07:08 words, STANDING until K11.3 is GREEN)
 His words: "YEH GATES KO BATAO KE YEH LIST MUJHE HAMESHA AYE GI ---> K11.3 ke sub-phases" and "YEH LIST GATES KO DO ABHI KE ABHI MERI EK EK LINE GATES KO DO".
 Every reply carries the table: Sub-phase | Kaam | Ginti | Haalat, rows K11.3.A, K11.3.B, K11.3.C, K11.3.D, K11.3.E, updated. His full order: docs/claude/K11-3-HIS-ORDER-28DEC-0707.txt.
+
+## INSTALL LINES NAMED BY THEIR SIDE (his 28 Dec 2026 07:23 word, STANDING)
+His words: "YAR YEH MUJHE @ROOT KHIRKI NAHI WORD SEND KERO SEEDHA BOLO AWAM WEB INSTALL".
+Every install line is headed by its plain name only: "Awam WEB install", "Founder install", "Hub WEB install", "SQL install". Never the words root, khirki or a window name.
+
+## LOVABLE GOLD IS READ AND ADVANCED (his 28 Dec 2026 07:23 word, STANDING)
+His words: "KYUN HAATH NAHI LAGA RAHAY HO LOVABLE KE GOLD CODES MAIN JO INFORMATIOON HAI WOH USE KO WEB SEARCH SE ADVANCE KERNA HI LAW HAI QANOON HAI GATES KO BATAO".
+Every feature and every piece of information in the Lovable gold codes is read and carried forward, advanced with web search, into the live code. The frozen copy in lovable-gold/ is the record that is read; it is never lost.

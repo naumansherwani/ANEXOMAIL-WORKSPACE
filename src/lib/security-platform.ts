@@ -134,18 +134,20 @@ export type FounderSecurity = {
 };
 
 const get = <T>(procedure: string, path: string) => rpcOrRest<T>(procedure, { path });
+// K11.3.C (28 Dec 2026): awam security doors are answered only by the Rust engine.
+const getRust = <T>(procedure: string) => rpc<T>(procedure);
 
 export const useSecurityDashboard = () =>
   useQuery<SecurityDashboard, ApiError>({
     queryKey: ["security", "dashboard"],
-    queryFn: () => get<SecurityDashboard>("security.dashboard", "/api/security/dashboard"),
+    queryFn: () => getRust<SecurityDashboard>("security.dashboard"),
     retry: false,
   });
 
 export const useTrustDevices = () =>
   useQuery<{ devices: TrustDevice[]; limit?: number | null }, ApiError>({
     queryKey: ["security", "devices"],
-    queryFn: () => get<{ devices: TrustDevice[]; limit?: number | null }>("security.devices", "/api/security/devices"),
+    queryFn: () => getRust<{ devices: TrustDevice[]; limit?: number | null }>("security.devices"),
     retry: false,
   });
 
@@ -173,7 +175,7 @@ export const useSecuritySessions = () =>
   useQuery<{ sessions: SecuritySession[] }, ApiError>({
     queryKey: ["security", "sessions"],
     queryFn: () =>
-      get<{ sessions: SecuritySession[] }>("security.sessions", "/api/security/sessions"),
+      getRust<{ sessions: SecuritySession[] }>("security.sessions"),
     retry: false,
   });
 
@@ -213,9 +215,8 @@ export const useLoginHistory = (outcome: string) =>
   useQuery<{ events: LoginEvent[]; anomalies: Anomaly[] }, ApiError>({
     queryKey: ["security", "history", outcome],
     queryFn: () =>
-      get<{ events: LoginEvent[]; anomalies: Anomaly[] }>(
+      getRust<{ events: LoginEvent[]; anomalies: Anomaly[] }>(
         "security.history",
-        `/api/security/history?outcome=${encodeURIComponent(outcome)}`,
       ),
     retry: false,
   });
@@ -236,7 +237,7 @@ export const useDisownLogin = () => {
 export const useEncryption = () =>
   useQuery<EncryptionState, ApiError>({
     queryKey: ["security", "encryption"],
-    queryFn: () => get<EncryptionState>("security.encryption", "/api/security/encryption"),
+    queryFn: () => getRust<EncryptionState>("security.encryption"),
     retry: false,
   });
 
@@ -252,7 +253,7 @@ export const useRotateKeys = () => {
 export const useOwnershipProofs = () =>
   useQuery<{ proofs: OwnershipProof[] }, ApiError>({
     queryKey: ["security", "proof"],
-    queryFn: () => get<{ proofs: OwnershipProof[] }>("security.proof", "/api/security/proof"),
+    queryFn: () => getRust<{ proofs: OwnershipProof[] }>("security.proof"),
     retry: false,
   });
 
