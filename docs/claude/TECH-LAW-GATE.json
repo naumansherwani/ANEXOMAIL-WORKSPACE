@@ -26281,6 +26281,13 @@
    "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
   {
+   "id": "BL-HUB-DECK-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD88.sql",
+   "must": "IF d.needs_touch AND (p_touch IS NULL OR NOT desk.passkey_take_touch(p_owner, p_touch))",
+   "status": "ok",
+   "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
    "id": "BL-HUB-DECK-3",
    "file": "control-plane/src/deck.rs",
    "must": "pub const AUD_DECK: &str = \"desk-deck\";",
