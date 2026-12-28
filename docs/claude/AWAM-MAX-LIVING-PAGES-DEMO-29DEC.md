@@ -25,3 +25,12 @@ His words: "YEH DEMO PASAND AYA HA YEH BADAY BADAY OVER CHEEZEIN AJJEB HAI SAB D
 - Measures for the real code: customers replying, messages with your people, work finished, people at work, time to a first answer, mail leaving, attempts stopped. Each needs a real counted source; without one the graph says it is not measured.
 ## His decision on the database owner (01:41)
 "KOI ZARURAT NAHI MERE PASS CONTROL RAHY GA HAMESHA": no work is done on it; the owner control stays with him. The order is now: this demo, then K11.3.E in one go.
+
+## Demo V3, second form, saved by his 01:59 word "IS KO SAVE KERO" (29 Dec 2026 02:1x PKT)
+Preserved word for word: AWAM-MAX-LIVING-PAGES-DEMO-V3-PRESERVE-29DEC.html (sha256 454ea749b52cf8d9).
+- His 01:47 word on the round deals: the CRM shows four plain months, likely money of total, deals listed under them, a deal can be moved to another month.
+- His 01:49 and 01:52 words on the balance ("KUCH ORIGINAL BANAO JIS SE USER BILLIONARE COMPANY WALAY KI NEEDS HOTI HAI"): Work now says what waits on the person, how many minutes each answer takes, the money and people it frees, and who moves next. The promise list under it is unchanged.
+- His 01:55 word on the People circle ("JAISE BOMB KE GOLAY"): the circle and every flying mark are gone. Each relationship has its own rhythm over 90 days; blue is the usual silence, amber is longer than usual; the people to speak to first stand on top.
+- His 01:58 word "ORIGINAL CODES JO HAI WOH INTACT RAKHO DOMAIN KA TAREKA REPO SE READ KERO": Domains follows src/routes/app.domains.tsx and dns_records in server/rust/main.rs: three steps (Your domain, Add DNS records, We check), five records with their real names, Needs DNS n of 5, addresses wait until all five are found, Mailbox, Shared and Alias. The original code was read only. The earlier demo had my own names, a policy record that is not ours, and addresses on a domain that was not verified; all three are corrected.
+- Not in the demo, stays in the real page: the warning when a domain already has mail, the already connected answer, the company account step, the first test mail.
+- For the real code: minutes, money and usual rhythm need a real counted source; without one the page says it is not measured.
