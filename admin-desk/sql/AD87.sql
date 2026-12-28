@@ -3,8 +3,11 @@
 -- ANEXOMAIL RESOLUTION HUB AD87 (awam P7 K11.3.C, the customer matters that ran on the old Bun server), 28 Dec 2026 PKT.
 --   His 28 Dec 2026 08:29 words: "YEH AGAR AWAM SE RELATED MAMLA KA HAI JO KE HUB NE DEKHNA HAI TOH YEH HUB MAIN JAYE GA FOUNDER KA TALUQ NAHI HAI ... JO GENIUNLY FOUNDER SE RELATED HAI WOH
 --   FOUNDER MAIN JAYE GA BAKI JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA AWAM KA AWAM SIDE PE JAYE GA, YAAD RKAHO". His 08:38 word on the split: "HAAN HAI".
---   23 closed doors (9 read, 14 write): companies and their write switch, a look record, mailboxes, Move-In work, the CRM switch, the reply queue, storage, health, speed, the admin overview.
---   NO MONEY on any Hub answer (his 22 Nov 2026 Desk law): no sum of money is read, and cp.hub_deck_nomoney87 removes any money key from every answer. Move-In invoicing stays with the founder (E288).
+--   24 closed doors (9 read, 15 write): companies and their write switch, a look record, mailboxes, Move-In work, the CRM switch, the reply queue, storage, health, speed, the admin overview.
+--   NO MONEY on any Hub answer (his 22 Nov 2026 Desk law): no sum of money is read, and cp.hub_deck_nomoney87 removes any money key from every answer.
+--   His 28 Dec 2026 09:23 words: "BHAI MOVE IN MERE SE RELATED NAHI HAI PAISON KA MAMLA POLAR DEKHTA HAI YEH HUB KA KAAM HAI INVOICES HUB NE MATCH KERNI HAI SAMJHAY. MERE PASS SIRF POLAR
+--   NE PAISA SEND KERNA HAI ACCOUNTS MAIN WOH MERI TARF AYE GA": the Move-In invoice is a Hub door (movein/invoice): the Hub matches the invoice to its Move-In (state, due date, the
+--   Polar checkout it belongs to); the amount is never read or answered here, Polar keeps the money and sends it to the founder.
 -- LOVABLE FEATURES KEPT: the overviews, reply queue, CRM and company write switches, company list, look record, mailboxes and their provisioning, storage volumes, the whole Move-In cockpit work.
 -- WEAK PARTS NOT CARRIED: a missing table shown as 0 or an empty list (now "not connected" with the table's name), counts cut at 1000 rows, writes in several steps with no record.
 -- NEW: two switches that now really stop writes (the old ones stopped nothing), one transaction per write, a request id that never runs twice, a SHA-256 AND SHA-512 chain per write.
@@ -16,10 +19,17 @@
 -- ADVANCE-RESEARCH: [BL-HUB-DECK] the pages read for K11.3.C are listed in docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md, section K11.3.C WEB SEARCH.
 -- DECISION-READ: docs/claude/FOUNDER-HUB-AWAM-SIDE-LAW-28DEC.md
 -- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD87-check.sql
-create schema if not exists cp;
-select set_config('anexo.ad87_install', 'on', false);
-set check_function_bodies = off;
-create or replace function pg_temp.ad87_ddl(p text) returns void language plpgsql as $h$
+-- ONE STATEMENT INSTALL (his 26 Dec 2026 05:15 word): every statement of this file runs in order inside the ONE DO block below,
+-- so the install switch and the helpers live for the whole run in every road (Supabase SQL editor, psql, the Hub SQL line).
+do $one_ad87$
+begin
+  execute $s0001$create schema if not exists cp
+$s0001$;
+  execute $s0002$select set_config('anexo.ad87_install', 'on', false)
+$s0002$;
+  execute $s0003$set check_function_bodies = off
+$s0003$;
+  execute $s0004$create or replace function pg_temp.ad87_ddl(p text) returns void language plpgsql as $h$
 begin
   for i in 1..30 loop
     begin execute p; return;
@@ -28,22 +38,26 @@ begin
       perform pg_sleep(0.2 + random() * 0.3);
     end;
   end loop;
-end $h$;
-do $g$ begin
+end $h$
+$s0004$;
+  execute $s0005$do $g$ begin
   if exists (select 1 from pg_event_trigger where evtname = 'hub_deck_ddl87') then execute 'alter event trigger hub_deck_ddl87 disable'; end if;
   if exists (select 1 from pg_event_trigger where evtname = 'hub_deck_drop87') then execute 'alter event trigger hub_deck_drop87 disable'; end if;
-exception when insufficient_privilege then raise notice 'AD87: guard switch skipped (role)'; end $g$;
-
--- 1) THE CLOSED LIST OF DOORS AS DATA --------------------------------------------------------------------------------------------------------------------------------------
-create table if not exists cp.hub_deck_door87 (door text primary key check (door ~ '^[a-z][a-z/:-]{2,60}$'), kind text not null check (kind in ('read','write')));
-create table if not exists cp.hub_deck_ledger87 (
+exception when insufficient_privilege then raise notice 'AD87: guard switch skipped (role)'; end $g$
+$s0005$;
+  execute $s0006$-- 1) THE CLOSED LIST OF DOORS AS DATA --------------------------------------------------------------------------------------------------------------------------------------
+create table if not exists cp.hub_deck_door87 (door text primary key check (door ~ '^[a-z][a-z/:-]{2,60}$'), kind text not null check (kind in ('read','write')))
+$s0006$;
+  execute $s0007$create table if not exists cp.hub_deck_ledger87 (
   seq bigint primary key, at timestamptz not null, employee text not null, door text not null references cp.hub_deck_door87(door), subject text, request uuid not null unique,
   args256 text not null check (args256 ~ '^[0-9a-f]{64}$'), answer jsonb not null, prev256 text not null, prev512 text not null,
-  line256 text not null check (line256 ~ '^[0-9a-f]{64}$'), line512 text not null check (line512 ~ '^[0-9a-f]{128}$'));
-create or replace function cp.hub_deck_line87(l cp.hub_deck_ledger87) returns text language sql immutable set search_path = pg_catalog as $$
+  line256 text not null check (line256 ~ '^[0-9a-f]{64}$'), line512 text not null check (line512 ~ '^[0-9a-f]{128}$'))
+$s0007$;
+  execute $s0008$create or replace function cp.hub_deck_line87(l cp.hub_deck_ledger87) returns text language sql immutable set search_path = pg_catalog as $$
   select concat_ws(E'\n', 'anexo-hub-deck-v1', l.seq, to_char(l.at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US'), l.employee, l.door, coalesce(l.subject, '-'), l.request, l.args256,
-                   encode(sha256(convert_to(l.answer::text, 'UTF8')), 'hex'), l.prev256, l.prev512) $$;
-create or replace function cp.hub_deck_wall87() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+                   encode(sha256(convert_to(l.answer::text, 'UTF8')), 'hex'), l.prev256, l.prev512) $$
+$s0008$;
+  execute $s0009$create or replace function cp.hub_deck_wall87() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 declare p cp.hub_deck_ledger87%rowtype; t text;
 begin
   if tg_table_name = 'hub_deck_door87' then
@@ -58,10 +72,12 @@ begin
   t := cp.hub_deck_line87(new);
   new.line256 := encode(sha256(convert_to(t, 'UTF8')), 'hex'); new.line512 := encode(sha512(convert_to(t, 'UTF8')), 'hex');
   return new;
-end $$;
-create or replace function cp.hub_deck_truncate87() returns trigger language plpgsql set search_path = pg_catalog as $$
-begin raise exception 'the hub deck tables are never emptied' using errcode = 'P0A87'; end $$;
-do $w$ declare t text; begin
+end $$
+$s0009$;
+  execute $s0010$create or replace function cp.hub_deck_truncate87() returns trigger language plpgsql set search_path = pg_catalog as $$
+begin raise exception 'the hub deck tables are never emptied' using errcode = 'P0A87'; end $$
+$s0010$;
+  execute $s0011$do $w$ declare t text; begin
   foreach t in array array['hub_deck_door87','hub_deck_ledger87'] loop
     perform pg_temp.ad87_ddl(format('drop trigger if exists deck_wall87 on cp.%I', t));
     perform pg_temp.ad87_ddl(format('create trigger deck_wall87 before insert or update or delete on cp.%I for each row execute function cp.hub_deck_wall87()', t));
@@ -74,42 +90,52 @@ do $w$ declare t text; begin
     perform pg_temp.ad87_ddl(format('drop policy if exists deck_owner87 on cp.%I', t));
     perform pg_temp.ad87_ddl(format('create policy deck_owner87 on cp.%I for all to %I using (true) with check (true)', t, current_user));
   end loop;
-end $w$;
-insert into cp.hub_deck_door87 (door, kind) values
+end $w$
+$s0011$;
+  execute $s0012$insert into cp.hub_deck_door87 (door, kind) values
  ('admin/overview','read'), ('support/replies','read'), ('crm/state','read'), ('mailboxes','read'), ('glitch/health','read'), ('org/state','read'), ('org/list','read'), ('perf/overview','read'), ('storage/volumes','read'),
  ('support/replies/:id/replied','write'), ('movein/transition','write'), ('movein/schedule','write'), ('movein/mailbox','write'), ('movein/dns','write'), ('movein/runbook','write'),
- ('movein/exception','write'), ('crm/toggle','write'), ('org/kill-switch','write'), ('org/impersonate','write'), ('mailboxes/provision','write'), ('storage/volume','write'),
+ ('movein/exception','write'), ('movein/invoice','write'), ('crm/toggle','write'), ('org/kill-switch','write'), ('org/impersonate','write'), ('mailboxes/provision','write'), ('storage/volume','write'),
  ('movein/arm','write'), ('movein/rollback','write')
-on conflict (door) do update set kind = excluded.kind;
-
--- 1b) THE TWO SWITCHES BECOME REAL (found 28 Dec 2026: nothing read crm_writes_enabled, so "stop CRM writes" stopped nothing; the company switch had no column to be written into) ------------
-alter table public.organisations add column if not exists writes_enabled boolean not null default true;
-do $mb$ begin if to_regclass('public.mailboxes') is not null then alter table public.mailboxes add column if not exists provision_requested_at timestamptz; end if; end $mb$;
-create or replace function public.org_writes_flag_wall87() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+on conflict (door) do update set kind = excluded.kind
+$s0012$;
+  execute $s0013$-- 1b) THE TWO SWITCHES BECOME REAL (found 28 Dec 2026: nothing read crm_writes_enabled, so "stop CRM writes" stopped nothing; the company switch had no column to be written into) ------------
+alter table public.organisations add column if not exists writes_enabled boolean not null default true
+$s0013$;
+  execute $s0014$do $mb$ begin if to_regclass('public.mailboxes') is not null then alter table public.mailboxes add column if not exists provision_requested_at timestamptz; end if; end $mb$
+$s0014$;
+  execute $s0015$create or replace function public.org_writes_flag_wall87() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin
   if new.writes_enabled is distinct from old.writes_enabled and coalesce(current_setting('role', true), 'none') in ('anon','authenticated') then raise exception 'only the Resolution Hub changes this switch' using errcode = '42501'; end if;
   return new;
-end $$;
--- SECURITY DEFINER: a signed-in person may not read org_switches himself; without it the switch would look "on" to him (or break his write)
+end $$
+$s0015$;
+  execute $s0016$-- SECURITY DEFINER: a signed-in person may not read org_switches himself; without it the switch would look "on" to him (or break his write)
 create or replace function public.crm_pause_wall87() returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
 begin
   if not coalesce((select s.value #>> '{}' = 'true' from public.org_switches s where s.key = 'crm_writes_enabled'), true) then raise exception 'CRM changes are paused right now. Please try again later.' using errcode = '55000'; end if;
   return null;
-end $$;
-do $sw$ declare t text; begin
+end $$
+$s0016$;
+  execute $s0017$do $sw$ declare t text; begin
   -- first install only: an old "off" that never stopped anything must not suddenly stop the customers' CRM
   if not exists (select 1 from pg_trigger where tgname = 'crm_pause87') then
     update public.org_switches set value = 'true'::jsonb, updated_at = now() where key = 'crm_writes_enabled' and value #>> '{}' is distinct from 'true';
   end if;
+  -- the switch table has row security (E224 policy only for service_role); if it is owned by another role, the role that installs AD87 (the owner of the doors below) could
+  -- neither read nor write it and the switch would always look on (found by his 28 Dec 2026 09:23 Supabase editor run: 'the switch is off'): give that role its own policy
+  perform pg_temp.ad87_ddl('drop policy if exists org_switches_hub87 on public.org_switches');
+  perform pg_temp.ad87_ddl(format('create policy org_switches_hub87 on public.org_switches for all to %I using (true) with check (true)', current_user));
+  perform pg_temp.ad87_ddl(format('grant select, insert, update on public.org_switches to %I', current_user));
   perform pg_temp.ad87_ddl('drop trigger if exists org_writes_flag87 on public.organisations');
   perform pg_temp.ad87_ddl('create trigger org_writes_flag87 before update on public.organisations for each row execute function public.org_writes_flag_wall87()');
   for t in select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname ~ '^crm_' and c.relname !~ '(audit|log|ledger)$' loop
     perform pg_temp.ad87_ddl(format('drop trigger if exists crm_pause87 on public.%I', t));
     perform pg_temp.ad87_ddl(format('create trigger crm_pause87 before insert or update or delete on public.%I for each statement execute function public.crm_pause_wall87()', t));
   end loop;
-end $sw$;
-
--- 2) HELPERS: a missing table is named, never shown as nothing; money never leaves -----------------------------------------------------------------------------------------
+end $sw$
+$s0017$;
+  execute $s0018$-- 2) HELPERS: a missing table is named, never shown as nothing; money never leaves -----------------------------------------------------------------------------------------
 create or replace function cp.hub_deck_rows87(p_rel text, p_tail text default '') returns jsonb language plpgsql stable set search_path = pg_catalog, public as $$
 declare r jsonb;
 begin
@@ -117,36 +143,41 @@ begin
   if to_regclass('public.' || p_rel) is null then raise exception 'deck_missing:%', p_rel using errcode = 'P0E89'; end if;
   execute format('select coalesce(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) from (select * from public.%I %s) t', p_rel, p_tail) into r;
   return r;
-end $$;
-create or replace function cp.hub_deck_call87(p_fn text) returns jsonb language plpgsql stable set search_path = pg_catalog, public as $$
+end $$
+$s0018$;
+  execute $s0019$create or replace function cp.hub_deck_call87(p_fn text) returns jsonb language plpgsql stable set search_path = pg_catalog, public as $$
 declare r jsonb;
 begin
   if p_fn not in ('founder_admin_overview','founder_perf_overview','glitch_health') then raise exception 'bad call' using errcode = '22023'; end if;
   if to_regprocedure('public.' || p_fn || '()') is null then raise exception 'deck_missing:%', p_fn using errcode = 'P0E89'; end if;
   execute format('select public.%I()', p_fn) into r;
   return r;
-end $$;
-create or replace function cp.hub_deck_switch87(p_key text) returns boolean language sql stable set search_path = pg_catalog, public as $$
-  select coalesce((select case when jsonb_typeof(s.value) = 'object' then s.value ->> 'enabled' else s.value #>> '{}' end = 'true' from public.org_switches s where s.key = p_key), true) $$;
-create or replace function cp.hub_deck_nomoney87(j jsonb) returns jsonb language sql immutable set search_path = pg_catalog, cp as $$
+end $$
+$s0019$;
+  execute $s0020$create or replace function cp.hub_deck_switch87(p_key text) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
+  select coalesce((select case when jsonb_typeof(s.value) = 'object' then s.value ->> 'enabled' else s.value #>> '{}' end = 'true' from public.org_switches s where s.key = p_key), true) $$
+$s0020$;
+  execute $s0021$create or replace function cp.hub_deck_nomoney87(j jsonb) returns jsonb language sql immutable set search_path = pg_catalog, cp as $$
   select case jsonb_typeof(j)
     when 'object' then (select coalesce(jsonb_object_agg(e.key, cp.hub_deck_nomoney87(e.value)), '{}'::jsonb) from jsonb_each(j) e
-                        where e.key !~* '(amount|price|_gbp|(^|_)(mrr|arr)($|_)|revenue|invoice|payment|refund|iban|card|polar|pipeline_value)')   -- no-money-gate-ok: this line refuses the word
+                        where e.key !~* '(amount|price|_gbp|(^|_)(mrr|arr)($|_)|revenue|payment|refund|iban|card|polar|pipeline_value)')   -- no-money-gate-ok: this line refuses the word
     when 'array' then (select coalesce(jsonb_agg(cp.hub_deck_nomoney87(a.value) order by a.o), '[]'::jsonb) from jsonb_array_elements(j) with ordinality a(value, o))
-    else j end $$;
-create or replace function cp.hub_deck_uuid87(p jsonb, k text) returns uuid language plpgsql immutable set search_path = pg_catalog as $$
+    else j end $$
+$s0021$;
+  execute $s0022$create or replace function cp.hub_deck_uuid87(p jsonb, k text) returns uuid language plpgsql immutable set search_path = pg_catalog as $$
 begin
   if coalesce(p ->> k, '') !~ '^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$' then raise exception '% is required', k using errcode = '22023'; end if;
   return (p ->> k)::uuid;
-end $$;
-create or replace function cp.hub_deck_text87(p jsonb, k text, lo int, hi int) returns text language plpgsql immutable set search_path = pg_catalog as $$
+end $$
+$s0022$;
+  execute $s0023$create or replace function cp.hub_deck_text87(p jsonb, k text, lo int, hi int) returns text language plpgsql immutable set search_path = pg_catalog as $$
 declare v text := btrim(coalesce(p ->> k, ''));
 begin
   if char_length(v) < lo or char_length(v) > hi then raise exception '% needs % to % characters', k, lo, hi using errcode = '22023'; end if;
   return nullif(v, '');
-end $$;
-
--- 3) THE READ DOOR ---------------------------------------------------------------------------------------------------------------------------------------------------------
+end $$
+$s0023$;
+  execute $s0024$-- 3) THE READ DOOR ---------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function cp.hub_deck_read(p_door text) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public, extensions set statement_timeout = '6s' as $$
 declare a jsonb; b jsonb; o jsonb; miss text;
@@ -190,9 +221,9 @@ begin
     return jsonb_build_object('door', p_door, 'connected', false, 'missing', left(sqlerrm, 160), 'as_of', now());
   end;
   return jsonb_build_object('door', p_door, 'connected', true, 'as_of', now(), 'data', cp.hub_deck_nomoney87(coalesce(o, '{}'::jsonb)));
-end $$;
-
--- 4) THE WRITE DOOR: closed list, one transaction, one record line, a request id that never runs twice. A refusal is an answer, never a half change -------------------------
+end $$
+$s0024$;
+  execute $s0025$-- 4) THE WRITE DOOR: closed list, one transaction, one record line, a request id that never runs twice. A refusal is an answer, never a half change -------------------------
 create or replace function cp.hub_deck_write(p_employee text, p_door text, p_args jsonb, p_request uuid, p_dry boolean default false) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public, extensions set statement_timeout = '7s' as $$
 declare h text; old cp.hub_deck_ledger87%rowtype; o jsonb; v uuid; subj text; t text; n int; w text; why text;
@@ -217,11 +248,13 @@ begin
       if o is null then raise exception 'no such reply' using errcode = '22023'; end if;
     when 'crm/toggle' then
       if jsonb_typeof(p_args -> 'crm_writes_enabled') is distinct from 'boolean' then raise exception 'crm_writes_enabled must be true or false' using errcode = '22023'; end if;
-      insert into public.org_switches (key, value, updated_at) values ('crm_writes_enabled', p_args -> 'crm_writes_enabled', now()) on conflict (key) do update set value = excluded.value, updated_at = now();
+      update public.org_switches set value = p_args -> 'crm_writes_enabled', updated_at = now() where key = 'crm_writes_enabled';
+      if not found then insert into public.org_switches (key, value, updated_at) values ('crm_writes_enabled', p_args -> 'crm_writes_enabled', now()); end if;
       subj := p_args ->> 'crm_writes_enabled'; o := jsonb_build_object('ok', true, 'crm_writes_enabled', p_args -> 'crm_writes_enabled');
     when 'org/kill-switch' then
       if jsonb_typeof(p_args -> 'org_writes_enabled') = 'boolean' and not p_args ? 'organisation_id' then
-        insert into public.org_switches (key, value, updated_at) values ('org_writes_enabled', p_args -> 'org_writes_enabled', now()) on conflict (key) do update set value = excluded.value, updated_at = now();
+        update public.org_switches set value = p_args -> 'org_writes_enabled', updated_at = now() where key = 'org_writes_enabled';
+        if not found then insert into public.org_switches (key, value, updated_at) values ('org_writes_enabled', p_args -> 'org_writes_enabled', now()); end if;
         subj := 'all companies'; w := p_args ->> 'org_writes_enabled'; perform public.org_chain_append('hub', case when w = 'true' then 'global.writes.enable' else 'global.writes.disable' end, null, null, null);
       elsif jsonb_typeof(p_args -> 'writes_enabled') = 'boolean' then
         v := cp.hub_deck_uuid87(p_args, 'organisation_id');
@@ -287,6 +320,17 @@ begin
          where deal_id = v and step_key = cp.hub_deck_text87(p_args, 'step_key', 1, 80);
         if not found then raise exception 'no such step' using errcode = '22023'; end if;
         o := jsonb_build_object('ok', true, 'cutover_ready', public.movein_cutover_ready(v)); perform public.movein_health(v);
+      when 'movein/invoice' then
+        t := p_args ->> 'leg'; if t is null or t not in ('deposit','final') then raise exception 'leg is deposit or final' using errcode = '22023'; end if;
+        perform public.movein_sync_payments(v);   -- the two legs exist before they are matched (found 28 Dec 2026: a first invoice of a new Move-In was refused as paid or void)
+        if p_args ? 'intent_id' then perform public.movein_attach_intent(v, t, cp.hub_deck_uuid87(p_args, 'intent_id')); end if;
+        if p_args ? 'due_at' then
+          update public.movein_payments set due_at = (p_args ->> 'due_at')::timestamptz, state = 'invoiced', invoiced_at = now(), updated_at = now() where deal_id = v and leg = t and state in ('due','invoiced');
+          if not found then raise exception 'this part of the Move-In is already paid or void' using errcode = '22023'; end if; end if;
+        perform public.movein_sync_payments(v);
+        insert into public.movein_audit (deal_id, actor, actor_id, action, reason) values (v, 'hub', null, 'invoice_matched', t);
+        select jsonb_build_object('legs', coalesce(jsonb_agg(jsonb_build_object('leg', p.leg, 'state', p.state, 'due_at', p.due_at, 'invoiced_at', p.invoiced_at, 'paid_at', p.paid_at, 'matched', p.intent_id is not null) order by p.leg), '[]'::jsonb))
+          into o from public.movein_payments p where p.deal_id = v;  -- no-money-gate-ok: no sum of money is read or returned here
       when 'movein/exception' then
         if p_args ? 'resolve_id' then
           update public.movein_exceptions set resolved_at = now(), resolved_by = 'hub' where id = cp.hub_deck_uuid87(p_args, 'resolve_id') and deal_id = v and resolved_at is null;
@@ -319,9 +363,9 @@ begin
   values (0, now(), p_employee, p_door, left(subj, 200), p_request, h, o, '', '', repeat('0', 64), repeat('0', 128));
   perform set_config('anexo.ad87_door', '', true);
   return jsonb_build_object('ok', true, 'door', p_door, 'result', o);
-end $$;
-
--- 5) VERIFY, DRIFT CENSUS, DDL GUARD ---------------------------------------------------------------------------------------------------------------------------------------
+end $$
+$s0025$;
+  execute $s0026$-- 5) VERIFY, DRIFT CENSUS, DDL GUARD ---------------------------------------------------------------------------------------------------------------------------------------
 create or replace function cp.hub_deck_verify87() returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare l cp.hub_deck_ledger87%rowtype; p256 text := repeat('0', 64); p512 text := repeat('0', 128); n bigint := 0; t text;
 begin
@@ -332,17 +376,19 @@ begin
     p256 := l.line256; p512 := l.line512;
   end loop;
   return jsonb_build_object('ok', true, 'lines', n, 'head256', p256);
-end $$;
-create or replace function cp.hub_deck_drift87() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
-  select 'doors_not_23' where (select count(*) from cp.hub_deck_door87) <> 23 or (select count(*) from cp.hub_deck_door87 where kind = 'read') <> 9
+end $$
+$s0026$;
+  execute $s0027$create or replace function cp.hub_deck_drift87() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
+  select 'doors_not_24' where (select count(*) from cp.hub_deck_door87) <> 24 or (select count(*) from cp.hub_deck_door87 where kind = 'read') <> 9
   union all select 'wall_off:' || t.tgrelid::regclass from pg_trigger t where t.tgname in ('deck_wall87','deck_empty87') and t.tgenabled <> 'A'
   union all select 'wall_missing' where (select count(*) from pg_trigger where tgname in ('deck_wall87','deck_empty87')) <> 4
   union all select 'rls_not_forced:' || c.relname from pg_class c where c.relname in ('hub_deck_door87','hub_deck_ledger87') and c.relnamespace = 'cp'::regnamespace and not c.relforcerowsecurity
   union all select 'client_right:' || p.proname from pg_proc p, (values ('anon'),('authenticated')) r(n) where p.pronamespace = 'cp'::regnamespace and p.proname ~ '^hub_deck' and exists (select 1 from pg_roles where rolname = r.n) and has_function_privilege(r.n, p.oid, 'execute') and has_schema_privilege(r.n, 'cp', 'usage')
   union all select 'crm_switch_not_real:' || c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname in ('crm_deals','crm_leads') and not exists (select 1 from pg_trigger t where t.tgrelid = c.oid and t.tgname = 'crm_pause87' and t.tgenabled <> 'D')
   union all select 'company_switch_not_real' where not exists (select 1 from pg_attribute where attrelid = 'public.organisations'::regclass and attname = 'writes_enabled' and not attisdropped)
-  union all select 'record_broken' where not (cp.hub_deck_verify87() ->> 'ok')::boolean $$;
-create or replace function cp.hub_deck_guard87() returns event_trigger language plpgsql set search_path = pg_catalog, public as $$
+  union all select 'record_broken' where not (cp.hub_deck_verify87() ->> 'ok')::boolean $$
+$s0027$;
+  execute $s0028$create or replace function cp.hub_deck_guard87() returns event_trigger language plpgsql set search_path = pg_catalog, public as $$
 declare r record;
 begin
   if coalesce(current_setting('anexo.ad87_install', true), '') = 'on' then return; end if;
@@ -353,9 +399,9 @@ begin
   if tg_tag in ('GRANT','REVOKE') and current_query() ~* 'hub_deck' then raise exception 'AD87 guard: the rights of the hub deck change only with its install' using errcode = 'P0A87'; end if;
   for r in select * from pg_event_trigger_ddl_commands() loop
     if r.object_identity ~ '^cp\.hub_deck' then raise exception 'AD87 guard: % changes only with its install', r.object_identity using errcode = 'P0A87'; end if; end loop;
-end $$;
-
--- 6) RIGHTS, after the last function, through the retry helper: cp_lookup runs the two doors and the verifier, nothing else ----------------------------------------------------
+end $$
+$s0028$;
+  execute $s0029$-- 6) RIGHTS, after the last function, through the retry helper: cp_lookup runs the two doors and the verifier, nothing else ----------------------------------------------------
 do $r$ declare f record; t text; begin
   foreach t in array array['hub_deck_door87','hub_deck_ledger87'] loop
     perform pg_temp.ad87_ddl(format('revoke all on table cp.%I from public', t));
@@ -371,33 +417,37 @@ do $r$ declare f record; t text; begin
       if f.proname in ('hub_deck_read','hub_deck_write','hub_deck_verify87') then perform pg_temp.ad87_ddl('grant execute on function ' || f.s || ' to cp_lookup'); end if;
     end if;
   end loop;
-end $r$;
-do $e$ begin
+end $r$
+$s0029$;
+  execute $s0030$do $e$ begin
   if exists (select 1 from pg_event_trigger where evtname = 'hub_deck_ddl87') then execute 'drop event trigger hub_deck_ddl87'; end if;
   execute 'create event trigger hub_deck_ddl87 on ddl_command_end when tag in (''ALTER TABLE'',''CREATE FUNCTION'',''ALTER FUNCTION'',''CREATE TRIGGER'',''CREATE POLICY'',''ALTER POLICY'',''GRANT'',''REVOKE'') execute function cp.hub_deck_guard87()';
   if not exists (select 1 from pg_event_trigger where evtname = 'hub_deck_drop87') then execute 'create event trigger hub_deck_drop87 on sql_drop execute function cp.hub_deck_guard87()'; end if;
   execute 'alter event trigger hub_deck_ddl87 enable always'; execute 'alter event trigger hub_deck_drop87 enable always';
-exception when insufficient_privilege then raise notice 'AD87: no right for an event trigger here; the CHECK file shows it'; end $e$;
-
--- 7) SELFTEST with refusals; the data part is rolled back -----------------------------------------------------------------------------------------------------------------
-create or replace function pg_temp.ad87_ok(b boolean, m text) returns void language plpgsql as $$ begin if b is not true then raise exception 'AD87 selftest failed: %', m; end if; end $$;
-create or replace function pg_temp.ad87_no(q text, m text) returns void language plpgsql as $$
+exception when insufficient_privilege then raise notice 'AD87: no right for an event trigger here; the CHECK file shows it'; end $e$
+$s0030$;
+  execute $s0031$-- 7) SELFTEST with refusals; the data part is rolled back -----------------------------------------------------------------------------------------------------------------
+create or replace function pg_temp.ad87_ok(b boolean, m text) returns void language plpgsql as $$ begin if b is not true then raise exception 'AD87 selftest failed: %', m; end if; end $$
+$s0031$;
+  execute $s0032$create or replace function pg_temp.ad87_no(q text, m text) returns void language plpgsql as $$
 begin
   begin execute q; exception when others then return; end;
   raise exception 'AD87 selftest failed: not refused: %', m;
-end $$;
-do $s$
+end $$
+$s0032$;
+  execute $s0033$do $s$
 declare d record; j jsonb; n int := 0; r uuid := gen_random_uuid(); w jsonb;
 begin
-  perform pg_temp.ad87_ok((select count(*) from cp.hub_deck_door87) = 23 and (select count(*) from cp.hub_deck_door87 where kind = 'read') = 9, 'twenty three doors, nine read');
+  perform pg_temp.ad87_ok((select count(*) from cp.hub_deck_door87) = 24 and (select count(*) from cp.hub_deck_door87 where kind = 'read') = 9, 'twenty four doors, nine read');
   perform pg_temp.ad87_ok(not exists (select 1 from cp.hub_deck_drift87()), 'the drift census is empty: ' || coalesce((select string_agg(what, ',') from cp.hub_deck_drift87()), ''));
   for d in select door from cp.hub_deck_door87 where kind = 'read' loop
     j := cp.hub_deck_read(d.door);
     perform pg_temp.ad87_ok((j ->> 'connected' = 'true' and jsonb_typeof(j -> 'data') = 'object') or (j ->> 'connected' = 'false' and length(j ->> 'missing') > 2), 'door ' || d.door || ' answers plainly: ' || left(j::text, 200));
-    perform pg_temp.ad87_ok(j::text !~* '"[a-z_]*(amount|price|_gbp|invoice|payment|mrr)[a-z_]*":', 'no money key leaves door ' || d.door); n := n + 1;   -- no-money-gate-ok: this line refuses the word
+    perform pg_temp.ad87_ok(j::text !~* '"[a-z_]*(amount|price|_gbp|payment|mrr)[a-z_]*":', 'no money key leaves door ' || d.door); n := n + 1;   -- no-money-gate-ok: this line refuses the word
   end loop;
   perform pg_temp.ad87_ok(cp.hub_deck_read('org/kill-switch') is null and cp.hub_deck_read('drop/table') is null and cp.hub_deck_read('overview') is null, 'only the nine read doors answer; a founder door is not here');
-  perform pg_temp.ad87_ok(cp.hub_deck_write('e1', 'movein/invoice', '{}', gen_random_uuid()) is null, 'money stays with the founder');   -- no-money-gate-ok: this line refuses the word
+  perform pg_temp.ad87_ok(cp.hub_deck_write('e1', 'movein/invoice', '{"deal_id":"00000000-0000-4000-8000-0000000000b9","leg":"deposit"}', gen_random_uuid(), true) ->> 'dry_run' = 'true', 'the Move-In invoice is a Hub door (his 28 Dec 09:23 word)');
+  perform pg_temp.ad87_ok(cp.hub_deck_write('e1', 'movein/invoice', '{"deal_id":"00000000-0000-4000-8000-0000000000b9","leg":"half"}', gen_random_uuid()) ->> 'ok' = 'false', 'an invoice leg other than deposit or final is refused');
   perform pg_temp.ad87_ok(cp.hub_deck_nomoney87('{"a":[{"mrr_gbp":1,"name":"x","price_gbp":2}],"amount":3}') = '{"a":[{"name":"x"}]}'::jsonb, 'money keys are removed at every depth');   -- no-money-gate-ok: this line refuses the word
   perform pg_temp.ad87_ok((select bool_and(prosecdef) from pg_proc where oid in ('cp.hub_deck_read(text)'::regprocedure, 'cp.hub_deck_write(text,text,jsonb,uuid,boolean)'::regprocedure, 'public.crm_pause_wall87()'::regprocedure)), 'the doors and the CRM switch run with their own rights');
   perform pg_temp.ad87_ok(cp.hub_deck_write('e1', 'org/impersonate', '{"user_id":"00000000-0000-4000-8000-0000000000b1","reason":"short"}', gen_random_uuid()) ->> 'ok' = 'false', 'a look without a real reason is refused');
@@ -408,7 +458,7 @@ begin
     w := cp.hub_deck_write('e1', 'crm/toggle', '{"crm_writes_enabled":false}', r, true);
     perform pg_temp.ad87_ok(w ->> 'dry_run' = 'true' and cp.hub_deck_switch87('crm_writes_enabled'), 'a dry run changes nothing');
     w := cp.hub_deck_write('e1', 'crm/toggle', '{"crm_writes_enabled":false}', r);
-    perform pg_temp.ad87_ok(w ->> 'ok' = 'true' and not cp.hub_deck_switch87('crm_writes_enabled'), 'the switch is off');
+    perform pg_temp.ad87_ok(w ->> 'ok' = 'true' and not cp.hub_deck_switch87('crm_writes_enabled'), 'the switch is off (answer ' || coalesce(w::text, 'none') || ', stored ' || coalesce((select string_agg(s.value::text, ',') from public.org_switches s where s.key = 'crm_writes_enabled'), 'no row') || ', role ' || current_user || ')');
     if to_regclass('public.crm_deals') is not null then perform pg_temp.ad87_no('update public.crm_deals set updated_at = updated_at', 'a CRM write while CRM is stopped'); end if;
     w := cp.hub_deck_write('e1', 'crm/toggle', '{"crm_writes_enabled":false}', r);
     perform pg_temp.ad87_ok(w ->> 'replayed' = 'true' and (select count(*) from cp.hub_deck_ledger87 where request = r) = 1, 'the same request never runs twice');
@@ -423,14 +473,20 @@ begin
     raise exception 'rolled back' using errcode = 'P0A8A';
   exception when sqlstate 'P0A8A' then null; end;
   raise notice 'AD87 ALL RULES PASSED (% read doors, write part with refusals, ROLLBACK)', n;
-end $s$;
-
--- 8) INSTALL LINE on the E225 ledger (once per body) -------------------------------------------------------------------------------------------------------------------------
+end $s$
+$s0033$;
+  execute $s0034$-- 8) INSTALL LINE on the E225 ledger (once per body) -------------------------------------------------------------------------------------------------------------------------
 do $i$ declare h text; begin
   select encode(sha512(convert_to(string_agg(p.proname || p.prosrc, E'\n' order by p.proname), 'UTF8')), 'hex') into h from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname ~ '^hub_deck';
   if to_regprocedure('public.org_ledger_append(text,jsonb)') is not null then
     begin perform public.org_ledger_append('install.AD87', jsonb_build_object('body512', h)); exception when others then raise notice 'AD87: install line on the E225 ledger skipped: %', sqlerrm; end;
   end if;
-end $i$;
-select set_config('anexo.ad87_install', 'off', false);
-set check_function_bodies = on;
+end $i$
+$s0034$;
+  execute $s0035$select set_config('anexo.ad87_install', 'off', false)
+$s0035$;
+  execute $s0036$set check_function_bodies = on
+$s0036$;
+end
+$one_ad87$;
+select 'AD87 installed in one statement' as result;

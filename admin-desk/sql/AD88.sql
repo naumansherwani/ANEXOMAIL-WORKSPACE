@@ -6,7 +6,7 @@
 -- DECISION-READ: docs/claude/FOUNDER-HUB-AWAM-SIDE-LAW-28DEC.md
 -- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD88-check.sql
 -- WHAT IT ADDS:
---   1. fadm_hub_door: the CLOSED list of the 14 change doors; seven of them are dangerous and need ONE fresh hardware touch each.
+--   1. fadm_hub_door: the CLOSED list of the 15 change doors; eight of them are dangerous (the Move-In invoice joined by his 28 Dec 2026 09:23 word) and need ONE fresh hardware touch each.
 --   2. fadm_hub_change: APPEND-ONLY record of every change that was allowed to leave the Hub (who, which door, fingerprint of the change, request id, the touch), SHA-256 AND SHA-512 chained.
 --   3. fadm_hub_change_begin: the only door. The chairman's right first, then the closed list, then the touch, then the record. The same request asked again answers ok without a second touch.
 --   4. fadm_hub_change_verify: walks the whole chain.
@@ -51,7 +51,7 @@ END $$;
 ALTER TABLE desk.fadm_hub_change ENABLE ALWAYS TRIGGER fadm_hub_change_chain; ALTER TABLE desk.fadm_hub_change ENABLE ALWAYS TRIGGER fadm_hub_change_frozen; ALTER TABLE desk.fadm_hub_change ENABLE ALWAYS TRIGGER fadm_hub_change_frozen_t;
 INSERT INTO desk.fadm_hub_door (door, needs_touch) VALUES
   ('support/replies/:id/replied', false), ('movein/transition', false), ('movein/schedule', false), ('movein/mailbox', false), ('movein/dns', false), ('movein/runbook', false), ('movein/exception', false),
-  ('movein/arm', true), ('movein/rollback', true), ('crm/toggle', true), ('org/kill-switch', true), ('org/impersonate', true), ('mailboxes/provision', true), ('storage/volume', true)
+  ('movein/arm', true), ('movein/rollback', true), ('movein/invoice', true), ('crm/toggle', true), ('org/kill-switch', true), ('org/impersonate', true), ('mailboxes/provision', true), ('storage/volume', true)
 ON CONFLICT (door) DO UPDATE SET needs_touch = EXCLUDED.needs_touch;
 
 CREATE OR REPLACE FUNCTION desk.fadm_hub_change_begin(p_owner uuid, p_door text, p_args256 text, p_request uuid, p_touch bigint) RETURNS jsonb
@@ -91,11 +91,11 @@ CREATE FUNCTION pg_temp.ad88_no(q text, msg text) RETURNS void LANGUAGE plpgsql 
 DO $$
 DECLARE o uuid; r uuid := gen_random_uuid(); a text := repeat('a', 64); r2 uuid := gen_random_uuid(); n bigint; t bigint; pk uuid; sfx text := replace(gen_random_uuid()::text, '-', '');
 BEGIN
-  PERFORM pg_temp.ad88_ok((SELECT count(*) = 14 AND count(*) FILTER (WHERE needs_touch) = 7 FROM desk.fadm_hub_door), 'fourteen change doors, seven with a touch');
+  PERFORM pg_temp.ad88_ok((SELECT count(*) = 15 AND count(*) FILTER (WHERE needs_touch) = 8 FROM desk.fadm_hub_door), 'fifteen change doors, eight with a touch');
   PERFORM pg_temp.ad88_ok(desk.fadm_hub_change_begin('00000000-0000-4000-8000-000000000000', 'movein/dns', a, r, NULL) ->> 'why' = 'not_chairman', 'a stranger is refused');
   SELECT count(*) INTO n FROM desk.fadm_hub_change;
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, status, active) VALUES ('o88-' || sfx || '@selftest.invalid', 'AD88 Chairman', 'owner', '$argon2id$v=19$m=19456,t=2,p=1$c2VsZnRlc3Q$c2VsZnRlc3RzZWxmdGVzdHNlbGZ0ZXN0', 'active', true) RETURNING id INTO o;
-  PERFORM pg_temp.ad88_ok(desk.fadm_hub_change_begin(o, 'movein/invoice', a, r, NULL) ->> 'why' = 'bad_input', 'a door outside the list is refused');   -- no-money-gate-ok: this line refuses the word
+  PERFORM pg_temp.ad88_ok(desk.fadm_hub_change_begin(o, 'revenue/overview', a, r, NULL) ->> 'why' = 'bad_input', 'a door outside the list is refused');
   PERFORM pg_temp.ad88_ok(desk.fadm_hub_change_begin(o, 'movein/dns', 'x', r, NULL) ->> 'why' = 'bad_input', 'a wrong fingerprint is refused');
   PERFORM pg_temp.ad88_ok(desk.fadm_hub_change_begin(o, 'org/kill-switch', a, r, NULL) ->> 'why' = 'no_fresh_touch', 'a dangerous door without a touch is refused');
   PERFORM pg_temp.ad88_ok(desk.fadm_hub_change_begin(o, 'org/kill-switch', a, r, 987654321012) ->> 'why' = 'no_fresh_touch', 'an invented touch is refused');

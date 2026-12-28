@@ -1,7 +1,7 @@
-// ANEXOMAIL RESOLUTION HUB deck.rs (awam P7 K11.3.C, 28 Dec 2026): the 23 customer doors that ran on the old Bun server. Rust + Axum + Tokio + HTTP/3 client. His 08:29 law: a customer matter is the Hub's.
+// ANEXOMAIL RESOLUTION HUB deck.rs (awam P7 K11.3.C, 28 Dec 2026): the 24 customer doors that ran on the old Bun server. Rust + Axum + Tokio + HTTP/3 client. His 08:29 law: a customer matter is the Hub's.
 // ONE door, POST /desk/v1/vault/deck, under the vault prefix, so http_sig.rs demands RFC 9421 HMAC-SHA-512. Order is fixed:
 // 1) vault_gate::require_open: only the Chairman, only while the vault is open (404 for anyone else, 423 while locked);
-// 2) a closed request: {"door"} for one of 9 read doors, or {"door","args","change","dry","touch"} for one of 14 change doors; anything else is 400;
+// 2) a closed request: {"door"} for one of 9 read doors, or {"door","args","change","dry","touch"} for one of 15 change doors; anything else is 400;
 // 3) a change (never a dry run) is first written into the Hub's own record (AD88 fadm_hub_change_begin): right, closed door list, ONE fresh hardware touch for the seven dangerous doors, one line per change id;
 // 4) a signed request to the Control Plane (own audience desk-deck, 60 s expiry, one use, HTTP/3) which runs ONE database door (AD87); 5) its answer is verified: key, request id, method, door, time;
 // 6) the Hub signs the answer with Ed25519 AND ML-DSA-65 over the same bytes (own domain and FIPS 204 context).
@@ -17,8 +17,8 @@ pub const CP_PATH: &str = "/control/v1/deck";
 pub const DOMAIN: &str = "anexo-hub-deck-v1";
 pub const READS: [&str; 9] = ["admin/overview", "support/replies", "crm/state", "mailboxes", "glitch/health", "org/state", "org/list", "perf/overview", "storage/volumes"];
 /// The change doors; true = dangerous, needs ONE fresh hardware touch (the same rows as desk.fadm_hub_door, AD88; a test keeps the two equal).
-pub const WRITES: [(&str, bool); 14] = [("support/replies/:id/replied", false), ("movein/transition", false), ("movein/schedule", false), ("movein/mailbox", false), ("movein/dns", false), ("movein/runbook", false),
-    ("movein/exception", false), ("movein/arm", true), ("movein/rollback", true), ("crm/toggle", true), ("org/kill-switch", true), ("org/impersonate", true), ("mailboxes/provision", true), ("storage/volume", true)];
+pub const WRITES: [(&str, bool); 15] = [("support/replies/:id/replied", false), ("movein/transition", false), ("movein/schedule", false), ("movein/mailbox", false), ("movein/dns", false), ("movein/runbook", false),
+    ("movein/exception", false), ("movein/arm", true), ("movein/rollback", true), ("movein/invoice", true), ("crm/toggle", true), ("org/kill-switch", true), ("org/impersonate", true), ("mailboxes/provision", true), ("storage/volume", true)];
 const MAX_ARGS: usize = 8000;
 const BEGIN_WORDS: [&str; 5] = ["ok", "not_chairman", "bad_input", "request_used", "no_fresh_touch"];
 
@@ -65,7 +65,7 @@ pub fn body_ok(d: &Value, ask: &Ask) -> bool {
 }
 fn money(v: &Value) -> bool {
     match v {
-        Value::Object(o) => o.iter().any(|(k, x)| { let k = k.to_ascii_lowercase(); ["amount", "price", "_gbp", "revenue", "invoice", "payment", "iban"].iter().any(|w| k.contains(w)) || k == "mrr" || k == "arr" || money(x) }),   // no-money-gate-ok: this line refuses the word
+        Value::Object(o) => o.iter().any(|(k, x)| { let k = k.to_ascii_lowercase(); ["amount", "price", "_gbp", "revenue", "payment", "iban"].iter().any(|w| k.contains(w)) || k == "mrr" || k == "arr" || money(x) }),   // no-money-gate-ok: this line refuses the word
         Value::Array(a) => a.iter().any(money), _ => false,
     }
 }
@@ -134,14 +134,14 @@ mod tests {
         assert!(ask_of(&w("crm/toggle", "")).is_none(), "a dangerous change without a touch"); assert!(ask_of(&w("crm/toggle", r#","touch":7"#)).is_some()); assert!(ask_of(&w("crm/toggle", r#","dry":true"#)).is_some());
         for b in [&b""[..], b"{}", b"[]", br#"{"door":"overview"}"#, br#"{"door":"revenue/overview"}"#, br#"{"door":"org/list","x":1}"#, br#"{"door":"movein/dns"}"#, br#"{"door":"movein/dns","args":[],"change":"0b6c1c9e-1111-4222-8333-444455556666"}"#] { assert!(ask_of(b).is_none(), "{}", String::from_utf8_lossy(b)); }
         for x in [r#","sql":1"#, r#","touch":0"#, r#","touch":"7""#, r#","dry":"yes""#] { assert!(ask_of(&w("movein/dns", x)).is_none(), "{x}"); }
-        for d in ["movein/invoice", "ai-mail/approve", "MOVEIN/DNS", "movein/dns/"] { assert!(ask_of(&w(d, r#","touch":7"#)).is_none(), "{d}"); }   // no-money-gate-ok: this line refuses the word
+        for d in ["revenue/overview", "ai-mail/approve", "MOVEIN/DNS", "movein/dns/"] { assert!(ask_of(&w(d, r#","touch":7"#)).is_none(), "{d}"); }
         assert!(crate::http_sig::sha512_only("/desk/v1/vault/deck"), "the vault prefix demands HMAC-SHA-512");
     }
     #[test] fn the_lists_equal_the_two_databases() {
         let ad87 = include_str!("../../sql/AD87.sql"); let ad88 = include_str!("../../sql/AD88.sql");
         for r in READS { assert!(ad87.contains(&format!("('{r}','read')")), "{r}"); }
         for (d, t) in WRITES { assert!(ad87.contains(&format!("('{d}','write')")), "{d}"); assert!(ad88.contains(&format!("('{d}', {t})")), "{d}"); }
-        assert_eq!(WRITES.iter().filter(|x| x.1).count(), 7);
+        assert_eq!(WRITES.iter().filter(|x| x.1).count(), 8);
     }
     #[test] fn a_fingerprint_belongs_to_one_door_and_one_change() {
         let a = args256("crm/toggle", &json!({"crm_writes_enabled": false})); assert_eq!(a.len(), 64);

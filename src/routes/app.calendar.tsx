@@ -27,7 +27,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 
 import { Availability } from "@/components/app/calendar/Availability";
-import { CostMeter, LoadBar, apiHref } from "@/components/app/calendar/Bits";
+import { CostMeter, LoadBar } from "@/components/app/calendar/Bits";
 import { EventDetail } from "@/components/app/calendar/EventDetail";
 import { ExternalEventDetail } from "@/components/app/calendar/OutsideCalendars";
 import { isExternalId, lookup, mergeEvents, useSubEvents } from "@/lib/calendar-subs";
@@ -47,7 +47,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import {
   clockRange,
-  exportPath,
+  downloadCalendarExport,
   isoDate,
   minutesLabel,
   useCalendarEvents,
@@ -749,14 +749,15 @@ function CalendarExpanded() {
           {railButton("availability", t("Avail."))}
           {railButton("load", t("Load"))}
           <IcsPickButton onLoaded={setIcsPlan} />
-          <a
-            href={apiHref(exportPath("ics"))}
+          <button
+            type="button"
+            onClick={() => void downloadCalendarExport("ics")}
             aria-label="Export your calendar (.ics)"
             className="ax-press ax-focus ax-tap ax-caption inline-flex items-center justify-center rounded-md border border-border px-2 py-1.5 font-semibold text-muted-foreground"
             title="Export .ics — no lock-in"
           >
             <Download className="size-4" aria-hidden="true" />
-          </a>
+          </button>
           <Button
             size="sm"
             className="ax-tap"

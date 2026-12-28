@@ -15,7 +15,7 @@
   "docs/claude/anexomail-command-center/admin-desk/scripts/ad-proof.sh": "279befbff99dc497f1605274f374e8324f2e8468701b176caecc4bdfbb468db3",
   "docs/claude/anexomail-command-center/admin-desk/scripts/ad-sql-run.sh": "b4d8b99712b8bb16c4f169f7acdbdf8f43a5c2a36fca24e734b2f77e4c0d8663",
   "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh": "73e2ee398e4dd357411626dbc709cb5319fea3b7df6d8cd5aecd4a8eca513362",
-  "docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh": "0aab53502f2fcdea83e0f46df4440cbb3a156d48f50d02e7a59ce56c08242e00",
+  "docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh": "38a62f05079cc7260851e00e08091a19ba226a9c1ad7b8ae76fa1b57c95817a5",
   "docs/claude/anexomail-command-center/admin-desk/scripts/bridge-proof.sh": "d3ff9a7376349b7efc08a111df6e5551ac4e83a3ae984597bdfeb2a009056084",
   "docs/claude/anexomail-command-center/admin-desk/scripts/bridge-setup.sh": "fd413b8f538db8e6a1e889b646b283a923ca87cc3393514f326611d886c2c4a7",
   "docs/claude/anexomail-command-center/admin-desk/scripts/caddy-consent.sh": "44e8752ac010a05c4f74c552334e4309739c6a68fc90ff950c021fbb501c394f",
@@ -51,7 +51,7 @@
   "docs/claude/anexomail-command-center/admin-desk/scripts/y6-timing.sh": "a13f917cf787bf4c2d86cecd8c69f698c1521169481da6e13e556c8b207e4782",
   "docs/claude/anexomail-command-center/admin-desk/server/Cargo.lock": "073c85ed69ad93495ca689a4a97afaa062ec8ceb6bb4bf3a8d305ee7aba62d2d",
   "docs/claude/anexomail-command-center/admin-desk/server/Cargo.toml": "b4390b9e1ecaedfd653c71372007b43c94ff76f68c0193bd88f80e86afc7d3a4",
-  "docs/claude/anexomail-command-center/admin-desk/server/contract/DESK-LOOKUP-CONTRACT.json": "37f57f72479aaeb5a6dd5a74d2524e976bcad9010c3cc7bd0297b74e2cb73f66",
+  "docs/claude/anexomail-command-center/admin-desk/server/contract/DESK-LOOKUP-CONTRACT.json": "aadef442d0d2cb08f20d5d8fd62ab19cae67158cf8069a05cc1339e6359a3dcb",
   "docs/claude/anexomail-command-center/admin-desk/server/src/audit.rs": "4769236f7cad551db2eb686085a9cc63c3827443324c7379d612deb91326722d",
   "docs/claude/anexomail-command-center/admin-desk/server/src/auth.rs": "87adbf7422f5fe1cf08aa6225a2187703078728f676bfa1f20ed25a43f75acc0",
   "docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs": "21784d60dfd9cd1f181e2fab42a8ffbd659a5fdfad8aea4ca8134b1892fcc848",
@@ -465,10 +465,10 @@
   "docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql": "94f6a7d146096d91c55ef0675a3ecd7994fa76ffe9039ccd637f0759ec7b128b",
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD86-check.sql": "bdb1ff1d4aa3d2e06f701d253fbc992fcc8abbb81fe7fb1cbf23da220418362c",
   "founder-web/src/desk/desk_keycopy_mailbox.test.tsx": "c44618ad109e519212d847d01335b30dae3d02e2341225598ed904769ea66d4b",
-  "docs/claude/anexomail-command-center/admin-desk/server/src/deck.rs": "d799eec39924f635a6cf580d229e0477b55663ef0813bb7990e5c513fec28771",
-  "docs/claude/anexomail-command-center/admin-desk/sql/AD87.sql": "045cb2922b02286b3404949abff7367902fe1b6f798f8f1e3d604cc4271035de",
-  "docs/claude/anexomail-command-center/admin-desk/sql/AD88.sql": "86269c6b5a5be689b2bd29bdad2423cb8e908133fcfc58dcb79c7b20bd5a2384",
-  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD87-check.sql": "1bd76802813313a1902e045a159a8da52a0d035f0d6419d11d0c0fcbc81f31bd",
-  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD88-check.sql": "63f60f233da073a791865e82fa5f6bd55347be04c0482745df22204714a0ddad"
+  "docs/claude/anexomail-command-center/admin-desk/server/src/deck.rs": "b38725e37d6134f222513ad96770be8713d9facf2e4c68ebd40961291498d477",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD87.sql": "1ec762dc5dae835f98c49153ca8460b08de060f7c7883e325bfb84fefbb28353",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD88.sql": "49ec02c38760b386e56ff0ae8e005c79eea887a4238aef55ef8fac74b4c450e7",
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD87-check.sql": "750e02088489042a6737b0a9c5cf180dbc31fbf8ac9ab6a45a03b077249099cb",
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD88-check.sql": "0e8dd31e987e4d703548100b56de5c16cddf370e5555acdd2be1b7f91c6cc2aa"
  }
 }

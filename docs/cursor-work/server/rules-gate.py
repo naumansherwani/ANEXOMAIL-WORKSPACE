@@ -324,9 +324,13 @@ if _dstaged:
 if "--staged" in sys.argv:
     import re as _rm, json as _jm
     try:
-        _forb = _jm.load(open("docs/claude/anexomail-command-center/admin-desk/gates/DESK-LOOKUP-CONTRACT.json", encoding="utf-8"))["forbidden_identifiers"]
+        _cj = _jm.load(open("docs/claude/anexomail-command-center/admin-desk/gates/DESK-LOOKUP-CONTRACT.json", encoding="utf-8"))
+        _forb = _cj["forbidden_identifiers"]
+        # his 28 Dec 2026 09:23 word (INVOICES HUB NE MATCH KERNI HAI): only these whole names pass; the list is fixed here too, so the contract alone can never widen it
+        _okn = [x for x in _cj.get("allowed_whole_names", []) if x in ("movein/invoice", "invoice_matched", "Move-In invoice", "invoice leg")]
+        if len(_okn) != len(_cj.get("allowed_whole_names", [])): fail("DESK NO-MONEY", "allowed_whole_names in the contract carries a name his 28 Dec 09:23 word does not cover")
     except Exception as _e:
-        _forb = []; fail("DESK NO-MONEY", "contract file DESK-LOOKUP-CONTRACT.json is missing or broken: " + str(_e)[:80])
+        _forb = []; _okn = []; fail("DESK NO-MONEY", "contract file DESK-LOOKUP-CONTRACT.json is missing or broken: " + str(_e)[:80])
     _rx = _rm.compile(r"(?<![A-Za-z0-9])(" + "|".join(_rm.escape(x) for x in _forb) + r")(?![A-Za-z0-9])", _rm.I) if _forb else None
     for _f in staged:
         if not _rx or not _f.startswith(("founder-web/src/desk/", "docs/claude/anexomail-command-center/admin-desk/server/", "docs/claude/anexomail-command-center/admin-desk/sql/", "docs/claude/anexomail-command-center/admin-desk/kernel/")): continue
@@ -335,6 +339,7 @@ if "--staged" in sys.argv:
         except OSError: continue
         _t = "\n".join(_x for _x in _t.splitlines() if "no-money-gate-ok" not in _x)   # a negative rule or selftest line that must NAME the forbidden word carries this tag
         _t = _rm.sub(r"/\*.*?\*/", "", _t, flags=_rm.S); _t = _rm.sub(r"(?m)(^|\s)(//|--).*$", "", _t)
+        for _ok in _okn: _t = _rm.sub(r"(?<![A-Za-z0-9_/])" + _rm.escape(_ok) + r"(?![A-Za-z0-9_/])", " ", _t)
         _m = _rx.search(_t)
         if _m: fail("DESK NO-MONEY", f"{_f}: the Desk names a money field ({_m.group(1)}); finance, invoices, cards and Polar stay on the founder side (contract DESK-LOOKUP-CONTRACT.json)")
 
@@ -692,6 +697,17 @@ try:
             fail("K11.3 OLD ROAD CENSUS", f"{_rec} calls K11.3 GREEN while {_k3now['total']} old places are open")
 except (OSError, KeyError, ValueError, AttributeError) as _e:
     fail("K11.3 OLD ROAD CENSUS", f"the K11.3 census could not be read: {_e}")
+# SITE IMPORTS RESOLVE (his 28 Dec 2026 09:23 word "JO NAHI USE KO FIX KER KE SEND KERO"): his awam WEB build failed because a screen kept an
+# import of a name K11.3.C had removed. No commit may leave a site file that imports a missing file or a name its file no longer exports.
+try:
+    _si = subprocess.run(["python3", "docs/cursor-work/server/site-imports-check.py", "."], capture_output=True, text=True, timeout=120)
+    if _si.returncode != 0:
+        for _l in [x for x in _si.stdout.splitlines() if x and not x.startswith("site-imports-check:")][:8]:
+            fail("SITE IMPORTS RESOLVE", f"{_l}: the site build stops on this; fix the import or put the export back")
+        if not _si.stdout.strip():
+            fail("SITE IMPORTS RESOLVE", f"the import check did not run: {_si.stderr.strip()[:200]}")
+except Exception as _e:
+    fail("SITE IMPORTS RESOLVE", f"the import check could not run: {_e}")
 # K11.3.C COMPLETE (his 28 Dec 2026 07:53 and 07:59 words: BINA KAAM COMPLETE KE COMMIT NAHI HOGA ... YEH FRAUD HOGA): no commit while a line of C is open.
 try:
     _cc = json.load(open("docs/claude/state/K11-3-C-LIST.json"))
@@ -1420,7 +1436,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

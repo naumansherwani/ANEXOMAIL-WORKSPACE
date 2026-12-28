@@ -1,6 +1,6 @@
-// CONTROL PLANE deck.rs (awam P7 K11.3.C, 28 Dec 2026, his 08:29 law: a customer matter is the Resolution Hub's): the 23 customer doors that ran on the old Bun server. Own audience "desk-deck", signed path /control/v1/deck, two closed methods:
+// CONTROL PLANE deck.rs (awam P7 K11.3.C, 28 Dec 2026, his 08:29 law: a customer matter is the Resolution Hub's): the 24 customer doors that ran on the old Bun server. Own audience "desk-deck", signed path /control/v1/deck, two closed methods:
 //   "read"  = one of 9 read doors (cp.hub_deck_read, AD87), one input: door;
-//   "write" = one of 14 change doors (cp.hub_deck_write, AD87), inputs: door, args (at most 8000 characters), change (the request id that never runs twice), dry.
+//   "write" = one of 15 change doors (cp.hub_deck_write, AD87), inputs: door, args (at most 8000 characters), change (the request id that never runs twice), dry.
 // The database keeps its own closed list and its own SHA-256 AND SHA-512 record of every change; a door this list does not know never reaches it. No money field exists on any answer (AD87 removes them).
 // A dangerous change was already bound to ONE fresh hardware touch by the Hub (AD88) before it was signed.
 use crate::verify::{signed_body, valid_id, Seen, EXPIRY, SKEW};
@@ -10,7 +10,7 @@ pub const AUD_DECK: &str = "desk-deck";
 pub const SIGNED_PATH: &str = "/control/v1/deck";
 pub const MAX_ARGS: usize = 8000;
 pub const READS: [&str; 9] = ["admin/overview", "support/replies", "crm/state", "mailboxes", "glitch/health", "org/state", "org/list", "perf/overview", "storage/volumes"];
-pub const WRITES: [&str; 14] = ["support/replies/:id/replied", "movein/transition", "movein/schedule", "movein/mailbox", "movein/dns", "movein/runbook", "movein/exception", "movein/arm", "movein/rollback",
+pub const WRITES: [&str; 15] = ["support/replies/:id/replied", "movein/transition", "movein/schedule", "movein/mailbox", "movein/dns", "movein/runbook", "movein/exception", "movein/invoice", "movein/arm", "movein/rollback",
     "crm/toggle", "org/kill-switch", "org/impersonate", "mailboxes/provision", "storage/volume"];
 
 #[derive(Debug, PartialEq, Clone)]
@@ -78,7 +78,7 @@ mod t {
         let bad = |n: u8, e: Value| verify_deck(&env(&k, n, e), &p, &s, 1010);
         assert_eq!(bad(2, json!({"aud": "desk-keycopy"})), Err("audience")); assert_eq!(bad(3, json!({"method": "drop"})), Err("audience"));
         for (n, d) in [(4u8, "crm/toggle"), (5, "overview"), (6, "revenue/overview"), (7, "ORG/LIST"), (8, "")] { assert_eq!(bad(n, json!({"door": d})), Err("door"), "{d}"); }
-        for (n, d) in [(9u8, "org/list"), (10, "movein/invoice"), (11, "ai-mail/approve")] { assert_eq!(bad(n, json!({"method": "write", "door": d})), Err("door"), "{d}"); }
+        for (n, d) in [(9u8, "org/list"), (10, "revenue/overview"), (11, "ai-mail/approve")] { assert_eq!(bad(n, json!({"method": "write", "door": d})), Err("door"), "{d}"); }
         assert_eq!(bad(12, json!({"args": {}})), Err("field"), "a read takes no args"); assert_eq!(bad(13, json!({"method": "write", "sql": "x"})), Err("field"));
         assert_eq!(bad(14, json!({"method": "write", "args": []})), Err("args")); assert_eq!(bad(15, json!({"method": "write", "args": {"a": "x".repeat(MAX_ARGS)}})), Err("args"));
         assert_eq!(bad(16, json!({"method": "write", "change": "x"})), Err("change")); assert_eq!(bad(17, json!({"method": "write", "dry": "no"})), Err("dry"));

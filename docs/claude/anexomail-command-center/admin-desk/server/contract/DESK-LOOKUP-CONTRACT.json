@@ -8,6 +8,8 @@
   "suspension_classes": ["SR1", "SR2", "SR3", "SR4", "SR5", "SR6", "SR7", "SR8"],
   "on_failure": "fail closed: show Data unavailable plus freshness; never show an old answer as current",
   "audit_line": ["employee_id", "company_ref", "time", "reason", "requested_fields", "request_id"],
+  "allowed_whole_names": ["movein/invoice", "invoice_matched", "Move-In invoice", "invoice leg"],
+  "allowed_whole_names_note": "28 Dec 2026 09:23 PKT, his words: INVOICES HUB NE MATCH KERNI HAI. Only these four whole names may stand in Hub code, so the Hub can match a Move-In invoice (state, due date, matched or not). The bare word stays forbidden everywhere else and no amount, card or payment name is allowed.",
   "forbidden_identifiers": ["amount", "amount_cents", "amount_minor", "invoice", "invoice_id", "invoice_url", "card_number", "card_last4", "cvv", "transaction_id", "payment_intent", "refund", "refund_amount", "billing_address", "iban", "bank_account", "polar_customer", "polar_order", "polar_secret", "webhook_secret", "webhook_url", "sk_live"],
   "forbidden_note": "Names of fields, columns, variables or JSON keys in Desk code. Comments and tests are not scanned. A package price for a landing page is not a Desk field."
 }

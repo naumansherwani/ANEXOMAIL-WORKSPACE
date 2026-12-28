@@ -44,7 +44,7 @@ echo "== CP 3e5/7 database: AD86.sql (K11.1: the server and the backup storage m
 S="$(mktemp)"; show admin-desk/sql/AD86.sql >"$S"; C86="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C86" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD86-check.sql >"$S"; CH86="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH86" | sed 's/^/   /'
 if echo "$CH86" | grep -q '|f$' || echo "$CH86" | grep -qi error || echo "$C86" | grep -qi "error"; then echo "WARN: AD86 did not install cleanly: a rescale is not accepted by itself until it is fixed; the rest of the install continues"; else echo "OK: AD86 rescale rule installed and CHECKed"; fi
-echo "== CP 3e6/7 database: AD87.sql (K11.3.C: the 23 customer doors that ran on the old server, closed list, no money, chained record) + selftest + CHECK"
+echo "== CP 3e6/7 database: AD87.sql (K11.3.C: the 24 customer doors that ran on the old server, closed list, no money, chained record) + selftest + CHECK"
 S="$(mktemp)"; show admin-desk/sql/AD87.sql >"$S"; C87="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C87" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD87-check.sql >"$S"; CH87="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH87" | sed 's/^/   /'
 if echo "$CH87" | grep -q '|f$' || echo "$CH87" | grep -qi error || echo "$C87" | grep -qi "error"; then echo "WARN: AD87 did not install cleanly: the customer doors of the Hub stay closed (fail-closed) until it is fixed; the rest of the install continues"; else echo "OK: AD87 customer doors installed and CHECKed"; fi
@@ -120,4 +120,4 @@ if [ -n "$ADMINU" ] && [ "$AD86T" -ge 19 ] && [ "$AD86F" = 0 ]; then echo "   PR
 # 28 Dec 2026 K11.3.C (his 08:29 word): the AD87 customer doors are proven here too
 AD87C="$(show admin-desk/sql/checks/AD87-check.sql | env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql "${ADMINU:-postgres://none}" -X -q -At -f - 2>&1)"
 AD87T="$(printf '%s\n' "$AD87C" | grep -c '|t$')"; AD87F="$(printf '%s\n' "$AD87C" | grep -c '|f$')"
-if [ -n "$ADMINU" ] && [ "$AD87T" -ge 12 ] && [ "$AD87F" = 0 ]; then echo "   PROOF customer doors (AD87): 23 doors on the Hub, no money, CHECK $AD87T of $AD87T true"; else echo "   PROOF customer doors (AD87): NOT PROVEN (true $AD87T, false $AD87F)"; printf '%s\n' "$AD87C" | grep '|f$' | head -3 | sed 's/^/      /'; fi
+if [ -n "$ADMINU" ] && [ "$AD87T" -ge 12 ] && [ "$AD87F" = 0 ]; then echo "   PROOF customer doors (AD87): 24 doors on the Hub, no amounts, CHECK $AD87T of $AD87T true"; else echo "   PROOF customer doors (AD87): NOT PROVEN (true $AD87T, false $AD87F)"; printf '%s\n' "$AD87C" | grep '|f$' | head -3 | sed 's/^/      /'; fi

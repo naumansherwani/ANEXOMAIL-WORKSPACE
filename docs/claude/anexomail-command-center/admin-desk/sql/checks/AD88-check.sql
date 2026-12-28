@@ -1,6 +1,6 @@
 
 -- AD88 CHECK (awam P7 K11.3.C, Desk database): every row must be true
-SELECT 'the 14 change doors stand, 7 need a hardware touch' AS what, (SELECT count(*) = 14 AND count(*) FILTER (WHERE needs_touch) = 7 FROM desk.fadm_hub_door) AS ok
+SELECT 'the 15 change doors stand, 8 need a hardware touch' AS what, (SELECT count(*) = 15 AND count(*) FILTER (WHERE needs_touch) = 8 FROM desk.fadm_hub_door) AS ok
 UNION ALL SELECT 'forced RLS on both tables', (SELECT count(*) = 2 FROM pg_class c WHERE c.oid IN ('desk.fadm_hub_door'::regclass, 'desk.fadm_hub_change'::regclass) AND c.relrowsecurity AND c.relforcerowsecurity)
 UNION ALL SELECT 'the record is chained and frozen (3 triggers, always on)', (SELECT count(*) = 3 FROM pg_trigger t WHERE t.tgrelid = 'desk.fadm_hub_change'::regclass AND NOT t.tgisinternal AND t.tgenabled = 'A')
 UNION ALL SELECT 'desk_app has no right on the record', NOT has_table_privilege('desk_app', 'desk.fadm_hub_change', 'SELECT') AND NOT has_table_privilege('desk_app', 'desk.fadm_hub_change', 'INSERT')

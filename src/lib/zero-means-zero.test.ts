@@ -21,7 +21,7 @@ describe("zero means zero (BASE-15)", () => {
   });
   test("Org overview score: nothing measured gives 0, an unmeasured domain earns nothing", () => {
     const t = read("server/rust/orgx_core.rs");
-    expect(t).toContain("if mfa_on == 0 && dns_green.is_none() {");
+    expect(t).toContain("if passkey_on == 0 && dns_green.is_none() {");
     expect(t).toContain("None => 0.0,");
     expect(t).not.toContain("None => 15.0,");
     expect(t).toContain("assert_eq!(overview_score(1, 0, None, 0), Some(0));");

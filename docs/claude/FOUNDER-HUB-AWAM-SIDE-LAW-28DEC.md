@@ -5,7 +5,7 @@ His words: "YEH AGAR AWAM SE RELATED MAMLA KA HAI JO KE HUB NE DEKHNA HAI TOH YE
 Rule: a matter of the customers (companies, their switches, a look into a customer account, customer mailboxes, Move-In, CRM switch, support replies, storage, health, speed, admin) is the Resolution Hub's work and goes into Hub code (commandcenteros.anexomail.com). Only what is genuinely the founder's own (his company overview, his revenue, his AI product and its credits, his own Leo drafts) goes into founder code. The customer's own screens stay on the awam side. Code is never mixed.
 
 ## The 30 old founder Bun doors, sorted (Claude's sorting, put to him)
-### Founder side (7)
+### Founder side (6)
 | Door | Old Bun file |
 |---|---|
 | GET /api/founder/ai/credits/overview | ai-credits.ts |
@@ -14,9 +14,8 @@ Rule: a matter of the customers (companies, their switches, a look into a custom
 | GET /api/founder/ai-mail | founder.ts |
 | POST /api/founder/ai-mail/approve | founder.ts |
 | GET /api/founder/revenue/overview | revenue.ts |
-| POST /api/founder/movein/invoice | movein.ts (money: his 22 Nov Desk law keeps money off the Hub) |
 
-### Hub side (23)
+### Hub side (24)
 | Door | Old Bun file |
 |---|---|
 | GET /api/founder/admin/overview | admin.ts |
@@ -42,7 +41,12 @@ Rule: a matter of the customers (companies, their switches, a look into a custom
 | GET /api/founder/perf/overview | perf.ts |
 | GET /api/founder/storage/volumes | storage.ts |
 | POST /api/founder/storage/volume | storage.ts |
+| POST /api/founder/movein/invoice | movein.ts (his 28 Dec 2026 09:23 word: "BHAI MOVE IN MERE SE RELATED NAHI HAI PAISON KA MAMLA POLAR DEKHTA HAI YEH HUB KA KAAM HAI INVOICES HUB NE MATCH KERNI HAI SAMJHAY. MERE PASS SIRF POLAR NE PAISA SEND KERNA HAI ... BILLING MAILBOXES MERE PASS KAHAN PE HAI??? YEH FIX KERO." The Hub sees state, due date and match, never an amount) |
 
 His yes on the split: 28 Dec 2026 08:38 PKT, "HAAN HAI".
 
-State 28 Dec 2026: both sides are in code. Founder: server/founder/src/deck.rs + SQL E288 (7 doors). Hub: admin-desk server deck.rs + control-plane/src/deck.rs + SQL AD87 (23 doors, no money) + SQL AD88 (one hardware touch for the seven dangerous changes). The old Bun doors answer 410. Screens on both sides need his look at a demo first (UI law).
+State 28 Dec 2026: both sides are in code. Founder: server/founder/src/deck.rs + SQL E288 (6 doors). Hub: admin-desk server deck.rs + control-plane/src/deck.rs + SQL AD87 (24 doors, no amounts) + SQL AD88 (one hardware touch for the eight dangerous changes). The old Bun doors answer 410. Screens on both sides need his look at a demo first (UI law).
+
+## Move-In and billing are the Hub's (his 28 Dec 2026 09:23 word: "BHAI MOVE IN MERE SE RELATED NAHI HAI PAISON KA MAMLA POLAR DEKHTA HAI YEH HUB KA KAAM HAI INVOICES HUB NE MATCH KERNI HAI SAMJHAY. MERE PASS SIRF POLAR NE PAISA SEND KERNA HAI ... BILLING MAILBOXES MERE PASS KAHAN PE HAI??? YEH FIX KERO.")
+
+Move-In invoices, the billing@ mailbox and its customer reply queue belong to the Resolution Hub. The founder sees only the revenue that Polar pays him. No founder page shows, counts or provisions hello@, moveyourbusiness@, resolved@ or billing@.

@@ -1,7 +1,7 @@
 // K11.3.C C-3: the pure part of the founder deck client (lists and paths), tested without the browser kernel.
 
 export const DECK_READS = ["overview", "revenue/overview", "ai/credits/overview", "ai-agents", "ai-mail"] as const;
-export const DECK_WRITES = ["ai-mail/approve", "movein/invoice"] as const;
+export const DECK_WRITES = ["ai-mail/approve"] as const;
 export const DECK_NEEDS_PASSKEY: ReadonlySet<string> = new Set(DECK_WRITES);
 export type DeckRead = (typeof DECK_READS)[number];
 export type DeckWrite = (typeof DECK_WRITES)[number];

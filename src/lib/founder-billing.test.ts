@@ -17,10 +17,9 @@ const isFounder = (p: string) => /\/routes\/app\.founder_/.test(p) || /\/lib\/fo
 
 describe("founder doors never sit in awam code", () => {
   const files = walk(root);
-  test("billing.markFounderReplySent is called only from founder files", () => {
-    const callers = files.filter((p) => readFileSync(p, "utf8").includes('"billing.markFounderReplySent"'));
-    expect(callers.length).toBeGreaterThan(0);
-    expect(callers.filter((p) => !isFounder(p))).toEqual([]);
+  test("the billing@ reply queue is no longer on the founder side (his 28 Dec 2026 09:23 word: it is the Resolution Hub's)", () => {
+    const callers = files.filter((p) => /"billing\.(markFounderReplySent|founderReplyQueue)"|\/api\/founder\/support\/replies/.test(readFileSync(p, "utf8")));
+    expect(callers).toEqual([]);
   });
   test("only founder routes import the founder billing hooks", () => {
     const importers = files.filter((p) => /from "@\/lib\/founder-billing"/.test(readFileSync(p, "utf8")));

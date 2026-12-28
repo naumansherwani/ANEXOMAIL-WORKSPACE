@@ -28,7 +28,7 @@ export const FOUNDER_MAILBOXES: PlannedMailbox[] = [
     address: "naumansherwani.founder@anexomail.com",
     display_name: "Muhammad Nauman Sherwani",
     kind: "founder",
-    note: "Founder ka ek hi inbox. Company addresses ki copy isi mein aati hai.",
+    note: "Founder ka ek hi inbox. Company ke mailboxes (hello, moveyourbusiness, resolved, billing) Resolution Hub mein hain, yahan copy nahi aati.",
   },
 ];
 
@@ -54,6 +54,7 @@ export const FAMILY_MAILBOXES: PlannedMailbox[] = [
   },
 ];
 
+/** The Resolution Hub's mailboxes (AD05, his 22 Nov 11:06 plan; his 28 Dec 2026 09:23 word: not the founder's). Kept as the plan list; the founder page does not show them. */
 export const SUPPORT_MAILBOXES: PlannedMailbox[] = [
   {
     address: "resolved@anexomail.com",
@@ -101,10 +102,10 @@ export const AI_MAILBOXES: PlannedMailbox[] = [
   },
 ];
 
+/** What the founder page counts and provisions (the Hub's mailboxes are not here, his 28 Dec 2026 09:23 word). */
 export const PLANNED_MAILBOXES: PlannedMailbox[] = [
   ...FOUNDER_MAILBOXES,
   ...FAMILY_MAILBOXES,
-  ...SUPPORT_MAILBOXES,
   ...AI_MAILBOXES,
 ];
 

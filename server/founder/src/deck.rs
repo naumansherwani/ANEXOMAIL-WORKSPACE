@@ -16,7 +16,7 @@ use crate::passkey::{body_json, ctx, is_uuid, refuse, sbx, sql_err};
 /// The closed list, the same 7 rows as public.founder_deck_doors288 (the gate reads this table against docs/claude/state/K11-3-C-LIST.json founder_side).
 pub const DOORS: &[(&str, &str)] = &[
     ("GET", "overview"), ("GET", "revenue/overview"), ("GET", "ai/credits/overview"), ("GET", "ai-agents"), ("GET", "ai-mail"),
-    ("POST", "ai-mail/approve"), ("POST", "movein/invoice"),
+    ("POST", "ai-mail/approve"),
 ];
 const MAX_BODY: usize = 60_000;
 
@@ -85,13 +85,13 @@ mod tests {
     const U: &str = "2fc0579f-8113-47ea-b116-bb5a8db9202a";
     #[test]
     fn the_list_is_closed_and_only_the_founders_own() {
-        assert_eq!(DOORS.len(), 7);
+        assert_eq!(DOORS.len(), 6);
         assert_eq!(DOORS.iter().filter(|(m, _)| *m == "GET").count(), 5);
         assert_eq!(door_of("GET", "/revenue/overview/"), Some("revenue/overview"));
         assert!(door_of("POST", "overview").is_none(), "a read door is never written");
-        assert!(door_of("GET", "movein/invoice").is_none(), "a write door is never read");
+        assert!(door_of("GET", "ai-mail/approve").is_none(), "a write door is never read");
         for d in ["org/list", "org/state", "crm/state", "mailboxes", "storage/volumes", "support/replies", "glitch/health", "perf/overview", "admin/overview"] { assert!(door_of("GET", d).is_none(), "{d} is a customer matter"); }
-        for d in ["org/kill-switch", "org/impersonate", "crm/toggle", "movein/arm", "mailboxes/provision", "storage/volume"] { assert!(door_of("POST", d).is_none(), "{d} is a customer matter"); }
+        for d in ["org/kill-switch", "org/impersonate", "crm/toggle", "movein/arm", "movein/invoice", "mailboxes/provision", "storage/volume"] { assert!(door_of("POST", d).is_none(), "{d} is a customer matter"); }
         assert!(door_of("GET", "../founder_accounts").is_none());
         assert!(door_of("GET", "Overview").is_none());
     }
@@ -101,8 +101,8 @@ mod tests {
         assert!(query_args(Some("state=a%27b")).is_err());
         assert!(query_args(Some("a=1&b=1&c=1&d=1&e=1&f=1&g=1&h=1&i=1")).is_err(), "at most 8 values");
         assert!(query_args(Some("State=x")).is_err(), "plain lower keys only");
-        let a = write_args(&json!({"args": {"deal_id": U}, "request": U, "p_uid": "attacker", "p_device": "x"}), "me", "dev", "movein/invoice").unwrap();
-        assert_eq!((a["p_uid"].as_str(), a["p_device"].as_str(), a["p_door"].as_str()), (Some("me"), Some("dev"), Some("movein/invoice")));
+        let a = write_args(&json!({"args": {"id": U}, "request": U, "p_uid": "attacker", "p_device": "x"}), "me", "dev", "ai-mail/approve").unwrap();
+        assert_eq!((a["p_uid"].as_str(), a["p_device"].as_str(), a["p_door"].as_str()), (Some("me"), Some("dev"), Some("ai-mail/approve")));
         assert_eq!(a["p_grant"], Value::Null);
         assert!(write_args(&json!({"args": {}}), "me", "dev", "ai-mail/approve").is_err(), "no request id");
         assert!(write_args(&json!({"args": [], "request": U}), "me", "dev", "ai-mail/approve").is_err());

@@ -75,7 +75,7 @@ List: docs/claude/state/K11-3-C-LIST.json (awam rust_door 134 + founder doors in
 |---|---|---|---|---|
 | C-1 | the 134 direct old calls of the awam code move to their Rust doors (kernel road, WebTransport first, signed answer checked) | AWAM | BL-AWAM-K113-12 | ok |
 | C-2 | the 35 founder doors leave the awam code into founder-only modules | AWAM code, founder doors | BL-AWAM-K113-13 | ok |
-| C-3 | the 30 old doors (52 was a wrong count, 22 of them are awam doors and belong to D) by his 08:29 law: 7 founder doors on the founder Rust engine, 23 customer doors on the Resolution Hub (BL-HUB-DECK-1..6), never mixed | FOUNDER 7, HUB 23 | BL-FOUNDER-K113-1 (registered in the founder commit of its own, one phase per commit) | planned |
+| C-3 | the 30 old doors (52 was a wrong count, 22 of them are awam doors and belong to D) by his 08:29 law: 6 founder doors on the founder Rust engine, 24 customer doors on the Resolution Hub (BL-HUB-DECK-1..6), never mixed | FOUNDER 6, HUB 24 | BL-FOUNDER-K113-1 (registered in the founder commit of its own, one phase per commit) | planned |
 | C-4 | at the end two separate installs: the awam WEB line and the founder install line | both, never mixed | BL-AWAM-K113-15 | planned |
 
 ## K11.3.C progress 1 (28 Dec 2026 07:2x): C-1 134 -> 70
@@ -122,7 +122,7 @@ Recount: 52 was wrong. By the guard in the Bun code 30 are founder doors and 22 
 ## K11.3.C DONE (28 Dec 2026 08:2x)
 - CC-1 rust_door 26 -> 0 (19 labels, billing subscription and invoices, mail list and search, the calendar export path, the session read after sign-in, the old refresh text, the old founder sign-in road)
 - CC-2 founder 35 -> 0 (the hooks moved word for word into src/lib/founder-*.ts; src/lib/founder-split.test.ts refuses an awam importer)
-- CC-3 7 founder doors on the founder Rust engine (server/founder/src/deck.rs, SQL E288, founder-web/src/deck.ts data only), 23 customer doors on the Hub (server/src/deck.rs, control-plane/src/deck.rs, SQL AD87 and AD88), all 30 closed on Bun (server/lib/founder-deck-retired.ts, 410)
+- CC-3 6 founder doors on the founder Rust engine (server/founder/src/deck.rs, SQL E288, founder-web/src/deck.ts data only), 24 customer doors on the Hub (server/src/deck.rs, control-plane/src/deck.rs, SQL AD87 and AD88), all 30 closed on Bun (server/lib/founder-deck-retired.ts, 410)
 - CC-4 20 pages above
 - CC-5 the 22 awam doors wait in K11-3-C-LIST.json for K11.3.D
 

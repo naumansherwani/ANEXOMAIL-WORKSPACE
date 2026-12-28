@@ -21,7 +21,6 @@ import {
   FOUNDER_WORKSPACE_HOST,
   KIND_LABEL,
   PLANNED_MAILBOXES,
-  SUPPORT_MAILBOXES,
   AI_MAILBOXES,
   type PlannedMailbox,
 } from "@/lib/founder-plan";
@@ -161,12 +160,8 @@ function FounderDeck() {
           onProvision={runProvision}
         />
 
-        <Group
-          title="Support desk (Leo)"
-          items={SUPPORT_MAILBOXES}
-          live={live}
-          onProvision={runProvision}
-        />
+        {/* His 28 Dec 2026 09:23 word "BILLING MAILBOXES MERE PASS KAHAN PE HAI??? YEH FIX KERO": hello@, moveyourbusiness@, resolved@ and billing@ are the
+            Resolution Hub's mailboxes (AD05); they are not shown or provisioned from the founder page. */}
         <Group
           title="AI email addresses"
           items={AI_MAILBOXES}

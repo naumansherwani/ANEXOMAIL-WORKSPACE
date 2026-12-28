@@ -1,7 +1,7 @@
 
 -- AD87-check.sql: every row must end in t (awam-sql.sh refuses a row ending in f; the PROOF line counts the rows).
-select 'the 23 hub doors stand as data, 9 read', (select count(*) = 23 and count(*) filter (where kind = 'read') = 9 from cp.hub_deck_door87)
-union all select 'money and the founder doors are not in the hub list', not exists (select 1 from cp.hub_deck_door87 where door in ('overview','revenue/overview','ai/credits/overview','ai-agents','ai-mail','ai-mail/approve','movein/invoice'))
+select 'the 24 hub doors stand as data, 9 read', (select count(*) = 24 and count(*) filter (where kind = 'read') = 9 from cp.hub_deck_door87)
+union all select 'the founder doors are not in the hub list, the Move-In invoice is (his 28 Dec 2026 09:23 word)', not exists (select 1 from cp.hub_deck_door87 where door in ('overview','revenue/overview','ai/credits/overview','ai-agents','ai-mail','ai-mail/approve')) and exists (select 1 from cp.hub_deck_door87 where door = 'movein/invoice' and kind = 'write')
 union all select 'the record verifies with SHA-256 AND SHA-512', (cp.hub_deck_verify87() ->> 'ok')::boolean
 union all select 'four walls stand ENABLE ALWAYS', (select count(*) = 4 from pg_trigger where tgname in ('deck_wall87','deck_empty87') and tgenabled = 'A')
 union all select 'forced row security on both tables', (select count(*) = 2 from pg_class where relnamespace = 'cp'::regnamespace and relname in ('hub_deck_door87','hub_deck_ledger87') and relforcerowsecurity)
