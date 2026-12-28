@@ -175,6 +175,7 @@ docs/claude/AWAM-MAX-FEATURE-CHECKLIST-10DEC.md
 docs/claude/AWAM-MAX-FIRST-PACKAGE-TABLE-24DEC.md
 docs/claude/AWAM-MAX-GETS-EVERYTHING-BUILT-10DEC.md
 docs/claude/AWAM-MAX-GREETING-EMOJI-PREVIEW-10DEC.png
+docs/claude/AWAM-MAX-LIVING-PAGES-DEMO-29DEC.md
 docs/claude/AWAM-MAX-LOVABLE-PACKAGE-BRIEF-10DEC.md
 docs/claude/AWAM-MAX-MAILBOX-FEATURE-CHECKLIST-23DEC.md
 docs/claude/AWAM-MAX-PHASES-NAMED-10DEC.md
@@ -706,6 +707,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-FOLDERS-HUB-TEXT-D
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-INBOX-HEADER-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-INBOX-TEXT-STYLE-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-KEY-DIRECTORY-DEMO-23DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V2-29DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V2-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-APPROVED-PRESERVE-23DEC.html

@@ -1,0 +1,18 @@
+# BUSINESS MAX, SEVEN LIVING PAGES, DEMO V2 (29 Dec 2026, SIDE: AWAM, Business Max; demo only, not built)
+His words 01:10: "ABHI SIRF DEMO BANAO ... database ka maalik guard band kar sakta hai, K11.3.E ... YEH DONO KAAM DEMO BNAYE KE BAAD HOGA"; "PEOPLE, WORK, ORG, ANALYTICS, DOMAINS, SAFETY YEH SAB BANAYE GA DEMO MAIN IS KO ORIGINAL TAREEKAY SE"; "DEMO BANAYA JAYE GA MAIN APPROVED KERUN GA PHIR YEH SAVE HO JAYE GA YEH BANYE GA ANEXCHAT SE PEHLE JAB HUB KA MAILBOX KI BAARI KE BAAD".
+His words 01:15: "CINEMATIC GRAPHICS ... SHIMMER ... LIVING SYSTEM BANAO HUB WALI HEARTBEATS BHI HO ... ORIGINAL COLOURS JAISE DASHBOARD KE HAI MAX KE".
+## Order by his word
+1. this demo, his yes, then it is preserved word for word. 2. the database owner answer in code. 3. K11.3.E in one go. The real code of these pages comes after the Hub mailbox and before ANEXOChat (P11).
+## Each page, its own picture and where today's features went
+- CRM: when the money lands (deals by date and closeness, move one to change it); board, list, people, work, reports, setup kept from demo v1.
+- People: closeness orbit; the eight filters, companies, import, history kept.
+- Work: balance of promises (you owe, owed to you); tasks, decisions, handover kept; moving a date needs a written reason.
+- Org: who holds which key, unused keys taken back; the ten tabs of today sit in four: Keys, Everyone, Rules, Proof.
+- Analytics: the eight tabs of today become eight answers, each with one picture and one next step.
+- Domains: the road of a mail through five lights; the missing line with its text to copy.
+- Safety: the night watch, one mark per stopped attempt; reports, devices, appeals, standing kept.
+- Heartbeat: one beat = one thing that happened; it lights its sidebar tile and moves its picture. In real code a beat is drawn ONLY from a real event of the live stream, never a timer. Pause button; reduced motion starts paused.
+- Dashboard, Mail and Calendar are not touched.
+## Database owner, facts read today
+The owner login of the database is not only in the Supabase account: the install scripts read it from /etc/anexomail/sync.env on the server (WORKING_URL). The 28 Dec reply said it was only in the Supabase account; that was wrong. Plan after the demo: heads of the record kept outside the database and checked there, an alarm when a guard is off, the owner login used only during an install, MFA on the Supabase organisation by his hands.
+Read: Microsoft Azure SQL Ledger, AWS CloudTrail security best practices, Supabase roles, Supabase organisation MFA, effaced audit hardening guide.
