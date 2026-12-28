@@ -80,3 +80,5 @@ List: docs/claude/state/K11-3-C-LIST.json (awam rust_door 134 + founder doors in
 
 ## K11.3.C progress 1 (28 Dec 2026 07:2x): C-1 134 -> 70
 org.ts 22, crm.ts 23, integrations.ts 11, security-platform.ts 6, dashboard.ts 5 now call only their Rust doors (getRust, postRust, useOrgMutationRust, useCrmMutationRust, rpc); the founder calls in those files stay on their old helper until C-2 moves them out. Lovable gold read: the old helpers tried the Rust door first and fell back to Bun on 404, 501, 502, 503; the advanced code keeps the same Rust door and the same input, and a missing Rust answer is said plainly, never run on Bun.
+
+## K11.3.A GREEN (28 Dec 2026 07:3x): A was the first step (commit 9fdefad57, 07:00); its browser part went live with the 07:23 awam WEB install of B (src same=883) and the settings page was seen live with 0 old /api calls and 0 Data unavailable.

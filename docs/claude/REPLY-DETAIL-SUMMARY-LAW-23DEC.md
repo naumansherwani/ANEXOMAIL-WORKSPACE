@@ -123,3 +123,7 @@ Every install line is headed by its plain name only: "Awam WEB install", "Founde
 ## LOVABLE GOLD IS READ AND ADVANCED (his 28 Dec 2026 07:23 word, STANDING)
 His words: "KYUN HAATH NAHI LAGA RAHAY HO LOVABLE KE GOLD CODES MAIN JO INFORMATIOON HAI WOH USE KO WEB SEARCH SE ADVANCE KERNA HI LAW HAI QANOON HAI GATES KO BATAO".
 Every feature and every piece of information in the Lovable gold codes is read and carried forward, advanced with web search, into the live code. The frozen copy in lovable-gold/ is the record that is read; it is never lost.
+
+## INSTALL LINES AT THE VERY BOTTOM (his 28 Dec 2026 07:32 word, STANDING)
+His words: "BAHI TERI MEHERBANI KE BOTTOM MAIN END PE INSTALL DIYA KERO MJHE 1GHANTA LAGTA HAI TALASH KERNE MAIN".
+The install lines are the LAST thing of every reply: after the tables and the fixed closing block, nothing follows them except the one line "Install ke baad output bhej dein, phir main live Chrome dekh kar GREEN karunga." Any question or next-step sentence goes ABOVE the closing block. With nothing to install, the last line is "Is baar install karne ko kuch nahi hai."
