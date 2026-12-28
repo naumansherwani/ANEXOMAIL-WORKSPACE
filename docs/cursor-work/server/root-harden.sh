@@ -80,8 +80,11 @@ keys_fix() {
 # can_read USER FILE: opens the file for reading as that user and reads nothing. A mode-bit test (test -r of some
 # coreutils builds) does not see a reader list, which made ROOT-9 and ROOT-11 put the files back for nothing.
 can_read() { runuser -u "$1" -- sh -c 'exec 3<"$1"' sh "$2" 2>/dev/null; }
-# sshlog DAYS: the sign-in lines, each ONCE (the journal, or the log files only when the journal has none)
-sshlog() { local o; o="$(journalctl -t sshd -t sshd-session -t sshd-auth --since "-${1}d" -q -o cat 2>/dev/null)"; if [ -n "$o" ]; then printf '%s\n' "$o"; else cat /var/log/auth.log.1 /var/log/auth.log 2>/dev/null; fi; }
+# sshlog DAYS: the sign-in lines, each ONCE, only from the real sshd program (journald's trusted program path; any local user can write a line NAMED
+# "sshd" with logger). Fallbacks: the program name, then the log files with their prefix removed.
+sshlog() { local o d="${1:-30}"; o="$(journalctl _EXE=/usr/sbin/sshd _EXE=/usr/lib/openssh/sshd-session _EXE=/usr/lib/openssh/sshd-auth --since "-${d}d" -q -o cat 2>/dev/null)"
+  [ -n "$o" ] || o="$(journalctl _COMM=sshd _COMM=sshd-session _COMM=sshd-auth --since "-${d}d" -q -o cat 2>/dev/null)"
+  if [ -n "$o" ]; then printf '%s\n' "$o"; else cat /var/log/auth.log.1 /var/log/auth.log 2>/dev/null | sed -nE 's/^[^]]*sshd(-session|-auth)?\[[0-9]+\]: //p'; fi; }
 env_fix() {
   echo "== ROOT-8 settings files with secrets (.env: database and service keys)"
   # programs under another user keep reading their file through a named reader list (POSIX ACL, works at once, no restart);
@@ -123,10 +126,11 @@ ssh_brake() {
   lgt="$(printf '%s\n' "$conf" | awk '$1=="logingracetime"{print $2}')"
   pep="$(printf '%s\n' "$conf" | awk '$1=="permitemptypasswords"{print $2}')"
   psp="$(printf '%s\n' "$conf" | awk '$1=="persourcepenalties"{print $2}')"
-  fails="$(sshlog 7 | grep -c 'Failed password for root')"
+  fails="$(sshlog 7 | grep -c '^Failed password for root')"
   echo "   now: logingracetime $lgt, permitemptypasswords $pep, persourcepenalties ${psp:-not offered by this sshd}; failed password tries on root in 7 days (each counted once): $fails"
   lines="PermitEmptyPasswords no
-LoginGraceTime 30"
+LoginGraceTime 30
+MaxAuthTries 4"
   [ -n "$psp" ] && lines="$lines
 PerSourcePenalties yes"
   if [ -f "$SSHD_BRAKE" ] && [ "$(grep -v '^#' "$SSHD_BRAKE")" = "$lines" ]; then echo "   already set"; return; fi
@@ -138,7 +142,7 @@ PerSourcePenalties yes"
   if ! sshd -t 2>/dev/null; then rm -f "$SSHD_BRAKE"; echo "   !! sshd refused the brake; file removed, nothing changed"; return; fi
   echo "sshconf 0 0" >> "$RB"
   systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null
-  echo "   PROOF brake: $(sshd -T 2>/dev/null | grep -E '^(logingracetime|permitemptypasswords|persourcepenalties) ' | tr '\n' ' ')"
+  echo "   PROOF brake: $(sshd -T 2>/dev/null | grep -E '^(logingracetime|maxauthtries|permitemptypasswords|persourcepenalties) ' | tr '\n' ' ')"
 }
 
 ssh_fix() {
@@ -152,7 +156,7 @@ ssh_fix() {
   case "$prl" in prohibit-password|without-password|no) ok_prl=1;; *) ok_prl=0;; esac
   if [ "$ok_prl" = 1 ] && [ "$pwa" = no ] && [ "$kbd" = no ]; then echo "   already key only"; return; fi
   keys=0; [ -r "$AUTHKEYS" ] && keys="$(grep -cE '^[[:space:]]*(ssh-ed25519|ssh-rsa|ecdsa-sha2-|sk-ssh-ed25519|sk-ecdsa-sha2-)' "$AUTHKEYS" 2>/dev/null)"
-  logs="$(sshlog 30 | grep -oE 'Accepted (publickey|password|keyboard-interactive/pam) for root')"
+  logs="$(sshlog 30 | grep -oE '^Accepted (publickey|password|keyboard-interactive/pam) for root')"
   pk="$(printf '%s\n' "$logs" | grep -c publickey)"; pw="$(printf '%s\n' "$logs" | grep -cE 'password|keyboard')"
   last="$(printf '%s\n' "$logs" | grep . | tail -1 | awk '{print $2}')"
   echo "   keys for root: $keys; root sign-ins on record: with a key $pk, with a password $pw; the last one: ${last:-none on record}"

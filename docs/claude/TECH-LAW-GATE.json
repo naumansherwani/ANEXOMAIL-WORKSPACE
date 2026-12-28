@@ -26031,9 +26031,149 @@
   {
    "id": "BL-AWAM-TRW-27",
    "file": "docs/cursor-work/server/root-harden.sh",
-   "must": "sshlog 7 | grep -c 'Failed password for root'",
+   "must": "sshlog 7 | grep -c '^Failed password for root'",
    "status": "ok",
    "why": "K11.2 root threat by his 28 Dec 2026 04:14 and 04:17 words (JITNI BHI IPS KA IN KO BLOCKED KER DO. TECHNOLOGY LEKE AAO, HACKERS CONTROL KERNE KE LIYE); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-28",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "create or replace function public.ssh_watch_events_seal287()",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-29",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "create or replace function public.ssh_watch_decide287(p_ip inet, p_batch text)",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-30",
+   "file": "server/rust/sshwatch_glue.rs",
+   "must": "crate::ansign_glue::sign_statement(\"/hub/sshwatch-alert\"",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-31",
+   "file": "server/rust/sshwatch_core.rs",
+   "must": "pub fn trusted_entry(json_line: &str)",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-32",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "brute := coalesce((select sum(e.n) from public.ssh_watch_events287 e",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-33",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "create or replace function public.ssh_watch_spray287(",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-34",
+   "file": "server/rust/sshwatch_glue.rs",
+   "must": "\"/root/.ssh/authorized_keys\".to_string()",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-35",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "create or replace function public.ssh_watch_incident_move287(",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-36",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "root := public.attach_mth265(leaves);",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-37",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "from public.ssh_watch_drift287(false) d;",
+   "status": "ok",
+   "why": "K11.2 sign-in watch by his 28 Dec 2026 04:32 and 04:36 words (secuirty@anexomail.com main server ek second main email ker dai ga alert ... 5 LAYER SECURITY ... 1200+LINES); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-38",
+   "file": "server/rust/sshwatch_core.rs",
+   "must": "pub const SSHD_PROGRAMS",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-39",
+   "file": "server/rust/sshwatch_core.rs",
+   "must": "w[2] == \"for\" && w[4] == \"from\" && w[6] == \"port\"",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-40",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "p_prefixes cidr[]) returns text",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-41",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "next_try_at = now() + make_interval",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-42",
+   "file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql",
+   "must": "((now() - interval '15 minutes') at time zone 'Asia/Karachi')::date",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-43",
+   "file": "docs/cursor-work/server/ssh-guard.sh",
+   "must": "LogRateLimitIntervalSec=0",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-44",
+   "file": "docs/cursor-work/server/ssh-guard.sh",
+   "must": "anexomail-sshwatch-alive.timer",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-45",
+   "file": "docs/cursor-work/server/ssh-guard.sh",
+   "must": "mine \"$a\" || continue",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-46",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "grep -oE '^Accepted (publickey|password|keyboard-interactive/pam) for root'",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-TRW-47",
+   "file": "docs/cursor-work/server/root-harden.sh",
+   "must": "MaxAuthTries 4",
+   "status": "ok",
+   "why": "K11.2 loophole review by his 28 Dec 2026 05:03 word (LOOPHOLE TALASH KERO EK BHI MILE SEEDHA AUTOFIX KERO ... 5 X LAYER SECUITY); checklist docs/claude/K11-2-E284-WRITER-CSP-ROOT-FEATURE-CHECKLIST-28DEC.md"
   }
  ]
 }

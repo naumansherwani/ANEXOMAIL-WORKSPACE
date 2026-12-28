@@ -636,6 +636,7 @@ docs/cursor-work/sql/CHECK_E283.sql
 docs/cursor-work/sql/CHECK_E284.sql
 docs/cursor-work/sql/CHECK_E285.sql
 docs/cursor-work/sql/CHECK_E286.sql
+docs/cursor-work/sql/CHECK_E287.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -790,6 +791,7 @@ docs/cursor-work/sql/E282_attach_vault_witness.sql
 docs/cursor-work/sql/E283_attach_vault_direct_move.sql
 docs/cursor-work/sql/E284_trust_package_business_pro_up.sql
 docs/cursor-work/sql/E286_wimse_workload_mesh.sql
+docs/cursor-work/sql/E287_ssh_watch_alerts.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
@@ -1278,6 +1280,8 @@ server/rust/setx_core.rs
 server/rust/setx_glue.rs
 server/rust/signx_core.rs
 server/rust/signx_glue.rs
+server/rust/sshwatch_core.rs
+server/rust/sshwatch_glue.rs
 server/rust/team_core.rs
 server/rust/team_glue.rs
 server/rust/techwatch_core.rs

@@ -404,6 +404,7 @@
    "note": "K11.1 LV-13 (his 26 Dec 2026 haan on demo v2). SQL AD85, Hub server keycopy.rs, Hub kernel keycopy.rs, DeskKeyCopy.tsx. Hub only: no awam footer or card line changes; the footer already promises Merkle logs (RFC 9162), SHA-256 + SHA-512 hash chains and dual-signed responses, and AD85 cp.key_copy_footer85 checks those words against the footer record.",
    "rule52_entry": "SIXTY-SECOND"
   },
+  {"id": "ssh-sign-in-watch", "name": "Sign-in watch of the server: five layers, every attack in a SHA-256 AND SHA-512 record with RFC 9162 daily heads, signed alerts (Ed25519 AND ML-DSA-65) to security@anexomail.com", "status": "engine", "rule52_entry": "SIXTY-SIXTH", "e_files": [287], "note": "K11.2 ROOT-15..34 (his 28 Dec 2026 04:32 and 04:36 words). A server guard, not a website feature, so no footer or pricing line.", "code": [{"file": "docs/cursor-work/sql/E287_ssh_watch_alerts.sql", "must": "create or replace function public.ssh_watch_note287"}, {"file": "server/rust/sshwatch_glue.rs", "must": "pub async fn watch_loop"}, {"file": "server/rust/sshwatch_core.rs", "must": "pub const SSHD_PROGRAMS"}]},
   {
    "id": "k11-2-signed-doors",
    "name": "Every awam answer signed Ed25519 AND ML-DSA-65 and checked by the Rust WASM kernel: the 59 session doors with the HMAC and the SHA-256 + SHA-512 seal, the 13 public doors over the browser nonce",

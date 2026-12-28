@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs wimse2_core.rs wimse2_glue.rs wimse2_http.rs";; wimse2) echo "merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_http.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -120,6 +120,8 @@ case " $MODS " in *" attvault "*) for need in ansign dnsauth; do case " $MODS " 
 # trustx (K11.2 E284 writer, his 28 Dec 2026 02:54 word): receipts and heads are signed with the answer keys (ansign); the domain watch reads CAA, the served
 # chain and the Let's Encrypt profiles with the techwatch code (techwatch_core, techwatch_glue).
 case " $MODS " in *" trustx "*) for need in ansign techwatch wtrpc; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module trustx needs module $need; install both"; exit 2;; esac; done;; esac
+# sshwatch (K11.2 ROOT-15, his 28 Dec 2026 04:32 and 04:36 words): the alerts are signed with the answer keys (ansign) and mailed through mail_core (dnsauth).
+case " $MODS " in *" sshwatch "*) for need in ansign dnsauth; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module sshwatch needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" techwatch "*) for need in ansign dnsauth security attvault; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module techwatch needs module $need; install both"; exit 2;; esac; done;; esac
 # vaultwit V14-8 (his 26 Dec 2026 05:36 word, SQL E282): the witness doors use the witness login (orghead_glue) and the two-signature check (orghead_sig).
 case " $MODS " in *" vaultwit "*) for need in orghead attvault; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module vaultwit needs module $need; install both"; exit 2;; esac; done;; esac
@@ -368,6 +370,15 @@ CFG={
              ('    tokio::spawn(start_safety_worker());\n',
               '    tokio::spawn(start_safety_worker());\n    // K11.2 K2-24 + K2-17: the technology watch (TECHWATCH=off stops it)\n    tokio::spawn(techwatch_glue::watch_loop());\n',
               'main: technology watch loop', 'techwatch_glue::watch_loop')
+           ]},
+ # sshwatch (K11.2 ROOT-15, his 28 Dec 2026 04:32 and 04:36 words "security@anexomail.com main server ek second main email ker dai ga alert send ker dai ga ip ke saath
+ # aur countries" and "5 LAYER SECURITY"): no browser door (procs empty); one Tokio loop every 15 s: trusted sshd journal lines, whois place, the kernel guard,
+ # SQL E287 decides bans (layers 2 and 3) and makes the alert texts, the engine puts the bans into nftables and mails signed alerts to security@. SSHWATCH=off stops it.
+ "sshwatch": {"public": False, "label": "sshwatch", "procs": [],
+           "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // K11.2 ROOT-15: the sign-in watch (SSHWATCH=off stops it)\n    tokio::spawn(sshwatch_glue::watch_loop());\n',
+              'main: sign-in watch loop', 'sshwatch_glue::watch_loop')
            ]},
  # trustx (K11.2 E284 writer, his 28 Dec 2026 02:54 word "3b.2 E284 Rust writer ... ONE GO MAIN"): no browser door (procs empty); one Tokio loop: the receipt
  # worker behind the ansign hook (both roads), signed heads every 5 minutes, the domain watch every 30 minutes; TRUST_WRITER=off stops it.

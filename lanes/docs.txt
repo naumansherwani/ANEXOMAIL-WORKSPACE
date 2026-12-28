@@ -1486,6 +1486,7 @@ docs/cursor-work/sql-src/E283_attach_vault_direct_move.sql
 docs/cursor-work/sql-src/E284_trust_package_business_pro_up.sql
 docs/cursor-work/sql-src/E285_founder_mail_clean_folders.sql
 docs/cursor-work/sql-src/E286_wimse_workload_mesh.sql
+docs/cursor-work/sql-src/E287_ssh_watch_alerts.sql
 docs/glitch-whatsapp.md
 docs/package-feature-map.md
 docs/polar-products.md

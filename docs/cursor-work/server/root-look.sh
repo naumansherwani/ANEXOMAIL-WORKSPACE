@@ -26,12 +26,16 @@ echo "== 5 sign-in to the server"
 if command -v sshd >/dev/null 2>&1; then sshd -T 2>/dev/null | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication) ' | sed 's/^/   /'; fi
 echo "   members of sudo: $(getent group sudo 2>/dev/null | cut -d: -f4)"
 echo "   keys for root: $(grep -cE '^[[:space:]]*(ssh-ed25519|ssh-rsa|ecdsa-sha2-|sk-)' /root/.ssh/authorized_keys 2>/dev/null || echo 0)"
-sshlog() { local o; o="$(journalctl -t sshd -t sshd-session -t sshd-auth --since "-30d" -q -o cat 2>/dev/null)"; if [ -n "$o" ]; then printf '%s\n' "$o"; else cat /var/log/auth.log.1 /var/log/auth.log 2>/dev/null; fi; }
-SL="$(sshlog)"
-L="$(printf '%s\n' "$SL" | grep -oE 'Accepted (publickey|password|keyboard-interactive/pam) for root')"
+# sshlog DAYS: the sign-in lines, each ONCE, only from the real sshd program (journald's trusted program path; any local user can write a line NAMED
+# "sshd" with logger). Fallbacks: the program name, then the log files with their prefix removed.
+sshlog() { local o d="${1:-30}"; o="$(journalctl _EXE=/usr/sbin/sshd _EXE=/usr/lib/openssh/sshd-session _EXE=/usr/lib/openssh/sshd-auth --since "-${d}d" -q -o cat 2>/dev/null)"
+  [ -n "$o" ] || o="$(journalctl _COMM=sshd _COMM=sshd-session _COMM=sshd-auth --since "-${d}d" -q -o cat 2>/dev/null)"
+  if [ -n "$o" ]; then printf '%s\n' "$o"; else cat /var/log/auth.log.1 /var/log/auth.log 2>/dev/null | sed -nE 's/^[^]]*sshd(-session|-auth)?\[[0-9]+\]: //p'; fi; }
+SL="$(sshlog 30)"
+L="$(printf '%s\n' "$SL" | grep -oE '^Accepted (publickey|password|keyboard-interactive/pam) for root')"
 echo "   root sign-ins in 30 days: with a key $(printf '%s\n' "$L" | grep -c publickey), with a password $(printf '%s\n' "$L" | grep -cE 'password|keyboard'); last: $(printf '%s\n' "$L" | grep . | tail -1 | awk '{print $2}')"
-echo "   failed password tries in 30 days (each counted once): on root $(printf '%s\n' "$SL" | grep -c 'Failed password for root'), on every name $(printf '%s\n' "$SL" | grep -c 'Failed password')"
-echo "   good root sign-ins came from $(printf '%s\n' "$SL" | grep -oE 'Accepted [a-z/-]+ for root from [0-9a-fA-F.:]+' | awk '{print $NF}' | sort -u | grep -c .) address(es); addresses with 20 or more failed tries: $(printf '%s\n' "$SL" | grep 'Failed password' | grep -oE 'from [0-9a-fA-F.:]+' | sort | uniq -c | awk '$1>=20' | grep -c .)"
+echo "   failed password tries in 30 days (each counted once): on root $(printf '%s\n' "$SL" | grep -c '^Failed password for root'), on every name $(printf '%s\n' "$SL" | grep -c '^Failed password')"
+echo "   good root sign-ins came from $(printf '%s\n' "$SL" | grep -oE '^Accepted [a-z/-]+ for root from [0-9a-fA-F.:]+' | awk '{print $NF}' | sort -u | grep -c .) address(es); addresses with 20 or more failed tries: $(printf '%s\n' "$SL" | grep 'Failed password' | grep -oE 'from [0-9a-fA-F.:]+' | sort | uniq -c | awk '$1>=20' | grep -c .)"
 echo "   sign-in guard (ROOT-12): $(nft list table inet anexo_guard >/dev/null 2>&1 && echo "on, dropped so far $(nft list table inet anexo_guard 2>/dev/null | grep -oE 'counter packets [0-9]+' | awk '{n+=$3} END{print n+0}') packets" || echo off)"
 echo "== 6 what the main engine touches (for moving it off root, ROOT-5): open files by folder, listening ports"
 P="$(pgrep -x anexomail-rust 2>/dev/null | head -1)"
