@@ -120,7 +120,7 @@ $s0016$;
   execute $s0017$do $sw$ declare t text; begin
   -- first install only: an old "off" that never stopped anything must not suddenly stop the customers' CRM
   if not exists (select 1 from pg_trigger where tgname = 'crm_pause87') then
-    update public.org_switches set value = 'true'::jsonb, updated_at = now() where key = 'crm_writes_enabled' and value #>> '{}' is distinct from 'true';
+    update public.org_switches set value = 'true'::jsonb where key = 'crm_writes_enabled' and value #>> '{}' is distinct from 'true';   -- names no other column: an old table shape may lack updated_at
   end if;
   -- the switch table has row security (E224 policy only for service_role); if it is owned by another role, the role that installs AD87 (the owner of the doors below) could
   -- neither read nor write it and the switch would always look on (found by his 28 Dec 2026 09:23 Supabase editor run: 'the switch is off'): give that role its own policy
@@ -157,27 +157,61 @@ $s0019$;
   execute $s0020$create or replace function cp.hub_deck_switch87(p_key text) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
   select coalesce((select case when jsonb_typeof(s.value) = 'object' then s.value ->> 'enabled' else s.value #>> '{}' end = 'true' from public.org_switches s where s.key = p_key), true) $$
 $s0020$;
-  execute $s0021$create or replace function cp.hub_deck_nomoney87(j jsonb) returns jsonb language sql immutable set search_path = pg_catalog, cp as $$
+  execute $s0021$-- WRITE ONE SWITCH, WHATEVER SHAPE THE TABLE HAS (found 28 Dec 2026 10:05 by his Supabase editor run: "a field has the wrong shape". On his database org_switches is an
+-- OLDER table (E231 18b) that keeps an old column NOT NULL, so a new row with only key, value and updated_at was refused). The row is updated by key; when none exists the
+-- insert fills every NOT NULL column that has no default from the table's own catalog: an old name column gets the key, an old on/off column gets the value, any other gets
+-- a neutral value of its own type. updated_at is set only where the column exists. Nothing is guessed from outside the catalog.
+create or replace function cp.hub_deck_switch_set87(p_key text, p_val jsonb) returns void language plpgsql security definer set search_path = pg_catalog, public, extensions as $$
+declare c record; cols text := 'key, value'; vals text := '$1, $2'; has_upd boolean; e text; k int;
+begin
+  if p_key !~ '^[a-z_]{3,40}$' or jsonb_typeof(p_val) is distinct from 'boolean' then raise exception 'a switch is a name and true or false' using errcode = '22023'; end if;
+  has_upd := exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'org_switches' and column_name = 'updated_at');
+  execute 'update public.org_switches set value = $2' || case when has_upd then ', updated_at = now()' else '' end || ' where key = $1' using p_key, p_val;
+  get diagnostics k = row_count;   -- EXECUTE never sets FOUND, so the row count decides
+  if k > 0 then return; end if;
+  if has_upd then cols := cols || ', updated_at'; vals := vals || ', now()'; end if;
+  for c in select a.attname, format_type(a.atttypid, a.atttypmod) as ty, t.typcategory as cat
+             from pg_attribute a join pg_type t on t.oid = a.atttypid
+            where a.attrelid = 'public.org_switches'::regclass and a.attnum > 0 and not a.attisdropped and a.attnotnull and a.attidentity = '' and a.attgenerated = ''
+              and not a.atthasdef and a.attname not in ('key', 'value', 'updated_at') order by a.attnum loop
+    e := case
+      when c.attname in ('name', 'switch', 'switch_key', 'code', 'flag') and c.cat = 'S' then '$1'
+      when c.attname in ('enabled', 'is_enabled', 'on', 'state', 'val', 'setting') and c.ty = 'boolean' then '($2 #>> ''{}'')::boolean'
+      when c.attname in ('enabled', 'is_enabled', 'on', 'state', 'val', 'setting') and c.cat = 'S' then '($2 #>> ''{}'')'
+      when c.ty in ('jsonb', 'json') then '$2::' || c.ty
+      when c.ty = 'uuid' then 'gen_random_uuid()'
+      when c.ty = 'boolean' then '($2 #>> ''{}'')::boolean'
+      when c.cat = 'S' then '$1'
+      when c.cat = 'N' then '0'
+      when c.cat = 'D' then 'now()'
+      else null end;
+    if e is null then raise exception 'org_switches has a required column % (%) this door cannot fill', c.attname, c.ty using errcode = '22023'; end if;
+    cols := cols || ', ' || quote_ident(c.attname); vals := vals || ', ' || e || '::' || c.ty;
+  end loop;
+  execute format('insert into public.org_switches (%s) values (%s)', cols, vals) using p_key, p_val;
+end $$
+$s0021$;
+  execute $s0022$create or replace function cp.hub_deck_nomoney87(j jsonb) returns jsonb language sql immutable set search_path = pg_catalog, cp as $$
   select case jsonb_typeof(j)
     when 'object' then (select coalesce(jsonb_object_agg(e.key, cp.hub_deck_nomoney87(e.value)), '{}'::jsonb) from jsonb_each(j) e
                         where e.key !~* '(amount|price|_gbp|(^|_)(mrr|arr)($|_)|revenue|payment|refund|iban|card|polar|pipeline_value)')   -- no-money-gate-ok: this line refuses the word
     when 'array' then (select coalesce(jsonb_agg(cp.hub_deck_nomoney87(a.value) order by a.o), '[]'::jsonb) from jsonb_array_elements(j) with ordinality a(value, o))
     else j end $$
-$s0021$;
-  execute $s0022$create or replace function cp.hub_deck_uuid87(p jsonb, k text) returns uuid language plpgsql immutable set search_path = pg_catalog as $$
+$s0022$;
+  execute $s0023$create or replace function cp.hub_deck_uuid87(p jsonb, k text) returns uuid language plpgsql immutable set search_path = pg_catalog as $$
 begin
   if coalesce(p ->> k, '') !~ '^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$' then raise exception '% is required', k using errcode = '22023'; end if;
   return (p ->> k)::uuid;
 end $$
-$s0022$;
-  execute $s0023$create or replace function cp.hub_deck_text87(p jsonb, k text, lo int, hi int) returns text language plpgsql immutable set search_path = pg_catalog as $$
+$s0023$;
+  execute $s0024$create or replace function cp.hub_deck_text87(p jsonb, k text, lo int, hi int) returns text language plpgsql immutable set search_path = pg_catalog as $$
 declare v text := btrim(coalesce(p ->> k, ''));
 begin
   if char_length(v) < lo or char_length(v) > hi then raise exception '% needs % to % characters', k, lo, hi using errcode = '22023'; end if;
   return nullif(v, '');
 end $$
-$s0023$;
-  execute $s0024$-- 3) THE READ DOOR ---------------------------------------------------------------------------------------------------------------------------------------------------------
+$s0024$;
+  execute $s0025$-- 3) THE READ DOOR ---------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function cp.hub_deck_read(p_door text) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public, extensions set statement_timeout = '6s' as $$
 declare a jsonb; b jsonb; o jsonb; miss text;
@@ -222,8 +256,8 @@ begin
   end;
   return jsonb_build_object('door', p_door, 'connected', true, 'as_of', now(), 'data', cp.hub_deck_nomoney87(coalesce(o, '{}'::jsonb)));
 end $$
-$s0024$;
-  execute $s0025$-- 4) THE WRITE DOOR: closed list, one transaction, one record line, a request id that never runs twice. A refusal is an answer, never a half change -------------------------
+$s0025$;
+  execute $s0026$-- 4) THE WRITE DOOR: closed list, one transaction, one record line, a request id that never runs twice. A refusal is an answer, never a half change -------------------------
 create or replace function cp.hub_deck_write(p_employee text, p_door text, p_args jsonb, p_request uuid, p_dry boolean default false) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public, extensions set statement_timeout = '7s' as $$
 declare h text; old cp.hub_deck_ledger87%rowtype; o jsonb; v uuid; subj text; t text; n int; w text; why text;
@@ -248,13 +282,11 @@ begin
       if o is null then raise exception 'no such reply' using errcode = '22023'; end if;
     when 'crm/toggle' then
       if jsonb_typeof(p_args -> 'crm_writes_enabled') is distinct from 'boolean' then raise exception 'crm_writes_enabled must be true or false' using errcode = '22023'; end if;
-      update public.org_switches set value = p_args -> 'crm_writes_enabled', updated_at = now() where key = 'crm_writes_enabled';
-      if not found then insert into public.org_switches (key, value, updated_at) values ('crm_writes_enabled', p_args -> 'crm_writes_enabled', now()); end if;
+      perform cp.hub_deck_switch_set87('crm_writes_enabled', p_args -> 'crm_writes_enabled');
       subj := p_args ->> 'crm_writes_enabled'; o := jsonb_build_object('ok', true, 'crm_writes_enabled', p_args -> 'crm_writes_enabled');
     when 'org/kill-switch' then
       if jsonb_typeof(p_args -> 'org_writes_enabled') = 'boolean' and not p_args ? 'organisation_id' then
-        update public.org_switches set value = p_args -> 'org_writes_enabled', updated_at = now() where key = 'org_writes_enabled';
-        if not found then insert into public.org_switches (key, value, updated_at) values ('org_writes_enabled', p_args -> 'org_writes_enabled', now()); end if;
+        perform cp.hub_deck_switch_set87('org_writes_enabled', p_args -> 'org_writes_enabled');
         subj := 'all companies'; w := p_args ->> 'org_writes_enabled'; perform public.org_chain_append('hub', case when w = 'true' then 'global.writes.enable' else 'global.writes.disable' end, null, null, null);
       elsif jsonb_typeof(p_args -> 'writes_enabled') = 'boolean' then
         v := cp.hub_deck_uuid87(p_args, 'organisation_id');
@@ -364,8 +396,8 @@ begin
   perform set_config('anexo.ad87_door', '', true);
   return jsonb_build_object('ok', true, 'door', p_door, 'result', o);
 end $$
-$s0025$;
-  execute $s0026$-- 5) VERIFY, DRIFT CENSUS, DDL GUARD ---------------------------------------------------------------------------------------------------------------------------------------
+$s0026$;
+  execute $s0027$-- 5) VERIFY, DRIFT CENSUS, DDL GUARD ---------------------------------------------------------------------------------------------------------------------------------------
 create or replace function cp.hub_deck_verify87() returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare l cp.hub_deck_ledger87%rowtype; p256 text := repeat('0', 64); p512 text := repeat('0', 128); n bigint := 0; t text;
 begin
@@ -377,8 +409,8 @@ begin
   end loop;
   return jsonb_build_object('ok', true, 'lines', n, 'head256', p256);
 end $$
-$s0026$;
-  execute $s0027$create or replace function cp.hub_deck_drift87() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
+$s0027$;
+  execute $s0028$create or replace function cp.hub_deck_drift87() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
   select 'doors_not_24' where (select count(*) from cp.hub_deck_door87) <> 24 or (select count(*) from cp.hub_deck_door87 where kind = 'read') <> 9
   union all select 'wall_off:' || t.tgrelid::regclass from pg_trigger t where t.tgname in ('deck_wall87','deck_empty87') and t.tgenabled <> 'A'
   union all select 'wall_missing' where (select count(*) from pg_trigger where tgname in ('deck_wall87','deck_empty87')) <> 4
@@ -387,8 +419,8 @@ $s0026$;
   union all select 'crm_switch_not_real:' || c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname in ('crm_deals','crm_leads') and not exists (select 1 from pg_trigger t where t.tgrelid = c.oid and t.tgname = 'crm_pause87' and t.tgenabled <> 'D')
   union all select 'company_switch_not_real' where not exists (select 1 from pg_attribute where attrelid = 'public.organisations'::regclass and attname = 'writes_enabled' and not attisdropped)
   union all select 'record_broken' where not (cp.hub_deck_verify87() ->> 'ok')::boolean $$
-$s0027$;
-  execute $s0028$create or replace function cp.hub_deck_guard87() returns event_trigger language plpgsql set search_path = pg_catalog, public as $$
+$s0028$;
+  execute $s0029$create or replace function cp.hub_deck_guard87() returns event_trigger language plpgsql set search_path = pg_catalog, public as $$
 declare r record;
 begin
   if coalesce(current_setting('anexo.ad87_install', true), '') = 'on' then return; end if;
@@ -400,8 +432,8 @@ begin
   for r in select * from pg_event_trigger_ddl_commands() loop
     if r.object_identity ~ '^cp\.hub_deck' then raise exception 'AD87 guard: % changes only with its install', r.object_identity using errcode = 'P0A87'; end if; end loop;
 end $$
-$s0028$;
-  execute $s0029$-- 6) RIGHTS, after the last function, through the retry helper: cp_lookup runs the two doors and the verifier, nothing else ----------------------------------------------------
+$s0029$;
+  execute $s0030$-- 6) RIGHTS, after the last function, through the retry helper: cp_lookup runs the two doors and the verifier, nothing else ----------------------------------------------------
 do $r$ declare f record; t text; begin
   foreach t in array array['hub_deck_door87','hub_deck_ledger87'] loop
     perform pg_temp.ad87_ddl(format('revoke all on table cp.%I from public', t));
@@ -418,24 +450,24 @@ do $r$ declare f record; t text; begin
     end if;
   end loop;
 end $r$
-$s0029$;
-  execute $s0030$do $e$ begin
+$s0030$;
+  execute $s0031$do $e$ begin
   if exists (select 1 from pg_event_trigger where evtname = 'hub_deck_ddl87') then execute 'drop event trigger hub_deck_ddl87'; end if;
   execute 'create event trigger hub_deck_ddl87 on ddl_command_end when tag in (''ALTER TABLE'',''CREATE FUNCTION'',''ALTER FUNCTION'',''CREATE TRIGGER'',''CREATE POLICY'',''ALTER POLICY'',''GRANT'',''REVOKE'') execute function cp.hub_deck_guard87()';
   if not exists (select 1 from pg_event_trigger where evtname = 'hub_deck_drop87') then execute 'create event trigger hub_deck_drop87 on sql_drop execute function cp.hub_deck_guard87()'; end if;
   execute 'alter event trigger hub_deck_ddl87 enable always'; execute 'alter event trigger hub_deck_drop87 enable always';
 exception when insufficient_privilege then raise notice 'AD87: no right for an event trigger here; the CHECK file shows it'; end $e$
-$s0030$;
-  execute $s0031$-- 7) SELFTEST with refusals; the data part is rolled back -----------------------------------------------------------------------------------------------------------------
-create or replace function pg_temp.ad87_ok(b boolean, m text) returns void language plpgsql as $$ begin if b is not true then raise exception 'AD87 selftest failed: %', m; end if; end $$
 $s0031$;
-  execute $s0032$create or replace function pg_temp.ad87_no(q text, m text) returns void language plpgsql as $$
+  execute $s0032$-- 7) SELFTEST with refusals; the data part is rolled back -----------------------------------------------------------------------------------------------------------------
+create or replace function pg_temp.ad87_ok(b boolean, m text) returns void language plpgsql as $$ begin if b is not true then raise exception 'AD87 selftest failed: %', m; end if; end $$
+$s0032$;
+  execute $s0033$create or replace function pg_temp.ad87_no(q text, m text) returns void language plpgsql as $$
 begin
   begin execute q; exception when others then return; end;
   raise exception 'AD87 selftest failed: not refused: %', m;
 end $$
-$s0032$;
-  execute $s0033$do $s$
+$s0033$;
+  execute $s0034$do $s$
 declare d record; j jsonb; n int := 0; r uuid := gen_random_uuid(); w jsonb;
 begin
   perform pg_temp.ad87_ok((select count(*) from cp.hub_deck_door87) = 24 and (select count(*) from cp.hub_deck_door87 where kind = 'read') = 9, 'twenty four doors, nine read');
@@ -474,19 +506,19 @@ begin
   exception when sqlstate 'P0A8A' then null; end;
   raise notice 'AD87 ALL RULES PASSED (% read doors, write part with refusals, ROLLBACK)', n;
 end $s$
-$s0033$;
-  execute $s0034$-- 8) INSTALL LINE on the E225 ledger (once per body) -------------------------------------------------------------------------------------------------------------------------
+$s0034$;
+  execute $s0035$-- 8) INSTALL LINE on the E225 ledger (once per body) -------------------------------------------------------------------------------------------------------------------------
 do $i$ declare h text; begin
   select encode(sha512(convert_to(string_agg(p.proname || p.prosrc, E'\n' order by p.proname), 'UTF8')), 'hex') into h from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname ~ '^hub_deck';
   if to_regprocedure('public.org_ledger_append(text,jsonb)') is not null then
     begin perform public.org_ledger_append('install.AD87', jsonb_build_object('body512', h)); exception when others then raise notice 'AD87: install line on the E225 ledger skipped: %', sqlerrm; end;
   end if;
 end $i$
-$s0034$;
-  execute $s0035$select set_config('anexo.ad87_install', 'off', false)
 $s0035$;
-  execute $s0036$set check_function_bodies = on
+  execute $s0036$select set_config('anexo.ad87_install', 'off', false)
 $s0036$;
+  execute $s0037$set check_function_bodies = on
+$s0037$;
 end
 $one_ad87$;
 select 'AD87 installed in one statement' as result;

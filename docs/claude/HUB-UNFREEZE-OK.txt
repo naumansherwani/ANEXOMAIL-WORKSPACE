@@ -184,3 +184,4 @@ founder-web/src/desk/modules/admin-desk/deliverability/meta.ts | 28 Dec 2026 | H
 founder-web/src/desk/modules/company/alerts/meta.ts | 28 Dec 2026 | HIS WORD: "HUB LOGIN HAI LIVE PAGE MAIN DEKHO JAHAN JAHAN PE DESK KA WORD HAI USE KO ROOT SE KHATHAM KERO"
 founder-web/src/desk/modules/company/systems/meta.ts | 28 Dec 2026 | HIS WORD: "HUB LOGIN HAI LIVE PAGE MAIN DEKHO JAHAN JAHAN PE DESK KA WORD HAI USE KO ROOT SE KHATHAM KERO"
 founder-web/src/desk/modules/workspace/inboxes/meta.ts | 28 Dec 2026 | HIS WORD: "HUB LOGIN HAI LIVE PAGE MAIN DEKHO JAHAN JAHAN PE DESK KA WORD HAI USE KO ROOT SE KHATHAM KERO"
+docs/claude/anexomail-command-center/admin-desk/sql/AD87.sql | 28 Dec 2026 | HIS WORD: "SQL FAILED HAI AD 87 SIRF YEH FAILED HAI SUPABASE MAIN EDITOR MAIN FIX KERO"

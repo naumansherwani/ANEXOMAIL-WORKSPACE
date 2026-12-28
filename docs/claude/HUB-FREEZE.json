@@ -466,9 +466,10 @@
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD86-check.sql": "bdb1ff1d4aa3d2e06f701d253fbc992fcc8abbb81fe7fb1cbf23da220418362c",
   "founder-web/src/desk/desk_keycopy_mailbox.test.tsx": "c44618ad109e519212d847d01335b30dae3d02e2341225598ed904769ea66d4b",
   "docs/claude/anexomail-command-center/admin-desk/server/src/deck.rs": "b38725e37d6134f222513ad96770be8713d9facf2e4c68ebd40961291498d477",
-  "docs/claude/anexomail-command-center/admin-desk/sql/AD87.sql": "1ec762dc5dae835f98c49153ca8460b08de060f7c7883e325bfb84fefbb28353",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD87.sql": "73e6330c7d97e293e1ebf0cfda6cef0cfa7926e51295e57205a3bab67c72a87d",
   "docs/claude/anexomail-command-center/admin-desk/sql/AD88.sql": "49ec02c38760b386e56ff0ae8e005c79eea887a4238aef55ef8fac74b4c450e7",
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD87-check.sql": "750e02088489042a6737b0a9c5cf180dbc31fbf8ac9ab6a45a03b077249099cb",
-  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD88-check.sql": "0e8dd31e987e4d703548100b56de5c16cddf370e5555acdd2be1b7f91c6cc2aa"
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD88-check.sql": "0e8dd31e987e4d703548100b56de5c16cddf370e5555acdd2be1b7f91c6cc2aa",
+  "founder-web/src/desk/desk_hub_words.ts": "30fc27b8b8ca2e155c3c28e67d9a33c819ea14269bc4a449af3f2b6ada89eb6b"
  }
 }
