@@ -1809,7 +1809,7 @@ docs/cursor-work/server/attvault-db-login.sh f2cd19a199dc099c
 docs/cursor-work/sql/E283_attach_vault_direct_move.sql 6f5c1b05c1ea2043
 docs/cursor-work/sql/CHECK_E283.sql bdc07690c1d80753
 founder-web/src/desk/desk_keycopy_mailbox.test.tsx c44618ad109e5192
-docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md 323a96a9d3ed5694
+docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md 223bcfc75976215a
 src/lib/about-words.test.ts 8f7bb3ceb78610c7
 docs/cursor-work/server/security-mailbox-on.sh 2063b31d3ce985e5
 docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md 1b480a5fc390c5d6
