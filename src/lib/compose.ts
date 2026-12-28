@@ -11,9 +11,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, ApiError } from "@/lib/api";
+import type { ApiError } from "@/lib/api";
 import { rpc } from "@/lib/rpc";
-import { isAiHost } from "@/lib/host";
 
 export type ComposeTone = "warm" | "direct" | "formal" | "short" | "apologetic";
 
@@ -271,51 +270,10 @@ export function useThreadInsights(threadId: string | undefined) {
 }
 
 /* ------------------------------------------------------------ Leo / Jimmy */
-
-export type LeoComposeTask =
-  | { task: "COMPOSE"; intent: string }
-  | { task: "REWRITE"; tone: ComposeTone }
-  | { task: "SUBJECT" }
-  | { task: "TRANSLATE"; language: string }
-  | { task: "COACH" };
-
-export type LeoComposeResult = {
-  reply: string;
-  subject?: string;
-  language?: string;
-  notes?: string[];
-};
-
-/** Draft coach / rewrite / subject / translate — all one Leo COMPOSE surface. */
-export function useLeoCompose() {
-  return useMutation<
-    LeoComposeResult,
-    ApiError,
-    LeoComposeTask & { body?: string; subject?: string; thread_id?: string; to?: string }
-  >({
-    mutationFn: (payload) =>
-      api<LeoComposeResult>("/api/leo/chat", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      }),
-  });
-}
-
-/** Feature 21 — Jimmy escalation (paid/business tier, Sherlock-audited draft). */
-export function useAskJimmy() {
-  return useMutation<
-    LeoComposeResult & { audited_by?: string },
-    ApiError,
-    { thread_id?: string; to?: string; subject?: string; body?: string; question?: string }
-  >({
-    // 24 Dec 2026: this is the ANEXOMAIL AI product (ai.anexomail.com, coming soon, its own phase); the awam site never calls it.
-    // The button is drawn only on the AI host already; this guard makes sure no awam page can reach the old route by any path.
-    mutationFn: (payload) =>
-      isAiHost()
-        ? api("/api/leo/escalate", { method: "POST", body: JSON.stringify(payload) })
-        : Promise.reject(new ApiError("Not available on this site.", 404, "not_on_this_site")),
-  });
-}
+// K11.3.D (his 25 Dec 2026 05:26 word "AI KO SAB SE PEHLE ALAG KER DO"): the Leo compose hooks are the AI product and live in src/lib/ai-compose.ts.
+// They are drawn only on the AI host (ComposeStudio leoUi = aiHost); the human site never reaches their road.
+export { useLeoCompose, useAskJimmy } from "@/lib/ai-compose";
+export type { LeoComposeTask, LeoComposeResult } from "@/lib/ai-compose";
 
 /* ------------------------------------------------------------- utilities */
 

@@ -44,7 +44,7 @@ function StoragePage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/admin/storage"
+          endpoint="admin.storage"
           skeleton={<StatSkeleton rows={5} />}
         >
           {(d) => (

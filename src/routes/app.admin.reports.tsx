@@ -58,7 +58,7 @@ function ReportsPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/admin/reports"
+            endpoint="admin.reports"
             skeleton={<StatSkeleton rows={4} />}
           >
             {(d) => (

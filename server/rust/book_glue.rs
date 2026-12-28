@@ -89,7 +89,7 @@ fn client_ip(headers: &HeaderMap) -> String {
 fn allowed(ip: &str, purpose: &str, limit: usize) -> bool {
     let m = THROTTLE.get_or_init(|| Mutex::new(c::Throttle::default()));
     match m.lock() {
-        Ok(mut t) => t.allow(&format!("{}|{}", purpose, ip), now_ms(), limit, WINDOW_MS),
+        Ok(mut t) => t.allow(&format!("{}|{}", purpose, crate::signx_core::net_key(ip)), now_ms(), limit, WINDOW_MS),
         Err(_) => true,
     }
 }

@@ -1314,6 +1314,7 @@ docs/claude/parked-may-2027/AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md
 docs/claude/proofs/00-FOUNDER-TECH-RULE.md
 docs/claude/proofs/Q1D-GMAIL-AUTH-RESULTS-16NOV.txt
 docs/claude/state/00-FOUNDER-TECH-RULE.md
+docs/claude/state/AI-MOVED-PATHS.json
 docs/claude/state/CADDY-REAL-VALIDATE.json
 docs/claude/state/CHECKLIST-GREEN.json
 docs/claude/state/HEARTBEAT.json
@@ -1325,6 +1326,7 @@ docs/claude/state/K11-3-B-LIST.json
 docs/claude/state/K11-3-BASE.json
 docs/claude/state/K11-3-C-LIST.json
 docs/claude/state/K11-3-OLD-ROAD.json
+docs/claude/state/K113D-ATTACK-RECEIPT.txt
 docs/claude/state/LV13-BENCH-IDS.json
 docs/claude/state/LV13-DEMO-V2-LINES.json
 docs/claude/state/LV13-FOOTER-CODE.json
@@ -1501,6 +1503,7 @@ docs/cursor-work/sql-src/E285_founder_mail_clean_folders.sql
 docs/cursor-work/sql-src/E286_wimse_workload_mesh.sql
 docs/cursor-work/sql-src/E287_ssh_watch_alerts.sql
 docs/cursor-work/sql-src/E288_founder_deck_doors.sql
+docs/cursor-work/sql-src/E289_platform_doors_walls.sql
 docs/glitch-whatsapp.md
 docs/package-feature-map.md
 docs/polar-products.md

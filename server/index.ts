@@ -166,6 +166,17 @@ app.use("/api/settings", (_req, res) => { res.status(410).json({ error: "moved_t
 void settingsRouter;
 app.use("/api/founder", founderSettingsRouter);
 
+// K11.3.D (his 28 Dec 2026 10:56 word "3b.3D Missing Rust darwaze"): these customer doors are answered only by the Rust engine now (platx, analytics, team,
+// faultx, SQL E289). The old routes answer 410 before their code runs; the founder views under /api/founder stay with the founder engine.
+const movedToRust = (what: string) => (_req: express.Request, res: express.Response) => { res.status(410).json({ error: "moved_to_rust", message: `${what} is answered by the Rust engine.` }); };
+app.use("/api/analytics", movedToRust("Analytics"));
+app.use("/api/admin", movedToRust("System health"));
+app.use("/api/perf", movedToRust("Speed"));
+app.use("/api/workspace/members", movedToRust("Members"));
+app.use("/api/workspace/teams", movedToRust("Teams"));
+app.use("/api/public/glitch/report", movedToRust("Page fault reports"));
+app.use("/api/public/glitch/trigger", movedToRust("Page fault reports"));
+app.use("/api/billing/checkout", movedToRust("Checkout status"));
 // Phase 24 Analytics Center (/api/analytics/*, /api/founder/analytics/overview) — Rust PRIMARY, yeh Bun fallback
 app.use("/api", analyticsRouter);
 app.use("/api/founder", founderAnalyticsRouter);

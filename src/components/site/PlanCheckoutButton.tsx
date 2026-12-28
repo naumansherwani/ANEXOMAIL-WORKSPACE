@@ -1,9 +1,8 @@
 /**
  * PlanCheckoutButton — Polar checkout with dual-path resilience.
  *
- * PRIMARY path:  POST /api/billing/intent        (signed-in user)
- *                POST /api/public/billing/guest-intent (guest)
- *                → Polar checkout URL → /checkout/done
+ * The checkout opens through the Rust engine only (K11.3.D): billing.intent (signed-in), billing.guestIntent (guest),
+ *                billing.changePlan (a plan change) → Polar checkout URL → /checkout/done
  *
  * FALLBACK path: if primary fails (502 / 503 / network) → user sees
  *                clear error + link to /plans so they can retry manually.
@@ -27,8 +26,8 @@ import { ExternalLink } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { api, ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { ApiError } from "@/lib/api";
+import { rpc } from "@/lib/rpc";
 import { warmKernel } from "@/lib/kernel/boot";
 
 /** HIS 20 Dec 2026 22:47 WORD: "CHECKOUT KO WEBTRANSPORT PE LE JAO". The checkout doors go to the Rust engine over WebTransport (the kernel
@@ -56,32 +55,22 @@ function productKey(planId: string, cycle: BillingCycle) {
  *
  * Throws on any failure; the caller shows the message.
  */
+export type CheckoutDoor = "billing.intent" | "billing.guestIntent" | "billing.changePlan";
+
 export async function openPolarCheckout({
   productKey: pk,
-  endpoint,
+  door,
   returnTo,
 }: {
   productKey: string;
-  endpoint: string;
+  door: CheckoutDoor;
   returnTo: string;
 }): Promise<void> {
   type CheckoutAnswer = { url?: string; guest_token?: string; ok?: boolean };
   const body = { product_key: pk, seats: 1, return_to: returnTo };
-  // B3 + B4 (20 Dec 2026, row 10 P7 AW-MIGRATE): opening a checkout goes to the Rust engine first; the old
-  // Bun route is asked only while the Rust door is not installed. B5 (21 Dec 2026): change-plan too.
-  // HIS 20 Dec 2026 22:47 WORD: checkout over WebTransport (see CHECKOUT_VIA_RUST).
-  const rustDoor = !CHECKOUT_VIA_RUST
-    ? null
-    : endpoint === "/api/billing/intent"
-      ? "billing.intent"
-      : endpoint === "/api/public/billing/guest-intent"
-        ? "billing.guestIntent"
-        : endpoint === "/api/billing/change-plan"
-          ? "billing.changePlan" /* B5 (21 Dec 2026): plan change on the Rust engine, Bun route only as fallback */
-          : null;
-  const result = rustDoor
-    ? await rpcOrRest<CheckoutAnswer>(rustDoor, { path: endpoint, method: "POST", body }, body)
-    : await api<CheckoutAnswer>(endpoint, { method: "POST", body: JSON.stringify(body) });
+  // K11.3.D: Rust only, over WebTransport (his 20 Dec 2026 22:47 word "CHECKOUT KO WEBTRANSPORT PE LE JAO"). The old Bun checkout routes are retired;
+  // the Polar engine, the products and the prices are untouched. A refusal of the engine is shown as it is, nothing is opened on another road.
+  const result = await rpc<CheckoutAnswer>(door, body);
 
   // change-plan changed the subscription in place — no checkout to open.
   if (result.ok && !result.url) {
@@ -202,12 +191,8 @@ export function CheckoutButton({
       // PRIMARY: /api/billing/intent (Brain :3100 → Polar API → checkout URL)
       // GUEST:   /api/public/billing/guest-intent
       // changePlan: /api/billing/change-plan (signed-in only)
-      const endpoint =
-        status === "signed-in"
-          ? changePlan
-            ? "/api/billing/change-plan"
-            : "/api/billing/intent"
-          : "/api/public/billing/guest-intent";
+      const door: CheckoutDoor =
+        status === "signed-in" ? (changePlan ? "billing.changePlan" : "billing.intent") : "billing.guestIntent";
 
       // Return-to (locked rule: personal → /dashboard, business unboarded → /onboarding, guest → /auth)
       const returnTo =
@@ -217,7 +202,7 @@ export function CheckoutButton({
             : workReturnTarget("/dashboard") /* F3 (his 17 Dec 2026 word): back to the working page he came from */
           : "/auth";
 
-      await openPolarCheckout({ productKey: pk, endpoint, returnTo });
+      await openPolarCheckout({ productKey: pk, door, returnTo });
       // Navigation has been started; if we are still here after 20s it did not
       // happen (blocked / cancelled) — free the button instead of spinning.
       resetTimer.current = window.setTimeout(() => setBusy(false), 20000);

@@ -209,9 +209,33 @@ impl Window {
         w.push(now_ms);
         self.hits.insert(key.to_string(), w);
         if self.hits.len() > 20_000 {
-            self.hits.clear();
+            self.prune(now_ms, window_ms, key);
         }
         false
+    }
+
+    /// K11.3.D (his 28 Dec 2026 11:35 word "HACKER KI TARAH KERO ... LOOPHOLE AUTOFIX KERO"): before, a flood of 20,000 new addresses emptied the whole
+    /// book, so an address that was already stopped, and the brake for everyone together, began again from zero. Now old lines go first, then the
+    /// addresses seen only once; whoever knocked more than once stays counted.
+    fn prune(&mut self, now_ms: u64, window_ms: u64, key: &str) {
+        self.hits.retain(|_, v| v.iter().any(|t| now_ms.saturating_sub(*t) < window_ms));
+        if self.hits.len() > 20_000 {
+            self.hits.retain(|k, v| v.len() > 1 || k == key);
+        }
+    }
+}
+
+/// The key of a brake for one visitor. One home or one server with IPv6 owns a whole /64 (18 billion billion addresses): counted one by one, every try
+/// came from a "new" address and no brake ever held. So an IPv6 visitor is his /64; an IPv4 visitor (also written as ::ffff:1.2.3.4) is his address.
+pub fn net_key(ip: &str) -> String {
+    let t = ip.trim();
+    match t.parse::<std::net::IpAddr>() {
+        Ok(std::net::IpAddr::V4(a)) => a.to_string(),
+        Ok(std::net::IpAddr::V6(a)) => match a.to_ipv4_mapped() {
+            Some(m) => m.to_string(),
+            None => { let s = a.segments(); format!("{:x}:{:x}:{:x}:{:x}::/64", s[0], s[1], s[2], s[3]) }
+        },
+        Err(_) => if t.is_empty() { "unknown".to_string() } else { t.chars().take(200).collect() },
     }
 }
 
@@ -345,6 +369,27 @@ mod tests {
         assert!(w.too_many("ip", 2000, 60_000, 5));
         assert!(!w.too_many("other", 2000, 60_000, 5));
         assert!(!w.too_many("ip", 1000 + 60_001, 60_000, 5));
+    }
+
+    #[test]
+    fn one_visitor_with_many_ipv6_addresses_is_one_visitor() {
+        assert_eq!(net_key("2001:db8:1:2:3:4:5:6"), net_key("2001:db8:1:2:ffff::1"));
+        assert_ne!(net_key("2001:db8:1:2::1"), net_key("2001:db8:1:3::1"));
+        assert_eq!((net_key("::ffff:203.0.113.9"), net_key(" 203.0.113.9 "), net_key("")), ("203.0.113.9".into(), "203.0.113.9".into(), "unknown".into()));
+        let mut w = Window::default();
+        let stopped = (0..5000u32).filter(|i| w.too_many(&net_key(&format!("2001:db8:1:2::{i:x}")), 1_000, 60_000, 20)).count();
+        assert_eq!(stopped, 4980);
+    }
+
+    #[test]
+    fn a_flood_of_new_addresses_never_frees_a_stopped_one() {
+        let mut w = Window::default();
+        for _ in 0..20 { w.too_many("bad", 1_000, 60_000, 20); w.too_many("all", 1_000, 60_000, 300); }
+        assert!(w.too_many("bad", 1_000, 60_000, 20));
+        for i in 0..60_000u32 { w.too_many(&format!("new{i}"), 1_001, 60_000, 20); }
+        assert!(w.too_many("bad", 1_002, 60_000, 20), "the stopped address stays stopped");
+        assert_eq!(w.hits["all"].len(), 20, "the brake for everyone keeps its count");
+        assert!(w.hits.len() <= 20_002, "the book stays small");
     }
 
     #[test]

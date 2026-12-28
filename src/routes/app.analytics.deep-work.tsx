@@ -45,7 +45,7 @@ function DeepWorkPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/analytics/deep-work"
+            endpoint="analytics.deepWork"
             skeleton={<StatSkeleton rows={5} />}
           >
             {(d) => (

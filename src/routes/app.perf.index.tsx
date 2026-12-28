@@ -44,7 +44,7 @@ function PerfOverviewPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/perf/dashboard"
+          endpoint="perf.dashboard"
           skeleton={<StatSkeleton rows={5} />}
         >
           {(d) => (

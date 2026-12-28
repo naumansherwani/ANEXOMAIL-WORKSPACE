@@ -73,7 +73,7 @@ fn not_available() -> Resp {
 
 pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     let ip = sc::client_ip_from_xff(headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).unwrap_or(""));
-    let ip_key = if ip.is_empty() { "unknown".to_string() } else { ip };
+    let ip_key = sc::net_key(&ip);
     match proc {
         "signx.policy" => data(json!({ "blocked_countries": sc::BLOCKED_COUNTRIES, "blocked_dials": sc::BLOCKED_DIALS })),
         "signx.token" => {

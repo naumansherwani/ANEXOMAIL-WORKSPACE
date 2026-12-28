@@ -11,7 +11,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { ApiError, api } from "@/lib/api";
+import type { ApiError } from "@/lib/api";
 import { rpc } from "@/lib/rpc";
 import type { InviteResult, SeatState, TeamRole, WorkMail } from "@/lib/team-report";
 
@@ -66,27 +66,9 @@ export type JoinResult = {
 
 export type MyInvitation = { token: string; org_name: string; role: TeamRole; invited_by: string; expires_at: string };
 
-/** Rust did not take the call (not installed / down / SQL missing) — only then the old route may answer. */
-function fallbackable(e: unknown): boolean {
-  if (!(e instanceof ApiError)) return false;
-  if ([501, 502, 503, 0].includes(e.status)) return true;
-  return e.status === 404 && (!e.code || e.code === "procedure_not_in_rust");
-}
-
-async function call<T>(
-  proc: string,
-  input: unknown,
-  rest: { path: string; method?: string; body?: unknown } | null,
-): Promise<T> {
-  try {
-    return await rpc<T>(proc, input);
-  } catch (e) {
-    if (!rest || !fallbackable(e)) throw e;
-    return api<T>(rest.path, {
-      method: rest.method ?? (rest.body ? "POST" : "GET"),
-      ...(rest.body ? { body: JSON.stringify(rest.body) } : {}),
-    });
-  }
+/** Rust only (K11.3.D): the old Bun workspace routes are retired. A refusal of the engine is shown as it is; no old road answers in its place. */
+async function call<T>(proc: string, input: unknown): Promise<T> {
+  return rpc<T>(proc, input);
 }
 
 export const ROLE_LABEL: Record<TeamRole, string> = {
@@ -101,7 +83,7 @@ export const ROLE_LABEL: Record<TeamRole, string> = {
 export function useMembers(orgId: string | undefined) {
   return useQuery<{ members: TeamMember[] }, ApiError>({
     queryKey: ["workspace", "members", orgId],
-    queryFn: () => call("team.members.list", { org_id: orgId }, { path: "/api/workspace/members" }),
+    queryFn: () => call("team.members.list", { org_id: orgId }),
     enabled: Boolean(orgId),
     retry: false,
   });
@@ -120,7 +102,7 @@ export function useSeats(orgId: string | undefined, enabled: boolean) {
 export function useInvitations(orgId: string | undefined, enabled: boolean) {
   return useQuery<{ invitations: TeamInvitation[] }, ApiError>({
     queryKey: ["workspace", "invitations", orgId],
-    queryFn: () => call("team.invites.list", { org_id: orgId }, null),
+    queryFn: () => call("team.invites.list", { org_id: orgId }),
     enabled: Boolean(orgId) && enabled,
     retry: false,
   });
@@ -136,12 +118,12 @@ export function useTeamMutations(orgId: string | undefined) {
   };
   const setRole = useMutation<unknown, ApiError, { id: string; role: TeamRole }>({
     mutationFn: ({ id, role }) =>
-      call("team.members.update", { org_id: orgId, id, role }, { path: `/api/workspace/members/${id}`, method: "PATCH", body: { role } }),
+      call("team.members.update", { org_id: orgId, id, role }),
     onSuccess: refresh,
   });
   const remove = useMutation<unknown, ApiError, string>({
     mutationFn: (id) =>
-      call("team.members.remove", { org_id: orgId, id }, { path: `/api/workspace/members/${id}`, method: "DELETE" }),
+      call("team.members.remove", { org_id: orgId, id }),
     onSuccess: refresh,
   });
   const invite = useMutation<
@@ -151,21 +133,17 @@ export function useTeamMutations(orgId: string | undefined) {
   >({
     // Rust or nothing: the old invite door is retired (it had no role check and no seat rule)
     mutationFn: ({ emails, role, mailbox, domain_id }) =>
-      call(
-        "team.invites.create",
-        { org_id: orgId, emails, role, ...(mailbox ? { mailbox } : {}), ...(domain_id ? { domain_id } : {}) },
-        null,
-      ),
+      call("team.invites.create", { org_id: orgId, emails, role, ...(mailbox ? { mailbox } : {}), ...(domain_id ? { domain_id } : {}) }),
     onSuccess: refresh,
   });
   const revoke = useMutation<unknown, ApiError, string>({
     mutationFn: (id) =>
-      call("team.invites.revoke", { org_id: orgId, id }, null),
+      call("team.invites.revoke", { org_id: orgId, id }),
     onSuccess: refresh,
   });
   const resend = useMutation<{ ok: boolean; sent: boolean }, ApiError, string>({
     // no old route can resend: Rust or nothing
-    mutationFn: (id) => call("team.invites.resend", { org_id: orgId, id }, null),
+    mutationFn: (id) => call("team.invites.resend", { org_id: orgId, id }),
     onSuccess: refresh,
   });
   return { setRole, remove, invite, revoke, resend };
@@ -176,7 +154,7 @@ export function useTeamMutations(orgId: string | undefined) {
 export function useTeams(orgId: string | undefined) {
   return useQuery<{ teams: Team[] }, ApiError>({
     queryKey: ["workspace", "teams", orgId],
-    queryFn: () => call("team.teams.list", { org_id: orgId }, { path: "/api/workspace/teams" }),
+    queryFn: () => call("team.teams.list", { org_id: orgId }),
     enabled: Boolean(orgId),
     retry: false,
   });
@@ -187,12 +165,12 @@ export function useTeamActions(orgId: string | undefined) {
   const refresh = () => void qc.invalidateQueries({ queryKey: ["workspace", "teams"] });
   const create = useMutation<unknown, ApiError, string>({
     mutationFn: (name) =>
-      call("team.teams.create", { org_id: orgId, name }, { path: "/api/workspace/teams", body: { name } }),
+      call("team.teams.create", { org_id: orgId, name }),
     onSuccess: refresh,
   });
   const remove = useMutation<unknown, ApiError, string>({
     mutationFn: (id) =>
-      call("team.teams.delete", { org_id: orgId, id }, { path: `/api/workspace/teams/${id}`, method: "DELETE" }),
+      call("team.teams.delete", { org_id: orgId, id }),
     onSuccess: refresh,
   });
   const setPeople = useMutation<
@@ -200,7 +178,7 @@ export function useTeamActions(orgId: string | undefined) {
     ApiError,
     { id: string; user_ids: string[] }
   >({
-    mutationFn: ({ id, user_ids }) => call("team.teams.setMembers", { org_id: orgId, id, user_ids }, null),
+    mutationFn: ({ id, user_ids }) => call("team.teams.setMembers", { org_id: orgId, id, user_ids }),
     onSuccess: refresh,
   });
   return { create, remove, setPeople };
@@ -209,7 +187,7 @@ export function useTeamActions(orgId: string | undefined) {
 export function useTeamPeople(orgId: string | undefined, teamId: string | null) {
   return useQuery<{ team_id: string; user_ids: string[] }, ApiError>({
     queryKey: ["workspace", "team-people", orgId, teamId],
-    queryFn: () => call("team.teams.members", { org_id: orgId, id: teamId }, null),
+    queryFn: () => call("team.teams.members", { org_id: orgId, id: teamId }),
     enabled: Boolean(orgId && teamId),
     retry: false,
   });

@@ -13,7 +13,7 @@
 
 import { ApiError, plainServerMessage, api, sessionToken } from "./api";
 import { kernelRpc, noteFetch } from "./kernel/boot";
-import { SignInRoadNotReady, engineHasAccountDoors, engineSignsK2, engineSignsMovein, engineSignsPrice, isAfterVerified, isK2PublicVerified, isK2Verified, isMoveinVerified, isPriceVerified, isVerifiedProcedure, rpcPublicVerified, rpcVerified, verificationNotTried } from "./answer-verify";
+import { SignInRoadNotReady, engineHasAccountDoors, engineSignsK2, engineSignsK3, engineSignsMovein, engineSignsPrice, isAfterVerified, isK2PublicVerified, isK2Verified, isK3PublicVerified, isK3Verified, isMoveinVerified, isPriceVerified, isVerifiedProcedure, rpcPublicVerified, rpcVerified, verificationNotTried } from "./answer-verify";
 import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, FALLBACKABLE_STATUSES, isMaxMode, mayFallBack } from "./max-mode";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -67,6 +67,23 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   // list with a session carries the four proofs; the same door before any session, and every public door, carries both signatures over the nonce.
   // An answer that arrived and failed its check is Data unavailable and a write is never repeated on another road; only when the check can not even be
   // tried (no kernel, no ticket, no key page, an older engine, the engine restarting) does the plain road below answer.
+  // K11.3.D: the K3 doors (the last ones that left the old Bun server) take the same two roads, gated by the key page "k3":1.
+  const k3s = isK3Verified(procedure), k3p = isK3PublicVerified(procedure);
+  if ((k3s || k3p) && (await engineSignsK3())) {
+    if (k3s && sessionToken.get()) {
+      try {
+        return await rpcVerified<T>(procedure, input);
+      } catch (e) {
+        if (!verificationNotTried(e)) throw e;
+      }
+    } else {
+      try {
+        return await rpcPublicVerified<T>(procedure, input);
+      } catch (e) {
+        if (!(e instanceof SignInRoadNotReady)) throw e;
+      }
+    }
+  }
   if (isK2Verified(procedure) && sessionToken.get() && (await engineSignsK2())) {
     try {
       return await rpcVerified<T>(procedure, input);
@@ -150,22 +167,6 @@ export async function rpcOrRest<T>(
   }
 }
 
-/** Kaunsi side live hai — founder diagnostics ke liye (/pages). */
-export async function stackHealth(): Promise<{
-  legacy: "up" | "down";
-  rust: "up" | "down";
-}> {
-  const ping = async (path: string) => {
-    try {
-      const r = await fetch(`${BASE}${path}`, { method: "GET" });
-      return r.status > 0 ? ("up" as const) : ("down" as const);
-    } catch {
-      return "down" as const;
-    }
-  };
-  const [legacy, rust] = await Promise.all([ping("/api/health"), ping("/rpc/health")]);
-  return { legacy, rust };
-}
 
 function safeParse(text: string): unknown {
   try {

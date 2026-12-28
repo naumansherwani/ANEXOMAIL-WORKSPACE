@@ -4,7 +4,7 @@ import { checkoutReturnOk } from "@/lib/return-context";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/site/BrandMark";
 import { reportGlitch } from "@/lib/telemetry";
-import { api, ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { rpc } from "@/lib/rpc";
 import { isLate, LATE_BODY, LATE_HEADING, LATE_MAILTO, POLL_MS, pollStep, type SettleAnswer } from "@/lib/checkout-late"; // G11
 import { useAuth } from "@/lib/auth";
@@ -77,7 +77,8 @@ function CheckoutDonePage() {
     let attempts = 0;
     const verify = async () => {
       try {
-        const data = await api<{ status: string }>(`/api/billing/checkout/${checkoutId}`);
+        // K11.3.D: the Rust door billing.checkoutStatus (signed, both signatures over the nonce; a closed list of states); the old route is retired
+        const data = await rpc<{ status: string }>("billing.checkoutStatus", { checkout_id: checkoutId });
         if (cancelled) return;
         setDetail(data.status);
         if (polarPaid(data.status)) {

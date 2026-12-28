@@ -268,6 +268,10 @@ docs/cursor-work/server/integrity-purge/anexomail-integrity-purge.timer
 docs/cursor-work/server/integrity-purge/install.sh
 docs/cursor-work/server/isolation-look.sh
 docs/cursor-work/server/jwt-life-probe.sh
+docs/cursor-work/server/k113-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/k113-attack/newdoors.py
+docs/cursor-work/server/k113-attack/run.sh
+docs/cursor-work/server/k113-attack/standin.py
 docs/cursor-work/server/k113-census.py
 docs/cursor-work/server/kernel-check.sh
 docs/cursor-work/server/kp2-audit.sh
@@ -640,6 +644,7 @@ docs/cursor-work/sql/CHECK_E285.sql
 docs/cursor-work/sql/CHECK_E286.sql
 docs/cursor-work/sql/CHECK_E287.sql
 docs/cursor-work/sql/CHECK_E288.sql
+docs/cursor-work/sql/CHECK_E289.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -795,6 +800,7 @@ docs/cursor-work/sql/E283_attach_vault_direct_move.sql
 docs/cursor-work/sql/E284_trust_package_business_pro_up.sql
 docs/cursor-work/sql/E286_wimse_workload_mesh.sql
 docs/cursor-work/sql/E287_ssh_watch_alerts.sql
+docs/cursor-work/sql/E289_platform_doors_walls.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
@@ -1179,6 +1185,8 @@ server/rust/evidence_core.rs
 server/rust/evidence_glue.rs
 server/rust/export_core.rs
 server/rust/export_glue.rs
+server/rust/faultx_core.rs
+server/rust/faultx_glue.rs
 server/rust/filex_core.rs
 server/rust/filex_glue.rs
 server/rust/ics_core.rs
@@ -1232,6 +1240,8 @@ server/rust/perfq_core.rs
 server/rust/perfq_glue.rs
 server/rust/photox_core.rs
 server/rust/photox_glue.rs
+server/rust/platx_core.rs
+server/rust/platx_glue.rs
 server/rust/polar-payment/00-FOUNDER-TECH-RULE.md
 server/rust/polar-payment/Cargo.toml
 server/rust/polar-payment/activate.rs
@@ -1754,7 +1764,10 @@ src/lib/account-sessions-pure.ts
 src/lib/admin-center.ts
 src/lib/ai-automation.ts
 src/lib/ai-billing.ts
+src/lib/ai-compose.ts
 src/lib/ai-credits.ts
+src/lib/ai-leo-actions.test.ts
+src/lib/ai-leo-actions.ts
 src/lib/ai-packages.ts
 src/lib/ai-studio.ts
 src/lib/ai-workspace.ts
@@ -1912,6 +1925,7 @@ src/lib/ia.ts
 src/lib/ics.ts
 src/lib/integrations.ts
 src/lib/k2-verified.test.ts
+src/lib/k3-verified.test.ts
 src/lib/knowledge.ts
 src/lib/live-core.test.ts
 src/lib/live-core.ts

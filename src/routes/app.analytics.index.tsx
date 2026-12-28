@@ -45,7 +45,7 @@ function ResponseDebtPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/analytics/response-debt"
+            endpoint="analytics.responseDebt"
             skeleton={<StatSkeleton rows={5} />}
           >
             {(d) => (

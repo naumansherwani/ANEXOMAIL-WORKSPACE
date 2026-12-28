@@ -45,7 +45,7 @@ function TeamPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/analytics/team"
+            endpoint="analytics.team"
             skeleton={<StatSkeleton rows={5} />}
           >
             {(d) => (

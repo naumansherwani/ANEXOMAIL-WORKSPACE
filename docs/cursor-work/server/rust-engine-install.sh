@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs wimse2_core.rs wimse2_glue.rs wimse2_http.rs";; wimse2) echo "merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_http.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -192,7 +192,7 @@ p=sys.argv[1]; mods=sys.argv[2].split(); s=open(p).read()
 CFG={
  "cal":    {"public": True,  "label": "calendar",  "procs": ['"calendar.create"','"calendar.availability"','"calendar.focus"']},
  # book (B7c): Booking page anexomail.com/book/<handle> — slots, booking, cancel/reschedule, mails. SQL E59 PEHLE. cal module ke saath (cal_core.rs share).
- "book":   {"public": True,  "label": "booking",   "procs": ['"booking.page.get"','"booking.page.set"','"booking.public.book"'],
+ "book":   {"public": True,  "label": "booking",   "need_mods": ["signx_core"], "procs": ['"booking.page.get"','"booking.page.set"','"booking.public.book"'],
             "public_call": "public(&proc, &input, &headers)"},
  # overlap (W1 / calendar #4b): `calendar.overlap` — team ke working hours + OOO + free/busy se green/amber/red matrix aur best times. SQL E62 PEHLE. cal module ke saath (cal_core.rs share).
  "overlap": {"public": False, "label": "overlap",   "procs": ['"calendar.overlap"']},
@@ -247,7 +247,7 @@ CFG={
             "route_add": '.route("/dav", axum::routing::any(dav_glue::handle))\n        .route("/dav/", axum::routing::any(dav_glue::handle))\n        .route("/dav/{*rest}", axum::routing::any(dav_glue::handle))'},
  # b5 (G40): founder pages ki Bun-only calls Rust par — move-in, release gate/lock/roadmap, revenue pipeline/lead, public status, offline outbox. Koi nayi SQL nahi.
  # Public procs ko request headers chahiye (revenue.lead ki IP rate-limit) — isliye public_call alag.
- "b5":     {"public": True,  "label": "founder-pages", "procs": ['"movein.capacity"','"revenue.lead"','"status.public"','"founder.release.run"'],
+ "b5":     {"public": True,  "label": "founder-pages", "need_mods": ["signx_core"], "procs": ['"movein.capacity"','"revenue.lead"','"status.public"','"founder.release.run"'],
             "public_call": "public(&proc, &input, &headers)"},
  # b6 (G16): `billing.portal` — Polar customer portal (cancel/card/VAT). Polar engine :3400 ko MUHAR-band call; chaabi /etc/anexomail/pcp.key (polar-control-plane-install.sh banata hai). Koi SQL nahi.
  "b6":     {"public": False, "label": "billing-portal", "procs": ['"billing.portal"']},
@@ -305,7 +305,7 @@ CFG={
  "billx": {"public": False, "label": "billx", "procs": ['"billing.state"','"billing.stateHealth"','"billing.claimGuest"','"billing.settle"','"billing.intent"','"billing.changePlan"','"billing.receipts"','"billing.receipt"','"billing.rhythm"'], "need_mods": ["wimse_core", "wimse_glue"]},
  # billpub (B4, 20 Dec 2026, row 10 P7 AW-MIGRATE): checkout for a VISITOR (no sign-in). PUBLIC; headers for the brake per network address.
  # Uses billx_core (product list) and billx_glue (the signed Polar engine call), so billx comes first in ALL_MODULES. Koi SQL nahi.
- "billpub": {"public": True, "label": "billpub", "procs": ['"billing.guestIntent"'],
+ "billpub": {"public": True, "label": "billpub", "need_mods": ["signx_core"], "procs": ['"billing.guestIntent"','"billing.checkoutStatus"'],
              "public_call": "public(&proc, &input, &headers)"},
  # meterx (SQL E245, his 16 Dec 2026 06:30 word: O-59 close it now): the monthly transfer meter, read only, every package; dashboard.* = a signed and kernel-verified answer.
  "meterx": {"public": False, "label": "meterx", "procs": ['"dashboard.transfer"'], "need_mods": ["pace_core"]},
@@ -390,6 +390,10 @@ CFG={
            ]},
  # perfq (K11.2 K2-13, 26 Dec 2026 11:17 word): the query lab, founder account only; signed answer (SIGNED_EXACT_K2); no new SQL.
  "perfq": {"public": False, "label": "perfq", "procs": ['"perf.runQuery"']},
+ # platx (K11.3.D, his 28 Dec 2026 10:50 word): admin.*, perf.* (founder account only) and the four identity decisions of E70; no new SQL.
+ "platx": {"public": False, "label": "platx", "procs": ['"admin.health"','"admin.heal"','"admin.storage"','"admin.incidents"','"admin.monitoring"','"admin.logs"','"admin.reports"','"admin.generateReport"','"admin.diagnostics"','"admin.runDiagnostics"','"perf.dashboard"','"perf.budgets"','"perf.prefetch"','"perf.search"','"perf.devices"','"perf.regressions"','"account.integrity.identity.hold"','"account.integrity.identity.gate"','"account.integrity.identity.evasion"','"account.integrity.identity.domain"'], "need_mods": ["secpx_glue", "techwatch_glue", "trustx_core"]},
+ # faultx (K11.3.D): the page fault reporter, PUBLIC with a brake per address; before it called the old server past the census.
+ "faultx": {"public": True, "label": "faultx", "procs": ['"fault.report"','"fault.trigger"'], "need_mods": ["signx_core"], "public_call": "public(&proc, &input, &headers)"},
  # maxday (SQL E267, his 24 Dec 2026 00:17 word): the top of the Business Max dashboard: the company's own name and the real "Your day" line. dashboard.* = signed, kernel-verified.
  "maxday": {"public": False, "label": "maxday", "procs": ['"dashboard.max.day"'], "need_mods": ["cal_core"]},
  # mtasts (SQL E273, his 24 Dec 2026 07:39 + 07:45 words): MTA-STS for every package, DANE for Business Pro and above. GET /.well-known/mta-sts.txt by Host
@@ -471,7 +475,7 @@ CFG={
  "secpx": {"public": False, "label": "secpx", "procs": ['"security.proof"','"security.runProof"']},
  # crmw (wave B3, 13 Dec 2026, SQL E236): the nine CRM doors of the Lovable crm.ts; company filter, four-eyes approvals and the ledger live in the SQL doors; no founder branch.
  "crmw": {"public": False, "label": "crmw", "procs": ['"crm.evidence"','"crm.activities"','"crm.shared"','"crm.assignShared"','"crm.mentions"','"crm.approvals"','"crm.decideApproval"','"crm.audit"','"crm.permissions"']},
- "acctx": {"public": True, "label": "acctx", "procs": ['"auth.signup"','"auth.signup.appeal"','"auth.forgot"','"auth.reset"','"auth.link.send"','"auth.link.verify"','"auth.oauth.callback"','"me.password.change"','"me.profile.update"','"me.onboarding.complete"','"me.recovery.get"','"me.recovery.set"','"me.address.claim"'], "need_mods": ["vault_core"],
+ "acctx": {"public": True, "label": "acctx", "procs": ['"auth.signup"','"auth.signup.appeal"','"auth.forgot"','"auth.reset"','"auth.link.send"','"auth.link.verify"','"auth.oauth.callback"','"me.password.change"','"me.profile.update"','"me.onboarding.complete"','"me.recovery.get"','"me.recovery.set"','"me.address.claim"'], "need_mods": ["signx_core", "vault_core"],
            "public_call": "public(&proc, &input, &headers)"},
  "trialx": {"public": False, "label": "trialx", "procs": ['"account.signup.security"','"account.signup.events"','"account.signup.holds"']},
  "analytics": {"public": False, "label": "analytics", "procs": ['"analytics.responseDebt"','"analytics.threadEconomics"','"analytics.deepWork"','"analytics.attentionLeaks"','"analytics.promiseSla"','"analytics.forecast"','"analytics.team"','"founderAnalytics.overview"','"billing.revenueTruth"','"kernel.ticket"','"kernel.report"']},
@@ -587,7 +591,8 @@ for m in mods:
     a=re.search(r'^const PORT: u16 = 3200;', s, re.M)
     if not a: print("PATCH FAIL: `const PORT: u16 = 3200;` anchor nahi mila"); sys.exit(4)
     need="".join("mod %s;\n"%n for n in c.get("need_mods", []) if ("mod %s;"%n) not in s)
-    s=s[:a.start()]+need+"mod %s_core;\nmod %s;\n\n"%(m,g)+s[a.start():]
+    own="".join("mod %s;\n"%n for n in (m+"_core", g) if ("mod %s;"%n) not in s+need)   # a module an earlier module already joined as its need is never written twice
+    s=s[:a.start()]+need+own+"\n"+s[a.start():]
     d=re.search(r'^(?:pub )?async fn dispatch\(\s*Path\(proc\)', s, re.M)
     if not d: print("PATCH FAIL: `async fn dispatch(Path(proc)...` nahi mila"); sys.exit(4)
     if c["public"]:
@@ -1063,6 +1068,24 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> photox: Rust ne me.photo.meta pakda (nakli login 401 = theek).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> photox: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
         *) echo "   -> photox: jawab upar dekhein";;
+      esac
+      ;;
+    platx)
+      r="$(probe admin.health '{"input":{}}')"
+      echo "   admin.health (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> platx: Rust ne admin.health pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> platx: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> platx: jawab upar dekhein";;
+      esac
+      ;;
+    faultx)
+      r="$(probe fault.report '{"input":{"kind":"none"}}')"
+      echo "   fault.report (galat shakal): $r"
+      case "$r" in
+        *'"bad_report"'*) echo "   -> faultx: Rust ne fault.report pakda (galat shakal 400 = theek, kuch nahi likha).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> faultx: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> faultx: jawab upar dekhein";;
       esac
       ;;
     perfq)

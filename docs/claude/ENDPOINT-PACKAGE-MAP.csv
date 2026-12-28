@@ -2,16 +2,16 @@ bun_file,method,path,starts_at,feature_group,basis,status,rust_proc
 account-deletion.ts,GET,/api/state,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.delete.state
 account-deletion.ts,POST,/api/request,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.delete.request
 account-deletion.ts,POST,/api/cancel,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.delete.cancel
-admin.ts,GET,/api/admin/health,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,POST,/api/admin/health/heal,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,GET,/api/admin/storage,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,GET,/api/admin/incidents,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,GET,/api/admin/monitoring,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,GET,/api/admin/logs,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,GET,/api/admin/reports,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,POST,/api/admin/reports/generate,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,GET,/api/admin/diagnostics,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,POST,/api/admin/diagnostics/run,founder,founder host only,PP1 #39,BUN-ONLY,
+admin.ts,GET,/api/admin/health,founder,founder host only,PP1 #39,RUST-FIRST,"admin.health (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,POST,/api/admin/health/heal,founder,founder host only,PP1 #39,RUST-FIRST,"admin.heal (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,GET,/api/admin/storage,founder,founder host only,PP1 #39,RUST-FIRST,"admin.storage (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,GET,/api/admin/incidents,founder,founder host only,PP1 #39,RUST-FIRST,"admin.incidents (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,GET,/api/admin/monitoring,founder,founder host only,PP1 #39,RUST-FIRST,"admin.monitoring (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,GET,/api/admin/logs,founder,founder host only,PP1 #39,RUST-FIRST,"admin.logs (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,GET,/api/admin/reports,founder,founder host only,PP1 #39,RUST-FIRST,"admin.reports (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,POST,/api/admin/reports/generate,founder,founder host only,PP1 #39,RUST-FIRST,"admin.generateReport (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,GET,/api/admin/diagnostics,founder,founder host only,PP1 #39,RUST-FIRST,"admin.diagnostics (K11.3.D 28 Dec 2026, the old route answers 410)"
+admin.ts,POST,/api/admin/diagnostics/run,founder,founder host only,PP1 #39,RUST-FIRST,"admin.runDiagnostics (K11.3.D 28 Dec 2026, the old route answers 410)"
 admin.ts,GET,/api/founder/admin/overview,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 ai-automation.ts,GET,/api/ai/automation/workflows,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
 ai-automation.ts,GET,/api/ai/automation/runs,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
@@ -107,18 +107,18 @@ auth.ts,GET,/api/auth/recovery,basic,Account / auth / billing / People / dashboa
 auth.ts,POST,/api/auth/recovery,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.recovery.set
 billing-support.ts,GET,/api/founder/support/replies,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 billing-support.ts,POST,/api/founder/support/replies/:id/replied,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
-billing-sync.ts,POST,/api/auth/intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,billing.intent
-billing-sync.ts,POST,/api/auth/change-plan,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.changePlan
-billing-sync.ts,GET,/api/auth/subscription,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.subscription
-billing-sync.ts,GET,/api/auth/invoices,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.invoices
-billing-sync.ts,POST,/api/auth/portal,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.portal
-billing-sync.ts,GET,/api/auth/state,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.state
-billing-sync.ts,GET,/api/auth/intent/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,retired 20 Dec 2026 (B1 billing.settle GREEN)
-billing-sync.ts,POST,/api/auth/settle,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.settle
-billing-sync.ts,GET,/api/auth/state-health,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.stateHealth
+billing-sync.ts,POST,/api/auth/intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,POST,/api/auth/change-plan,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,GET,/api/auth/subscription,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,GET,/api/auth/invoices,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,POST,/api/auth/portal,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,GET,/api/auth/state,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,GET,/api/auth/intent/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,POST,/api/auth/settle,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,GET,/api/auth/state-health,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
 billing-sync.ts,POST,/api/billing/sync,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,retired 20 Dec 2026 (B2 Polar engine sweep P3 GREEN)
-billing-sync.ts,POST,/api/billing/guest-intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,billing.guestIntent
-billing-sync.ts,POST,/api/auth/claim-guest,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.claimGuest
+billing-sync.ts,POST,/api/billing/guest-intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
+billing-sync.ts,POST,/api/auth/claim-guest,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,"billx / billpub (K11.3.D 28 Dec 2026, every customer billing route answers 410; Polar engine untouched)"
 calendar.ts,GET,/api/calendar/events,basic,Calendar core,PP1 #1,RUST-FIRST,calendar.create
 calendar.ts,GET,/api/calendar/events/:id,basic,Calendar core,PP1 #1,RUST-FIRST,calendar.event
 calendar.ts,POST,/api/calendar/events,basic,Calendar core,PP1 #1,RUST-FIRST,calendar.create
@@ -333,8 +333,8 @@ founder.ts,GET,/api/founder/ai-agents,founder,founder host only,PP1 #39,RETIRED,
 founder.ts,GET,/api/founder/ai-mail,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 founder.ts,POST,/api/founder/mailboxes/provision,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 founder.ts,POST,/api/founder/ai-mail/approve,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
-glitch.ts,POST,/api/glitch/report,founder,founder host only,PP1 #39,BUN-ONLY,
-glitch.ts,POST,/api/glitch/trigger,founder,founder host only,PP1 #39,BUN-ONLY,
+glitch.ts,POST,/api/glitch/report,founder,founder host only,PP1 #39,RUST-FIRST,"fault.report (K11.3.D 28 Dec 2026, the old route answers 410)"
+glitch.ts,POST,/api/glitch/trigger,founder,founder host only,PP1 #39,RUST-FIRST,"fault.trigger (K11.3.D 28 Dec 2026, the old route answers 410)"
 glitch.ts,POST,/api/glitch/sweep,founder,founder host only,PP1 #39,BUN-ONLY,
 glitch.ts,GET,/api/founder/glitch/health,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 handoff.ts,GET,/api/mail/handoff,pro,Cross-device draft handoff,PP1 #8,RUST-FIRST,mail.handoff.list
@@ -439,14 +439,14 @@ org.ts,POST,/api/org/mailboxes,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.
 people-import.ts,POST,/api/contacts/import,basic,People import,PP1 #10,RUST-FIRST,people.import
 people-import.ts,POST,/api/crm/leads/import,pro,CRM base (lead import),PP1 #18,RUST-FIRST,crm.leadsImport
 people-import.ts,POST,/api/crm/leads/move-to-people,pro,CRM base (lead import),PP1 #18,RUST-FIRST,crm.leadsMoveToPeople
-perf.ts,POST,/api/perf/samples,founder,founder host only,PP1 #39,BUN-ONLY,
-perf.ts,GET,/api/perf/budgets,founder,founder host only,PP1 #39,BUN-ONLY,
-perf.ts,GET,/api/perf/dashboard,founder,founder host only,PP1 #39,BUN-ONLY,
-perf.ts,GET,/api/perf/prefetch,founder,founder host only,PP1 #39,BUN-ONLY,
-perf.ts,GET,/api/perf/search,founder,founder host only,PP1 #39,BUN-ONLY,
+perf.ts,POST,/api/perf/samples,founder,founder host only,PP1 #39,RETIRED,K11.3.D: no screen sends samples; the old route answers 410
+perf.ts,GET,/api/perf/budgets,founder,founder host only,PP1 #39,RUST-FIRST,"perf.budgets (K11.3.D 28 Dec 2026, the old route answers 410)"
+perf.ts,GET,/api/perf/dashboard,founder,founder host only,PP1 #39,RUST-FIRST,"perf.dashboard (K11.3.D 28 Dec 2026, the old route answers 410)"
+perf.ts,GET,/api/perf/prefetch,founder,founder host only,PP1 #39,RUST-FIRST,"perf.prefetch (K11.3.D 28 Dec 2026, the old route answers 410)"
+perf.ts,GET,/api/perf/search,founder,founder host only,PP1 #39,RUST-FIRST,"perf.search (K11.3.D 28 Dec 2026, the old route answers 410)"
 perf.ts,POST,/api/perf/search/run,founder,founder host only,PP1 #39,RUST-FIRST,perf.runQuery
-perf.ts,GET,/api/perf/devices,founder,founder host only,PP1 #39,BUN-ONLY,
-perf.ts,GET,/api/perf/regressions,founder,founder host only,PP1 #39,BUN-ONLY,
+perf.ts,GET,/api/perf/devices,founder,founder host only,PP1 #39,RUST-FIRST,"perf.devices (K11.3.D 28 Dec 2026, the old route answers 410)"
+perf.ts,GET,/api/perf/regressions,founder,founder host only,PP1 #39,RUST-FIRST,"perf.regressions (K11.3.D 28 Dec 2026, the old route answers 410)"
 perf.ts,GET,/api/founder/perf/overview,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 polar.ts,POST,/api/billing/checkout,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/checkout (Bun route retired 410)
 polar.ts,GET,/api/billing/checkout/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/checkout/{id}

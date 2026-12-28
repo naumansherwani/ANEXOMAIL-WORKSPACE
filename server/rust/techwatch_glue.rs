@@ -171,7 +171,7 @@ pub(crate) fn served_chain(name: &str) -> Result<Vec<Vec<u8>>, String> {
 }
 
 /// The mail server chain: the PEM file postfix serves (smtpd_tls_cert_file), every certificate in it.
-async fn mail_chain() -> Result<Vec<Vec<u8>>, String> {
+pub(crate) async fn mail_chain() -> Result<Vec<Vec<u8>>, String> {
     use base64::Engine as _;
     let out = tokio::process::Command::new("postconf").args(["-h", "smtpd_tls_cert_file"]).kill_on_drop(true).output().await.map_err(|_| "postconf did not run".to_string())?;
     let path = String::from_utf8_lossy(&out.stdout).trim().to_string();

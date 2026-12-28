@@ -17,7 +17,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { withoutRooms } from "@/lib/rooms";
 
 import type { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { cityOf, fmtTime, fmtTimeIn } from "@/lib/timeFormat";
 
 /* ------------------------------------------------------------------ types */
@@ -541,11 +541,8 @@ export function usePromiseDecision() {
   const qc = useQueryClient();
   return useMutation<unknown, ApiError, { id: string; decision: "commit" | "dismiss" }>({
     mutationFn: ({ id, decision }) =>
-      rpcOrRest(
-        `work.promise.${decision}`,
-        { path: `/api/work/promises/${id}/${decision}`, method: "POST", body: {} },
-        { id },
-      ),
+      // K11.3.D: Rust only (work.promise.commit / work.promise.dismiss); the old route is retired
+      rpc(`work.promise.${decision}`, { id }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["work"] });
     },

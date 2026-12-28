@@ -686,6 +686,8 @@ try:
         fail("K11.3 OLD ROAD CENSUS", "his 07:07 law: the K11.3 sub-phase table comes in every reply (law file and autoref reminder)")
     if "LOVABLE FEATURES KEPT AND NEW ADDED" not in _k3law:
         fail("K11.3 OLD ROAD CENSUS", "his 07:41 law (Lovable features kept, new added, web search, in every summary) must stay in the reply law")
+    if "LOVABLE FEATURES AND LOOPHOLES, WHAT THE WORDS MEAN" not in _k3law or "GATES KO BATAO YEH MISTAKE HAI" not in _k3law:
+        fail("K11.3 OLD ROAD CENSUS", "his 28 Dec 10:50 law (what LOVABLE FEATURES and LOOPHOLES mean) must stay in the reply law with his words")
     _k3recs = re.findall(r"(?m)^(28 Dec 2026 (\d\d):(\d)[\dx] PKT .*)$", open("CLAUDE.md", errors="ignore").read()[:200000])
     if _k3recs:
         _k3top, _hh, _m1 = _k3recs[0]
@@ -885,6 +887,28 @@ if os.path.exists(_ps):
 # Every line of the awam footer is MEASURED against the code by docs/cursor-work/server/footer-truth.py. The commit is refused when: a footer line
 # has no measure; a count rose above docs/claude/FOOTER-TRUTH.json (counts only go down); the newest record does not carry the exact FOOTER-TRUTH
 # line of this moment (so no record can call a footer line done while its count is above 0); or a record claims the footer or K11 GREEN while a line is KHULI.
+def _ai_moved_ok(rise):
+    """K11.3.D: the AI count may stand above its ledger ONLY by calls that really were in the human files before (his 25 Dec 2026 05:26 word: AI is
+    never counted as human). Each listed path must be in the human file of commit 56feee051 (the last commit before the move, so a NEW road can never
+    be put on the list), must now be in its AI product file, and must be in no human src file any more. The sum of both counts did not rise."""
+    try:
+        moved = json.load(open("docs/claude/state/AI-MOVED-PATHS.json"))["moved_28dec"]
+        ai_files = set(json.load(open("docs/claude/AI-PRODUCT-FILES.json"))["files"])
+    except Exception:
+        return False
+    if rise > len({m["path"] for m in moved}):
+        return False
+    human = ""
+    for root, _d, fs in os.walk("src"):
+        for f in fs:
+            fp = os.path.join(root, f).replace(os.sep, "/")
+            if fp not in ai_files and f.endswith((".ts", ".tsx")) and ".test." not in f:
+                human += open(fp, errors="ignore").read()
+    for m in moved:
+        before = subprocess.run(["git", "show", "56feee051:" + m["from"]], capture_output=True, text=True).stdout
+        if m["path"] not in before or m["from"] in ai_files or m["to"] not in ai_files or m["path"] not in open(m["to"], errors="ignore").read() or m["path"] in human:
+            return False
+    return True
 try:
     import importlib.util as _ilu2
     _ftsp = _ilu2.spec_from_file_location("footer_truth", "docs/cursor-work/server/footer-truth.py")
@@ -902,6 +926,9 @@ try:
         elif _k == "other_side_unsigned_doors" and _v > _ftled[_k] and _v - _ftled[_k] <= _ftm.get("_moved_to_founder", 0) and _ftm.get("kernel_unsigned_doors", 999) <= _ftled.get("kernel_unsigned_doors", 0) - (_v - _ftled[_k]):
             # K11.2 separation (his 26 Dec 2026 11:50 word): a founder door named founder_side moved out of the awam line; the sum did not rise
             warn("FOOTER TRUTH", f"other_side_unsigned_doors {_ftled[_k]} -> {_v} only by the founder doors moved out of the awam line (kernel line fell by the same)")
+        elif _k == "ai_product_old_road" and _v > _ftled[_k] and _ai_moved_ok(_v - _ftled[_k]):
+            # K11.3.D (his 25 Dec 2026 05:26 word "AINDA YEH HUMAN MAIN COUNT NAHI HO"): Leo calls moved out of human files into AI product files
+            warn("FOOTER TRUTH", f"ai_product_old_road {_ftled[_k]} -> {_v} only by the Leo paths moved out of human files (docs/claude/state/AI-MOVED-PATHS.json)")
         elif _v > _ftled[_k]:
             fail("FOOTER TRUTH", f"{_k} rose {_ftled[_k]} -> {_v}: new code must be on the footer technology (signed door, WebTransport primary with HTTP/3 fallback); the count only goes down")
         elif _v < _ftled[_k]:
@@ -1383,7 +1410,8 @@ if "REPO AUR SERVER KA CODES HAMESHA MATCH HOGA" not in _srt:
     fail("SERVER REPO MATCH", "his 27 Dec 22:54 words must stay in " + _srm)
 try:
     _bsy = open("docs/cursor-work/server/brain-sync-install.sh", errors="ignore").read()
-    for _n in ("restore()", "--target=bun", "PROOF brain:", 'KEEP_APART=" routes/billing-sync.ts "'):
+    # K11.3.D (his 27 Dec 2026 23:54 word on billing-sync): nothing is kept apart any more, so the needle is the empty list (stricter: every brain file is matched)
+    for _n in ("restore()", "--target=bun", "PROOF brain:", 'KEEP_APART=""', '[ "$P7" != 410 ]'):
         if _n not in _bsy:
             fail("SERVER REPO MATCH", "brain-sync-install.sh lost its safety part: " + _n)
 except FileNotFoundError:

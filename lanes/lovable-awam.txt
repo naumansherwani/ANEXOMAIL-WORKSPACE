@@ -596,7 +596,10 @@ src/lib/account-sessions-pure.ts
 src/lib/admin-center.ts
 src/lib/ai-automation.ts
 src/lib/ai-billing.ts
+src/lib/ai-compose.ts
 src/lib/ai-credits.ts
+src/lib/ai-leo-actions.test.ts
+src/lib/ai-leo-actions.ts
 src/lib/ai-packages.ts
 src/lib/ai-studio.ts
 src/lib/ai-workspace.ts
@@ -754,6 +757,7 @@ src/lib/ia.ts
 src/lib/ics.ts
 src/lib/integrations.ts
 src/lib/k2-verified.test.ts
+src/lib/k3-verified.test.ts
 src/lib/kernel/00-FOUNDER-TECH-RULE.md
 src/lib/kernel/boot.ts
 src/lib/kernel/kernel.test.ts

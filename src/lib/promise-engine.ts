@@ -4,7 +4,7 @@
  * Promise → deadline → reminder → deadline change (reason ke saath) →
  * reassignment → downstream impact → kept/cancelled.
  *
- * PRIMARY = Rust /rpc/chat.promise.* , Bun /api/chat/promises/* sirf fallback.
+ * Rust only (K11.3.D): /rpc/chat.promise.* over WebTransport primary, HTTP/3 fallback; the old Bun routes are retired.
  * Engine khud kabhi deadline nahi badalti aur khud reminder nahi bhejti:
  * har action insaan karta hai, reason ke saath, aur ledger append-only hai.
  * "Kept" bina evidence namumkin — server hi mana kar deta hai.
@@ -12,7 +12,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { chatCall } from "@/lib/chat-transport";
+import { rpc } from "@/lib/rpc";
 
 export type PromiseState = "pending" | "due_soon" | "overdue" | "kept" | "kept_late" | "cancelled";
 
@@ -120,7 +120,7 @@ export type RecoveryResult = {
 export function usePromiseBoard(enabled = true) {
   return useQuery<PromiseBoard, ApiError>({
     queryKey: ["chat", "promise", "board"],
-    queryFn: () => chatCall("chat.promise.board", undefined, { path: "/api/chat/promises/board" }),
+    queryFn: () => rpc("chat.promise.board"),
     enabled,
     retry: false,
     refetchInterval: 30_000,
@@ -131,11 +131,7 @@ export function usePromiseHistory(itemId: string | null) {
   return useQuery<PromiseHistory, ApiError>({
     queryKey: ["chat", "promise", "history", itemId],
     queryFn: () =>
-      chatCall(
-        "chat.promise.history",
-        { item_id: itemId },
-        { path: `/api/chat/promises/history?item_id=${encodeURIComponent(itemId!)}` },
-      ),
+      rpc("chat.promise.history", { item_id: itemId }),
     enabled: Boolean(itemId),
     retry: false,
   });
@@ -158,11 +154,7 @@ export function usePromiseRecover() {
     }
   >({
     mutationFn: (input) =>
-      chatCall("chat.promise.recover", input, {
-        path: "/api/chat/promises/recover",
-        method: "POST",
-        body: input,
-      }),
+      rpc("chat.promise.recover", input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["chat", "promise"] });
       void qc.invalidateQueries({ queryKey: ["chat", "work"] });
@@ -182,11 +174,7 @@ export function usePromiseKeep() {
     }
   >({
     mutationFn: (input) =>
-      chatCall("chat.promise.keep", input, {
-        path: "/api/chat/promises/keep",
-        method: "POST",
-        body: input,
-      }),
+      rpc("chat.promise.keep", input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["chat", "promise"] });
       void qc.invalidateQueries({ queryKey: ["chat", "work"] });
@@ -213,11 +201,7 @@ export function useDeviceAppealQueue(state?: DeviceAppeal["state"] | "all") {
   return useQuery<{ allowed: boolean; appeals: DeviceAppeal[] }, ApiError>({
     queryKey: ["chat", "device", "appeals", state ?? "all"],
     queryFn: () =>
-      chatCall(
-        "chat.device.appeal.queue",
-        { state: state && state !== "all" ? state : null },
-        { path: `/api/chat/devices/appeals?state=${state ?? "all"}` },
-      ),
+      rpc("chat.device.appeal.queue", { state: state && state !== "all" ? state : null }),
     retry: false,
   });
 }
@@ -230,11 +214,7 @@ export function useOpenDeviceAppeal() {
     { device_hash: string; statement: string; evidence_ids?: string[] }
   >({
     mutationFn: (input) =>
-      chatCall("appeal.device.open", input, {
-        path: "/api/chat/devices/appeal",
-        method: "POST",
-        body: input,
-      }),
+      rpc("appeal.device.open", input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["chat", "device"] }),
   });
 }
@@ -247,11 +227,7 @@ export function useDecideDeviceAppeal() {
     { appeal_id: string; decision: "reviewing" | "granted" | "denied"; reason?: string | undefined }
   >({
     mutationFn: (input) =>
-      chatCall("chat.device.appeal.decide", input, {
-        path: "/api/chat/devices/appeals/decide",
-        method: "POST",
-        body: input,
-      }),
+      rpc("chat.device.appeal.decide", input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["chat", "device"] }),
   });
 }

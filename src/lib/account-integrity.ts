@@ -1,7 +1,7 @@
 /**
  * ACCOUNT INTEGRITY — one person, one account (client transport only).
  *
- * PRIMARY = Rust /rpc/account.integrity.* , Bun /api/chat/integrity/* fallback.
+ * Rust only (K11.3.D): /rpc/account.integrity.* over WebTransport primary, HTTP/3 fallback; the old Bun routes are retired.
  *
  * LOCKED TRUTH:
  *  - Detection sirf device shape (sealed hash) par hoti hai. IP, network ya WiFi
@@ -14,7 +14,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { chatCall } from "@/lib/chat-transport";
+import { rpc } from "@/lib/rpc";
 
 export type IntegrityState = "clean" | "suspicious" | "warned" | "blocked" | "released" | "purged";
 
@@ -104,7 +104,7 @@ export function useIntegrityStatus(enabled = true) {
   return useQuery<IntegrityStatus, ApiError>({
     queryKey: ["account", "integrity", "state"],
     queryFn: () =>
-      chatCall("account.integrity.state", undefined, { path: "/api/chat/integrity/state" }),
+      rpc("account.integrity.state"),
     enabled,
     retry: false,
   });
@@ -114,11 +114,7 @@ export function useIntegrityQueue(state: string = "all", enabled = true) {
   return useQuery<IntegrityQueue, ApiError>({
     queryKey: ["account", "integrity", "queue", state],
     queryFn: () =>
-      chatCall(
-        "account.integrity.queue",
-        { state },
-        { path: `/api/chat/integrity/queue?state=${encodeURIComponent(state)}` },
-      ),
+      rpc("account.integrity.queue", { state }),
     enabled,
     retry: false,
   });
@@ -131,11 +127,7 @@ export function useIntegrityEvaluate() {
   const qc = useQueryClient();
   return useMutation<IntegrityResult, ApiError, { device_hash?: string | null }>({
     mutationFn: (input) =>
-      chatCall("account.integrity.evaluate", input, {
-        path: "/api/chat/integrity/evaluate",
-        method: "POST",
-        body: input,
-      }),
+      rpc("account.integrity.evaluate", input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["account", "integrity"] }),
   });
 }
@@ -145,11 +137,7 @@ function reviewerAction(kind: "warn" | "block" | "release") {
     const qc = useQueryClient();
     return useMutation<IntegrityResult, ApiError, { user_id: string; reason: string }>({
       mutationFn: (input) =>
-        chatCall(`account.integrity.${kind}`, input, {
-          path: `/api/chat/integrity/${kind}`,
-          method: "POST",
-          body: input,
-        }),
+        rpc(`account.integrity.${kind}`, input),
       onSuccess: () => void qc.invalidateQueries({ queryKey: ["account", "integrity"] }),
     });
   };
@@ -171,11 +159,7 @@ export function useIntegrityExport() {
     void
   >({
     mutationFn: () =>
-      chatCall("account.integrity.export", undefined, {
-        path: "/api/chat/integrity/export",
-        method: "POST",
-        body: {},
-      }),
+      rpc("account.integrity.export"),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["account", "integrity"] }),
   });
 }
@@ -209,7 +193,7 @@ export type EvasionMode = "allow" | "review" | "hold";
 export function useIdentityOverview(enabled = true) {
   return useQuery<IdentityOverview, ApiError>({
     queryKey: ["account", "integrity", "identity"],
-    queryFn: () => chatCall("account.integrity.identity", undefined, { path: "/api/chat/integrity/identity" }),
+    queryFn: () => rpc("account.integrity.identity"),
     enabled,
     retry: false,
   });
@@ -223,11 +207,7 @@ export function useIdentityDecide() {
     { appeal_id: string; decision: "granted" | "denied"; reason: string }
   >({
     mutationFn: (input) =>
-      chatCall("account.integrity.identity.decide", input, {
-        path: "/api/chat/integrity/identity/decide",
-        method: "POST",
-        body: input,
-      }),
+      rpc("account.integrity.identity.decide", input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["account", "integrity"] }),
   });
 }
@@ -239,7 +219,7 @@ export function useIdentityHold() {
   const qc = useQueryClient();
   return useMutation<Done, ApiError, { account_id: string; decision: "approve" | "reject"; ban?: boolean; note?: string }>({
     mutationFn: (input) =>
-      chatCall("account.integrity.identity.hold", input, { path: "/api/chat/integrity/identity/hold", method: "POST", body: input }),
+      rpc("account.integrity.identity.hold", input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["account", "integrity"] }),
   });
 }
@@ -248,7 +228,7 @@ export function useIdentityGate() {
   const qc = useQueryClient();
   return useMutation<Done, ApiError, { mode: SignupGate }>({
     mutationFn: (input) =>
-      chatCall("account.integrity.identity.gate", input, { path: "/api/chat/integrity/identity/gate", method: "POST", body: input }),
+      rpc("account.integrity.identity.gate", input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["account", "integrity"] }),
   });
 }
@@ -257,7 +237,7 @@ export function useIdentityEvasion() {
   const qc = useQueryClient();
   return useMutation<Done, ApiError, { mode: EvasionMode }>({
     mutationFn: (input) =>
-      chatCall("account.integrity.identity.evasion", input, { path: "/api/chat/integrity/identity/evasion", method: "POST", body: input }),
+      rpc("account.integrity.identity.evasion", input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["account", "integrity"] }),
   });
 }
@@ -266,7 +246,7 @@ export function useIdentityDomain() {
   const qc = useQueryClient();
   return useMutation<Done, ApiError, { domain: string; on?: boolean }>({
     mutationFn: (input) =>
-      chatCall("account.integrity.identity.domain", input, { path: "/api/chat/integrity/identity/domain", method: "POST", body: input }),
+      rpc("account.integrity.identity.domain", input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["account", "integrity"] }),
   });
 }

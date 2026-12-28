@@ -6,8 +6,10 @@
  *    CRM alert ka faisla backend + Supabase karta hai (NO DUPLICATE).
  *  - Config sirf publishable: VITE_POSTHOG_KEY + VITE_POSTHOG_HOST.
  *    Key na ho to sab kuch chup-chaap band — koi crash, koi console shor nahi.
- *  - Glitch report backend par jata hai: POST {VITE_API_URL}/api/public/glitch/report
+ *  - Glitch report: the Rust door fault.report (K11.3.D), signed; never the page query, the session or a person
  */
+
+import { rpc } from "@/lib/rpc";
 
 type PostHogLike = {
   init: (key: string, options: Record<string, unknown>) => void;
@@ -19,28 +21,9 @@ type PostHogLike = {
 const KEY = import.meta.env["VITE_POSTHOG_KEY"] as string | undefined;
 const HOST =
   (import.meta.env["VITE_POSTHOG_HOST"] as string | undefined) ?? "https://eu.i.posthog.com";
-const API = ((import.meta.env["VITE_API_URL"] as string | undefined) ?? "").replace(/\/$/, "");
 
 let ph: PostHogLike | null = null;
 let started = false;
-
-/** PostHog session id — glitch log aur replay ko jodne ke liye. */
-function sessionId(): string | undefined {
-  try {
-    return ph?.get_session_id?.();
-  } catch {
-    return undefined;
-  }
-}
-
-/** Session replay link — founder seedha recording khol sake. */
-function recordingUrl(): string | undefined {
-  try {
-    return ph?.get_session_replay_url?.({ withTimestamp: true });
-  } catch {
-    return undefined;
-  }
-}
 
 export type GlitchKind =
   | "js_error"
@@ -62,27 +45,16 @@ export function reportGlitch(
 ) {
   if (typeof window === "undefined") return;
   ph?.capture("glitch", { kind, message, ...extra?.meta });
-  if (!API) return;
-  const body = JSON.stringify({
+  // K11.3.D: Rust only (fault.report, signed, both signatures over the nonce). Only what is needed leaves the page: no page address with its query,
+  // no session, no recording link, no person (the engine and SQL E289 clean everything again). A failed report never makes a new report.
+  void rpc("fault.report", {
     kind,
     message: String(message).slice(0, 1000),
     severity: extra?.severity ?? "error",
     stack: extra?.stack?.slice(0, 4000),
     fingerprint: extra?.fingerprint,
     route: window.location.pathname,
-    session_id: sessionId(),
-    recording_url: recordingUrl(),
-    meta: { ...extra?.meta, url: window.location.href, ua: navigator.userAgent },
-  });
-  void fetch(`${API}/api/public/glitch/report`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body,
-    keepalive: true,
-    credentials: "omit",
-  }).catch(() => {
-    /* alert pipeline khud ek naya glitch na bane */
-  });
+  }).catch(() => {});
 }
 
 /** Rage / dead clicks — khaas taur par pricing table ke buttons. */
@@ -124,22 +96,7 @@ function watchRageClicks() {
         route: window.location.pathname,
       });
 
-      if (!API) return;
-      void fetch(`${API}/api/public/glitch/trigger`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          trigger_type: "rage_click",
-          route: window.location.pathname,
-          target_label: label,
-          hit_count: count,
-          session_id: sessionId(),
-          recording_url: recordingUrl(),
-          meta: { pricing: inPricing },
-        }),
-        keepalive: true,
-        credentials: "omit",
-      }).catch(() => {});
+      void rpc("fault.trigger", { trigger_type: "rage_click", route: window.location.pathname, target_label: label, hit_count: count }).catch(() => {});
     },
     { capture: true },
   );

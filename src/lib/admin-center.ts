@@ -15,7 +15,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type HealthCheck = {
   key: string;
@@ -146,12 +146,13 @@ export type FounderAdmin = {
   worst_tenants: { tenant: string; failing: number; checks: number }[];
 };
 
-const get = <T>(procedure: string, path: string) => rpcOrRest<T>(procedure, { path });
+// Rust only (K11.3.D): the old Bun routes of this page are retired; WebTransport primary, HTTP/3 fallback
+const get = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 
 export const useHealth = () =>
   useQuery<HealthOverview, ApiError>({
     queryKey: ["admin", "health"],
-    queryFn: () => get<HealthOverview>("admin.health", "/api/admin/health"),
+    queryFn: () => get<HealthOverview>("admin.health"),
     retry: false,
   });
 
@@ -159,7 +160,7 @@ export const useHeal = () => {
   const qc = useQueryClient();
   return useMutation<{ ok: boolean; outcome: string; proof: unknown }, ApiError, { key: string }>({
     mutationFn: (body) =>
-      rpcOrRest("admin.heal", { path: "/api/admin/health/heal", method: "POST", body }, body),
+      rpc("admin.heal", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "health"] }),
   });
 };
@@ -167,21 +168,21 @@ export const useHeal = () => {
 export const useStorageForecast = () =>
   useQuery<StorageForecast, ApiError>({
     queryKey: ["admin", "storage"],
-    queryFn: () => get<StorageForecast>("admin.storage", "/api/admin/storage"),
+    queryFn: () => get<StorageForecast>("admin.storage"),
     retry: false,
   });
 
 export const useIncidents = () =>
   useQuery<{ incidents: Incident[] }, ApiError>({
     queryKey: ["admin", "incidents"],
-    queryFn: () => get<{ incidents: Incident[] }>("admin.incidents", "/api/admin/incidents"),
+    queryFn: () => get<{ incidents: Incident[] }>("admin.incidents"),
     retry: false,
   });
 
 export const useWatchtower = () =>
   useQuery<Watchtower, ApiError>({
     queryKey: ["admin", "monitoring"],
-    queryFn: () => get<Watchtower>("admin.monitoring", "/api/admin/monitoring"),
+    queryFn: () => get<Watchtower>("admin.monitoring"),
     refetchInterval: 20_000,
     retry: false,
   });
@@ -190,17 +191,14 @@ export const useLogs = (level: string, q: string) =>
   useQuery<{ logs: LogLine[] }, ApiError>({
     queryKey: ["admin", "logs", level, q],
     queryFn: () =>
-      get<{ logs: LogLine[] }>(
-        "admin.logs",
-        `/api/admin/logs?level=${encodeURIComponent(level)}&q=${encodeURIComponent(q)}`,
-      ),
+      get<{ logs: LogLine[] }>("admin.logs", { level, q }),
     retry: false,
   });
 
 export const useReports = () =>
   useQuery<{ reports: Report[] }, ApiError>({
     queryKey: ["admin", "reports"],
-    queryFn: () => get<{ reports: Report[] }>("admin.reports", "/api/admin/reports"),
+    queryFn: () => get<{ reports: Report[] }>("admin.reports"),
     retry: false,
   });
 
@@ -208,11 +206,7 @@ export const useGenerateReport = () => {
   const qc = useQueryClient();
   return useMutation<{ report: Report }, ApiError, { period: string }>({
     mutationFn: (body) =>
-      rpcOrRest("admin.generateReport", {
-        path: "/api/admin/reports/generate",
-        method: "POST",
-        body,
-      }, body),
+      rpc("admin.generateReport", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "reports"] }),
   });
 };
@@ -220,7 +214,7 @@ export const useGenerateReport = () => {
 export const useDiagnostics = () =>
   useQuery<{ runs: DiagnosticRun[] }, ApiError>({
     queryKey: ["admin", "diagnostics"],
-    queryFn: () => get<{ runs: DiagnosticRun[] }>("admin.diagnostics", "/api/admin/diagnostics"),
+    queryFn: () => get<{ runs: DiagnosticRun[] }>("admin.diagnostics"),
     retry: false,
   });
 
@@ -228,11 +222,7 @@ export const useRunDiagnostics = () => {
   const qc = useQueryClient();
   return useMutation<{ run: DiagnosticRun }, ApiError, { scope?: string }>({
     mutationFn: (body) =>
-      rpcOrRest("admin.runDiagnostics", {
-        path: "/api/admin/diagnostics/run",
-        method: "POST",
-        body,
-      }, body),
+      rpc("admin.runDiagnostics", {}),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "diagnostics"] }),
   });
 };

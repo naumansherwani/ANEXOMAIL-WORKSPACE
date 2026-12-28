@@ -72,7 +72,7 @@ fn allow(bucket: &str, key: &str, max: u32, window_secs: u64) -> bool {
     if g.len() > 5000 {
         g.retain(|_, (t, _)| t.elapsed().as_secs() < window_secs);
     }
-    let e = g.entry(format!("{bucket}|{key}")).or_insert((Instant::now(), 0));
+    let e = g.entry(format!("{bucket}|{}", crate::signx_core::net_key(key))).or_insert((Instant::now(), 0));
     if e.0.elapsed().as_secs() >= window_secs {
         *e = (Instant::now(), 0);
     }

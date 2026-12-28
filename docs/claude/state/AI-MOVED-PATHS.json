@@ -1,0 +1,20 @@
+{
+ "_why": "K11.3.D (his 25 Dec 2026 05:26 word: 'AINDA YEH HUMAN MAIN COUNT NAHI HO'): three Leo calls left the human files for the AI product files. They are not new roads: rules-gate proves each one in the human file of commit 56feee051, in its AI file now, and in no human file now.",
+ "moved_28dec": [
+  {
+   "path": "/api/leo/chat",
+   "from": "src/lib/compose.ts",
+   "to": "src/lib/ai-compose.ts"
+  },
+  {
+   "path": "/api/leo/escalate",
+   "from": "src/lib/compose.ts",
+   "to": "src/lib/ai-compose.ts"
+  },
+  {
+   "path": "/api/integrations/leo-actions/toggle",
+   "from": "src/lib/integrations.ts",
+   "to": "src/lib/ai-leo-actions.ts"
+  }
+ ]
+}

@@ -45,7 +45,7 @@ function ThreadEconomicsPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/analytics/thread-economics"
+            endpoint="analytics.threadEconomics"
             skeleton={<StatSkeleton rows={5} />}
           >
             {(d) => (

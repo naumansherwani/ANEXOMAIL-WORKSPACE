@@ -45,7 +45,7 @@ function PromisesPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/analytics/promise-sla"
+            endpoint="analytics.promiseSla"
             skeleton={<StatSkeleton rows={5} />}
           >
             {(d) => (

@@ -82,7 +82,7 @@ function QueryLabPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/perf/search"
+            endpoint="perf.search"
             skeleton={<StatSkeleton rows={4} />}
           >
             {(d) =>

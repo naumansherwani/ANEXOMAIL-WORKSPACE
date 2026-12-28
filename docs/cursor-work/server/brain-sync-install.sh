@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # BRAIN SYNC (his 27 Dec 2026 22:23 + 22:54 law SERVER = REPO MATCH: "REPO AUR SERVER KA CODES HAMESHA MATCH HOGA"). Makes the live old server
 # (Bun :3100, pm2 anexomail-leo, /opt/anexomail/src) equal to the repo's server/*.ts, accounts, config, lib, mail and routes, every file except the
-# ones his own word keeps apart (routes/billing-sync.ts: his NO TOUCH word on Polar). pull.sh runs it by itself whenever BRAIN MATCH shows a
+# ones his own word keeps apart (none since K11.3.D: his 27 Dec 23:54 word brought routes/billing-sync.ts into the match). pull.sh runs it by itself whenever BRAIN MATCH shows a
 # difference; it can also run alone:
 #   git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/brain-sync-install.sh)
 # Order: list the differing files, build the new tree in a temporary copy first (nothing changes if it does not build), back up every file it
@@ -11,7 +11,7 @@ set -uo pipefail
 REPO="${REPO:-/opt/anexomail-web}"; SRC="${BRAIN_SRC:-/opt/anexomail/src}"; URL="${BRAIN_URL:-http://127.0.0.1:3100}"
 BUN="${BUN:-$(command -v bun || echo /root/.bun/bin/bun)}"; RESTART="${BRAIN_RESTART:-pm2 restart anexomail-leo --update-env >/dev/null 2>&1 && pm2 save >/dev/null 2>&1}"
 STAMP="$(date +%Y%m%d-%H%M%S)"; B="${BRAIN_BACKUP:-/root/anexomail-backups/brain-sync-$STAMP}"
-KEEP_APART=" routes/billing-sync.ts "   # his NO TOUCH word (Polar); shown by BRAIN MATCH, changed only on his word
+KEEP_APART=""   # K11.3.D: his 27 Dec 2026 23:54 word "billing-sync ... YEH MERI HAAN HAI LEKINN YEH USI PHASE MAIN K11.3 KE NADAR FIX HOGAY": routes/billing-sync.ts now joins the match (its customer doors answer 410)
 [ -f "$SRC/index.ts" ] || { echo "== BRAIN SYNC: live old server folder $SRC not found, nothing done"; exit 0; }
 git -C "$REPO" fetch -q origin main 2>/dev/null
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -45,8 +45,9 @@ H="$(code GET /health)"
 TWO="$(printf '%s' m f a)"
 P1="$(code POST /api/workspace/invitations '{}')"; P2="$(code POST /api/mail/send '{}')"; P3="$(code GET /api/org/export)"
 P4="$(code GET /api/settings/list)"; P5="$(code GET "/api/auth/$TWO")"
-echo "   PROOF brain: health $H (200) · old invite door $P1 (410) · old mail sender $P2 (410) · old org export $P3 (410) · old settings $P4 (410) · two-step door $P5 (404)"
-if [ "$H" != 200 ] || [ "$P1" != 410 ] || [ "$P2" != 410 ] || [ "$P3" != 410 ] || [ "$P4" != 410 ] || [ "$P5" != 404 ]; then
+P6="$(code GET /api/admin/health)"; P7="$(code POST /api/billing/change-plan '{}')"
+echo "   PROOF brain: health $H (200) · old invite door $P1 (410) · old mail sender $P2 (410) · old org export $P3 (410) · old settings $P4 (410) · two-step door $P5 (404) · old system health $P6 (410) · old billing $P7 (410)"
+if [ "$H" != 200 ] || [ "$P1" != 410 ] || [ "$P2" != 410 ] || [ "$P3" != 410 ] || [ "$P4" != 410 ] || [ "$P5" != 404 ] || [ "$P6" != 410 ] || [ "$P7" != 410 ]; then
   restore
   echo "   !! BRAIN SYNC FAIL: a check failed, every old file is back (health now $(code GET /health)); backup $B"
   exit 1

@@ -149,26 +149,26 @@ const GUARDED: [string, string][] = [
   ["calendar events", "/api/calendar/events"],
   ["crm pipeline", "/api/crm/pipeline"],
   ["org members", "/api/org/members"],
-  ["admin health", "/api/admin/health"],
-  ["admin monitoring", "/api/admin/monitoring"],
-  ["admin diagnostics", "/api/admin/diagnostics"],
   ["security devices", "/api/security/devices"],
   ["security sessions", "/api/security/sessions"],
   ["security proof", "/api/security/proof"],
-  ["perf budgets", "/api/perf/budgets"],
-  ["perf prefetch", "/api/perf/prefetch"],
   ["integrations providers", "/api/integrations/providers"],
   ["integrations exports", "/api/integrations/exports"],
   ["mail handoff", "/api/mail/handoff"],
-  ["founder overview", "/api/founder/overview"],
-  ["founder mailboxes", "/api/founder/mailboxes"],
-  ["founder revenue", "/api/founder/revenue/overview"],
   ["founder release", "/api/founder/release/overview"],
 ];
 
 const MOVED_TO_RUST: [string, string][] = [
   ["settings list (moved to Rust)", "/api/settings/list"],
   ["settings history (moved to Rust)", "/api/settings/history"],
+  ["admin health (moved to Rust)", "/api/admin/health"],
+  ["admin monitoring (moved to Rust)", "/api/admin/monitoring"],
+  ["admin diagnostics (moved to Rust)", "/api/admin/diagnostics"],
+  ["perf budgets (moved to Rust)", "/api/perf/budgets"],
+  ["perf prefetch (moved to Rust)", "/api/perf/prefetch"],
+  ["founder overview (moved to Rust)", "/api/founder/overview"],
+  ["founder revenue (moved to Rust)", "/api/founder/revenue/overview"],
+  ["founder mailboxes (moved to Rust)", "/api/founder/mailboxes"],
 ];
 
 const TABLES = [

@@ -44,7 +44,7 @@ function RegressionsPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/perf/regressions"
+          endpoint="perf.regressions"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) =>

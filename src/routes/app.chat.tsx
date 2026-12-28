@@ -1,3 +1,4 @@
+import { rpc } from "@/lib/rpc";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -55,7 +56,7 @@ import {
   useTypingPing,
 } from "@/lib/chat";
 import type { ChatMessage } from "@/lib/chat";
-import { chatCall, useChatLive } from "@/lib/chat-transport";
+import { useChatLive } from "@/lib/chat-transport";
 import { useCall } from "@/lib/chat-call";
 import { useVideoGate } from "@/lib/chat-video";
 import { filesFromPaste, newUpload, uploadImage, type Upload } from "@/lib/chat-attachments";
@@ -169,11 +170,7 @@ function ChatPage() {
   useEffect(() => {
     if (!entitled) return;
     const ping = () =>
-      void chatCall<{ ok: boolean }>(
-        "chat.presence.ping",
-        { device: deviceLabel() },
-        { path: "/api/chat/presence", method: "POST", body: { device: deviceLabel() } },
-      ).catch(() => {});
+      void rpc<{ ok: boolean }>("chat.presence.ping", { device: deviceLabel() }).catch(() => {});
     ping();
     const timer = window.setInterval(ping, 30_000);
     return () => window.clearInterval(timer);

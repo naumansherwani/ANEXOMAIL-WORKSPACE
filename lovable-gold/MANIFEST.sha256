@@ -615,7 +615,10 @@ b2a4e45e7572ef52b3ead021523dcee3c008c8dc9ec4b061e55ea4ea8173fa6a  awam/src/lib/a
 f5fbe44f43d767b46e4a276a7c0016cf081e7fd77d8070877017eb8af283ae29  awam/src/lib/admin-center.ts
 c3dcc358b12405e665c8bca5d63183a7418917fad8913330d0b9be59387c63e0  awam/src/lib/ai-automation.ts
 5421085598a05ab6217ceeef2bc65af34080f0fbc64f6e7158cd754416865b1a  awam/src/lib/ai-billing.ts
+b4d7939364bbd761c07b4a9384ab9016837f1322afb3b0b574a352c9fc5cb485  awam/src/lib/ai-compose.ts
 0e01f09b33c7347c9b2e97a0d8f062830578eee2083d97bbfc8841e230638ed8  awam/src/lib/ai-credits.ts
+444702ec3543c135cf777061dc29ae60af652a7fc880c13594c926e14ba74cf0  awam/src/lib/ai-leo-actions.test.ts
+dcd0a47c780635714b1f75446104adb9f5f095c4a4b455a8eeba0032717bbf9e  awam/src/lib/ai-leo-actions.ts
 4a343d4de61655f34c34befcf3f11941d9a1412eeea30d5d09d56fadd95fdac3  awam/src/lib/ai-packages.ts
 df7fc891bab8df5f95c03e47300341d4c420d9af17f0d2fe5b2e1f6116bca737  awam/src/lib/ai-studio.ts
 af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/ai-workspace.ts
@@ -776,6 +779,7 @@ b3de6ce201a4c69d577746f6929f1ac6d16cef5b8d23b9f42023083644f214c2  awam/src/lib/i
 e5b885bb1f9e0ba817e836fb905cee66eae5f30fd702b3770d60d529cc769523  awam/src/lib/ics.ts
 3a5925950c2b5547c62c02a5e0a242538ad3524af17cfdef74392907926777c3  awam/src/lib/integrations.ts
 57c9e24a1dc22aeff7fa92c2da59492848955830bb85d08d4ea6ae85f405c765  awam/src/lib/k2-verified.test.ts
+881d522248ddeb9badf0362d61f6287a49bdd2931e5ffd0e7307e69b80e21048  awam/src/lib/k3-verified.test.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/lib/kernel/00-FOUNDER-TECH-RULE.md
 562c6e9a5dc66dc44527438e661e02cfa33e6467f1f35f50b9f949275350e9fd  awam/src/lib/kernel/boot.ts
 15ef13d655f4121f80e1b5f30969590de36915dd9faceb4764ea72887a794da8  awam/src/lib/kernel/kernel.test.ts

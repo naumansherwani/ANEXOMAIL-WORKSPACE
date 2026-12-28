@@ -92,7 +92,7 @@ export function ConvertToBusiness({
           // in-place change) — nothing below runs in that case.
           await openPolarCheckout({
             productKey: checkoutProductKey,
-            endpoint: "/api/billing/change-plan",
+            door: "billing.changePlan",
             returnTo: "/dashboard",
           });
           return;

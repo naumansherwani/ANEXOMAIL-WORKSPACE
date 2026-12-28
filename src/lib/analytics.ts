@@ -10,7 +10,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type ResponseDebt = {
   waiting_people: number;
@@ -99,12 +99,13 @@ export type FounderAnalytics = {
   threads_30d: number;
 };
 
-const get = <T>(procedure: string, path: string) => rpcOrRest<T>(procedure, { path });
+// Rust only (K11.3.D): the old Bun routes of this page are retired; WebTransport primary, HTTP/3 fallback
+const get = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 
 export const useResponseDebt = () =>
   useQuery<ResponseDebt, ApiError>({
     queryKey: ["analytics", "debt"],
-    queryFn: () => get<ResponseDebt>("analytics.responseDebt", "/api/analytics/response-debt"),
+    queryFn: () => get<ResponseDebt>("analytics.responseDebt"),
     retry: false,
   });
 
@@ -112,14 +113,14 @@ export const useThreadEconomics = () =>
   useQuery<ThreadEconomics, ApiError>({
     queryKey: ["analytics", "threads"],
     queryFn: () =>
-      get<ThreadEconomics>("analytics.threadEconomics", "/api/analytics/thread-economics"),
+      get<ThreadEconomics>("analytics.threadEconomics"),
     retry: false,
   });
 
 export const useDeepWork = () =>
   useQuery<DeepWork, ApiError>({
     queryKey: ["analytics", "deep-work"],
-    queryFn: () => get<DeepWork>("analytics.deepWork", "/api/analytics/deep-work"),
+    queryFn: () => get<DeepWork>("analytics.deepWork"),
     retry: false,
   });
 
@@ -127,28 +128,28 @@ export const useAttentionLeaks = () =>
   useQuery<{ leaks: AttentionLeak[] }, ApiError>({
     queryKey: ["analytics", "leaks"],
     queryFn: () =>
-      get<{ leaks: AttentionLeak[] }>("analytics.attentionLeaks", "/api/analytics/attention-leaks"),
+      get<{ leaks: AttentionLeak[] }>("analytics.attentionLeaks"),
     retry: false,
   });
 
 export const usePromiseSla = () =>
   useQuery<PromiseSla, ApiError>({
     queryKey: ["analytics", "promises"],
-    queryFn: () => get<PromiseSla>("analytics.promiseSla", "/api/analytics/promise-sla"),
+    queryFn: () => get<PromiseSla>("analytics.promiseSla"),
     retry: false,
   });
 
 export const useForecast = () =>
   useQuery<Forecast, ApiError>({
     queryKey: ["analytics", "forecast"],
-    queryFn: () => get<Forecast>("analytics.forecast", "/api/analytics/forecast"),
+    queryFn: () => get<Forecast>("analytics.forecast"),
     retry: false,
   });
 
 export const useTeamAnalytics = () =>
   useQuery<TeamAnalytics, ApiError>({
     queryKey: ["analytics", "team"],
-    queryFn: () => get<TeamAnalytics>("analytics.team", "/api/analytics/team"),
+    queryFn: () => get<TeamAnalytics>("analytics.team"),
     retry: false,
   });
 

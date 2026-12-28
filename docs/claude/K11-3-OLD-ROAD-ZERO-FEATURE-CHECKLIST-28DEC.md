@@ -39,10 +39,10 @@ Each sub-phase starts only on his own haan for it.
 | K3-2 | retired 18: calls to Bun doors already closed (410) removed from the browser code | src/lib/settings.ts and the settings screens | BL-AWAM-K113-2 | ok |
 | K3-3 | fallback 118: rpcOrRest keeps the Rust door, the old rest path is removed (no way back to Bun) | src/lib/*.ts | BL-AWAM-K113-3 | ok |
 | K3-4 | rust_door 134: a direct old call whose Rust door exists is moved to rpc (kernel road, WebTransport first) | src/lib, src/routes | BL-AWAM-K113-4 | ok |
-| K3-5 | no_door 94: the Rust door is written (Tokio, signed answer Ed25519 AND ML-DSA-65, checked by the browser kernel), then the call moves | server/rust/*_glue.rs | BL-AWAM-K113-5 | planned |
+| K3-5 | no_door 94: the Rust door is written (Tokio, signed answer Ed25519 AND ML-DSA-65, checked by the browser kernel), then the call moves | server/rust/platx_glue.rs, faultx_glue.rs, billpub_glue.rs, SQL E289 | BL-AWAM-K113-5 | ok (K11.3.D 28 Dec 2026: 94 -> 3; the 3 consent places wait for one Caddy route by the red-line law) |
 | K3-6 | founder 35: founder doors leave the awam code into founder-only modules, never counted as awam | src/lib/founder-*.ts | BL-AWAM-K113-6 | ok |
 | K3-7 | rpcOrRest itself retired for the awam site: the helper has no rest argument left | src/lib/rpc.ts | BL-AWAM-K113-7 | planned |
-| K3-8 | billing-sync.ts: its old checkout doors closed on the old server (inside K11.3 by his 23:54 yes), Polar engine untouched | server/routes/billing-sync.ts | BL-AWAM-K113-8 | planned |
+| K3-8 | billing-sync.ts: its old checkout doors closed on the old server (inside K11.3 by his 23:54 yes), Polar engine untouched | server/routes/billing-sync.ts | BL-AWAM-K113-8 | ok (K11.3.D: every customer billing route 410, the file joins the server match) |
 | K3-9 | every moved Bun door answers 410 moved_to_rust; a gate check refuses a moved door that answers again | server/routes/*.ts, rules-gate.py | BL-AWAM-K113-9 | planned |
 | K3-10 | hacker run: every old /api path of the awam site is called live and must answer 404 or 410 with no data | docs/cursor-work/server/k113-attack/ | BL-AWAM-K113-10 | planned |
 | K3-11 | footer Backend Engine line SACH: old_road_awam = 0 | docs/cursor-work/server/footer-truth.py | BL-AWAM-K113-11 | planned |
@@ -140,3 +140,21 @@ Recount: 52 was wrong. By the guard in the Bun code 30 are founder doors and 22 
 | HD-5 | scripts/awam-sql.sh installs AD87 and prints its PROOF line; tests/sim-awam-deck.sql is its harness | BL-HUB-DECK-5 |
 | HD-6 | rules-gate K11.3.C COMPLETE keeps the two sides apart | BL-HUB-DECK-6 |
 Loopholes found while writing the Hub side, all fixed: a Move-In problem could never be saved (an empty field became NULL), a blocked Move-In step lost its own audit line, the CRM switch could look "on" to a signed-in person because he may not read the switch table, money fields could have reached the Hub.
+
+## K11.3.D lines (his 28 Dec 2026 10:56 word "3b.3D Missing Rust darwaze ... SQL LIKHNA HAI TOH OLD SQL SE CONNECT KERO LAZMI AUR DUNIYA KA ADVANCE LIKHO WEB SEARCH LAZMI HAI 800+LIINES AUR LOOPHOLE AUTO FIX KERO"; 11:13 "BALAY HUMLA BHI KERO")
+| # | Line | Where | Gate id | State |
+|---|---|---|---|---|
+| D-1 | System health, checks, proof pack, reports, logs, members and teams of the Admin pages on the Rust engine (20 doors), each answer signed | server/rust/platx_core.rs, platx_glue.rs | BL-AWAM-K113D-1 | ok |
+| D-2 | SQL E289 (858 lines, joined to E70, E225, E285, E287, E288, phase25/27/47): the admin and speed tables walled (append only, forced RLS, restrictive deny), client writes taken away | docs/cursor-work/sql/E289_platform_doors_walls.sql | BL-AWAM-K113D-2 | ok |
+| D-3 | The proof pack is written in ONE step with a SHA-256 AND SHA-512 chain per person and a 60 second brake; a finished pack never changes | admin_proof_finish289 | BL-AWAM-K113D-3 | ok |
+| D-4 | Page faults: Rust door fault.report and fault.trigger, signed, a brake per address and in total, the page query and person never stored | server/rust/faultx_core.rs, faultx_glue.rs | BL-AWAM-K113D-4 | ok |
+| D-5 | The alert doors of the old fault feed closed to browser roles (anon could silence or flood every founder alert) | revoke all on function public.glitch_alert_mark | BL-AWAM-K113D-5 | ok |
+| D-6 | Checkout status on the Rust engine (billing.checkoutStatus), closed list of states, its own brake, the Polar engine asked with the signed message | server/rust/billpub_glue.rs | BL-AWAM-K113D-6 | ok |
+| D-7 | The 33 new doors signed and checked by the browser kernel (K3 lists equal in Rust and in the browser) | SIGNED_EXACT_K3 | BL-AWAM-K113D-7 | ok |
+| D-8 | Leo calls left the human files for the AI product files (his 25 Dec 05:26 word), counted only on the AI side | src/lib/ai-compose.ts | BL-AWAM-K113D-8 | ok |
+| D-9 | The old Bun routes of these doors answer 410 before any of their code runs | moved_to_rust | BL-AWAM-K113D-9 | ok |
+| D-10 | The installer no longer writes a module line twice (a fresh install would have failed to compile) | own="".join | BL-AWAM-K113D-10 | ok |
+| D-11 | Consent page (3 places): the Rust customer relay already answers /api/consent; the Caddy route waits for his read-only look (red-line law) | src/routes/app.consent.tsx | BL-AWAM-K113D-11 | planned, HIS WORD NEEDED |
+| D-12 | One visitor with IPv6 owns a whole /64: every brake (sign-up check, passkey, forgot and reset, sign-in link, booking, founder lead, visitor checkout, checkout status, page faults) now counts the /64 as one visitor | server/rust/signx_core.rs net_key | BL-AWAM-K113D-12 | ok |
+| D-13 | A flood of new addresses no longer empties a brake (a stopped address was set free) | server/rust/signx_core.rs prune, b5_core.rs | BL-AWAM-K113D-13 | ok |
+| D-14 | Hacker run on the real engine program: 28 attacks, all refused, with a receipt over the exact files | docs/cursor-work/server/k113-attack/run.sh | BL-AWAM-K113D-14 | ok |

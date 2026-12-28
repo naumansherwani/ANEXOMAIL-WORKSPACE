@@ -62,6 +62,11 @@ if (SUPABASE_URL && SERVICE_KEY) {
 
 const authRouter = Router();
 const publicRouter = Router();
+// K11.3.D (his 27 Dec 2026 23:54 word: "billing-sync ... YEH MERI HAAN HAI LEKINN YEH USI PHASE MAIN K11.3 KE NADAR FIX HOGAY"): every customer billing door of this
+// file is answered by the Rust engine (billx, billpub: intent, guest intent, change plan, claim, state, health, subscription, invoices, portal, settle). The old routes
+// answer 410 before any of their code runs. The Polar engine, its signed messages and the products and prices are untouched.
+authRouter.use((_req, res) => { res.status(410).json({ error: "moved_to_rust", message: "Billing is answered by the Rust engine." }); });
+publicRouter.use("/billing", (_req, res) => { res.status(410).json({ error: "moved_to_rust", message: "Billing is answered by the Rust engine." }); });
 
 async function requireUser(req: any, res: any): Promise<string | null> {
   if (!db) {

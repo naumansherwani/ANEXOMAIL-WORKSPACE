@@ -101,11 +101,11 @@ async fn ask(name: &str, qtype: u16) -> Option<dc::Reply> {
 }
 
 /// Every TXT string of the answer (a CNAME on the way, as _dmarc often has, still counts).
-async fn txt(name: &str) -> Vec<String> {
+pub(crate) async fn txt(name: &str) -> Vec<String> {
     ask(name, dc::T_TXT).await.map(|r| r.answers.iter().filter_map(|x| match &x.data { dc::Data::Txt(t) => Some(t.clone()), _ => None }).collect()).unwrap_or_default()
 }
 
-async fn mx(name: &str) -> Vec<(u16, String)> {
+pub(crate) async fn mx(name: &str) -> Vec<(u16, String)> {
     ask(name, dc::T_MX).await.map(|r| dc::mxs(&r)).unwrap_or_default()
 }
 
@@ -131,7 +131,7 @@ fn smtp_port() -> u16 {
     std::env::var("SECPX_SMTP_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(25)
 }
 
-fn starttls(host: &str) -> Result<(String, String), String> {
+pub(crate) fn starttls(host: &str) -> Result<(String, String), String> {
     let addr = (host, smtp_port()).to_socket_addrs().map_err(|_| "the name of the mail server does not resolve".to_string())?.next().ok_or("the name of the mail server does not resolve")?;
     let tcp = TcpStream::connect_timeout(&addr, Duration::from_secs(6)).map_err(|_| "the mail server did not answer on port 25".to_string())?;
     let _ = tcp.set_read_timeout(Some(Duration::from_secs(6)));

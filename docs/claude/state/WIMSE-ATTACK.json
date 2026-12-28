@@ -9,7 +9,7 @@
   "server/rust/orghead_sig.rs": "22046b9e473a2f02ffef93e19765c086d7d9d6ee162a31db60f94c201ff38f09",
   "server/org-witness/src/main.rs": "da97d3a605bc8b92cfa136f8392ae7957d3c52dea2c6a054e40c823d933a5f1c",
   "docs/cursor-work/sql/E286_wimse_workload_mesh.sql": "4d30d0daa938dcc6154b2b1b51a4f35b4ed6bb12f6b1a303b1e7073e1ebc3689",
-  "server/rust/billx_glue.rs": "eddfec1c46e1e0fd642ec270bc462cf76f426ab5ced76fe1ab2f1d535c1f5081",
+  "server/rust/billx_glue.rs": "67aea7ce4a1d5cbaf70f3d9c07c70ab626cb7d009b6a2009faddee7c56dd60ef",
   "server/rust/polar-payment/main.rs": "ac3efc47e0648fdcf484285de7c3361270f996de58b1f3df924b6698f3a79a6a",
   "server/rust/polar-payment/meshcheck.rs": "dff29b8381d267043d07b5da04b8554a78ce83d0432492b5f9ea686b888d0143",
   "server/rust/polar-payment/intentcheckout.rs": "4337d56ce67353ab5c40a69af3ab9e1caa2821f04cc7f947479befac072f5e94"

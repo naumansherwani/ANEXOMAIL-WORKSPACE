@@ -21,9 +21,7 @@ import {
   type ExportJob,
 } from "@/lib/integrations";
 import { anexomailAddress } from "@/lib/anexomail-address";
-import { useAuth } from "@/lib/auth";
 import { isAiHost } from "@/lib/host";
-import { hasBusinessPlan, surfaceFromSession } from "@/lib/plan-surface";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
@@ -69,11 +67,8 @@ type TabId = (typeof TABS)[number]["id"];
 
 function Integrations() {
   const [tab, setTab] = useState<TabId>("providers");
-  // Plans table (locked): "Native integrations and LEO Actions" = Business aur Business Pro mein Included; Basic/Pro mein nahi.
-  // 20 Oct galti: yeh tab sab workspace plans se hata diya tha — Business ka paid feature chhup gaya tha.
-  const { session, organisation } = useAuth();
-  const { billed } = surfaceFromSession(session?.user, organisation?.slug);
-  const hasActions = isAiHost() || hasBusinessPlan(billed);
+  // K11.3.D: Leo Actions are the AI product; the human site never shows them (his 25 Dec 2026 05:26 word)
+  const hasActions = isAiHost();
   const tabs = hasActions ? TABS : TABS.filter((t) => t.id !== "actions");
 
   return (
@@ -588,7 +583,7 @@ function ActionsTab() {
             error: actions.error ?? null,
             refetch: () => void actions.refetch(),
           }}
-          endpoint="/api/integrations/leo-actions"
+          endpoint="integrations.leoActions"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) => (

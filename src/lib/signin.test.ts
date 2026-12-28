@@ -84,7 +84,9 @@ describe("S1b signed sign-in doors", () => {
     const apiSrc = readFileSync("src/lib/api.ts", "utf8");
     expect(apiSrc).toContain("if (OLD_REFRESH_RETIRED) return false;");
     const comp = readFileSync("src/lib/compose.ts", "utf8");
-    expect(comp).toContain('isAiHost()\n        ? api("/api/leo/escalate"');
+    expect(comp).not.toContain("/api/leo"); // K11.3.D: the Leo calls live only in the AI product file, and only on the AI host
+    expect(readFileSync("src/lib/ai-compose.ts", "utf8")).toContain('? api("/api/leo/escalate"');
+    expect(readFileSync("src/lib/ai-compose.ts", "utf8")).toContain("isAiHost()");
     if (!hadWindow) delete g.window;
   });
 

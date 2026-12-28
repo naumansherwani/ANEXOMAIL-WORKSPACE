@@ -47,7 +47,7 @@ function PrefetchPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/perf/prefetch"
+          endpoint="perf.prefetch"
           skeleton={<StatSkeleton rows={5} />}
         >
           {(d) => (

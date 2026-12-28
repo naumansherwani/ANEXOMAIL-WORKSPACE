@@ -133,3 +133,6 @@ His words: "LOVABLE KE CODES KO JO ADVANCE FEATURES KO INTACT RAKH KE MAZEED KAI
 1. Every Lovable feature is deployed: nothing it did is dropped; every old feature stays and works.
 2. Each feature is made better with a web search done for it, and matched with the footer technology, feature by feature in code.
 3. Every reply summary and every record of this work carries three lines: LOVABLE FEATURES (what the Lovable code did), NEW ADDED (what is added on top), WEB SEARCH (what was read and applied). The gate refuses a K11.3 record without them.
+
+## LOVABLE FEATURES AND LOOPHOLES, WHAT THE WORDS MEAN (his 28 Dec 2026 10:50 word, STANDING)
+His words: the LOVABLE FEATURES line names the REAL features the Lovable code had, set against the advanced code, and says which Lovable idea was good and kept; a normal thing (a button, a list) is never called a Lovable feature ("GATES KO BATAO YEH MISTAKE HAI"). The LOOPHOLES line names hidden faults of the earlier code that could ruin the website or let a hacker in, said simply: "pehle yeh masla tha, ab yeh theek hai". A line that only counts changes, or calls ordinary work a loophole, is wrong.

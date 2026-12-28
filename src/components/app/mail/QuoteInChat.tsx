@@ -1,3 +1,4 @@
+import { rpc } from "@/lib/rpc";
 import { isParked } from "@/lib/coming-soon-pure";
 import { Quote } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -8,7 +9,6 @@ import {
   useEmailThreadConversation,
   useQuoteEmailInChat,
 } from "@/lib/chat-email-bridge";
-import { chatCall } from "@/lib/chat-transport";
 import { deviceLabel } from "@/lib/chat";
 import { notify } from "@/lib/notify";
 
@@ -63,27 +63,13 @@ function QuoteInChatLive({
       }
       const body = `> ${selected.replace(/\n/g, "\n> ")}`;
       const clientMsgId = crypto.randomUUID();
-      const sent = await chatCall<{ id: string }>(
-        "chat.send",
-        {
+      const sent = await rpc<{ id: string }>("chat.send", {
           conversation_id: conversationId,
           client_msg_id: clientMsgId,
           body,
           device: deviceLabel(),
           reply_to_id: null,
-        },
-        {
-          path: "/api/chat/messages",
-          method: "POST",
-          body: {
-            conversation_id: conversationId,
-            client_msg_id: clientMsgId,
-            body,
-            device: deviceLabel(),
-            reply_to_id: null,
-          },
-        },
-      );
+        });
       const q = await quote.mutateAsync({
         message_id: sent.id,
         mail_thread_id: threadId,

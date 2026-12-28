@@ -9,7 +9,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type ProviderId =
   "gmail" | "google_workspace" | "outlook" | "microsoft365" | "zoho" | "proton" | "imap" | "smtp";
@@ -100,8 +100,6 @@ export type FounderIntegrations = {
   worst_delivery: { domain: string; score: number }[];
 };
 
-const post = <T>(procedure: string, path: string, body: unknown) =>
-  rpcOrRest<T>(procedure, { path, method: "POST", body }, body);
 // K11.3.C (28 Dec 2026): awam integration doors are answered only by the Rust engine.
 const getRust = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 const postRust = <T>(procedure: string, body: unknown) => rpc<T>(procedure, body);
@@ -212,23 +210,8 @@ export function useRequestExport() {
   });
 }
 
-export function useLeoActions() {
-  return useQuery<{ actions: LeoAction[] }, ApiError>({
-    queryKey: ["integrations", "leo-actions"],
-    queryFn: () =>
-      getRust<{ actions: LeoAction[] }>("integrations.leoActions"),
-    retry: false,
-  });
-}
-
-export function useToggleLeoAction() {
-  const qc = useQueryClient();
-  return useMutation<LeoAction, ApiError, { id: string; enabled: boolean }>({
-    mutationFn: (body) =>
-      post("integrations.toggleLeoAction", "/api/integrations/leo-actions/toggle", body),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["integrations", "leo-actions"] }),
-  });
-}
+// K11.3.D: Leo Actions are the AI product (his 25 Dec 2026 05:26 word "AI KO SAB SE PEHLE ALAG KER DO"); their hooks live in src/lib/ai-leo-actions.ts.
+export { useLeoActions, useToggleLeoAction } from "@/lib/ai-leo-actions";
 
 export const bytes = (n: number) =>
   n >= 1e9

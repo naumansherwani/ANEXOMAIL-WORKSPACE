@@ -266,7 +266,7 @@ async fn revenue_lead(input: &Value, headers: &HeaderMap) -> axum::response::Res
     let blocked = {
         let m = THROTTLE.get_or_init(|| Mutex::new(c::Throttle::default()));
         match m.lock() {
-            Ok(mut t) => t.throttled(if ip.is_empty() { "unknown" } else { &ip }, now_ms()),
+            Ok(mut t) => t.throttled(&crate::signx_core::net_key(&ip), now_ms()),
             Err(_) => false,
         }
     };
@@ -938,23 +938,27 @@ const GUARDED: &[(&str, &str)] = &[
     ("calendar events", "/api/calendar/events"),
     ("crm pipeline", "/api/crm/pipeline"),
     ("org members", "/api/org/members"),
+    ("security devices", "/api/security/devices"),
+    ("security sessions", "/api/security/sessions"),
+    ("security proof", "/api/security/proof"),
+    ("integrations providers", "/api/integrations/providers"),
+    ("integrations exports", "/api/integrations/exports"),
+    ("mail handoff", "/api/mail/handoff"),
+    ("founder release", "/api/founder/release/overview"),
+];
+
+/// Old addresses the Rust engine has taken over (K11.3): the old server must answer 410 there. Any other answer means a closed road is open again.
+const MOVED: &[(&str, &str)] = &[
     ("settings list", "/api/settings/list"),
     ("settings history", "/api/settings/history"),
     ("admin health", "/api/admin/health"),
     ("admin monitoring", "/api/admin/monitoring"),
     ("admin diagnostics", "/api/admin/diagnostics"),
-    ("security devices", "/api/security/devices"),
-    ("security sessions", "/api/security/sessions"),
-    ("security proof", "/api/security/proof"),
     ("perf budgets", "/api/perf/budgets"),
     ("perf prefetch", "/api/perf/prefetch"),
-    ("integrations providers", "/api/integrations/providers"),
-    ("integrations exports", "/api/integrations/exports"),
-    ("mail handoff", "/api/mail/handoff"),
     ("founder overview", "/api/founder/overview"),
-    ("founder mailboxes", "/api/founder/mailboxes"),
     ("founder revenue", "/api/founder/revenue/overview"),
-    ("founder release", "/api/founder/release/overview"),
+    ("founder mailboxes", "/api/founder/mailboxes"),
 ];
 
 const TABLES: &[&str] = &[
@@ -1099,6 +1103,10 @@ async fn run_suite(suite: &str) -> Vec<Probe> {
         for (name, path) in GUARDED {
             let b = base.clone();
             set.spawn(async move { vec![http_probe("routes", name, &b, path, &[200, 401]).await] });
+        }
+        for (name, path) in MOVED {
+            let b = base.clone();
+            set.spawn(async move { vec![http_probe("routes", name, &b, path, &[410]).await] });
         }
     }
     if all || suite == "database" {

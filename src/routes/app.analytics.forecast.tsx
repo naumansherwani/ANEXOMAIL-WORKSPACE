@@ -45,7 +45,7 @@ function ForecastPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/analytics/forecast"
+            endpoint="analytics.forecast"
             skeleton={<StatSkeleton rows={4} />}
           >
             {(d) => (

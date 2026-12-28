@@ -575,7 +575,7 @@ export function ComposeStudio({
           notify.done("Leo updated your draft");
         },
         onError: (error) =>
-          reportFailure(error.isNotImplemented, error.message, "POST /api/leo/chat"),
+          reportFailure(error.isNotImplemented, error.message, "leo.chat (AI product)"),
       },
     );
 
@@ -1086,7 +1086,7 @@ export function ComposeStudio({
                         error.status === 402 || error.status === 403
                           ? "Jimmy is available on Business plans."
                           : error.message,
-                        "POST /api/leo/escalate",
+                        "leo.escalate (AI product)",
                       ),
                   },
                 )

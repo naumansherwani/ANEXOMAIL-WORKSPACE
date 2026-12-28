@@ -14,7 +14,7 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type PerfBudget = {
   action: string;
@@ -109,47 +109,48 @@ export type FounderPerf = {
   worst_tenants: { tenant: string; p95_ms: number; failing: number }[];
 };
 
-const get = <T>(procedure: string, path: string) => rpcOrRest<T>(procedure, { path });
+// Rust only (K11.3.D): the old Bun routes of this page are retired; WebTransport primary, HTTP/3 fallback
+const get = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 
 export const usePerfDashboard = () =>
   useQuery<PerfDashboard, ApiError>({
     queryKey: ["perf", "dashboard"],
-    queryFn: () => get<PerfDashboard>("perf.dashboard", "/api/perf/dashboard"),
+    queryFn: () => get<PerfDashboard>("perf.dashboard"),
     retry: false,
   });
 
 export const usePerfBudgets = () =>
   useQuery<{ budgets: PerfBudget[] }, ApiError>({
     queryKey: ["perf", "budgets"],
-    queryFn: () => get<{ budgets: PerfBudget[] }>("perf.budgets", "/api/perf/budgets"),
+    queryFn: () => get<{ budgets: PerfBudget[] }>("perf.budgets"),
     retry: false,
   });
 
 export const usePrefetch = () =>
   useQuery<PrefetchState, ApiError>({
     queryKey: ["perf", "prefetch"],
-    queryFn: () => get<PrefetchState>("perf.prefetch", "/api/perf/prefetch"),
+    queryFn: () => get<PrefetchState>("perf.prefetch"),
     retry: false,
   });
 
 export const useSearchTraces = () =>
   useQuery<{ traces: SearchTrace[] }, ApiError>({
     queryKey: ["perf", "search"],
-    queryFn: () => get<{ traces: SearchTrace[] }>("perf.search", "/api/perf/search"),
+    queryFn: () => get<{ traces: SearchTrace[] }>("perf.search"),
     retry: false,
   });
 
 export const useDeviceTwins = () =>
   useQuery<{ devices: DeviceTwin[] }, ApiError>({
     queryKey: ["perf", "devices"],
-    queryFn: () => get<{ devices: DeviceTwin[] }>("perf.devices", "/api/perf/devices"),
+    queryFn: () => get<{ devices: DeviceTwin[] }>("perf.devices"),
     retry: false,
   });
 
 export const useRegressions = () =>
   useQuery<{ regressions: Regression[] }, ApiError>({
     queryKey: ["perf", "regressions"],
-    queryFn: () => get<{ regressions: Regression[] }>("perf.regressions", "/api/perf/regressions"),
+    queryFn: () => get<{ regressions: Regression[] }>("perf.regressions"),
     retry: false,
   });
 

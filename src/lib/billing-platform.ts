@@ -10,7 +10,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro" | "business_max";
 
@@ -77,8 +77,6 @@ export type PlanChangePreview = {
   effective_at: string;
 };
 
-const get = <T>(procedure: string, path: string, input?: unknown) =>
-  rpcOrRest<T>(procedure, { path }, input);
 /** K11.3.C: a billing read whose Rust door exists goes to the engine only (kernel road, never the old Bun road). */
 const getRust = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input ?? {});
 
@@ -98,45 +96,9 @@ export function useInvoices() {
   });
 }
 
-export function useTaxProfile() {
-  return useQuery<TaxProfile, ApiError>({
-    queryKey: ["billing", "tax"],
-    queryFn: () => get<TaxProfile>("billing.tax", "/api/billing/tax"),
-    retry: false,
-  });
-}
 
-export function usePaymentMethods() {
-  return useQuery<{ methods: PaymentMethod[] }, ApiError>({
-    queryKey: ["billing", "methods"],
-    queryFn: () => get<{ methods: PaymentMethod[] }>("billing.methods", "/api/billing/methods"),
-    retry: false,
-  });
-}
 
-export function useSaveTaxProfile() {
-  const qc = useQueryClient();
-  return useMutation<TaxProfile, ApiError, Partial<TaxProfile>>({
-    mutationFn: (body) =>
-      rpcOrRest<TaxProfile>(
-        "billing.saveTax",
-        { path: "/api/billing/tax", method: "POST", body },
-        body,
-      ),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["billing", "tax"] }),
-  });
-}
 
-export function usePreviewPlanChange() {
-  return useMutation<PlanChangePreview, ApiError, { plan: WorkspacePlanId; seats: number }>({
-    mutationFn: (body) =>
-      rpcOrRest<PlanChangePreview>(
-        "billing.previewChange",
-        { path: "/api/billing/preview", method: "POST", body },
-        body,
-      ),
-  });
-}
 
 export function useChangePlan() {
   const qc = useQueryClient();

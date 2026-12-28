@@ -82,7 +82,7 @@ function LogsPage() {
               error: logs.error ?? null,
               refetch: () => void logs.refetch(),
             }}
-            endpoint="/api/admin/logs"
+            endpoint="admin.logs"
             skeleton={<StatSkeleton rows={6} />}
           >
             {(d) => (
@@ -133,7 +133,7 @@ function LogsPage() {
             error: incidents.error ?? null,
             refetch: () => void incidents.refetch(),
           }}
-          endpoint="/api/admin/incidents"
+          endpoint="admin.incidents"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) => (

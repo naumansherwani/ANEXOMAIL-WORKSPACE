@@ -21,6 +21,7 @@ remind() {
 echo "SERVER = REPO MATCH (his 27 Dec 2026 22:23 law): every install line shows == BRAIN MATCH; never call server and repo matched while diff or missing is above 0"
   echo "WAITING ON OUTSIDE (his 27 Dec 2026 21:53): K2-18, K2-19, K2-22, K2-23 and S6 are reminders, never blockers: docs/claude/AWAM-WAITING-ON-OUTSIDE-REMINDERS-27DEC.md"
 echo "LOVABLE FEATURES (his 28 Dec 07:41): every summary says LOVABLE FEATURES (what Lovable did, kept), NEW ADDED (added on top), WEB SEARCH (read and applied)."
+echo "LOVABLE AND LOOPHOLES MEANING (his 28 Dec 10:50): LOVABLE FEATURES = the real features of the Lovable code vs the advanced code (good idea kept), never a normal thing; LOOPHOLES = hidden faults that could break the site or let a hacker in, said simply: pehle yeh masla tha, ab theek hai."
 echo "INSTALL AT THE VERY BOTTOM (his 28 Dec 07:32): the install lines are the last thing of every reply; questions and next steps go above the closing block."
 echo "INSTALL LINES (his 28 Dec 07:23): name each line only Awam WEB install, Founder install, Hub WEB install or SQL install; never root or khirki. LOVABLE GOLD: read every feature and advance it with web search into the live code."
 echo "K11.3 SUB-PHASE TABLE (his 28 Dec 2026 07:07): every reply carries Sub-phase | Kaam | Ginti | Haalat for K11.3.A..E until K11.3 is GREEN; Lovable gold codes stay intact."

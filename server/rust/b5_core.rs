@@ -248,7 +248,11 @@ impl Throttle {
         win.push(now_ms);
         self.hits.insert(ip.to_string(), win);
         if self.hits.len() > 5000 {
-            self.hits.clear();
+            // a flood of new addresses must not free an address that is already stopped (before, the whole book was emptied)
+            self.hits.retain(|_, v| v.iter().any(|t| now_ms - *t < Self::WINDOW_MS));
+            if self.hits.len() > 5000 {
+                self.hits.retain(|k, v| v.len() > 1 || k == ip);
+            }
         }
         false
     }

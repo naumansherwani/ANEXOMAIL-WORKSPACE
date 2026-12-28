@@ -471,7 +471,7 @@ except Exception: print("")' 2>/dev/null)"
   # SERVER = REPO MATCH (his 27 Dec 2026 22:23 + 22:54 law, docs/claude/SERVER-REPO-MATCH-LAW-27DEC.md: "REPO AUR SERVER KA CODES HAMESHA MATCH HOGA").
   # Every install compares the repo's Bun server files (server/*.ts, accounts, config, lib, mail, routes) with the live old server; when they differ,
   # brain-sync-install.sh brings the live files to the repo by itself (build first, backup, one restart, door proofs, restore on any failure), then
-  # the match is counted again. routes/billing-sync.ts stays apart by his NO TOUCH word on Polar and is shown, never changed here.
+  # the match is counted again. routes/billing-sync.ts joined the match in K11.3.D by his 27 Dec 2026 23:54 word.
   BSRC="${BRAIN_SRC:-/opt/anexomail/src}"
   brain_count() {
     bs=0; bd=0; bm=0; blist=""; bapart=""
@@ -479,7 +479,7 @@ except Exception: print("")' 2>/dev/null)"
       brel="${bp#server/}"
       if [ ! -f "$BSRC/$brel" ]; then bm=$((bm+1)); blist="$blist $brel(missing)"; continue; fi
       if cmp -s <(git -C "$W" show "origin/main:$bp") "$BSRC/$brel"; then bs=$((bs+1));
-      elif [ "$brel" = "routes/billing-sync.ts" ]; then bapart=" (routes/billing-sync.ts differs and stays apart by his NO TOUCH word)";
+      elif false; then bapart="";
       else bd=$((bd+1)); blist="$blist $brel"; fi
     done
   }

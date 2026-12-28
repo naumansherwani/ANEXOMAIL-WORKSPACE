@@ -44,7 +44,7 @@ function BudgetsPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/perf/budgets"
+          endpoint="perf.budgets"
           skeleton={<StatSkeleton rows={5} />}
         >
           {(d) =>

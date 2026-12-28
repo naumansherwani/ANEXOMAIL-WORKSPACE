@@ -429,6 +429,30 @@ fn signed_engine_post(body: String) -> Option<reqwest::RequestBuilder> {
     Some(rq.body(body))
 }
 
+/// K11.3.D: the state of one checkout, read from OUR checkout engine (GET /api/v1/checkout/{id}, signed with the pcp HMAC over an empty body; the engine
+/// itself asks the payment company). Only the closed state comes back to the page; the payment company's own answer never leaves this function.
+pub(crate) async fn engine_checkout_status(id: &str) -> Result<&'static str, (u16, &'static str, &'static str)> {
+    use hmac::{Hmac, Mac};
+    use sha2::{Digest, Sha256};
+    let Some(id) = c::checkout_id_ok(id) else { return Err((400, "checkout_id_required", "This checkout link is not complete.")) };
+    let key = pcp_key();
+    if key.len() < 32 { return Err(UNAVAILABLE); }
+    let path = format!("/api/v1/checkout/{id}");
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+    let ts = now.as_secs() as i64;
+    let nonce = c::nonce(now.as_nanos(), CTR.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
+    let canon = c::canonical("GET", &path, ts, &nonce, &c::hex(&Sha256::digest(b"")));
+    let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(&key) else { return Err(UNAVAILABLE) };
+    mac.update(canon.as_bytes());
+    let sig = c::hex(&mac.finalize().into_bytes());
+    let sent = crate::http().get(format!("{}{}", engine_url(), path)).header("x-pcp-ts", ts.to_string()).header("x-pcp-nonce", &nonce).header("x-pcp-sig", sig)
+        .timeout(std::time::Duration::from_secs(10)).send().await;
+    let Ok(r) = sent else { return Err(UNAVAILABLE) };
+    if !r.status().is_success() { return Err(UNAVAILABLE); }
+    let v: Value = r.json().await.unwrap_or(Value::Null);
+    Ok(crate::billpub_core::checkout_status(v.get("status").and_then(|x| x.as_str()).unwrap_or("")))
+}
+
 /// The probe body (the checkout engine answers it before reading any order, so the payment company is never called).
 pub const WIMSE_PROBE: &str = "{\"wimse_probe\":true}";
 

@@ -23739,10 +23739,10 @@
   },
   {
    "id": "BL-AWAM-AUTH-601",
-   "file": "src/lib/compose.ts",
-   "must": ": Promise.reject(new ApiError(\"Not available on this site.\", 404, \"not_on_this_site\")),",
+   "file": "src/lib/ai-compose.ts",
+   "must": "isAiHost()\n        ? api(\"/api/leo/escalate\"",
    "status": "ok",
-   "why": "The AI escalate route is AI product only (ai host); the awam site never calls it"
+   "why": "The AI escalate route is AI product only (ai host); the awam site never calls it | RE-POINTED 28 Dec 2026 K11.3.D: the hook moved to the AI product file; the needle is now the guard together with its call"
   },
   {
    "id": "BL-AWAM-AUTH-588",
@@ -26205,10 +26205,10 @@
   },
   {
    "id": "BL-AWAM-K113-5",
-   "file": "docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md",
-   "must": "| K3-5 |",
-   "status": "planned",
-   "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+   "file": "server/rust/platx_glue.rs",
+   "must": "admin_proof_finish289",
+   "status": "ok",
+   "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md | RE-POINTED 28 Dec 2026 K11.3.D to the real code (stricter: the door must exist)"
   },
   {
    "id": "BL-AWAM-K113-6",
@@ -26226,10 +26226,10 @@
   },
   {
    "id": "BL-AWAM-K113-8",
-   "file": "docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md",
-   "must": "| K3-8 |",
-   "status": "planned",
-   "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+   "file": "server/routes/billing-sync.ts",
+   "must": "authRouter.use((_req, res) => { res.status(410)",
+   "status": "ok",
+   "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md | RE-POINTED 28 Dec 2026 K11.3.D to the real 410 line"
   },
   {
    "id": "BL-AWAM-K113-9",
@@ -26321,6 +26321,104 @@
    "must": "(\"POST\", \"ai-mail/approve\")",
    "status": "ok",
    "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-1",
+   "file": "server/rust/platx_glue.rs",
+   "must": "admin_report_make289",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-2",
+   "file": "docs/cursor-work/sql/E289_platform_doors_walls.sql",
+   "must": "platform_drift289",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-3",
+   "file": "docs/cursor-work/sql/E289_platform_doors_walls.sql",
+   "must": "admin_proof_finish289",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-4",
+   "file": "server/rust/faultx_glue.rs",
+   "must": "glitch_report289",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-5",
+   "file": "docs/cursor-work/sql/E289_platform_doors_walls.sql",
+   "must": "glitch_alert_mark",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-6",
+   "file": "server/rust/billpub_glue.rs",
+   "must": "engine_checkout_status",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-7",
+   "file": "server/rust/ansign_core.rs",
+   "must": "SIGNED_EXACT_K3",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-8",
+   "file": "src/lib/ai-compose.ts",
+   "must": "useLeoCompose",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-9",
+   "file": "server/index.ts",
+   "must": "movedToRust(\"System health\")",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-10",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "own=\"\".join",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-11",
+   "file": "src/routes/app.consent.tsx",
+   "must": "consent",
+   "status": "planned",
+   "why": "K11.3.D by his 28 Dec 2026 10:56 word (3b.3D Missing Rust darwaze ... LOOPHOLE AUTO FIX KERO) and 11:13 (BALAY HUMLA BHI KERO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113D-12",
+   "file": "server/rust/signx_core.rs",
+   "must": "pub fn net_key(",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 11:13 (BALAY HUMLA BHI KERO) and 11:35 (HACKER KI TARAH KERO, LOOPHOLE AUTOFIX KERO) words"
+  },
+  {
+   "id": "BL-AWAM-K113D-13",
+   "file": "server/rust/signx_core.rs",
+   "must": "fn prune(",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 11:13 (BALAY HUMLA BHI KERO) and 11:35 (HACKER KI TARAH KERO, LOOPHOLE AUTOFIX KERO) words"
+  },
+  {
+   "id": "BL-AWAM-K113D-14",
+   "file": "docs/claude/state/K113D-ATTACK-RECEIPT.txt",
+   "must": "FAILS: 0 of 28",
+   "status": "ok",
+   "why": "K11.3.D by his 28 Dec 2026 11:13 (BALAY HUMLA BHI KERO) and 11:35 (HACKER KI TARAH KERO, LOOPHOLE AUTOFIX KERO) words"
   }
  ]
 }

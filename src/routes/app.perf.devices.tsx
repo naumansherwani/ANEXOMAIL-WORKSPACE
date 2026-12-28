@@ -45,7 +45,7 @@ function DeviceTwinsPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/perf/devices"
+          endpoint="perf.devices"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) =>
