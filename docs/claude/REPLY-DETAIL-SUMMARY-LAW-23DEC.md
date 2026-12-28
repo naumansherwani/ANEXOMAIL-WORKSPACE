@@ -106,3 +106,8 @@ Every reply after a commit ends with this block, these exact words, never reword
   Open list: docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md
   Install line(s), numbered, with one plain sentence: "Install ke baad output bhej dein, phir main live Chrome dekh kar GREEN karunga."
 NEVER end a reply with "Kya Aap ... paste karenge?" or any question asking him to run or paste; a question goes at the end ONLY when a real decision of his is needed.
+
+## IMPLEMENTATION ORDER AS A TABLE (his 28 Dec 2026 06:21 word, in anger, STANDING)
+His words: "100000000000 BAR BOLA HAI AWAM BLUEPRINT IMPLEMENTATION ORDER ... No. Kaam Haalat ... YEH IS TARAH SEND KERO".
+The AWAM BLUEPRINT IMPLEMENTATION ORDER in every reply is a TABLE with exactly three columns: No. | Kaam | Haalat.
+Never bullet points, never one line per row in prose. Rows: the work in hand and the next rows (3b.2d, 3b.2e, 3b.3, 4, and any row that changed).
