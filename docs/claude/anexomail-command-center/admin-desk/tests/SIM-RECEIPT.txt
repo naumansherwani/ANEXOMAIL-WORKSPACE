@@ -51,3 +51,4 @@ AD82 f2b8eaa1be0221606d39214bc714aa3bbe97e7b9b2c18e34c884698158c9bc71 pass1=run+
 AD84 957a5fe28e53e5b91fd71231631be11d54224305822e43df9370ee85a4cdeb15 pass1=run+check pass2=skipped selftest=passed awam-harness(AD25 first, twice) 2026-12-25T23:47Z
 AD85 e3352d747388e8d49b109de9d4ec86cbe853defa0b7dfd7c4083ce74574a6823 pass1=run+check pass2=skipped selftest=passed awam-harness(AD25 first, twice) 2026-12-26T00:17Z
 AD86 94f6a7d146096d91c55ef0675a3ecd7994fa76ffe9039ccd637f0759ec7b128b pass1=run+check pass2=skipped selftest=passed awam-harness(AD25 first, twice) 2026-12-26T00:18Z
+AD87 045cb2922b02286b3404949abff7367902fe1b6f798f8f1e3d604cc4271035de pass1=run+check pass2=skipped selftest=passed awam-harness(AD25 first, twice) 2026-12-28T03:56Z

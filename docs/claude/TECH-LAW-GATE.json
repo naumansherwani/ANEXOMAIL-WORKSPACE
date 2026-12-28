@@ -26274,6 +26274,41 @@
    "why": "K11.3.C by his 28 Dec 2026 07:23 word (AUR FOUNDER KE BHI BUN SE KHATHAM KER KE FOOTER WALI TECNOLOGY PE LEY JAO ... BINA MIX KIYE); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
   {
+   "id": "BL-HUB-DECK-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD87.sql",
+   "must": "cp.hub_deck_nomoney87(coalesce(o",
+   "status": "ok",
+   "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-HUB-DECK-3",
+   "file": "control-plane/src/deck.rs",
+   "must": "pub const AUD_DECK: &str = \"desk-deck\";",
+   "status": "ok",
+   "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-HUB-DECK-4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/deck.rs",
+   "must": "crate::vault_gate::require_open(&h)",
+   "status": "ok",
+   "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-HUB-DECK-5",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh",
+   "must": "PROOF customer doors (AD87)",
+   "status": "ok",
+   "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-HUB-DECK-6",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "must": "CC-3: sides mixed",
+   "status": "ok",
+   "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
    "id": "BL-FOUNDER-K113-1",
    "file": "server/founder/src/deck.rs",
    "must": "(\"POST\", \"movein/invoice\")",

@@ -69,6 +69,20 @@ impl Pg {
         };
         tokio::time::timeout(Duration::from_secs(9), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
+    /// awam K11.3.C: the two AD87 doors. Ok(None) = the database does not know this door; Err = database unavailable (503).
+    pub async fn deck(&self, call: &crate::deck::Call) -> Result<Option<Value>, String> {
+        use crate::deck::Call;
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
+        let work = async {
+            let r = match call {
+                Call::Read { door } => c.query_one("select cp.hub_deck_read($1::text)::text", &[door]).await,
+                Call::Write { door, args, change, dry, employee } => c.query_one("select cp.hub_deck_write($1::text, $2::text, $3::text::jsonb, $4::text::uuid, $5::boolean)::text", &[employee, door, args, change, dry]).await,
+            }.map_err(|e| e.to_string())?;
+            let t: Option<String> = r.get(0);
+            match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
+        };
+        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout (query)".to_string())?
+    }
     /// Phase 1m-4 B9: `select cp.census($1)::text` (counts only). Ok(None) = the function refused the limits (null); Err = database unavailable (503, never a made-up number).
     pub async fn census(&self, limits: &Value) -> Result<Option<Value>, String> {
         let arg = limits.to_string();

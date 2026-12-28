@@ -44,6 +44,7 @@ mod vault_gate;
 mod staff;
 mod customers;
 mod deliverability;
+mod deck;   // awam K11.3.C (28 Dec 2026): the 23 customer doors that ran on the old Bun server
 mod keycopy;   // awam K11.1 LV-13 (26 Dec 2026): the attachment key copy card of the Security Vault, counts and states only
 mod movein;   // Hub M5 (BL-HUB-MOVEIN, 21 Dec 2026): Managed Move-In card, counts only
 mod mailposture;
@@ -192,6 +193,7 @@ async fn main() {
         .route("/desk/v1/bridge/refused", post(bridge_refused::screen)).route("/desk/v1/bridge/refused/seen", post(bridge_refused::seen)).route("/desk/v1/bridge/refused/proof", post(bridge_refused::proof)).route("/desk/v1/bridge/refused/check", post(bridge_refused::check)).route("/desk/v1/bridge/reliability", post(bridge_reliability::reliability)).route("/desk/v1/bridge/peers", post(bridge_peers::peers)).route("/desk/v1/bridge/peers/check", post(bridge_peers::check))   // BL-29CC1-D5C U10 (AD71): any active staff, HTTP/3 only, closed shapes
         .route("/desk/v1/bridge/screen", post(bridge_screen::screen))   // BL-29CC1-D5: the Bridge screen read door (any active staff, read only, HTTP/3 only)
         .route("/desk/v1/vault/setup/state", post(bridge_setup::state)).route("/desk/v1/vault/setup/start", post(bridge_setup::start)).route("/desk/v1/vault/setup/check", post(bridge_setup::check))   // BL-29CC1-D5C U12 Bridge Setup Wizard (AD81)
+        .route("/desk/v1/vault/deck", post(deck::door))   // K11.3.C: owner only, behind the vault lock (HMAC-SHA-512 by path); a dangerous change needs one fresh hardware touch
         .route("/desk/v1/vault/keycopy", post(keycopy::read))   // LV-13: owner only, behind the vault lock (HMAC-SHA-512 by path)
         .route("/desk/v1/vault/lock/status", post(vault_gate::status))
         .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))

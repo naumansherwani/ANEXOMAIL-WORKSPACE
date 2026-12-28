@@ -993,6 +993,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/consent.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/consent_cp.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/customers.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/dbsc.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/deck.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/deliverability.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/door.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/escalations.rs
@@ -1129,6 +1130,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD83.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD84.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD85.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD86.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD87.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -1224,6 +1226,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD83-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD84-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD85-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD86-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD87-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
@@ -1241,6 +1244,7 @@ docs/claude/anexomail-command-center/admin-desk/tests/ad49-upgrade-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/key-make-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/mail-install-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-auto.sh
+docs/claude/anexomail-command-center/admin-desk/tests/sim-awam-deck.sql
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam-movein.sql
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam-vault.sql
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam.sh

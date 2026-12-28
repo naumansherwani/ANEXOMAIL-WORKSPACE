@@ -471,6 +471,7 @@ admin-desk/server/src/consent.rs
 admin-desk/server/src/consent_cp.rs
 admin-desk/server/src/customers.rs
 admin-desk/server/src/dbsc.rs
+admin-desk/server/src/deck.rs
 admin-desk/server/src/deliverability.rs
 admin-desk/server/src/door.rs
 admin-desk/server/src/escalations.rs
@@ -607,6 +608,7 @@ admin-desk/sql/AD83.sql
 admin-desk/sql/AD84.sql
 admin-desk/sql/AD85.sql
 admin-desk/sql/AD86.sql
+admin-desk/sql/AD87.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -702,6 +704,7 @@ admin-desk/sql/checks/AD83-check.sql
 admin-desk/sql/checks/AD84-check.sql
 admin-desk/sql/checks/AD85-check.sql
 admin-desk/sql/checks/AD86-check.sql
+admin-desk/sql/checks/AD87-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql
@@ -718,6 +721,7 @@ admin-desk/tests/ad49-upgrade-sim.sh
 admin-desk/tests/key-make-sim.sh
 admin-desk/tests/mail-install-sim.sh
 admin-desk/tests/sim-auto.sh
+admin-desk/tests/sim-awam-deck.sql
 admin-desk/tests/sim-awam-movein.sql
 admin-desk/tests/sim-awam-vault.sql
 admin-desk/tests/sim-awam.sh
@@ -820,6 +824,7 @@ control-plane/src/consent.rs
 control-plane/src/core.rs
 control-plane/src/customer.rs
 control-plane/src/db.rs
+control-plane/src/deck.rs
 control-plane/src/h3srv.rs
 control-plane/src/keycopy.rs
 control-plane/src/main.rs

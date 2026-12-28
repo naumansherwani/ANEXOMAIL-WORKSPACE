@@ -701,11 +701,21 @@ try:
     for _ck, _cn in (("rust_door", "CC-1"), ("founder", "CC-2")):
         if _k3now["by_kind"].get(_ck, 0) > 0:
             fail("K11.3.C COMPLETE", f"{_cn}: {_k3now['by_kind'][_ck]} old places of kind {_ck} are still open")
-    _deck = "server/founder/src/deck.rs"
-    _dk = re.sub(r"(?m)//.*$", "", open(_deck, errors="ignore").read()) if os.path.exists(_deck) else ""
-    _miss = [r["method"] + " " + r["path"] for r in _cc["founder_bun_true"] if f'("{r["method"]}", "{r["path"][len("/api/founder/"):]}")' not in _dk]
-    if len(_cc["founder_bun_true"]) != 30 or _miss:
-        fail("K11.3.C COMPLETE", f"CC-3: {len(_miss)} founder doors are not in the founder Rust engine: {', '.join(_miss[:6])}")
+    # CC-3 re-pointed openly by his 28 Dec 2026 08:29 law (a customer matter is the Hub's, a founder matter the founder's): every one of the 30 doors must stand on ITS side in code and on no other side
+    def _ccode(_f):
+        return re.sub(r"(?m)//.*$", "", open(_f, errors="ignore").read()) if os.path.exists(_f) else ""
+    _hd = "docs/claude/anexomail-command-center/admin-desk/"
+    _dk, _hk, _ck3 = _ccode("server/founder/src/deck.rs").split("mod tests", 1)[0], _ccode(_hd + "server/src/deck.rs").split("mod tests", 1)[0], _ccode("control-plane/src/deck.rs").split("mod t ", 1)[0]
+    _sq = open(_hd + "sql/AD87.sql", errors="ignore").read() if os.path.exists(_hd + "sql/AD87.sql") else ""
+    _nm = lambda r: r["path"][len("/api/founder/"):]
+    _miss = [_nm(r) for r in _cc["founder_side"] if f'("{r["method"]}", "{_nm(r)}")' not in _dk]
+    _missh = [_nm(r) for r in _cc["hub_side"] if f'"{_nm(r)}"' not in _hk or f'"{_nm(r)}"' not in _ck3 or f"('{_nm(r)}','{'read' if r['method'] == 'GET' else 'write'}')" not in _sq]
+    _mix = [_nm(r) for r in _cc["hub_side"] if f'"{_nm(r)}"' in _dk] + [_nm(r) for r in _cc["founder_side"] if f'"{_nm(r)}"' in _hk or f'"{_nm(r)}"' in _ck3]
+    _all = sorted(r["method"] + _nm(r) for r in _cc["founder_side"] + _cc["hub_side"])
+    if len(_cc["founder_bun_true"]) != 30 or _all != sorted(r["method"] + _nm(r) for r in _cc["founder_bun_true"]) or _miss or _missh:
+        fail("K11.3.C COMPLETE", f"CC-3: {len(_miss)} founder doors are not in the founder engine and {len(_missh)} customer doors are not in the Hub (server, Control Plane and AD87): {', '.join((_miss + _missh)[:6])}")
+    if _mix:
+        fail("K11.3.C COMPLETE", f"CC-3: sides mixed (his 28 Dec 08:29 law): {', '.join(_mix[:6])}")
     _ws = _cctx.split("## K11.3.C WEB SEARCH", 1)[-1].split("\n## ", 1)[0] if "## K11.3.C WEB SEARCH" in _cctx else ""
     if len(set(re.findall(r"https://\S+", _ws))) < 20:
         fail("K11.3.C COMPLETE", f"CC-4: {len(set(re.findall(r'https://[^ ]+', _ws)))} of 20 pages read for C")
