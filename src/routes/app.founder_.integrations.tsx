@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PlugZap } from "lucide-react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
-import { useFounderIntegrations } from "@/lib/integrations";
+import { useFounderIntegrations } from "@/lib/founder-integrations";
 
 export const Route = createFileRoute("/app/founder_/integrations")({
   head: () => ({

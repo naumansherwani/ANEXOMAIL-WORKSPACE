@@ -12,7 +12,7 @@ admin.ts,GET,/api/admin/reports,founder,founder host only,PP1 #39,BUN-ONLY,
 admin.ts,POST,/api/admin/reports/generate,founder,founder host only,PP1 #39,BUN-ONLY,
 admin.ts,GET,/api/admin/diagnostics,founder,founder host only,PP1 #39,BUN-ONLY,
 admin.ts,POST,/api/admin/diagnostics/run,founder,founder host only,PP1 #39,BUN-ONLY,
-admin.ts,GET,/api/founder/admin/overview,founder,founder host only,PP1 #39,BUN-ONLY,
+admin.ts,GET,/api/founder/admin/overview,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 ai-automation.ts,GET,/api/ai/automation/workflows,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
 ai-automation.ts,GET,/api/ai/automation/runs,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
 ai-automation.ts,POST,/api/ai/automation/workflows/:id/toggle,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
@@ -37,7 +37,7 @@ ai-credits.ts,POST,/api/ai/credits/settle,ai_soon,AI plans (coming soon July 202
 ai-credits.ts,POST,/api/ai/credits/release,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
 ai-credits.ts,POST,/api/ai/credits/complimentary,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
 ai-credits.ts,POST,/api/ai/credits/topup,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
-ai-credits.ts,GET,/api/founder/ai/credits/overview,founder,founder host only,PP1 #39,BUN-ONLY,
+ai-credits.ts,GET,/api/founder/ai/credits/overview,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 ai-studio.ts,GET,/api/ai/studio/runs,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
 ai-studio.ts,GET,/api/ai/studio/recipes,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
 ai-studio.ts,GET,/api/ai/studio/batches,ai_soon,AI plans (coming soon July 2027),PP1 #9,BUN-ONLY,
@@ -105,8 +105,8 @@ auth.ts,GET,/api/auth/identity/check,basic,Account / auth / billing / People / d
 auth.ts,POST,/api/auth/identity/claim,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.address.claim
 auth.ts,GET,/api/auth/recovery,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.recovery.get
 auth.ts,POST,/api/auth/recovery,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.recovery.set
-billing-support.ts,GET,/api/founder/support/replies,founder,founder host only,PP1 #39,BUN-ONLY,
-billing-support.ts,POST,/api/founder/support/replies/:id/replied,founder,founder host only,PP1 #39,BUN-ONLY,
+billing-support.ts,GET,/api/founder/support/replies,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+billing-support.ts,POST,/api/founder/support/replies/:id/replied,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 billing-sync.ts,POST,/api/auth/intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,billing.intent
 billing-sync.ts,POST,/api/auth/change-plan,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.changePlan
 billing-sync.ts,GET,/api/auth/subscription,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.subscription
@@ -309,8 +309,8 @@ crm.ts,GET,/api/crm/approvals,business,CRM collab,PP1 #19,RUST-FIRST,crm.approva
 crm.ts,POST,/api/crm/approvals/decide,business,CRM collab,PP1 #19,RUST-FIRST,crm.decideApproval
 crm.ts,GET,/api/crm/audit,business,CRM collab,PP1 #19,RUST-FIRST,crm.audit
 crm.ts,GET,/api/crm/permissions,business,CRM collab,PP1 #19,RUST-FIRST,crm.permissions
-crm.ts,GET,/api/founder/crm/state,founder,founder host only,PP1 #39,BUN-ONLY,
-crm.ts,POST,/api/founder/crm/toggle,founder,founder host only,PP1 #39,BUN-ONLY,
+crm.ts,GET,/api/founder/crm/state,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+crm.ts,POST,/api/founder/crm/toggle,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 dashboard.ts,GET,/api/dashboard/summary,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,dashboard.summary
 dashboard.ts,GET,/api/dashboard/activity,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,dashboard.activity
 dashboard.ts,GET,/api/dashboard/ai-usage,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,dashboard.ai-usage
@@ -327,16 +327,16 @@ files.ts,GET,/api/truth,business,File engine (resumable big files; Business+),li
 files.ts,GET,/api/safety,business,File engine (resumable big files; Business+),live storage page; Bun files.ts retired 25 Dec 2026 (archive lovable-gold); Rust only,RUST-FIRST,file.safety.state
 files.ts,GET,/api/download,business,File engine (resumable big files; Business+),live storage page; Bun files.ts retired 25 Dec 2026 (archive lovable-gold); Rust only,RUST-FIRST,GET /file/download
 files.ts,POST,/api/download/ack,business,File engine (resumable big files; Business+),live storage page; Bun files.ts retired 25 Dec 2026 (archive lovable-gold); Rust only,RUST-FIRST,file.download.ack
-founder.ts,GET,/api/founder/overview,founder,founder host only,PP1 #39,BUN-ONLY,
-founder.ts,GET,/api/founder/mailboxes,founder,founder host only,PP1 #39,BUN-ONLY,
-founder.ts,GET,/api/founder/ai-agents,founder,founder host only,PP1 #39,BUN-ONLY,
-founder.ts,GET,/api/founder/ai-mail,founder,founder host only,PP1 #39,BUN-ONLY,
-founder.ts,POST,/api/founder/mailboxes/provision,founder,founder host only,PP1 #39,BUN-ONLY,
-founder.ts,POST,/api/founder/ai-mail/approve,founder,founder host only,PP1 #39,BUN-ONLY,
+founder.ts,GET,/api/founder/overview,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+founder.ts,GET,/api/founder/mailboxes,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+founder.ts,GET,/api/founder/ai-agents,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+founder.ts,GET,/api/founder/ai-mail,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+founder.ts,POST,/api/founder/mailboxes/provision,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+founder.ts,POST,/api/founder/ai-mail/approve,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 glitch.ts,POST,/api/glitch/report,founder,founder host only,PP1 #39,BUN-ONLY,
 glitch.ts,POST,/api/glitch/trigger,founder,founder host only,PP1 #39,BUN-ONLY,
 glitch.ts,POST,/api/glitch/sweep,founder,founder host only,PP1 #39,BUN-ONLY,
-glitch.ts,GET,/api/founder/glitch/health,founder,founder host only,PP1 #39,BUN-ONLY,
+glitch.ts,GET,/api/founder/glitch/health,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 handoff.ts,GET,/api/mail/handoff,pro,Cross-device draft handoff,PP1 #8,RUST-FIRST,mail.handoff.list
 handoff.ts,POST,/api/mail/handoff,pro,Cross-device draft handoff,PP1 #8,RUST-FIRST,mail.handoff.list
 handoff.ts,POST,/api/mail/handoff/:id/claim,pro,Cross-device draft handoff,PP1 #8,RUST-FIRST,mail.handoff.claim
@@ -400,15 +400,15 @@ movein.ts,GET,/api/auth/deal,founder,founder host only,PP1 #39,BUN-ONLY,
 movein.ts,GET,/api/auth/deal/:id,founder,founder host only,PP1 #39,RUST-FIRST,founder.movein.deal
 movein.ts,GET,/api/founder/movein/cockpit,founder,founder host only,PP1 #39,RUST-FIRST,founder.movein.cockpit
 movein.ts,GET,/api/founder/movein/deal/:id,founder,founder host only,PP1 #39,RUST-FIRST,founder.movein.deal
-movein.ts,POST,/api/founder/movein/transition,founder,founder host only,PP1 #39,BUN-ONLY,
-movein.ts,POST,/api/founder/movein/schedule,founder,founder host only,PP1 #39,BUN-ONLY,
-movein.ts,POST,/api/founder/movein/arm,founder,founder host only,PP1 #39,BUN-ONLY,
-movein.ts,POST,/api/founder/movein/mailbox,founder,founder host only,PP1 #39,BUN-ONLY,
-movein.ts,POST,/api/founder/movein/dns,founder,founder host only,PP1 #39,BUN-ONLY,
-movein.ts,POST,/api/founder/movein/runbook,founder,founder host only,PP1 #39,BUN-ONLY,
-movein.ts,POST,/api/founder/movein/exception,founder,founder host only,PP1 #39,BUN-ONLY,
-movein.ts,POST,/api/founder/movein/rollback,founder,founder host only,PP1 #39,BUN-ONLY,
-movein.ts,POST,/api/founder/movein/invoice,founder,founder host only,PP1 #39,BUN-ONLY,
+movein.ts,POST,/api/founder/movein/transition,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+movein.ts,POST,/api/founder/movein/schedule,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+movein.ts,POST,/api/founder/movein/arm,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+movein.ts,POST,/api/founder/movein/mailbox,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+movein.ts,POST,/api/founder/movein/dns,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+movein.ts,POST,/api/founder/movein/runbook,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+movein.ts,POST,/api/founder/movein/exception,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+movein.ts,POST,/api/founder/movein/rollback,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+movein.ts,POST,/api/founder/movein/invoice,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 org.ts,GET,/api/org/overview,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.overview
 org.ts,GET,/api/org/members,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.members
 org.ts,POST,/api/org/members/blast-radius,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.members.blastRadius
@@ -429,10 +429,10 @@ org.ts,GET,/api/org/graph,business_pro,Org graph + break-glass,PP1 #30,RUST-FIRS
 org.ts,GET,/api/org/compliance,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.compliance
 org.ts,GET,/api/org/break-glass,business_pro,Org graph + break-glass,PP1 #30,RUST-FIRST,org.breakGlass
 org.ts,POST,/api/org/break-glass,business_pro,Org graph + break-glass,PP1 #30,RUST-FIRST,org.breakGlass.grant
-org.ts,GET,/api/founder/org/state,founder,founder host only,PP1 #39,BUN-ONLY,
-org.ts,GET,/api/founder/org/list,founder,founder host only,PP1 #39,BUN-ONLY,
-org.ts,POST,/api/founder/org/kill-switch,founder,founder host only,PP1 #39,BUN-ONLY,
-org.ts,POST,/api/founder/org/impersonate,founder,founder host only,PP1 #39,BUN-ONLY,
+org.ts,GET,/api/founder/org/state,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+org.ts,GET,/api/founder/org/list,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+org.ts,POST,/api/founder/org/kill-switch,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+org.ts,POST,/api/founder/org/impersonate,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 org.ts,GET,/api/org/export,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.export.ticket
 org.ts,GET,/api/org/mailboxes,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.mailboxes.create
 org.ts,POST,/api/org/mailboxes,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.mailboxes.create
@@ -447,7 +447,7 @@ perf.ts,GET,/api/perf/search,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,POST,/api/perf/search/run,founder,founder host only,PP1 #39,RUST-FIRST,perf.runQuery
 perf.ts,GET,/api/perf/devices,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/perf/regressions,founder,founder host only,PP1 #39,BUN-ONLY,
-perf.ts,GET,/api/founder/perf/overview,founder,founder host only,PP1 #39,BUN-ONLY,
+perf.ts,GET,/api/founder/perf/overview,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 polar.ts,POST,/api/billing/checkout,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/checkout (Bun route retired 410)
 polar.ts,GET,/api/billing/checkout/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/checkout/{id}
 polar.ts,POST,/api/public/polar/webhook,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/polar-webhook (Caddy direct)
@@ -469,7 +469,7 @@ release.ts,GET,/api/founder/revenue/pipeline,founder,founder host only,PP1 #39,R
 release.ts,GET,/api/public/status,founder,founder host only,PP1 #39,RUST-FIRST,status.public
 release.ts,POST,/api/public/outbox/send,founder,founder host only,PP1 #39,RUST-FIRST,outbox.send
 revenue.ts,POST,/api/public/revenue/lead,founder,founder host only,PP1 #39,RUST-FIRST,revenue.lead
-revenue.ts,GET,/api/founder/revenue/overview,founder,founder host only,PP1 #39,BUN-ONLY,
+revenue.ts,GET,/api/founder/revenue/overview,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 security.ts,GET,/api/security/dashboard,basic,Security centre,PP1 #31,RUST-FIRST,security.dashboard
 security.ts,GET,/api/security/devices,basic,Security centre,PP1 #31,RUST-FIRST,security.devices
 security.ts,POST,/api/security/devices/state,basic,Security centre,PP1 #31,RUST-FIRST,security.deviceState
@@ -503,8 +503,8 @@ storage.ts,POST,/api/storage/commit,basic,Account / auth / billing / People / da
 storage.ts,POST,/api/storage/release,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,storage.release
 storage.ts,POST,/api/internal/storage/accept,internal,service-to-service,code,BUN-ONLY,
 storage.ts,POST,/api/internal/storage/commit,internal,service-to-service,code,RUST-FIRST,storage.commit
-storage.ts,GET,/api/founder/storage/volumes,founder,founder host only,PP1 #39,BUN-ONLY,
-storage.ts,POST,/api/founder/storage/volume,founder,founder host only,PP1 #39,BUN-ONLY,
+storage.ts,GET,/api/founder/storage/volumes,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
+storage.ts,POST,/api/founder/storage/volume,founder,founder host only,PP1 #39,RETIRED,"founder deck (server/founder/src/deck.rs, SQL E288)"
 storage.ts,POST,/api/internal/storage/sweep,internal,service-to-service,code,BUN-ONLY,
 support.ts,GET,/api/public/sla,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,support.sla
 support.ts,GET,/api/support/drafts,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,support.drafts

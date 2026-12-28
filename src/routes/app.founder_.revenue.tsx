@@ -3,7 +3,8 @@ import { Banknote } from "lucide-react";
 
 import { Row, Section, Stat } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
-import { gbp, useFounderRevenue } from "@/lib/revenue";
+import { gbp } from "@/lib/revenue";
+import { useFounderRevenue } from "@/lib/founder-revenue";
 
 export const Route = createFileRoute("/app/founder_/revenue")({
   head: () => ({

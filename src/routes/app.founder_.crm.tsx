@@ -6,7 +6,8 @@ import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard
 import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
-import { useCrmAudit, useCrmKillSwitch, useFounderCrmState, useTeamPermissions } from "@/lib/crm";
+import { useCrmAudit, useTeamPermissions } from "@/lib/crm";
+import { useCrmKillSwitch, useFounderCrmState } from "@/lib/founder-crm";
 
 /**
  * Founder CRM founder view. Lives on founderworkspace.anexomail.com (IP allowlisted

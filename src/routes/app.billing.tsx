@@ -357,7 +357,7 @@ function WorkspaceBilling() {
               error: sub.error ?? null,
               refetch: () => void sub.refetch(),
             }}
-            endpoint="/api/billing/subscription"
+            endpoint="billing.subscription"
             skeleton={<StatSkeleton rows={2} />}
           >
             {(s) => (
@@ -570,7 +570,7 @@ function WorkspaceBilling() {
                 error: invoices.error ?? null,
                 refetch: () => void invoices.refetch(),
               }}
-              endpoint="/api/billing/invoices"
+              endpoint="billing.invoices"
               skeleton={<StatSkeleton rows={4} />}
             >
               {(d) =>

@@ -81,6 +81,7 @@ mod fmail_rich_ep;
 mod fmail_live;
 mod fmail_followup;
 mod fmail_folders;
+mod deck; // K11.3.C C-3: the founder deck doors (SQL E288), Bun retired
 
 use axum::{Json, Router, extract::State, http::{HeaderMap, HeaderName, HeaderValue, StatusCode}, response::IntoResponse, routing::get};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as B64};
@@ -1013,6 +1014,7 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/vault/status", get(vault_status_ep))
         .route("/founder/v1/flare/ack", axum::routing::post(flare_ack_ep))
         .route("/founder/v1/chairman/{door}", axum::routing::post(passkey::door_ep))
+        .route("/founder/v1/deck/{*door}", get(deck::read_ep).post(deck::write_ep))
         .route("/founder/v1/mail/boxes", get(fmail_ep::boxes_ep))
         .route("/founder/v1/mail/counts", get(fmail_ep::counts_ep))
         .route("/founder/v1/mail/list", get(fmail_ep::list_ep))

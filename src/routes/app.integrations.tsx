@@ -138,7 +138,7 @@ function ProvidersTab() {
             error: providers.error ?? null,
             refetch: () => void providers.refetch(),
           }}
-          endpoint="/api/integrations/providers"
+          endpoint="integrations.providers"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) => (
@@ -184,7 +184,7 @@ function ProvidersTab() {
             error: connections.error ?? null,
             refetch: () => void connections.refetch(),
           }}
-          endpoint="/api/integrations/connections"
+          endpoint="integrations.connections"
           skeleton={<StatSkeleton rows={3} />}
         >
           {(d) =>
@@ -330,7 +330,7 @@ function MigrationTab() {
             error: jobs.error ?? null,
             refetch: () => void jobs.refetch(),
           }}
-          endpoint="/api/integrations/migrations"
+          endpoint="integrations.migrations"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) =>
@@ -410,7 +410,7 @@ function DeliveryTab() {
             error: health.error ?? null,
             refetch: () => void health.refetch(),
           }}
-          endpoint="/api/integrations/delivery/health"
+          endpoint="integrations.delivery"
           skeleton={<StatSkeleton rows={5} />}
         >
           {(h) => (
@@ -533,7 +533,7 @@ function ExportTab() {
             error: jobs.error ?? null,
             refetch: () => void jobs.refetch(),
           }}
-          endpoint="/api/integrations/exports"
+          endpoint="integrations.export"
           skeleton={<StatSkeleton rows={3} />}
         >
           {(d) =>

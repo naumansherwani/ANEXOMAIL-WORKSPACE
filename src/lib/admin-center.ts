@@ -14,7 +14,6 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import type { ApiError } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
 
@@ -237,13 +236,6 @@ export const useRunDiagnostics = () => {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["admin", "diagnostics"] }),
   });
 };
-
-export const useFounderAdmin = () =>
-  useQuery<FounderAdmin, ApiError>({
-    queryKey: ["founder", "admin"],
-    queryFn: () => get<FounderAdmin>("founderAdmin.overview", "/api/founder/admin/overview"),
-    retry: false,
-  });
 
 export const bytes = (n: number) => {
   if (!n) return "0 B";

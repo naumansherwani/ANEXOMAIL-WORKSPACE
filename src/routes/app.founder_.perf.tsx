@@ -3,7 +3,8 @@ import { Gauge } from "lucide-react";
 
 import { Row, Section, Stat } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
-import { ms, useFounderPerf } from "@/lib/perf";
+import { ms } from "@/lib/perf";
+import { useFounderPerf } from "@/lib/founder-perf";
 
 export const Route = createFileRoute("/app/founder_/perf")({
   head: () => ({

@@ -6,7 +6,8 @@ import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard
 import { Verdict } from "@/components/app/premium/PremiumBits";
 import { Bar } from "@/components/app/release/ReleaseBits";
 import { notify } from "@/lib/notify";
-import { useChecklist, useChecklistUpdate, type ChecklistItem } from "@/lib/release";
+import { type ChecklistItem } from "@/lib/release";
+import { useChecklist, useChecklistUpdate } from "@/lib/founder-release";
 
 export const Route = createFileRoute("/app/founder_/launch/checklist")({
   head: () => ({

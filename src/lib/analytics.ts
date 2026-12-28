@@ -9,7 +9,6 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-
 import type { ApiError } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
 
@@ -150,14 +149,6 @@ export const useTeamAnalytics = () =>
   useQuery<TeamAnalytics, ApiError>({
     queryKey: ["analytics", "team"],
     queryFn: () => get<TeamAnalytics>("analytics.team", "/api/analytics/team"),
-    retry: false,
-  });
-
-export const useFounderAnalytics = () =>
-  useQuery<FounderAnalytics, ApiError>({
-    queryKey: ["founder", "analytics"],
-    queryFn: () =>
-      get<FounderAnalytics>("founderAnalytics.overview", "/api/founder/analytics/overview"),
     retry: false,
   });
 

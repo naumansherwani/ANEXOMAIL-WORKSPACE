@@ -20,7 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { rpc } from "@/lib/rpc";
-import { api, ApiError, sessionToken } from "@/lib/api";
+import { ApiError, sessionToken } from "@/lib/api";
 import { PASSKEY_ONLY_NOTE, RECOVERED_NOTE, recoverAccount, signIn } from "@/lib/signin";
 import { useAuth, type Session } from "@/lib/auth";
 import { collectDeviceSignals } from "@/lib/chat-safety";
@@ -214,7 +214,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     }
     sessionToken.set(token);
     await flushContact(); // country + mobile typed at sign-up (no-op when nothing is waiting)
-    const session = authenticated ?? (await api<Session>("/api/auth/session"));
+    const session = authenticated ?? (await rpc<Session>("auth.session", {})); // K11.3.C: the signed Rust session door, never the old road
     if (founderLogin && !session.user.is_founder) {
       // /founderlogin sirf founder ke liye: awam account ka session foran saaf.
       sessionToken.clear();

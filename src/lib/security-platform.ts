@@ -13,9 +13,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import type { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type TrustDevice = {
   id: string;
@@ -132,8 +131,6 @@ export type FounderSecurity = {
   kill_switches_30d: number;
   worst_tenants: { tenant: string; anomalies: number; failed_logins: number }[];
 };
-
-const get = <T>(procedure: string, path: string) => rpcOrRest<T>(procedure, { path });
 // K11.3.C (28 Dec 2026): awam security doors are answered only by the Rust engine.
 const getRust = <T>(procedure: string) => rpc<T>(procedure);
 
@@ -269,14 +266,6 @@ export const useRunOwnershipProof = () => {
       ])(qc),
   });
 };
-
-export const useFounderSecurity = () =>
-  useQuery<FounderSecurity, ApiError>({
-    queryKey: ["founder", "security"],
-    queryFn: () =>
-      get<FounderSecurity>("founderSecurity.overview", "/api/founder/security/overview"),
-    retry: false,
-  });
 
 export const TRUST_TONE: Record<TrustDevice["state"], string> = {
   trusted: "text-emerald-400",

@@ -175,7 +175,7 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
             error: ledger.error ?? null,
             refetch: () => void ledger.refetch(),
           }}
-          endpoint="/api/org/audit"
+          endpoint="org.audit"
           skeleton={<StatSkeleton rows={8} />}
         >
           {(data) => {

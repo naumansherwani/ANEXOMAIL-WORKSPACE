@@ -6,7 +6,7 @@ import { Chip, OrgStat, SectionTitle } from "@/components/app/org/OrgBits";
 import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
-import { useFounderOrgKillSwitch, useFounderOrgList, useFounderOrgState } from "@/lib/org";
+import { useFounderOrgKillSwitch, useFounderOrgList, useFounderOrgState } from "@/lib/founder-org";
 
 /**
  * Founder view over every organisation. Lives on

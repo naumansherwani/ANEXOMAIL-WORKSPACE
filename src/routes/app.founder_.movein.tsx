@@ -2,17 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { AlertTriangle, Banknote, CalendarClock, Database, ShieldCheck } from "lucide-react";
 
-import {
-  gbp,
-  stateLabel,
-  useMoveInArm,
-  useMoveInCockpit,
-  useMoveInDeal,
-  useMoveInRollback,
-  useMoveInRunbookStep,
-  useMoveInTransition,
-  RESULT_TONE,
-} from "@/lib/movein";
+import { gbp, stateLabel, RESULT_TONE } from "@/lib/movein";
+import { useMoveInArm, useMoveInCockpit, useMoveInDeal, useMoveInRollback, useMoveInRunbookStep, useMoveInTransition } from "@/lib/founder-movein";
 import { relativeTime } from "@/lib/mail";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
 import { notify } from "@/lib/notify";

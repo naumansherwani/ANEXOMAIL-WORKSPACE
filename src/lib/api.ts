@@ -122,31 +122,8 @@ export function refreshSessionOnce(): Promise<boolean> {
       }
       // 24 Dec 2026 (loophole closed): the old Bun refresh skipped the trusted-device rule and the device binding of the Rust refresh.
       // Rust not ready = temporary: nothing is cleared, the next call tries again. The old path below is kept as text and never reached.
+      // K11.3.C: the old Bun refresh text is gone for good; Rust not ready = temporary, nothing is cleared, the next call tries again.
       if (OLD_REFRESH_RETIRED) return false;
-      const res = await fetch(`${BASE}/api/auth/refresh`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ refresh_token: rt }),
-        credentials: "omit",
-      });
-      if (res.ok) {
-        const p = (await res.json()) as { token?: string; refresh_token?: string; expires_at?: number };
-        if (p.token) {
-          sessionToken.set(p.token);
-          storeRefresh(p.refresh_token, p.expires_at);
-          return true;
-        }
-        return false;
-      }
-      if (res.status === 401 || res.status === 400) {
-        // refresh token asli taur par invalid/revoked — ab sign-out jaiz hai (access token ka normal 401 isay pakdega).
-        try {
-          window.localStorage.removeItem(REFRESH_KEY);
-          window.localStorage.removeItem(EXPIRES_KEY);
-        } catch {
-          /* ignore */
-        }
-      }
       return false; // 429/5xx/network: temporary — kuch saaf nahi, agli koshish par dobara
     } catch {
       return false;
@@ -203,7 +180,6 @@ async function send<T>(path: string, init: (RequestInit & { auth?: boolean }) | 
     allowRefresh &&
     init?.auth !== false &&
     token &&
-    path !== "/api/auth/refresh" &&
     readRefresh() &&
     (await refreshSessionOnce())
   ) {

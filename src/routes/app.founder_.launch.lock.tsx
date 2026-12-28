@@ -6,7 +6,8 @@ import { Row, Section } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { GateBadge, Note } from "@/components/app/release/ReleaseBits";
 import { notify } from "@/lib/notify";
-import { gateFrom, useLocks, useReleaseOverview, useSignLock } from "@/lib/release";
+import { gateFrom } from "@/lib/release";
+import { useLocks, useReleaseOverview, useSignLock } from "@/lib/founder-release";
 
 export const Route = createFileRoute("/app/founder_/launch/lock")({
   head: () => ({

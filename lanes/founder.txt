@@ -170,6 +170,7 @@ docs/cursor-work/sql/E217_founder_money_reasons.sql
 docs/cursor-work/sql/E218_founder_bridge_head_cover.sql
 docs/cursor-work/sql/E241_founder_company_removal.sql
 docs/cursor-work/sql/E285_founder_mail_clean_folders.sql
+docs/cursor-work/sql/E288_founder_deck_doors.sql
 docs/cursor-work/sql/E89_analytics_backend.sql
 docs/cursor-work/sql/E90_kernel_constitution.sql
 docs/cursor-work/sql/LOCAL_E198_founder_localid_doors.sql
@@ -644,6 +645,9 @@ founder-web/src/confirm_pure.ts
 founder-web/src/countries.ts
 founder-web/src/dbsc_pure.test.ts
 founder-web/src/dbsc_pure.ts
+founder-web/src/deck.test.ts
+founder-web/src/deck.ts
+founder-web/src/deck_pure.ts
 founder-web/src/delivery_pure.test.ts
 founder-web/src/delivery_pure.ts
 founder-web/src/desk/00-FOUNDER-TECH-RULE.md
@@ -1175,6 +1179,7 @@ server/founder/src/bridge_reader.rs
 server/founder/src/bridge_witness.rs
 server/founder/src/data.rs
 server/founder/src/dbsc.rs
+server/founder/src/deck.rs
 server/founder/src/flare.rs
 server/founder/src/fmail_auth.rs
 server/founder/src/fmail_book.rs
@@ -1239,6 +1244,8 @@ server/founder/src/wtrpc.rs
 server/founder/tests/00-FOUNDER-TECH-RULE.md
 server/founder/tests/e2e_exchange.py
 server/founder/tests/e2e_live_stream.py
+server/lib/founder-deck-retired.test.ts
+server/lib/founder-deck-retired.ts
 server/lib/founder-gate-core.ts
 server/lib/founder-gate.test.ts
 server/lib/founder-gate.ts

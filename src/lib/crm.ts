@@ -7,10 +7,9 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import { liveRefetch } from "@/lib/live";
 import type { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 /* ------------------------------------------------------------------ types */
 
@@ -163,11 +162,6 @@ export type FounderCrmState = {
   leads: number;
   last_write_at: string | null;
 };
-
-/* ------------------------------------------------------------------ reads */
-
-const get = <T>(procedure: string, path: string, input?: unknown) =>
-  rpcOrRest<T>(procedure, { path }, input);
 // K11.3.C (28 Dec 2026): awam CRM doors are answered only by the Rust engine (signed crm. area, WebTransport first, checked by the kernel).
 const getRust = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 
@@ -322,30 +316,12 @@ export function useTeamPermissions() {
   });
 }
 
-export function useFounderCrmState() {
-  return useQuery<FounderCrmState, ApiError>({
-    queryKey: ["crm", "founder-state"],
-    queryFn: () => get<FounderCrmState>("crm.founderState", "/api/founder/crm/state"),
-    retry: false,
-  });
-}
-
 /* --------------------------------------------------------------- mutations */
 
 function useCrmMutationRust<TOut, TIn>(procedure: string, invalidate: string[]) {
   const qc = useQueryClient();
   return useMutation<TOut, ApiError, TIn>({
     mutationFn: (input) => rpc<TOut>(procedure, input),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["crm", ...invalidate] });
-    },
-  });
-}
-
-function useCrmMutation<TOut, TIn>(procedure: string, path: string, invalidate: string[]) {
-  const qc = useQueryClient();
-  return useMutation<TOut, ApiError, TIn>({
-    mutationFn: (input) => rpcOrRest<TOut>(procedure, { path, method: "POST", body: input }, input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["crm", ...invalidate] });
     },
@@ -434,15 +410,6 @@ export function useDecideApproval() {
   return useCrmMutationRust<{ ok: boolean }, { id: string; decision: "approved" | "rejected" }>(
     "crm.decideApproval",
     ["approvals"],
-  );
-}
-
-/** Founder kill switch — stops every public CRM write instantly. */
-export function useCrmKillSwitch() {
-  return useCrmMutation<FounderCrmState, { crm_enabled?: boolean; ai_enabled?: boolean }>(
-    "crm.founderToggle",
-    "/api/founder/crm/toggle",
-    ["founder-state"],
   );
 }
 

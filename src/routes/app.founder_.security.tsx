@@ -3,7 +3,7 @@ import { ShieldAlert } from "lucide-react";
 
 import { Row, Section, Stat } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
-import { useFounderSecurity } from "@/lib/security-platform";
+import { useFounderSecurity } from "@/lib/founder-security-platform";
 
 export const Route = createFileRoute("/app/founder_/security")({
   head: () => ({

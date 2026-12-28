@@ -3,7 +3,8 @@ import { BarChart3 } from "lucide-react";
 
 import { Row, Section, Stat } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
-import { money, useFounderAnalytics } from "@/lib/analytics";
+import { money } from "@/lib/analytics";
+import { useFounderAnalytics } from "@/lib/founder-analytics";
 
 export const Route = createFileRoute("/app/founder_/analytics")({
   head: () => ({

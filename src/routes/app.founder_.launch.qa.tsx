@@ -5,7 +5,8 @@ import { Section, Stat } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { CheckRow } from "@/components/app/release/ReleaseBits";
 import { EmptyState } from "@/components/app/Panel";
-import { ms, useReleaseChecks } from "@/lib/release";
+import { ms } from "@/lib/release";
+import { useReleaseChecks } from "@/lib/founder-release";
 
 export const Route = createFileRoute("/app/founder_/launch/qa")({
   head: () => ({

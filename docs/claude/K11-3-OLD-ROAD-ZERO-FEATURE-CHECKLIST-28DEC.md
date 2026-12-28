@@ -38,9 +38,9 @@ Each sub-phase starts only on his own haan for it.
 | K3-1 | Census of every old place, one row each, gate ratchet per kind | docs/cursor-work/server/k113-census.py | BL-AWAM-K113-1 | ok |
 | K3-2 | retired 18: calls to Bun doors already closed (410) removed from the browser code | src/lib/settings.ts and the settings screens | BL-AWAM-K113-2 | ok |
 | K3-3 | fallback 118: rpcOrRest keeps the Rust door, the old rest path is removed (no way back to Bun) | src/lib/*.ts | BL-AWAM-K113-3 | ok |
-| K3-4 | rust_door 134: a direct old call whose Rust door exists is moved to rpc (kernel road, WebTransport first) | src/lib, src/routes | BL-AWAM-K113-4 | planned |
+| K3-4 | rust_door 134: a direct old call whose Rust door exists is moved to rpc (kernel road, WebTransport first) | src/lib, src/routes | BL-AWAM-K113-4 | ok |
 | K3-5 | no_door 94: the Rust door is written (Tokio, signed answer Ed25519 AND ML-DSA-65, checked by the browser kernel), then the call moves | server/rust/*_glue.rs | BL-AWAM-K113-5 | planned |
-| K3-6 | founder 35: founder doors leave the awam code into founder-only modules, never counted as awam | src/lib/founder-*.ts | BL-AWAM-K113-6 | planned |
+| K3-6 | founder 35: founder doors leave the awam code into founder-only modules, never counted as awam | src/lib/founder-*.ts | BL-AWAM-K113-6 | ok |
 | K3-7 | rpcOrRest itself retired for the awam site: the helper has no rest argument left | src/lib/rpc.ts | BL-AWAM-K113-7 | planned |
 | K3-8 | billing-sync.ts: its old checkout doors closed on the old server (inside K11.3 by his 23:54 yes), Polar engine untouched | server/routes/billing-sync.ts | BL-AWAM-K113-8 | planned |
 | K3-9 | every moved Bun door answers 410 moved_to_rust; a gate check refuses a moved door that answers again | server/routes/*.ts, rules-gate.py | BL-AWAM-K113-9 | planned |
@@ -73,9 +73,9 @@ Laws from it, held by the gate (K11.3 OLD ROAD CENSUS):
 List: docs/claude/state/K11-3-C-LIST.json (awam rust_door 134 + founder doors in awam code 35 = 169 rows; founder Bun-only endpoints 52 from ENDPOINT-PACKAGE-MAP).
 | # | Line | Side | Gate id | State |
 |---|---|---|---|---|
-| C-1 | the 134 direct old calls of the awam code move to their Rust doors (kernel road, WebTransport first, signed answer checked) | AWAM | BL-AWAM-K113-12 | planned |
-| C-2 | the 35 founder doors leave the awam code into founder-only modules | AWAM code, founder doors | BL-AWAM-K113-13 | planned |
-| C-3 | the 52 founder Bun-only endpoints move to the founder Rust engine (server/founder, Rust + Tokio + Axum, HTTP/3, signed answers), never mixed with awam or Hub code | FOUNDER | BL-FOUNDER-K113-1 (registered in the founder commit of its own, one phase per commit) | planned |
+| C-1 | the 134 direct old calls of the awam code move to their Rust doors (kernel road, WebTransport first, signed answer checked) | AWAM | BL-AWAM-K113-12 | ok |
+| C-2 | the 35 founder doors leave the awam code into founder-only modules | AWAM code, founder doors | BL-AWAM-K113-13 | ok |
+| C-3 | the 30 founder Bun-only endpoints (52 was a wrong count, 22 of them are awam doors and belong to D) move to the founder Rust engine (server/founder, Rust + Tokio + Axum, HTTP/3, signed answers), never mixed with awam or Hub code | FOUNDER | BL-FOUNDER-K113-1 (registered in the founder commit of its own, one phase per commit) | planned |
 | C-4 | at the end two separate installs: the awam WEB line and the founder install line | both, never mixed | BL-AWAM-K113-15 | planned |
 
 ## K11.3.C progress 1 (28 Dec 2026 07:2x): C-1 134 -> 70
@@ -85,3 +85,47 @@ org.ts 22, crm.ts 23, integrations.ts 11, security-platform.ts 6, dashboard.ts 5
 
 ## K11.3.C progress 2 (28 Dec 2026 07:4x): C-1 70 -> 26
 account-doors.ts: every Lovable account feature kept (sign-up, review request, forgot and reset password, sign-in link, social sign-in callback, password change, profile, onboarding, recovery inbox, address claim), answered only by the Rust engine; a Rust road that is not ready says "Sign-in is starting up. Please try again in a minute." 20 route screens of CRM, Org, Security and Storage: the old path written as the error panel label became the Rust door name (a hidden data label, no screen word).
+
+## K11.3.C COMPLETENESS LAW (his 28 Dec 2026 07:53 and 07:59 words)
+His words: "PURA PHASE ONE GO MAIN GREEN KERNE KA QANOON HAI", "GATES BINA KAAM COMPLETE KE COMMIT NAHI HOGA", "YEH EK EK LINE KI CHECK LIST GATES KO DO BINA IS KE NO COMMIT , YEH FRAUD HOGA AGR TUNE KIYA", "LOVABLE KE WOH CODES LEKE ANAY HAIN JO ADVANCE HO SAKTAY HAIN".
+What was NOT followed before this law: C was committed in parts (95934714b, 860b6409d) and no page was read for C.
+The gate check K11.3.C COMPLETE refuses every commit until all of these are found in code:
+- CC-1 census rust_door = 0 (every direct old call of the awam code whose Rust door exists has moved)
+- CC-2 census founder = 0 (no founder door in an awam file)
+- CC-3 every founder door of state/K11-3-C-LIST.json founder_bun_true is served by the founder Rust engine (server/founder/src/deck.rs)
+- CC-4 the web search section of C lists at least 20 pages that were really read
+- CC-5 the 22 doors the map wrongly named founder stay listed, for K11.3.D
+Recount: 52 was wrong. By the guard in the Bun code 30 are founder doors and 22 are awam or system doors (Admin 10, Speed 7, glitch 3, Move-In 2).
+
+## K11.3.C WEB SEARCH (28 Dec 2026 08:0x to 08:2x, 20 pages really read; two OWASP addresses answered a redirect and are not counted)
+- https://learn.microsoft.com/azure/architecture/patterns/strangler-fig : retire the old system only when nothing depends on it; the facade goes last. APPLIED: the Bun layer answers 410 for the 30 founder doors only after the founder engine serves them.
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html : a sync layer left in place becomes permanent. APPLIED: no fallback from the founder engine to Bun at all.
+- https://developers.soundcloud.com/blog/end-of-the-strangler : an unfinished strangler keeps two code paths and old security holes. APPLIED: C closed in one go, the gate refuses an unfinished C.
+- https://zuplo.com/learning-center/strangler-fig-pattern-for-api-versioning.md : confirm an old door has no traffic before retiring it. APPLIED: every awam caller of the founder doors was moved first (founder 35 -> 0).
+- https://thoughtworks.com/en-us/insights/articles/embracing-strangler-fig-pattern-legacy-modernization-part-one : a stalled migration is worse than either side. APPLIED: gate K11.3.C COMPLETE.
+- https://tyk.io/blog/the-strangler-fig-pattern/ : route endpoint by endpoint at one gateway. APPLIED: one closed table (deck.rs DOORS = E288 founder_deck_doors288 = founder-web deck_pure.ts).
+- https://aws.amazon.com/blogs/architecture/seamlessly-migrate-on-premises-legacy-workloads-using-a-strangler-pattern : retire after every user moved. APPLIED.
+- https://traefik.io/blog/breaking-the-monolith-controlled-api-gateway-journey : each move must be reversible by routing. APPLIED: the Bun bodies stay in their files and lovable-gold; only the 410 layer answers first.
+- https://circleci.com/blog/strangler-pattern-implementation-for-safe-microservices-transition/ : contract tests between old and new. APPLIED: deck.test.ts proves browser list = engine list = SQL list.
+- https://apisecurity.io/owasp-api-security-top-10/api5-2023-broken-function-level-authorization : deny by default, only the right role. APPLIED: closed door list, founder device, no client role may run a door (CHECK row).
+- https://traceable.ai/owasp-api/broken-function-level-authorization : one authorization module for every function. APPLIED: one read door and one write door in SQL, one ctx() in Rust.
+- https://workos.com/blog/support-impersonation-delegated-sessions.md : a reason, a time limit, the record first. APPLIED: org/impersonate needs a 12 character reason, a passkey grant, five a day, writes the company record and hands out NO session.
+- https://www.ory.com/blog/identity-level-impersonation : impersonation breaks audit; prefer time-bound access. APPLIED: no customer session is ever minted.
+- https://www.propelauth.com/post/secure-user-impersonation : approval, alerts, limits. APPLIED: passkey grant bound to the exact change, daily limit.
+- https://appmaster.io/blog/secure-admin-impersonation-guardrails : short sessions, append-only logs. APPLIED: 15 minute window in the answer, append-only SHA-256 AND SHA-512 record.
+- https://engineering.pigment.com/2026/04/08/safe-user-impersonation/ : read-only by default, the impersonator in every claim. APPLIED: the look is a record line, no write power.
+- https://dev.to/authress/the-risks-of-user-impersonation-58nf : admin tools are the weak spot. APPLIED: the nine dangerous founder writes need a fresh passkey touch.
+- https://docs.rs/crate/apigate/1.0.0 : explicit routes and timeouts. APPLIED: statement timeouts 8 s and 15 s, body limit 60 KB, at most 8 query values.
+- https://auth0.com/docs/secure/tenant-access-control-list/http-message-signatures.md : signed requests with created and expires. APPLIED: writes pass the founder signed-write check (x-fo-sig) and answers are signed Ed25519 AND ML-DSA-65.
+- https://sec.okta.com/leastprivilege : watch privilege changes. APPLIED: every founder deck write also goes to the founder audit chain (founder_audit_append).
+
+## K11.3.C DONE (28 Dec 2026 08:2x)
+- CC-1 rust_door 26 -> 0 (19 labels, billing subscription and invoices, mail list and search, the calendar export path, the session read after sign-in, the old refresh text, the old founder sign-in road)
+- CC-2 founder 35 -> 0 (the hooks moved word for word into src/lib/founder-*.ts; src/lib/founder-split.test.ts refuses an awam importer)
+- CC-3 the 30 founder doors on the founder Rust engine (server/founder/src/deck.rs, SQL E288, founder-web/src/deck.ts data only) and closed on Bun (server/lib/founder-deck-retired.ts, 410)
+- CC-4 20 pages above
+- CC-5 the 22 awam doors wait in K11-3-C-LIST.json for K11.3.D
+
+## K11.3.C C-3 FILES AND LOOPHOLES (28 Dec 2026, RULE 52 technology in code: WebTransport primary, HTTP/3 fallback, answers signed Ed25519 AND ML-DSA-65)
+- SQL: docs/cursor-work/sql/E288_founder_deck_doors.sql and CHECK_E288.sql. Engine: server/founder/src/deck.rs. Client: founder-web/src/deck.ts. Closed Bun doors: server/lib/founder-deck-retired.ts.
+- Hacker review: 12 loopholes, all fixed (list in the 28 Dec 08:2x record): capitals and HEAD past the closed door, two switches that switched nothing, a missing column, line breaks in a drafted mail, raw database text, a half window, whole tables in one answer, client roles, a wrong setup message, an unchecked endpoint.

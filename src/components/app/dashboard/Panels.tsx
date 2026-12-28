@@ -104,7 +104,7 @@ export function WidgetGrid({ enabled }: { enabled: boolean }) {
   return (
     <CardBody
       query={query}
-      endpoint="/api/dashboard/summary"
+      endpoint="dashboard.summary"
       skeleton={
         <div className="grid grid-cols-2 gap-ax-3 sm:gap-ax-5 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -367,7 +367,7 @@ export function ActivityFeed({ enabled }: { enabled: boolean }) {
     >
       <CardBody
         query={query}
-        endpoint="/api/dashboard/activity"
+        endpoint="dashboard.activity"
         skeleton={<StatSkeleton rows={6} />}
       >
         {(data) =>
@@ -422,7 +422,7 @@ export function AiUsagePanel({ enabled }: { enabled: boolean }) {
     >
       <CardBody
         query={query}
-        endpoint="/api/dashboard/ai-usage"
+        endpoint="dashboard.ai-usage"
         skeleton={<StatSkeleton rows={3} />}
       >
         {(data) => {
@@ -564,7 +564,7 @@ export function AnalyticsPanel({ enabled, proAccess }: { enabled: boolean; proAc
       {!proAccess ? null : (
         <CardBody
           query={query}
-          endpoint="/api/dashboard/analytics"
+          endpoint="dashboard.analytics"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(data) => {
@@ -653,7 +653,7 @@ export function UpcomingPanel({ enabled }: { enabled: boolean }) {
     >
       <CardBody
         query={query}
-        endpoint="/api/dashboard/calendar"
+        endpoint="dashboard.calendar"
         skeleton={<StatSkeleton rows={4} />}
       >
         {(data) =>

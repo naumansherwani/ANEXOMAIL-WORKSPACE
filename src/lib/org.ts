@@ -12,9 +12,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import type { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 /* ------------------------------------------------------------------ types */
 
@@ -216,11 +215,6 @@ export type FounderOrgRow = {
   security_score: number | null;
   created_at: string;
 };
-
-/* ------------------------------------------------------------------ reads */
-
-const get = <T>(procedure: string, path: string, input?: unknown) =>
-  rpcOrRest<T>(procedure, { path }, input);
 // K11.3.C (28 Dec 2026): awam Org doors are answered only by the Rust engine (signed org. area, WebTransport first, checked by the kernel).
 const getRust = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 
@@ -360,40 +354,12 @@ export function useBreakGlass() {
   });
 }
 
-export function useFounderOrgState() {
-  return useQuery<FounderOrgState, ApiError>({
-    queryKey: ["founder", "org", "state"],
-    queryFn: () => get<FounderOrgState>("founder.org.state", "/api/founder/org/state"),
-    retry: false,
-  });
-}
-
-export function useFounderOrgList() {
-  return useQuery<{ organisations: FounderOrgRow[] }, ApiError>({
-    queryKey: ["founder", "org", "list"],
-    queryFn: () =>
-      get<{ organisations: FounderOrgRow[] }>("founder.org.list", "/api/founder/org/list"),
-    retry: false,
-  });
-}
-
 /* -------------------------------------------------------------- mutations */
 
 function useOrgMutationRust<TInput, TOutput>(procedure: string, invalidate: string[][]) {
   const qc = useQueryClient();
   return useMutation<TOutput, ApiError, TInput>({
     mutationFn: (input) => rpc<TOutput>(procedure, input),
-    onSuccess: () => {
-      for (const key of invalidate) void qc.invalidateQueries({ queryKey: key });
-    },
-  });
-}
-
-function useOrgMutation<TInput, TOutput>(procedure: string, path: string, invalidate: string[][]) {
-  const qc = useQueryClient();
-  return useMutation<TOutput, ApiError, TInput>({
-    mutationFn: (input) =>
-      rpcOrRest<TOutput>(procedure, { path, method: "POST", body: input }, input),
     onSuccess: () => {
       for (const key of invalidate) void qc.invalidateQueries({ queryKey: key });
     },
@@ -474,25 +440,6 @@ export function useGrantBreakGlass() {
       ["org", "break-glass"],
       ["org", "audit"],
     ],
-  );
-}
-
-export function useFounderOrgKillSwitch() {
-  return useOrgMutation<
-    { org_writes_enabled?: boolean; organisation_id?: string; writes_enabled?: boolean },
-    { ok: true }
-  >("founder.org.killSwitch", "/api/founder/org/kill-switch", [
-    ["founder", "org", "state"],
-    ["founder", "org", "list"],
-  ]);
-}
-
-/** Impersonate-with-audit — the audit row is written before the session is minted. */
-export function useImpersonate() {
-  return useOrgMutation<{ user_id: string; reason: string }, { ok: true; audit_id: string }>(
-    "founder.org.impersonate",
-    "/api/founder/org/impersonate",
-    [["org", "audit"]],
   );
 }
 

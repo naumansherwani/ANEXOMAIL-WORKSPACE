@@ -73,7 +73,7 @@ function DevicesPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/security/devices"
+          endpoint="security.devices"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) =>

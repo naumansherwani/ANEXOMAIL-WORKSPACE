@@ -13,7 +13,6 @@
  */
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-
 import type { ApiError } from "@/lib/api";
 import { rpc, rpcOrRest } from "@/lib/rpc";
 
@@ -159,13 +158,6 @@ export const useRunQueryLab = () =>
   useMutation<{ trace: SearchTrace }, ApiError, { query: string }>({
     mutationFn: (body) =>
       rpc("perf.runQuery", body),
-  });
-
-export const useFounderPerf = () =>
-  useQuery<FounderPerf, ApiError>({
-    queryKey: ["founder", "perf"],
-    queryFn: () => get<FounderPerf>("founder.perf", "/api/founder/perf/overview"),
-    retry: false,
   });
 
 export const BUDGET_TONE: Record<PerfBudget["state"], string> = {

@@ -79,11 +79,13 @@ export type PlanChangePreview = {
 
 const get = <T>(procedure: string, path: string, input?: unknown) =>
   rpcOrRest<T>(procedure, { path }, input);
+/** K11.3.C: a billing read whose Rust door exists goes to the engine only (kernel road, never the old Bun road). */
+const getRust = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input ?? {});
 
 export function useSubscription() {
   return useQuery<Subscription, ApiError>({
     queryKey: ["billing", "subscription"],
-    queryFn: () => get<Subscription>("billing.subscription", "/api/billing/subscription"),
+    queryFn: () => getRust<Subscription>("billing.subscription"),
     retry: false,
   });
 }
@@ -91,7 +93,7 @@ export function useSubscription() {
 export function useInvoices() {
   return useQuery<{ invoices: Invoice[] }, ApiError>({
     queryKey: ["billing", "invoices"],
-    queryFn: () => get<{ invoices: Invoice[] }>("billing.invoices", "/api/billing/invoices"),
+    queryFn: () => getRust<{ invoices: Invoice[] }>("billing.invoices"),
     retry: false,
   });
 }

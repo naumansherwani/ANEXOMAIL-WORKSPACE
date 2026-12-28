@@ -692,6 +692,27 @@ try:
             fail("K11.3 OLD ROAD CENSUS", f"{_rec} calls K11.3 GREEN while {_k3now['total']} old places are open")
 except (OSError, KeyError, ValueError, AttributeError) as _e:
     fail("K11.3 OLD ROAD CENSUS", f"the K11.3 census could not be read: {_e}")
+# K11.3.C COMPLETE (his 28 Dec 2026 07:53 and 07:59 words: BINA KAAM COMPLETE KE COMMIT NAHI HOGA ... YEH FRAUD HOGA): no commit while a line of C is open.
+try:
+    _cc = json.load(open("docs/claude/state/K11-3-C-LIST.json"))
+    _cctx = open("docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md", errors="ignore").read()
+    if "YEH FRAUD HOGA AGR TUNE KIYA" not in _cctx or any(f"- CC-{_i} " not in _cctx for _i in range(1, 6)):
+        fail("K11.3.C COMPLETE", "the C checklist lost his 07:59 words or one of its lines CC-1..CC-5")
+    for _ck, _cn in (("rust_door", "CC-1"), ("founder", "CC-2")):
+        if _k3now["by_kind"].get(_ck, 0) > 0:
+            fail("K11.3.C COMPLETE", f"{_cn}: {_k3now['by_kind'][_ck]} old places of kind {_ck} are still open")
+    _deck = "server/founder/src/deck.rs"
+    _dk = re.sub(r"(?m)//.*$", "", open(_deck, errors="ignore").read()) if os.path.exists(_deck) else ""
+    _miss = [r["method"] + " " + r["path"] for r in _cc["founder_bun_true"] if f'("{r["method"]}", "{r["path"][len("/api/founder/"):]}")' not in _dk]
+    if len(_cc["founder_bun_true"]) != 30 or _miss:
+        fail("K11.3.C COMPLETE", f"CC-3: {len(_miss)} founder doors are not in the founder Rust engine: {', '.join(_miss[:6])}")
+    _ws = _cctx.split("## K11.3.C WEB SEARCH", 1)[-1].split("\n## ", 1)[0] if "## K11.3.C WEB SEARCH" in _cctx else ""
+    if len(set(re.findall(r"https://\S+", _ws))) < 20:
+        fail("K11.3.C COMPLETE", f"CC-4: {len(set(re.findall(r'https://[^ ]+', _ws)))} of 20 pages read for C")
+    if len(_cc.get("awam_doors_wrongly_named_founder", [])) != 22:
+        fail("K11.3.C COMPLETE", "CC-5: the 22 awam doors that wait for K11.3.D must stay listed")
+except (OSError, KeyError, ValueError, NameError) as _e:
+    fail("K11.3.C COMPLETE", f"the C checklist could not be read: {_e}")
 # P SERIES FORMAT (his 24 Dec 2026 22:13 word, STANDING): the one P series table keeps its six columns and P1..P12, and the law names it.
 _pst_file = "docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md"
 _pst_head = "| Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai (detail) | Loophole aur hone wala kaam |"
@@ -1389,7 +1410,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["K11.3 OLD ROAD CENSUS", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

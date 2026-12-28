@@ -4,7 +4,8 @@ import { TrendingUp } from "lucide-react";
 import { Row, Section, Stat } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Bar, Note } from "@/components/app/release/ReleaseBits";
-import { gbp, useRevenuePipeline } from "@/lib/release";
+import { gbp } from "@/lib/release";
+import { useRevenuePipeline } from "@/lib/founder-release";
 
 export const Route = createFileRoute("/app/founder_/revenue_/pipeline")({
   head: () => ({

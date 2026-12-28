@@ -3,7 +3,7 @@ import { SlidersHorizontal } from "lucide-react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Stat } from "@/components/app/settings/SettingsBits";
-import { useFounderSettings } from "@/lib/settings";
+import { useFounderSettings } from "@/lib/founder-settings";
 
 export const Route = createFileRoute("/app/founder_/settings")({
   head: () => ({

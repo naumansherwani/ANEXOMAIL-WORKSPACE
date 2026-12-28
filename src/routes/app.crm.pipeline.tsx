@@ -160,7 +160,7 @@ function ClassicPipeline() {
           error: deals.error ?? null,
           refetch: () => void deals.refetch(),
         }}
-        endpoint="/api/crm/deals"
+        endpoint="crm.deals"
         skeleton={<StatSkeleton rows={6} />}
       >
         {(data) => (

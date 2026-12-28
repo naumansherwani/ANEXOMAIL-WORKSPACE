@@ -8,7 +8,6 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import type { ApiError } from "@/lib/api";
 import { rpc, rpcOrRest } from "@/lib/rpc";
 
@@ -100,9 +99,6 @@ export type FounderIntegrations = {
   by_provider: { provider: ProviderId; connections: number; failures: number }[];
   worst_delivery: { domain: string; score: number }[];
 };
-
-const get = <T>(procedure: string, path: string, input?: unknown) =>
-  rpcOrRest<T>(procedure, { path }, input);
 
 const post = <T>(procedure: string, path: string, body: unknown) =>
   rpcOrRest<T>(procedure, { path, method: "POST", body }, body);
@@ -231,18 +227,6 @@ export function useToggleLeoAction() {
     mutationFn: (body) =>
       post("integrations.toggleLeoAction", "/api/integrations/leo-actions/toggle", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["integrations", "leo-actions"] }),
-  });
-}
-
-export function useFounderIntegrations() {
-  return useQuery<FounderIntegrations, ApiError>({
-    queryKey: ["founder", "integrations"],
-    queryFn: () =>
-      get<FounderIntegrations>(
-        "founderIntegrations.overview",
-        "/api/founder/integrations/overview",
-      ),
-    retry: false,
   });
 }
 

@@ -135,7 +135,7 @@ function RelationshipsPage() {
               error: live.error ?? null,
               refetch: () => void live.refetch(),
             }}
-            endpoint="/api/crm/live"
+            endpoint="crm.live"
             skeleton={<StatSkeleton rows={8} />}
           >
             {(data) => {
@@ -241,7 +241,7 @@ function RelationshipsPage() {
                   error: memory.error ?? null,
                   refetch: () => void memory.refetch(),
                 }}
-                endpoint="/api/crm/memory"
+                endpoint="crm.memory"
                 skeleton={<StatSkeleton rows={8} />}
               >
                 {(data) => {

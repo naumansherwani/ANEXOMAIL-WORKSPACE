@@ -12,7 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
 import type { MailFolder, ThreadStatus } from "@/lib/ia";
 import { get as offlineGet, put as offlinePut } from "@/lib/offline";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type MailLabel = {
   id: string;
@@ -132,13 +132,8 @@ export function useThreads(query: ThreadQuery, enabled = true) {
     queryKey: ["mail", "threads", query],
     queryFn: async () => {
       try {
-        const data = await rpcOrRest<{ threads: ThreadListItem[] }>(
-          searching ? "mail.search" : "mail.threads",
-          {
-            path: `${searching ? "/api/mail/search" : "/api/mail/threads"}?${toSearch(query)}`,
-          },
-          threadInput(query),
-        );
+        // K11.3.C: the list and the search have their Rust doors; the old Bun road is never asked (a busy engine = the offline copy below).
+        const data = await rpc<{ threads: ThreadListItem[] }>(searching ? "mail.search" : "mail.threads", threadInput(query));
         if (!searching) void offlinePut("threads", cacheKey, data.threads);
         return data;
       } catch (error) {

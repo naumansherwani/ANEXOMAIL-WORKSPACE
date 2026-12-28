@@ -88,9 +88,9 @@ describe("S1b signed sign-in doors", () => {
     if (!hadWindow) delete g.window;
   });
 
-  test("signInWith: Rust answer kept; not-ready never goes to the old road for awam; a refusal is shown; the founder page uses the old road only", async () => {
+  test("signInWith: Rust answer kept; not-ready never goes to the old road for awam; a refusal is shown; the founder page never opens the old road either", async () => {
     const seen: string[] = [];
-    const mk = (rust: SignInRoads["rust"]): SignInRoads => ({ rust: async (p, i) => (seen.push(`rust ${p}`), rust(p, i)), old: async (p) => (seen.push(`old ${p}`), { token: "old-tok" }), keep: (r) => seen.push(`keep ${String(r)}`) });
+    const mk = (rust: SignInRoads["rust"]): SignInRoads => ({ rust: async (p, i) => (seen.push(`rust ${p}`), rust(p, i)), keep: (r) => seen.push(`keep ${String(r)}`) });
     expect(await signInWith<{ token: string }>(mk(async () => ({ token: "rust-tok", refresh_token: "r9", expires_at: 1 })), "a", "b", false)).toEqual({ token: "rust-tok", refresh_token: "r9", expires_at: 1 });
     expect(seen).toEqual(["rust auth.login", "keep r9"]);
     seen.length = 0;
@@ -101,8 +101,9 @@ describe("S1b signed sign-in doors", () => {
     expect((refused as ApiError).status).toBe(401);
     expect(seen).toEqual(["rust auth.login"]);
     seen.length = 0;
-    expect((await signInWith<{ token: string }>(mk(async () => ({ token: "rust-tok" })), "a", "b", true)).token).toBe("old-tok");
-    expect(seen).toEqual(["old /api/auth/login"]);
+    await expect(signInWith<{ token: string }>(mk(async () => { throw new ApiError("Founder signs in on the founder workspace.", 403, "founder_portal_only"); }), "a", "b", true)).rejects.toMatchObject({ code: "founder_portal_only" });
+    expect(seen).toEqual(["rust auth.login"]);
+    expect(readFileSync("src/lib/signin.ts", "utf8")).not.toContain("/api/auth/login");
   });
 
   test("refreshViaRust maps the answers", async () => {

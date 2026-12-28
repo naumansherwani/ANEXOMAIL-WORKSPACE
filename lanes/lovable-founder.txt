@@ -8,6 +8,8 @@ ai-product/founder-ai/src/routes/app.founder_.ai.prompts.tsx
 ai-product/founder-ai/src/routes/app.founder_.ai.receipts.tsx
 ai-product/founder-ai/src/routes/app.founder_.ai.studio.tsx
 ai-product/founder-ai/src/routes/app.founder_.ai.tsx
+server/lib/founder-deck-retired.test.ts
+server/lib/founder-deck-retired.ts
 server/lib/founder-gate-core.ts
 server/lib/founder-gate.test.ts
 server/lib/founder-gate.ts

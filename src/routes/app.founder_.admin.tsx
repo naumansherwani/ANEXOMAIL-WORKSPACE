@@ -3,7 +3,8 @@ import { ShieldCheck } from "lucide-react";
 
 import { Row, Section, Stat } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
-import { bytes, useFounderAdmin } from "@/lib/admin-center";
+import { bytes } from "@/lib/admin-center";
+import { useFounderAdmin } from "@/lib/founder-admin-center";
 
 /**
  * Phase 25 — Founder view (founderworkspace.anexomail.com).

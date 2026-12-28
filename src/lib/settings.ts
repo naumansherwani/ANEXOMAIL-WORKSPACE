@@ -9,9 +9,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import type { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type Scope = "personal" | "workspace" | "appearance" | "notifications" | "privacy" | "ai";
 
@@ -95,8 +94,6 @@ export type FounderSettings = {
 // K11.3 (28 Dec 2026): no old path is written here any more.
 const get = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
 const post = <T>(procedure: string, body: unknown) => rpc<T>(procedure, body);
-// The founder overview is founder code and keeps its own road (never mixed with awam).
-const founderGet = <T>(procedure: string, path: string, input?: unknown) => rpcOrRest<T>(procedure, { path }, input);
 
 export function useSettings(scope: Scope) {
   return useQuery<{ settings: Setting[] }, ApiError>({
@@ -228,15 +225,6 @@ export function useSimulate() {
     { key: string; value: string | number | boolean }
   >({
     mutationFn: (body) => post("settings.simulate", body),
-  });
-}
-
-export function useFounderSettings() {
-  return useQuery<FounderSettings, ApiError>({
-    queryKey: ["founder", "settings"],
-    queryFn: () =>
-      founderGet<FounderSettings>("founderSettings.overview", "/api/founder/settings/overview"),
-    retry: false,
   });
 }
 

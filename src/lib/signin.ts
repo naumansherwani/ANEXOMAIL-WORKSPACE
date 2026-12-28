@@ -3,9 +3,10 @@
 //   * Sign in: the Rust door auth.login answers, signed with Ed25519 AND ML-DSA-65 over this call's nonce and checked by the Rust WASM kernel.
 //     Only when the Rust road is NOT ready (older engine, keys page or kernel missing, engine restarting, door not installed) does the old
 //     sign-in answer. A refused, forged or changed answer is never handed to the old road: it is shown as an error.
-//   * The founder page (/founderlogin) always uses the old road: the founder portal is founder code and is never mixed with awam doors.
+//   * K11.3.C (28 Dec 2026): the old road is gone for every page. A founder address is answered by the Rust door with founder_portal_only and the
+//     sign-in page sends the founder to founderworkspace, whose own engine signs him in (founder code is never mixed with awam doors).
 //   * Refresh and sign out follow the same rule (sign out always finishes: the token is dropped in this browser whatever the server says).
-import { api, sessionToken, storeRefresh } from "@/lib/api";
+import { sessionToken, storeRefresh } from "@/lib/api";
 import { rpcPublicVerified, SignInRoadNotReady } from "@/lib/answer-verify";
 import { companyAddress } from "@/lib/anexomail-address";
 
@@ -16,19 +17,17 @@ export type SignInAnswer = { token: string; refresh_token?: string; expires_at?:
 
 export type SignInRoads = {
   rust: (proc: string, input: unknown) => Promise<unknown>;
-  old: (path: string, body: unknown) => Promise<unknown>;
   keep: (refresh: unknown, expiresAt: unknown) => void;
 };
 
 const roads: SignInRoads = {
   rust: (proc, input) => rpcPublicVerified(proc, input),
-  old: (path, body) => api(path, { method: "POST", body: JSON.stringify(body), auth: false }),
   keep: (r, e) => storeRefresh(r, e),
 };
 
-/** Sign in with the Anexomail address and password. `founder` = the founder page: old road only. */
-export async function signInWith<T>(r: SignInRoads, email: string, password: string, founder: boolean): Promise<T> {
-  if (!founder) {
+/** Sign in with the Anexomail address and password, on the Rust door only. `_founder` is kept for the callers; it no longer opens another road. */
+export async function signInWith<T>(r: SignInRoads, email: string, password: string, _founder = false): Promise<T> {
+  {
     try {
       const a = (await r.rust("auth.login", { email, password })) as SignInAnswer;
       if (a && typeof a.token === "string" && a.token) {
@@ -46,8 +45,6 @@ export async function signInWith<T>(r: SignInRoads, email: string, password: str
       throw new Error(SIGN_IN_NOT_READY);
     }
   }
-  // the founder page only (founder code is never mixed); the old road stores the refresh token itself (api())
-  return (await r.old("/api/auth/login", { email, password })) as T;
 }
 
 export function signIn<T>(email: string, password: string, founder: boolean): Promise<T> {

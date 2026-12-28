@@ -26191,16 +26191,16 @@
   },
   {
    "id": "BL-AWAM-K113-3",
-   "file": "docs/claude/state/K11-3-BASE.json",
-   "must": "\"rust_door\"",
+   "file": "docs/claude/state/K11-3-B-LIST.json",
+   "must": "fallback",
    "status": "ok",
-   "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+   "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md | RE-POINTED 28 Dec 2026: the kind rust_door left K11-3-BASE.json because its count is 0; the B list (118 rows) is what the gate checks line by line"
   },
   {
    "id": "BL-AWAM-K113-4",
-   "file": "docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md",
-   "must": "| K3-4 |",
-   "status": "planned",
+   "file": "src/lib/signin.ts",
+   "must": "K11.3.C (28 Dec 2026): the old road is gone for every page",
+   "status": "ok",
    "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
   {
@@ -26212,9 +26212,9 @@
   },
   {
    "id": "BL-AWAM-K113-6",
-   "file": "docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md",
-   "must": "| K3-6 |",
-   "status": "planned",
+   "file": "src/lib/founder-org.ts",
+   "must": "No awam file may import this",
+   "status": "ok",
    "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
   {
@@ -26254,16 +26254,16 @@
   },
   {
    "id": "BL-AWAM-K113-12",
-   "file": "docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md",
-   "must": "| C-1 |",
-   "status": "planned",
+   "file": "src/lib/mail.ts",
+   "must": "rpc<{ threads: ThreadListItem[] }>(searching ? \"mail.search\" : \"mail.threads\", threadInput(query))",
+   "status": "ok",
    "why": "K11.3.C by his 28 Dec 2026 07:23 word (AUR FOUNDER KE BHI BUN SE KHATHAM KER KE FOOTER WALI TECNOLOGY PE LEY JAO ... BINA MIX KIYE); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
   {
    "id": "BL-AWAM-K113-13",
-   "file": "docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md",
-   "must": "| C-2 |",
-   "status": "planned",
+   "file": "src/lib/founder-split.test.ts",
+   "must": "only founder files import a founder module",
+   "status": "ok",
    "why": "K11.3.C by his 28 Dec 2026 07:23 word (AUR FOUNDER KE BHI BUN SE KHATHAM KER KE FOOTER WALI TECNOLOGY PE LEY JAO ... BINA MIX KIYE); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
   {

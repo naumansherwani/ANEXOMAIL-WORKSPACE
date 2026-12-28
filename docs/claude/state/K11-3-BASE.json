@@ -1,8 +1,7 @@
 {
- "total": 151,
+ "total": 90,
  "by_kind": {
-  "rust_door": 26,
-  "no_door": 90,
-  "founder": 35
- }
+  "no_door": 90
+ },
+ "note_k113c": "28 Dec 2026 08:2x: C complete, rust_door 0, founder 0"
 }

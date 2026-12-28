@@ -52,6 +52,7 @@ import { storageRouter, internalStorageRouter, founderStorageRouter } from "./ro
 import { billingSyncAuthRouter, billingSyncPublicRouter } from "./routes/billing-sync";
 import { startMailWorker } from "./mail-worker";
 import { founderGate } from "./lib/founder-gate";
+import { founderDeckRetired } from "./lib/founder-deck-retired";
 import { integrityGate } from "./lib/integrity-gate";
 
 const PORT = Number(process.env.PORT) || 3100;
@@ -124,6 +125,8 @@ app.get(["/health", "/api/health"], (_req, res) =>
 
 // Founder gate — EVERY /api/founder/* call (movein, release, revenue, storage, org god-view …) needs a founder identity.
 // Mounted before all routers: each of them only checked "somebody is signed in", so any customer token could call them.
+// K11.3.C C-3: the 30 founder deck doors answer 410 before anything else (founder Rust engine, SQL E288).
+app.use("/api/founder", founderDeckRetired);
 app.use("/api/founder", founderGate);
 
 // Blocked/purged account (G37): sirf auth / apna delete / public / health. Founder gate ke BAAD, baqi sab routers se PEHLE.

@@ -6,7 +6,8 @@ import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard
 import { Verdict } from "@/components/app/premium/PremiumBits";
 import { GateBadge, ReceiptCard } from "@/components/app/release/ReleaseBits";
 import { notify } from "@/lib/notify";
-import { gateFrom, ms, useReleaseOverview, useRunQa } from "@/lib/release";
+import { gateFrom, ms } from "@/lib/release";
+import { useReleaseOverview, useRunQa } from "@/lib/founder-release";
 
 export const Route = createFileRoute("/app/founder_/launch/")({
   head: () => ({

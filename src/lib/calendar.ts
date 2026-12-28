@@ -637,11 +637,6 @@ export function dayRange(date: Date) {
   return { start, end, from: start.toISOString(), to: end.toISOString() };
 }
 
-/** Bun fallback path (legacy GET). Naya code `downloadCalendarExport` use kare — Rule 52/56: kernel -> Rust `calendar.export`. */
-export function exportPath(format: "ics" | "json") {
-  return `/api/calendar/export?format=${format}`;
-}
-
 /** ICS + JSON export — ownership pillar, no lock-in. Rust `calendar.export` (sab plans) se text aata hai, browser file banata hai. */
 export async function downloadCalendarExport(format: "ics" | "json" = "ics"): Promise<void> {
   const r = await rpc<{ filename?: string; content_type?: string; body?: string; events?: unknown[] }>("calendar.export", { format });

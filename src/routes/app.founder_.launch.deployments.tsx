@@ -5,7 +5,7 @@ import { Section } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { EmptyState } from "@/components/app/Panel";
 import { ReceiptCard } from "@/components/app/release/ReleaseBits";
-import { useDeployments } from "@/lib/release";
+import { useDeployments } from "@/lib/founder-release";
 
 export const Route = createFileRoute("/app/founder_/launch/deployments")({
   head: () => ({

@@ -72,7 +72,7 @@ function HistoryPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/security/history"
+          endpoint="security.history"
           skeleton={<StatSkeleton rows={5} />}
         >
           {(d) => (

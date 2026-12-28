@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, mock, test } from "bun:test";
 
 // Minimal browser shims (api.ts reads window.localStorage + fetch).
 const store = new Map<string, string>();
@@ -10,6 +10,10 @@ const store = new Map<string, string>();
   },
 };
 
+// K11.3.C (28 Dec 2026): the refresh is the signed Rust door only (refreshViaRust); the old Bun refresh text is gone.
+let rustAnswer: (rt: string) => unknown = () => "not_ready";
+let rustCalls = 0;
+mock.module("@/lib/signin", () => ({ refreshViaRust: async (rt: string) => { rustCalls++; return rustAnswer(rt); } }));
 const { api, sessionToken, ensureFreshToken, sessionExpiresAt } = await import("./api");
 
 type Call = { url: string; auth: string | null; body?: string };
@@ -26,6 +30,8 @@ function mockFetch(handler: (c: Call) => { status: number; json: unknown }) {
 beforeEach(() => {
   store.clear();
   calls = [];
+  rustCalls = 0;
+  rustAnswer = () => "not_ready";
 });
 
 describe("session refresh", () => {
@@ -39,31 +45,29 @@ describe("session refresh", () => {
   test("401 -> one refresh -> retry succeeds with new token", async () => {
     sessionToken.set("OLD");
     store.set("anexo.session.refresh", "R1");
-    mockFetch((c) => {
-      if (c.url.endsWith("/api/auth/refresh")) return { status: 200, json: { token: "NEW", refresh_token: "R2", expires_at: 4102444800 } };
-      return c.auth === "Bearer NEW" ? { status: 200, json: { ok: true } } : { status: 401, json: { error: "unauthorized" } };
-    });
+    rustAnswer = () => ({ token: "NEW", refresh_token: "R2", expires_at: 4102444800 });
+    mockFetch((c) => (c.auth === "Bearer NEW" ? { status: 200, json: { ok: true } } : { status: 401, json: { error: "unauthorized" } }));
     const r = await api<{ ok: boolean }>("/api/mail/thing");
     expect(r.ok).toBe(true);
     expect(sessionToken.get()).toBe("NEW");
     expect(store.get("anexo.session.refresh")).toBe("R2");
-    expect(calls.map((c) => c.url.replace(/^.*\/api/, "/api"))).toEqual(["/api/mail/thing", "/api/auth/refresh", "/api/mail/thing"]);
+    expect(rustCalls).toBe(1);
+    expect(calls.some((c) => c.url.endsWith("/api/auth/refresh"))).toBe(false);
   });
 
   test("parallel 401s share ONE refresh call", async () => {
     sessionToken.set("OLD");
     store.set("anexo.session.refresh", "R1");
-    mockFetch((c) => {
-      if (c.url.endsWith("/api/auth/refresh")) return { status: 200, json: { token: "NEW", refresh_token: "R2", expires_at: 4102444800 } };
-      return c.auth === "Bearer NEW" ? { status: 200, json: { ok: true } } : { status: 401, json: {} };
-    });
+    rustAnswer = () => ({ token: "NEW", refresh_token: "R2", expires_at: 4102444800 });
+    mockFetch((c) => (c.auth === "Bearer NEW" ? { status: 200, json: { ok: true } } : { status: 401, json: {} }));
     await Promise.all([api("/api/a"), api("/api/b"), api("/api/c")]);
-    expect(calls.filter((c) => c.url.endsWith("/api/auth/refresh")).length).toBe(1);
+    expect(rustCalls).toBe(1);
   });
 
   test("refresh rejected (401) -> original 401 surfaces, refresh token cleared (real sign-out)", async () => {
     sessionToken.set("OLD");
     store.set("anexo.session.refresh", "R1");
+    rustAnswer = () => "invalid";
     mockFetch(() => ({ status: 401, json: { error: "unauthorized" } }));
     await expect(api("/api/mail/thing")).rejects.toMatchObject({ status: 401 });
     expect(store.has("anexo.session.refresh")).toBe(false);
@@ -72,7 +76,8 @@ describe("session refresh", () => {
   test("refresh temporary failure (503) keeps refresh token (no sign-out)", async () => {
     sessionToken.set("OLD");
     store.set("anexo.session.refresh", "R1");
-    mockFetch((c) => (c.url.endsWith("/api/auth/refresh") ? { status: 503, json: {} } : { status: 401, json: {} }));
+    rustAnswer = () => "later";
+    mockFetch(() => ({ status: 401, json: {} }));
     await expect(api("/api/x")).rejects.toMatchObject({ status: 401 });
     expect(store.get("anexo.session.refresh")).toBe("R1");
   });
@@ -87,13 +92,15 @@ describe("session refresh", () => {
   test("ensureFreshToken refreshes only inside the last 5 minutes", async () => {
     sessionToken.set("OLD");
     store.set("anexo.session.refresh", "R1");
-    mockFetch(() => ({ status: 200, json: { token: "NEW", refresh_token: "R2", expires_at: 4102444800 } }));
+    rustAnswer = () => ({ token: "NEW", refresh_token: "R2", expires_at: 4102444800 });
+    mockFetch(() => ({ status: 200, json: {} }));
     store.set("anexo.session.expires", String(Math.floor(Date.now() / 1000) + 3000));
     await ensureFreshToken();
-    expect(calls.length).toBe(0);
+    expect(rustCalls).toBe(0);
     store.set("anexo.session.expires", String(Math.floor(Date.now() / 1000) + 120));
     await ensureFreshToken();
-    expect(calls.length).toBe(1);
+    expect(rustCalls).toBe(1);
+    expect(calls.length).toBe(0);
     expect(sessionToken.get()).toBe("NEW");
   });
 

@@ -6,7 +6,7 @@ import { Row, Section } from "@/components/app/analytics/AnalyticsBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Verdict } from "@/components/app/premium/PremiumBits";
 import { notify } from "@/lib/notify";
-import { useRoadmap, useRoadmapAdd } from "@/lib/release";
+import { useRoadmap, useRoadmapAdd } from "@/lib/founder-release";
 
 export const Route = createFileRoute("/app/founder_/launch/roadmap")({
   head: () => ({

@@ -11,10 +11,9 @@
  * har lead/application asli backend row banata hai. Endpoint missing = honest state.
  */
 
-import { useMutation, useQuery } from "@tanstack/react-query";
-
-import { api, type ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { useMutation } from "@tanstack/react-query";
+import { type ApiError } from "@/lib/api";
+import { rpc } from "@/lib/rpc";
 
 /* ------------------------------ rate card ------------------------------- */
 
@@ -234,17 +233,6 @@ export type RevenueOverview = {
   }[];
   gap: { seats_needed: number; plan: string; note: string };
 };
-
-export function useFounderRevenue() {
-  return useQuery<RevenueOverview, ApiError>({
-    queryKey: ["founder", "revenue", "overview"],
-    queryFn: () =>
-      rpcOrRest<RevenueOverview>("founder.revenue.overview", {
-        path: "/api/founder/revenue/overview",
-      }),
-    retry: false,
-  });
-}
 
 export const gbp = (n: number | null | undefined) =>
   n == null ? "—" : `£${Math.round(n).toLocaleString("en-GB")}`;
