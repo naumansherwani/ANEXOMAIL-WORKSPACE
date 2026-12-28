@@ -144,7 +144,13 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   return (shaped?.result?.data ?? (json as T)) as T;
 }
 
-/** Rust pe route na ho to legacy Express REST se same kaam. */
+/**
+ * K11.3.E (his 29 Dec 2026 02:18 word): the old road is closed for the customer site. Only the separate AI product and the founder's own pages may still
+ * name an old address; any other address is refused here, so a customer screen can never go back to the old server by mistake.
+ */
+export const OLD_ROAD_KEPT = /^\/api\/(?:ai|leo|founder|knowledge|integrations\/leo-actions)(?:[/?]|$)/;
+
+/** The engine first; the old address only for the sides named in OLD_ROAD_KEPT. */
 export async function rpcOrRest<T>(
   procedure: string,
   rest: { path: string; method?: string; body?: unknown },
@@ -158,8 +164,7 @@ export async function rpcOrRest<T>(
     if (isMaxMode() && FALLBACKABLE_STATUSES.includes(err.status)) {
       throw new ApiError(MAX_NOT_AVAILABLE_YET, 501, MAX_NO_FALLBACK_CODE);
     }
-    const fallbackable = mayFallBack(err.status);
-    if (!fallbackable) throw err;
+    if (!mayFallBack(err.status) || !OLD_ROAD_KEPT.test(rest.path)) throw err;
     return api<T>(rest.path, {
       method: rest.method ?? (rest.body ? "POST" : "GET"),
       ...(rest.body ? { body: JSON.stringify(rest.body) } : {}),

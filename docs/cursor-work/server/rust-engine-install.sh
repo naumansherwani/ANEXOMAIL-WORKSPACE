@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs wimse2_core.rs wimse2_glue.rs wimse2_http.rs";; wimse2) echo "merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_http.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -120,6 +120,8 @@ case " $MODS " in *" attvault "*) for need in ansign dnsauth; do case " $MODS " 
 # trustx (K11.2 E284 writer, his 28 Dec 2026 02:54 word): receipts and heads are signed with the answer keys (ansign); the domain watch reads CAA, the served
 # chain and the Let's Encrypt profiles with the techwatch code (techwatch_core, techwatch_glue).
 case " $MODS " in *" trustx "*) for need in ansign techwatch wtrpc; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module trustx needs module $need; install both"; exit 2;; esac; done;; esac
+# consentx (K11.3.E): the consent answers are signed and the passkey answer is read with ansign_core.
+case " $MODS " in *" consentx "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module consentx needs module ansign; install both"; exit 2;; esac;; esac
 # sshwatch (K11.2 ROOT-15, his 28 Dec 2026 04:32 and 04:36 words): the alerts are signed with the answer keys (ansign) and mailed through mail_core (dnsauth).
 case " $MODS " in *" sshwatch "*) for need in ansign dnsauth; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module sshwatch needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" techwatch "*) for need in ansign dnsauth security attvault; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module techwatch needs module $need; install both"; exit 2;; esac; done;; esac
@@ -390,6 +392,8 @@ CFG={
            ]},
  # perfq (K11.2 K2-13, 26 Dec 2026 11:17 word): the query lab, founder account only; signed answer (SIGNED_EXACT_K2); no new SQL.
  "perfq": {"public": False, "label": "perfq", "procs": ['"perf.runQuery"']},
+ # consentx (K11.3.E, his 29 Dec 2026 02:18 word): the consent page; one loopback call to the customer relay with the person own sign-in; signed answers (SIGNED_EXACT_K3); no new SQL.
+ "consentx": {"public": False, "label": "consentx", "procs": ['"consent.inbox"','"consent.issue"','"consent.decide"','"consent.revoke"']},
  # platx (K11.3.D, his 28 Dec 2026 10:50 word): admin.*, perf.* (founder account only) and the four identity decisions of E70; no new SQL.
  "platx": {"public": False, "label": "platx", "procs": ['"admin.health"','"admin.heal"','"admin.storage"','"admin.incidents"','"admin.monitoring"','"admin.logs"','"admin.reports"','"admin.generateReport"','"admin.diagnostics"','"admin.runDiagnostics"','"perf.dashboard"','"perf.budgets"','"perf.prefetch"','"perf.search"','"perf.devices"','"perf.regressions"','"account.integrity.identity.hold"','"account.integrity.identity.gate"','"account.integrity.identity.evasion"','"account.integrity.identity.domain"'], "need_mods": ["secpx_glue", "techwatch_glue", "trustx_core"]},
  # faultx (K11.3.D): the page fault reporter, PUBLIC with a brake per address; before it called the old server past the census.
@@ -1068,6 +1072,15 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> photox: Rust ne me.photo.meta pakda (nakli login 401 = theek).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> photox: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
         *) echo "   -> photox: jawab upar dekhein";;
+      esac
+      ;;
+    consentx)
+      r="$(probe consent.inbox '{"input":{}}')"
+      echo "   consent.inbox (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> consentx: Rust ne consent.inbox pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> consentx: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> consentx: jawab upar dekhein";;
       esac
       ;;
     platx)

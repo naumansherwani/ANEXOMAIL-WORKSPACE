@@ -1,0 +1,136 @@
+// consentx_glue (K11.3.E, his 29 Dec 2026 02:18 word): the consent page on the Rust engine. Before, its three calls left the browser on the old /api road, so their
+// answers were not signed and not checked by the browser kernel. Now consent.inbox / issue / decide / revoke travel WebTransport primary, HTTP/3 fallback, and every
+// answer carries Ed25519 AND ML-DSA-65 (SIGNED_EXACT_K3).
+// The decision itself is unchanged: the customer relay on this machine (127.0.0.1:4420) checks the session, the company and the passkey, the database decides. This file
+// uses no code of the Hub: it is one loopback call with the person's own sign-in. It never repeats a call, never follows a redirect and never logs a token, a reason or a passkey answer.
+
+use crate::consentx_core as c;
+use axum::{http::StatusCode, response::IntoResponse};
+use serde_json::{json, Map, Value};
+use std::{sync::OnceLock, time::Duration};
+
+type Resp = axum::response::Response;
+
+pub fn owns(proc: &str) -> bool { c::owns_name(proc) }
+fn fail(s: u16, code: &str, msg: &str) -> Resp { crate::err(StatusCode::from_u16(s).unwrap_or(StatusCode::BAD_GATEWAY), code, msg).into_response() }
+fn bad() -> Resp { fail(400, "bad_shape", "Nothing was decided. Please try again.") }
+fn txt<'a>(v: &'a Value, k: &str) -> &'a str { v.get(k).and_then(|x| x.as_str()).unwrap_or("") }
+
+fn relay() -> String {
+    let v = crate::env_var("CONSENT_RELAY_URL");
+    // this machine only: a wrong setting can never send a person's sign-in to another computer
+    if v.strip_prefix("http://127.0.0.1:").is_some_and(|p| p.parse::<u16>().is_ok()) { v } else { "http://127.0.0.1:4420".into() }
+}
+fn client() -> Option<&'static reqwest::Client> {
+    static C: OnceLock<Option<reqwest::Client>> = OnceLock::new();
+    C.get_or_init(|| reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).connect_timeout(Duration::from_secs(2)).timeout(Duration::from_secs(20)).build().ok()).as_ref()
+}
+
+/// Only the named fields go on, rebuilt one by one. Returns the body and, for a decision, the page the passkey answer was made on.
+fn body_of(method: &str, input: &Value) -> Option<(Value, Option<String>)> {
+    match method {
+        "inbox" => Some((json!({}), None)),
+        "issue" => {
+            let (id, p, n) = (txt(input, "consent"), txt(input, "purpose"), txt(input, "nonce"));
+            (c::uuid_ok(id) && c::purpose_ok(p) && c::hex_ok(n, 32, 128)).then(|| (json!({ "consent": id, "purpose": p, "nonce": n }), None))
+        }
+        _ => {
+            let (s, d) = (txt(input, "stepup"), txt(input, "decision"));
+            let a = input.get("assertion").filter(|a| a.is_object())?;
+            if !c::uuid_ok(s) || !c::decision_ok(method, d) || a.to_string().len() > c::MAX_ASSERTION { return None; }
+            let raw = crate::ansign_core::b64url_decode(a.get("response").map(|r| txt(r, "clientDataJSON")).unwrap_or(""))?;
+            let seen: Value = serde_json::from_slice(&raw).ok()?;
+            let origin = txt(&seen, "origin").to_string();
+            if txt(&seen, "type") != "webauthn.get" || !c::origin_ok(&origin) || seen.get("crossOrigin").and_then(|x| x.as_bool()) == Some(true) { return None; }
+            Some((json!({ "stepup": s, "decision": d, "assertion": a }), Some(origin)))
+        }
+    }
+}
+
+/// The answer in our own closed shape: a field nobody named here is dropped, a word nobody knows becomes "unknown".
+fn shape(method: &str, v: &Value) -> Option<Value> {
+    if method == "inbox" {
+        let rows = v.get("requests")?.as_array()?;
+        let out: Vec<Value> = rows.iter().take(200).filter_map(|r| {
+            let (id, scope, st) = (txt(r, "consent"), txt(r, "scope"), txt(r, "status"));
+            if !c::uuid_ok(id) || !c::SCOPES.contains(&scope) || !c::STATES.contains(&st) { return None; }
+            let mut m = Map::new();
+            for (k, x) in [("consent", id.to_string()), ("scope", scope.to_string()), ("status", st.to_string()), ("case_ref", c::plain(txt(r, "case_ref"), 60)), ("reason", c::plain(txt(r, "reason"), 500))] { m.insert(k.into(), json!(x)); }
+            for k in ["minutes", "asked_at"] { m.insert(k.into(), json!(r.get(k).and_then(|x| x.as_i64()).unwrap_or(0))); }
+            m.insert("window_end".into(), json!(r.get("window_end").and_then(|x| x.as_i64())));
+            Some(Value::Object(m))
+        }).collect();
+        return Some(json!({ "requests": out }));
+    }
+    if method == "issue" && v.get("stepup").is_some() {
+        let (s, ch, p, e) = (txt(v, "stepup"), txt(v, "challenge"), txt(v, "purpose"), v.get("expires_at").and_then(|x| x.as_i64())?);
+        return (c::uuid_ok(s) && c::hex_ok(ch, 64, 64) && (p.is_empty() || c::purpose_ok(p))).then(|| json!({ "stepup": s, "challenge": ch, "expires_at": e, "purpose": p }));
+    }
+    Some(json!({ "outcome": c::outcome(txt(v, "outcome")) }))
+}
+
+pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
+    let Some(method) = c::method(proc) else { return fail(404, "unknown_proc", "unknown proc") };
+    if !c::token_ok(token) { return fail(401, "unauthorized", "unauthorized"); }
+    match crate::mail_identity(token, "").await {
+        Ok(_) => {}
+        Err((s, code, _)) if s == StatusCode::UNAUTHORIZED => return fail(401, code, "unauthorized"),
+        Err((s, code, e)) => {
+            eprintln!("[consentx] identity: {}", e.chars().take(200).collect::<String>());
+            return fail(s.as_u16(), code, "No company is linked to this account yet.");
+        }
+    }
+    let Some((body, origin)) = body_of(method, input) else { return bad() };
+    let down = |step: &str| { eprintln!("[consentx] {method}: {step}"); fail(502, "not_reachable", "This is not available right now. Nothing was decided.") };
+    let Some(http) = client() else { return down("client") };
+    let mut rq = http.post(format!("{}/api/consent/{method}", relay())).bearer_auth(token).header("content-type", "application/json").body(body.to_string());
+    if let Some(o) = origin { rq = rq.header("origin", o); }
+    let mut r = match rq.send().await { Ok(r) => r, Err(_) => return down("the relay did not answer") };
+    if let Some((s, code, msg)) = c::refusal(r.status().as_u16()) {
+        if s == 502 { eprintln!("[consentx] {method}: the relay answered {}", r.status().as_u16()); }
+        return fail(s, code, msg);
+    }
+    let mut got: Vec<u8> = Vec::new();
+    loop {
+        match r.chunk().await {
+            Ok(Some(b)) => { if got.len() + b.len() > c::MAX_ANSWER { return down("the answer is too long"); } got.extend_from_slice(&b); }
+            Ok(None) => break,
+            Err(_) => return down("the answer was cut"),
+        }
+    }
+    match serde_json::from_slice::<Value>(&got).ok().and_then(|v| shape(method, &v)) { Some(v) => crate::ok(v).into_response(), None => down("the answer has another shape") }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const ID: &str = "11111111-2222-4333-8444-555555555555";
+    fn assertion(cd: &str) -> Value { json!({ "id": "x", "response": { "clientDataJSON": crate::ansign_core::b64url_encode(cd.as_bytes()), "signature": "AA" } }) }
+
+    #[test]
+    fn extra_fields_are_dropped_and_shapes_are_closed() {
+        let (b, o) = body_of("issue", &json!({ "consent": ID, "purpose": "approve", "nonce": "ab".repeat(16), "user_id": "someone-else", "org": "x" })).unwrap();
+        assert_eq!((b, o), (json!({ "consent": ID, "purpose": "approve", "nonce": "ab".repeat(16) }), None));
+        for v in [json!({}), json!([]), json!(null), json!({ "consent": [ID], "purpose": "approve", "nonce": "ab" }), json!({ "consent": ID, "purpose": "own", "nonce": "ab".repeat(16) })] { assert!(body_of("issue", &v).is_none()); }
+    }
+    #[test]
+    fn a_passkey_answer_counts_only_from_our_own_page_and_for_its_own_door() {
+        let good = assertion(r#"{"type":"webauthn.get","origin":"https://www.anexomail.com","challenge":"x"}"#);
+        assert_eq!(body_of("decide", &json!({ "stepup": ID, "decision": "approve", "assertion": good })).unwrap().1.as_deref(), Some("https://www.anexomail.com"));
+        assert!(body_of("revoke", &json!({ "stepup": ID, "decision": "approve", "assertion": good })).is_none());
+        for cd in [r#"{"type":"webauthn.get","origin":"https://evil.test"}"#, r#"{"type":"webauthn.create","origin":"https://anexomail.com"}"#, r#"{"type":"webauthn.get","origin":"https://anexomail.com","crossOrigin":true}"#, "not json"] {
+            assert!(body_of("decide", &json!({ "stepup": ID, "decision": "deny", "assertion": assertion(cd) })).is_none(), "{cd}");
+        }
+        assert!(body_of("decide", &json!({ "stepup": ID, "decision": "deny", "assertion": { "response": { "clientDataJSON": "A".repeat(20_000) } } })).is_none());
+    }
+    #[test]
+    fn the_answer_carries_only_named_fields() {
+        let v = shape("inbox", &json!({ "requests": [{ "consent": ID, "case_ref": "C-1", "scope": "content", "reason": "look\u{202e}", "minutes": 30, "status": "requested", "asked_at": 5, "window_end": null, "staff_email": "s@x" }, { "consent": "bad" }] })).unwrap();
+        assert_eq!(v["requests"].as_array().unwrap().len(), 1);
+        assert!(v["requests"][0].get("staff_email").is_none() && v["requests"][0]["reason"] == "look");
+        assert!(shape("inbox", &json!({ "outcome": "refused" })).is_none());
+        assert_eq!(shape("decide", &json!({ "outcome": "ok", "secret": 1 })).unwrap(), json!({ "outcome": "ok" }));
+        assert_eq!(shape("decide", &json!({ "error": "stack" })).unwrap(), json!({ "outcome": "unknown" }));
+        assert!(shape("issue", &json!({ "stepup": ID, "challenge": "zz", "expires_at": 1 })).is_none());
+    }
+}

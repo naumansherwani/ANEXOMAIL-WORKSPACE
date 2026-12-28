@@ -53,6 +53,7 @@ import { billingSyncAuthRouter, billingSyncPublicRouter } from "./routes/billing
 import { startMailWorker } from "./mail-worker";
 import { founderGate } from "./lib/founder-gate";
 import { founderDeckRetired } from "./lib/founder-deck-retired";
+import { awamRetired } from "./lib/awam-retired";
 import { integrityGate } from "./lib/integrity-gate";
 
 const PORT = Number(process.env.PORT) || 3100;
@@ -128,6 +129,9 @@ app.get(["/health", "/api/health"], (_req, res) =>
 // K11.3.C C-3: the 30 founder deck doors answer 410 before anything else (founder Rust engine, SQL E288).
 app.use("/api/founder", founderDeckRetired);
 app.use("/api/founder", founderGate);
+
+// K11.3.E: closed by default. Every /api address of the customer site answers 410 here, before any router below; only the list in lib/awam-retired.ts passes.
+app.use("/api", awamRetired);
 
 // Blocked/purged account (G37): sirf auth / apna delete / public / health. Founder gate ke BAAD, baqi sab routers se PEHLE.
 app.use("/api", integrityGate);

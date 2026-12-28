@@ -699,6 +699,45 @@ try:
             fail("K11.3 OLD ROAD CENSUS", f"{_rec} calls K11.3 GREEN while {_k3now['total']} old places are open")
 except (OSError, KeyError, ValueError, AttributeError) as _e:
     fail("K11.3 OLD ROAD CENSUS", f"the K11.3 census could not be read: {_e}")
+# K11.3.E COMPLETE (his 29 Dec 2026 02:18 and 02:25 words: "AB K11.3.E ek hi baar mein SHURU KERO. GATES KO CHECK LIST DO GATES SE APPROVED KERWAO ... REPO MAIN HUMLAY KERO HACKER KI TARAH"):
+# every line E-1..E-16 stays, an ok line must be in its code file, the old server stays closed by default and its kept list never grows quietly,
+# the customer pages name no old address, and nothing calls K11.3.E GREEN before the install proof (E-16 ok).
+try:
+    _e3 = open("docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md", errors="ignore").read()
+    if "AB K11.3.E ek hi baar mein SHURU KERO" not in _e3 or any(f"| E-{_i} |" not in _e3 for _i in range(1, 17)):
+        fail("K11.3.E COMPLETE", "the E checklist lost his 02:18 words or one of its lines E-1..E-16")
+    _e3ids = {x["id"]: x for x in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"] if x["id"].startswith("BL-AWAM-K113E-")}
+    if len(_e3ids) != 16:
+        fail("K11.3.E COMPLETE", f"{len(_e3ids)} of 16 gate ids BL-AWAM-K113E-n are registered")
+    for _i, _x in _e3ids.items():
+        if _x["status"] == "ok" and _x["must"] not in open(_x["file"], errors="ignore").read():
+            fail("K11.3.E COMPLETE", f"{_i} is ok but '{_x['must'][:60]}' is not in {_x['file']}")
+    _ar = open("server/lib/awam-retired.ts", errors="ignore").read()
+    _kept = _ar[_ar.index("export const KEPT"):_ar.index("];", _ar.index("export const KEPT"))]
+    import hashlib as _e3h
+    if _e3h.sha256(_kept.encode()).hexdigest()[:16] != "3b812be5031278eb" or 'app.use("/api", awamRetired);' not in open("server/index.ts", errors="ignore").read():
+        fail("K11.3.E COMPLETE", "the old server must stay closed by default: awamRetired mounted and its kept list unchanged (opening one again needs his word in this gate)")
+    for _cf in ("src/routes/app.consent.tsx", "src/routes/claim.tsx"):
+        _ct = re.sub(r"(?m)^\s*//.*$", "", open(_cf, errors="ignore").read())
+        if re.search(r"[\"'`]/api/", _ct) or "rpcOrRest" in _ct:
+            fail("K11.3.E COMPLETE", f"{_cf} names an old address again")
+    if _e3ids.get("BL-AWAM-K113E-16", {}).get("status") != "ok":
+        for _rf in ("docs/claude/RESUME-POINT.md", "docs/claude/WORKING-NOW.md"):
+            if re.search(r"K11\.3\.E[^\n]{0,40}= GREEN", open(_rf, errors="ignore").read()[:8000]):
+                fail("K11.3.E COMPLETE", f"{_rf} calls K11.3.E GREEN before the install proof")
+except (OSError, KeyError, ValueError) as _e:
+    fail("K11.3.E COMPLETE", f"the E checklist could not be read: {_e}")
+# MAX DEMO V3 APPROVED (his 29 Dec 2026 02:18 word "DEMO V3 IS APPROVED GATES KO BATAO YEH SAVE KERO AUR YEH MAX KA JO ORIGINAL CRM BACKEND ENGINE HAI FOOTER TECHNOLOGY KE SAATH YEH DEMO USE KE SAATH JA KE CONNECT HOGA"):
+# the approved demo stays word for word and the law that ties it to the original engines stays.
+try:
+    import hashlib as _mv3
+    if _mv3.sha256(open("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V3-PRESERVE-29DEC.html", "rb").read()).hexdigest() != "454ea749b52cf8d9e9a2bfd8a5ab01f03ad7b76869fb3e3ddd779bbc6367e331":
+        fail("MAX DEMO V3 APPROVED", "the approved Business Max demo V3 changed; it stays as he approved it")
+    _mvl = open("docs/claude/AWAM-MAX-DEMO-V3-APPROVED-LAW-29DEC.md", errors="ignore").read()
+    if "DEMO V3 IS APPROVED" not in _mvl or "crmx_glue.rs" not in _mvl or "WebTransport primary, HTTP/3 fallback" not in _mvl:
+        fail("MAX DEMO V3 APPROVED", "the approved-demo law (his words, the original CRM engine, the footer road) must stay")
+except OSError as _e:
+    fail("MAX DEMO V3 APPROVED", f"the approved demo or its law is missing: {_e}")
 # SITE IMPORTS RESOLVE (his 28 Dec 2026 09:23 word "JO NAHI USE KO FIX KER KE SEND KERO"): his awam WEB build failed because a screen kept an
 # import of a name K11.3.C had removed. No commit may leave a site file that imports a missing file or a name its file no longer exports.
 try:
@@ -1464,7 +1503,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

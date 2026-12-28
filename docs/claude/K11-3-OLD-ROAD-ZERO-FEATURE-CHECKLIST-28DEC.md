@@ -43,9 +43,9 @@ Each sub-phase starts only on his own haan for it.
 | K3-6 | founder 35: founder doors leave the awam code into founder-only modules, never counted as awam | src/lib/founder-*.ts | BL-AWAM-K113-6 | ok |
 | K3-7 | rpcOrRest itself retired for the awam site: the helper has no rest argument left | src/lib/rpc.ts | BL-AWAM-K113-7 | planned |
 | K3-8 | billing-sync.ts: its old checkout doors closed on the old server (inside K11.3 by his 23:54 yes), Polar engine untouched | server/routes/billing-sync.ts | BL-AWAM-K113-8 | ok (K11.3.D: every customer billing route 410, the file joins the server match) |
-| K3-9 | every moved Bun door answers 410 moved_to_rust; a gate check refuses a moved door that answers again | server/routes/*.ts, rules-gate.py | BL-AWAM-K113-9 | planned |
-| K3-10 | hacker run: every old /api path of the awam site is called live and must answer 404 or 410 with no data | docs/cursor-work/server/k113-attack/ | BL-AWAM-K113-10 | planned |
-| K3-11 | footer Backend Engine line SACH: old_road_awam = 0 | docs/cursor-work/server/footer-truth.py | BL-AWAM-K113-11 | planned |
+| K3-9 | every moved Bun door answers 410 moved_to_rust; a gate check refuses a moved door that answers again | server/routes/*.ts, rules-gate.py | BL-AWAM-K113-9 | ok |
+| K3-10 | hacker run: every old /api path of the awam site is called live and must answer 404 or 410 with no data | docs/cursor-work/server/k113-attack/ | BL-AWAM-K113-10 | ok |
+| K3-11 | footer Backend Engine line SACH: old_road_awam = 0 | docs/cursor-work/server/footer-truth.py | BL-AWAM-K113-11 | ok |
 
 SQL: written only where it adds real protection (for example a database refusal of a door that a moved road could still reach); no filler lines. If one is needed it meets the SQL SUPER ADVANCE LAW and gets its own CHECK file.
 
@@ -154,7 +154,27 @@ Loopholes found while writing the Hub side, all fixed: a Move-In problem could n
 | D-8 | Leo calls left the human files for the AI product files (his 25 Dec 05:26 word), counted only on the AI side | src/lib/ai-compose.ts | BL-AWAM-K113D-8 | ok |
 | D-9 | The old Bun routes of these doors answer 410 before any of their code runs | moved_to_rust | BL-AWAM-K113D-9 | ok |
 | D-10 | The installer no longer writes a module line twice (a fresh install would have failed to compile) | own="".join | BL-AWAM-K113D-10 | ok |
-| D-11 | Consent page (3 places): the Rust customer relay already answers /api/consent; the Caddy route waits for his read-only look (red-line law) | src/routes/app.consent.tsx | BL-AWAM-K113D-11 | planned, HIS WORD NEEDED |
+| D-11 | Consent page (3 places): the Rust customer relay already answers /api/consent; the Caddy route waits for his read-only look (red-line law) | src/routes/app.consent.tsx | BL-AWAM-K113D-11 | ok (K11.3.E: through the engine, no Caddy change needed) |
 | D-12 | One visitor with IPv6 owns a whole /64: every brake (sign-up check, passkey, forgot and reset, sign-in link, booking, founder lead, visitor checkout, checkout status, page faults) now counts the /64 as one visitor | server/rust/signx_core.rs net_key | BL-AWAM-K113D-12 | ok |
 | D-13 | A flood of new addresses no longer empties a brake (a stopped address was set free) | server/rust/signx_core.rs prune, b5_core.rs | BL-AWAM-K113D-13 | ok |
 | D-14 | Hacker run on the real engine program: 28 attacks, all refused, with a receipt over the exact files | docs/cursor-work/server/k113-attack/run.sh | BL-AWAM-K113D-14 | ok |
+
+## K11.3.E lines (his 29 Dec 2026 02:18 and 02:25 words: "AB K11.3.E ek hi baar mein SHURU KERO. GATES KO CHECK LIST DO GATES SE APPROVED KERWAO ... REPO MAIN HUMLAY KERO HACKER KI TARAH HARD KERO AUR DEKHO KE SYSTEM SURVIVE KER SAKTA HAI KE NAHI ... EK EK LINE GATES KO DO")
+| # | Line | Where | Gate id | State |
+|---|---|---|---|---|
+| E-1 | The consent page's four calls answered by the Rust engine: consent.inbox, consent.issue, consent.decide, consent.revoke (one loopback call to the customer relay with the person's own sign-in; no Hub code used) | server/rust/consentx_core.rs, consentx_glue.rs | BL-AWAM-K113E-1 | ok |
+| E-2 | The four answers signed Ed25519 AND ML-DSA-65 and checked by the browser kernel; the engine and browser lists stay equal (34 and 3) | SIGNED_EXACT_K3, K3_VERIFIED | BL-AWAM-K113E-2 | ok |
+| E-3 | The consent page names no old address; it calls rpc() only (WebTransport primary, HTTP/3 fallback) | src/routes/app.consent.tsx | BL-AWAM-K113E-3 | ok |
+| E-4 | A passkey answer counts only when it was made on our own two pages (anexomail.com, www.anexomail.com), type webauthn.get, not cross-origin, at most 12 KB; checked BEFORE the relay is asked | consentx_glue.rs body_of | BL-AWAM-K113E-4 | ok |
+| E-5 | Only named fields go on and come back; an unknown outcome is said as "unknown"; staff text is cleaned of control and direction characters; no redirect is followed; the answer is capped at 64 KB | consentx_glue.rs shape | BL-AWAM-K113E-5 | ok |
+| E-6 | The old road is closed in the browser: rpcOrRest falls back only for the AI product and the founder's pages (OLD_ROAD_KEPT) | src/lib/rpc.ts | BL-AWAM-K113E-6 | ok |
+| E-7 | The old server is closed by default: every /api address answers 410 before any old router; only six kept sides pass (health, AI, founder, payment messages, the minute job, timed sweeps) | server/lib/awam-retired.ts, server/index.ts | BL-AWAM-K113E-7 | ok |
+| E-8 | Hacker run on a REAL Express server over raw TCP: case, double slash, dot-dot, encoding, absolute URL, method override, seven methods; no attempt reaches old code | server/lib/awam-retired.test.ts | BL-AWAM-K113E-8 | ok |
+| E-9 | The founder release check and the engine release check expect 410 on every customer address (a closed road that opens again is a fault) | server/routes/release.ts, server/rust/b5_glue.rs | BL-AWAM-K113E-9 | ok |
+| E-10 | The old-server install line proves the closing: mail list 410, sign-in 410, founder gate still 401 or 403, else every old file goes back | docs/cursor-work/server/brain-sync-install.sh | BL-AWAM-K113E-10 | ok |
+| E-11 | A visitor's address is the LAST x-forwarded-for entry (the one our own front wrote) in sign-in, passkey, sign-up lead, booking, mailbox audit, MTA-STS and witness login; a typed-in first entry no longer frees a stopped visitor | loginx_core, passkey_core, b5_glue, book_glue, mail_glue, mtasts_glue, orghead_glue | BL-AWAM-K113E-11 | ok |
+| E-12 | The witness login brake: a broken lock never opens it, one IPv6 home counts as one visitor, a flood of new addresses never sets a stopped one free | server/rust/orghead_glue.rs | BL-AWAM-K113E-12 | ok |
+| E-13 | Hacker run on the REAL engine program against the consent doors with a hostile stand-in relay (redirect, 500, huge answer, foreign fields, forged outcome, other origin, injected header) | docs/cursor-work/server/k113-attack/consent.py | BL-AWAM-K113E-13 | ok (23 of 23 refused, receipt K113E-ATTACK-RECEIPT.txt; the K11.3.D run 28 of 28 and the WIMSE run 41 of 41 again on the new engine) |
+| E-14 | Footer Backend Engine line SACH: old_road_awam 0; census 0 | footer-truth.py, K11-3-OLD-ROAD.json | BL-AWAM-K113E-14 | ok |
+| E-15 | Installer module consentx with its probe (fake sign-in 401) and its need of ansign | docs/cursor-work/server/rust-engine-install.sh | BL-AWAM-K113E-15 | ok |
+| E-16 | WEB line on his server, then my live Chrome: consent page and old addresses 410 | his paste, my own tab | BL-AWAM-K113E-16 | planned |

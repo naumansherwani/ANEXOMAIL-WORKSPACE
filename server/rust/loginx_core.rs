@@ -88,9 +88,9 @@ pub fn refresh_token_ok(t: &str) -> bool {
     !t.is_empty() && t.len() <= 512 && t.bytes().all(|b| b.is_ascii_graphic())
 }
 
-/// The caller's network address from the gateway headers (first x-forwarded-for, else x-real-ip). A local or malformed address is not kept.
+/// The caller's network address from the gateway headers (the LAST x-forwarded-for entry, the one our own front wrote; an earlier one can be typed by the visitor; else x-real-ip). A local or malformed address is not kept.
 pub fn client_ip(forwarded: Option<&str>, real: Option<&str>) -> Option<String> {
-    let first = forwarded.and_then(|f| f.split(',').next()).map(str::trim).filter(|s| !s.is_empty());
+    let first = forwarded.and_then(|f| f.rsplit(',').next()).map(str::trim).filter(|s| !s.is_empty());
     let raw = first.or(real.map(str::trim).filter(|s| !s.is_empty()))?;
     let ip = raw.strip_prefix("::ffff:").unwrap_or(raw);
     if ip.len() > 45 || ip == "127.0.0.1" || ip == "::1" || ip.eq_ignore_ascii_case("localhost") {
@@ -241,7 +241,7 @@ mod tests {
 
     #[test]
     fn addresses() {
-        assert_eq!(client_ip(Some("203.0.113.9, 10.0.0.1"), None).as_deref(), Some("203.0.113.9"));
+        assert_eq!(client_ip(Some("6.6.6.6, 203.0.113.9"), None).as_deref(), Some("203.0.113.9"));
         assert_eq!(client_ip(None, Some("2001:db8::1")).as_deref(), Some("2001:db8::1"));
         assert_eq!(client_ip(Some("::ffff:198.51.100.7"), None).as_deref(), Some("198.51.100.7"));
         assert_eq!(client_ip(Some("127.0.0.1"), None), None);

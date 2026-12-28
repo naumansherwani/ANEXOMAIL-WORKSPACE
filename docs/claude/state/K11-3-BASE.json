@@ -1,8 +1,7 @@
 {
- "total": 3,
- "by_kind": {
-  "no_door": 3
- },
+ "total": 0,
+ "by_kind": {},
  "note_k113c": "28 Dec 2026 08:2x: C complete, rust_door 0, founder 0",
- "note_k113d": "28 Dec 2026 11:3x: D, 90 -> 3 (the 3 consent places wait for one Caddy route to the Rust relay, his word by the red-line law)"
+ "note_k113d": "28 Dec 2026 11:3x: D, 90 -> 3 (the 3 consent places wait for one Caddy route to the Rust relay, his word by the red-line law)",
+ "note_k113e": "29 Dec 2026 02:4x: E, 3 -> 0 (the consent page asks the Rust engine; the old server is closed by default)"
 }

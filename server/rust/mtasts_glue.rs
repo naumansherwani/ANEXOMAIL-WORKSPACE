@@ -123,7 +123,7 @@ pub async fn serve(headers: HeaderMap, uri: Uri) -> Resp {
     }
     let host = headers.get(header::HOST).and_then(|v| v.to_str().ok()).unwrap_or("");
     let Some(domain) = c::policy_host_domain(host) else { return not_found() };
-    let who = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).and_then(|v| v.split(',').next()).map(|s| s.trim().to_string()).unwrap_or_default();
+    let who = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).and_then(|v| v.rsplit(',').next()).map(|s| s.trim().to_string()).unwrap_or_default();
     if braked(&who) {
         return (StatusCode::TOO_MANY_REQUESTS, "").into_response();
     }

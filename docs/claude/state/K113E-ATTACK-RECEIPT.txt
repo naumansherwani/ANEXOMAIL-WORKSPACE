@@ -1,0 +1,5 @@
+run_utc 2026-12-28T21:37:49Z
+FAILS: 0 of 23
+12acd59188c8963e27bc6a42f619f3629821952a8f48574e662f7e835abeafe0  server/rust/consentx_core.rs
+41452d6e3cd2039660f80a033b6b109b8c274cbb820e3fc4e94bea3a19adcc55  server/rust/consentx_glue.rs
+728f63418a7f6c2a385a151ed6465b21f37e1a32592cddcadaea8bf6320045ec  server/rust/ansign_core.rs

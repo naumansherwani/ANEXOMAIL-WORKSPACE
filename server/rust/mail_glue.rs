@@ -147,7 +147,7 @@ fn attach_root() -> String {
 }
 fn ip_of(h: &HeaderMap) -> Option<String> {
     let v = h.get("x-forwarded-for").and_then(|v| v.to_str().ok()).unwrap_or("");
-    let first = v.split(',').next().unwrap_or("").trim();
+    let first = v.rsplit(',').next().unwrap_or("").trim(); // the last entry is the one our own front wrote; an earlier one can be typed by the visitor
     if first.is_empty() || first.len() > 64 { None } else { Some(first.to_string()) }
 }
 fn first(v: &Value) -> Option<&Value> {

@@ -14,8 +14,8 @@ test("the founder gate is imported and mounted once", () => {
   expect(mounts.filter((m) => m.l === 'app.use("/api/founder", founderGate);')).toHaveLength(1);
 });
 
-test("nothing under /api except the Leo bridge is mounted before the gate", () => {
+test("nothing under /api except the Leo bridge and the closed founder deck (410 only) is mounted before the gate", () => {
   const gate = mounts.find((m) => m.l === 'app.use("/api/founder", founderGate);')!;
   const before = mounts.filter((m) => m.i < gate.i).map((m) => m.l);
-  expect(before.every((l) => l.startsWith('app.use("/api/leo"'))).toBe(true);
+  expect(before.every((l) => l.startsWith('app.use("/api/leo"') || l === 'app.use("/api/founder", founderDeckRetired);')).toBe(true);
 });

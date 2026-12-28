@@ -269,7 +269,10 @@ docs/cursor-work/server/integrity-purge/install.sh
 docs/cursor-work/server/isolation-look.sh
 docs/cursor-work/server/jwt-life-probe.sh
 docs/cursor-work/server/k113-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/k113-attack/consent-run.sh
+docs/cursor-work/server/k113-attack/consent.py
 docs/cursor-work/server/k113-attack/newdoors.py
+docs/cursor-work/server/k113-attack/relay_hostile.py
 docs/cursor-work/server/k113-attack/run.sh
 docs/cursor-work/server/k113-attack/standin.py
 docs/cursor-work/server/k113-census.py
@@ -1031,6 +1034,8 @@ server/lib/analytics-gate.test.ts
 server/lib/analytics-gate.ts
 server/lib/auth-harden.test.ts
 server/lib/auth-harden.ts
+server/lib/awam-retired.test.ts
+server/lib/awam-retired.ts
 server/lib/identity-guard.ts
 server/lib/identity-mirror.test.ts
 server/lib/identity-mirror.ts
@@ -1160,6 +1165,8 @@ server/rust/calfile_core.rs
 server/rust/calfile_glue.rs
 server/rust/calrec_core.rs
 server/rust/calrec_glue.rs
+server/rust/consentx_core.rs
+server/rust/consentx_glue.rs
 server/rust/contx_core.rs
 server/rust/contx_glue.rs
 server/rust/crmd_core.rs

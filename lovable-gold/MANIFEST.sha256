@@ -83,6 +83,8 @@ ec6f324ed1495e80971678bc13be8ab9130d818d04aebd745ad4ee802b51a718  awam/server/li
 7e00b959bb397b12b7dfa43249006bf8f399b6f3247c515b7d8c6d52c096b671  awam/server/lib/analytics-gate.ts
 7f48134d9beead8aa1eaa73427c9d636f4775c3559d4c6bd892e4386b69b67a9  awam/server/lib/auth-harden.test.ts
 024b4bc0a34ff47c8416622d2f6ca0abe302cc49487b19620813668bb09f2dd7  awam/server/lib/auth-harden.ts
+50dfa7d2b8391ad1f7ab328d72b70d6ee3fa9bcc8d764c3f1103ad7f7ca46564  awam/server/lib/awam-retired.test.ts
+e0fb50be8388dae5b8efe48b3ddf47fc7f415b4a0471e9f176fa8aa4594b654b  awam/server/lib/awam-retired.ts
 528197a6b9e47578770f92b0c471e7db7fc4cbe3a155db379b71fabff36592bf  founder/server/lib/founder-deck-retired.test.ts
 3be6a03643ea80baab86046f50791452a27a8b6722a39bb67faa3867d603f4c6  founder/server/lib/founder-deck-retired.ts
 de04c51e45b06609b50d7b120bc25d8e8093761c24e8e378bb05f11dfe1da5f6  founder/server/lib/founder-gate-core.ts

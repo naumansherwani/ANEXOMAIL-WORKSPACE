@@ -1,10 +1,10 @@
 // ANEXOMAIL awam Z4c-3 (29 Nov 2026 PKT, his haan 19:18): the CUSTOMER screen where a Company Admin approves, denies or revokes a staff request to look at ONE case. This is the ONE new awam route file; no existing awam file is edited.
 // Flow (AD41 + control-plane/src/customer.rs): inbox -> pick Approve / Deny / End access -> the server issues a one-time challenge bound to THIS request -> the browser signs it with the passkey (navigator.credentials.get)
 // -> the server verifies the assertion and decides. The page only shows closed plain words; the database decides (active owner or admin of that company, one use, 120 s). Same code at 390 / 820 / 1200+.
-// HONEST LIMIT: the four relay endpoints under /api/consent/* (they hold the customer-side signing key, verify the assertion with the passkey store and call the Control Plane customer door) are a separate step; until they exist this screen shows "Not available yet" and decides nothing.
+// K11.3.E (29 Dec 2026): the four calls go through the Rust engine (consent.inbox / issue / decide / revoke), WebTransport primary, HTTP/3 fallback; the browser kernel checks both signatures of every answer before it is shown. If a door does not answer, the screen says "Not available yet" and decides nothing.
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { rpc } from "@/lib/rpc";
 
 export const Route = createFileRoute("/app/consent")({
   head: () => ({ meta: [{ title: "Support access requests — ANEXOMAIL Workspace" }, { name: "robots", content: "noindex" }] }),
@@ -19,7 +19,7 @@ export const STATUS_WORDS: Record<string, string> = { requested: "Waiting for yo
 export const OUTCOME_WORDS: Record<string, string> = {
   ok: "Done.", expired: "That took too long (2 minutes). Nothing was decided. Please try again.", replayed: "That confirmation was already used. Nothing was decided.",
   mismatch: "The request changed, so nothing was decided. Please reload.", wrong_user: "This confirmation belongs to another person. Nothing was decided.",
-  wrong_purpose: "Nothing was decided. Please try again.", not_waiting: "This request is no longer waiting. Nothing was decided.", bad_shape: "Nothing was decided. Please try again.", unknown: "Nothing was decided. Please try again.",
+  wrong_purpose: "Nothing was decided. Please try again.", passkey_unknown: "This passkey is not on your account. Nothing was decided.", passkey_refused: "Your passkey could not be confirmed. Nothing was decided.", refused: "This was not allowed. Nothing was decided.", not_waiting: "This request is no longer waiting. Nothing was decided.", bad_shape: "Nothing was decided. Please try again.", unknown: "Nothing was decided. Please try again.",
 };
 export const outcomeWords = (w: unknown): string => OUTCOME_WORDS[typeof w === "string" ? w : ""] ?? "Nothing was decided. Please try again.";
 const hexToBytes = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (b) => parseInt(b, 16));
@@ -34,16 +34,16 @@ async function signWithPasskey(challengeHex: string) {
 
 function ConsentScreen() {
   const [rows, setRows] = useState<Row[] | null>(null), [down, setDown] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState("");
-  const load = useCallback(() => { api<{ requests: Row[] }>("/api/consent/inbox", { method: "POST", body: "{}" }).then((r) => { setRows(Array.isArray(r.requests) ? r.requests : []); setDown(false); }).catch(() => { setRows(null); setDown(true); }); }, []);
+  const load = useCallback(() => { rpc<{ requests: Row[] }>("consent.inbox", {}).then((r) => { setRows(Array.isArray(r.requests) ? r.requests : []); setDown(false); }).catch(() => { setRows(null); setDown(true); }); }, []);
   useEffect(() => { load(); const t = setInterval(load, 30_000); return () => clearInterval(t); }, [load]);
   async function act(row: Row, purpose: "approve" | "deny" | "revoke") {
     setBusy(row.consent + purpose); setMsg("");
     try {
       const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-      const s = await api<Issued | { outcome: string }>("/api/consent/issue", { method: "POST", body: JSON.stringify({ consent: row.consent, purpose, nonce }) });
+      const s = await rpc<Issued | { outcome: string }>("consent.issue", { consent: row.consent, purpose, nonce });
       if (!("stepup" in s)) { setMsg(outcomeWords((s as { outcome: string }).outcome)); return; }
       const assertion = await signWithPasskey(s.challenge);
-      const r = await api<{ outcome: string }>("/api/consent/" + (purpose === "revoke" ? "revoke" : "decide"), { method: "POST", body: JSON.stringify({ stepup: s.stepup, decision: purpose, assertion }) });
+      const r = await rpc<{ outcome: string }>(purpose === "revoke" ? "consent.revoke" : "consent.decide", { stepup: s.stepup, decision: purpose, assertion });
       setMsg(outcomeWords(r.outcome)); load();
     } catch { setMsg("Nothing was decided. Please try again."); } finally { setBusy(""); }
   }

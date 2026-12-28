@@ -1,32 +1,5 @@
 {
- "total": 3,
- "by_kind": {
-  "no_door": 3
- },
- "rows": [
-  {
-   "file": "src/routes/app.consent.tsx",
-   "line": 23,
-   "path": "/api/consent/inbox",
-   "method": "POST",
-   "kind": "no_door",
-   "rust_proc": ""
-  },
-  {
-   "file": "src/routes/app.consent.tsx",
-   "line": 29,
-   "path": "/api/consent/issue",
-   "method": "POST",
-   "kind": "no_door",
-   "rust_proc": ""
-  },
-  {
-   "file": "src/routes/app.consent.tsx",
-   "line": 32,
-   "path": "/api/consent",
-   "method": "POST",
-   "kind": "no_door",
-   "rust_proc": ""
-  }
- ]
+ "total": 0,
+ "by_kind": {},
+ "rows": []
 }

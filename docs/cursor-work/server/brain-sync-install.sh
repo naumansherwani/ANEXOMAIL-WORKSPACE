@@ -45,9 +45,10 @@ H="$(code GET /health)"
 TWO="$(printf '%s' m f a)"
 P1="$(code POST /api/workspace/invitations '{}')"; P2="$(code POST /api/mail/send '{}')"; P3="$(code GET /api/org/export)"
 P4="$(code GET /api/settings/list)"; P5="$(code GET "/api/auth/$TWO")"
+P8="$(code GET /api/mail/threads)"; P9="$(code POST /api/auth/login '{}')"; P10="$(code GET /api/founder/release/overview)"
 P6="$(code GET /api/admin/health)"; P7="$(code POST /api/billing/change-plan '{}')"
-echo "   PROOF brain: health $H (200) · old invite door $P1 (410) · old mail sender $P2 (410) · old org export $P3 (410) · old settings $P4 (410) · two-step door $P5 (404) · old system health $P6 (410) · old billing $P7 (410)"
-if [ "$H" != 200 ] || [ "$P1" != 410 ] || [ "$P2" != 410 ] || [ "$P3" != 410 ] || [ "$P4" != 410 ] || [ "$P5" != 404 ] || [ "$P6" != 410 ] || [ "$P7" != 410 ]; then
+echo "   PROOF brain: health $H (200) · old invite door $P1 (410) · old mail sender $P2 (410) · old org export $P3 (410) · old settings $P4 (410) · two-step door $P5 (410) · old system health $P6 (410) · old billing $P7 (410) · old mail list $P8 (410) · old sign-in $P9 (410) · founder gate still answers $P10 (401 or 403)"
+if [ "$H" != 200 ] || [ "$P1" != 410 ] || [ "$P2" != 410 ] || [ "$P3" != 410 ] || [ "$P4" != 410 ] || [ "$P5" != 410 ] || [ "$P6" != 410 ] || [ "$P7" != 410 ] || [ "$P8" != 410 ] || [ "$P9" != 410 ] || { [ "$P10" != 401 ] && [ "$P10" != 403 ]; }; then
   restore
   echo "   !! BRAIN SYNC FAIL: a check failed, every old file is back (health now $(code GET /health)); backup $B"
   exit 1

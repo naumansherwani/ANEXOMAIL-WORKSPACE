@@ -255,7 +255,7 @@ fn client_ip(headers: &HeaderMap) -> String {
     headers
         .get("x-forwarded-for")
         .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.split(',').next())
+        .and_then(|v| v.rsplit(',').next())
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
         .unwrap_or_default()
@@ -926,6 +926,11 @@ struct Probe {
 }
 
 const GUARDED: &[(&str, &str)] = &[
+    ("founder release", "/api/founder/release/overview"),
+];
+
+/// Old addresses the Rust engine has taken over (K11.3): the old server must answer 410 there. Any other answer means a closed road is open again.
+const MOVED: &[(&str, &str)] = &[
     ("auth session", "/api/auth/session"),
     ("workspace", "/api/workspace/overview"),
     ("dashboard", "/api/dashboard/overview"),
@@ -941,11 +946,7 @@ const GUARDED: &[(&str, &str)] = &[
     ("integrations providers", "/api/integrations/providers"),
     ("integrations exports", "/api/integrations/exports"),
     ("mail handoff", "/api/mail/handoff"),
-    ("founder release", "/api/founder/release/overview"),
-];
-
-/// Old addresses the Rust engine has taken over (K11.3): the old server must answer 410 there. Any other answer means a closed road is open again.
-const MOVED: &[(&str, &str)] = &[
+    ("public status", "/api/public/status"),
     ("settings list", "/api/settings/list"),
     ("settings history", "/api/settings/history"),
     ("admin health", "/api/admin/health"),
@@ -1093,8 +1094,6 @@ async fn run_suite(suite: &str) -> Vec<Probe> {
         let base = brain_origin();
         let b = base.clone();
         set.spawn(async move { vec![http_probe("routes", "health", &b, "/api/health", &[200]).await] });
-        let b = base.clone();
-        set.spawn(async move { vec![http_probe("routes", "public status", &b, "/api/public/status", &[200]).await] });
         // B5: the Rust engine itself is now part of the gate
         set.spawn(async move { vec![http_probe("routes", "rust engine health", "http://127.0.0.1:3200", "/rpc/health", &[200]).await] });
         for (name, path) in GUARDED {

@@ -20,7 +20,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         with open(LOG, "a") as f: f.write("GET " + self.path[:300] + "\n")
         if self.path.startswith("/auth/v1/user"):
-            w = WHO.get(self.headers.get("authorization", "").removeprefix("Bearer "))
+            t = self.headers.get("authorization", "").removeprefix("Bearer "); w = WHO.get(t) or (WHO.get(t[:4]) if t.endswith("-session-0123456789abcdef") else None)
             return self.reply(200, json.dumps({"id": w[0], "email": w[1]})) if w else self.reply(401, "{}")
         if "/org_members?" in self.path: return self.reply(200, json.dumps([{"org_id": "33333333-3333-4333-8333-333333333333"}]))
         self.reply(200, "[]", [("content-range", "*/0")])

@@ -140,25 +140,27 @@ async function tableProbe(suite: string, table: string): Promise<Probe> {
 }
 
 const GUARDED: [string, string][] = [
-  ["auth session", "/api/auth/session"],
-  ["workspace", "/api/workspace/overview"],
-  ["dashboard", "/api/dashboard/overview"],
-  ["mail threads", "/api/mail/threads"],
-  ["compose drafts", "/api/mail/drafts"],
-  ["contacts", "/api/contacts"],
-  ["calendar events", "/api/calendar/events"],
-  ["crm pipeline", "/api/crm/pipeline"],
-  ["org members", "/api/org/members"],
-  ["security devices", "/api/security/devices"],
-  ["security sessions", "/api/security/sessions"],
-  ["security proof", "/api/security/proof"],
-  ["integrations providers", "/api/integrations/providers"],
-  ["integrations exports", "/api/integrations/exports"],
-  ["mail handoff", "/api/mail/handoff"],
   ["founder release", "/api/founder/release/overview"],
 ];
 
+// K11.3.E: the old server is closed by default for the customer site; each of these must answer 410, any other answer is a closed road that is open again
 const MOVED_TO_RUST: [string, string][] = [
+  ["auth session (moved to Rust)", "/api/auth/session"],
+  ["workspace (moved to Rust)", "/api/workspace/overview"],
+  ["dashboard (moved to Rust)", "/api/dashboard/overview"],
+  ["mail threads (moved to Rust)", "/api/mail/threads"],
+  ["compose drafts (moved to Rust)", "/api/mail/drafts"],
+  ["contacts (moved to Rust)", "/api/contacts"],
+  ["calendar events (moved to Rust)", "/api/calendar/events"],
+  ["crm pipeline (moved to Rust)", "/api/crm/pipeline"],
+  ["org members (moved to Rust)", "/api/org/members"],
+  ["security devices (moved to Rust)", "/api/security/devices"],
+  ["security sessions (moved to Rust)", "/api/security/sessions"],
+  ["security proof (moved to Rust)", "/api/security/proof"],
+  ["integrations providers (moved to Rust)", "/api/integrations/providers"],
+  ["integrations exports (moved to Rust)", "/api/integrations/exports"],
+  ["mail handoff (moved to Rust)", "/api/mail/handoff"],
+  ["public status (moved to Rust)", "/api/public/status"],
   ["settings list (moved to Rust)", "/api/settings/list"],
   ["settings history (moved to Rust)", "/api/settings/history"],
   ["admin health (moved to Rust)", "/api/admin/health"],
@@ -380,7 +382,6 @@ async function runSuite(suite: string): Promise<Probe[]> {
     jobs.push(
       Promise.all([
         httpProbe("routes", "health", "/api/health", [200]),
-        httpProbe("routes", "public status", "/api/public/status", [200]),
         ...GUARDED.map(([name, path]) => httpProbe("routes", name, path, [200, 401])),
         // 24 Dec 2026: awam settings moved to the Rust setx engine; the old Bun road must answer 410 (moved), anything else is a fault
         ...MOVED_TO_RUST.map(([name, path]) => httpProbe("routes", name, path, [410])),

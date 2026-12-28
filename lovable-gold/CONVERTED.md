@@ -6,10 +6,10 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 
 | State | Files |
 |---|---|
-| CONVERTED | 626 |
-| NOT A DOOR | 416 |
+| CONVERTED | 627 |
+| NOT A DOOR | 418 |
 | OWN SIDE | 77 |
-| PART | 6 |
+| PART | 5 |
 
 ## Converted and part-converted files
 
@@ -543,7 +543,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/routes/app.billing.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/app.calendar.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/app.chat.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
-| `lovable-gold/awam/src/routes/app.consent.tsx` | PART | 3 old-server place(s) left: /api/consent, /api/consent/inbox, /api/consent/issue |
+| `lovable-gold/awam/src/routes/app.consent.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/app.crm.accounts.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/app.crm.activity.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/app.crm.collab.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |

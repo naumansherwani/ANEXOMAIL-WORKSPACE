@@ -29,7 +29,7 @@ describe("K11.3.D signed doors", () => {
   test("the browser lists equal the engine lists exactly", () => {
     expect(listOf("SIGNED_EXACT_K3")).toEqual([...K3_VERIFIED]);
     expect(listOf("SIGNED_EXACT_K3P")).toEqual([...K3P_VERIFIED]);
-    expect([K3_VERIFIED.length, K3P_VERIFIED.length]).toEqual([30, 3]);
+    expect([K3_VERIFIED.length, K3P_VERIFIED.length]).toEqual([34, 3]);
     expect(isK3Verified("admin.health") && isK3Verified("/perf.dashboard") && isK3PublicVerified("fault.report") && isK3PublicVerified("billing.checkoutStatus")).toBe(true);
     expect(isK3Verified("admin.healthx") || isK3PublicVerified("fault.reportx") || isK3Verified("perf.runQuery")).toBe(false);
   });
@@ -45,7 +45,7 @@ describe("K11.3.D signed doors", () => {
 
   test("no screen file of the moved pages names an old route any more", () => {
     const files = ["src/lib/admin-center.ts", "src/lib/perf.ts", "src/lib/analytics.ts", "src/lib/team.ts", "src/lib/promise-engine.ts", "src/lib/account-integrity.ts",
-      "src/lib/billing-platform.ts", "src/lib/telemetry.ts", "src/components/site/PlanCheckoutButton.tsx", "src/routes/checkout.done.tsx", "src/lib/rpc.ts"];
+      "src/lib/billing-platform.ts", "src/lib/telemetry.ts", "src/routes/app.consent.tsx", "src/components/site/PlanCheckoutButton.tsx", "src/routes/checkout.done.tsx", "src/lib/rpc.ts"];
     for (const f of files) {
       const code = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
       expect(/["'`]\/api\//.test(code), f).toBe(false);

@@ -199,26 +199,28 @@ pub async fn signer_loop() {
 static KEYS_CACHE: OnceLock<Mutex<Option<(Instant, Value)>>> = OnceLock::new();
 static LOGIN_FAILS: OnceLock<Mutex<std::collections::HashMap<String, (Instant, u32)>>> = OnceLock::new();
 
-/// Who is knocking: the first address of x-forwarded-for (Caddy puts the real client there), or "local" for the witness on this machine. A stranger who fails 60 logins a minute is cut off
+/// Who is knocking: the LAST address of x-forwarded-for (our own front writes it; an earlier one can be typed by the visitor), one IPv6 home counted as one visitor, or "local" for the witness on this machine. A stranger who fails 60 logins a minute is cut off
 /// for HIS address only: he can never lock our own witness out. The table is small and is emptied when it grows (a flood of addresses cannot eat memory).
 fn client_key(h: &HeaderMap) -> String {
-    h.get("x-forwarded-for").and_then(|v| v.to_str().ok()).and_then(|v| v.split(',').next()).map(|s| s.trim().chars().take(64).collect::<String>()).filter(|s| !s.is_empty()).unwrap_or_else(|| "local".to_string())
+    h.get("x-forwarded-for").and_then(|v| v.to_str().ok()).and_then(|v| v.rsplit(',').next()).map(|s| s.trim().chars().take(64).collect::<String>()).filter(|s| !s.is_empty()).map(|s| crate::signx_core::net_key(&s)).unwrap_or_else(|| "local".to_string())
 }
 
 fn too_many_failed_logins(who: &str) -> bool {
-    match LOGIN_FAILS.get_or_init(|| Mutex::new(Default::default())).lock() {
-        Ok(g) => g.get(who).is_some_and(|(at, n)| at.elapsed() <= Duration::from_secs(60) && *n > 60),
-        Err(_) => false,
-    }
+    // a broken lock never opens the brake: the book is taken as it is
+    LOGIN_FAILS.get_or_init(|| Mutex::new(Default::default())).lock().unwrap_or_else(|p| p.into_inner()).get(who).is_some_and(|(at, n)| at.elapsed() <= Duration::from_secs(60) && *n > 60)
 }
 
 fn note_failed_login(who: &str) {
-    if let Ok(mut g) = LOGIN_FAILS.get_or_init(|| Mutex::new(Default::default())).lock() {
-        if g.len() > 2048 { g.clear(); }
-        let e = g.entry(who.to_string()).or_insert((Instant::now(), 0));
-        if e.0.elapsed() > Duration::from_secs(60) { *e = (Instant::now(), 0); }
-        e.1 = e.1.saturating_add(1);
+    let mut g = LOGIN_FAILS.get_or_init(|| Mutex::new(Default::default())).lock().unwrap_or_else(|p| p.into_inner());
+    if g.len() > 2048 {
+        // a flood of new addresses never sets a stopped one free: old lines go first, then those that are not stopped
+        g.retain(|_, (at, _)| at.elapsed() <= Duration::from_secs(60));
+        if g.len() > 2048 { g.retain(|_, (_, n)| *n > 60); }
+        if g.len() > 8192 { g.clear(); }
     }
+    let e = g.entry(who.to_string()).or_insert((Instant::now(), 0));
+    if e.0.elapsed() > Duration::from_secs(60) { *e = (Instant::now(), 0); }
+    e.1 = e.1.saturating_add(1);
 }
 
 fn header(h: &HeaderMap, name: &str) -> String {
@@ -382,7 +384,7 @@ mod tests {
         assert!(!too_many_failed_logins("203.0.113.78"), "another address is not affected");
         let mut h = HeaderMap::new();
         assert_eq!(client_key(&h), "local");
-        h.insert("x-forwarded-for", "198.51.100.9, 10.0.0.1".parse().unwrap());
+        h.insert("x-forwarded-for", "6.6.6.6, 198.51.100.9".parse().unwrap());
         assert_eq!(client_key(&h), "198.51.100.9");
         h.insert("x-forwarded-for", " ".parse().unwrap());
         assert_eq!(client_key(&h), "local");

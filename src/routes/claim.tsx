@@ -8,7 +8,7 @@ import { AnexoMailField } from "@/components/site/AnexoMailField";
 import { BrandMark } from "@/components/site/BrandMark";
 import { Button } from "@/components/ui/button";
 import { ApiError, sessionToken } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { ANEXOMAIL_DOMAIN, anexomailLocalPart } from "@/lib/anexomail-address";
 import { useAuth } from "@/lib/auth";
 import { signInRouteKind } from "@/lib/workspace-kind-route";

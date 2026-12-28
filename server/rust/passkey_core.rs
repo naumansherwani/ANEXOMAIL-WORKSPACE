@@ -501,7 +501,7 @@ pub fn describe_ua(ua: &str) -> (String, String) {
 }
 
 pub fn client_ip(xff: &str, real: &str) -> Option<String> {
-    let first = xff.split(',').next().unwrap_or("").trim();
+    let first = xff.rsplit(',').next().unwrap_or("").trim();
     let raw = if !first.is_empty() { first } else { real.trim() };
     let raw = raw.trim_start_matches("::ffff:");
     if raw.is_empty() || raw == "127.0.0.1" || raw == "::1" || raw == "localhost" {
@@ -780,7 +780,7 @@ mod tests {
         assert!(is_server_ua("Bun/1.4.0"));
         assert!(is_server_ua("kube-healthcheck"));
         assert!(!is_server_ua(chrome_win));
-        assert_eq!(client_ip("1.2.3.4, 10.0.0.1", ""), Some("1.2.3.4".into()));
+        assert_eq!(client_ip("6.6.6.6, 1.2.3.4", ""), Some("1.2.3.4".into()));
         assert_eq!(client_ip("", "::ffff:5.6.7.8"), Some("5.6.7.8".into()));
         assert_eq!(client_ip("127.0.0.1", ""), None);
         assert_eq!(client_ip("", ""), None);
