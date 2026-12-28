@@ -25,7 +25,11 @@ rm -f "$ROOT"/src/src/*.rs "$ROOT"/src/contract/*.json
 for f in $(git -C "$REPO" ls-tree --name-only origin/main control-plane/src/ | grep '\.rs$'); do show "$f" >"$ROOT/src/src/$(basename "$f")"; done
 for f in $(git -C "$REPO" ls-tree --name-only origin/main control-plane/contract/ | grep '\.json$'); do show "$f" >"$ROOT/src/contract/$(basename "$f")"; done
 echo "   rust files: $(ls "$ROOT"/src/src/*.rs | wc -l)"
-NEW="$ROOT/target/release/anexomail-controlplane"; rm -f "$NEW"; (cd "$ROOT/src" && nice cargo build --release >"$ROOT/build.log" 2>&1)
+NEW="$ROOT/target/release/anexomail-controlplane"
+RSRC="$(cd "$ROOT/src" && find src contract Cargo.toml Cargo.lock -type f 2>/dev/null | LC_ALL=C sort | while IFS= read -r f; do printf '== %s\n' "$f"; cat "$f"; done | sha256sum | cut -d' ' -f1)"
+# SPEED (his 28 Dec 2026 10:25 word "YEH MUJHE UNDER 3MINS MAIN COMPILE HO JAYE ... YEH HAMESHA KE LIYE FIX KERO"): the same method as desk-install.sh: the release build runs ONLY when the Rust inputs (every file name and content) differ from the last GOOD build; never skipped when the binary or the stamp is missing
+if [ -x "$NEW" ] && [ -f "$ROOT/.last-good-rust" ] && [ "$(cat "$ROOT/.last-good-rust")" = "$RSRC" ]; then echo "   Rust unchanged since the last good build: build skipped (binary kept)"
+else T0=$(date +%s); rm -f "$NEW"; (cd "$ROOT/src" && nice cargo build --release >"$ROOT/build.log" 2>&1); [ -x "$NEW" ] && { printf %s "$RSRC" >"$ROOT/.last-good-rust"; echo "   build took $(( $(date +%s) - T0 )) s"; }; fi
 if [ ! -x "$NEW" ]; then echo "FAIL: build (nothing installed)"; grep -E "^error" -A6 "$ROOT/build.log" | head -20; exit 3; fi
 [ -s "$ETC/db.url" ] || { echo "FAIL: the SQL step has not run yet: run the SQL command first (desk-sql-install.sh), then this web command"; exit 4; }
 URL="$(cat "$ETC/db.url")"

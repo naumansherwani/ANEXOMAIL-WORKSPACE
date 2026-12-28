@@ -29,3 +29,18 @@ test("nothing is invented: SLA and prices say they are not connected, garbage in
   expect(asSummary({ p1_open: "1" })).toBeNull(); expect(asSummary(null)).toBeNull(); expect(asServices([{ service: 1 }])).toBeNull(); expect(asServices("x")).toBeNull();
 });
 test("time words", () => { expect(ago(3)).toBe("3 s ago"); expect(ago(300)).toBe("5 min ago"); expect(ago(null)).toBeNull(); expect(duration(3725)).toBe("1 h 2 min"); });
+
+// his 28 Dec 2026 09:53 word, found live 10:3x: the pipeline rows drew "Desk database" from the server; every server name now passes the Hub words filter
+test("server names in the pipeline rows never say Desk", () => {
+  const b = barModel("live", { summary: sum(0), services: [svc("db", "operational", { label: "Desk database" }), svc("signer", "operational", { label: "Desk answer signer (Ed25519)" })] });
+  const shown = b.rows.map((r) => `${r.label} ${r.detail}`).join(" | ");
+  expect(shown).toContain("Hub database");
+  expect(shown).toContain("Hub answer signer (Ed25519)");
+  expect(shown).not.toMatch(/\bDesk\b/);
+});
+
+test("the services parser itself turns Desk names into Hub names, so every screen gets them clean", () => {
+  const s = asServices([svc("db", "operational", { label: "Desk database" })]);
+  expect(s?.[0].label).toBe("Hub database");
+  expect(s?.[0].service).toBe("db");   // the id stays the server's id, only the shown name changes
+});

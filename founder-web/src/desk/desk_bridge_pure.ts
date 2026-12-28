@@ -3,6 +3,7 @@
 // the stream is not live every value turns "Stale · not answering" (his 12 s rule), never the last green.
 import type { StreamState } from "./desk_stream_pure";
 import { PRICES_WORDS, waitWords } from "./desk_plain_pure";
+import { hubWords } from "./desk_hub_words";   // his 28 Dec 2026 09:53 word: no Desk word on any Hub screen, server names included
 
 export type Svc = { service: string; label: string; critical: boolean; state: string; age_s: number | null; last_latency_ms: number | null; uptime_24h: number | null };
 export type Summary = { p1_open: number; high_open: number; unacked: number; oldest_unacked_s: number | null; incidents_open: number; advisories_open: number; critical_not_ok: number; critical_unknown: number; ledger_ok: boolean | null };
@@ -31,7 +32,7 @@ export function asServices(v: unknown): Svc[] | null {
   if (!Array.isArray(v)) return null;
   const out: Svc[] = [];
   for (const x of v) { if (!x || typeof x !== "object") return null; const o = x as Record<string, unknown>; if (typeof o.service !== "string" || typeof o.label !== "string") return null;
-    out.push({ service: o.service, label: o.label, critical: o.critical === true, state: typeof o.state === "string" ? o.state : "unknown", age_s: num(o.age_s), last_latency_ms: num(o.last_latency_ms), uptime_24h: num(o.uptime_24h) }); }
+    out.push({ service: o.service, label: hubWords(o.label), critical: o.critical === true, state: typeof o.state === "string" ? o.state : "unknown", age_s: num(o.age_s), last_latency_ms: num(o.last_latency_ms), uptime_24h: num(o.uptime_24h) }); }
   return out;
 }
 export function ago(s: number | null): string | null { if (s === null || s < 0) return null; if (s < 90) return `${Math.round(s)} s ago`; if (s < 5400) return `${Math.round(s / 60)} min ago`; return `${Math.round(s / 3600)} h ago`; }
@@ -47,10 +48,10 @@ export function barModel(stream: StreamState, data: { summary?: unknown; service
   const rows: Row[] = [{ key: "stream", label: "Live stream (WebTransport · QUIC)", state: fresh ? "ok" : idle, text: fresh ? "Live · verified" : WORDS[idle], detail: "" }];
   for (const id of PIPELINE) {
     const s = svcs?.find((x) => x.service === id);
-    if (!s) { rows.push({ key: id, label: id, state: fresh ? "unknown" : idle, text: fresh ? WORDS.unknown : WORDS[idle], detail: "" }); continue; }
+    if (!s) { rows.push({ key: id, label: hubWords(id), state: fresh ? "unknown" : idle, text: fresh ? WORDS.unknown : WORDS[idle], detail: "" }); continue; }
     const st = rowState(s.state, fresh, wait);
     const bits = fresh && st !== "unknown" ? [s.last_latency_ms !== null ? `${s.last_latency_ms} ms` : null, ago(s.age_s)].filter(Boolean) : [];
-    rows.push({ key: id, label: s.label, state: st, text: WORDS[st], detail: bits.join(" · ") });
+    rows.push({ key: id, label: hubWords(s.label), state: st, text: WORDS[st], detail: hubWords(bits.join(" · ")) });
   }
   const p1 = fresh && sum ? sum.p1_open : null;
   return {

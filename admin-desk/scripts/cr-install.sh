@@ -21,7 +21,11 @@ rm -f "$ROOT"/src/server/customer-relay/src/*.rs
 for f in $(git -C "$REPO" ls-tree --name-only origin/main server/customer-relay/src/ | grep '\.rs$'); do show "$f" >"$ROOT/src/server/customer-relay/src/$(basename "$f")"; done
 show server/rust/passkey_core.rs >"$ROOT/src/server/rust/passkey_core.rs"
 echo "   rust files: $(ls "$ROOT"/src/server/customer-relay/src/*.rs | wc -l)"
-NEW="$ROOT/target/release/anexomail-customer-relay"; rm -f "$NEW"; (cd "$ROOT/src/server/customer-relay" && nice cargo build --release >"$ROOT/build.log" 2>&1)
+NEW="$ROOT/target/release/anexomail-customer-relay"
+RSRC="$(cd "$ROOT/src" && find server/customer-relay/src server/customer-relay/Cargo.toml server/customer-relay/Cargo.lock server/rust/passkey_core.rs -type f 2>/dev/null | LC_ALL=C sort | while IFS= read -r f; do printf '== %s\n' "$f"; cat "$f"; done | sha256sum | cut -d' ' -f1)"
+# SPEED (his 28 Dec 2026 10:25 word "YEH MUJHE UNDER 3MINS MAIN COMPILE HO JAYE ... YEH HAMESHA KE LIYE FIX KERO"): the same method as desk-install.sh: the release build runs ONLY when the Rust inputs (every file name and content) differ from the last GOOD build; never skipped when the binary or the stamp is missing
+if [ -x "$NEW" ] && [ -f "$ROOT/.last-good-rust" ] && [ "$(cat "$ROOT/.last-good-rust")" = "$RSRC" ]; then echo "   Rust unchanged since the last good build: build skipped (binary kept)"
+else T0=$(date +%s); rm -f "$NEW"; (cd "$ROOT/src/server/customer-relay" && nice cargo build --release >"$ROOT/build.log" 2>&1); [ -x "$NEW" ] && { printf %s "$RSRC" >"$ROOT/.last-good-rust"; echo "   build took $(( $(date +%s) - T0 )) s"; }; fi
 if [ ! -x "$NEW" ]; then echo "FAIL: build (nothing installed)"; grep -E "^error" -A6 "$ROOT/build.log" | head -20; exit 3; fi
 echo "== CR 3/6 user, key, config"
 id anexomail-cr >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin anexomail-cr
