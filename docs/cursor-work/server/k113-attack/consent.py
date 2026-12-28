@@ -51,6 +51,8 @@ mode("notjson"); s, d, _ = ask("consent.inbox", {}); say(s == 502 and "SECRET" n
 r = []
 for m in ("401", "403", "429"): mode(m); r.append(ask("consent.inbox", {})[0])
 say(r == [401, 403, 429], "A19 the relay's refusals keep their meaning", r)
+mode("empty"); s, d, h = ask("consent.inbox", {}); say(s == 200 and "x-ax-sig" in h and json.loads(d)["result"]["data"] == {"requests": [], "allowed": True}, "A24 an empty list is an empty list, signed (live fault of 29 Dec 03:1x)", (s, d[:80]))
+mode("refused"); s, d, h = ask("consent.inbox", {}); say(s == 200 and "x-ax-sig" in h and json.loads(d)["result"]["data"] == {"requests": [], "allowed": False}, "A25 a person who may not decide is told so and sees nothing", (s, d[:80]))
 mode("slow"); t0 = time.time(); s, d, _ = ask("consent.inbox", {}, t=60); dt = time.time() - t0; say(s == 502 and dt < 25, "A20 a relay that never answers does not hold the engine", (s, round(dt, 1)))
 mode("normal")
 r = [ask("x", {}, path=p)[0] for p in ("/rpc/CONSENT.inbox", "/rpc/consent.inbox%2f..%2fadmin.health", "/rpc/consent..inbox", "/rpc/consent.inboxx", "/rpc/consent.inbox.", "/rpc/consent.")]

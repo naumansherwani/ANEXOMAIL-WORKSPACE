@@ -26437,7 +26437,7 @@
   {
    "id": "BL-AWAM-K113E-3",
    "file": "src/routes/app.consent.tsx",
-   "must": "rpc<{ requests: Row[] }>(\"consent.inbox\", {})",
+   "must": "rpc<Inbox>(\"consent.inbox\", {})",
    "status": "ok",
    "why": "K11.3.E by his 29 Dec 2026 02:18 word (AB K11.3.E ek hi baar mein SHURU KERO. GATES KO CHECK LIST DO) and 02:25 (REPO MAIN HUMLAY KERO HACKER KI TARAH); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
@@ -26531,6 +26531,20 @@
    "must": "| E-16 |",
    "status": "planned",
    "why": "K11.3.E by his 29 Dec 2026 02:18 word (AB K11.3.E ek hi baar mein SHURU KERO. GATES KO CHECK LIST DO) and 02:25 (REPO MAIN HUMLAY KERO HACKER KI TARAH); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-AWAM-K113E-17",
+   "file": "server/rust/consentx_glue.rs",
+   "must": "let rows = v.as_array()?;",
+   "status": "ok",
+   "why": "K11.3.E live look of 29 Dec 2026 03:1x (his 03:16 and 03:21 words: page not working, FIX KERO); the consent list is read as the database answers it"
+  },
+  {
+   "id": "BL-AWAM-K113E-18",
+   "file": "docs/cursor-work/server/caddy-consent-close.sh",
+   "must": "\"$O\" = 410 ]",
+   "status": "planned",
+   "why": "K11.3.E live look of 29 Dec 2026 03:1x (his 03:16 and 03:21 words: page not working, FIX KERO); the direct public Caddy road is closed"
   }
  ]
 }

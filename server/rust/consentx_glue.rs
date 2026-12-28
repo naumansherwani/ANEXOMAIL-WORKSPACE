@@ -50,7 +50,10 @@ fn body_of(method: &str, input: &Value) -> Option<(Value, Option<String>)> {
 /// The answer in our own closed shape: a field nobody named here is dropped, a word nobody knows becomes "unknown".
 fn shape(method: &str, v: &Value) -> Option<Value> {
     if method == "inbox" {
-        let rows = v.get("requests")?.as_array()?;
+        // The database door (AD25 cp.consent_inbox_for) answers a bare list for an owner or admin, and nothing for anybody else (the relay then says "refused").
+        // 29 Dec 2026 03:1x live look: this file had asked for {"requests": [...]}, so even an empty list was thrown away and the page said "Not available yet".
+        if txt(v, "outcome") == "refused" { return Some(json!({ "requests": [], "allowed": false })); }
+        let rows = v.as_array()?;
         let out: Vec<Value> = rows.iter().take(200).filter_map(|r| {
             let (id, scope, st) = (txt(r, "consent"), txt(r, "scope"), txt(r, "status"));
             if !c::uuid_ok(id) || !c::SCOPES.contains(&scope) || !c::STATES.contains(&st) { return None; }
@@ -60,7 +63,7 @@ fn shape(method: &str, v: &Value) -> Option<Value> {
             m.insert("window_end".into(), json!(r.get("window_end").and_then(|x| x.as_i64())));
             Some(Value::Object(m))
         }).collect();
-        return Some(json!({ "requests": out }));
+        return Some(json!({ "requests": out, "allowed": true }));
     }
     if method == "issue" && v.get("stepup").is_some() {
         let (s, ch, p, e) = (txt(v, "stepup"), txt(v, "challenge"), txt(v, "purpose"), v.get("expires_at").and_then(|x| x.as_i64())?);
@@ -125,10 +128,14 @@ mod tests {
     }
     #[test]
     fn the_answer_carries_only_named_fields() {
-        let v = shape("inbox", &json!({ "requests": [{ "consent": ID, "case_ref": "C-1", "scope": "content", "reason": "look\u{202e}", "minutes": 30, "status": "requested", "asked_at": 5, "window_end": null, "staff_email": "s@x" }, { "consent": "bad" }] })).unwrap();
+        let v = shape("inbox", &json!([{ "consent": ID, "case_ref": "C-1", "scope": "content", "reason": "look\u{202e}", "minutes": 30, "status": "requested", "asked_at": 5, "window_end": null, "staff_email": "s@x" }, { "consent": "bad" }])).unwrap();
         assert_eq!(v["requests"].as_array().unwrap().len(), 1);
         assert!(v["requests"][0].get("staff_email").is_none() && v["requests"][0]["reason"] == "look");
-        assert!(shape("inbox", &json!({ "outcome": "refused" })).is_none());
+        assert_eq!(v["allowed"], true);
+        // the three real answers of the relay: an empty list, a person who may not decide, and anything else (never read as "no requests")
+        assert_eq!(shape("inbox", &json!([])).unwrap(), json!({ "requests": [], "allowed": true }));
+        assert_eq!(shape("inbox", &json!({ "outcome": "refused" })).unwrap(), json!({ "requests": [], "allowed": false }));
+        for v in [json!({ "outcome": "unavailable" }), json!({}), json!(null), json!({ "requests": [] })] { assert!(shape("inbox", &v).is_none(), "{v}"); }
         assert_eq!(shape("decide", &json!({ "outcome": "ok", "secret": 1 })).unwrap(), json!({ "outcome": "ok" }));
         assert_eq!(shape("decide", &json!({ "error": "stack" })).unwrap(), json!({ "outcome": "unknown" }));
         assert!(shape("issue", &json!({ "stepup": ID, "challenge": "zz", "expires_at": 1 })).is_none());

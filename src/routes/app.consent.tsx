@@ -12,6 +12,7 @@ export const Route = createFileRoute("/app/consent")({
 });
 
 type Row = { consent: string; case_ref: string; scope: "metadata" | "headers" | "content"; reason: string; minutes: number; status: string; asked_at: number; window_end: number | null };
+type Inbox = { requests: Row[]; allowed?: boolean };
 type Issued = { stepup: string; challenge: string; expires_at: number; purpose: string };
 export const SCOPE_WORDS: Record<Row["scope"], string> = { metadata: "message details only (no content)", headers: "message headers", content: "message content" };
 export const STATUS_WORDS: Record<string, string> = { requested: "Waiting for you", approved: "Approved, access is open", denied: "Denied", cancelled: "Withdrawn by support", revoked: "Ended by you", expired: "Expired" };
@@ -33,8 +34,8 @@ async function signWithPasskey(challengeHex: string) {
 }
 
 function ConsentScreen() {
-  const [rows, setRows] = useState<Row[] | null>(null), [down, setDown] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState("");
-  const load = useCallback(() => { rpc<{ requests: Row[] }>("consent.inbox", {}).then((r) => { setRows(Array.isArray(r.requests) ? r.requests : []); setDown(false); }).catch(() => { setRows(null); setDown(true); }); }, []);
+  const [rows, setRows] = useState<Row[] | null>(null), [allowed, setAllowed] = useState(true), [down, setDown] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState("");
+  const load = useCallback(() => { rpc<Inbox>("consent.inbox", {}).then((r) => { if (!Array.isArray(r.requests)) throw new Error("shape"); setRows(r.requests); setAllowed(r.allowed !== false); setDown(false); }).catch(() => { setRows(null); setDown(true); }); }, []);
   useEffect(() => { load(); const t = setInterval(load, 30_000); return () => clearInterval(t); }, [load]);
   async function act(row: Row, purpose: "approve" | "deny" | "revoke") {
     setBusy(row.consent + purpose); setMsg("");
@@ -52,7 +53,7 @@ function ConsentScreen() {
       <h1 style={{ fontSize: "1.5rem", margin: "0 0 4px" }}>Support access requests</h1>
       <p style={{ margin: "0 0 16px", opacity: 0.8 }}>Support can only look at one case, for a short time, and only after you approve. Every choice asks for your passkey.</p>
       {msg ? <p role="status" style={{ padding: "10px 12px", border: "1px solid currentColor", borderRadius: 12 }}>{msg}</p> : null}
-      {down ? <p role="status">Not available yet. Nothing can be decided right now.</p> : rows === null ? <p>Loading…</p> : rows.length === 0 ? <p>No requests.</p> : (
+      {down ? <p role="status">Not available yet. Nothing can be decided right now.</p> : rows === null ? <p>Loading…</p> : !allowed ? <p>Only an owner or admin of your company can see and answer these requests.</p> : rows.length === 0 ? <p>No requests. When support needs to look at a case, the request appears here.</p> : (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
           {rows.map((r) => (
             <li key={r.consent} style={{ padding: "14px 16px", border: "1px solid currentColor", borderRadius: 14, minWidth: 0, overflowWrap: "anywhere" }}>

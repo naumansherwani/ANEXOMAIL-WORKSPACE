@@ -178,3 +178,5 @@ Loopholes found while writing the Hub side, all fixed: a Move-In problem could n
 | E-14 | Footer Backend Engine line SACH: old_road_awam 0; census 0 | footer-truth.py, K11-3-OLD-ROAD.json | BL-AWAM-K113E-14 | ok |
 | E-15 | Installer module consentx with its probe (fake sign-in 401) and its need of ansign | docs/cursor-work/server/rust-engine-install.sh | BL-AWAM-K113E-15 | ok |
 | E-16 | WEB line on his server, then my live Chrome: consent page and old addresses 410 | his paste, my own tab | BL-AWAM-K113E-16 | planned |
+| E-17 | The consent list is read in the database's own shape (AD25: a bare list); a person who may not decide is told so; the test relay speaks like the real one | server/rust/consentx_glue.rs, src/routes/app.consent.tsx, k113-attack | BL-AWAM-K113E-17 | ok |
+| E-18 | The direct public Caddy road /api/consent/* is closed (410), and the old installer can never put it back | docs/cursor-work/server/caddy-consent-close.sh (written and tested, held outside the repo, waits for his read-only look at the Caddyfile) | BL-AWAM-K113E-18 | planned |

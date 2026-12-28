@@ -704,14 +704,21 @@ except (OSError, KeyError, ValueError, AttributeError) as _e:
 # the customer pages name no old address, and nothing calls K11.3.E GREEN before the install proof (E-16 ok).
 try:
     _e3 = open("docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md", errors="ignore").read()
-    if "AB K11.3.E ek hi baar mein SHURU KERO" not in _e3 or any(f"| E-{_i} |" not in _e3 for _i in range(1, 17)):
-        fail("K11.3.E COMPLETE", "the E checklist lost his 02:18 words or one of its lines E-1..E-16")
+    if "AB K11.3.E ek hi baar mein SHURU KERO" not in _e3 or any(f"| E-{_i} |" not in _e3 for _i in range(1, 19)):
+        fail("K11.3.E COMPLETE", "the E checklist lost his 02:18 words or one of its lines E-1..E-18")
     _e3ids = {x["id"]: x for x in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"] if x["id"].startswith("BL-AWAM-K113E-")}
-    if len(_e3ids) != 16:
-        fail("K11.3.E COMPLETE", f"{len(_e3ids)} of 16 gate ids BL-AWAM-K113E-n are registered")
+    if len(_e3ids) != 18:
+        fail("K11.3.E COMPLETE", f"{len(_e3ids)} of 18 gate ids BL-AWAM-K113E-n are registered")
     for _i, _x in _e3ids.items():
         if _x["status"] == "ok" and _x["must"] not in open(_x["file"], errors="ignore").read():
             fail("K11.3.E COMPLETE", f"{_i} is ok but '{_x['must'][:60]}' is not in {_x['file']}")
+    # 29 Dec 2026 03:1x live look: the page failed because the test relay did not speak like the real one, and a public Caddy road still went around the engine
+    if "json.dumps([{" not in open("docs/cursor-work/server/k113-attack/relay_hostile.py", errors="ignore").read():
+        fail("K11.3.E COMPLETE", "the test relay must answer the consent list as the database does (AD25: a bare list)")
+    if _e3ids["BL-AWAM-K113E-18"]["status"] == "ok":
+        for _cc in ("admin-desk/scripts/caddy-consent.sh", "docs/claude/anexomail-command-center/admin-desk/scripts/caddy-consent.sh"):
+            if "reverse_proxy" in open(_cc, errors="ignore").read():
+                fail("K11.3.E COMPLETE", f"{_cc} would put the closed public consent road back")
     _ar = open("server/lib/awam-retired.ts", errors="ignore").read()
     _kept = _ar[_ar.index("export const KEPT"):_ar.index("];", _ar.index("export const KEPT"))]
     import hashlib as _e3h
@@ -721,7 +728,7 @@ try:
         _ct = re.sub(r"(?m)^\s*//.*$", "", open(_cf, errors="ignore").read())
         if re.search(r"[\"'`]/api/", _ct) or "rpcOrRest" in _ct:
             fail("K11.3.E COMPLETE", f"{_cf} names an old address again")
-    if _e3ids.get("BL-AWAM-K113E-16", {}).get("status") != "ok":
+    if any(_e3ids.get(f"BL-AWAM-K113E-{_n}", {}).get("status") != "ok" for _n in (16, 18)):
         for _rf in ("docs/claude/RESUME-POINT.md", "docs/claude/WORKING-NOW.md"):
             if re.search(r"K11\.3\.E[^\n]{0,40}= GREEN", open(_rf, errors="ignore").read()[:8000]):
                 fail("K11.3.E COMPLETE", f"{_rf} calls K11.3.E GREEN before the install proof")
