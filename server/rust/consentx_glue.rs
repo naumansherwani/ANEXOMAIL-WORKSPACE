@@ -76,7 +76,11 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let Some(method) = c::method(proc) else { return fail(404, "unknown_proc", "unknown proc") };
     if !c::token_ok(token) { return fail(401, "unauthorized", "unauthorized"); }
     match crate::mail_identity(token, "").await {
-        Ok(_) => {}
+        Ok(me) => {
+            // his 29 Dec 2026 04:17 word: Business Pro, Business Premium and Business Max only; a plan that cannot be read is refused
+            let plan = crate::sb_rpc("resolve_plan", json!({ "_user_id": me.id, "_email": me.email })).await.ok().and_then(|v| v.as_str().map(|s| s.to_string())).unwrap_or_default();
+            if !c::plan_allows(&plan) { return fail(403, "feature_not_available", c::PLAN_REFUSED); }
+        }
         Err((s, code, _)) if s == StatusCode::UNAUTHORIZED => return fail(401, code, "unauthorized"),
         Err((s, code, e)) => {
             eprintln!("[consentx] identity: {}", e.chars().take(200).collect::<String>());

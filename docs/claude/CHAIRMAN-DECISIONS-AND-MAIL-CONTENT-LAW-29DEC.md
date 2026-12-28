@@ -1,0 +1,24 @@
+# Chairman decisions and the mail content law (29 Dec 2026, STANDING)
+
+## Law 1: every decision is discussed with him first
+His 29 Dec 2026 03:51 words: "HER FASILA MERE SE POOCHAY BINA NAHI HOGA MERE SE DISCUSS KERNA LAZMI HAI YEH LAW HAI CHAIRMAN KA"
+- A product decision (what a customer gets, which package, what a screen shows, what the server does differently) is put to him first, in plain words, with a recommendation.
+- A loophole fix stays automatic (his standing yes of 27 Dec 04:41 and his 29 Dec 04:15 words "LOOPHOLE AUTOFIX KERO").
+- When "discuss" is asked, the answer is a plain discussion outside the repo: what, why, benefit, options, recommendation.
+- After his decision, the work is committed and pushed; no "commit later" talk in the reply (his 04:15 words: "YEH AINDA NAHI AYE COMMIT WALA").
+
+## Law 2: mail content is NEVER opened on our server
+His 29 Dec 2026 04:15 words: "Mail ka matan kabhi hamare server par na khule YEH TOH LAW HAI SAB SE BADA LAW HAI YEH SAB USER KE END PE DALO YEH GATE KO BATAO."
+- The body of a customer mail is decrypted and shown only on the customer's own device. No staff screen, no support grant, no server program opens it.
+- A support request can cover only facts about the mail (delivery state, headers chosen by the rule), never its body.
+- The old consent scope "content" is retired by this law (Support access phase SA-2).
+
+## Law 3: Support access (his 29 Dec 04:15 decisions)
+- Joined to the Resolution Hub, built in the light of these decisions ("HUB SE JODO LEKIN YEH JO FAILSAY HAI UN KI ROSHNI MAIN").
+- Only Business Pro, Business Premium and Business Max ("MERA YEHI FASILA HAI AUR YEH PACKAGE CARD PE MENTIIONED HONA LAZMI HAI").
+- Every yes and every look gets a signed receipt the customer can check; one mail or one case only; ends by itself; the admin gets an email when a request comes; included in the package, no add-on (all "HAAN HAI").
+
+## His other 04:15 decisions
+- Server sign-in: one passphrase, like before ("YEH WAPIS SIRF ITNA KERO KE EK BAR PASSPHRASE ENTER KERUN YEH CHAL PARAY JAISE MERA SERVER PEHLE CHALTA THA") = LoginGraceTime 120.
+- The repo = server match line stays as it is; the server checks itself against GitHub ("NAHI. BALAKY YEH AB SIRF COMAMND AYE GI SERVER KHUDI GITHUB SE KARAY GA JO NOMRAL TAREEKA HAI").
+- The old Caddy consent road is closed ("HAAN HAI").

@@ -127,11 +127,13 @@ docs/cursor-work/server/caddy-awam-look.sh
 docs/cursor-work/server/caddy-awam-top.sh
 docs/cursor-work/server/caddy-billingportal.sh
 docs/cursor-work/server/caddy-caldav.sh
+docs/cursor-work/server/caddy-consent-close.sh
 docs/cursor-work/server/caddy-mtasts.sh
 docs/cursor-work/server/caddy-polar-lockdown.sh
 docs/cursor-work/server/caddy-real-test.py
 docs/cursor-work/server/caddy-samples/00-FOUNDER-TECH-RULE.md
 docs/cursor-work/server/caddy-samples/awam-catchall.Caddyfile
+docs/cursor-work/server/caddy-samples/awam-consent.Caddyfile
 docs/cursor-work/server/caddy-wkd-domains.sh
 docs/cursor-work/server/caddy-wkd.sh
 docs/cursor-work/server/caldav-check.sh
@@ -2049,6 +2051,7 @@ src/lib/plan-company-signin.test.ts
 src/lib/plan-name-for.test.ts
 src/lib/plan-setup.test.ts
 src/lib/plan-setup.ts
+src/lib/plan-support-access.test.ts
 src/lib/plan-surface.test.ts
 src/lib/plan-surface.ts
 src/lib/plan-transfer-pool.test.ts

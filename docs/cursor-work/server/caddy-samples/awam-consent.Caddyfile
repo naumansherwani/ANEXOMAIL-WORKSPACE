@@ -1,0 +1,27 @@
+{
+	email security@anexomail.com
+	https_port 18443
+}
+
+anexomail.com, www.anexomail.com {
+	handle /rpc/* {
+		reverse_proxy 127.0.0.1:3200
+	}
+	# Z4c-4 customer consent relay (own process, loopback TCP 4420): repo-managed, docs/claude/anexomail-command-center/admin-desk/scripts/caddy-consent.sh
+	handle /api/consent/* {
+		reverse_proxy 127.0.0.1:4420
+	}
+	handle /api/chat/* {
+		reverse_proxy 127.0.0.1:3100
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3100
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3210
+	}
+}
+
+commandcenteros.anexomail.com {
+	reverse_proxy 127.0.0.1:4000
+}

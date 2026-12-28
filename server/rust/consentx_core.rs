@@ -44,6 +44,12 @@ pub fn refusal(code: u16) -> Option<(u16, &'static str, &'static str)> {
     }
 }
 
+/// Support access comes only with Business Pro, Business Premium and Business Max (his 29 Dec 2026 04:17 word,
+/// also on those three package cards). Any other plan, or a plan that could not be read, is refused.
+pub const SUPPORT_PLANS: [&str; 3] = ["business_pro", "business_premium", "business_max"];
+pub fn plan_allows(plan: &str) -> bool { SUPPORT_PLANS.contains(&plan) }
+pub const PLAN_REFUSED: &str = "Support access comes with Business Pro, Business Premium and Business Max.";
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -51,6 +57,11 @@ mod tests {
     fn only_the_four_doors_and_never_a_look_alike() {
         assert_eq!(DOORS.iter().filter_map(|d| method(d)).collect::<Vec<_>>(), ["inbox", "issue", "decide", "revoke"]);
         for p in ["consent.", "consent.inbox/../x", "consent.Inbox", "consent.inbox ", "inbox", ""] { assert!(!owns_name(p) && method(p).is_none(), "{p}"); }
+    }
+    #[test]
+    fn only_the_three_big_packages_get_support_access() {
+        for p in SUPPORT_PLANS { assert!(plan_allows(p), "{p}"); }
+        for p in ["basic", "pro", "business", "Business_Max", "business_max ", "trial", "", "founder"] { assert!(!plan_allows(p), "{p}"); }
     }
     #[test]
     fn shapes() {

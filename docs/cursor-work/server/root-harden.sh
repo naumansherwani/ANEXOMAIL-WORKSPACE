@@ -129,7 +129,7 @@ ssh_brake() {
   fails="$(sshlog 7 | grep -c '^Failed password for root')"
   echo "   now: logingracetime $lgt, permitemptypasswords $pep, persourcepenalties ${psp:-not offered by this sshd}; failed password tries on root in 7 days (each counted once): $fails"
   lines="PermitEmptyPasswords no
-LoginGraceTime 30
+LoginGraceTime 120
 MaxAuthTries 4"
   [ -n "$psp" ] && lines="$lines
 PerSourcePenalties yes"
@@ -137,7 +137,7 @@ PerSourcePenalties yes"
   echo "   plan: $SSHD_BRAKE with: $(printf '%s' "$lines" | tr '\n' ';') (an address that keeps failing waits longer each time; Aap's own sign-in unchanged)"
   [ "$MODE" = apply ] || return
   grep -qiE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/' "$SSHD_MAIN" 2>/dev/null || { echo "   STOP: sshd_config does not read sshd_config.d; nothing changed (shown to Claude)"; return; }
-  { echo "# K11.2 ROOT-7a (his 28 Dec 2026 03:41 word): brake on password guessing until root signs in with a key"; printf '%s\n' "$lines"; } > "$SSHD_BRAKE"
+  { echo "# K11.2 ROOT-7a (his 28 Dec 2026 03:41 word): brake on password guessing; LoginGraceTime 120 by his 29 Dec 03:48 word (30 s closed his own sign-in while he typed the key passphrase)"; printf '%s\n' "$lines"; } > "$SSHD_BRAKE"
   chmod 644 "$SSHD_BRAKE"
   if ! sshd -t 2>/dev/null; then rm -f "$SSHD_BRAKE"; echo "   !! sshd refused the brake; file removed, nothing changed"; return; fi
   echo "sshconf 0 0" >> "$RB"

@@ -561,6 +561,22 @@ for f in staged:
         _t = open(f, errors="ignore").read()
         if re.search(r"account_purge|account_erase|delete means delete", _t, re.I) and "AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md" not in _t:
             fail("AWAM DATA OWNERSHIP", f + ": an erase SQL must name docs/claude/parked-may-2027/AWAM-DATA-OWNERSHIP-DELETE-LAW-25DEC.md (his 25 Dec 09:50 law)")
+# CHAIRMAN DECISIONS AND MAIL CONTENT (his 29 Dec 2026 03:51 and 04:15 words, STANDING): every decision is put to him first; mail content is never
+# opened on our server; Support access only for Business Pro, Premium and Max, written on those three cards; its ten lines never leave the checklist.
+_claw = "docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md"
+_ctxt = open(_claw, errors="ignore").read() if os.path.exists(_claw) else ""
+if "HER FASILA MERE SE POOCHAY BINA NAHI HOGA" not in _ctxt or "Mail ka matan kabhi hamare server par na khule" not in _ctxt or "PACKAGE CARD PE MENTIIONED HONA LAZMI HAI" not in _ctxt:
+    fail("CHAIRMAN DECISIONS", _claw + " is missing or his 29 Dec 03:51 / 04:15 words were changed")
+_sal = "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md"
+_stxt = open(_sal, errors="ignore").read() if os.path.exists(_sal) else ""
+for _n in range(1, 11):
+    if ("| SA-%d |" % _n) not in _stxt:
+        fail("CHAIRMAN DECISIONS", _sal + ": line SA-%d was removed; the Support access lines only grow" % _n)
+_pl = open("src/lib/plans.ts", errors="ignore").read() if os.path.exists("src/lib/plans.ts") else ""
+if _pl.count("Support access only with your approval") != 3 or "your mail is never opened on our servers" not in _pl:
+    fail("CHAIRMAN DECISIONS", "src/lib/plans.ts: Support access must stand on exactly the Business Pro, Premium and Max cards (his 29 Dec 04:15 word)")
+if "BL-AWAM-SA-2" in open("docs/claude/TECH-LAW-GATE.json", errors="ignore").read() and re.search(r'"ok"[^{}]*BL-AWAM-SA-2|BL-AWAM-SA-2[^{}]*"status": "ok"', open("docs/claude/TECH-LAW-GATE.json", errors="ignore").read()) and '"content"' in open("server/rust/consentx_core.rs", errors="ignore").read():
+    fail("CHAIRMAN DECISIONS", "server/rust/consentx_core.rs still names the content scope while SA-2 says ok: mail content is never opened on our server")
 _rlaw = "docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md"
 if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors="ignore").read() or "PULL COMMAND ONCE" not in open(_rlaw, errors="ignore").read() or "YEH EK JAGA DO SIRF AINDA" not in open(_rlaw, errors="ignore").read() \
    or "EVERY REPLY AFTER A COMMIT, THREE TABLES" not in open(_rlaw, errors="ignore").read() \
@@ -1510,7 +1526,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

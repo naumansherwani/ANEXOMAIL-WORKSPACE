@@ -26543,8 +26543,78 @@
    "id": "BL-AWAM-K113E-18",
    "file": "docs/cursor-work/server/caddy-consent-close.sh",
    "must": "\"$O\" = 410 ]",
-   "status": "planned",
+   "status": "ok",
    "why": "K11.3.E live look of 29 Dec 2026 03:1x (his 03:16 and 03:21 words: page not working, FIX KERO); the direct public Caddy road is closed"
+  },
+  {
+   "id": "BL-AWAM-SA-1",
+   "file": "src/lib/plans.ts",
+   "must": "Support access only with your approval",
+   "status": "ok",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-2",
+   "file": "server/rust/consentx_core.rs",
+   "must": "SA-2 content scope retired",
+   "status": "planned",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-3",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "SA-3 package rule in code",
+   "status": "planned",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-4",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "SA-4 one case grant in code",
+   "status": "planned",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-5",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "SA-5 signed receipt in code",
+   "status": "planned",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-6",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "SA-6 admin email in code",
+   "status": "planned",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-7",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "SA-7 Hub staff side in code",
+   "status": "planned",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-8",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "SA-8 menu place after his demo yes",
+   "status": "planned",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-9",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "Microsoft Customer Lockbox, Google Access Approvals, Atlassian access grants",
+   "status": "ok",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-SA-10",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "SA-10 attack receipt",
+   "status": "planned",
+   "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
   }
  ]
 }

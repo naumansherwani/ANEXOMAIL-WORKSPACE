@@ -21,7 +21,8 @@ RECEIPT = ROOT / "docs/claude/state/CADDY-REAL-VALIDATE.json"
 HIS_VERSION = "v2.11.4"
 
 FAKE_CURL = """#!/bin/bash
-for a in "$@"; do case "$a" in *%{http_code}*) echo -n 200; exit 0;; esac; done
+code=200; for a in "$@"; do case "$a" in *anexomail.com/api/consent/*) code=410;; *anexomail.com/rpc/consent.*) code=401;; esac; done
+for a in "$@"; do case "$a" in *%{http_code}*) echo -n $code; exit 0;; esac; done
 printf 'HTTP/2 200\\r\\nstrict-transport-security: x\\r\\nx-content-type-options: nosniff\\r\\nreferrer-policy: x\\r\\ncross-origin-opener-policy: x\\r\\npermissions-policy: x\\r\\ncontent-security-policy: x\\r\\n\\r\\n'
 """
 

@@ -266,6 +266,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       ...BUSINESS_PRO_CALENDAR_LINES,
       CALENDAR_COUNT_LINES.business_pro,
       "Priority Support included — resolved@anexomail.com",
+      soonLine("Support access only with your approval: one case, a short time, a signed receipt; your mail is never opened on our servers"),
       // ANEXOChat is parked until after the awam launch (his 21 Dec 2026 22:42 word): every word kept, shown as Coming soon
       soonHeading("ANEXOChat"),
       soonLine("ANEXOChat included — company chat for your whole company"),
@@ -319,6 +320,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       CALENDAR_COUNT_LINES.business_premium,
       ...TOP_CALENDAR_LINES.slice(1),
       "Priority Support included — resolved@anexomail.com",
+      soonLine("Support access only with your approval: one case, a short time, a signed receipt; your mail is never opened on our servers"),
       soonHeading("ANEXOChat"),
       soonLine("ANEXOChat included — send files and videos up to 4GB in chat"),
     ],
@@ -353,6 +355,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       CALENDAR_COUNT_LINES.business_max,
       ...TOP_CALENDAR_LINES.slice(1),
       "Priority Support included — resolved@anexomail.com",
+      soonLine("Support access only with your approval: one case, a short time, a signed receipt; your mail is never opened on our servers"),
       soonHeading("ANEXOChat"),
       soonLine("ANEXOChat included — send files and videos up to 10GB in chat"),
     ],
