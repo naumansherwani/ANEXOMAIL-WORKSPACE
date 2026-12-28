@@ -34,7 +34,7 @@ LAW: every reply after a commit carries THIS table in full (all rows below, upda
 | K3 | Chhote address | NAHI | - | P9.3 | Khula |
 | K4 | Role button aadha | NAHI | - | P7.3 | Khula |
 | K5 | hello@ mailbox nahi | NAHI | - | P8 | Aap ka faisla |
-| K11.2 | Kernel har jawab jaanche, headers, certificate, E284 writer, CSP, root, sign-in watch | NAHI (21 of 25) | Signed darwaze, headers, CAA, DNSSEC, E284, writer, CSP report-only, loading screen; 28 Dec 04:32 sign-in guard (343 hamlawar band) aur .env tala GREEN | Sign-in watch E287 install aur live dekhna; ROOT-7 key; ROOT-5; CSP enforce | 13 loophole 28 Dec 05:1x code mein band |
+| K11.2 | Kernel har jawab jaanche, headers, certificate, E284 writer, CSP, root, sign-in watch | NAHI (21 of 25) | Signed darwaze, headers, CAA, DNSSEC, E284, writer, CSP report-only, loading screen; 28 Dec 05:32 E287 21/21 aur guard (345 band, log limit, dead man) GREEN | Engine watch (WEB line), ROOT-7 chabi, ROOT-5, CSP enforce | 13 loophole band |
 | K11.3 | Purane 402 raaste band | NAHI | - | 402 se 0 | K11.2 ke baad |
 | K11 | Footer ke vaade | 3b | kernel 0 | road 402, WIMSE 1 | K11.2 se aage |
 
