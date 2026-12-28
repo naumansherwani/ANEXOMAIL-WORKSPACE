@@ -1914,6 +1914,11 @@
    "bun_file": "revenue.ts",
    "method": "GET",
    "path": "/api/founder/revenue/overview"
+  },
+  {
+   "bun_file": "movein.ts",
+   "method": "POST",
+   "path": "/api/founder/movein/invoice"
   }
  ],
  "hub_side": [
@@ -1998,11 +2003,6 @@
    "path": "/api/founder/movein/rollback"
   },
   {
-   "bun_file": "movein.ts",
-   "method": "POST",
-   "path": "/api/founder/movein/invoice"
-  },
-  {
    "bun_file": "org.ts",
    "method": "GET",
    "path": "/api/founder/org/state"
@@ -2037,5 +2037,6 @@
    "method": "POST",
    "path": "/api/founder/storage/volume"
   }
- ]
+ ],
+ "side_split_haan": "28 Dec 2026 08:38 PKT: \"HAAN HAI\" (his yes on the split). movein/invoice is money, so by his 22 Nov 2026 Desk law (no money on the Hub) it stands with the founder: 7 founder, 23 Hub."
 }

@@ -75,7 +75,7 @@ List: docs/claude/state/K11-3-C-LIST.json (awam rust_door 134 + founder doors in
 |---|---|---|---|---|
 | C-1 | the 134 direct old calls of the awam code move to their Rust doors (kernel road, WebTransport first, signed answer checked) | AWAM | BL-AWAM-K113-12 | ok |
 | C-2 | the 35 founder doors leave the awam code into founder-only modules | AWAM code, founder doors | BL-AWAM-K113-13 | ok |
-| C-3 | the 30 founder Bun-only endpoints (52 was a wrong count, 22 of them are awam doors and belong to D) move to the founder Rust engine (server/founder, Rust + Tokio + Axum, HTTP/3, signed answers), never mixed with awam or Hub code | FOUNDER | BL-FOUNDER-K113-1 (registered in the founder commit of its own, one phase per commit) | planned |
+| C-3 | the 30 old doors (52 was a wrong count, 22 of them are awam doors and belong to D) by his 08:29 law: 7 founder doors on the founder Rust engine, 23 customer doors on the Resolution Hub (BL-HUB-DECK-1..6), never mixed | FOUNDER 7, HUB 23 | BL-FOUNDER-K113-1 (registered in the founder commit of its own, one phase per commit) | planned |
 | C-4 | at the end two separate installs: the awam WEB line and the founder install line | both, never mixed | BL-AWAM-K113-15 | planned |
 
 ## K11.3.C progress 1 (28 Dec 2026 07:2x): C-1 134 -> 70
@@ -92,7 +92,7 @@ What was NOT followed before this law: C was committed in parts (95934714b, 860b
 The gate check K11.3.C COMPLETE refuses every commit until all of these are found in code:
 - CC-1 census rust_door = 0 (every direct old call of the awam code whose Rust door exists has moved)
 - CC-2 census founder = 0 (no founder door in an awam file)
-- CC-3 every founder door of state/K11-3-C-LIST.json founder_bun_true is served by the founder Rust engine (server/founder/src/deck.rs)
+- CC-3 (re-pointed openly by his 08:29 law, stricter) founder_side of state/K11-3-C-LIST.json is served by the founder Rust engine (server/founder/src/deck.rs) and ONLY there; hub_side is served by the Hub (admin-desk/server/src/deck.rs, control-plane/src/deck.rs, SQL AD87) and ONLY there
 - CC-4 the web search section of C lists at least 20 pages that were really read
 - CC-5 the 22 doors the map wrongly named founder stay listed, for K11.3.D
 Recount: 52 was wrong. By the guard in the Bun code 30 are founder doors and 22 are awam or system doors (Admin 10, Speed 7, glitch 3, Move-In 2).
@@ -122,10 +122,21 @@ Recount: 52 was wrong. By the guard in the Bun code 30 are founder doors and 22 
 ## K11.3.C DONE (28 Dec 2026 08:2x)
 - CC-1 rust_door 26 -> 0 (19 labels, billing subscription and invoices, mail list and search, the calendar export path, the session read after sign-in, the old refresh text, the old founder sign-in road)
 - CC-2 founder 35 -> 0 (the hooks moved word for word into src/lib/founder-*.ts; src/lib/founder-split.test.ts refuses an awam importer)
-- CC-3 the 30 founder doors on the founder Rust engine (server/founder/src/deck.rs, SQL E288, founder-web/src/deck.ts data only) and closed on Bun (server/lib/founder-deck-retired.ts, 410)
+- CC-3 7 founder doors on the founder Rust engine (server/founder/src/deck.rs, SQL E288, founder-web/src/deck.ts data only), 23 customer doors on the Hub (server/src/deck.rs, control-plane/src/deck.rs, SQL AD87 and AD88), all 30 closed on Bun (server/lib/founder-deck-retired.ts, 410)
 - CC-4 20 pages above
 - CC-5 the 22 awam doors wait in K11-3-C-LIST.json for K11.3.D
 
 ## K11.3.C C-3 FILES AND LOOPHOLES (28 Dec 2026, RULE 52 technology in code: WebTransport primary, HTTP/3 fallback, answers signed Ed25519 AND ML-DSA-65)
 - SQL: docs/cursor-work/sql/E288_founder_deck_doors.sql and CHECK_E288.sql. Engine: server/founder/src/deck.rs. Client: founder-web/src/deck.ts. Closed Bun doors: server/lib/founder-deck-retired.ts.
 - Hacker review: 12 loopholes, all fixed (list in the 28 Dec 08:2x record): capitals and HEAD past the closed door, two switches that switched nothing, a missing column, line breaks in a drafted mail, raw database text, a half window, whole tables in one answer, client roles, a wrong setup message, an unchecked endpoint.
+
+## K11.3.C HUB DOORS (28 Dec 2026, his 08:29 law; SIDE: RESOLUTION HUB; WEB SEARCH: the K11.3.C pages above; RULE 52 technology in code)
+| # | Line in code | Gate id |
+|---|---|---|
+| HD-1 | SQL AD87.sql with AD87-check.sql (12 rows): 23 closed doors, no money key at any depth, SHA-256 AND SHA-512 record, a request id that never runs twice, the CRM and company switches that really stop writes | BL-HUB-DECK-1 |
+| HD-2 | SQL AD88.sql with AD88-check.sql (9 rows): the seven dangerous changes spend ONE fresh hardware touch, one record line before a change leaves the Hub | BL-HUB-DECK-2 |
+| HD-3 | control-plane/src/deck.rs: own audience, closed doors, one use, signed answer | BL-HUB-DECK-3 |
+| HD-4 | admin-desk server/src/deck.rs: open vault only, RFC 9421 HMAC-SHA-512, the answer signed Ed25519 AND ML-DSA-65 | BL-HUB-DECK-4 |
+| HD-5 | scripts/awam-sql.sh installs AD87 and prints its PROOF line; tests/sim-awam-deck.sql is its harness | BL-HUB-DECK-5 |
+| HD-6 | rules-gate K11.3.C COMPLETE keeps the two sides apart | BL-HUB-DECK-6 |
+Loopholes found while writing the Hub side, all fixed: a Move-In problem could never be saved (an empty field became NULL), a blocked Move-In step lost its own audit line, the CRM switch could look "on" to a signed-in person because he may not read the switch table, money fields could have reached the Hub.

@@ -5,7 +5,7 @@ His words: "YEH AGAR AWAM SE RELATED MAMLA KA HAI JO KE HUB NE DEKHNA HAI TOH YE
 Rule: a matter of the customers (companies, their switches, a look into a customer account, customer mailboxes, Move-In, CRM switch, support replies, storage, health, speed, admin) is the Resolution Hub's work and goes into Hub code (commandcenteros.anexomail.com). Only what is genuinely the founder's own (his company overview, his revenue, his AI product and its credits, his own Leo drafts) goes into founder code. The customer's own screens stay on the awam side. Code is never mixed.
 
 ## The 30 old founder Bun doors, sorted (Claude's sorting, put to him)
-### Founder side (6)
+### Founder side (7)
 | Door | Old Bun file |
 |---|---|
 | GET /api/founder/ai/credits/overview | ai-credits.ts |
@@ -14,8 +14,9 @@ Rule: a matter of the customers (companies, their switches, a look into a custom
 | GET /api/founder/ai-mail | founder.ts |
 | POST /api/founder/ai-mail/approve | founder.ts |
 | GET /api/founder/revenue/overview | revenue.ts |
+| POST /api/founder/movein/invoice | movein.ts (money: his 22 Nov Desk law keeps money off the Hub) |
 
-### Hub side (24)
+### Hub side (23)
 | Door | Old Bun file |
 |---|---|
 | GET /api/founder/admin/overview | admin.ts |
@@ -34,7 +35,6 @@ Rule: a matter of the customers (companies, their switches, a look into a custom
 | POST /api/founder/movein/runbook | movein.ts |
 | POST /api/founder/movein/exception | movein.ts |
 | POST /api/founder/movein/rollback | movein.ts |
-| POST /api/founder/movein/invoice | movein.ts |
 | GET /api/founder/org/state | org.ts |
 | GET /api/founder/org/list | org.ts |
 | POST /api/founder/org/kill-switch | org.ts |
@@ -43,4 +43,6 @@ Rule: a matter of the customers (companies, their switches, a look into a custom
 | GET /api/founder/storage/volumes | storage.ts |
 | POST /api/founder/storage/volume | storage.ts |
 
-State 28 Dec 2026 08:3x: the first founder deck (server/founder/src/deck.rs + SQL E288) carried all 30 before this word; it is kept on the branch wip/k113c and is NOT installed. Next: the founder deck shrinks to the founder side only, and the Hub side gets its own Hub doors (Hub SQL AD, Control Plane, Hub engine, kernel check). K11.3.C is not complete until both are in code.
+His yes on the split: 28 Dec 2026 08:38 PKT, "HAAN HAI".
+
+State 28 Dec 2026: both sides are in code. Founder: server/founder/src/deck.rs + SQL E288 (7 doors). Hub: admin-desk server deck.rs + control-plane/src/deck.rs + SQL AD87 (23 doors, no money) + SQL AD88 (one hardware touch for the seven dangerous changes). The old Bun doors answer 410. Screens on both sides need his look at a demo first (UI law).

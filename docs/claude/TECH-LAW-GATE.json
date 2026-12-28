@@ -26272,6 +26272,13 @@
    "must": "| C-4 |",
    "status": "planned",
    "why": "K11.3.C by his 28 Dec 2026 07:23 word (AUR FOUNDER KE BHI BUN SE KHATHAM KER KE FOOTER WALI TECNOLOGY PE LEY JAO ... BINA MIX KIYE); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
+  },
+  {
+   "id": "BL-FOUNDER-K113-1",
+   "file": "server/founder/src/deck.rs",
+   "must": "(\"POST\", \"movein/invoice\")",
+   "status": "ok",
+   "why": "K11.3.C by his 28 Dec 2026 08:29 law (JO FOUNDER SE RELATED NAHI HAI WOH HUB MAIN JAYE GA) and his 08:38 HAAN; checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   }
  ]
 }
