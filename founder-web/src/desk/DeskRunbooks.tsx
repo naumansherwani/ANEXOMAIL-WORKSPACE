@@ -58,9 +58,9 @@ function Detail({ rb, role, back, reload }: { rb: Runbook; role: string; back: (
     const sent = company.trim(), now = tm.get(step)?.done === true;
     try {
       const r = await deskCall("POST", "/desk/v1/runbooks/tick", { version_id: rb.versionId, company_ref: sent, step, done: !now });
-      if (r.status !== 200) { setNote("The Desk did not save that tick. Nothing was changed."); setBusy(false); return; }
+      if (r.status !== 200) { setNote("The Hub did not save that tick. Nothing was changed."); setBusy(false); return; }
       const t = await deskCall("POST", "/desk/v1/runbooks/ticks", { version_id: rb.versionId, company_ref: sent }); const p = t.status === 200 ? parseTicks(t.json) : null; if (curCo.current !== sent) { setBusy(false); return; } if (p) { setTicks(p); setTickErr(false); } else setTickErr(true);
-    } catch { setNote("The Desk did not save that tick. Nothing was changed."); }
+    } catch { setNote("The Hub did not save that tick. Nothing was changed."); }
     setBusy(false);
   }
   async function copy() {
@@ -68,7 +68,7 @@ function Detail({ rb, role, back, reload }: { rb: Runbook; role: string; back: (
   }
   async function mark(kind: "approved" | "validated") {
     setBusy(true); setNote("");
-    try { const r = await deskCall("POST", "/desk/v1/runbooks/mark", { version_id: rb.versionId, kind }); if (r.status === 200) { reload(); return; } setNote(r.status === 403 ? "Only the Chairman can do that." : "The Desk did not save that."); } catch { setNote("The Desk did not save that."); }
+    try { const r = await deskCall("POST", "/desk/v1/runbooks/mark", { version_id: rb.versionId, kind }); if (r.status === 200) { reload(); return; } setNote(r.status === 403 ? "Only the Chairman can do that." : "The Hub did not save that."); } catch { setNote("The Hub did not save that."); }
     setBusy(false);
   }
   return (

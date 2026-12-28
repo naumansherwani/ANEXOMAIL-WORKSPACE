@@ -33,7 +33,7 @@ const PRIORITY_WORDS: Record<Priority, string> = { urgent: "Urgent", high: "High
 /** Plain words for the refusal reasons the Desk records (closed list of the bridge door; an unknown word shows as "Other"). */
 const REFUSAL_WORDS: Record<string, string> = { off: "Window was closed", replay: "Repeated request", purpose: "Not an allowed request", stale: "Request too old", rate: "Asked too often", key: "Key not accepted", other: "Other" };
 const PURPOSE_WORDS: Record<string, string> = { glance: "Counts", escalate: "Escalation" };
-export const SECURITY_WORDS: Record<string, string> = { ok: "Your change is saved.", not_owner: "Only the Chairman can do this.", bad_input: "Check the key fingerprint and the length.", no_live_key: "That key is not registered or is retired.", no_fresh_touch: "A fresh passkey touch is needed.", touch_reused: "That touch was already used. Touch again.", use_lease: "Use Open window.", refused: "The Desk did not accept that.", off: "The window is closed.", cancelled: "Cancelled." };
+export const SECURITY_WORDS: Record<string, string> = { ok: "Your change is saved.", not_owner: "Only the Chairman can do this.", bad_input: "Check the key fingerprint and the length.", no_live_key: "That key is not registered or is retired.", no_fresh_touch: "A fresh passkey touch is needed.", touch_reused: "That touch was already used. Touch again.", use_lease: "Use Open window.", refused: "The Hub did not accept that.", off: "The window is closed.", cancelled: "Cancelled." };
 
 // ---------------------------------------------------------------- parsing (strict, closed shape) ----------------------------------------------------------------
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -170,7 +170,7 @@ export type CheckPart = { id: string; label: string; ok: boolean; rows: number |
 export type CheckView = { result: "ok" | "broken"; checkedAtMs: number; parts: CheckPart[] };
 /** The four records Check records recomputes (config: a new chain is one line here and one in SQL AD58). */
 export const CHECK_PARTS: { id: "crossings" | "replies" | "intake" | "ledger"; label: string }[] = [
-  { id: "crossings", label: "Requests that crossed" }, { id: "replies", label: "Answers sent back" }, { id: "intake", label: "Escalation intake" }, { id: "ledger", label: "Desk audit trail" },
+  { id: "crossings", label: "Requests that crossed" }, { id: "replies", label: "Answers sent back" }, { id: "intake", label: "Escalation intake" }, { id: "ledger", label: "Hub audit trail" },
 ];
 export function parseCheck(j: unknown): CheckView | null {
   const o = j as Record<string, unknown> | null;

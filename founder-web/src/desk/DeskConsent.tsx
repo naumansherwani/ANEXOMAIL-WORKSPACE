@@ -37,14 +37,14 @@ export function DeskConsent() {
     try {
       const r = await deskCall("POST", "/desk/v1/consent/request", body); const p = r.status === 200 ? parseRequested(r.json) : null;
       if (p) { setReason(""); setMsg("Asked. The customer's Company Admin has to approve before anything opens."); setTick((n) => n + 1); }
-      else setMsg(r.status === 409 ? refusalWords(r.json) : "The Desk could not send it. Nothing was asked. Try again in a moment.");
-    } catch { setMsg("The Desk could not send it. Nothing was asked. Try again in a moment."); }
+      else setMsg(r.status === 409 ? refusalWords(r.json) : "The Hub could not send it. Nothing was asked. Try again in a moment.");
+    } catch { setMsg("The Hub could not send it. Nothing was asked. Try again in a moment."); }
     setBusy(false);
   }
   async function open(id: string) {
     setBusy(true);
     try { const r = await deskCall("POST", "/desk/v1/consent/open", { consent_id: id }); const p = r.status === 200 ? parseOpened(r.json) : null; setOpened((o) => ({ ...o, [id]: p ? `Open: ${p.scope}, ${leftWords(p.secondsLeft)} when opened.` : "Not opened. The window is closed or not yours. This was written to the ledger." })); }
-    catch { setOpened((o) => ({ ...o, [id]: "The Desk could not open it. Try again." })); }
+    catch { setOpened((o) => ({ ...o, [id]: "The Hub could not open it. Try again." })); }
     setBusy(false); setTick((n) => n + 1);
   }
   return (

@@ -7,6 +7,6 @@ export const meta: DeskModule = {
   "what": "Mailboxes, each with its inbox. Company mailboxes: hello, moveyourbusiness, resolved; billing restricted folder; leo automation; noreply send-only; support@ banned",
   "tech": "Rust axum, Postgres RLS fadm_mailbox, WASM kernel, ML-KEM mail",
   "phase": "R4-2",
-  "founderSource": "Mail Desk",
+  "founderSource": "Mail Hub",
   "status": "planned"
 };

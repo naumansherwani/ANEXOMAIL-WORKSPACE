@@ -7,6 +7,6 @@ export const meta: DeskModule = {
   "what": "Bounces, complaints, DKIM/SPF/DMARC, MTA-STS and DANE health per company",
   "tech": "Rust, DNS, Postgres",
   "phase": "R4-10",
-  "founderSource": "Mail Desk",
+  "founderSource": "Mail Hub",
   "status": "planned"
 };

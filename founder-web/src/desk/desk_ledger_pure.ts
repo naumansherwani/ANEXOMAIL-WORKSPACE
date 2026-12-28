@@ -34,7 +34,7 @@ export function parseBoard(j: unknown): Board | null {
   }
   return { generated_at: o.generated_at, lines: o.lines, newest_seq: o.newest_seq, newest_at: o.newest_at as string, window_lines: o.window_lines, chain_ok: o.chain_ok, probe: { ok: pr.ok as boolean | null, at: pr.at as string | null }, tail, kinds };
 }
-export const ROLE_WORDS: Record<Role, string> = { owner: "the Chairman", agent: "an agent", system: "the Desk itself", unknown: "an account that no longer exists" };
+export const ROLE_WORDS: Record<Role, string> = { owner: "the Chairman", agent: "an agent", system: "the Hub itself", unknown: "an account that no longer exists" };
 /** The headline: plain words for every employee. A broken chain is the loudest sentence the card can say. */
 export function chainWords(b: Board): { level: "ok" | "outage"; text: string } {
   if (!b.chain_ok) return { level: "outage", text: "The ledger chain does NOT verify. A line was changed after it was written. Tell the Chairman now." };

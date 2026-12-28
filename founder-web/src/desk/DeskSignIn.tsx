@@ -67,7 +67,7 @@ export function DeskSignIn() {
             <span style={{ whiteSpace: "nowrap" }}>THE GLOBAL GRID WORKPLACE</span>
             <span aria-hidden="true" style={{ flex: "1 1 14px", maxWidth: 70, minWidth: 12, height: 1, background: "linear-gradient(270deg,transparent,#6FA6F2)" }} />
           </h1>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#A9BAD6", textAlign: "center", maxWidth: 340 }}>Sovereign Desk Access. Protect every customer’s vault—secured by hardware, built for you to step in and resolve instantly.</p>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#A9BAD6", textAlign: "center", maxWidth: 340 }}>Sovereign Hub Access. Protect every customer’s vault—secured by hardware, built for you to step in and resolve instantly.</p>
           <div style={{ width: "100%", borderTop: "1px solid rgba(160,200,255,.14)", paddingTop: 12 }}>
             <form onSubmit={submit} noValidate name="desklogin" method="post" autoComplete="on" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
               <label htmlFor="deskemail" style={{ fontSize: 12, letterSpacing: ".06em", color: "#9FB2D4" }}>Email</label>

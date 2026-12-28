@@ -29,14 +29,14 @@ export function DeskCaseCorrection() {
       const r = await deskCall("POST", path, b);
       const c = r.status === 200 ? parseConfirmed(r.json) : null;
       setMsg(c ? confirmedWords(c) : correctionOutcomeWords(r.status === 200 || r.status === 409 || r.status === 403 ? outcomeOfCorrection(r.json) : null));
-    } catch (e) { setMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Desk could not be reached. Look at the list below before you try again."); }
+    } catch (e) { setMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Hub could not be reached. Look at the list below before you try again."); }
     setBusy(false); setTick((n) => n + 1);
   }
   async function showHistory() {
     setHist(null); setHistMsg("");
     const b = buildHistoryOf(caseRef); if (!b) { setHistMsg("Write the case reference first."); return; }
     try { const r = await deskCall("POST", "/desk/v1/case/correction/history", b); const h = r.status === 200 ? parseCaseHistory(r.json) : null; if (h) setHist(h); else setHistMsg(r.status === 404 ? "This case has no binding yet." : UNAVAILABLE_TEXT); }
-    catch (e) { setHistMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Desk could not be reached."); }
+    catch (e) { setHistMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Hub could not be reached."); }
   }
   const propose = () => { if (!body) { setMsg("Write the case reference, the ID of the company it really belongs to, and a reason."); return; } void call("/desk/v1/case/correction/propose", body); };
   const decide = (m: PendingCorrection, confirm: boolean) => { const b = buildDecideCorrection(m.id, confirm, confirm ? m.hash : null); if (b) void call("/desk/v1/case/correction/decide", b); };

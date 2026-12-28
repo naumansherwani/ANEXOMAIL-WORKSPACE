@@ -50,7 +50,7 @@ const HOW_WORDS: Record<How, string> = {
   corrected: "it was corrected by two staff people",
 };
 const WHY_WORDS: Record<Why, string> = {
-  not_asked: "The Desk has not checked who sent it yet.",
+  not_asked: "The Hub has not checked who sent it yet.",
   shared: "It came from a shared mail provider, which does not show a company.",
   unknown: "The sender is not a known company domain or member.",
   ambiguous: "The sender matches more than one company.",

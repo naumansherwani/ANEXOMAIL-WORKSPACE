@@ -78,7 +78,7 @@ export function identOutcomeWords(w: string | null): string {
     case "no_proposal": return "That proposal no longer exists.";
     case "not_proposer": return "Only the person who proposed it can take it back.";
     case "payload_changed": return "This proposal is not what your screen showed. Nothing was changed. Look at the list again.";
-    case "writer_refused": return "The Desk could not record it (for example the situation changed in the meantime). Nothing was changed.";
-    default: return "The Desk did not accept that. Nothing was changed.";
+    case "writer_refused": return "The Hub could not record it (for example the situation changed in the meantime). Nothing was changed.";
+    default: return "The Hub did not accept that. Nothing was changed.";
   }
 }

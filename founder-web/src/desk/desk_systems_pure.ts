@@ -1,4 +1,5 @@
 // ADMIN DESK D7 Systems (22 Nov 2026, his 07:38 word: "system ka folder banao, employee ko maloom hona chahiye system kaise live hai ya masla hai"). PURE view model.
+import { hubWords } from "./desk_hub_words";
 // Input = the kernel-verified stream snapshot (Rule 52). Output = plain words for EVERY employee (working / slow or partly down / down / not measured) plus what to tell a customer,
 // and the technical rows only for owner / admin / engineer. The Desk's own way, not the Founder's. Honest: a value that was not measured says so; a stale stream says "Not answering".
 import type { StreamState } from "./desk_stream_pure";
@@ -12,7 +13,7 @@ export type Systems = { overall: Level; headline: string; banner: string | null;
 /** Which of the Desk's measured services belong to each plain-language area. */
 export const AREAS: { id: string; label: string; services: string[]; tell: string; customer?: boolean }[] = [
   { id: "mail", label: "Receiving and sending company mail", services: ["mail_in", "mail_out"], tell: "We know mail may be late or missing for a short while and the team is working on it. Do not promise a time." },
-  { id: "desk", label: "The Desk website and its secure connection", services: ["h3_edge", "tls"], tell: "The support desk is having trouble. Use the phone or note the customer's details and reply later." },
+  { id: "desk", label: "The Hub website and its secure connection", services: ["h3_edge", "tls"], tell: "The Hub is having trouble. Use the phone or note the customer's details and reply later." },
   { id: "records", label: "Sign-in and saving your work", services: ["db", "signer"], tell: "Some actions may not save right now. Write the customer's request down and enter it later." },
   { id: "virus", label: "Virus scanning of attachments", services: ["clamav"], tell: "Attachments may be held back for a short while. Ask the customer to wait; do not open files yourself." },
   // customer: false = an INTERNAL area (his 24 Nov 2026 09:0x word: no customers yet, the Desk is built for the future; an internal fault never shows "What to tell customers", it shows a staff line)
@@ -35,11 +36,11 @@ export function systemsModel(stream: StreamState, data: { services?: unknown }, 
     // "unknown" mixed with ok must stay "unknown": we never call an area Working when part of it was not measured.
     const lvl: Level = fresh && svcs && rows.some((r) => !r || lv(r.state) === "unknown") && level === "ok" ? "unknown" : level;
     const bad = lvl === "degraded" || lvl === "outage";
-    const tech = showTech && fresh ? rows.filter((r): r is Svc => !!r).map((r) => ({ label: r.label, text: [r.state === "operational" ? "Operational" : r.state, r.last_latency_ms !== null ? `${r.last_latency_ms} ms` : null, ago(r.age_s)].filter(Boolean).join(" · ") })) : [];
+    const tech = showTech && fresh ? rows.filter((r): r is Svc => !!r).map((r) => ({ label: hubWords(r.label), text: [r.state === "operational" ? "Operational" : r.state, r.last_latency_ms !== null ? `${r.last_latency_ms} ms` : null, ago(r.age_s)].filter(Boolean).join(" · ") })) : [];
     return { id: a.id, label: a.label, level: lvl, words: WORDS[lvl], tell: bad ? a.tell : null, tech };
   });
   const overall = worst(areas.map((a) => a.level));
-  const headline = overall === "ok" ? HEALTH_OK : overall === "outage" ? "Something is down. See below what to do." : overall === "degraded" ? "Something is slow or partly down." : overall === "stale" ? "The Desk is not getting live updates. Do not trust the colours below." : overall === "connecting" ? "Connecting…" : "Working, but some parts have not reported yet.";
+  const headline = overall === "ok" ? HEALTH_OK : overall === "outage" ? "Something is down. See below what to do." : overall === "degraded" ? "Something is slow or partly down." : overall === "stale" ? "The Hub is not getting live updates. Do not trust the colours below." : overall === "connecting" ? "Connecting…" : "Working, but some parts have not reported yet.";
   const isCustomer = (id: string) => AREAS.find((x) => x.id === id)?.customer !== false;
   const hot = areas.filter((a) => a.tell && isCustomer(a.id)), inside = areas.filter((a) => a.tell && !isCustomer(a.id));
   return { overall, headline, banner: hot.length ? hot.map((a) => `${a.label}: ${a.tell}`).join(" ") : null, staffBanner: inside.length ? inside.map((a) => `${a.label}: ${a.tell}`).join(" ") : null, areas, showTech };

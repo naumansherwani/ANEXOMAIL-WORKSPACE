@@ -41,7 +41,7 @@ export function DeskPlan() {
         <button type="submit" className="dpl-go" disabled={!ok}>{busy ? "Looking…" : "Look up plan"}</button>
       </form>
       {res?.state === "unavailable" && <p role="status" className="dpl-box"><b>{UNAVAILABLE_TEXT}</b><br />Nothing is shown, so nothing old can be mistaken for today's answer. Try again in a moment.</p>}
-      {res?.state === "refused" && <p role="status" className="dpl-box"><b>Not allowed or paused</b><br />The Desk did not give this lookup. No data is shown.</p>}
+      {res?.state === "refused" && <p role="status" className="dpl-box"><b>Not allowed or paused</b><br />The Hub did not give this lookup. No data is shown.</p>}
       {res?.state === "data" && <Result company={asked} f={res.fields} answeredAt={res.answeredAt} now={now} head={head} />}
     </div>
   );

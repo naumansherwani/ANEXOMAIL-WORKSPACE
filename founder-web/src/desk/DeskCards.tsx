@@ -68,7 +68,7 @@ const Arrow = () => <span className="dcc-go" aria-hidden="true">→</span>;
 /** The cards that are not on the Command Bar (queue, staff, deliverability, reports, ledger); Managed Move-In is sidebar only (SIDEBAR_ONLY). */
 export function DeskCardGrid({ nav }: { nav: Nav }) {
   return (
-    <section className="dcc" aria-label="Desk areas"><style>{CSS}</style>
+    <section className="dcc" aria-label="Hub areas"><style>{CSS}</style>
       {CARDS.filter((c) => !c.onBar && !VAULT_ONLY.includes(c.id) && !SIDEBAR_ONLY.includes(c.id)).map((c) => (
         <DeskLink key={c.id} to={route(c.id)} nav={nav} className="dcc-card" keys={shortcutLabel(c.id)} badge>
           <p className="dcc-k">{c.label}<Arrow /></p>

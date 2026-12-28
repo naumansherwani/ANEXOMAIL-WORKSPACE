@@ -31,7 +31,7 @@ test("words: reasons, time left, and a closed list of outcomes with a safe defau
   expect(leftWords(7500)).toBe("2 h 05 min left"); expect(leftWords(300)).toBe("5 min left"); expect(leftWords(42)).toBe("42 s left");
   expect(outcomeOf({ outcome: "approved" })).toBe("approved"); expect(outcomeOf({ outcome: 5 })).toBeNull(); expect(outcomeOf(null)).toBeNull();
   for (const w of ["proposed", "approved", "denied", "withdrawn", "same_person", "no_right", "not_active_staff", "no_case", "bad_tenant", "no_tenant", "bad_reason", "bad_note", "already_bound", "already_open", "too_many_open", "expired", "already_decided", "no_proposal", "not_proposer", "bind_refused"]) expect(outcomeWords(w).length).toBeGreaterThan(10);
-  expect(outcomeWords("hacked")).toBe("The Desk did not accept that. Nothing was changed."); expect(outcomeWords(null)).toBe("The Desk did not accept that. Nothing was changed.");
+  expect(outcomeWords("hacked")).toBe("The Hub did not accept that. Nothing was changed."); expect(outcomeWords(null)).toBe("The Hub did not accept that. Nothing was changed.");
   expect(outcomeWords("same_person")).toContain("cannot confirm your own");
 });
 test("a refused (unverified) answer never claims that nothing changed", () => { expect(UNVERIFIED_TEXT).toContain("may or may not"); expect(UNVERIFIED_TEXT.toLowerCase()).not.toContain("nothing was changed"); });

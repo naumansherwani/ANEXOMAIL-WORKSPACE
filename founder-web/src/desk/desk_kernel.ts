@@ -144,8 +144,8 @@ export async function keyCopyFingerprints(text: string): Promise<{ sha256: strin
 /** Plain words for a refused answer (no technology words on screen). */
 export function refusedMessage(code: string): string {
   if (code === "stale_answer") return "Your device clock looks wrong. Set the time automatically and try again.";
-  if (code === "desk_key_changed") return "The Desk's identity changed. Stop and tell the Chairman before signing in.";
-  if (code === "desk_key_unavailable") return "The Desk is not ready on the server yet.";
+  if (code === "desk_key_changed") return "The Hub's identity changed. Stop and tell the Chairman before signing in.";
+  if (code === "desk_key_unavailable") return "The Hub is not ready on the server yet.";
   return "The answer from the server could not be trusted, so it was not shown.";
 }
 

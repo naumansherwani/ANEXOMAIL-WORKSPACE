@@ -42,8 +42,8 @@ export function DeskEscalate({ company: c0 = "", reason: r0 = "other" }: { compa
       const r = await deskCall("POST", "/desk/v1/escalations", body);
       const p = r.status === 200 ? parseCreated(r.json) : null;
       if (p) { setDone(p); setNote(""); setAuditRef(""); if (!p.duplicate) rid.current = newRequestId(); setTick((n) => n + 1); }
-      else setMsg(r.status === 409 ? "The Desk did not accept that. Nothing was sent. Check the note, or you are sending too fast." : "The Desk could not send it. Nothing was sent. Try again in a moment.");
-    } catch { setMsg("The Desk could not send it. Nothing was sent. Try again in a moment."); }
+      else setMsg(r.status === 409 ? "The Hub did not accept that. Nothing was sent. Check the note, or you are sending too fast." : "The Hub could not send it. Nothing was sent. Try again in a moment.");
+    } catch { setMsg("The Hub could not send it. Nothing was sent. Try again in a moment."); }
     setBusy(false);
   }
   return (

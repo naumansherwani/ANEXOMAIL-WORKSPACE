@@ -32,7 +32,7 @@ export function DeskIdentifier({ tenantId, regId, register, number }: { tenantId
   async function call(path: string, b: unknown) {
     setBusy(true); setMsg("");
     try { const r = await deskCall("POST", path, b); const w = outcomeOfIdent(r.json); setMsg(identOutcomeWords(r.status === 200 || r.status === 409 || r.status === 403 ? w : null)); }
-    catch (e) { setMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Desk could not be reached. Look at the list below before you try again."); }
+    catch (e) { setMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Hub could not be reached. Look at the list below before you try again."); }
     setBusy(false); setTick((n) => n + 1);
   }
   const propose = () => { if (!body) { setMsg("Choose the country, register and number above, and a company with Use this company or its ID."); return; } void call("/desk/v1/identifier/propose", body); };

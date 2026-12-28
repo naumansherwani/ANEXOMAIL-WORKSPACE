@@ -38,7 +38,7 @@ export function DeskBindException() {
   async function call(path: string, body: unknown, done: () => void) {
     setBusy(true); setMsg("");
     try { const r = await deskCall("POST", path, body); const w = outcomeOf(r.json); setMsg(outcomeWords(r.status === 200 || r.status === 409 || r.status === 403 ? w : null)); if (r.status === 200) done(); }
-    catch (e) { setMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Desk could not be reached. Look at the list below before you try again."); }
+    catch (e) { setMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Hub could not be reached. Look at the list below before you try again."); }
     setBusy(false); setTick((n) => n + 1);
   }
   const send = () => { const b = buildPropose({ caseRef, tenantId, reason, note }); if (!b) { setMsg(np ?? "Check the case reference and the company ID."); return; } void call("/desk/v1/bind/propose", b, () => { setNote(""); setCaseRef(""); setTenantId(""); }); };

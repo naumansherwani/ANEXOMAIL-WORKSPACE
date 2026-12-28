@@ -88,7 +88,7 @@ function Dashboard() {
     deskCall("GET", "/desk/v1/auth/me").then((r) => {
       if (!live) return;
       if (r.status === 401) { dropSession(); go("/adminlogin"); return; }
-      if (r.status === 200 && isMe(r.json)) setMe(r.json); else setErr("The Desk could not load your account. Try again in a moment.");
+      if (r.status === 200 && isMe(r.json)) setMe(r.json); else setErr("The Hub could not load your account. Try again in a moment.");
     }, (e) => { if (live) setErr(e instanceof DeskRefused ? refusedMessage(e.message) : "Cannot reach the server. Check your connection and try again."); });
     return () => { live = false; };
   }, []);

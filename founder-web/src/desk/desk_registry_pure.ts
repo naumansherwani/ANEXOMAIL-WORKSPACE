@@ -53,10 +53,10 @@ export function checkWords(c: Check | null): string {
   switch (c) {
     case "ok": return "The number has the shape this register uses.";
     case "wrong_shape": return "The number does not have the shape this register uses. Check it against the register.";
-    case "shape_unknown": return "No number shape has been proven for this register yet, so the Desk cannot check the shape. What you typed is used as typed.";
+    case "shape_unknown": return "No number shape has been proven for this register yet, so the Hub cannot check the shape. What you typed is used as typed.";
     case "bad_number": return "That is not a usable number.";
     case "no_register": return "That register is not in the list.";
-    default: return "The Desk could not check this number.";
+    default: return "The Hub could not check this number.";
   }
 }
 
@@ -74,7 +74,7 @@ export function parseLookup(j: unknown): Lookup | null {
   return { state: "found", tenantId: o.tenant_id.toLowerCase(), since: o.since, shapeState: o.shape_state, nameState: o.name_state, tenantName: o.name_state === "ok" ? (o.tenant_name as string) : null };
 }
 export function lookupWords(l: Lookup | null): string {
-  if (l === null) return "The Desk could not verify the answer, so nothing is shown.";
+  if (l === null) return "The Hub could not verify the answer, so nothing is shown.";
   switch (l.state) {
     case "none": return "No company has recorded this number. Nothing is guessed: find the company another way.";
     case "no_right": return "You do not have the right to look up registration numbers.";

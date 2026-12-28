@@ -4,7 +4,7 @@ export const meta: DeskModule = {
   "key": "systems",
   "group": "Anexomail Command OS",
   "label": "Systems",
-  "what": "Is the Desk working? Plain status for every employee, with what to tell customers (Desk-own, not the Founder view)",
+  "what": "Is the Hub working? Plain status for every employee, with what to tell customers (the Hub's own, not the Founder view)",
   "tech": "Rust probes, Postgres",
   "phase": "D7",
   "founderSource": "Systems",

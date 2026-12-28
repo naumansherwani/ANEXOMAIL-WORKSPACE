@@ -5,9 +5,9 @@ import { VAULT_CARD_WHAT } from "./desk_plain_pure";
 export type Track = "summary" | "services" | "alerts" | "lookup"; // "lookup" = not a stream: the page asks one signed customer lookup (D5)
 export type Card = { id: string; key: string; label: string; track: Track | null; phase: string; wired: boolean; onBar: boolean; what: string; waits: string };
 export const CARDS: Card[] = [
-  { id: "alerts", key: "a", label: "Urgent alerts", track: "alerts", phase: "D2", wired: true, onBar: true, what: "Alerts the Desk raised, oldest first", waits: "" },
+  { id: "alerts", key: "a", label: "Urgent alerts", track: "alerts", phase: "D2", wired: true, onBar: true, what: "Alerts the Hub raised, oldest first", waits: "" },
   { id: "services", key: "s", label: "Service health", track: "services", phase: "D3", wired: true, onBar: true, what: "Every probe: state, latency, age", waits: "" },
-  { id: "systems", key: "y", label: "Systems", track: "services", phase: "D7", wired: true, onBar: false, what: "Is the Desk working? Plain status for every employee, with what to tell customers", waits: "" },
+  { id: "systems", key: "y", label: "Systems", track: "services", phase: "D7", wired: true, onBar: false, what: "Is the Hub working? Plain status for every employee, with what to tell customers", waits: "" },
   { id: "sla", key: "l", label: "Live SLA clock", track: "lookup", phase: "D6", wired: true, onBar: true, what: "Cases about to breach their first-answer target", waits: "" },
   { id: "plans", key: "p", label: "Plans and prices", track: "lookup", phase: "D5", wired: true, onBar: true, what: "Look up one company: plan, real features, usage and service state", waits: "" },
   { id: "customers", key: "8", label: "Customers and plans", track: "lookup", phase: "1m-4", wired: true, onBar: false, what: "How many companies, on which plan, in which service state, and which ones need attention", waits: "" },
@@ -106,7 +106,7 @@ export function actMessage(status: number): { ok: boolean; text: string } {
   if (status === 422) return { ok: false, text: "Not possible in the alert's current state (someone may have changed it)." };
   if (status === 401) return { ok: false, text: "Your session ended. Sign in again." };
   if (status === 0) return { ok: false, text: "Cannot reach the server." };
-  return { ok: false, text: "The Desk could not do this. Try again in a moment." };
+  return { ok: false, text: "The Hub could not do this. Try again in a moment." };
 }
 
 /** KEYBOARD SHORTCUTS. His 22 Nov 2026 07:33 word: shortcuts for employees, shown when the cursor is on a card. His 08:04 word: show them like Claude does (a quiet inline hint, no white popup) in Ctrl/Shift style.

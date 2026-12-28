@@ -72,10 +72,10 @@ export function outcomeWords(w: string | null): string {
     case "already_decided": return "This proposal was already decided.";
     case "no_proposal": return "That proposal no longer exists.";
     case "not_proposer": return "Only the person who proposed it can take it back.";
-    case "bind_refused": return "The Desk could not tie the case to that company (for example it was bound in the meantime). Nothing was changed.";
-    default: return "The Desk did not accept that. Nothing was changed.";
+    case "bind_refused": return "The Hub could not tie the case to that company (for example it was bound in the meantime). Nothing was changed.";
+    default: return "The Hub did not accept that. Nothing was changed.";
   }
 }
 
 /** Rust WASM boundary (acceptance 8): when the kernel refuses an answer, the screen does NOT claim "nothing changed" (the server may have acted); it says so and asks the person to look at the list. Final authority = server + database. */
-export const UNVERIFIED_TEXT = "The answer from the Desk could not be verified, so it is not shown. The request may or may not have gone through: look at the list below before you try again.";
+export const UNVERIFIED_TEXT = "The answer from the Hub could not be verified, so it is not shown. The request may or may not have gone through: look at the list below before you try again.";

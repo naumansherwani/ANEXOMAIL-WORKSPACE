@@ -52,7 +52,7 @@ export function refusalWords(j: unknown): string {
   const e = j !== null && typeof j === "object" ? (j as Record<string, unknown>).error : null;
   return e === "not_bound"
     ? "This case is not tied to a customer company yet, so nothing can be asked. The company has to be confirmed first (a verified domain, or two staff for an exception)."
-    : "The Desk did not accept that request. Content of a restricted case never opens, and you can have 5 requests waiting.";
+    : "The Hub did not accept that request. Content of a restricted case never opens, and you can have 5 requests waiting.";
 }
 
 /** AD31 / T3: the closed verdict words of the company pickup, in plain words for staff. A word we do not know is shown as waiting (fail closed). */

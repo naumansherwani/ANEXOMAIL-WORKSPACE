@@ -4,7 +4,7 @@ export const meta: DeskModule = {
   "key": "alerts",
   "group": "Anexomail Command OS",
   "label": "Alerts",
-  "what": "Circuit-breaker freezes, SLA breaches, key events (Desk's own bridge, never the Founder Bridge)",
+  "what": "Circuit-breaker freezes, SLA breaches, key events (the Hub's own bridge, never the Founder Bridge)",
   "tech": "Postgres fadm_alert, Rust",
   "phase": "ON11",
   "founderSource": null,

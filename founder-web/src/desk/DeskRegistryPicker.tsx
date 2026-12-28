@@ -12,7 +12,7 @@ export function DeskRegistryPicker({ onCompany, onSelect }: { onCompany: (tenant
   const [countries, setCountries] = useState<Country[] | null>(null), [bad, setBad] = useState(false);
   const [country, setCountry] = useState(""), [registers, setRegisters] = useState<Register[] | null>(null), [regId, setRegId] = useState<number | null>(null), [num, setNum] = useState("");
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), [found, setFound] = useState<Lookup | null>(null);
-  const fail = (e: unknown) => setMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Desk could not be reached. Try again.");
+  const fail = (e: unknown) => setMsg(e instanceof DeskRefused ? UNVERIFIED_TEXT : "The Hub could not be reached. Try again.");
   useEffect(() => {
     let live = true;
     deskCall("POST", "/desk/v1/registry/countries", {}).then((r) => { if (!live) return; const c = r.status === 200 ? parseCountries(r.json) : null; if (c) { setCountries(c); setBad(false); } else setBad(true); }).catch(() => { if (live) setBad(true); });
@@ -47,7 +47,7 @@ export function DeskRegistryPicker({ onCompany, onSelect }: { onCompany: (tenant
           <label>Registration number <input value={num} maxLength={NUMBER_MAX} onChange={(e) => setNum(e.target.value)} autoComplete="off" spellCheck={false} inputMode="text" /></label>
         </div>
         <p style={{ margin: "10px 0 0" }}><small>{bannedNote()}</small></p>
-        {chosen && <p style={{ margin: "8px 0 0" }}><small>{chosen.authority || chosen.name}{chosen.website ? ` · ${chosen.website}` : ""}{chosen.shapeKnown ? "" : " · No number shape has been proven for this register, so the Desk cannot check the shape."}</small></p>}
+        {chosen && <p style={{ margin: "8px 0 0" }}><small>{chosen.authority || chosen.name}{chosen.website ? ` · ${chosen.website}` : ""}{chosen.shapeKnown ? "" : " · No number shape has been proven for this register, so the Hub cannot check the shape."}</small></p>}
         <div className="dbx-act" style={{ marginTop: 12 }}>
           <button type="button" className="dbx-btn" disabled={busy || !body} onClick={check}>Check the shape</button>
           <button type="button" className="dbx-btn" disabled={busy || !body} onClick={find}>Find the company</button>

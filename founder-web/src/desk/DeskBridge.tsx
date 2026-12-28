@@ -60,7 +60,7 @@ export function DeskBridge({ role = "", nav }: { role?: string; nav?: Nav }) {
         {s && <span className="dbr-pill" data-t={s.open ? "ok" : "plain"}>{s.open ? BRIDGE.on : <><span className="dsk-hollow" aria-hidden="true" />{BRIDGE.off}</>}</span>}
         <p>{BRIDGE.subline}</p></div>
       <div className="dbr-tabs" role="tablist">{tabs.map((t) => <button key={t.id} type="button" role="tab" className="dbr-tab" aria-selected={cur === t.id} onClick={() => { setTab(t.id); setSel(null); }}>{t.label}{t.id === "escalations" && s ? ` ${s.cases.length}` : ""}</button>)}</div>
-      {bad && <p role="alert" className="dbr-box">{UNAVAILABLE}. The Desk could not give a verified answer, so nothing is shown.</p>}
+      {bad && <p role="alert" className="dbr-box">{UNAVAILABLE}. The Hub could not give a verified answer, so nothing is shown.</p>}
       {!s && !bad && <p role="status">Loading…</p>}
       {s && cur === "overview" && <Overview s={s} av={av} now={now} admin={admin} />}
       {s && (cur === "overview" || cur === "escalations") && <Cases s={s} now={now} filter={filter} setFilter={setFilter} q={q} setQ={setQ} sel={sel} setSel={setSel} nav={nav} />}
@@ -105,7 +105,7 @@ function CheckBox() {
   return <section className="dbr-box dbr-chk"><h3>{BRIDGE.recordsTitle}</h3>
     <p style={{ margin: "0 0 10px" }}>{BRIDGE.recordsLine}</p>
     <button type="button" className="dbr-btn" disabled={busy} onClick={() => void run()}>{busy ? "Checking…" : "Check records"}</button>
-    {bad && <p role="alert" className="dbr-note">{UNAVAILABLE}. The Desk could not give a verified answer.</p>}
+    {bad && <p role="alert" className="dbr-note">{UNAVAILABLE}. The Hub could not give a verified answer.</p>}
     {v && <div role="status"><p style={{ margin: "10px 0 0" }}><span className="dbr-pill" data-t={v.result === "ok" ? "ok" : "bad"}>{v.result === "ok" ? "✓ Verified" : "Broken"}</span> {checkWords(v)}</p>
       <ul>{v.parts.map((p) => <li key={p.id}><span className="dbr-dot" data-t={p.ok ? "" : "bad"} aria-hidden="true" />{p.ok ? <span aria-hidden="true">✓ </span> : <span aria-hidden="true">✗ </span>}{p.label}: <b>{p.ok ? "matches" : "does not match"}</b>{p.rows ? <small style={{ color: "var(--mute)" }}> ({p.rows} record{p.rows === 1 ? "" : "s"})</small> : null}</li>)}</ul>
       <p className="dbr-note" style={{ margin: 0 }}>Checked {new Date(v.checkedAtMs).toLocaleTimeString()}.</p></div>}</section>;
