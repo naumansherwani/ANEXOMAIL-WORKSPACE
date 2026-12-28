@@ -635,6 +635,34 @@ try:
         warn("OLD ROAD RATCHET", f"old-server paths fell {_obase} -> {_onow}: lower awam_old_road_paths in docs/claude/TECH-RATCHET.json")
 except (OSError, KeyError, ValueError) as _e:
     fail("PACKAGE TABLE ROAD", f"the package table or the ratchet could not be read: {_e}")
+# K11.3 OLD ROAD CENSUS (his 28 Dec 2026 06:45 word: CHECK LIST GATES KO DO ... KABHI BHI TOOTAY NAHI): every old place is one census row;
+# the census total equals the footer count and no kind may rise above its baseline. The checklist and his words must stay.
+try:
+    import importlib.util as _ilu3, io as _io3, contextlib as _cl3
+    _k3sp = _ilu3.spec_from_file_location("k113", "docs/cursor-work/server/k113-census.py")
+    _k3 = _ilu3.module_from_spec(_k3sp)
+    with _cl3.redirect_stdout(_io3.StringIO()):
+        _k3sp.loader.exec_module(_k3)
+    _k3now = _k3.out
+    _k3base = json.load(open("docs/claude/state/K11-3-BASE.json"))
+    _k3ft = _ilu3.spec_from_file_location("ftk3", "docs/cursor-work/server/footer-truth.py"); _k3f = _ilu3.module_from_spec(_k3ft); _k3ft.loader.exec_module(_k3f)
+    _k3road = _k3f.measure()["old_road_awam"]
+    if _k3now["total"] != _k3road:
+        fail("K11.3 OLD ROAD CENSUS", f"the census counts {_k3now['total']} old places but the footer counts {_k3road}: every old place must be one census row")
+    for _kk, _kv in _k3now["by_kind"].items():
+        if _kv > _k3base["by_kind"].get(_kk, 0):
+            fail("K11.3 OLD ROAD CENSUS", f"old places of kind {_kk} rose {_k3base['by_kind'].get(_kk, 0)} -> {_kv}: K11.3 counts only go down")
+    if _k3now["total"] < _k3base["total"]:
+        warn("K11.3 OLD ROAD CENSUS", f"old places fell {_k3base['total']} -> {_k3now['total']}: write the new baseline with k113-census.py --write and lower docs/claude/state/K11-3-BASE.json")
+    _k3cl = open("docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md", errors="ignore").read()
+    if "YEH KAAM AESAY KERNA HAI JAISE TUM EK HACKER HO" not in _k3cl or any(f"| K3-{_i} |" not in _k3cl for _i in range(1, 12)):
+        fail("K11.3 OLD ROAD CENSUS", "the K11.3 checklist lost his 06:45 words or one of its lines K3-1..K3-11")
+    for _rec in ("docs/claude/RESUME-POINT.md",):
+        _rt = open(_rec, errors="ignore").read()[:6000]
+        if "K11.3" in _rt and "K11.3 = GREEN" in _rt and _k3now["total"] > 0:
+            fail("K11.3 OLD ROAD CENSUS", f"{_rec} calls K11.3 GREEN while {_k3now['total']} old places are open")
+except (OSError, KeyError, ValueError, AttributeError) as _e:
+    fail("K11.3 OLD ROAD CENSUS", f"the K11.3 census could not be read: {_e}")
 # P SERIES FORMAT (his 24 Dec 2026 22:13 word, STANDING): the one P series table keeps its six columns and P1..P12, and the law names it.
 _pst_file = "docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md"
 _pst_head = "| Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai (detail) | Loophole aur hone wala kaam |"
@@ -1332,7 +1360,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["K11.3 OLD ROAD CENSUS", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

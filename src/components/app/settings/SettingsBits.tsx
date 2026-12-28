@@ -48,7 +48,7 @@ export function SettingsScope({
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint={`/api/settings/${scope}`}
+            endpoint="settings.list"
             skeleton={<StatSkeleton rows={6} />}
           >
             {(d) => (
@@ -153,7 +153,7 @@ export function SettingRow({ setting }: { setting: Setting }) {
       </div>
 
       {open === "explain" && (
-        <Drawer endpoint="/api/settings/explain" q={explain}>
+        <Drawer endpoint="settings.explain" q={explain}>
           {(e) => (
             <>
               <p className="text-[12px] text-foreground">{e.plain}</p>
@@ -165,7 +165,7 @@ export function SettingRow({ setting }: { setting: Setting }) {
       )}
 
       {open === "blast" && (
-        <Drawer endpoint="/api/settings/blast-radius" q={blast}>
+        <Drawer endpoint="settings.blastRadius" q={blast}>
           {(b) => (
             <>
               <p className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
@@ -190,7 +190,7 @@ export function SettingRow({ setting }: { setting: Setting }) {
       )}
 
       {open === "history" && (
-        <Drawer endpoint="/api/settings/history" q={history}>
+        <Drawer endpoint="settings.history" q={history}>
           {(h) =>
             h.versions.length === 0 ? (
               <p className="ax-caption text-muted-foreground">No change recorded yet.</p>

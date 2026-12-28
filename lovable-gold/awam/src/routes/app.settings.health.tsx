@@ -48,7 +48,7 @@ function SettingsHealth() {
                 error: drift.error ?? null,
                 refetch: () => void drift.refetch(),
               }}
-              endpoint="/api/settings/drift"
+              endpoint="settings.drift"
               skeleton={<StatSkeleton rows={4} />}
             >
               {(d) => (
@@ -95,7 +95,7 @@ function SettingsHealth() {
                 error: scheduled.error ?? null,
                 refetch: () => void scheduled.refetch(),
               }}
-              endpoint="/api/settings/scheduled"
+              endpoint="settings.scheduled"
               skeleton={<StatSkeleton rows={3} />}
             >
               {(d) =>

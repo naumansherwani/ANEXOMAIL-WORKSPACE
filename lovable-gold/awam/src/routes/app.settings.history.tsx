@@ -49,7 +49,7 @@ function TimeMachine() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/settings/history"
+            endpoint="settings.history"
             skeleton={<StatSkeleton rows={6} />}
           >
             {(d) =>

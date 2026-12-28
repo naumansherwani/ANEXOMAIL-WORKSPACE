@@ -15,8 +15,10 @@ describe("Lovable two-factor setting superseded, settings on Rust only", () => {
   });
   test("the awam settings screen asks only the Rust doors (no Bun road)", () => {
     const s = read("src/lib/settings.ts");
-    expect(s).toContain("const get = <T>(procedure: string, _path: string, input?: unknown) => rpc<T>(procedure, input);");
-    expect(s).toContain("const post = <T>(procedure: string, _path: string, body: unknown) => rpc<T>(procedure, body);");
+    // K11.3 (28 Dec 2026): stricter, the old path is not even written any more.
+    expect(s).toContain("const get = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);");
+    expect(s).toContain("const post = <T>(procedure: string, body: unknown) => rpc<T>(procedure, body);");
+    expect(s).not.toContain("/api/settings");
     expect(read("server/index.ts")).toContain('app.use("/api/settings", (_req, res) => { res.status(410)');
   });
   test("no awam screen offers a second factor setting", () => {
