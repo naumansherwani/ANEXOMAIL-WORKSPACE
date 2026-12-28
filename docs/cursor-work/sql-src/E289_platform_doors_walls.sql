@@ -40,7 +40,11 @@ begin
   for i in 1..30 loop
     begin execute p; return;
     exception when others then
-      if sqlerrm not like '%tuple concurrently updated%' or i = 30 then raise; end if;
+      -- a passing catalog race, a deadlock or a lock wait with a live session is tried again; any other refusal is raised at once with its own words
+      if (sqlerrm not like '%tuple concurrently updated%' and sqlstate not in ('40P01', '55P03')) or i = 30 then
+        -- one line that names the statement AND the refusal, so the last lines of any runner show the real cause (28 Dec: the cause was cut off)
+        raise exception 'E289 step refused: % -- because: % (sqlstate %)', left(p, 160), sqlerrm, sqlstate using errcode = sqlstate;
+      end if;
       perform pg_sleep(0.2 + random() * 0.3);
     end;
   end loop;
@@ -104,7 +108,8 @@ on conflict do nothing;
 -- the register and the lists change only during this install (walls ENABLE ALWAYS, so replica mode does not pass them)
 create or replace function public.platform_register_wall289() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin
-  if coalesce(current_setting('anexo.e289_install', true), '') = 'on' then
+  -- the switch alone is never enough: any session can set a switch, only the owner of the table can be the install (28 Dec hacker run, S8)
+  if coalesce(current_setting('anexo.e289_install', true), '') = 'on' and pg_has_role(current_user, (select c.relowner from pg_class c where c.oid = tg_relid), 'MEMBER') then
     return case when tg_op = 'DELETE' then old else new end;
   end if;
   raise exception 'E289: the platform register changes only through its install' using errcode = 'P0E89';
@@ -400,7 +405,8 @@ begin
   if exists (select 1 from public.admin_health_runs r where r.user_id = _user and r.key = _key and r.created_at > clock_timestamp() - interval '10 seconds') then
     return jsonb_build_object('ok', false, 'why', 'too_soon');
   end if;
-  insert into public.admin_health_runs (user_id, key, action, outcome, after_state, proof) values (_user, _key, 'check', _outcome, _state, coalesce(_proof, '{}'::jsonb)) returning id into id_;
+  -- the line carries its own clock time: inside a long transaction now() is the start of the transaction, so the ten second brake would never see it (Supabase editor, 28 Dec)
+  insert into public.admin_health_runs (user_id, key, action, outcome, after_state, proof, created_at) values (_user, _key, 'check', _outcome, _state, coalesce(_proof, '{}'::jsonb), clock_timestamp()) returning id into id_;
   return jsonb_build_object('ok', true, 'id', id_);
 end $$;
 
@@ -519,7 +525,9 @@ create or replace function public.platform_installs_wall289() returns trigger la
 declare p public.platform_installs289;
 begin
   if tg_op <> 'INSERT' then raise exception 'E289: an install line never changes' using errcode = 'P0E89'; end if;
-  if coalesce(current_setting('anexo.e289_install', true), '') <> 'on' then raise exception 'E289: an install line is written only by the install' using errcode = 'P0E89'; end if;
+  if coalesce(current_setting('anexo.e289_install', true), '') <> 'on' or not pg_has_role(current_user, (select c.relowner from pg_class c where c.oid = tg_relid), 'MEMBER') then
+    raise exception 'E289: an install line is written only by the install' using errcode = 'P0E89';
+  end if;
   select * into p from public.platform_installs289 order by seq desc limit 1;
   if new.seq <> coalesce(p.seq, 0) + 1 or new.prev256 <> coalesce(p.line256, repeat('0', 64)) or new.prev512 <> coalesce(p.line512, repeat('0', 128))
      or new.line256 <> encode(sha256(convert_to(public.platform_install_text289(new), 'UTF8')), 'hex')
@@ -594,7 +602,7 @@ begin
       what := 'empty_wall_off:' || t.tbl; return next;
     end if;
   end loop;
-  if to_regclass('public.admin_diagnostic_runs') is not null and not exists (select 1 from pg_trigger g where g.tgrelid = 'public.admin_diagnostic_runs'::regclass and g.tgname = 'platform_run_wall289' and g.tgenabled = 'A') then
+  if to_regclass('public.admin_diagnostic_runs') is not null and not exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.admin_diagnostic_runs') and g.tgname = 'platform_run_wall289' and g.tgenabled = 'A') then
     what := 'run_wall_off'; return next;
   end if;
   if not exists (select 1 from pg_trigger g where g.tgrelid = 'public.admin_proof_chain289'::regclass and g.tgname = 'admin_proof_chain_wall289' and g.tgenabled = 'A') then
@@ -605,6 +613,11 @@ begin
   end if;
   if not (public.platform_installs_verify289() ->> 'ok')::boolean then what := 'install_record_broken'; return next; end if;
   foreach r in array array['platform_tables289','platform_lists289','admin_proof_chain289','platform_installs289'] loop
+    if exists (select 1 from pg_roles where rolname = 'service_role')
+       and (has_table_privilege('service_role', 'public.' || r, 'UPDATE') or has_table_privilege('service_role', 'public.' || r, 'DELETE') or has_table_privilege('service_role', 'public.' || r, 'TRUNCATE')
+            or (r <> 'admin_proof_chain289' and has_table_privilege('service_role', 'public.' || r, 'INSERT'))) then
+      what := 'service_write:' || r; return next;
+    end if;
     if not (select c.relforcerowsecurity from pg_class c where c.oid = ('public.' || r)::regclass) then what := 'rls_not_forced:' || r; return next; end if;
     if has_table_privilege('authenticated', 'public.' || r, 'SELECT') or has_table_privilege('anon', 'public.' || r, 'SELECT') then what := 'client_read:' || r; return next; end if;
   end loop;
@@ -684,6 +697,10 @@ do $p$ declare fn record; begin
     perform pg_temp.e289_ddl(format('grant execute on function %s to service_role', fn.sig));
   end loop;
   perform pg_temp.e289_ddl('revoke all on public.platform_tables289, public.platform_lists289, public.admin_proof_chain289, public.platform_installs289 from public, anon, authenticated');
+  -- Supabase default privileges give the service role ALL on every new table; only the rights below stay (28 Dec hacker run, S8)
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    perform pg_temp.e289_ddl('revoke all on public.platform_tables289, public.platform_lists289, public.admin_proof_chain289, public.platform_installs289 from service_role');
+  end if;
   perform pg_temp.e289_ddl('grant select on public.platform_installs289 to service_role');
   perform pg_temp.e289_ddl('grant select on public.platform_tables289, public.platform_lists289, public.admin_proof_chain289 to service_role');
   perform pg_temp.e289_ddl('grant insert on public.admin_proof_chain289 to service_role');
@@ -718,6 +735,11 @@ begin
     perform pg_temp.e289_ok((select count(*) from public.platform_lists289 where list = 'check_key') = 10, 'parity: the ten checks of the engine'); facts := facts + 1;
     perform pg_temp.e289_ok((select count(*) from public.platform_lists289 where list = 'fault_kind') = 6, 'parity: the six fault kinds of the engine'); facts := facts + 1;
     perform pg_temp.e289_ok(not exists (select 1 from public.platform_drift289() where what like 'client_%' or what like 'stranger_%'), 'no client right is left'); facts := facts + 1;
+    perform pg_temp.e289_ok(not exists (select 1 from public.platform_drift289() where what like 'service_write:%'), 'the service role only reads the register and only adds proof lines'); facts := facts + 1;
+    if exists (select 1 from pg_roles where rolname = 'service_role') then
+      perform pg_temp.e289_no('do $x$ begin perform set_config(''anexo.e289_install'', ''on'', true); execute ''set local role service_role''; delete from public.platform_lists289 where list = ''check_key''; end $x$', 'the service key forging the install switch on the register');
+      perform pg_temp.e289_no('do $x$ begin execute ''set local role service_role''; update public.admin_proof_chain289 set passed = passed + 1; end $x$', 'the service key changing a proof line');
+    end if;
     perform pg_temp.e289_ok(not exists (select 1 from public.platform_drift289() where what like 'rls_%' or what like '%wall_off%'), 'every wall stands and row level security is forced'); facts := facts + 1;
     -- refusals on the register
     perform pg_temp.e289_no('do $x$ begin perform set_config(''anexo.e289_install'', '''', true); delete from public.platform_lists289 where list = ''check_key''; end $x$', 'a check taken off the closed list');

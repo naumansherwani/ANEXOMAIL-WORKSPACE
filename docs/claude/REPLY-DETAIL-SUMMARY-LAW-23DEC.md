@@ -136,3 +136,15 @@ His words: "LOVABLE KE CODES KO JO ADVANCE FEATURES KO INTACT RAKH KE MAZEED KAI
 
 ## LOVABLE FEATURES AND LOOPHOLES, WHAT THE WORDS MEAN (his 28 Dec 2026 10:50 word, STANDING)
 His words: the LOVABLE FEATURES line names the REAL features the Lovable code had, set against the advanced code, and says which Lovable idea was good and kept; a normal thing (a button, a list) is never called a Lovable feature ("GATES KO BATAO YEH MISTAKE HAI"). The LOOPHOLES line names hidden faults of the earlier code that could ruin the website or let a hacker in, said simply: "pehle yeh masla tha, ab yeh theek hai". A line that only counts changes, or calls ordinary work a loophole, is wrong.
+
+## REPO = SERVER MATCH LINE IN EVERY INSTALL LIST (his 28 Dec 2026 12:39 word, STANDING)
+
+His words: "repo main aur server main difference wali command bhi send kerna hai commit main takay pata lagay ke repo aur server samne chal rahay hain yeh zarur send kerna hai her command main yeh qanoon hai gates ko update do yeh qanoon ki"
+
+Every reply that carries install lines ends them with one more named line, always the last one, read only:
+
+Repo aur server ka farq (sirf dekhta hai):
+git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/repo-server-match.sh)
+
+It changes nothing. It says SAME or DIFFERENT for the web files, the old Bun brain, the Rust engine, the awam edge, the org witness and the awam SQL,
+and ends with MATCH: ALL SAME or how many parts differ. A reply with nothing to install still gives this one line, so he always sees whether repo and server match.

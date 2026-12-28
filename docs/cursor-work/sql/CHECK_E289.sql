@@ -3,6 +3,7 @@
 select 'E289 the register holds the 22 platform tables' as check, case when (select count(*) from public.platform_tables289) = 22 then 'OK' else 'FAIL' end as result
 union all select 'E289 parity: the closed lists equal the engine (6 kinds, 4 triggers, 10 checks, 4 results)', case when not exists (select 1 from public.platform_drift289() where what like 'parity:%') then 'OK' else 'FAIL' end
 union all select 'E289 no browser role may write a platform table', case when not exists (select 1 from public.platform_drift289() where what like 'client_write:%') then 'OK' else 'FAIL' end
+union all select 'E289 the service key only reads the register and only adds proof lines', case when not exists (select 1 from public.platform_drift289() where what like 'service_write:%') then 'OK' else 'FAIL' end
 union all select 'E289 a stranger reads no platform table', case when not exists (select 1 from public.platform_drift289() where what like 'stranger_read:%' or what like 'client_read:%') then 'OK' else 'FAIL' end
 union all select 'E289 no stranger or customer may run the old fault or speed functions', case when not exists (select 1 from public.platform_drift289() where what like 'client_can_run:%') then 'OK' else 'FAIL' end
 union all select 'E289 row level security is forced and the restrictive policies stand', case when not exists (select 1 from public.platform_drift289() where what like 'rls_%' or what like 'restrictive_%') then 'OK' else 'FAIL' end

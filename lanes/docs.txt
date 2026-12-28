@@ -390,6 +390,7 @@ docs/claude/KP3-CODE-MAP-14NOV.md
 docs/claude/LIVEWIRE-F6-GREEN-SUMMARY-04DEC.md
 docs/claude/LOOP-AFTER-COMMIT-BANNED-LAW-22NOV.md
 docs/claude/LOVABLE-BUN-MIGRATION-PLAN-03NOV.md
+docs/claude/LOVABLE-GOLD-CONVERTED-LAW-28DEC.md
 docs/claude/LV13-HUB-KEY-COPY-CARD-CHECKLIST-25DEC.md
 docs/claude/M1-BL-AWAMMOVEIN-FEATURE-CHECKLIST-21DEC.md
 docs/claude/M2-BL-AWAMMOVEIN-FEATURE-CHECKLIST-21DEC.md
@@ -493,6 +494,7 @@ docs/claude/SIDEBAR-LIGHT-PRESERVE-08DEC.md
 docs/claude/SIGNUP-SECURITY-MILITARY-GRADE-02NOV.md
 docs/claude/SMOOTH-BL-29CC1-FEATURE-CHECKLIST-04DEC.md
 docs/claude/SQL-ORDER-E1-E160.md
+docs/claude/SQL-SANDBOX-TWICE-LAW-28DEC.md
 docs/claude/SQL-SCHEMA-FIRST-LAW-20NOV.md
 docs/claude/SQL-SUPER-ADVANCE-LAW-12DEC.md
 docs/claude/SQL-WORLD-CLASS-LAW-23NOV.md
@@ -1317,6 +1319,7 @@ docs/claude/state/00-FOUNDER-TECH-RULE.md
 docs/claude/state/AI-MOVED-PATHS.json
 docs/claude/state/CADDY-REAL-VALIDATE.json
 docs/claude/state/CHECKLIST-GREEN.json
+docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/HUB-DASHBOARD-CARDS.json
 docs/claude/state/K11-1-ATT-IDS.json
@@ -1327,6 +1330,7 @@ docs/claude/state/K11-3-BASE.json
 docs/claude/state/K11-3-C-LIST.json
 docs/claude/state/K11-3-OLD-ROAD.json
 docs/claude/state/K113D-ATTACK-RECEIPT.txt
+docs/claude/state/LOVABLE-GOLD-CONVERTED.json
 docs/claude/state/LV13-BENCH-IDS.json
 docs/claude/state/LV13-DEMO-V2-LINES.json
 docs/claude/state/LV13-FOOTER-CODE.json

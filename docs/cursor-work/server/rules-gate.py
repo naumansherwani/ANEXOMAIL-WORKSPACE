@@ -1464,7 +1464,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -1708,6 +1708,41 @@ for _sf in _chg:
     _ck = os.path.join(os.path.dirname(_sf), "checks", _nm + "-check.sql")
     if os.path.exists(_ck) and open(_ck, errors="ignore").read().upper().count("SELECT '") < 8:
         fail("SQL TEST QUALITY", f"{_ck}: the CHECK file has fewer than 8 rows")
+
+# SQL SANDBOX TWICE (his 28 Dec 2026 12:11 word, after E289 stopped on his Supabase editor at the selftest: "KAM SE KAM TUM 2BAR SQL RUN KERO GAY
+# SANDBOX MAIN"): every ADDED or CHANGED awam E-file from E289 on needs a receipt for its exact bytes in docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt,
+# written only by docs/cursor-work/server/sql-sandbox-twice.sh after: the server way twice, the Supabase editor way once (one transaction that started
+# 11 seconds earlier) and every CHECK row OK, on every template. A later edit makes the receipt stale. The law file must stay.
+_ers = "docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt"
+_erst = open(_ers, errors="ignore").read() if os.path.exists(_ers) else ""
+_esl = "docs/claude/SQL-SANDBOX-TWICE-LAW-28DEC.md"
+if not os.path.exists("docs/cursor-work/server/sql-sandbox-twice.sh") or not os.path.exists(_esl) or "KAM SE KAM TUM 2BAR SQL RUN KERO GAY" not in open(_esl, errors="ignore").read():
+    fail("SQL SANDBOX TWICE", "the law file docs/claude/SQL-SANDBOX-TWICE-LAW-28DEC.md (with his 12:11 words) and docs/cursor-work/server/sql-sandbox-twice.sh must both exist")
+for _ef in [f for f in sh("git", "diff", "--cached", "--name-only", "--diff-filter=AM").splitlines() if re.search(r"^docs/cursor-work/sql/E(\d+)_[^/]*\.sql$", f)]:
+    _en = int(re.search(r"/E(\d+)_", _ef).group(1))
+    if _en < 289 or not os.path.exists(_ef):
+        continue
+    _esha = hashlib.sha256(open(_ef, "rb").read()).hexdigest()
+    if not re.search(rf"^E{_en} {_esha} server=2x editor=1x check=OK ", _erst, re.M):
+        fail("SQL SANDBOX TWICE", f"{_ef}: no sandbox receipt for THIS content. Run: bash docs/cursor-work/server/sql-sandbox-twice.sh E{_en}  (server way twice + Supabase editor way + every CHECK row OK; a later edit makes it stale)")
+    if not os.path.exists(f"docs/cursor-work/sql/CHECK_E{_en}.sql"):
+        fail("SQL SANDBOX TWICE", f"{_ef}: no CHECK_E{_en}.sql, so the sandbox could not prove it")
+
+# LOVABLE GOLD CONVERTED (his 28 Dec 2026 12:11 word): beside the frozen gold copies, one register says which of them already run on the footer technology.
+# It is measured from the code, never written by hand; a stale register (a file called converted while its old road is back) stops the commit.
+_lgl = "docs/claude/LOVABLE-GOLD-CONVERTED-LAW-28DEC.md"
+if not os.path.exists(_lgl) or "FIXATION KE SAATH HOGAYE HAIN" not in open(_lgl, errors="ignore").read():
+    fail("LOVABLE GOLD CONVERTED", "the law file docs/claude/LOVABLE-GOLD-CONVERTED-LAW-28DEC.md with his 12:11 words must stay")
+_lgc = subprocess.run([sys.executable, "docs/cursor-work/server/lovable-converted.py", "--check"], capture_output=True, text=True)
+if _lgc.returncode != 0:
+    fail("LOVABLE GOLD CONVERTED", "lovable-gold/CONVERTED.md or docs/claude/state/LOVABLE-GOLD-CONVERTED.json is stale: run python3 docs/cursor-work/server/lovable-converted.py --write (" + (_lgc.stdout + _lgc.stderr).strip()[-200:] + ")")
+
+# REPO = SERVER MATCH LINE (his 28 Dec 2026 12:39 word): every install list ends with the read-only repo-server-match line; the script, the law and the reminder stay.
+_rsm = open("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md", errors="ignore").read()
+if (not os.path.exists("docs/cursor-work/server/repo-server-match.sh") or "REPO = SERVER MATCH LINE IN EVERY INSTALL LIST" not in _rsm
+        or "repo-server-match.sh" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read()
+        or "MATCH: ALL SAME" not in open("docs/cursor-work/server/repo-server-match.sh", errors="ignore").read()):
+    fail("REPO SERVER MATCH LINE", "his 12:39 law: docs/cursor-work/server/repo-server-match.sh, its section in REPLY-DETAIL-SUMMARY-LAW-23DEC.md and the autoref reminder must stay")
 
 # GATE AUTHORITY (his 24 Nov 2026 09:29 PKT): the law that the gate is the final authority must sit on top of CLAUDE.md, the three blueprints, both WORKING-NOW files and exist as a law file; a missing marker stops every commit.
 for _gf in ["CLAUDE.md", "docs/claude/BLUEPRINT-ABC-01NOV.md", "docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md", "docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/state/WORKING-NOW.md", "docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md", "docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md"]:

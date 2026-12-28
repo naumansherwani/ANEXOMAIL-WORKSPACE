@@ -67,13 +67,19 @@ for n in "$@"; do
       # 24 Dec 2026: "tuple concurrently updated" is a passing race on a catalog row (another session touched the same grant or function
       # at that moment), never a fault of the SQL; every E-file is idempotent by law, so the SAME file runs once more after a short wait.
       for try in 2 3; do
-        if [ $prc -ne 0 ] && echo "$out" | grep -q 'tuple concurrently updated'; then
-          echo "   (catalog race: tuple concurrently updated -- same file once more, try $try)"; sleep 3
+        if [ $prc -ne 0 ] && echo "$out" | grep -qE 'tuple concurrently updated|deadlock detected|lock timeout'; then
+          echo "   (catalog race or deadlock with a live session -- same file once more, try $try)"; sleep 3
           out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
         fi
       done
       echo "$out" | grep -v '^NOTICE\|^psql:.*NOTICE' | tail -12
-      if [ $prc -ne 0 ]; then echo "!! $n FAIL (exit $prc) — yahin ruk gaya, baqi nahi chali. Upar ka output Claude ko bhejein."; exit 1; fi
+      if [ $prc -ne 0 ]; then
+        # 28 Dec 2026: the real cause sat above the last 12 lines (a long CONTEXT) and was cut off; it is now repeated at the very end,
+        # one line each: the ERROR, its DETAIL and HINT, and the function that refused (at RAISE)
+        echo "== ASAL GHALTI (yeh lines Claude ko bhejein):"
+        echo "$out" | grep -E '(ERROR|DETAIL|HINT):|at RAISE' | grep -v 'pg_temp_[0-9]*\.e[0-9]*_ok' | head -6 | cut -c1-400
+        echo "!! $n FAIL (exit $prc) — yahin ruk gaya, baqi nahi chali. Upar ka output Claude ko bhejein."; exit 1
+      fi
       printf '%s\t%s\t%s\n' "$n" "$sha" "$(date -u +%FT%TZ)" >>"$LEDGER"
       APPLIED="$APPLIED $n"
       echo "   OK — ledger mein likh diya"

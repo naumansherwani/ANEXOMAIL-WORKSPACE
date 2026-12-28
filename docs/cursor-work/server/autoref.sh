@@ -34,3 +34,4 @@ case "${1:-}" in
   --remind) refresh; remind ;;
   *) refresh force; echo "refreshed $F" ;;
 esac
+echo "REPO = SERVER MATCH LINE (his 28 Dec 12:39 law): every install list ends with the read-only line: bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/repo-server-match.sh)"
