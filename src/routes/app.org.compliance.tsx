@@ -57,7 +57,7 @@ function CompliancePage() {
           error: snapshot.error ?? null,
           refetch: () => void snapshot.refetch(),
         }}
-        endpoint="/api/org/compliance"
+        endpoint="org.compliance"
         skeleton={<StatSkeleton rows={5} />}
       >
         {(data) => (
@@ -151,7 +151,7 @@ function CompliancePage() {
             error: proof.error ?? null,
             refetch: () => void proof.refetch(),
           }}
-          endpoint="/api/org/proof"
+          endpoint="org.proof"
           skeleton={<StatSkeleton rows={3} />}
         >
           {(data) => (

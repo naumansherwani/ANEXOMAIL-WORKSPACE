@@ -72,7 +72,7 @@ function ProofPage() {
               error: q.error ?? null,
               refetch: () => void q.refetch(),
             }}
-            endpoint="/api/security/proof"
+            endpoint="security.proof"
             skeleton={<StatSkeleton rows={4} />}
           >
             {(d) =>

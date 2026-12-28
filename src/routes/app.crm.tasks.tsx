@@ -49,7 +49,7 @@ function CrmTasksPage() {
           error: tasks.error ?? null,
           refetch: () => void tasks.refetch(),
         }}
-        endpoint="/api/work/tasks"
+        endpoint="work.task.create"
         skeleton={<StatSkeleton rows={6} />}
       >
         {(data) =>

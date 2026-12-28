@@ -71,7 +71,7 @@ function GraphPage() {
           error: graph.error ?? null,
           refetch: () => void graph.refetch(),
         }}
-        endpoint="/api/org/graph"
+        endpoint="org.graph"
         skeleton={<StatSkeleton rows={6} />}
       >
         {(data) =>

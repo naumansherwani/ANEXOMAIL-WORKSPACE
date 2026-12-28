@@ -80,7 +80,7 @@ function LeadsPage() {
           error: leads.error ?? null,
           refetch: () => void leads.refetch(),
         }}
-        endpoint="/api/crm/leads"
+        endpoint="crm.createLead"
         skeleton={<StatSkeleton rows={6} />}
       >
         {(data) =>

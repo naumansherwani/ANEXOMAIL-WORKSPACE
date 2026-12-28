@@ -96,7 +96,7 @@ function StoragePage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/storage/state"
+          endpoint="storage.state"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) => (

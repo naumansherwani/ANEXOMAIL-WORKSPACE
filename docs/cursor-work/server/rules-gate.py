@@ -679,6 +679,13 @@ try:
         fail("K11.3 OLD ROAD CENSUS", "his 07:23 laws (install lines named by side, Lovable gold read and advanced) must stay in the reply law")
     if "K11.3 SUB-PHASE TABLE IN EVERY REPLY" not in _k3law or "K11.3 SUB-PHASE TABLE" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read():
         fail("K11.3 OLD ROAD CENSUS", "his 07:07 law: the K11.3 sub-phase table comes in every reply (law file and autoref reminder)")
+    if "LOVABLE FEATURES KEPT AND NEW ADDED" not in _k3law:
+        fail("K11.3 OLD ROAD CENSUS", "his 07:41 law (Lovable features kept, new added, web search, in every summary) must stay in the reply law")
+    _k3recs = re.findall(r"(?m)^(28 Dec 2026 (\d\d):(\d)[\dx] PKT .*)$", open("CLAUDE.md", errors="ignore").read()[:200000])
+    if _k3recs:
+        _k3top, _hh, _m1 = _k3recs[0]
+        if "K11.3" in _k3top and (int(_hh), int(_m1)) >= (7, 4) and not all(x in _k3top for x in ("LOVABLE FEATURES:", "NEW ADDED:", "WEB SEARCH:")):
+            fail("K11.3 OLD ROAD CENSUS", "his 07:41 law: the newest K11.3 record must carry LOVABLE FEATURES:, NEW ADDED: and WEB SEARCH:")
     for _rec in ("docs/claude/RESUME-POINT.md",):
         _rt = open(_rec, errors="ignore").read()[:6000]
         if "K11.3" in _rt and "K11.3 = GREEN" in _rt and _k3now["total"] > 0:

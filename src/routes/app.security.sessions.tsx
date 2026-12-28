@@ -55,7 +55,7 @@ function SessionsPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/security/sessions"
+          endpoint="security.sessions"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(d) =>

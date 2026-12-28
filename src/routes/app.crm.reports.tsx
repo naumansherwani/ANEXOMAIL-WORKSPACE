@@ -39,7 +39,7 @@ function ReportsPage() {
           error: overview.error ?? null,
           refetch: () => void overview.refetch(),
         }}
-        endpoint="/api/crm/overview"
+        endpoint="crm.overview"
         skeleton={<StatSkeleton rows={6} />}
       >
         {(data) => {

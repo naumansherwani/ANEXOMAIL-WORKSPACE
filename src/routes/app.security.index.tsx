@@ -44,7 +44,7 @@ function SecurityOverviewPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/security/dashboard"
+          endpoint="security.dashboard"
           skeleton={<StatSkeleton rows={5} />}
         >
           {(d) => (

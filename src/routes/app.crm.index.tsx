@@ -124,7 +124,7 @@ function CrmDashboard() {
                 error: overview.error ?? null,
                 refetch: () => void overview.refetch(),
               }}
-              endpoint="/api/crm/overview"
+              endpoint="crm.overview"
               skeleton={<StatSkeleton rows={5} />}
             >
               {(data) => (
@@ -170,7 +170,7 @@ function CrmDashboard() {
                 error: live.error ?? null,
                 refetch: () => void live.refetch(),
               }}
-              endpoint="/api/crm/live"
+              endpoint="crm.live"
               skeleton={<StatSkeleton rows={4} />}
             >
               {(data) =>
@@ -243,7 +243,7 @@ function CrmDashboard() {
                 error: live.error ?? null,
                 refetch: () => void live.refetch(),
               }}
-              endpoint="/api/crm/live"
+              endpoint="crm.live"
               skeleton={<StatSkeleton rows={4} />}
             >
               {(data) =>
@@ -281,7 +281,7 @@ function CrmDashboard() {
                 error: live.error ?? null,
                 refetch: () => void live.refetch(),
               }}
-              endpoint="/api/crm/live"
+              endpoint="crm.live"
               skeleton={<StatSkeleton rows={5} />}
             >
               {(data) =>
@@ -326,7 +326,7 @@ function CrmDashboard() {
                 error: live.error ?? null,
                 refetch: () => void live.refetch(),
               }}
-              endpoint="/api/crm/live"
+              endpoint="crm.live"
               skeleton={<StatSkeleton rows={4} />}
             >
               {(data) => <CrmGraph graph={data.graph} />}

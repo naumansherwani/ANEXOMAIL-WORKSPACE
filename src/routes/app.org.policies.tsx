@@ -101,7 +101,7 @@ function PoliciesPage() {
           error: policies.error ?? null,
           refetch: () => void policies.refetch(),
         }}
-        endpoint="/api/org/policies"
+        endpoint="org.policies"
         skeleton={<StatSkeleton rows={5} />}
       >
         {(data) =>

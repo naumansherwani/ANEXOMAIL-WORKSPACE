@@ -14213,16 +14213,16 @@
   {
    "id": "BL-AWAM-AUTH-52",
    "file": "src/lib/account-doors.ts",
-   "must": "if (!(e instanceof SignInRoadNotReady)) throw e;",
+   "must": "if (e instanceof SignInRoadNotReady) throw new Error(SIGN_IN_NOT_READY);",
    "status": "ok",
-   "why": "AUTH-35: S2 and S3 (13 Dec 2026), found in code"
+   "why": "AUTH-35: S2 and S3 (13 Dec 2026), found in code | RE-POINTED openly 28 Dec 2026 07:4x by K11.3.C (his 07:23 and 07:41 words): stricter, the old Bun road is gone; a not-ready Rust road is said plainly, never run on Bun."
   },
   {
    "id": "BL-AWAM-AUTH-53",
    "file": "src/lib/account-doors.ts",
-   "must": "if (r.max()) throw new ApiError(MAX_NOT_AVAILABLE_YET, 501, MAX_NO_FALLBACK_CODE);",
+   "must": "if (!(await r.has())) throw new ApiError(MAX_NOT_AVAILABLE_YET, 501, MAX_NO_FALLBACK_CODE);",
    "status": "ok",
-   "why": "AUTH-35: S2 and S3 (13 Dec 2026), found in code"
+   "why": "AUTH-35: S2 and S3 (13 Dec 2026), found in code | RE-POINTED openly 28 Dec 2026 07:4x by K11.3.C (his 07:23 and 07:41 words): stricter, the old Bun road is gone; a not-ready Rust road is said plainly, never run on Bun."
   },
   {
    "id": "BL-AWAM-AUTH-54",
@@ -14283,9 +14283,9 @@
   {
    "id": "BL-AWAM-AUTH-62",
    "file": "src/lib/account-doors.test.ts",
-   "must": "a refusal, a forged answer or a busy engine is final: never the old road",
+   "must": "a refusal, a forged answer or a busy engine is final",
    "status": "ok",
-   "why": "AUTH-35: S2 and S3 (13 Dec 2026), found in code"
+   "why": "AUTH-35: S2 and S3 (13 Dec 2026), found in code | RE-POINTED openly 28 Dec 2026 07:4x by K11.3.C (his 07:23 and 07:41 words): stricter, the old Bun road is gone; a not-ready Rust road is said plainly, never run on Bun."
   },
   {
    "id": "BL-AWAM-AUTH-63",

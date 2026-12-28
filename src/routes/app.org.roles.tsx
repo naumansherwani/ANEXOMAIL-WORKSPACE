@@ -45,7 +45,7 @@ function RolesPage() {
           error: roles.error ?? null,
           refetch: () => void roles.refetch(),
         }}
-        endpoint="/api/org/roles"
+        endpoint="org.roles"
         skeleton={<StatSkeleton rows={6} />}
       >
         {(data) => (
@@ -117,7 +117,7 @@ function RolesPage() {
             error: radar.error ?? null,
             refetch: () => void radar.refetch(),
           }}
-          endpoint="/api/org/privilege-radar"
+          endpoint="org.privilegeRadar"
           skeleton={<StatSkeleton rows={3} />}
         >
           {(data) =>

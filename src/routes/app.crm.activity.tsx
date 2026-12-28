@@ -52,7 +52,7 @@ function ActivityPage() {
           error: activities.error ?? null,
           refetch: () => void activities.refetch(),
         }}
-        endpoint="/api/crm/activities"
+        endpoint="crm.activities"
         skeleton={<StatSkeleton rows={7} />}
       >
         {(data) =>
@@ -94,7 +94,7 @@ function ActivityPage() {
             error: evidence.error ?? null,
             refetch: () => void evidence.refetch(),
           }}
-          endpoint="/api/crm/evidence"
+          endpoint="crm.evidence"
           skeleton={<StatSkeleton rows={4} />}
         >
           {(data) =>

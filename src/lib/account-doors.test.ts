@@ -7,6 +7,7 @@ import { AFTER_VERIFIED, ANSWER_UNVERIFIED_CODE, ANSWER_UNVERIFIED_STATUS, PUBLI
 import { meDoorWith, publicDoorWith, type MeRoads, type PublicRoads } from "./account-doors";
 import { signedOrEarlierWith } from "./passkey";
 import { MAX_NO_FALLBACK_CODE } from "./max-mode";
+import { SIGN_IN_NOT_READY } from "./signin";
 
 const root = join(import.meta.dir, "..", "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -40,26 +41,27 @@ describe("the door lists of the browser equal the server's", () => {
   });
 });
 
+// K11.3.C (28 Dec 2026): every Lovable account feature is kept; the old Bun way back is gone.
 describe("a door before sign-in", () => {
   const roads = (rust: PublicRoads["rust"]) => {
     const calls: string[] = [];
-    const r: PublicRoads = { rust: async (p, i) => { calls.push(`rust:${p}`); return rust(p, i); }, old: async (c) => { calls.push(`old:${c.path}`); return { via: "old" }; } };
+    const r: PublicRoads = { rust: async (p, i) => { calls.push(`rust:${p}`); return rust(p, i); } };
     return { r, calls };
   };
-  test("the signed Rust answer is used and the old road is never asked", async () => {
+  test("the signed Rust answer is used", async () => {
     const { r, calls } = roads(async () => ({ ok: true }));
-    expect(await publicDoorWith(r, "auth.forgot", { email: "x" }, { path: "/api/auth/forgot-password", body: {} })).toEqual({ ok: true });
+    expect(await publicDoorWith(r, "auth.forgot", { email: "x" })).toEqual({ ok: true });
     expect(calls).toEqual(["rust:auth.forgot"]);
   });
-  test("ONLY 'the Rust road is not ready' hands over to the old road", async () => {
+  test("a Rust road that is not ready is said plainly, never run on Bun", async () => {
     const { r, calls } = roads(async () => { throw new SignInRoadNotReady("engine_without_account_doors"); });
-    expect(await publicDoorWith(r, "auth.signup", {}, { path: "/api/auth/signup", body: {} })).toEqual({ via: "old" });
-    expect(calls).toEqual(["rust:auth.signup", "old:/api/auth/signup"]);
+    await expect(publicDoorWith(r, "auth.signup", {})).rejects.toThrow(SIGN_IN_NOT_READY);
+    expect(calls).toEqual(["rust:auth.signup"]);
   });
-  test("a refusal, a forged answer or a busy engine is final: never the old road", async () => {
-    for (const e of [new ApiError("taken", 409, "address_taken"), new ApiError("Data unavailable", ANSWER_UNVERIFIED_STATUS, `${ANSWER_UNVERIFIED_CODE}:code_5`), new ApiError("busy", 503, "auth_temporarily_unavailable"), new ApiError("no", 404, "x")]) {
+  test("a refusal, a forged answer or a busy engine is final", async () => {
+    for (const e of [new ApiError("taken", 409, "address_taken"), new ApiError("Data unavailable", ANSWER_UNVERIFIED_STATUS, `${ANSWER_UNVERIFIED_CODE}:code_5`), new ApiError("busy", 503, "auth_temporarily_unavailable")]) {
       const { r, calls } = roads(async () => { throw e; });
-      await expect(publicDoorWith(r, "auth.signup", {}, { path: "/api/auth/signup" })).rejects.toBe(e);
+      await expect(publicDoorWith(r, "auth.signup", {})).rejects.toBe(e);
       expect(calls).toEqual(["rust:auth.signup"]);
     }
   });
@@ -75,38 +77,30 @@ describe("a door before sign-in", () => {
 });
 
 describe("an account door after sign-in (me.*)", () => {
-  const roads = (o: { has: boolean; max?: boolean; rust?: () => Promise<unknown> }) => {
+  const roads = (o: { has: boolean; rust?: () => Promise<unknown> }) => {
     const calls: string[] = [];
-    const r: MeRoads = { has: async () => o.has, max: () => o.max === true, rust: async (p) => { calls.push(`rust:${p}`); return o.rust ? o.rust() : { ok: true }; }, old: async (c) => { calls.push(`old:${c.method ?? "POST"} ${c.path}`); return { via: "old" }; } };
+    const r: MeRoads = { has: async () => o.has, rust: async (p) => { calls.push(`rust:${p}`); return o.rust ? o.rust() : { ok: true }; } };
     return { r, calls };
   };
-  const old = { path: "/api/auth/profile", method: "PATCH", body: {} };
-  test("an engine with the doors answers; the old road is not asked", async () => {
+  test("an engine with the doors answers", async () => {
     const { r, calls } = roads({ has: true });
-    expect(await meDoorWith(r, "me.profile.update", {}, old)).toEqual({ ok: true });
+    expect(await meDoorWith(r, "me.profile.update", {})).toEqual({ ok: true });
     expect(calls).toEqual(["rust:me.profile.update"]);
   });
-  test("an engine without the doors is not even asked: the old road answers", async () => {
+  test("an engine without the doors says so plainly, nothing runs on Bun", async () => {
     const { r, calls } = roads({ has: false });
-    expect(await meDoorWith(r, "me.profile.update", {}, old)).toEqual({ via: "old" });
-    expect(calls).toEqual(["old:PATCH /api/auth/profile"]);
+    await expect(meDoorWith(r, "me.profile.update", {})).rejects.toMatchObject({ code: MAX_NO_FALLBACK_CODE });
+    expect(calls).toEqual([]);
   });
-  test("a refusal or a failed check is final", async () => {
-    for (const e of [new ApiError("Current password is incorrect.", 401, "current_password_wrong"), new ApiError("Data unavailable", ANSWER_UNVERIFIED_STATUS, `${ANSWER_UNVERIFIED_CODE}:seal_bad`), new ApiError("x", 429, "too_many_attempts")]) {
+  test("a refusal, a failed check or an engine that went away is final", async () => {
+    for (const e of [new ApiError("Current password is incorrect.", 401, "current_password_wrong"), new ApiError("Data unavailable", ANSWER_UNVERIFIED_STATUS, `${ANSWER_UNVERIFIED_CODE}:seal_bad`), new ApiError("unreachable", 503, "rust_unreachable")]) {
       const { r, calls } = roads({ has: true, rust: async () => { throw e; } });
-      await expect(meDoorWith(r, "me.password.change", {}, old)).rejects.toBe(e);
+      await expect(meDoorWith(r, "me.password.change", {})).rejects.toBe(e);
       expect(calls).toEqual(["rust:me.password.change"]);
     }
   });
-  test("an engine that went away mid-call uses the old road, except on Business Max", async () => {
-    const gone = new ApiError("unreachable", 503, "rust_unreachable");
-    const a = roads({ has: true, rust: async () => { throw gone; } });
-    expect(await meDoorWith(a.r, "me.recovery.get", {}, { path: "/api/auth/recovery", method: "GET" })).toEqual({ via: "old" });
-    const b = roads({ has: true, max: true, rust: async () => { throw gone; } });
-    await expect(meDoorWith(b.r, "me.recovery.get", {}, old)).rejects.toMatchObject({ code: MAX_NO_FALLBACK_CODE });
-    const c = roads({ has: false, max: true });
-    await expect(meDoorWith(c.r, "me.recovery.get", {}, old)).rejects.toMatchObject({ code: MAX_NO_FALLBACK_CODE });
-    expect(c.calls).toEqual([]);
+  test("no old path is written in the account doors any more", () => {
+    expect(read("src/lib/account-doors.ts")).not.toMatch(/["'`]\/api\//);
   });
 });
 

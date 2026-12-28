@@ -48,7 +48,7 @@ function DepartmentsPage() {
           error: departments.error ?? null,
           refetch: () => void departments.refetch(),
         }}
-        endpoint="/api/org/departments"
+        endpoint="org.departments"
         skeleton={<StatSkeleton rows={5} />}
       >
         {(data) =>

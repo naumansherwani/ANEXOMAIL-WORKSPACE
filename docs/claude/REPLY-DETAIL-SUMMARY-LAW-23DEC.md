@@ -127,3 +127,9 @@ Every feature and every piece of information in the Lovable gold codes is read a
 ## INSTALL LINES AT THE VERY BOTTOM (his 28 Dec 2026 07:32 word, STANDING)
 His words: "BAHI TERI MEHERBANI KE BOTTOM MAIN END PE INSTALL DIYA KERO MJHE 1GHANTA LAGTA HAI TALASH KERNE MAIN".
 The install lines are the LAST thing of every reply: after the tables and the fixed closing block, nothing follows them except the one line "Install ke baad output bhej dein, phir main live Chrome dekh kar GREEN karunga." Any question or next-step sentence goes ABOVE the closing block. With nothing to install, the last line is "Is baar install karne ko kuch nahi hai."
+
+## LOVABLE FEATURES KEPT AND NEW ADDED, IN EVERY SUMMARY (his 28 Dec 2026 07:41 word, STANDING)
+His words: "LOVABLE KE CODES KO JO ADVANCE FEATURES KO INTACT RAKH KE MAZEED KAISE POLISH AUR KYA ADD HOGA WOH WEBSEARCH QANOON LAZMI HAI SUMMARY MAIN QANOON HAI KE BATAO KE LOVABLE KE FEATURES YEH THAY AB UN FEATURES MAIN YEH BHI NEW ADD HUWA HAI PEHLE WALAY INTACT RAHAY AUR NEW SAATH HOGAYA HAI" and "LOVABLE KE FEATURES DEPOLY HOGAY LEKIN WEB SEARCH SE USE KO BETTER KIYA JAYE GA TAKAY LOVABLE KE GOLD CODES KO HUM USE KER LE PHIR LOVABLE KE GOLD CODES KE SAATH ADVANCE TECHNOLOGY KE SAATH MATCH HOGA EK EK CODE FEATURE KI SHAKAL MAIN".
+1. Every Lovable feature is deployed: nothing it did is dropped; every old feature stays and works.
+2. Each feature is made better with a web search done for it, and matched with the footer technology, feature by feature in code.
+3. Every reply summary and every record of this work carries three lines: LOVABLE FEATURES (what the Lovable code did), NEW ADDED (what is added on top), WEB SEARCH (what was read and applied). The gate refuses a K11.3 record without them.

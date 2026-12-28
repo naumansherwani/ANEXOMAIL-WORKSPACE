@@ -41,7 +41,7 @@ function AccountsPage() {
           error: companies.error ?? null,
           refetch: () => void companies.refetch(),
         }}
-        endpoint="/api/companies"
+        endpoint="companies.list"
         skeleton={<StatSkeleton rows={6} />}
       >
         {(data) =>

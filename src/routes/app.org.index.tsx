@@ -74,7 +74,7 @@ function OrgOverviewPage() {
             error: proof.error ?? null,
             refetch: () => void proof.refetch(),
           }}
-          endpoint="/api/org/proof"
+          endpoint="org.proof"
           skeleton={<StatSkeleton rows={3} />}
         >
           {(data) =>
@@ -111,7 +111,7 @@ function OrgOverviewPage() {
             error: radar.error ?? null,
             refetch: () => void radar.refetch(),
           }}
-          endpoint="/api/org/privilege-radar"
+          endpoint="org.privilegeRadar"
           skeleton={<StatSkeleton rows={3} />}
         >
           {(data) =>

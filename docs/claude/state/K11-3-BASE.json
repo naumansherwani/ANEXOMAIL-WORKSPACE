@@ -1,8 +1,8 @@
 {
- "total": 196,
+ "total": 151,
  "by_kind": {
-  "rust_door": 70,
-  "no_door": 91,
+  "rust_door": 26,
+  "no_door": 90,
   "founder": 35
  }
 }

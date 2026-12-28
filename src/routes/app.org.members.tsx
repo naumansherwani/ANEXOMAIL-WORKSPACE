@@ -158,7 +158,7 @@ function MembersPage() {
             error: members.error ?? null,
             refetch: () => void members.refetch(),
           }}
-          endpoint="/api/org/members"
+          endpoint="org.members"
           skeleton={<StatSkeleton rows={6} />}
         >
           {(data) =>

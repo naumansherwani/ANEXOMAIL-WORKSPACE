@@ -45,7 +45,7 @@ function EncryptionPage() {
             error: q.error ?? null,
             refetch: () => void q.refetch(),
           }}
-          endpoint="/api/security/encryption"
+          endpoint="security.encryption"
           skeleton={<StatSkeleton rows={5} />}
         >
           {(d) => (

@@ -1,8 +1,8 @@
 {
- "total": 196,
+ "total": 151,
  "by_kind": {
-  "rust_door": 70,
-  "no_door": 91,
+  "rust_door": 26,
+  "no_door": 90,
   "founder": 35
  },
  "rows": [
@@ -317,110 +317,6 @@
    "method": "GET",
    "kind": "rust_door",
    "rust_proc": "auth.login"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 79,
-   "path": "/api/auth/signup",
-   "method": "POST",
-   "kind": "rust_door",
-   "rust_proc": "auth.signup"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 85,
-   "path": "/api/auth/signup-appeal",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "auth.signup.appeal"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 100,
-   "path": "/api/auth/forgot-password",
-   "method": "POST",
-   "kind": "rust_door",
-   "rust_proc": "auth.forgot"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 104,
-   "path": "/api/auth/reset-password",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "auth.reset"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 110,
-   "path": "/api/auth/magic-link",
-   "method": "POST",
-   "kind": "rust_door",
-   "rust_proc": "auth.link.send"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 114,
-   "path": "/api/auth/magic-link/verify",
-   "method": "POST",
-   "kind": "rust_door",
-   "rust_proc": "auth.link.verify"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 124,
-   "path": "/api/auth/oauth/callback",
-   "method": "POST",
-   "kind": "rust_door",
-   "rust_proc": "auth.oauth.callback"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 130,
-   "path": "/api/auth/change-password",
-   "method": "POST",
-   "kind": "rust_door",
-   "rust_proc": "me.password.change"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 134,
-   "path": "/api/auth/profile",
-   "method": "POST",
-   "kind": "no_door",
-   "rust_proc": ""
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 138,
-   "path": "/api/auth/onboarding/complete",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "me.onboarding.complete"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 144,
-   "path": "/api/auth/recovery",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "me.recovery.get"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 148,
-   "path": "/api/auth/recovery",
-   "method": "POST",
-   "kind": "rust_door",
-   "rust_proc": "me.recovery.set"
-  },
-  {
-   "file": "src/lib/account-doors.ts",
-   "line": 152,
-   "path": "/api/auth/identity/claim",
-   "method": "POST",
-   "kind": "rust_door",
-   "rust_proc": "me.address.claim"
   },
   {
    "file": "src/lib/analytics.ts",
@@ -1007,60 +903,12 @@
    "rust_proc": ""
   },
   {
-   "file": "src/routes/app.crm.index.tsx",
-   "line": 127,
-   "path": "/api/crm/overview",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.overview"
-  },
-  {
-   "file": "src/routes/app.crm.index.tsx",
-   "line": 173,
-   "path": "/api/crm/live",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.live"
-  },
-  {
-   "file": "src/routes/app.crm.index.tsx",
-   "line": 246,
-   "path": "/api/crm/live",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.live"
-  },
-  {
-   "file": "src/routes/app.crm.index.tsx",
-   "line": 284,
-   "path": "/api/crm/live",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.live"
-  },
-  {
-   "file": "src/routes/app.crm.index.tsx",
-   "line": 329,
-   "path": "/api/crm/live",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.live"
-  },
-  {
    "file": "src/routes/app.security.devices.tsx",
    "line": 73,
    "path": "/api/security/devices",
    "method": "GET",
    "kind": "rust_door",
    "rust_proc": "security.devices"
-  },
-  {
-   "file": "src/routes/app.org.departments.tsx",
-   "line": 51,
-   "path": "/api/org/departments",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.departments"
   },
   {
    "file": "src/routes/app.chat.tsx",
@@ -1095,14 +943,6 @@
    "rust_proc": ""
   },
   {
-   "file": "src/routes/app.org.members.tsx",
-   "line": 161,
-   "path": "/api/org/members",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.members"
-  },
-  {
    "file": "src/routes/app.perf.devices.tsx",
    "line": 48,
    "path": "/api/perf/devices",
@@ -1111,44 +951,12 @@
    "rust_proc": ""
   },
   {
-   "file": "src/routes/app.org.security.tsx",
-   "line": 86,
-   "path": "/api/org/sessions",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.sessions"
-  },
-  {
-   "file": "src/routes/app.org.security.tsx",
-   "line": 140,
-   "path": "/api/org/anomalies",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.anomalies"
-  },
-  {
-   "file": "src/routes/app.org.security.tsx",
-   "line": 206,
-   "path": "/api/org/break-glass",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.breakGlass"
-  },
-  {
    "file": "src/routes/app.perf.regressions.tsx",
    "line": 47,
    "path": "/api/perf/regressions",
    "method": "GET",
    "kind": "no_door",
    "rust_proc": ""
-  },
-  {
-   "file": "src/routes/app.org.graph.tsx",
-   "line": 74,
-   "path": "/api/org/graph",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.graph"
   },
   {
    "file": "src/routes/auth.tsx",
@@ -1175,92 +983,12 @@
    "rust_proc": "billing.invoices"
   },
   {
-   "file": "src/routes/app.security.proof.tsx",
-   "line": 75,
-   "path": "/api/security/proof",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.proof"
-  },
-  {
-   "file": "src/routes/app.crm.leads.tsx",
-   "line": 83,
-   "path": "/api/crm/leads",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.createLead"
-  },
-  {
-   "file": "src/routes/app.org.compliance.tsx",
-   "line": 60,
-   "path": "/api/org/compliance",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.compliance"
-  },
-  {
-   "file": "src/routes/app.org.compliance.tsx",
-   "line": 154,
-   "path": "/api/org/proof",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.proof"
-  },
-  {
    "file": "src/routes/app.crm.pipeline.tsx",
    "line": 157,
    "path": "/api/crm/deals",
    "method": "GET",
    "kind": "rust_door",
    "rust_proc": "crm.createDeal"
-  },
-  {
-   "file": "src/routes/app.crm.activity.tsx",
-   "line": 55,
-   "path": "/api/crm/activities",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.activities"
-  },
-  {
-   "file": "src/routes/app.crm.activity.tsx",
-   "line": 97,
-   "path": "/api/crm/evidence",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.evidence"
-  },
-  {
-   "file": "src/routes/app.org.roles.tsx",
-   "line": 48,
-   "path": "/api/org/roles",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.roles"
-  },
-  {
-   "file": "src/routes/app.org.roles.tsx",
-   "line": 120,
-   "path": "/api/org/privilege-radar",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.privilegeRadar"
-  },
-  {
-   "file": "src/routes/app.org.index.tsx",
-   "line": 77,
-   "path": "/api/org/proof",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.proof"
-  },
-  {
-   "file": "src/routes/app.org.index.tsx",
-   "line": 114,
-   "path": "/api/org/privilege-radar",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.privilegeRadar"
   },
   {
    "file": "src/routes/app.analytics.deep-work.tsx",
@@ -1359,30 +1087,6 @@
    "rust_proc": ""
   },
   {
-   "file": "src/routes/app.crm.reports.tsx",
-   "line": 42,
-   "path": "/api/crm/overview",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.overview"
-  },
-  {
-   "file": "src/routes/app.security.index.tsx",
-   "line": 47,
-   "path": "/api/security/dashboard",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.dashboard"
-  },
-  {
-   "file": "src/routes/app.security.sessions.tsx",
-   "line": 58,
-   "path": "/api/security/sessions",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.sessions"
-  },
-  {
    "file": "src/routes/app.analytics.index.tsx",
    "line": 48,
    "path": "/api/analytics/response-debt",
@@ -1399,44 +1103,12 @@
    "rust_proc": ""
   },
   {
-   "file": "src/routes/app.crm.collab.tsx",
-   "line": 92,
-   "path": "/api/crm/shared",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.shared"
-  },
-  {
-   "file": "src/routes/app.crm.collab.tsx",
-   "line": 138,
-   "path": "/api/crm/mentions",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.mentions"
-  },
-  {
-   "file": "src/routes/app.crm.collab.tsx",
-   "line": 192,
-   "path": "/api/crm/approvals",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "crm.approvals"
-  },
-  {
    "file": "src/routes/app.admin.monitoring.tsx",
    "line": 47,
    "path": "/api/admin/monitoring",
    "method": "GET",
    "kind": "no_door",
    "rust_proc": ""
-  },
-  {
-   "file": "src/routes/app.storage.tsx",
-   "line": 99,
-   "path": "/api/storage/state",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "storage.state"
   },
   {
    "file": "src/routes/app.consent.tsx",
@@ -1487,14 +1159,6 @@
    "rust_proc": ""
   },
   {
-   "file": "src/routes/app.crm.tasks.tsx",
-   "line": 52,
-   "path": "/api/work/tasks",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "work.task.create"
-  },
-  {
    "file": "src/routes/app.analytics.forecast.tsx",
    "line": 48,
    "path": "/api/analytics/forecast",
@@ -1511,14 +1175,6 @@
    "rust_proc": ""
   },
   {
-   "file": "src/routes/app.org.policies.tsx",
-   "line": 104,
-   "path": "/api/org/policies",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "org.policies"
-  },
-  {
    "file": "src/routes/app.admin.reports.tsx",
    "line": 61,
    "path": "/api/admin/reports",
@@ -1533,22 +1189,6 @@
    "method": "GET",
    "kind": "no_door",
    "rust_proc": ""
-  },
-  {
-   "file": "src/routes/app.crm.accounts.tsx",
-   "line": 44,
-   "path": "/api/companies",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "companies.list"
-  },
-  {
-   "file": "src/routes/app.security.encryption.tsx",
-   "line": 48,
-   "path": "/api/security/encryption",
-   "method": "GET",
-   "kind": "rust_door",
-   "rust_proc": "security.encryption"
   },
   {
    "file": "src/routes/app.admin.diagnostics.tsx",

@@ -89,7 +89,7 @@ function SharedList({ kind }: { kind: "inbox" | "draft" }) {
         error: items.error ?? null,
         refetch: () => void items.refetch(),
       }}
-      endpoint="/api/crm/shared"
+      endpoint="crm.shared"
       skeleton={<StatSkeleton rows={5} />}
     >
       {(data) =>
@@ -135,7 +135,7 @@ function MentionsList() {
         error: mentions.error ?? null,
         refetch: () => void mentions.refetch(),
       }}
-      endpoint="/api/crm/mentions"
+      endpoint="crm.mentions"
       skeleton={<StatSkeleton rows={4} />}
     >
       {(data) =>
@@ -189,7 +189,7 @@ function ApprovalsList() {
         error: approvals.error ?? null,
         refetch: () => void approvals.refetch(),
       }}
-      endpoint="/api/crm/approvals"
+      endpoint="crm.approvals"
       skeleton={<StatSkeleton rows={4} />}
     >
       {(data) =>

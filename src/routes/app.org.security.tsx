@@ -83,7 +83,7 @@ function SecurityPage() {
           error: sessions.error ?? null,
           refetch: () => void sessions.refetch(),
         }}
-        endpoint="/api/org/sessions"
+        endpoint="org.sessions"
         skeleton={<StatSkeleton rows={5} />}
       >
         {(data) =>
@@ -137,7 +137,7 @@ function SecurityPage() {
             error: alerts.error ?? null,
             refetch: () => void alerts.refetch(),
           }}
-          endpoint="/api/org/anomalies"
+          endpoint="org.anomalies"
           skeleton={<StatSkeleton rows={3} />}
         >
           {(data) =>
@@ -203,7 +203,7 @@ function SecurityPage() {
                 error: grants.error ?? null,
                 refetch: () => void grants.refetch(),
               }}
-              endpoint="/api/org/break-glass"
+              endpoint="org.breakGlass"
               skeleton={<StatSkeleton rows={2} />}
             >
               {(data) =>
