@@ -67,9 +67,8 @@ export function AuthCinema({ className }: { className?: string }) {
         aria-label="ANEXOMAIL — go to landing"
       />
 
-      {/* Content (his 28 Dec 2026 09:32 photo: the list was cut at the bottom; the form can be taller than the window, so the words are laid out in the window height, not the page height) */}
-      <div className="relative z-10 pointer-events-none flex h-screen w-full flex-col items-center overflow-hidden px-9 py-8 text-center [@media(max-height:760px)]:py-5">
-      <div className="my-auto flex w-full flex-col items-center gap-6 [@media(max-height:820px)]:gap-4 [@media(max-height:700px)]:gap-3">
+      {/* Content. His 28 Dec 2026 09:32 and 10:35 photo: only the technology list moves up to his green mark under the dots; the words above it stay where they were. Held from the top, so a tall form never pushes the list off the window. */}
+      <div className="relative z-10 pointer-events-none flex flex-col items-center gap-10 px-14 pt-[35px] text-center">
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -78,7 +77,7 @@ export function AuthCinema({ className }: { className?: string }) {
           <BrandMark home={false} className="scale-[1.3] origin-center" />
         </motion.div>
 
-        <div className="-mb-2 -mr-[.5em] text-[10.5px] uppercase tracking-[0.5em] text-[#C3CCD8]/75">Inside the Global Grid</div>
+        <div className="-mb-3.5 -mr-[.5em] text-[10.5px] uppercase tracking-[0.5em] text-[#C3CCD8]/75">Inside the Global Grid</div>
 
         {/* Rotating taglines */}
         <div className="relative h-7 w-full overflow-hidden">
@@ -107,10 +106,11 @@ export function AuthCinema({ className }: { className?: string }) {
           ))}
         </div>
 
+        <div className="-mt-[22px] flex flex-col items-center gap-3">
         <div className="h-px w-20 bg-white/15" />
 
         {/* The whole technology stack */}
-        <ul className="flex flex-col gap-[8px] text-left [@media(max-height:820px)]:gap-[5px]" aria-label="Technology">
+        <ul className="flex flex-col gap-[11px] text-left [@media(max-height:720px)]:gap-[6px]" aria-label="Technology">
           {stack.map((text, i) => (
             <motion.li
               key={text}
@@ -120,11 +120,11 @@ export function AuthCinema({ className }: { className?: string }) {
               className={`flex gap-2.5 ${text.length > 48 ? "items-start" : "items-center"}`}
             >
               <span className={`size-[5px] shrink-0 rounded-full bg-[#6FA6F2] shadow-[0_0_8px_#6FA6F2] ${text.length > 48 ? "mt-[7px]" : ""}`} />
-              <span className={`text-[12.5px] leading-snug text-[#C3CCD8] [@media(max-height:760px)]:text-[11.5px] ${text.length > 48 ? "" : "whitespace-nowrap"}`}>{text}</span>
+              <span className={`text-[12.5px] leading-snug text-[#C3CCD8] [@media(max-height:660px)]:text-[11.5px] ${text.length > 48 ? "" : "whitespace-nowrap"}`}>{text}</span>
             </motion.li>
           ))}
         </ul>
-      </div>
+        </div>
       </div>
 
       {/* Bottom edge fade */}
