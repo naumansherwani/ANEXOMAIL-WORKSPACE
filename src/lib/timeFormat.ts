@@ -8,7 +8,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type ClockPref = "auto" | "12" | "24";
 export type CalLayout = "classic" | "expanded";
@@ -56,15 +56,7 @@ function subscribe(fn: () => void) {
  */
 async function pushRemote() {
   try {
-    await rpcOrRest(
-      "locale.uipref.set",
-      {
-        path: "/api/locale/uipref",
-        method: "PUT",
-        body: { clock: readClockPref(), layout: readLayoutPref() },
-      },
-      { clock: readClockPref(), layout: readLayoutPref() },
-    );
+    await rpc("locale.uipref.set", { clock: readClockPref(), layout: readLayoutPref() });
   } catch {
     /* keep the local value */
   }
@@ -77,9 +69,7 @@ export async function hydrateUiPref(): Promise<void> {
   if (hydrated || typeof window === "undefined") return;
   hydrated = true;
   try {
-    const res = await rpcOrRest<{ clock: string | null; layout: string | null }>("locale.uipref", {
-      path: "/api/locale/uipref",
-    });
+    const res = await rpc<{ clock: string | null; layout: string | null }>("locale.uipref");
     const clock =
       res.clock === "12" || res.clock === "24" || res.clock === "auto" ? res.clock : null;
     const layout = res.layout === "classic" || res.layout === "expanded" ? res.layout : null;

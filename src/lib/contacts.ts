@@ -11,7 +11,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type Relationship = "new" | "growing" | "stable" | "at_risk" | "dormant";
 
@@ -98,7 +98,7 @@ function toSearch(query: PeopleQuery) {
 export function useContacts(query: PeopleQuery) {
   return useQuery<{ contacts: Contact[] }, ApiError>({
     queryKey: ["contacts", "list", query],
-    queryFn: () => rpcOrRest<{ contacts: Contact[] }>("contacts.list", { path: `/api/contacts?${toSearch(query)}` }, { q: query.q?.trim() || undefined, filter: query.filter && query.filter !== "all" ? query.filter : undefined, tag: query.tag || undefined }),
+    queryFn: () => rpc<{ contacts: Contact[] }>("contacts.list", { q: query.q?.trim() || undefined, filter: query.filter && query.filter !== "all" ? query.filter : undefined, tag: query.tag || undefined }),
     retry: false,
     staleTime: 15_000,
   });
@@ -107,7 +107,7 @@ export function useContacts(query: PeopleQuery) {
 export function useContact(id: string | undefined) {
   return useQuery<ContactDetail, ApiError>({
     queryKey: ["contacts", "one", id],
-    queryFn: () => rpcOrRest<ContactDetail>("contacts.get", { path: `/api/contacts/${id}` }, { id }),
+    queryFn: () => rpc<ContactDetail>("contacts.get", { id }),
     enabled: Boolean(id),
     retry: false,
   });
@@ -116,7 +116,7 @@ export function useContact(id: string | undefined) {
 export function useContactTimeline(id: string | undefined) {
   return useQuery<{ events: TimelineEvent[] }, ApiError>({
     queryKey: ["contacts", "timeline", id],
-    queryFn: () => rpcOrRest<{ events: TimelineEvent[] }>("contacts.timeline", { path: `/api/contacts/${id}/timeline` }, { id }),
+    queryFn: () => rpc<{ events: TimelineEvent[] }>("contacts.timeline", { id }),
     enabled: Boolean(id),
     retry: false,
   });
@@ -125,7 +125,7 @@ export function useContactTimeline(id: string | undefined) {
 export function useContactTags() {
   return useQuery<{ tags: ContactTag[] }, ApiError>({
     queryKey: ["contacts", "tags"],
-    queryFn: () => rpcOrRest<{ tags: ContactTag[] }>("contacts.tags", { path: "/api/contacts/tags" }, {}),
+    queryFn: () => rpc<{ tags: ContactTag[] }>("contacts.tags", {}),
     retry: false,
     staleTime: 60_000,
   });
@@ -135,11 +135,7 @@ export function useCompanies(query: { q?: string }) {
   return useQuery<{ companies: Company[] }, ApiError>({
     queryKey: ["companies", "list", query],
     queryFn: () =>
-      rpcOrRest<{ companies: Company[] }>(
-        "companies.list",
-        { path: `/api/companies${query.q?.trim() ? `?q=${encodeURIComponent(query.q.trim())}` : ""}` },
-        { q: query.q?.trim() || undefined },
-      ),
+      rpc<{ companies: Company[] }>("companies.list", { q: query.q?.trim() || undefined }),
     retry: false,
     staleTime: 15_000,
   });
@@ -148,7 +144,7 @@ export function useCompanies(query: { q?: string }) {
 export function useCompany(domain: string | undefined) {
   return useQuery<{ company: Company; people: Contact[] }, ApiError>({
     queryKey: ["companies", "one", domain],
-    queryFn: () => rpcOrRest<{ company: Company; people: Contact[] }>("companies.get", { path: `/api/companies/${domain}` }, { domain }),
+    queryFn: () => rpc<{ company: Company; people: Contact[] }>("companies.get", { domain }),
     enabled: Boolean(domain),
     retry: false,
   });
@@ -157,7 +153,7 @@ export function useCompany(domain: string | undefined) {
 export function useCompanyTimeline(domain: string | undefined) {
   return useQuery<{ events: TimelineEvent[] }, ApiError>({
     queryKey: ["companies", "timeline", domain],
-    queryFn: () => rpcOrRest<{ events: TimelineEvent[] }>("companies.timeline", { path: `/api/companies/${domain}/timeline` }, { domain }),
+    queryFn: () => rpc<{ events: TimelineEvent[] }>("companies.timeline", { domain }),
     enabled: Boolean(domain),
     retry: false,
   });
@@ -167,7 +163,7 @@ export function useContactTagAction() {
   const qc = useQueryClient();
   return useMutation<unknown, ApiError, { id: string; add?: string[]; remove?: string[] }>({
     mutationFn: ({ id, ...body }) =>
-      rpcOrRest("contacts.tag", { path: `/api/contacts/${id}/tags`, method: "POST", body }, { id, ...body }),
+      rpc("contacts.tag", { id, ...body }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["contacts"] });
     },
@@ -182,7 +178,7 @@ export function useUpdateContact() {
     { id: string; display_name?: string; title?: string; notes?: string; vip?: boolean }
   >({
     mutationFn: ({ id, ...body }) =>
-      rpcOrRest("contacts.update", { path: `/api/contacts/${id}`, method: "PATCH", body }, { id, ...body }),
+      rpc("contacts.update", { id, ...body }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["contacts"] });
     },
@@ -216,7 +212,7 @@ export function useUniversalSearch(q: string, enabled = true) {
   const term = q.trim();
   return useQuery<UniversalResults, ApiError>({
     queryKey: ["search", "universal", term],
-    queryFn: () => rpcOrRest<UniversalResults>("search.universal", { path: `/api/search/universal?q=${encodeURIComponent(term)}` }, { q: term }),
+    queryFn: () => rpc<UniversalResults>("search.universal", { q: term }),
     enabled: enabled && term.length >= 2,
     retry: false,
     staleTime: 10_000,

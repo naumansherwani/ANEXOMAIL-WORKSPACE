@@ -12,7 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
 import type { MailFolder, ThreadStatus } from "@/lib/ia";
 import { get as offlineGet, put as offlinePut } from "@/lib/offline";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 export type MailLabel = {
   id: string;
@@ -197,11 +197,7 @@ export function useThread(threadId: string | undefined) {
       try {
         // Rust PRIMARY (`/rpc/mail.thread`, TECH-MAP 0); Bun sirf fallback (Rust 404/501/502/503).
         // 20 Oct 2026 live: Bun `/api/mail/thread/:id` har thread par `messages: []` deta tha — mail khulti thi magar khaali.
-        const data = await rpcOrRest<MailThread>(
-          "mail.thread",
-          { path: `/api/mail/thread/${threadId}` },
-          { id: threadId },
-        );
+        const data = await rpc<MailThread>("mail.thread", { id: threadId });
         void offlinePut("thread", String(threadId), data);
         return normalizeThread(data);
       } catch (error) {
@@ -224,7 +220,7 @@ export function useLabels() {
   return useQuery<{ labels: MailLabel[] }, ApiError>({
     queryKey: ["mail", "labels"],
     queryFn: () =>
-      rpcOrRest<{ labels: MailLabel[] }>("mail.labels", { path: "/api/mail/labels" }, {}),
+      rpc<{ labels: MailLabel[] }>("mail.labels", {}),
     retry: false,
     staleTime: 60_000,
   });
@@ -234,7 +230,7 @@ export function useAccounts() {
   return useQuery<{ accounts: MailAccount[] }, ApiError>({
     queryKey: ["mail", "accounts"],
     queryFn: () =>
-      rpcOrRest<{ accounts: MailAccount[] }>("mail.accounts", { path: "/api/mail/accounts" }, {}),
+      rpc<{ accounts: MailAccount[] }>("mail.accounts", {}),
     retry: false,
     staleTime: 60_000,
   });
@@ -248,11 +244,7 @@ export function useIdentities(enabled = true) {
     queryKey: ["mail", "identities"],
     enabled,
     queryFn: () =>
-      rpcOrRest<{ identities: SendIdentity[]; default: string | null }>(
-        "mail.identities",
-        { path: "/api/mail/identities" },
-        {},
-      ),
+      rpc<{ identities: SendIdentity[]; default: string | null }>("mail.identities", {}),
     retry: false,
     staleTime: 60_000,
   });
@@ -264,7 +256,7 @@ export function useFolderCounts() {
   return useQuery<{ folders: FolderCounts }, ApiError>({
     queryKey: ["mail", "counts"],
     queryFn: () =>
-      rpcOrRest<{ folders: FolderCounts }>("mail.counts", { path: "/api/mail/counts" }, {}),
+      rpc<{ folders: FolderCounts }>("mail.counts", {}),
     retry: false,
     staleTime: 15_000,
     refetchInterval: liveRefetch(15_000),
@@ -290,7 +282,7 @@ export function useSendMail() {
   return useMutation<unknown, ApiError, SendPayload>({
     // B3: Rust PRIMARY (mail.send), Bun /api/mail/send fallback. Rust smtp_failed = 424 (fallback nahi: mail dobara na jaye).
     mutationFn: (payload) =>
-      rpcOrRest("mail.send", { path: "/api/mail/send", method: "POST", body: payload }, payload),
+      rpc("mail.send", payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["mail"] });
       void qc.invalidateQueries({ queryKey: ["dashboard"] });
@@ -311,72 +303,24 @@ export function useThreadAction() {
   return useMutation<unknown, ApiError, { threadId: string; action: ThreadAction }>({
     mutationFn: ({ threadId, action }) => {
       if (action.kind === "star") {
-        return rpcOrRest(
-          "mail.star",
-          {
-            path: `/api/mail/thread/${threadId}/star`,
-            method: "POST",
-            body: { starred: action.starred },
-          },
-          { thread_id: threadId, starred: action.starred },
-        );
+        return rpc("mail.star", { thread_id: threadId, starred: action.starred });
       }
       if (action.kind === "snooze") {
         // Rust PRIMARY (mail.snooze), Bun /api/mail/thread/:id/snooze fallback
-        return rpcOrRest(
-          "mail.snooze",
-          {
-            path: `/api/mail/thread/${threadId}/snooze`,
-            method: "POST",
-            body: { until: action.until },
-          },
-          { thread_id: threadId, until: action.until },
-        );
+        return rpc("mail.snooze", { thread_id: threadId, until: action.until });
       }
       // Rust PRIMARY (mail.labels.update / mail.status / mail.move / mail.assign), Bun /api/mail/thread/:id/* fallback
       if (action.kind === "labels") {
-        return rpcOrRest(
-          "mail.labels.update",
-          {
-            path: `/api/mail/thread/${threadId}/labels`,
-            method: "POST",
-            body: { add: action.add, remove: action.remove },
-          },
-          { thread_id: threadId, add: action.add ?? [], remove: action.remove ?? [] },
-        );
+        return rpc("mail.labels.update", { thread_id: threadId, add: action.add ?? [], remove: action.remove ?? [] });
       }
       if (action.kind === "status") {
-        return rpcOrRest(
-          "mail.status",
-          {
-            path: `/api/mail/thread/${threadId}/status`,
-            method: "POST",
-            body: { status: action.status },
-          },
-          { thread_id: threadId, status: action.status },
-        );
+        return rpc("mail.status", { thread_id: threadId, status: action.status });
       }
       if (action.kind === "move") {
-        return rpcOrRest(
-          "mail.move",
-          {
-            path: `/api/mail/thread/${threadId}/move`,
-            method: "POST",
-            body: { folder: action.folder },
-          },
-          { thread_id: threadId, folder: action.folder },
-        );
+        return rpc("mail.move", { thread_id: threadId, folder: action.folder });
       }
       if (action.kind === "assign") {
-        return rpcOrRest(
-          "mail.assign",
-          {
-            path: `/api/mail/thread/${threadId}/assign`,
-            method: "POST",
-            body: { assignee: action.assignee },
-          },
-          { thread_id: threadId, assignee: action.assignee },
-        );
+        return rpc("mail.assign", { thread_id: threadId, assignee: action.assignee });
       }
       const exhaustive: never = action;
       throw new Error(`unknown thread action: ${JSON.stringify(exhaustive)}`);

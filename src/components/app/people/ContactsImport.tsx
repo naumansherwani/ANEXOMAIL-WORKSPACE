@@ -26,7 +26,7 @@ import {
   type ImportPlan,
 } from "@/lib/contacts-import";
 import { notify } from "@/lib/notify";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type LoadedContacts = ImportPlan & { fileName: string };
 
@@ -141,8 +141,8 @@ export function ContactsImportPanel({
       const body = { rows: part };
       try {
         const out = await (toLeads
-          ? rpcOrRest<ServerCounts>("crm.leadsImport", { path: "/api/crm/leads/import", method: "POST", body }, body)
-          : rpcOrRest<ServerCounts>("people.import", { path: "/api/contacts/import", method: "POST", body }, body));
+          ? rpc<ServerCounts>("crm.leadsImport", body)
+          : rpc<ServerCounts>("people.import", body));
         acc.created += out.created ?? 0;
         acc.alreadyThere += (out.already_leads ?? 0) + (out.already_in_people ?? 0);
         acc.invalid += out.invalid ?? 0;
@@ -171,11 +171,7 @@ export function ContactsImportPanel({
     setMoving(true);
     try {
       const body = { source: "import" };
-      const out = await rpcOrRest<{ moved?: number; added_to_people?: number }>(
-        "crm.leadsMoveToPeople",
-        { path: "/api/crm/leads/move-to-people", method: "POST", body },
-        body,
-      );
+      const out = await rpc<{ moved?: number; added_to_people?: number }>("crm.leadsMoveToPeople", body);
       setMoved({ moved: out.moved ?? 0, added: out.added_to_people ?? 0 });
       refresh();
       notify.done("Moved to People", `${out.moved ?? 0} lead${out.moved === 1 ? "" : "s"}`);

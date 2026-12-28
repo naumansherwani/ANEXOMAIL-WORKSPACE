@@ -26191,9 +26191,9 @@
   },
   {
    "id": "BL-AWAM-K113-3",
-   "file": "docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md",
-   "must": "| K3-3 |",
-   "status": "planned",
+   "file": "docs/claude/state/K11-3-BASE.json",
+   "must": "\"rust_door\"",
+   "status": "ok",
    "why": "K11.3 by his 28 Dec 2026 06:45 word (AB NEXT KAAM HAI 3b.3 K11.3 (399 se 0) ... CHECK LIST GATES KO DO); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
   {

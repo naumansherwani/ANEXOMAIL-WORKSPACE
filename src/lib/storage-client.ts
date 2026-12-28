@@ -12,7 +12,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { type ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type StorageKind = "email" | "attachment" | "file";
 export type QuotaLevel = "ok" | "warning" | "critical" | "full";
@@ -56,7 +56,7 @@ export type Preflight = {
 export function useStorageState() {
   return useQuery<StorageState, ApiError>({
     queryKey: ["storage", "state"],
-    queryFn: () => rpcOrRest<StorageState>("storage.state", { path: "/api/storage/state" }, {}),
+    queryFn: () => rpc<StorageState>("storage.state", {}),
     retry: false,
     staleTime: 30_000,
   });
@@ -66,7 +66,7 @@ export function useStorageState() {
 export function useStoragePreflight() {
   return useMutation<Preflight, ApiError, { mailbox: string; bytes: number; kind: StorageKind }>({
     mutationFn: (body) =>
-      rpcOrRest<Preflight>("storage.preflight", { path: "/api/storage/preflight", method: "POST", body }, body),
+      rpc<Preflight>("storage.preflight", body),
   });
 }
 
@@ -78,7 +78,7 @@ export function useStorageCommit() {
     { mailbox: string; bytes: number; kind: StorageKind; was_reserved?: boolean }
   >({
     mutationFn: (body) =>
-      rpcOrRest("storage.commit", { path: "/api/storage/commit", method: "POST", body }, body),
+      rpc("storage.commit", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["storage"] }),
   });
 }

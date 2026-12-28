@@ -66,7 +66,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { FxAmbient } from "@/components/fx/FxAmbient";
 import { useAuth } from "@/lib/auth";
 import { warmKernel } from "@/lib/kernel/boot";
@@ -234,7 +234,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (session?.active_organisation_id === id) return;
     if ((session?.organisations.length ?? 0) <= 1) return;
     try {
-      await rpcOrRest("workspace.setActive", { path: "/api/workspace/active-organisation", method: "PATCH", body: { organisation_id: id } }, { organisation_id: id });
+      await rpc("workspace.setActive", { organisation_id: id });
       await refresh();
     } catch (error) {
       notify.failed("Could not switch workspace", {

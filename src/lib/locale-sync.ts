@@ -3,7 +3,7 @@
  * Missing row stays English. Never invents a string.
  * Path: Claude stack — Rust /rpc/locale.* PRIMARY, Bun /api/locale/* fallback.
  */
-import { rpcOrRest } from "./rpc";
+import { rpc } from "./rpc";
 import { findLocale, STORAGE_KEY } from "./locales";
 
 type Bundle = Record<string, string>;
@@ -25,11 +25,7 @@ export function loadSqlBundle(tag: string): Promise<Bundle> {
 
 async function fetchSqlBundle(tag: string): Promise<Bundle> {
   try {
-    const res = await rpcOrRest<{ tag: string; bundle: Bundle }>(
-      "locale.bundle",
-      { path: `/api/locale/bundle?tag=${encodeURIComponent(tag)}` },
-      { tag },
-    );
+    const res = await rpc<{ tag: string; bundle: Bundle }>("locale.bundle", { tag });
     const bundle = res.bundle && typeof res.bundle === "object" ? res.bundle : {};
     sqlMemory.set(tag, bundle);
     return bundle;
@@ -41,11 +37,7 @@ async function fetchSqlBundle(tag: string): Promise<Bundle> {
 
 export async function persistLocalePref(tag: string) {
   try {
-    await rpcOrRest(
-      "locale.pref.set",
-      { path: "/api/locale/pref", method: "PUT", body: { tag } },
-      { tag },
-    );
+    await rpc("locale.pref.set", { tag });
   } catch {
     /* SQL not run yet, or signed out — localStorage still holds the choice */
   }
@@ -68,9 +60,7 @@ async function fetchLocalePref(): Promise<string | null> {
         /* local wins for this device; SQL still updated on next pick */
       }
     }
-    const res = await rpcOrRest<{ tag: string | null }>("locale.pref", {
-      path: "/api/locale/pref",
-    });
+    const res = await rpc<{ tag: string | null }>("locale.pref");
     return res.tag && findLocale(res.tag) ? res.tag : null;
   } catch {
     return null;

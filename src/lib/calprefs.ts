@@ -11,7 +11,7 @@ import type { ApiError } from "@/lib/api";
 import type { CalendarEvent } from "@/lib/calendar";
 import { isPlace, type Place } from "@/lib/places";
 import { isTrip, type Trip } from "@/lib/travel";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { setHomeLabel } from "@/lib/timeFormat";
 
 export type CalendarDef = { id: string; name: string; color: string };
@@ -89,9 +89,7 @@ export function useCalPrefs(): CalPrefs {
   const q = useQuery<Extra, ApiError>({
     queryKey: KEY,
     queryFn: async () => {
-      const res = await rpcOrRest<{ extra?: Extra }>("locale.uipref", {
-        path: "/api/locale/uipref",
-      });
+      const res = await rpc<{ extra?: Extra }>("locale.uipref");
       return res.extra ?? {};
     },
     retry: false,
@@ -117,11 +115,7 @@ export function useSaveCalPrefs() {
   const qc = useQueryClient();
   return useMutation<Extra, ApiError, Extra>({
     mutationFn: async (extra) => {
-      const res = await rpcOrRest<{ extra?: Extra }>(
-        "locale.uipref.set",
-        { path: "/api/locale/uipref", method: "PUT", body: { extra } },
-        { extra },
-      );
+      const res = await rpc<{ extra?: Extra }>("locale.uipref.set", { extra });
       return res.extra ?? extra;
     },
     onSuccess: (saved) => qc.setQueryData(KEY, saved),
@@ -136,11 +130,7 @@ export function useSetEventMeta() {
     { id: string; calendar_key?: string | null; remind_min?: number[] | null }
   >({
     mutationFn: (p) =>
-      rpcOrRest(
-        "calendar.meta.set",
-        { path: `/api/calendar/events/${p.id}/meta`, method: "PUT", body: p },
-        p,
-      ),
+      rpc("calendar.meta.set", p),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["calendar"] }),
   });
 }

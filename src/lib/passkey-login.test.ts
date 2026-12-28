@@ -36,20 +36,20 @@ describe("Rust-first passkey login", () => {
     expect(calls).toEqual(["/rpc/auth.passkey.verify"]);
   });
 
-  test("Rust 404 (not installed) falls back to Bun route", async () => {
+  // K11.3.B (28 Dec 2026): the old Bun road is never asked any more, on any answer of the Rust engine.
+  test("Rust 404 (not installed) is said plainly, the old Bun route is never called", async () => {
     mockFetch((u) =>
       u.includes("/rpc/") ? { status: 404, json: { error: { code: "x" } } } : { status: 200, json: { token: "B", refresh_token: "BR", expires_at: 4102444800 } },
     );
-    const r = await passkeyLoginVerify({ id: "x" });
-    expect(r.token).toBe("B");
-    expect(calls).toEqual(["/rpc/auth.passkey.verify", "/api/auth/passkey/verify"]);
-    expect(store.get("anexo.session.refresh")).toBe("BR");
+    await expect(passkeyLoginVerify({ id: "x" })).rejects.toMatchObject({ status: 404 });
+    expect(calls).toEqual(["/rpc/auth.passkey.verify"]);
+    expect(store.get("anexo.session.refresh")).not.toBe("BR");
   });
 
-  test("Rust 503 falls back, 400 does NOT (a real rejection must not be retried on Bun)", async () => {
+  test("Rust 503 and 400 both stay on the Rust road (no Bun retry)", async () => {
     mockFetch((u) => (u.includes("/rpc/") ? { status: 503, json: {} } : { status: 200, json: { publicKey: { challenge: "c" } } }));
-    const o = await passkeyLoginOptions("a");
-    expect(o.publicKey.challenge).toBe("c");
+    await expect(passkeyLoginOptions("a")).rejects.toMatchObject({ status: 503 });
+    expect(calls.every((c) => c.startsWith("/rpc/"))).toBe(true);
     calls = [];
     mockFetch(() => ({ status: 400, json: { error: { code: "passkey_challenge_expired", message: "passkey_challenge_expired" } } }));
     await expect(passkeyLoginVerify({ id: "x" })).rejects.toMatchObject({ status: 400 });

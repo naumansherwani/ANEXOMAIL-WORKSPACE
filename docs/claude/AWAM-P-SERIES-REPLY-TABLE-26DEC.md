@@ -35,7 +35,7 @@ LAW: every reply after a commit carries THIS table in full (all rows below, upda
 | K4 | Role button aadha | NAHI | - | P7.3 | Khula |
 | K5 | hello@ mailbox nahi | NAHI | - | P8 | Aap ka faisla |
 | K11.2 | Kernel har jawab jaanche, headers, certificate, E284 writer, CSP, root, sign-in watch (ANEXOMAIL ADVANCE SECURITY DEPLOY GREEN 28 Dec 06:09: engine nigrani, alerts security@ ko, ROOT-7, MaxAuthTries 4) | NAHI (21 of 25) | Signed darwaze, headers, CAA, DNSSEC, E284, writer, CSP report-only, loading screen; 28 Dec 05:32 E287 21/21 aur guard (345 band, log limit, dead man) GREEN; 28 Dec 06:09 ANEXOMAIL ADVANCE SECURITY DEPLOY GREEN | ROOT-5, CSP enforce | Dono root chabiyan aap ki (purani isi server ki, rename); disk 92.9%, 40GB nayi jagah aayi |
-| K11.3 | Purane raaste band (A B C D E) | NAHI | K11.3.A code mein: census, checklist, gate, settings 18 hatin | 381 se 0: B fallback 118, C rust_door 134 + founder 35, D no_door 94 + billing-sync, E hamle aur 410 | Har sub-phase se pehle Aap ki haan |
+| K11.3 | Purane raaste band (A B C D E) | NAHI | K11.3.A aur B code mein: census, gate, settings 18, fallback 118 | 263 se 0: C rust_door 134 + founder 35, D no_door 94 + billing-sync, E hamle aur 410 | Har sub-phase se pehle Aap ki haan |
 | K11 | Footer ke vaade | 3b | kernel 0 | road 402, WIMSE 1 | K11.2 se aage |
 
 ## HIS 27 DEC 2026 21:11 WORD: THIS EXACT SHAPE, EVERY TIME (STANDING)

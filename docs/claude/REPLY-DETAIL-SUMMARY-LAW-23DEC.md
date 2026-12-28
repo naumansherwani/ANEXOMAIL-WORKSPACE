@@ -111,3 +111,7 @@ NEVER end a reply with "Kya Aap ... paste karenge?" or any question asking him t
 His words: "100000000000 BAR BOLA HAI AWAM BLUEPRINT IMPLEMENTATION ORDER ... No. Kaam Haalat ... YEH IS TARAH SEND KERO".
 The AWAM BLUEPRINT IMPLEMENTATION ORDER in every reply is a TABLE with exactly three columns: No. | Kaam | Haalat.
 Never bullet points, never one line per row in prose. Rows: the work in hand and the next rows (3b.2d, 3b.2e, 3b.3, 4, and any row that changed).
+
+## K11.3 SUB-PHASE TABLE IN EVERY REPLY (his 28 Dec 2026 07:07 and 07:08 words, STANDING until K11.3 is GREEN)
+His words: "YEH GATES KO BATAO KE YEH LIST MUJHE HAMESHA AYE GI ---> K11.3 ke sub-phases" and "YEH LIST GATES KO DO ABHI KE ABHI MERI EK EK LINE GATES KO DO".
+Every reply carries the table: Sub-phase | Kaam | Ginti | Haalat, rows K11.3.A, K11.3.B, K11.3.C, K11.3.D, K11.3.E, updated. His full order: docs/claude/K11-3-HIS-ORDER-28DEC-0707.txt.

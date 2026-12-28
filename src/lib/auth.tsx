@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import { api, ApiError, ensureFreshToken, sessionToken } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { signOutServer } from "@/lib/signin";
 import { visitorPreviewFromUrl } from "@/lib/visitor-preview";
 import { clearOffline } from "@/lib/offline";
@@ -132,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         for (let attempt = 0; attempt < 4; attempt++) {
           try {
             // Rule 52: kernel -> Rust `auth.session`; Rust 404/5xx par wahi Bun GET /api/auth/session (login-safe fallback).
-            s = await rpcOrRest<Session>("auth.session", { path: "/api/auth/session" }, {});
+            s = await rpc<Session>("auth.session", {});
             break;
           } catch (e) {
             const st = e instanceof ApiError ? e.status : -1;

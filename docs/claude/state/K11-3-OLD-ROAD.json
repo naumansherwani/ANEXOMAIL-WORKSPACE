@@ -1,20 +1,11 @@
 {
- "total": 381,
+ "total": 263,
  "by_kind": {
-  "fallback": 118,
   "rust_door": 134,
   "no_door": 94,
   "founder": 35
  },
  "rows": [
-  {
-   "file": "src/components/app/AppShell.tsx",
-   "line": 226,
-   "path": "/api/workspace/active-organisation",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "workspace.setActive"
-  },
   {
    "file": "src/components/app/org/LedgerPanel.tsx",
    "line": 175,
@@ -72,46 +63,6 @@
    "rust_proc": "dashboard.calendar"
   },
   {
-   "file": "src/components/app/calendar/IcsImport.tsx",
-   "line": 127,
-   "path": "/api/calendar/events",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "calendar.create"
-  },
-  {
-   "file": "src/components/app/people/ContactsImport.tsx",
-   "line": 133,
-   "path": "/api/crm/leads/import",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "crm.leadsImport"
-  },
-  {
-   "file": "src/components/app/people/ContactsImport.tsx",
-   "line": 134,
-   "path": "/api/contacts/import",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "people.import"
-  },
-  {
-   "file": "src/components/app/people/ContactsImport.tsx",
-   "line": 165,
-   "path": "/api/crm/leads/move-to-people",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "crm.leadsMoveToPeople"
-  },
-  {
-   "file": "src/components/site/SlaProof.tsx",
-   "line": 26,
-   "path": "/api/public/sla",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "support.sla"
-  },
-  {
    "file": "src/components/site/PlanCheckoutButton.tsx",
    "line": 40,
    "path": "/api/billing/intent",
@@ -161,14 +112,6 @@
   },
   {
    "file": "src/components/site/ConvertToBusiness.tsx",
-   "line": 56,
-   "path": "/api/workspace/organisations",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "workspace.organisations"
-  },
-  {
-   "file": "src/components/site/ConvertToBusiness.tsx",
    "line": 67,
    "path": "/api/billing/change-plan",
    "method": "GET",
@@ -193,15 +136,7 @@
   },
   {
    "file": "src/lib/security-platform.ts",
-   "line": 152,
-   "path": "/api/security/devices/state",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "security.deviceState"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 168,
+   "line": 164,
    "path": "/api/security/sessions",
    "method": "GET",
    "kind": "rust_door",
@@ -209,23 +144,7 @@
   },
   {
    "file": "src/lib/security-platform.ts",
-   "line": 177,
-   "path": "/api/security/sessions/kill",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "security.killSession"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 198,
-   "path": "/api/security/kill-switch",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "security.killSwitch"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 214,
+   "line": 206,
    "path": "/api/security/history",
    "method": "GET",
    "kind": "rust_door",
@@ -233,15 +152,7 @@
   },
   {
    "file": "src/lib/security-platform.ts",
-   "line": 223,
-   "path": "/api/security/history/disown",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "security.disown"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 235,
+   "line": 227,
    "path": "/api/security/encryption",
    "method": "GET",
    "kind": "rust_door",
@@ -249,15 +160,7 @@
   },
   {
    "file": "src/lib/security-platform.ts",
-   "line": 244,
-   "path": "/api/security/encryption/rotate",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "security.rotate"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 255,
+   "line": 243,
    "path": "/api/security/proof",
    "method": "GET",
    "kind": "rust_door",
@@ -265,15 +168,7 @@
   },
   {
    "file": "src/lib/security-platform.ts",
-   "line": 263,
-   "path": "/api/security/proof/run",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "security.runProof"
-  },
-  {
-   "file": "src/lib/security-platform.ts",
-   "line": 276,
+   "line": 264,
    "path": "/api/founder/security/overview",
    "method": "GET",
    "kind": "founder",
@@ -288,60 +183,12 @@
    "rust_proc": ""
   },
   {
-   "file": "src/lib/timeFormat.ts",
-   "line": 52,
-   "path": "/api/locale/uipref",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "locale.uipref.set"
-  },
-  {
-   "file": "src/lib/timeFormat.ts",
-   "line": 71,
-   "path": "/api/locale/uipref",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "locale.uipref"
-  },
-  {
-   "file": "src/lib/handoff.ts",
-   "line": 57,
-   "path": "/api/mail/handoff",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.handoff.list"
-  },
-  {
-   "file": "src/lib/handoff.ts",
-   "line": 80,
-   "path": "/api/mail/handoff",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.handoff.save"
-  },
-  {
-   "file": "src/lib/handoff.ts",
-   "line": 95,
-   "path": "/api/mail/handoff/:p/claim",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.handoff.claim"
-  },
-  {
    "file": "src/lib/api.ts",
    "line": 191,
    "path": "/api/auth/refresh",
    "method": "GET",
    "kind": "rust_door",
    "rust_proc": "auth.refresh"
-  },
-  {
-   "file": "src/lib/auth.tsx",
-   "line": 125,
-   "path": "/api/auth/session",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "auth.session"
   },
   {
    "file": "src/lib/rpc.ts",
@@ -513,31 +360,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 149,
-   "path": "/api/public/movein/capacity",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "movein.capacity"
-  },
-  {
-   "file": "src/lib/movein.ts",
-   "line": 180,
-   "path": "/api/public/movein/request",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "movein.request"
-  },
-  {
-   "file": "src/lib/movein.ts",
-   "line": 192,
-   "path": "/api/movein/deal",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "movein.deal"
-  },
-  {
-   "file": "src/lib/movein.ts",
-   "line": 223,
+   "line": 219,
    "path": "/api/founder/movein/cockpit",
    "method": "GET",
    "kind": "founder",
@@ -545,7 +368,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 234,
+   "line": 230,
    "path": "/api/founder/movein/deal/:p",
    "method": "GET",
    "kind": "founder",
@@ -553,7 +376,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 254,
+   "line": 250,
    "path": "/api/founder/movein/transition",
    "method": "GET",
    "kind": "founder",
@@ -561,7 +384,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 263,
+   "line": 259,
    "path": "/api/founder/movein/schedule",
    "method": "GET",
    "kind": "founder",
@@ -569,7 +392,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 266,
+   "line": 262,
    "path": "/api/founder/movein/arm",
    "method": "GET",
    "kind": "founder",
@@ -577,7 +400,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 274,
+   "line": 270,
    "path": "/api/founder/movein/runbook",
    "method": "GET",
    "kind": "founder",
@@ -585,7 +408,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 277,
+   "line": 273,
    "path": "/api/founder/movein/mailbox",
    "method": "GET",
    "kind": "founder",
@@ -593,7 +416,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 290,
+   "line": 286,
    "path": "/api/founder/movein/dns",
    "method": "GET",
    "kind": "founder",
@@ -601,7 +424,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 304,
+   "line": 300,
    "path": "/api/founder/movein/exception",
    "method": "GET",
    "kind": "founder",
@@ -609,7 +432,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 308,
+   "line": 304,
    "path": "/api/founder/movein/rollback",
    "method": "GET",
    "kind": "founder",
@@ -617,7 +440,7 @@
   },
   {
    "file": "src/lib/movein.ts",
-   "line": 317,
+   "line": 313,
    "path": "/api/founder/movein/invoice",
    "method": "GET",
    "kind": "founder",
@@ -734,30 +557,6 @@
    "method": "POST",
    "kind": "rust_door",
    "rust_proc": "me.address.claim"
-  },
-  {
-   "file": "src/lib/storage-client.ts",
-   "line": 50,
-   "path": "/api/storage/state",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "storage.state"
-  },
-  {
-   "file": "src/lib/storage-client.ts",
-   "line": 60,
-   "path": "/api/storage/preflight",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "storage.preflight"
-  },
-  {
-   "file": "src/lib/storage-client.ts",
-   "line": 72,
-   "path": "/api/storage/commit",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "storage.commit"
   },
   {
    "file": "src/lib/analytics.ts",
@@ -1032,30 +831,6 @@
    "rust_proc": ""
   },
   {
-   "file": "src/lib/mail-predict.ts",
-   "line": 74,
-   "path": "/api/mail/predict",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.predict"
-  },
-  {
-   "file": "src/lib/mail-predict.ts",
-   "line": 86,
-   "path": "/api/mail/predict/learn",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.predict.learn"
-  },
-  {
-   "file": "src/lib/mail-predict.ts",
-   "line": 96,
-   "path": "/api/mail/predict/event",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.predict.event"
-  },
-  {
    "file": "src/lib/crm.ts",
    "line": 169,
    "path": "/api/crm/overview",
@@ -1256,104 +1031,8 @@
    "rust_proc": ""
   },
   {
-   "file": "src/lib/trial.ts",
-   "line": 54,
-   "path": "/api/trial/state",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "account.signup.state"
-  },
-  {
-   "file": "src/lib/trial.ts",
-   "line": 65,
-   "path": "/api/trial/events",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "account.signup.events"
-  },
-  {
-   "file": "src/lib/trial.ts",
-   "line": 73,
-   "path": "/api/trial/mail-holds",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "account.signup.holds"
-  },
-  {
-   "file": "src/lib/trial.ts",
-   "line": 88,
-   "path": "/api/trial/address",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "account.signup.address"
-  },
-  {
-   "file": "src/lib/trial.ts",
-   "line": 104,
-   "path": "/api/trial/start",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "account.signup.start"
-  },
-  {
-   "file": "src/lib/trial.ts",
-   "line": 113,
-   "path": "/api/trial/claim",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "account.signup.claim"
-  },
-  {
-   "file": "src/lib/trial.ts",
-   "line": 129,
-   "path": "/api/trial/security",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "account.signup.security"
-  },
-  {
-   "file": "src/lib/trial.ts",
-   "line": 148,
-   "path": "/api/trial/subscribe",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "account.signup.activate"
-  },
-  {
-   "file": "src/lib/calprefs.ts",
-   "line": 87,
-   "path": "/api/locale/uipref",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "locale.uipref"
-  },
-  {
-   "file": "src/lib/calprefs.ts",
-   "line": 116,
-   "path": "/api/locale/uipref",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "locale.uipref.set"
-  },
-  {
-   "file": "src/lib/calprefs.ts",
-   "line": 135,
-   "path": "/api/calendar/events/:p/meta",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "calendar.meta.set"
-  },
-  {
    "file": "src/lib/revenue.ts",
-   "line": 195,
-   "path": "/api/public/revenue/lead",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "revenue.lead"
-  },
-  {
-   "file": "src/lib/revenue.ts",
-   "line": 236,
+   "line": 232,
    "path": "/api/founder/revenue/overview",
    "method": "GET",
    "kind": "founder",
@@ -1536,136 +1215,8 @@
    "rust_proc": "billing.previewChange"
   },
   {
-   "file": "src/lib/billing-platform.ts",
-   "line": 138,
-   "path": "/api/billing/change",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "billing.changePlan"
-  },
-  {
-   "file": "src/lib/billing-platform.ts",
-   "line": 152,
-   "path": "/api/billing/portal",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "billing.portal"
-  },
-  {
    "file": "src/lib/compose.ts",
-   "line": 111,
-   "path": "/api/mail/drafts",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.drafts.save"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 124,
-   "path": "/api/mail/drafts/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.drafts.versions"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 140,
-   "path": "/api/mail/templates",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.templates.list"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 155,
-   "path": "/api/mail/templates",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.templates.save"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 169,
-   "path": "/api/mail/templates/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.templates.delete"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 182,
-   "path": "/api/mail/snippets",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.snippets.list"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 197,
-   "path": "/api/mail/snippets/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.snippets.delete"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 210,
-   "path": "/api/mail/signatures",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.signatures.list"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 225,
-   "path": "/api/mail/send-confidence",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.confidence"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 245,
-   "path": "/api/mail/schedule",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.schedule"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 256,
-   "path": "/api/mail/schedule/:p/cancel",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.schedule.cancel"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 281,
-   "path": "/api/mail/follow-up",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.followup.create"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 294,
-   "path": "/api/mail/follow-up",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.followup.list"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 309,
-   "path": "/api/mail/thread/:p/insights",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.thread.insights"
-  },
-  {
-   "file": "src/lib/compose.ts",
-   "line": 341,
+   "line": 285,
    "path": "/api/leo/chat",
    "method": "POST",
    "kind": "no_door",
@@ -1673,7 +1224,7 @@
   },
   {
    "file": "src/lib/compose.ts",
-   "line": 359,
+   "line": 303,
    "path": "/api/leo/escalate",
    "method": "POST",
    "kind": "no_door",
@@ -1768,86 +1319,6 @@
    "rust_proc": ""
   },
   {
-   "file": "src/lib/locale-sync.ts",
-   "line": 26,
-   "path": "/api/locale/bundle",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "locale.bundle"
-  },
-  {
-   "file": "src/lib/locale-sync.ts",
-   "line": 42,
-   "path": "/api/locale/pref",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "locale.pref.set"
-  },
-  {
-   "file": "src/lib/locale-sync.ts",
-   "line": 68,
-   "path": "/api/locale/pref",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "locale.pref"
-  },
-  {
-   "file": "src/lib/passkey.ts",
-   "line": 30,
-   "path": "/api/auth/passkey/status",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "auth.passkey.status"
-  },
-  {
-   "file": "src/lib/passkey.ts",
-   "line": 72,
-   "path": "/api/auth/passkey/register/options",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "auth.passkey.register.options"
-  },
-  {
-   "file": "src/lib/passkey.ts",
-   "line": 82,
-   "path": "/api/auth/passkey/register/verify",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "auth.passkey.register.verify"
-  },
-  {
-   "file": "src/lib/passkey.ts",
-   "line": 95,
-   "path": "/api/auth/recovery-codes/generate",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "auth.recovery.generate"
-  },
-  {
-   "file": "src/lib/passkey.ts",
-   "line": 133,
-   "path": "/api/auth/passkey/options",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "auth.passkey.options"
-  },
-  {
-   "file": "src/lib/passkey.ts",
-   "line": 142,
-   "path": "/api/auth/passkey/verify",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "auth.passkey.verify"
-  },
-  {
-   "file": "src/lib/passkey.ts",
-   "line": 157,
-   "path": "/api/auth/recovery-codes/redeem",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "auth.recovery.redeem"
-  },
-  {
    "file": "src/lib/mail.ts",
    "line": 132,
    "path": "/api/mail/search",
@@ -1864,184 +1335,8 @@
    "rust_proc": "mail.threads"
   },
   {
-   "file": "src/lib/mail.ts",
-   "line": 193,
-   "path": "/api/mail/thread/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.thread"
-  },
-  {
-   "file": "src/lib/mail.ts",
-   "line": 218,
-   "path": "/api/mail/labels",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.labels"
-  },
-  {
-   "file": "src/lib/mail.ts",
-   "line": 228,
-   "path": "/api/mail/accounts",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.accounts"
-  },
-  {
-   "file": "src/lib/mail.ts",
-   "line": 244,
-   "path": "/api/mail/identities",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.identities"
-  },
-  {
-   "file": "src/lib/mail.ts",
-   "line": 258,
-   "path": "/api/mail/counts",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "mail.counts"
-  },
-  {
-   "file": "src/lib/mail.ts",
-   "line": 284,
-   "path": "/api/mail/send",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.send"
-  },
-  {
-   "file": "src/lib/mail.ts",
-   "line": 308,
-   "path": "/api/mail/thread/:p/star",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.star"
-  },
-  {
-   "file": "src/lib/mail.ts",
-   "line": 320,
-   "path": "/api/mail/thread/:p/snooze",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "mail.snooze"
-  },
-  {
    "file": "src/lib/calendar.ts",
-   "line": 209,
-   "path": "/api/calendar/events",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "calendar.events"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 227,
-   "path": "/api/calendar/events/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "calendar.event"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 243,
-   "path": "/api/calendar/availability",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "calendar.availability"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 279,
-   "path": "/api/calendar/focus",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "calendar.focus"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 291,
-   "path": "/api/calendar/load",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "calendar.load"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 308,
-   "path": "/api/work/tasks${search ",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "work.tasks"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 319,
-   "path": "/api/work/promises",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "work.promises"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 331,
-   "path": "/api/work/follow-through",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "work.followThrough"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 349,
-   "path": "/api/work/notes",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "work.note"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 394,
-   "path": "/api/calendar/events",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "calendar.create"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 429,
-   "path": "/api/calendar/events/:p",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "calendar.update"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 449,
-   "path": "/api/calendar/events/:p/invites",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "calendar.invites.resend"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 537,
-   "path": "/api/work/tasks/:p",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "work.task.update"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 562,
-   "path": "/api/work/tasks",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "work.task.create"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 578,
+   "line": 534,
    "path": "/api/work/promises/:p/:p",
    "method": "POST",
    "kind": "no_door",
@@ -2049,23 +1344,7 @@
   },
   {
    "file": "src/lib/calendar.ts",
-   "line": 593,
-   "path": "/api/work/notes",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "work.note.save"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 609,
-   "path": "/api/calendar/events/:p/outcome",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "calendar.outcome.post"
-  },
-  {
-   "file": "src/lib/calendar.ts",
-   "line": 682,
+   "line": 630,
    "path": "/api/calendar/export",
    "method": "GET",
    "kind": "rust_door",
@@ -2121,99 +1400,11 @@
   },
   {
    "file": "src/lib/perf.ts",
-   "line": 149,
-   "path": "/api/perf/search/run",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "perf.runQuery"
-  },
-  {
-   "file": "src/lib/perf.ts",
    "line": 155,
    "path": "/api/founder/perf/overview",
    "method": "GET",
    "kind": "founder",
    "rust_proc": ""
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 93,
-   "path": "/api/contacts",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "contacts.list"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 102,
-   "path": "/api/contacts/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "contacts.get"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 111,
-   "path": "/api/contacts/:p/timeline",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "contacts.timeline"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 120,
-   "path": "/api/contacts/tags",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "contacts.tags"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 132,
-   "path": "/api/companies${query.q",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "companies.list"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 143,
-   "path": "/api/companies/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "companies.get"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 152,
-   "path": "/api/companies/:p/timeline",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "companies.timeline"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 162,
-   "path": "/api/contacts/:p/tags",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "contacts.tag"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 177,
-   "path": "/api/contacts/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "contacts.update"
-  },
-  {
-   "file": "src/lib/contacts.ts",
-   "line": 211,
-   "path": "/api/search/universal",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "search.universal"
   },
   {
    "file": "src/lib/release.ts",
@@ -2302,22 +1493,6 @@
    "method": "GET",
    "kind": "founder",
    "rust_proc": ""
-  },
-  {
-   "file": "src/lib/release.ts",
-   "line": 306,
-   "path": "/api/public/status",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "status.public"
-  },
-  {
-   "file": "src/lib/release.ts",
-   "line": 381,
-   "path": "/api/mail/outbox/send",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "outbox.send"
   },
   {
    "file": "src/lib/team.ts",
@@ -2520,14 +1695,6 @@
    "rust_proc": "auth.session"
   },
   {
-   "file": "src/routes/auth.tsx",
-   "line": 249,
-   "path": "/api/workspace/personal",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "workspace.personal"
-  },
-  {
    "file": "src/routes/app.billing.tsx",
    "line": 338,
    "path": "/api/billing/subscription",
@@ -2582,22 +1749,6 @@
    "method": "GET",
    "kind": "rust_door",
    "rust_proc": "crm.createDeal"
-  },
-  {
-   "file": "src/routes/app.billing.state.tsx",
-   "line": 76,
-   "path": "/api/billing/state",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "billing.state"
-  },
-  {
-   "file": "src/routes/app.billing.state.tsx",
-   "line": 81,
-   "path": "/api/billing/state-health",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "billing.stateHealth"
   },
   {
    "file": "src/routes/app.crm.activity.tsx",
@@ -2736,44 +1887,12 @@
    "rust_proc": "polar-rust-payment :3400 /api/v1/checkout/{id}"
   },
   {
-   "file": "src/routes/checkout.done.tsx",
-   "line": 94,
-   "path": "/api/billing/settle",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "billing.settle"
-  },
-  {
-   "file": "src/routes/checkout.done.tsx",
-   "line": 177,
-   "path": "/api/billing/settle",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "billing.settle"
-  },
-  {
    "file": "src/routes/app.analytics.team.tsx",
    "line": 48,
    "path": "/api/analytics/team",
    "method": "GET",
    "kind": "no_door",
    "rust_proc": ""
-  },
-  {
-   "file": "src/routes/onboarding.tsx",
-   "line": 103,
-   "path": "/api/workspace/personal",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "workspace.personal"
-  },
-  {
-   "file": "src/routes/onboarding.tsx",
-   "line": 122,
-   "path": "/api/workspace/organisations",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "workspace.organisations"
   },
   {
    "file": "src/routes/app.crm.reports.tsx",
@@ -2856,22 +1975,6 @@
    "rust_proc": "storage.state"
   },
   {
-   "file": "src/routes/claim.tsx",
-   "line": 83,
-   "path": "/api/auth/identity/check",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "account.signup.address"
-  },
-  {
-   "file": "src/routes/claim.tsx",
-   "line": 136,
-   "path": "/api/workspace/personal",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "workspace.personal"
-  },
-  {
    "file": "src/routes/app.consent.tsx",
    "line": 23,
    "path": "/api/consent/inbox",
@@ -2928,14 +2031,6 @@
    "rust_proc": "work.task.create"
   },
   {
-   "file": "src/routes/join.tsx",
-   "line": 186,
-   "path": "/api/workspace/active-organisation",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "workspace.setActive"
-  },
-  {
    "file": "src/routes/app.analytics.forecast.tsx",
    "line": 48,
    "path": "/api/analytics/forecast",
@@ -2982,46 +2077,6 @@
    "method": "GET",
    "kind": "rust_door",
    "rust_proc": "companies.list"
-  },
-  {
-   "file": "src/routes/app.account.tsx",
-   "line": 94,
-   "path": "/api/auth/passkey/list",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "auth.passkey.list"
-  },
-  {
-   "file": "src/routes/app.account.tsx",
-   "line": 130,
-   "path": "/api/account-deletion/state",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "account.delete.state"
-  },
-  {
-   "file": "src/routes/app.account.tsx",
-   "line": 139,
-   "path": "/api/account-deletion/request",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "account.delete.request"
-  },
-  {
-   "file": "src/routes/app.account.tsx",
-   "line": 161,
-   "path": "/api/account-deletion/cancel",
-   "method": "POST",
-   "kind": "fallback",
-   "rust_proc": "account.delete.cancel"
-  },
-  {
-   "file": "src/routes/app.account.tsx",
-   "line": 378,
-   "path": "/api/auth/passkey/:p",
-   "method": "GET",
-   "kind": "fallback",
-   "rust_proc": "auth.passkey.delete"
   },
   {
    "file": "src/routes/app.security.encryption.tsx",

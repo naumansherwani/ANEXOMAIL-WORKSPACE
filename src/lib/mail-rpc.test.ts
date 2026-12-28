@@ -28,10 +28,11 @@ describe("B3 mail send / undo go Rust-first", () => {
     expect(calls[0]!.body).toEqual({ input: { id: "11111111-1111-4111-8111-111111111111" } });
   });
 
-  test("undo: Rust not installed (404) falls back to the Bun cancel route", async () => {
+  // K11.3.B (28 Dec 2026): the old Bun road is never asked any more.
+  test("undo: Rust not installed (404) is said plainly, the Bun cancel route is never called", async () => {
     mockFetch((u) => (u.includes("/rpc/") ? { status: 404, json: null } : { status: 200, json: { ok: true } }));
-    await cancelScheduledSend("11111111-1111-4111-8111-111111111111");
-    expect(calls.map((c) => c.url)).toEqual(["/rpc/mail.schedule.cancel", "/api/mail/schedule/11111111-1111-4111-8111-111111111111/cancel"]);
+    await expect(cancelScheduledSend("11111111-1111-4111-8111-111111111111")).rejects.toMatchObject({ status: 404 });
+    expect(calls.map((c) => c.url)).toEqual(["/rpc/mail.schedule.cancel"]);
   });
 
   test("undo: 'already sent' (409) is a real answer, never retried on Bun", async () => {
@@ -47,11 +48,10 @@ describe("B3 mail send / undo go Rust-first", () => {
     expect(calls.map((c) => c.url)).toEqual(["/rpc/mail.send"]);
   });
 
-  test("send: Rust 501 falls back to Bun /api/mail/send with the same payload", async () => {
+  test("send: Rust 501 is said plainly, no second send on the old Bun road", async () => {
     mockFetch((u) => (u.includes("/rpc/") ? { status: 501, json: null } : { status: 200, json: { ok: true } }));
     const m = useSendMail() as unknown as { mutationFn: (p: unknown) => Promise<unknown> };
-    await m.mutationFn({ to: "a@b.com", subject: "s", body: "b" });
-    expect(calls.map((c) => c.url)).toEqual(["/rpc/mail.send", "/api/mail/send"]);
-    expect(calls[1]!.body).toEqual({ to: "a@b.com", subject: "s", body: "b" });
+    await expect(m.mutationFn({ to: "a@b.com", subject: "s", body: "b" })).rejects.toMatchObject({ status: 501 });
+    expect(calls.map((c) => c.url)).toEqual(["/rpc/mail.send"]);
   });
 });

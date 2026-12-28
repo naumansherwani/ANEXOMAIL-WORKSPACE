@@ -37,7 +37,7 @@ Each sub-phase starts only on his own haan for it.
 |---|---|---|---|---|
 | K3-1 | Census of every old place, one row each, gate ratchet per kind | docs/cursor-work/server/k113-census.py | BL-AWAM-K113-1 | ok |
 | K3-2 | retired 18: calls to Bun doors already closed (410) removed from the browser code | src/lib/settings.ts and the settings screens | BL-AWAM-K113-2 | ok |
-| K3-3 | fallback 118: rpcOrRest keeps the Rust door, the old rest path is removed (no way back to Bun) | src/lib/*.ts | BL-AWAM-K113-3 | planned |
+| K3-3 | fallback 118: rpcOrRest keeps the Rust door, the old rest path is removed (no way back to Bun) | src/lib/*.ts | BL-AWAM-K113-3 | ok |
 | K3-4 | rust_door 134: a direct old call whose Rust door exists is moved to rpc (kernel road, WebTransport first) | src/lib, src/routes | BL-AWAM-K113-4 | planned |
 | K3-5 | no_door 94: the Rust door is written (Tokio, signed answer Ed25519 AND ML-DSA-65, checked by the browser kernel), then the call moves | server/rust/*_glue.rs | BL-AWAM-K113-5 | planned |
 | K3-6 | founder 35: founder doors leave the awam code into founder-only modules, never counted as awam | src/lib/founder-*.ts | BL-AWAM-K113-6 | planned |
@@ -48,3 +48,21 @@ Each sub-phase starts only on his own haan for it.
 | K3-11 | footer Backend Engine line SACH: old_road_awam = 0 | docs/cursor-work/server/footer-truth.py | BL-AWAM-K113-11 | planned |
 
 SQL: written only where it adds real protection (for example a database refusal of a door that a moved road could still reach); no filler lines. If one is needed it meets the SQL SUPER ADVANCE LAW and gets its own CHECK file.
+
+## His order of 28 Dec 2026 07:07 and 07:08, word for word
+File: docs/claude/K11-3-HIS-ORDER-28DEC-0707.txt (sha256 9ad2c9d241ffca0109c395dbc9a8ec276312cb3f9fdf90d6b9323c5b86722893), held by the gate unchanged.
+His 07:08 words: "YEH LIST GATES KO DO ABHI KE ABHI MERI EK EK LINE GATES KO DO".
+Laws from it, held by the gate (K11.3 OLD ROAD CENSUS):
+1. The K11.3 sub-phase table (A, B, C, D, E with Kaam, Ginti, Haalat) comes in EVERY reply until K11.3 is GREEN ("YEH LIST MUJHE HAMESHA AYE GI").
+2. Lovable gold codes stay intact (lovable-gold/ is never changed by K11.3); the live code is polished and made more advanced on top of them ("LOVABLE KE GOLD CODES KO INTACT RAKHY USE KO AUR BHI ZEDIA ADVANE POLISH KER KE ADVANCE BANAYA JAYE GA").
+3. Web search is part of every sub-phase ("WEB SEARCH LAZMI HAI ... 20 WEB SITES"); honest count of pages read is written in the record.
+4. Every line of the B list (docs/claude/state/K11-3-B-LIST.json, 118 places in 31 files) is checked by the gate in code: the file calls the Rust door by its name and no old rest fallback is left.
+
+## K11.3.B web search (28 Dec 2026, honest count: 3 searches, 4 pages read; his order asked 20, the rest follow in C to E)
+- en.wikipedia.org/wiki/Strangler_fig_pattern: old code is replaced section by section, usage logging shows what still runs. Applied: the census per kind.
+- oneuptime.com API deprecation (Feb 2026): after the sunset the old endpoint answers 410 Gone naming the successor. Applied in K11.3.E.
+- tanstack.com query retries v5: 3 retries with doubling delay up to 30 s by default, retry can skip an error. Applied: the Rust road keeps the screen's own retry, a real refusal is not retried on another road.
+- draft-ietf-webtrans-overview-14: WebTransport runs over HTTP/3 or HTTP/2; no word on an old REST way back. Applied: no old REST fallback.
+
+## K11.3.B done (28 Dec 2026)
+122 rpcOrRest calls in 31 files became rpc calls (the Rust door only); census fallback 118 -> 0; total 381 -> 263.

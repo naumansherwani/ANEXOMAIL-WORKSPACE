@@ -12,7 +12,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { isAiHost } from "@/lib/host";
 
 export type ComposeTone = "warm" | "direct" | "formal" | "short" | "apologetic";
@@ -115,11 +115,7 @@ export function useSaveDraft() {
   return useMutation<DraftRecord, ApiError, DraftPayload>({
     mutationFn: (payload) =>
       // Rust PRIMARY (mail.drafts.save), Bun /api/mail/drafts fallback
-      rpcOrRest<DraftRecord>(
-        "mail.drafts.save",
-        { path: "/api/mail/drafts", method: "POST", body: payload },
-        payload,
-      ),
+      rpc<DraftRecord>("mail.drafts.save", payload),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["mail", "drafts"] }),
   });
 }
@@ -128,11 +124,7 @@ export function useDraftVersions(draftId: string | undefined) {
   return useQuery<{ versions: DraftVersion[] }, ApiError>({
     queryKey: ["mail", "drafts", draftId, "versions"],
     queryFn: () =>
-      rpcOrRest<{ versions: DraftVersion[] }>(
-        "mail.drafts.versions",
-        { path: `/api/mail/drafts/${draftId}` },
-        { id: draftId },
-      ),
+      rpc<{ versions: DraftVersion[] }>("mail.drafts.versions", { id: draftId }),
     enabled: Boolean(draftId),
     retry: false,
   });
@@ -144,11 +136,7 @@ export function useTemplates() {
   return useQuery<{ templates: MailTemplate[] }, ApiError>({
     queryKey: ["mail", "templates"],
     queryFn: () =>
-      rpcOrRest<{ templates: MailTemplate[] }>(
-        "mail.templates.list",
-        { path: "/api/mail/templates" },
-        {},
-      ),
+      rpc<{ templates: MailTemplate[] }>("mail.templates.list", {}),
     retry: false,
     staleTime: 60_000,
   });
@@ -159,11 +147,7 @@ export function useSaveTemplate() {
   return useMutation<{ id: string }, ApiError, { name: string; subject: string; body: string }>({
     // Rust PRIMARY (mail.templates.save), Bun /api/mail/templates fallback
     mutationFn: (p) =>
-      rpcOrRest<{ id: string }>(
-        "mail.templates.save",
-        { path: "/api/mail/templates", method: "POST", body: p },
-        p,
-      ),
+      rpc<{ id: string }>("mail.templates.save", p),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["mail", "templates"] }),
   });
 }
@@ -173,11 +157,7 @@ export function useDeleteTemplate() {
   return useMutation<{ removed: number }, ApiError, { id: string }>({
     // Rust PRIMARY (mail.templates.delete), Bun fallback
     mutationFn: ({ id }) =>
-      rpcOrRest<{ removed: number }>(
-        "mail.templates.delete",
-        { path: `/api/mail/templates/${encodeURIComponent(id)}`, method: "DELETE" },
-        { id },
-      ),
+      rpc<{ removed: number }>("mail.templates.delete", { id }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["mail", "templates"] }),
   });
 }
@@ -186,11 +166,7 @@ export function useSnippets() {
   return useQuery<{ snippets: MailSnippet[] }, ApiError>({
     queryKey: ["mail", "snippets"],
     queryFn: () =>
-      rpcOrRest<{ snippets: MailSnippet[] }>(
-        "mail.snippets.list",
-        { path: "/api/mail/snippets" },
-        {},
-      ),
+      rpc<{ snippets: MailSnippet[] }>("mail.snippets.list", {}),
     retry: false,
     staleTime: 60_000,
   });
@@ -201,11 +177,7 @@ export function useDeleteSnippet() {
   return useMutation<{ removed: number }, ApiError, { id: string }>({
     // Rust PRIMARY (mail.snippets.delete), Bun fallback
     mutationFn: ({ id }) =>
-      rpcOrRest<{ removed: number }>(
-        "mail.snippets.delete",
-        { path: `/api/mail/snippets/${encodeURIComponent(id)}`, method: "DELETE" },
-        { id },
-      ),
+      rpc<{ removed: number }>("mail.snippets.delete", { id }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["mail", "snippets"] }),
   });
 }
@@ -214,11 +186,7 @@ export function useSignatures() {
   return useQuery<{ signatures: MailSignature[] }, ApiError>({
     queryKey: ["mail", "signatures"],
     queryFn: () =>
-      rpcOrRest<{ signatures: MailSignature[] }>(
-        "mail.signatures.list",
-        { path: "/api/mail/signatures" },
-        {},
-      ),
+      rpc<{ signatures: MailSignature[] }>("mail.signatures.list", {}),
     retry: false,
     staleTime: 60_000,
   });
@@ -229,11 +197,7 @@ export function useSignatures() {
 export function useSendConfidence() {
   return useMutation<ConfidenceReport, ApiError, DraftPayload & { attachments?: number }>({
     mutationFn: (payload) =>
-      rpcOrRest<ConfidenceReport>(
-        "mail.confidence",
-        { path: "/api/mail/send-confidence", method: "POST", body: payload },
-        payload,
-      ),
+      rpc<ConfidenceReport>("mail.confidence", payload),
   });
 }
 
@@ -252,22 +216,14 @@ export function useScheduleSend() {
   >({
     // B3: Rust PRIMARY (mail.schedule), Bun /api/mail/schedule fallback (Rust 404/501/502/503 par)
     mutationFn: (payload) =>
-      rpcOrRest(
-        "mail.schedule",
-        { path: "/api/mail/schedule", method: "POST", body: payload },
-        payload,
-      ),
+      rpc("mail.schedule", payload),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["mail"] }),
   });
 }
 
 /** Plain call (no hook): the Undo toast outlives the closed composer, so it cannot depend on a mounted component. */
 export function cancelScheduledSend(id: string): Promise<unknown> {
-  return rpcOrRest(
-    "mail.schedule.cancel",
-    { path: `/api/mail/schedule/${id}/cancel`, method: "POST", body: {} },
-    { id },
-  );
+  return rpc("mail.schedule.cancel", { id });
 }
 
 export function useCancelScheduled() {
@@ -288,11 +244,7 @@ export function useCreateFollowUp() {
     { thread_id?: string; subject?: string; remind_at: string }
   >({
     mutationFn: (payload) =>
-      rpcOrRest<FollowUp>(
-        "mail.followup.create",
-        { path: "/api/mail/follow-up", method: "POST", body: payload },
-        payload,
-      ),
+      rpc<FollowUp>("mail.followup.create", payload),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["mail", "follow-ups"] }),
   });
 }
@@ -301,11 +253,7 @@ export function useFollowUps() {
   return useQuery<{ follow_ups: FollowUp[] }, ApiError>({
     queryKey: ["mail", "follow-ups"],
     queryFn: () =>
-      rpcOrRest<{ follow_ups: FollowUp[] }>(
-        "mail.followup.list",
-        { path: "/api/mail/follow-up" },
-        {},
-      ),
+      rpc<{ follow_ups: FollowUp[] }>("mail.followup.list", {}),
     retry: false,
   });
 }
@@ -316,11 +264,7 @@ export function useThreadInsights(threadId: string | undefined) {
   return useQuery<ThreadInsights, ApiError>({
     queryKey: ["mail", "thread", threadId, "insights"],
     queryFn: () =>
-      rpcOrRest<ThreadInsights>(
-        "mail.thread.insights",
-        { path: `/api/mail/thread/${threadId}/insights` },
-        { id: threadId },
-      ),
+      rpc<ThreadInsights>("mail.thread.insights", { id: threadId }),
     enabled: Boolean(threadId),
     retry: false,
   });

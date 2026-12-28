@@ -216,11 +216,7 @@ export function useCalendarEvents(range: { from: string; to: string }) {
   return useQuery<{ events: CalendarEvent[] }, ApiError>({
     queryKey: ["calendar", "events", range],
     queryFn: () =>
-      rpcOrRest<{ events: CalendarEvent[] }>(
-        "calendar.events",
-        { path: `/api/calendar/events?from=${range.from}&to=${range.to}` },
-        range,
-      ),
+      rpc<{ events: CalendarEvent[] }>("calendar.events", range),
     select: (d) => ({
       ...d,
       events: d.events.map((e) => ({ ...e, attendees: withoutRooms(e.attendees ?? []) })),
@@ -236,7 +232,7 @@ export function useCalendarEvent(id: string | undefined) {
     ApiError
   >({
     queryKey: ["calendar", "event", id],
-    queryFn: () => rpcOrRest("calendar.event", { path: `/api/calendar/events/${id}` }, { id }),
+    queryFn: () => rpc("calendar.event", { id }),
     select: (d) => ({
       ...d,
       event: { ...d.event, attendees: withoutRooms(d.event.attendees ?? []) },
@@ -250,11 +246,7 @@ export function useAvailability(date: string) {
   return useQuery<{ slots: AvailabilitySlot[]; share_url: string | null }, ApiError>({
     queryKey: ["calendar", "availability", date],
     queryFn: () =>
-      rpcOrRest(
-        "calendar.availability",
-        { path: `/api/calendar/availability?date=${date}` },
-        { date, tz_offset: -new Date().getTimezoneOffset() },
-      ),
+      rpc("calendar.availability", { date, tz_offset: -new Date().getTimezoneOffset() }),
     retry: false,
     staleTime: 10_000,
   });
@@ -288,7 +280,7 @@ export function useSaveMeetingRates() {
 export function useFocusWindows() {
   return useQuery<{ windows: FocusWindow[] }, ApiError>({
     queryKey: ["calendar", "focus"],
-    queryFn: () => rpcOrRest("calendar.focus", { path: "/api/calendar/focus" }),
+    queryFn: () => rpc("calendar.focus"),
     retry: false,
     staleTime: 60_000,
   });
@@ -298,11 +290,7 @@ export function useTeamLoad(range: { from: string; to: string }) {
   return useQuery<{ load: TeamLoad[] }, ApiError>({
     queryKey: ["calendar", "load", range],
     queryFn: () =>
-      rpcOrRest<{ load: TeamLoad[] }>(
-        "calendar.load",
-        { path: `/api/calendar/load?from=${range.from}&to=${range.to}` },
-        range,
-      ),
+      rpc<{ load: TeamLoad[] }>("calendar.load", range),
     retry: false,
     staleTime: 30_000,
   });
@@ -315,11 +303,7 @@ export function useTasks(query: { view?: string; thread_id?: string; event_id?: 
   return useQuery<{ tasks: WorkTask[] }, ApiError>({
     queryKey: ["work", "tasks", query],
     queryFn: () =>
-      rpcOrRest<{ tasks: WorkTask[] }>(
-        "work.tasks",
-        { path: `/api/work/tasks${search ? `?${search}` : ""}` },
-        query,
-      ),
+      rpc<{ tasks: WorkTask[] }>("work.tasks", query),
     retry: false,
     staleTime: 10_000,
   });
@@ -328,7 +312,7 @@ export function useTasks(query: { view?: string; thread_id?: string; event_id?: 
 export function usePromises() {
   return useQuery<{ promises: PromiseSuggestion[] }, ApiError>({
     queryKey: ["work", "promises"],
-    queryFn: () => rpcOrRest("work.promises", { path: "/api/work/promises" }),
+    queryFn: () => rpc("work.promises"),
     retry: false,
     staleTime: 20_000,
   });
@@ -338,11 +322,7 @@ export function useFollowThrough(scope: "person" | "team") {
   return useQuery<{ rows: FollowThrough[] }, ApiError>({
     queryKey: ["work", "follow-through", scope],
     queryFn: () =>
-      rpcOrRest<{ rows: FollowThrough[] }>(
-        "work.followThrough",
-        { path: `/api/work/follow-through?scope=${scope}` },
-        { scope },
-      ),
+      rpc<{ rows: FollowThrough[] }>("work.followThrough", { scope }),
     retry: false,
     staleTime: 60_000,
   });
@@ -356,11 +336,7 @@ export function useNote(target: { thread_id?: string; event_id?: string }) {
   return useQuery<{ note: WorkNote | null }, ApiError>({
     queryKey: ["work", "note", target],
     queryFn: () =>
-      rpcOrRest<{ note: WorkNote | null }>(
-        "work.note",
-        { path: `/api/work/notes?${search}` },
-        target,
-      ),
+      rpc<{ note: WorkNote | null }>("work.note", target),
     enabled: Boolean(key),
     retry: false,
   });
@@ -401,11 +377,7 @@ export function useCreateMeeting() {
   const qc = useQueryClient();
   return useMutation<CreatedMeeting, ApiError, NewMeeting>({
     mutationFn: (payload) =>
-      rpcOrRest<CreatedMeeting>(
-        "calendar.create",
-        { path: "/api/calendar/events", method: "POST", body: payload },
-        payload,
-      ),
+      rpc<CreatedMeeting>("calendar.create", payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["calendar"] });
       void qc.invalidateQueries({ queryKey: ["dashboard"] });
@@ -436,11 +408,7 @@ export function useUpdateMeeting() {
   const qc = useQueryClient();
   return useMutation<{ event: CalendarEvent; invites?: InviteSummary }, ApiError, MeetingChange>({
     mutationFn: (payload) =>
-      rpcOrRest(
-        "calendar.update",
-        { path: `/api/calendar/events/${payload.id}`, method: "PATCH", body: payload },
-        payload,
-      ),
+      rpc("calendar.update", payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["calendar"] });
     },
@@ -456,11 +424,7 @@ export function useResendInvites() {
     { id: string; when_label?: string; organiser_name?: string }
   >({
     mutationFn: (payload) =>
-      rpcOrRest(
-        "calendar.invites.resend",
-        { path: `/api/calendar/events/${payload.id}/invites`, method: "POST", body: payload },
-        payload,
-      ),
+      rpc("calendar.invites.resend", payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["calendar"] });
     },
@@ -544,11 +508,7 @@ export function useTaskAction() {
     { id: string; status?: WorkTask["status"]; owner?: string | null; due_at?: string | null }
   >({
     mutationFn: ({ id, ...patch }) =>
-      rpcOrRest(
-        "work.task.update",
-        { path: `/api/work/tasks/${id}`, method: "PATCH", body: patch },
-        { id, ...patch },
-      ),
+      rpc("work.task.update", { id, ...patch }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["work"] });
     },
@@ -569,11 +529,7 @@ export function useCreateTask() {
     }
   >({
     mutationFn: (payload) =>
-      rpcOrRest(
-        "work.task.create",
-        { path: "/api/work/tasks", method: "POST", body: payload },
-        payload,
-      ),
+      rpc("work.task.create", payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["work"] });
     },
@@ -600,11 +556,7 @@ export function useSaveNote() {
   const qc = useQueryClient();
   return useMutation<unknown, ApiError, { body: string; thread_id?: string; event_id?: string }>({
     mutationFn: (payload) =>
-      rpcOrRest(
-        "work.note.save",
-        { path: "/api/work/notes", method: "POST", body: payload },
-        payload,
-      ),
+      rpc("work.note.save", payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["work", "note"] });
     },
@@ -616,11 +568,7 @@ export function usePostOutcome() {
   const qc = useQueryClient();
   return useMutation<unknown, ApiError, { event_id: string }>({
     mutationFn: ({ event_id }) =>
-      rpcOrRest(
-        "calendar.outcome.post",
-        { path: `/api/calendar/events/${event_id}/outcome`, method: "POST", body: {} },
-        { event_id },
-      ),
+      rpc("calendar.outcome.post", { event_id }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["calendar"] });
       void qc.invalidateQueries({ queryKey: ["work"] });

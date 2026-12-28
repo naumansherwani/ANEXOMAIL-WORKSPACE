@@ -15,7 +15,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 export type TrustDevice = {
   id: string;
@@ -160,11 +160,7 @@ export const useSetDeviceState = () => {
     { device_id: string; state: TrustDevice["state"] }
   >({
     mutationFn: (body) =>
-      rpcOrRest("security.deviceState", {
-        path: "/api/security/devices/state",
-        method: "POST",
-        body,
-      }, body),
+      rpc("security.deviceState", body),
     onSuccess: () =>
       invalidate([
         ["security", "devices"],
@@ -185,11 +181,7 @@ export const useKillSecuritySession = () => {
   const qc = useQueryClient();
   return useMutation<{ ok: boolean }, ApiError, { session_id: string }>({
     mutationFn: (body) =>
-      rpcOrRest("security.killSession", {
-        path: "/api/security/sessions/kill",
-        method: "POST",
-        body,
-      }, body),
+      rpc("security.killSession", body),
     onSuccess: () =>
       invalidate([
         ["security", "sessions"],
@@ -207,7 +199,7 @@ export const useKillSwitch = () => {
     { reason?: string }
   >({
     mutationFn: (body) =>
-      rpcOrRest("security.killSwitch", { path: "/api/security/kill-switch", method: "POST", body }, body),
+      rpc("security.killSwitch", body),
     onSuccess: () =>
       invalidate([
         ["security", "sessions"],
@@ -232,7 +224,7 @@ export const useDisownLogin = () => {
   const qc = useQueryClient();
   return useMutation<{ ok: boolean; sessions_killed: number }, ApiError, { event_id: string }>({
     mutationFn: (body) =>
-      rpcOrRest("security.disown", { path: "/api/security/history/disown", method: "POST", body }, body),
+      rpc("security.disown", body),
     onSuccess: () =>
       invalidate([
         ["security", "history"],
@@ -252,11 +244,7 @@ export const useRotateKeys = () => {
   const qc = useQueryClient();
   return useMutation<{ ok: boolean; rotated_at: string }, ApiError, { surface?: string }>({
     mutationFn: (body) =>
-      rpcOrRest("security.rotate", {
-        path: "/api/security/encryption/rotate",
-        method: "POST",
-        body,
-      }, body),
+      rpc("security.rotate", body),
     onSuccess: () => invalidate([["security", "encryption"]])(qc),
   });
 };
@@ -272,7 +260,7 @@ export const useRunOwnershipProof = () => {
   const qc = useQueryClient();
   return useMutation<{ proof: OwnershipProof }, ApiError, { domain?: string }>({
     mutationFn: (body) =>
-      rpcOrRest("security.runProof", { path: "/api/security/proof/run", method: "POST", body }, body),
+      rpc("security.runProof", body),
     onSuccess: () =>
       invalidate([
         ["security", "proof"],

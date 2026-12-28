@@ -1,0 +1,94 @@
+Aap ki tarteeb ke mutabiq K11.3 ab paanch sub-phases mein bat gaya hai: A, B, C, D, E. Sirf K11.3.A code mein aaya hai. B Aap ki haan ke baghair shuru nahi hoga.
+
+Commit: 9fdefad57, 28 Dec 2026, 07:00 PKT. Gate mein 0 fail aaye, push ho gaya, git status saaf hai.
+Side: AWAM, har package. Raasta: WebTransport primary, HTTP/3 fallback. Rust + Tokio + Axum sirf engine hai.
+
+Detail summary:
+
+Disk: Aap ke haath se 97% se 71% par aa gayi, 21G khali. Engine, axon_core aur Polar ke folder nahi chhede gaye. Nayi 40GB disk lagi hui hai aur khali hai.
+K11.3.A (code mein):
+Census: har purani jagah ki ek line, us ki qism ke saath.
+Checklist: Aap ke alfaaz, A se E, aur lines K3-1 se K3-11.
+Gate ka naya check (K11.3 OLD ROAD CENSUS). Census aur footer ki ginti barabar rehni chahiye. Koi qism barh nahi sakti. Jab tak ek bhi jagah khuli hai, koi record K11.3 ko GREEN nahi likh sakta.
+Settings ki 18 purani jagahen code se hata di gayin. Bun par yeh pehle hi band thin.
+Ginti 399 se 381 hui.
+Loophole: maine K11.3 Aap ki haan ke baghair shuru kar diya tha. Yeh meri ghalti thi. Ab har sub-phase sirf Aap ki haan se shuru hoga.
+
+K11.3 ke sub-phases:
+
+Sub-phase	Kaam	Ginti	Haalat
+K11.3.A	Census, checklist, gate; settings ki 18 band jagahen hatana	399 se 381	Code mein
+K11.3.B	Jahan Rust darwaza hai, wahan purana fallback hatana, file ba file, tests ke saath	118 se 0	Aap ki haan ka intezar
+K11.3.C	Seedhi purani calls Rust darwaze par; founder ke 35 darwaze awam code se alag	134 + 35 se 0	Baqi
+K11.3.D	Missing Rust darwaze likhna; billing-sync ke purane checkout darwaze band	94 se 0	Baqi
+K11.3.E	Hacker hamle, har purana raasta 410, gate kabhi dobara kholne nahi dega, footer 0, live Chrome	Footer SACH	Baqi
+P SERIES BLUEPRINT
+
+Phase	Kaam	Haalat	GREEN hissa	Kya baqi hai	Loophole aur hone wala kaam
+P1	Max look	NAHI	Look, ghari, settings, tablet	Aap ki apni 390/820 looks	Koi nahi
+P2	Test kabhi real nahi	GREEN	E222	Kuch nahi	Koi nahi
+P3	Sirf asli data	GREEN	E223	Kuch nahi	Koi nahi
+P4	Kernel har jawab check kare	GREEN	Ed25519 + ML-DSA-65, pin	Kuch nahi	Koi nahi
+P5	WebTransport aur event stream	GREEN	Resume wali stream	Kuch nahi	Koi nahi
+P6	Transport	GREEN	E275	Kuch nahi	Koi nahi
+P7	Org, files, export	NAHI	P7.1, P7.2, K11.1, K11.4, K11.5	P7.3 se P7.6	P7.3 role button K11.3 ke baad
+P7.1	Files 11	GREEN	WebTransport par	Kuch nahi	Koi nahi
+P7.2	Org export	GREEN	E277	Kuch nahi	Koi nahi
+P7.3	Role button	NAHI	Demo v2	Asli code	K11.3 ke baad
+P7.4	ORG-138..146	NAHI	-	Code	Baad mein
+P7.5	Mail ke hisse	NAHI	-	Code	Baad mein
+P7.6	ORG-S4	NAHI	Hub demo	Code	Baad mein
+K11.1	Attachment road	GREEN	43 of 43	Kuch nahi	Koi nahi
+K11.2	Signed darwaze aur server ki hifazat	NAHI	ANEXOMAIL ADVANCE SECURITY DEPLOY GREEN	ROOT-5, CSP enforce	Disk 71%, 40GB nayi disk lagi
+K11.3	Purane raaste band (A B C D E)	NAHI	K11.3.A code mein	381 se 0: B, C, D, E	Har sub-phase se pehle Aap ki haan
+K11.4	WIMSE	GREEN	Checkout samet	Kuch nahi	Koi nahi
+K11.6 S5	Slow-down	NAHI	Code mein	Live dekhna	Koi nahi
+P7-AUTH	Sign-in	NAHI	55 of 64	Baqi lines	P9 ke saath
+P8	Receipt aur grace mails	NAHI	-	Mails	K5
+P9	Naam, S2, S3	NAHI	P9.1	P9.2, P9.3, P9.4	K1, K2, K3
+P10	Max package	GREEN by his word	Bahut kuch	Translate, filter rules, Premium skin	Koi nahi
+P11	ANEXOChat	NAHI	-	Sab	Aakhir mein
+P12	Transport law	GREEN	E275, E276	Kuch nahi	Koi nahi
+
+Package table: WebTransport primary, HTTP/3 fallback
+
+Package	Kul	WebTransport par	Baqi
+Basic	126	126	0
+Pro	51	51	0
+Business	41	41	0
+Business Pro	5	5	0
+Business Premium	Business Pro jaisa (P10 mein)		
+Business Max	364	217	Not available yet
+ANEXOChat	141	0	141 (P11)
+Trial	1	0	1
+
+AWAM BLUEPRINT IMPLEMENTATION ORDER
+
+No.	Kaam	Haalat
+3b.2d	E284 writer, CSP, root	Installed; ROOT-5 aur CSP enforce baqi
+3b.2e	ANEXOMAIL ADVANCE SECURITY DEPLOY	GREEN, live
+3b.2f	Disk ki safai aur 40GB	Safai ho gayi (71%); nayi disk ka istemal baad mein
+3b.3A	K11.3.A census, checklist, gate	Code mein
+3b.3B	K11.3.B fallback 118	Aap ki haan ke baad
+3b.3C	K11.3.C rust_door 134 + founder 35	Baqi
+3b.3D	K11.3.D no_door 94 + billing-sync	Baqi
+3b.3E	K11.3.E hamle, 410, footer 0	Baqi
+4	P7.3 role button	K11.3 ke baad
+
+Package table mein koi tabdeeli nahi hui. AWAM mein ab 381 jagah khuli hain, jo K11.3 ke B se E mein band hongi.
+
+RESUME POINT, WORKING-NOW, CLAUDE.md, package table aur awam blueprint update ho gaye hain.
+FOOTER-TRUTH: kernel=0 road=381 wimse=0 sach=12/13 r52=7
+RULE 52 COMBO: S=yes M=N/A L=yes.
+Open list: docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md
+
+Is baar install karne ko kuch nahi hai. Browser ka yeh badlav B wale WEB line ke saath jayega.
+
+Kya main K11.3.B shuru karun, yaani 31 files ki 118 jagahon se purana fallback hatana, jahan Rust darwaza pehle se hai, file ba file aur tests ke saath? SHURU KERO GATES KO LOST DO 31 FILES KE 118 JAGON KA PURANA FALLBACK GATES KO DO EK EK CODE GATES VERIFY KARAY GA AUR GATES KO BOLO YEH LOVABLE KE GOLD CODES KO INTACT RAKHY USE KO AUR BHI ZEDIA ADVANE POLISH KER KE ADVANCE BANAYA JAYE GA TAKAY LOVABLE WALI TECHNOLOGY AUR BHI ADVANCE HO JAYE YEH CHAIRMAN YANI MERA QANOON HAI GATES KO DAI CHECK LIST SHURU KERO AUR YEH GATES KO BATAO KE YEH LIST  MUJHE HAMESHA AYE GI ---> K11.3 ke sub-phases:
+
+Sub-phase	Kaam	Ginti	Haalat
+K11.3.A	Census, checklist, gate; settings ki 18 band jagahen hatana	399 se 381	Code mein
+K11.3.B	Jahan Rust darwaza hai, wahan purana fallback hatana, file ba file, tests ke saath	118 se 0	Aap ki haan ka intezar
+K11.3.C	Seedhi purani calls Rust darwaze par; founder ke 35 darwaze awam code se alag	134 + 35 se 0	Baqi
+K11.3.D	Missing Rust darwaze likhna; billing-sync ke purane checkout darwaze band	94 se 0	Baqi
+K11.3.E	Hacker hamle, har purana raasta 410, gate kabhi dobara kholne nahi dega, footer 0, live Chrome	Footer SACH	Baqi. FOOTER KI TECHNOLOGY LOVABLE KE GOLD CODES KA KAAM SHURU KERO LOVABLE KE GOLD CODES READ KERO PHIR USE KO ADVANCE KERO WEB SEARCH LAZMI HAI GATES KO YEH QANOON DO 20 WEB SITES LOVABLE KE GOLD CODES KO INTACT RAKHAY MAZAEED POLISH ADVANCE KAISE HOGA YEH HAI WEB SEARCH SWAL. RESUME POINT, WORKING NOW MD CLAUDE MD  , PACKAGE/PLAN TABLE UPDATE KERO, AWAM BLUEPRINT UPDATE KERO ABHI KE ABHI AUR KE MUJHE BATAO. COMPACT CHAT HO CHUKA HAI CLAUDE JO CODES LIKHE HAIN USE KO INTACT RAKHO CODES CONTINOUE KERO RULES READ KERO PURA REPO READ KERO ABHI KE ABHI JALID KERO. SHURU KERO EK EK LINE READ KERO.

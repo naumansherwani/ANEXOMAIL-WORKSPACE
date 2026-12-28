@@ -20,7 +20,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type PredictionCandidate = {
   text: string;
@@ -87,11 +87,7 @@ export async function predictNext(input: {
   limit?: number;
 }): Promise<PredictionCandidate[]> {
   const body = { limit: 3, ...input };
-  const out = await rpcOrRest<{ candidates?: PredictionCandidate[] }>(
-    "mail.predict",
-    { path: "/api/mail/predict", method: "POST", body },
-    body,
-  );
+  const out = await rpc<{ candidates?: PredictionCandidate[] }>("mail.predict", body);
   return (out?.candidates ?? []).filter((c) => typeof c?.text === "string" && c.text.trim());
 }
 
@@ -99,21 +95,13 @@ export async function predictNext(input: {
 export async function learnWritingPattern(text: string) {
   if (text.trim().length < 12) return;
   const body = { text: text.slice(0, 4000) };
-  await rpcOrRest(
-    "mail.predict.learn",
-    { path: "/api/mail/predict/learn", method: "POST", body },
-    body,
-  );
+  await rpc("mail.predict.learn", body);
 }
 
 async function logPredictionEvent(action: "accept" | "dismiss" | "conflict", prefix: string) {
   const body = { action, prefix };
   try {
-    await rpcOrRest(
-      "mail.predict.event",
-      { path: "/api/mail/predict/event", method: "POST", body },
-      body,
-    );
+    await rpc("mail.predict.event", body);
   } catch {
     /* telemetry never blocks writing */
   }

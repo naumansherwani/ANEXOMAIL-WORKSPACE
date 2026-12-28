@@ -10,7 +10,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro" | "business_max";
 
@@ -140,11 +140,7 @@ export function useChangePlan() {
   const qc = useQueryClient();
   return useMutation<Subscription, ApiError, { plan: WorkspacePlanId; seats: number }>({
     mutationFn: (body) =>
-      rpcOrRest<Subscription>(
-        "billing.changePlan",
-        { path: "/api/billing/change", method: "POST", body },
-        body,
-      ),
+      rpc<Subscription>("billing.changePlan", body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["billing", "subscription"] });
       void qc.invalidateQueries({ queryKey: ["billing", "invoices"] });
@@ -159,7 +155,7 @@ export function useChangePlan() {
 export function useBillingPortal() {
   return useMutation<{ url: string }, ApiError, void>({
     mutationFn: () =>
-      rpcOrRest<{ url: string }>("billing.portal", { path: "/api/billing/portal", method: "POST", body: {} }, {}),
+      rpc<{ url: string }>("billing.portal", {}),
   });
 }
 

@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { api, type ApiError } from "@/lib/api";
 import * as offline from "@/lib/offline";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 /* --------------------------------- types -------------------------------- */
 
@@ -309,7 +309,7 @@ export function useRevenuePipeline() {
 export function useStatusPage() {
   return useQuery<StatusPage, ApiError>({
     queryKey: ["public", "status"],
-    queryFn: () => rpcOrRest<StatusPage>("status.public", { path: "/api/public/status" }, {}),
+    queryFn: () => rpc<StatusPage>("status.public", {}),
     retry: false,
     refetchInterval: 60_000,
   });
@@ -385,11 +385,7 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number; kep
         ...(item.thread_id ? { thread_id: item.thread_id } : {}),
       };
       // B5: Rust PRIMARY (`outbox.send`); same idempotency key => same answer, never two mails.
-      await rpcOrRest(
-        "outbox.send",
-        { path: "/api/mail/outbox/send", method: "POST", body: payload },
-        payload,
-      );
+      await rpc("outbox.send", payload);
       await offline.remove("outbox", item.key);
       sent += 1;
     } catch (e) {

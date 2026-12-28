@@ -657,6 +657,26 @@ try:
     _k3cl = open("docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md", errors="ignore").read()
     if "YEH KAAM AESAY KERNA HAI JAISE TUM EK HACKER HO" not in _k3cl or any(f"| K3-{_i} |" not in _k3cl for _i in range(1, 12)):
         fail("K11.3 OLD ROAD CENSUS", "the K11.3 checklist lost his 06:45 words or one of its lines K3-1..K3-11")
+    if _k3now["by_kind"].get("fallback", 0) > 0:
+        fail("K11.3 OLD ROAD CENSUS", f"K11.3.B is closed: {_k3now['by_kind']['fallback']} old rest fallbacks came back")
+    import hashlib as _h3
+    if _h3.sha256(open("docs/claude/K11-3-HIS-ORDER-28DEC-0707.txt", "rb").read()).hexdigest() != "9ad2c9d241ffca0109c395dbc9a8ec276312cb3f9fdf90d6b9323c5b86722893":
+        fail("K11.3 OLD ROAD CENSUS", "his 28 Dec 07:07 order file changed: it is kept word for word")
+    for _b in json.load(open("docs/claude/state/K11-3-B-LIST.json"))["rows"]:
+        _bt = open(_b["file"], errors="ignore").read()
+        if ('"' + _b["rust_proc"] + '"') not in _bt and ("'" + _b["rust_proc"] + "'") not in _bt:
+            fail("K11.3 OLD ROAD CENSUS", f"B list line {_b['file']}:{_b['line']} no longer calls the Rust door {_b['rust_proc']}")
+    _k3staged = subprocess.run(["git", "diff", "--cached", "--name-only"], capture_output=True, text=True).stdout.split()
+    # his 07:07 law: the Lovable gold copy stays intact. A staged gold code file is allowed only when it is new, or when it is put back
+    # to its content before K11.3 (commit 9fdefad57^, the last commit before a K11.3 change reached the copy).
+    for _gx in [x for x in _k3staged if x.startswith(("lovable-gold/awam/", "lovable-gold/founder/")) and not x.endswith(".csv")]:
+        _gold_before = subprocess.run(["git", "show", "9fdefad57^:" + _gx], capture_output=True)
+        _gold_now = subprocess.run(["git", "show", ":" + _gx], capture_output=True)
+        if _gold_before.returncode == 0 and _gold_before.stdout != _gold_now.stdout:
+            fail("K11.3 OLD ROAD CENSUS", f"his 07:07 law: the Lovable gold codes stay intact, {_gx} was changed")
+    _k3law = open("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md", errors="ignore").read()
+    if "K11.3 SUB-PHASE TABLE IN EVERY REPLY" not in _k3law or "K11.3 SUB-PHASE TABLE" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read():
+        fail("K11.3 OLD ROAD CENSUS", "his 07:07 law: the K11.3 sub-phase table comes in every reply (law file and autoref reminder)")
     for _rec in ("docs/claude/RESUME-POINT.md",):
         _rt = open(_rec, errors="ignore").read()[:6000]
         if "K11.3" in _rt and "K11.3 = GREEN" in _rt and _k3now["total"] > 0:

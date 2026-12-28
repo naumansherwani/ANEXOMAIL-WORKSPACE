@@ -83,11 +83,7 @@ function ClaimPage() {
           // no side-effects — safe to switch unconditionally). rpcOrRest falls back to
           // the old Bun directory check automatically if Rust is unreachable, so this
           // never breaks the live page even if the Rust side has a problem.
-          const res = await rpcOrRest<{ available: boolean; reason?: string }>(
-            "account.signup.address",
-            { path: `/api/auth/identity/check?username=${encodeURIComponent(normalised)}` },
-            { handle: normalised },
-          );
+          const res = await rpc<{ available: boolean; reason?: string }>("account.signup.address", { handle: normalised });
           setAvailability(
             res.available
               ? { state: "free" }
@@ -138,7 +134,7 @@ function ClaimPage() {
         // which billing-sync's enforceAccountKind() reads later. Skipping it would
         // silently lock a Rust-provisioned personal account out of personal-tier
         // billing products.
-        await rpcOrRest("workspace.personal", { path: "/api/workspace/personal", method: "POST", body: {} }, {});
+        await rpc("workspace.personal", {});
         await refresh();
         window.sessionStorage.removeItem("anexo.pending.workspace_kind");
         // E20 (13 Oct 2026): seedha /dashboard nahi — koi plan abhi select

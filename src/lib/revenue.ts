@@ -14,7 +14,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { api, type ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 /* ------------------------------ rate card ------------------------------- */
 
@@ -201,11 +201,7 @@ export type LeadResult = { id: string; reference: string; kind: LeadKind; create
 export function useSubmitLead() {
   return useMutation<LeadResult, ApiError, LeadPayload>({
     mutationFn: (payload) =>
-      rpcOrRest<LeadResult>(
-        "revenue.lead",
-        { path: "/api/public/revenue/lead", method: "POST", body: payload },
-        payload,
-      ),
+      rpc<LeadResult>("revenue.lead", payload),
   });
 }
 

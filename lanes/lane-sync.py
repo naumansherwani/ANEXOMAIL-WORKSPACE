@@ -147,7 +147,9 @@ def main():
     rows, out, gold = build()
     check = "--check" in sys.argv
     ret = [r for r in retired() if not os.path.exists(r[1])]
-    manifest = "".join(f"{sha(p)}  {sd}/{p}\n" for sd, p in gold)
+    # FROZEN (his 28 Dec 2026 07:07 law: "LOVABLE KE GOLD CODES KO INTACT RAKHY ... AUR BHI ZEDIA ADVANE POLISH KER KE ADVANCE BANAYA JAYE GA"):
+    # a gold copy is written once and never follows the live file again; the live file is polished on top of it.
+    manifest = "".join(f"{sha(f'{GOLD}/{sd}/{p}') if os.path.exists(f'{GOLD}/{sd}/{p}') else sha(p)}  {sd}/{p}\n" for sd, p in gold)
     manifest += "".join(f"{h}  {sd}/{p}\n" for sd, p, h in ret)
     ep = endpoint_split()
     manifest += "".join(f"{hashlib.sha256(v.encode()).hexdigest()}  {k}\n" for k, v in sorted(ep.items()))
@@ -163,7 +165,7 @@ def main():
         if read(gm) != manifest: problems.append(f"{GOLD}/MANIFEST.sha256 differs from the live Lovable files (run lane-sync once, and never edit {GOLD}/ by hand)")
         for sd, p in gold:
             q = f"{GOLD}/{sd}/{p}"
-            if not os.path.exists(q) or sha(q) != sha(p): problems.append(f"{q} differs from {p}")
+            if not os.path.exists(q): problems.append(f"{q} is missing: run lane-sync once to freeze the new Lovable file")
         for k, v in ep.items():
             if read(f"{GOLD}/{k}") != v: problems.append(f"{GOLD}/{k} is stale")
         for sd, p, h in ret:
@@ -179,11 +181,12 @@ def main():
         if not os.path.exists(q) or sha(q) != h:
             print(f"FAIL: {q} (retired) is missing or changed; nothing written"); sys.exit(1)
         keep[q] = open(q, "rb").read()
-    shutil.rmtree(GOLD, ignore_errors=True)
     for q, data in keep.items():
         os.makedirs(os.path.dirname(q), exist_ok=True); open(q, "wb").write(data)
     for sd, p in gold:
-        os.makedirs(os.path.dirname(f"{GOLD}/{sd}/{p}"), exist_ok=True); shutil.copy2(p, f"{GOLD}/{sd}/{p}")
+        q = f"{GOLD}/{sd}/{p}"
+        if not os.path.exists(q):
+            os.makedirs(os.path.dirname(q), exist_ok=True); shutil.copy2(p, q)
     for k, v in ep.items():
         open(f"{GOLD}/{k}", "w").write(v)
     open(gm, "w").write(manifest)
@@ -192,7 +195,7 @@ def main():
     open(f"{GOLD}/README.md", "w").write(f"""# lovable-gold: the Lovable-era website, frozen, split into AWAM and FOUNDER (Rule 73)
 
 Founder 3 Nov 2026 08:40 PKT: the Lovable (Bun) code is gold. It is preserved here, whole, split by who it is for, so it is in front of our eyes whenever we
-polish it and migrate it to the latest technology (Rust). The live files stay where the site and server build from them; this folder is an exact COPY.
+polish it and migrate it to the latest technology (Rust). The live files stay where the site and server build from them; this folder is a FROZEN copy (his 28 Dec 2026 07:07 law): a copy is written once and never follows the live file again.
 
 * `awam/` ({na} files): the user-side website. `src/` (React site), the Bun server (`server/routes`, `server/gates`, `server/lib`, `server/mail`, `server/accounts`, ...),
   `sql/` phase files, `anexochat/`. Mirrors the repo paths. `awam/ENDPOINTS-awam.csv` = every endpoint that belongs to the awam (gates and endpoints for the awam go to the awam)
@@ -200,8 +203,8 @@ polish it and migrate it to the latest technology (Rust). The live files stay wh
 * `founder/` ({nf} files): the Lovable-era founder pages (`src/routes/app.founder*`, `founder*.tsx`, `FounderBar`, `src/lib/founder*`) and the Bun founder endpoints
   (`server/routes/founder.ts`, `server/lib/founder-*`). `founder/ENDPOINTS-founder.csv` = the `/api/founder/*` endpoints (some live in route files shared with the awam,
   e.g. admin.ts, analytics.ts: those files sit in `awam/`, the founder rows are in this CSV). They migrate into the Rust founder crate (`server/founder`) on the latest technology.
-* `MANIFEST.sha256` = sha256 of every file here. READ-ONLY: the rules-gate fails if this folder differs from the live files or from the manifest.
-* Refresh only through `python3 lanes/lane-sync.py`, after a live file was changed on purpose. Cutover T may delete a LIVE file only on the founder's word; the copy here stays.
+* `MANIFEST.sha256` = sha256 of every file here. READ-ONLY: the rules-gate fails if a file here differs from the manifest or is missing.
+* `python3 lanes/lane-sync.py` only adds a copy of a NEW Lovable-side file; it never rewrites an existing copy. Cutover T may delete a LIVE file only on the founder's word; the copy here stays.
 * The migration plan and counts: `docs/claude/LOVABLE-BUN-MIGRATION-PLAN-03NOV.md`. Lane lists: `lanes/{{founder,awam,shared,docs}}.txt` (every tracked file in exactly one), `lanes/lovable-awam.txt`, `lanes/lovable-founder.txt`.
 Counts at generation: {cnt}.
 """)

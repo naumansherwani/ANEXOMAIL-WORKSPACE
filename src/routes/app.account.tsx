@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api";
-import { rpc, rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { boundMark, browserName, sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, trustMark, trustSummary, type DeviceSession } from "@/lib/account-sessions-pure";
 import { useAuth } from "@/lib/auth";
 import { notify } from "@/lib/notify";
@@ -89,11 +89,7 @@ function AccountPage() {
   const passkeys = useQuery<{ id: string; device_name: string; created_at: string; last_used_at: string | null; credential_id?: string | null }[], ApiError>({
     queryKey: ["auth", "passkeys"],
     queryFn: () =>
-      rpcOrRest<{ id: string; device_name: string; created_at: string; last_used_at: string | null; credential_id?: string | null }[]>(
-        "auth.passkey.list",
-        { path: "/api/auth/passkey/list", method: "GET" },
-        {},
-      ),
+      rpc<{ id: string; device_name: string; created_at: string; last_used_at: string | null; credential_id?: string | null }[]>("auth.passkey.list", {}),
     retry: false,
   });
 
@@ -129,21 +125,13 @@ function AccountPage() {
     queryKey: ["account-deletion", "state"],
     // E24: Rust /rpc/account.delete.state PRIMARY, Bun fallback.
     queryFn: () =>
-      rpcOrRest<DeletionState>("account.delete.state", { path: "/api/account-deletion/state" }),
+      rpc<DeletionState>("account.delete.state"),
     retry: false,
   });
 
   const requestDeletion = useMutation({
     mutationFn: () =>
-      rpcOrRest(
-        "account.delete.request",
-        {
-          path: "/api/account-deletion/request",
-          method: "POST",
-          body: { confirm_email: deleteConfirm.trim() },
-        },
-        { confirm_email: deleteConfirm.trim() },
-      ),
+      rpc("account.delete.request", { confirm_email: deleteConfirm.trim() }),
     onSuccess: () => {
       setDeleteConfirm("");
       notify.done(
@@ -158,11 +146,7 @@ function AccountPage() {
 
   const cancelDeletion = useMutation({
     mutationFn: () =>
-      rpcOrRest(
-        "account.delete.cancel",
-        { path: "/api/account-deletion/cancel", method: "POST", body: {} },
-        {},
-      ),
+      rpc("account.delete.cancel", {}),
     onSuccess: () => {
       notify.done("Deletion cancelled", "Your account stays exactly as it is.");
       void queryClient.invalidateQueries({ queryKey: ["account-deletion", "state"] });
@@ -377,7 +361,7 @@ function AccountPage() {
                       variant="ghost"
                       size="sm"
                       onClick={() =>
-                        void rpcOrRest("auth.passkey.delete", { path: `/api/auth/passkey/${item.id}`, method: "DELETE" }, { id: item.id })
+                        void rpc("auth.passkey.delete", { id: item.id })
                           .then(() => {
                             notify.done("Passkey removed", "That device can no longer sign in with Face ID.");
                             void queryClient.invalidateQueries({ queryKey: ["auth", "passkeys"] });

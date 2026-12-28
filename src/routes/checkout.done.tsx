@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/site/BrandMark";
 import { reportGlitch } from "@/lib/telemetry";
 import { api, ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { isLate, LATE_BODY, LATE_HEADING, LATE_MAILTO, POLL_MS, pollStep, type SettleAnswer } from "@/lib/checkout-late"; // G11
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
@@ -89,11 +89,7 @@ function CheckoutDonePage() {
             try {
               // E23: Rust /rpc/billing.settle PRIMARY; Bun /api/billing/settle only
               // when Rust is down or the checkout is still "open" (Polar pull is Bun).
-              const r = await rpcOrRest<SettleAnswer & { settled: boolean }>(
-                "billing.settle",
-                { path: "/api/billing/settle", method: "POST", body: { checkout_id: checkoutId } },
-                { checkout_id: checkoutId },
-              );
+              const r = await rpc<SettleAnswer & { settled: boolean }>("billing.settle", { checkout_id: checkoutId });
               ok = r.settled;
               if (!cancelled) setLate(isLate(r));
             } catch (e: unknown) {
@@ -173,11 +169,7 @@ function CheckoutDonePage() {
       }
       if (step === "skip") return;
       try {
-        const r = await rpcOrRest<SettleAnswer & { settled: boolean }>(
-          "billing.settle",
-          { path: "/api/billing/settle", method: "POST", body: { checkout_id: checkoutId } },
-          { checkout_id: checkoutId },
-        );
+        const r = await rpc<SettleAnswer & { settled: boolean }>("billing.settle", { checkout_id: checkoutId });
         if (stop) return;
         if (r.settled) setSettled(true);
         setLate(isLate(r));

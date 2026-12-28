@@ -15,7 +15,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 export type PerfBudget = {
   action: string;
@@ -158,7 +158,7 @@ export const useRegressions = () =>
 export const useRunQueryLab = () =>
   useMutation<{ trace: SearchTrace }, ApiError, { query: string }>({
     mutationFn: (body) =>
-      rpcOrRest("perf.runQuery", { path: "/api/perf/search/run", method: "POST", body }, body),
+      rpc("perf.runQuery", body),
   });
 
 export const useFounderPerf = () =>

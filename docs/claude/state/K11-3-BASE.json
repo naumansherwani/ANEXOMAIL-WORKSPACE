@@ -1,7 +1,6 @@
 {
- "total": 381,
+ "total": 263,
  "by_kind": {
-  "fallback": 118,
   "rust_door": 134,
   "no_door": 94,
   "founder": 35

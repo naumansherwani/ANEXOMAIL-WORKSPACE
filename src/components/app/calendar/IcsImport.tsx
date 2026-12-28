@@ -18,7 +18,7 @@ import {
   type IcsPlan,
 } from "@/lib/ics";
 import { notify } from "@/lib/notify";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 export type LoadedIcs = IcsPlan & { fileName: string };
 
@@ -129,7 +129,7 @@ export function IcsImportPanel({
         const e = queue.shift()!;
         const body = payload(e);
         try {
-          await rpcOrRest("calendar.create", { path: "/api/calendar/events", method: "POST", body }, body);
+          await rpc("calendar.create", body);
           ok++;
           store.add(importKey(e));
           earliest = Math.min(earliest, Date.parse(e.starts_at));

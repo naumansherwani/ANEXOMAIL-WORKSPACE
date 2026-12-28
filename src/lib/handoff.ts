@@ -9,7 +9,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 
 const DEVICE_KEY = "ax.device.id";
 
@@ -60,7 +60,7 @@ export function useHandoffDrafts(enabled = true) {
     queryKey: ["handoff", "drafts"],
     // Rust PRIMARY (mail.handoff.list), Bun /api/mail/handoff fallback
     queryFn: () =>
-      rpcOrRest<{ drafts: HandoffDraft[] }>("mail.handoff.list", { path: "/api/mail/handoff" }, {}),
+      rpc<{ drafts: HandoffDraft[] }>("mail.handoff.list", {}),
     enabled,
     retry: false,
     refetchInterval: 20_000,
@@ -81,11 +81,7 @@ export function useSaveHandoff() {
   return useMutation<{ id: string }, ApiError, HandoffSave>({
     mutationFn: (payload) => {
       const body = { ...payload, device_id: deviceId(), device_label: deviceLabel() };
-      return rpcOrRest<{ id: string }>(
-        "mail.handoff.save",
-        { path: "/api/mail/handoff", method: "POST", body },
-        body,
-      );
+      return rpc<{ id: string }>("mail.handoff.save", body);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["handoff", "drafts"] }),
   });
@@ -96,11 +92,7 @@ export function useClaimHandoff() {
   return useMutation<HandoffDraft, ApiError, { id: string }>({
     mutationFn: ({ id }) => {
       const body = { device_id: deviceId(), device_label: deviceLabel() };
-      return rpcOrRest<HandoffDraft>(
-        "mail.handoff.claim",
-        { path: `/api/mail/handoff/${id}/claim`, method: "POST", body },
-        { id, ...body },
-      );
+      return rpc<HandoffDraft>("mail.handoff.claim", { id, ...body });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["handoff", "drafts"] }),
   });

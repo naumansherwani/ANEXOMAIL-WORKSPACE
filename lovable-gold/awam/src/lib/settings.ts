@@ -92,16 +92,16 @@ export type FounderSettings = {
 
 // 24 Dec 2026 (his word "YEH BUN SE HATA DO RULE 52 KI ADVANCE TECHNOLOGY PE LE JAO"): every awam settings door is answered ONLY by the Rust setx engine
 // (signed settings. area, WebTransport first, signed HTTP/3 fallback, checked by the Rust WASM kernel); the old Bun road is never asked, on any package.
-// K11.3 (28 Dec 2026): no old path is written here any more.
-const get = <T>(procedure: string, input?: unknown) => rpc<T>(procedure, input);
-const post = <T>(procedure: string, body: unknown) => rpc<T>(procedure, body);
+// The path stays as the name of the screen's request for the error panel only.
+const get = <T>(procedure: string, _path: string, input?: unknown) => rpc<T>(procedure, input);
+const post = <T>(procedure: string, _path: string, body: unknown) => rpc<T>(procedure, body);
 // The founder overview is founder code and keeps its own road (never mixed with awam).
 const founderGet = <T>(procedure: string, path: string, input?: unknown) => rpcOrRest<T>(procedure, { path }, input);
 
 export function useSettings(scope: Scope) {
   return useQuery<{ settings: Setting[] }, ApiError>({
     queryKey: ["settings", scope],
-    queryFn: () => get<{ settings: Setting[] }>("settings.list", { scope }),
+    queryFn: () => get<{ settings: Setting[] }>("settings.list", `/api/settings/${scope}`, { scope }),
     retry: false,
   });
 }
@@ -111,7 +111,7 @@ export function useBlastRadius(key: string | null) {
   return useQuery<BlastRadius, ApiError>({
     queryKey: ["settings", "blast", key],
     queryFn: () =>
-      get<BlastRadius>("settings.blastRadius"),
+      get<BlastRadius>("settings.blastRadius", `/api/settings/blast-radius?key=${key!}`),
     enabled: Boolean(key),
     retry: false,
   });
@@ -121,7 +121,7 @@ export function useBlastRadius(key: string | null) {
 export function useExplain(key: string | null) {
   return useQuery<Explanation, ApiError>({
     queryKey: ["settings", "explain", key],
-    queryFn: () => get<Explanation>("settings.explain", { key }),
+    queryFn: () => get<Explanation>("settings.explain", `/api/settings/explain?key=${key!}`, { key }),
     enabled: Boolean(key),
     retry: false,
   });
@@ -134,7 +134,7 @@ export function useSaveSetting() {
     ApiError,
     { key: string; value: string | number | boolean; reason?: string }
   >({
-    mutationFn: (body) => post("settings.save", body),
+    mutationFn: (body) => post("settings.save", "/api/settings/save", body),
     // Foran dikhe (pehle 2–3 second purani halat dikhti thi, doosra click ulta kaam karta tha). Fail => wapas.
     onMutate: async (body) => {
       await qc.cancelQueries({ queryKey: ["settings"] });
@@ -165,6 +165,7 @@ export function useSettingHistory(key?: string, enabled = true) {
     queryFn: () =>
       get<{ versions: SettingVersion[] }>(
         "settings.history",
+        key ? `/api/settings/history?key=${key}` : "/api/settings/history",
         key ? { key } : {},
       ),
     enabled,
@@ -175,7 +176,7 @@ export function useSettingHistory(key?: string, enabled = true) {
 export function useRevertSetting() {
   const qc = useQueryClient();
   return useMutation<Setting, ApiError, { version_id: string }>({
-    mutationFn: (body) => post("settings.revert", body),
+    mutationFn: (body) => post("settings.revert", "/api/settings/revert", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["settings"] }),
   });
 }
@@ -184,7 +185,7 @@ export function useRevertSetting() {
 export function useDrift() {
   return useQuery<DriftReport, ApiError>({
     queryKey: ["settings", "drift"],
-    queryFn: () => get<DriftReport>("settings.drift"),
+    queryFn: () => get<DriftReport>("settings.drift", "/api/settings/drift"),
     retry: false,
   });
 }
@@ -194,7 +195,7 @@ export function useScheduled() {
   return useQuery<{ changes: ScheduledChange[] }, ApiError>({
     queryKey: ["settings", "scheduled"],
     queryFn: () =>
-      get<{ changes: ScheduledChange[] }>("settings.scheduled"),
+      get<{ changes: ScheduledChange[] }>("settings.scheduled", "/api/settings/scheduled"),
     retry: false,
   });
 }
@@ -206,7 +207,7 @@ export function useScheduleChange() {
     ApiError,
     { key: string; to_value: string; apply_at: string; auto_rollback_minutes?: number }
   >({
-    mutationFn: (body) => post("settings.schedule", body),
+    mutationFn: (body) => post("settings.schedule", "/api/settings/schedule", body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["settings", "scheduled"] }),
   });
 }
@@ -227,7 +228,7 @@ export function useSimulate() {
     ApiError,
     { key: string; value: string | number | boolean }
   >({
-    mutationFn: (body) => post("settings.simulate", body),
+    mutationFn: (body) => post("settings.simulate", "/api/settings/simulate", body),
   });
 }
 

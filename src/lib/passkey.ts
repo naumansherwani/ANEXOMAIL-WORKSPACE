@@ -6,7 +6,7 @@ import { rpcPublicVerified, SignInRoadNotReady } from "@/lib/answer-verify";
 import { useQuery } from "@tanstack/react-query";
 
 import { api, storeRefresh } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { isUnknownPasskeyError, signalUnknownPasskey } from "@/lib/passkey-signal";
 
 export type PasskeyStatus = {
@@ -30,7 +30,7 @@ export function usePasskeyStatus(enabled = true) {
     enabled,
     staleTime: 60_000,
     retry: false,
-    queryFn: () => rpcOrRest<PasskeyStatus>("auth.passkey.status", { path: "/api/auth/passkey/status", method: "GET" }, {}),
+    queryFn: () => rpc<PasskeyStatus>("auth.passkey.status", {}),
   });
 }
 
@@ -70,21 +70,13 @@ export type EnrolResult = { passkey_count: number; recovery_codes: string[] | nu
 /** WebAuthn create: server challenge → browser → server verify. Pehla passkey 10 recovery codes bhi deta hai (sirf ek baar). */
 export async function enrolPasskey(label?: string, attachment?: "platform"): Promise<EnrolResult> {
   if (!passkeySupported()) throw new Error("This browser can't create passkeys. Use a phone or laptop with Face ID, Touch ID, fingerprint or Windows Hello.");
-  const options = await rpcOrRest<{ publicKey: PublicKeyCredentialCreationOptionsJSON }>(
-    "auth.passkey.register.options",
-    { path: "/api/auth/passkey/register/options", method: "POST", body: attachment ? { attachment } : {} },
-    attachment ? { attachment } : {},
-  );
+  const options = await rpc<{ publicKey: PublicKeyCredentialCreationOptionsJSON }>("auth.passkey.register.options", attachment ? { attachment } : {});
   const credential = await navigator.credentials.create({
     publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options.publicKey),
   });
   if (!credential) throw new Error("Passkey creation was cancelled.");
   const payload = { ...(credential as PublicKeyCredential).toJSON(), label: label || deviceLabel() };
-  const res = await rpcOrRest<{ token?: string; passkey_count?: number; recovery_codes?: string[] | null }>(
-    "auth.passkey.register.verify",
-    { path: "/api/auth/passkey/register/verify", method: "POST", body: payload },
-    payload,
-  );
+  const res = await rpc<{ token?: string; passkey_count?: number; recovery_codes?: string[] | null }>("auth.passkey.register.verify", payload);
   return {
     passkey_count: res.passkey_count ?? 1,
     recovery_codes: res.recovery_codes ?? null,
@@ -93,11 +85,7 @@ export async function enrolPasskey(label?: string, attachment?: "platform"): Pro
 }
 
 export async function regenerateRecoveryCodes(): Promise<string[]> {
-  const res = await rpcOrRest<{ codes: string[] }>(
-    "auth.recovery.generate",
-    { path: "/api/auth/recovery-codes/generate", method: "POST", body: {} },
-    {},
-  );
+  const res = await rpc<{ codes: string[] }>("auth.recovery.generate", {});
   return res.codes;
 }
 
@@ -133,7 +121,7 @@ function keepRefresh<T extends LoginResult>(r: T): T {
 export async function passkeyLoginOptions(email: string): Promise<{ publicKey: PublicKeyCredentialRequestOptionsJSON }> {
   // S2: the signed door (Ed25519 AND ML-DSA-65 over this call's nonce, checked by the kernel); the earlier road only when the signed road is not ready
   return signedOrEarlier("auth.passkey.options", { email }, () =>
-    rpcOrRest("auth.passkey.options", { path: "/api/auth/passkey/options", method: "POST", body: { email } }, { email }),
+    rpc("auth.passkey.options", { email }),
   );
 }
 
@@ -142,7 +130,7 @@ export async function passkeyLoginVerify(credentialJson: unknown): Promise<Login
   try {
     return keepRefresh(
       await signedOrEarlier<LoginResult>("auth.passkey.verify", credentialJson, () =>
-        rpcOrRest<LoginResult>("auth.passkey.verify", { path: "/api/auth/passkey/verify", method: "POST", body: credentialJson }, credentialJson),
+        rpc<LoginResult>("auth.passkey.verify", credentialJson),
       ),
     );
   } catch (e) {
@@ -157,7 +145,7 @@ export async function passkeyLoginVerify(credentialJson: unknown): Promise<Login
 export async function recoveryCodeLogin(email: string, code: string): Promise<LoginResult> {
   return keepRefresh(
     await signedOrEarlier<LoginResult>("auth.recovery.redeem", { email, code }, () =>
-      rpcOrRest<LoginResult>("auth.recovery.redeem", { path: "/api/auth/recovery-codes/redeem", method: "POST", body: { email, code } }, { email, code }),
+      rpc<LoginResult>("auth.recovery.redeem", { email, code }),
     ),
   );
 }

@@ -8,7 +8,7 @@ import { BrandMark } from "@/components/site/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { ApiError } from "@/lib/api";
 import { CountryPicker } from "@/components/auth/CountryPicker";
 import { countryList, filterBlocked, LOCAL_BLOCKED } from "@/lib/countries";
@@ -100,7 +100,7 @@ function OnboardingPage() {
     setError(null);
     setBusy(true);
     try {
-      await rpcOrRest("workspace.personal", { path: "/api/workspace/personal", method: "POST", body: {} }, {});
+      await rpc("workspace.personal", {});
       await refresh();
       window.location.replace("/dashboard");
     } catch (e) {
@@ -119,7 +119,7 @@ function OnboardingPage() {
         if (!country) throw new ApiError("Choose your country to continue.", 400, "country_required");
         await setCountry(country);
       }
-      await rpcOrRest("workspace.organisations", { path: "/api/workspace/organisations", method: "POST", body: { name: org, domain: orgDomain } }, { name: org, domain: orgDomain });
+      await rpc("workspace.organisations", { name: org, domain: orgDomain });
       await completeOnboarding();
       await refresh();
       window.sessionStorage.removeItem("anexo.pending.workspace_kind");

@@ -920,7 +920,7 @@ abafc18dbd45090c861c669ed42b22efb93d9e9355ad7b0623a0fe0683f6633d  awam/src/lib/r
 3d6820cfeacae1d62aef527b33d86ef069751be945bf09d77193b3d5c805a368  awam/src/lib/schedule-presets.test.ts
 62836a1be6a6a45afb2cc5213bd074c8ab03df4de8a9b6d322bc5bdf1df4b6e8  awam/src/lib/schedule-presets.ts
 0dcca1a532e9f1344af49bf7833ec77535e7563a5204120bd636c5af3f99bb2d  awam/src/lib/security-platform.ts
-7ae088954faae0fa8c2041a5485829124f0b972fab1fd78342679bbf2222336c  awam/src/lib/settings.ts
+bfebec3ad1579e97217eacca2cea9f4089a6c155fa06f1c327b831cf7ba48b40  awam/src/lib/settings.ts
 0b0da5932a8caa43afd4917b1d04ca779501cbb4e1e527ef4756598d60d762e9  awam/src/lib/shell-one-scroll.test.ts
 410d96c80d7dbb20bd6b65ade898195aab90abd8f1215d88cc5641db93c83517  awam/src/lib/sig-mode.ts
 6f235e7f2668ff5f66dbe5e48b4c6a3dca9c1216a9aeeb841509755b61acba90  awam/src/lib/signin-names-pure.test.ts

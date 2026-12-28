@@ -7,7 +7,7 @@ import { billingErrorMessage, openPolarCheckout } from "@/components/site/PlanCh
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc } from "@/lib/rpc";
 import { useAuth } from "@/lib/auth";
 
 /**
@@ -81,7 +81,7 @@ export function ConvertToBusiness({
     setBusy(true);
     try {
       if (!converted) {
-        await rpcOrRest("workspace.organisations", { path: "/api/workspace/organisations", method: "POST", body: { name: org, domain } }, { name: org, domain });
+        await rpc("workspace.organisations", { name: org, domain });
         await completeOnboarding();
         setConverted(true);
       }

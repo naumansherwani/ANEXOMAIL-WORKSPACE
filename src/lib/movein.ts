@@ -151,7 +151,7 @@ export function useMoveInCapacity() {
     queryKey: ["movein", "capacity"],
     // B5 (G40): Rust PRIMARY (`movein.capacity`); Bun sirf fallback.
     queryFn: () =>
-      rpcOrRest<{ months: CapacityMonth[] }>("movein.capacity", { path: "/api/public/movein/capacity" }),
+      rpc<{ months: CapacityMonth[] }>("movein.capacity"),
     retry: false,
   });
 }
@@ -180,11 +180,7 @@ export function useRequestMoveIn() {
     MoveInRequest
   >({
     mutationFn: (body) =>
-      rpcOrRest(
-        "movein.request",
-        { path: "/api/public/movein/request", method: "POST", body },
-        body,
-      ),
+      rpc("movein.request", body),
   });
 }
 
@@ -194,7 +190,7 @@ export function useMyMoveIn() {
   return useQuery<{ deal: CustomerDeal | null }, ApiError>({
     queryKey: ["movein", "mine"],
     queryFn: () =>
-      rpcOrRest<{ deal: CustomerDeal | null }>("movein.deal", { path: "/api/movein/deal" }, {}),
+      rpc<{ deal: CustomerDeal | null }>("movein.deal", {}),
     retry: false,
   });
 }
