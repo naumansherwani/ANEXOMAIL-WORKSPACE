@@ -88,10 +88,7 @@ fn client_ip(headers: &HeaderMap) -> String {
 }
 fn allowed(ip: &str, purpose: &str, limit: usize) -> bool {
     let m = THROTTLE.get_or_init(|| Mutex::new(c::Throttle::default()));
-    match m.lock() {
-        Ok(mut t) => t.allow(&format!("{}|{}", purpose, crate::signx_core::net_key(ip)), now_ms(), limit, WINDOW_MS),
-        Err(_) => true,
-    }
+    m.lock().unwrap_or_else(|p| p.into_inner()).allow(&format!("{}|{}", purpose, crate::signx_core::net_key(ip)), now_ms(), limit, WINDOW_MS) // a broken lock never opens the brake: the book is taken as it is (before, it let everyone through)
 }
 fn too_many() -> axum::response::Response {
     fail(StatusCode::TOO_MANY_REQUESTS, "too_many_requests", "Too many requests — please try again in a few minutes.")

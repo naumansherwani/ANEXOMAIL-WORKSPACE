@@ -94,7 +94,7 @@ fn random_challenge() -> Result<String, String> {
 fn allow(ip: &str, bucket: &str, max: u32, window_secs: u64) -> bool {
     static L: OnceLock<Mutex<HashMap<String, (Instant, u32)>>> = OnceLock::new();
     let m = L.get_or_init(|| Mutex::new(HashMap::new()));
-    let Ok(mut g) = m.lock() else { return true };
+    let mut g = m.lock().unwrap_or_else(|p| p.into_inner()); // a broken lock never opens the brake: the book is taken as it is (before, it let everyone through)
     if g.len() > 5000 {
         g.retain(|_, (t, _)| t.elapsed().as_secs() < window_secs);
     }

@@ -61,10 +61,7 @@ fn rand_hex(bytes: usize) -> Result<String, String> {
 
 fn too_many(key: &str, window_ms: u64, max: usize) -> bool {
     let m = WINDOW.get_or_init(|| Mutex::new(sc::Window::default()));
-    match m.lock() {
-        Ok(mut w) => w.too_many(key, now_ms(), window_ms, max),
-        Err(_) => false,
-    }
+    m.lock().unwrap_or_else(|p| p.into_inner()).too_many(key, now_ms(), window_ms, max) // a broken lock never opens the brake: the book is taken as it is (before, it let everyone through)
 }
 
 fn not_available() -> Resp {

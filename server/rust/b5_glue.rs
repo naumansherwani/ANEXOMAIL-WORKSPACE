@@ -265,10 +265,7 @@ async fn revenue_lead(input: &Value, headers: &HeaderMap) -> axum::response::Res
     let ip = client_ip(headers);
     let blocked = {
         let m = THROTTLE.get_or_init(|| Mutex::new(c::Throttle::default()));
-        match m.lock() {
-            Ok(mut t) => t.throttled(&crate::signx_core::net_key(&ip), now_ms()),
-            Err(_) => false,
-        }
+        m.lock().unwrap_or_else(|p| p.into_inner()).throttled(&crate::signx_core::net_key(&ip), now_ms()) // a broken lock never opens the brake: the book is taken as it is (before, it let everyone through)
     };
     if blocked {
         return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_requests", "Too many requests — try again in a few minutes.");
