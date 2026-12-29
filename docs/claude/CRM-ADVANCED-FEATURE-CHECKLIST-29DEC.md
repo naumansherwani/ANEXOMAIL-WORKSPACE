@@ -184,3 +184,9 @@ His words: "YEH LIST KO STRICTLY FOLLOW KERO ... YEH PLAN CARDS MAIN ADD KERO AB
 
 ## CRM features read on the web, 29 Dec 2026
 ZoomInfo articles on Salesforce Sales Cloud and HubSpot Sales Hub, Zapier Pipedrive against Zoho, Nutshell on CRM problems, the HubSpot Sales Enterprise page. AI features were left out.
+
+## Line by line match of his 05:22 list with the demo screens (29 Dec 05:55 word: "EK EK WORD MATCH KERO KE DEMO HAI KYA?")
+Before: 36 Setup names in Business Max had an Open button with no screen behind it, and these had no screen: the shared sales@ box with one owner per mail, the customer's own page with cases, documents and payment, chance per stage on the board, the tidiness score, the drag and drop form builder, a note written without internet, an inside note with a mention.
+After: every Setup name opens its own screen in every package, and all the above are screens that work in demo V4.
+Not in the demo by his own laws: 2FA (10 Nov, passkey in its place), WhatsApp and SMS, Stripe, bought company profiles (vendor law), transcript, summary and coaching (separate AI product).
+Coming soon with ANEXOChat (P11): chat messages, video recording, meeting notes, quote and call in one link.
