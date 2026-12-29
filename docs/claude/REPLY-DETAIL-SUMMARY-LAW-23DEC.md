@@ -151,3 +151,4 @@ and ends with MATCH: ALL SAME or how many parts differ. A reply with nothing to 
 
 ## THE DEMO LINK IS ALWAYS GIVEN (his 29 Dec 2026 06:30 word, STANDING)
 His words: "DEMO KA LINK DAINA QANOON HAI HAMESHA DO". Every reply about a demo carries its link. The package table (src/lib/plans.ts) is the source of truth: "TABLE SOURCE OF TRUTH HAI YEH LAW GATES KO DO".
+Links now: Business https://claude.ai/artifact/CxLKn6Rq3nxbvSkcCESAsH#business, Business Pro https://claude.ai/artifact/CxLKn6Rq3nxbvSkcCESAsH#pro, Business Premium https://claude.ai/artifact/3keSJ9uF76p8jdekUePi7L, Business Max https://claude.ai/artifact/CpFxDZtdhRRBfWwjQeYZtv#max

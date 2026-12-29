@@ -306,6 +306,7 @@ docs/cursor-work/server/mailbox-facts.sh
 docs/cursor-work/server/mailbox-retire.sh
 docs/cursor-work/server/max-account-look.sh
 docs/cursor-work/server/max-account.sh
+docs/cursor-work/server/max-demo-card-gap.ts
 docs/cursor-work/server/membership_guard.py
 docs/cursor-work/server/mig-live-test.sh
 docs/cursor-work/server/money-write-look.sh

@@ -817,6 +817,21 @@ try:
         fail("BUSINESS DEMO MATCH", "the demo and the package cards differ: " + " ".join((_bdr.stderr or _bdr.stdout)[-300:].split()))
 except Exception as _e:
     fail("BUSINESS DEMO MATCH", f"the word by word match could not run: {_e}")
+import hashlib
+# PACKAGE DEMO DECISIONS (his 29 Dec 2026 07:39, 07:44, 07:48, 07:57 and 08:00 words): Max V4 approved and unchanged, the first Business demo kept, Compose only in the mailbox, no Max card line newly missing.
+try:
+    for _w in ("TABLE KE FEATURES DEMO SE MATCH KERNA QANOON HAI", "BUSINESS MAX APPROVED HAI", "MAILBOX HAMESHA PREMIUM BANAO", "GOLD YELLOW ALREADY MAX KE LIYE HAIN", "SIRF MAILBOX KE ANDAR COMPOSE AYE GA", "BOTTOM PE BHI KYN KE MAX SE BHUT MILTA HAI"):
+        if _w not in _bdt:
+            fail("PACKAGE DEMO DECISIONS", f"his word left the demo law: {_w}")
+    for _f, _h in (("docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V1-29DEC.html", "ab08fb65fab50828a1ee62469e8a794664c68e3bd1bf365cd292ca0a26cfb3c9"), ("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V4-29DEC.html", "1d5ecdef6a456b77575434b5970f72d2bf47d6706393bc564b94a1f16a39c385")):
+        if hashlib.sha256(open(_f, "rb").read()).hexdigest() != _h:
+            fail("PACKAGE DEMO DECISIONS", f"{_f} changed; it is kept as he saw it until his word")
+    _mg = subprocess.run(["bun", "docs/cursor-work/server/max-demo-card-gap.ts"], capture_output=True, text=True, timeout=60)
+    _new = set(json.loads(_mg.stdout)) - set(json.load(open("docs/claude/state/MAX-DEMO-V4-CARD-GAP.json")))
+    if _new:
+        fail("PACKAGE DEMO DECISIONS", "a Business Max card line is not in the approved demo and not in the open list: " + "; ".join(sorted(_new))[:300])
+except Exception as _e:
+    fail("PACKAGE DEMO DECISIONS", f"the package demo check could not run: {_e}")
 # SITE IMPORTS RESOLVE (his 28 Dec 2026 09:23 word "JO NAHI USE KO FIX KER KE SEND KERO"): his awam WEB build failed because a screen kept an
 # import of a name K11.3.C had removed. No commit may leave a site file that imports a missing file or a name its file no longer exports.
 try:
@@ -1582,7 +1597,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
