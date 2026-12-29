@@ -266,23 +266,20 @@ begin
   return new;
 end $$
 $s0025$;
-  execute $s0026$do $w$ declare t text; f text; begin
+  execute $s0026$do $w$ declare t text; f text; o text; begin
   foreach t in array array['package_ladder290', 'package_features290', 'package_cards290', 'package_prices290', 'package_limit_names290', 'package_limits290', 'package_demos290', 'package_footer290',
                            'package_area_tech290', 'support_scopes290', 'package_log290', 'support_receipts290'] loop
     f := case t when 'package_log290' then 'package_log_wall290' when 'support_receipts290' then 'support_receipt_wall290' else 'package_wall290' end;
-    execute format('drop trigger if exists wall290 on public.%I', t);
-    execute format('create trigger wall290 before insert or update or delete on public.%I for each row execute function public.%I()', t, f);
-    execute format('alter table public.%I enable always trigger wall290', t);
-    execute format('drop trigger if exists wall_empty290 on public.%I', t);
-    execute format('create trigger wall_empty290 before truncate on public.%I for each statement execute function public.%I()', t, f);
-    execute format('alter table public.%I enable always trigger wall_empty290', t);
-    perform pg_temp.e290_ddl(format('alter table public.%I enable row level security', t));
-    perform pg_temp.e290_ddl(format('alter table public.%I force row level security', t));
-    execute format('drop policy if exists deny290 on public.%I', t);
+    -- 30 Dec 2026: every structure command wakes the guards of the older files, so there are as few commands as possible (same walls, same rights)
+    execute format('create or replace trigger wall290 before insert or update or delete on public.%I for each row execute function public.%I()', t, f);
+    execute format('create or replace trigger wall_empty290 before truncate on public.%I for each statement execute function public.%I()', t, f);
+    perform pg_temp.e290_ddl(format('alter table public.%I enable always trigger wall290, enable always trigger wall_empty290, enable row level security, force row level security', t));
+    if exists (select 1 from pg_policy where polrelid = ('public.' || t)::regclass and polname = 'deny290') then execute format('drop policy deny290 on public.%I', t); end if;
     execute format('create policy deny290 on public.%I as restrictive for all to anon, authenticated using (false) with check (false)', t);
     -- forced row level security also binds the owner where the owner is not a superuser (his managed database), so the owner's doors need a policy of their own
-    execute format('drop policy if exists owner290 on public.%I', t);
-    execute format('create policy owner290 on public.%I for all to %I using (true) with check (true)', t, (select pg_get_userbyid(relowner) from pg_class where oid = ('public.' || t)::regclass));
+    select pg_get_userbyid(relowner) into o from pg_class where oid = ('public.' || t)::regclass;
+    if exists (select 1 from pg_policy where polrelid = ('public.' || t)::regclass and polname = 'owner290') then execute format('drop policy owner290 on public.%I', t); end if;
+    execute format('create policy owner290 on public.%I for all to %I using (true) with check (true)', t, o);
   end loop;
 end $w$
 $s0026$;
@@ -1447,25 +1444,22 @@ begin
 end $$
 $s0087$;
   execute $s0088$-- 11) RIGHTS (after the last function, through the retry helper: "tuple concurrently updated" is tried again) --------------------------------------------------------------------------------------------------
-do $p$ declare fn record; t text; ro text; begin
-  for fn in select p.oid::regprocedure::text as sig, p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^(package|support)_.*290$' loop
-    perform pg_temp.e290_ddl(format('revoke all on function %s from public', fn.sig));
-    foreach ro in array array['anon', 'authenticated', 'service_role', 'cp_lookup', 'cp_consent_customer'] loop
-      if exists (select 1 from pg_roles where rolname = ro) then perform pg_temp.e290_ddl(format('revoke all on function %s from %I', fn.sig, ro)); end if;
-    end loop;
-    if fn.proname in ('package_of_company290', 'package_has290', 'package_limit290', 'package_card290', 'package_prices_json290', 'package_why290', 'package_gain290', 'package_head290', 'package_proof290', 'package_verify290',
-                      'package_census290', 'package_audit290', 'support_access_may290', 'support_look290', 'support_due290', 'support_unsigned290', 'support_stamp290', 'support_receipts_of290')
-       and exists (select 1 from pg_roles where rolname = 'service_role') then
-      perform pg_temp.e290_ddl(format('grant execute on function %s to service_role', fn.sig));
-    end if;
-  end loop;
-  foreach t in array array['package_ladder290', 'package_features290', 'package_cards290', 'package_prices290', 'package_limit_names290', 'package_limits290', 'package_demos290', 'package_footer290',
-                           'package_area_tech290', 'support_scopes290', 'package_log290', 'support_receipts290'] loop
-    perform pg_temp.e290_ddl(format('revoke all on public.%I from public', t));
-    foreach ro in array array['anon', 'authenticated', 'service_role', 'cp_lookup', 'cp_consent_customer'] loop
-      if exists (select 1 from pg_roles where rolname = ro) then perform pg_temp.e290_ddl(format('revoke all on public.%I from %I', t, ro)); end if;
-    end loop;
-  end loop;
+do $p$ declare fns text; api text; tbls text; who text; begin
+  -- one command for all functions and one for all tables: the same rights as before, far fewer wake-ups of the older guards
+  select 'public' || coalesce(string_agg(', ' || quote_ident(r), '' order by r), '') into who
+    from unnest(array['anon', 'authenticated', 'service_role', 'cp_lookup', 'cp_consent_customer']) r where exists (select 1 from pg_roles where rolname = r);
+  select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text),
+         string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text) filter (where p.proname in ('package_of_company290', 'package_has290', 'package_limit290', 'package_card290', 'package_prices_json290', 'package_why290', 'package_gain290', 'package_head290', 'package_proof290', 'package_verify290',
+                      'package_census290', 'package_audit290', 'support_access_may290', 'support_look290', 'support_due290', 'support_unsigned290', 'support_stamp290', 'support_receipts_of290'))
+    into fns, api from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^(package|support)_.*290$';
+  perform pg_temp.e290_ddl(format('revoke all on function %s from %s', fns, who));
+  if api is not null and exists (select 1 from pg_roles where rolname = 'service_role') then
+    perform pg_temp.e290_ddl(format('grant execute on function %s to service_role', api));
+  end if;
+  select string_agg(format('public.%I', t), ', ') into tbls
+    from unnest(array['package_ladder290', 'package_features290', 'package_cards290', 'package_prices290', 'package_limit_names290', 'package_limits290', 'package_demos290', 'package_footer290',
+                      'package_area_tech290', 'support_scopes290', 'package_log290', 'support_receipts290']) t;
+  perform pg_temp.e290_ddl(format('revoke all on %s from %s', tbls, who));
 end $p$
 $s0088$;
   execute $s0089$-- 12) THE INSTALL LINE OF THE RECORD (only when the state is not the last recorded one) -------------------------------------------------------------------------------------------------------------------------
