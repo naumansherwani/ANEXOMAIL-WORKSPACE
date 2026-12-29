@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { Activity, AlertTriangle, ArrowRight, GitBranch } from "lucide-react";
 
 import { CardBody, DashboardCard, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
@@ -37,6 +38,8 @@ function CrmDashboard() {
   const live = useCrmLive();
   const o = overview.data;
   const board = live.data;
+  const [need, setNeed] = useState(false);
+  const quiet = (board?.radar ?? []).filter((r) => r.kind === "silent");
 
   const won = o?.stage_counts.find((s) => s.stage === "won")?.count ?? 0;
   const lost = o?.stage_counts.find((s) => s.stage === "lost")?.count ?? 0;
@@ -79,6 +82,25 @@ function CrmDashboard() {
         <p className="mt-1.5 max-w-xl text-[14px] text-muted-foreground">
           {t(bookHint)}
         </p>
+
+        {/* his 29 Dec 2026 13:39 word: the sentence opens exactly those deals, each with its reason and one button */}
+        {healthOk && quiet.length > 0 ? (
+          <div className="mt-4" data-need>
+            <button type="button" aria-expanded={need} onClick={() => setNeed((v) => !v)} className="ax-tap ax-press inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-[15px] font-bold text-foreground">
+              {quiet.length === 1 ? t("1 deal needs you today") : `${quiet.length} ${t("deals need you today")}`}<ArrowRight className={need ? "size-4 rotate-90" : "size-4"} aria-hidden="true" />
+            </button>
+            {need ? (
+              <ul className="ax-plane mt-3 divide-y divide-border rounded-2xl px-4">
+                {quiet.map((r, i) => (
+                  <li key={`${r.source}-${i}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div className="min-w-0"><p className="truncate text-[14px] font-semibold text-foreground">{r.title}</p><p className="ax-caption text-muted-foreground">{r.why}</p></div>
+                    <a href={r.href} className="ax-tap ax-press inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90">{r.href.startsWith("/app/mail") ? t("Write now") : t("Do it now")}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* Slim KPI strip — one line, not a card wall */}
         <div className="ax-plane mt-5 flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl px-5 py-3.5">
@@ -199,7 +221,7 @@ function CrmDashboard() {
                     </div>
                   ) : (
                     <p className="ax-caption text-muted-foreground">
-                      {t("No rule fired. Capture a lead or wait for mail.")}
+                      {t("Nothing to do right now.")}
                     </p>
                   )
                 ) : (
@@ -255,11 +277,10 @@ function CrmDashboard() {
                   <ul className="space-y-2">
                     {data.radar.map((r, i) => (
                       <li key={`${r.source}-${i}`} className="flex items-start gap-2">
-                        <Chip tone="warn">{t(r.kind.replace("_", " "))}</Chip>
+                        <Chip tone="warn">{r.kind === "silent" ? t("At risk") : r.kind === "health" ? t("Slowing") : t("Late")}</Chip>
                         <div className="min-w-0">
                           <p className="truncate text-[13px] font-semibold text-foreground">{r.title}</p>
                           <p className="ax-caption text-muted-foreground">{r.why}</p>
-                          <p className="ax-caption text-steel">{r.source}</p>
                         </div>
                       </li>
                     ))}
@@ -337,8 +358,8 @@ function CrmDashboard() {
 
         <div className="mt-6">
           <SectionTitle
-            title={t("Nothing here yet")}
-            hint={t("Every figure on this page comes from rows you can open.")}
+            title={firstRun ? t("Nothing here yet") : t("Your own numbers")}
+            hint={t("Every figure on this page comes from your own leads, deals and mail.")}
           />
         </div>
       </div>

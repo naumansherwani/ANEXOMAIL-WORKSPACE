@@ -508,6 +508,9 @@
   "SIXTY-FOURTH": "Trust package of a company's own domain (27 Dec 2026). No new name on the site: RFC 9421 response receipts, RFC 9530 sha-512 digest, RFC 8657 CAA binding, P-384, tlsserver and MTC readiness ride the existing signed road (WebTransport primary, HTTP/3 fallback) and the footer lines Signatures and Cryptographic proofs.",
   "288": "E288_founder_deck_doors.sql (FOUNDER, K11.3.C C-3). No new name on the site: the signed founder road, the SHA-256 + SHA-512 record, passkey grants and forced row level security are already in the registry; no footer or card line changes.",
   "SIXTY-SEVENTH": "K11.3.D walls and clean fault records (28 Dec 2026). No new name on the site: signed answers, SHA-256 + SHA-512 chains, forced row level security and append-only tables are already in the registry; no footer or card line changes.",
-  "289": "E289_platform_doors_walls.sql (AWAM, K11.3.D). No new name on the site: the footer lines Data and Cryptographic proofs already say it; no footer or card line changes."
+  "289": "E289_platform_doors_walls.sql (AWAM, K11.3.D). No new name on the site: the footer lines Data and Cryptographic proofs already say it; no footer or card line changes.",
+  "290": "E290_package_truth.sql (AWAM, every package, AW-PACKAGE-TRUTH 3c.1). No new name on the site: the package cards and price table already name every line; the footer lines Data and Cryptographic proofs already say how it is kept.",
+  "291": "E291_crm_sales_engine.sql (AWAM, Business and above by the package table, AW-CRM-SALES 3c.3). No new technology: Rust + Tokio + Axum engine, WebTransport primary, HTTP/3 fallback, the existing footer lines Data, Signatures and Cryptographic proofs.",
+  "292": "E292_company_tools.sql (AWAM, Business Pro and above by the package table, AW-COMPANY-TOOLS 3c.3). No new technology: the existing footer lines Data, Sessions, Signatures and Cryptographic proofs."
  }
 }

@@ -2,10 +2,11 @@
 //   consent.inbox {} | consent.issue {consent, purpose, nonce} | consent.decide {stepup, decision, assertion} | consent.revoke {stepup, decision, assertion}
 // The engine only checks shapes and carries the call to the customer relay on this machine; the relay checks the session, the company and the passkey, the database decides.
 
-pub const DOORS: &[&str] = &["consent.inbox", "consent.issue", "consent.decide", "consent.revoke"];
+pub const DOORS: &[&str] = &["consent.inbox", "consent.issue", "consent.decide", "consent.revoke", "consent.receipts"];
 /// The words the decision may carry back. Anything else is shown as "unknown" (nothing was decided), never as raw text of an inner program.
 pub const OUTCOMES: &[&str] = &["ok", "expired", "replayed", "mismatch", "wrong_user", "wrong_purpose", "not_waiting", "bad_shape", "unknown", "refused", "passkey_unknown", "passkey_refused", "origin"];
-pub const SCOPES: &[&str] = &["metadata", "headers", "content"];
+// his 29 Dec 2026 04:17 word, the biggest law: what a message says is never opened on our server. "content" is no scope at all (SA-2; SQL E290 support_content_never290).
+pub const SCOPES: &[&str] = &["metadata", "headers"];
 pub const STATES: &[&str] = &["requested", "approved", "denied", "cancelled", "revoked", "expired"];
 /// Our own two addresses. A passkey answer made on any other page is refused here, before the relay is even asked.
 pub const ORIGINS: &[&str] = &["https://anexomail.com", "https://www.anexomail.com"];
@@ -26,6 +27,14 @@ pub fn decision_ok(method: &str, d: &str) -> bool { match method { "decide" => m
 pub fn origin_ok(o: &str) -> bool { ORIGINS.contains(&o) }
 pub fn outcome(o: &str) -> &'static str { OUTCOMES.iter().find(|x| **x == o).copied().unwrap_or("unknown") }
 pub fn token_ok(t: &str) -> bool { (20..=4096).contains(&t.len()) && t.bytes().all(|c| c.is_ascii_alphanumeric() || b"-._~+/=".contains(&c)) }
+
+/// The nonce of the signature of one line: the same line always gets the same one, another line never.
+pub fn line_place(org: &str, line: i64) -> String { format!("support-line|{org}|{line}") }
+/// The mail an owner or admin gets the moment support asks. It says what may be seen and where to answer; it carries no link with a secret.
+pub fn asked_mail(case: &str, words: &str) -> (String, String) {
+    let (c, w) = (plain(case, 60), plain(words, 200));
+    (format!("Support asks to look at case {c}"), format!("Hello,\r\n\r\nAnexomail support asks for your permission to look at case {c}.\r\n\r\nWhat support would see: {w}\r\n\r\nNothing opens until you say yes with your passkey. If you do nothing, nothing opens and the request ends by itself.\r\n\r\nTo answer, sign in at https://anexomail.com and open Support access.\r\n\r\nWe never ask for your password or your passkey in a mail."))
+}
 
 /// Text a staff member typed, before a customer reads it: no control or direction-changing character, at most `max` letters.
 pub fn plain(s: &str, max: usize) -> String {
@@ -54,8 +63,8 @@ pub const PLAN_REFUSED: &str = "Support access comes with Business Pro, Business
 mod tests {
     use super::*;
     #[test]
-    fn only_the_four_doors_and_never_a_look_alike() {
-        assert_eq!(DOORS.iter().filter_map(|d| method(d)).collect::<Vec<_>>(), ["inbox", "issue", "decide", "revoke"]);
+    fn only_the_five_doors_and_never_a_look_alike() {
+        assert_eq!(DOORS.iter().filter_map(|d| method(d)).collect::<Vec<_>>(), ["inbox", "issue", "decide", "revoke", "receipts"]);
         for p in ["consent.", "consent.inbox/../x", "consent.Inbox", "consent.inbox ", "inbox", ""] { assert!(!owns_name(p) && method(p).is_none(), "{p}"); }
     }
     #[test]

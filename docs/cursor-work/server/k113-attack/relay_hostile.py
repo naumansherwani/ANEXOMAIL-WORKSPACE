@@ -14,7 +14,7 @@ class H(BaseHTTPRequestHandler):
         with open(LOG, "a") as f: f.write(json.dumps({"path": self.path, "auth": self.headers.get("authorization", ""), "origin": self.headers.get("origin"), "xff": self.headers.get("x-forwarded-for"), "body": b}) + "\n")
         m = open(MODE).read().strip()
         if m == "normal":
-            if self.path.endswith("/inbox"): return self.send(200, json.dumps([{"consent": ID, "case_ref": "C-7", "scope": "content", "reason": "look \u202eevil\u0007", "minutes": 30, "status": "requested", "asked_at": 5, "window_end": None, "staff_email": "staff@x", "token": "SECRET"}, {"consent": "not-a-uuid", "scope": "content", "status": "requested"}]))  # a bare list, as AD25 cp.consent_inbox_for answers
+            if self.path.endswith("/inbox"): return self.send(200, json.dumps([{"consent": "77777777-7777-4777-8777-777777777777", "case_ref": "C-8", "scope": "content", "reason": "a request for message content, never shown", "minutes": 15, "status": "requested", "asked_at": 1, "window_end": None}, {"consent": ID, "case_ref": "C-7", "scope": "headers", "reason": "look \u202eevil\u0007", "minutes": 30, "status": "requested", "asked_at": 5, "window_end": None, "staff_email": "staff@x", "token": "SECRET"}, {"consent": "not-a-uuid", "scope": "content", "status": "requested"}]))  # a bare list, as AD25 cp.consent_inbox_for answers
             if self.path.endswith("/issue"): return self.send(200, json.dumps({"stepup": ID, "challenge": "ab" * 32, "expires_at": 99, "purpose": "approve", "internal_key": "SECRET"}))
             return self.send(200, json.dumps({"outcome": "ok", "debug": "SECRET"}))
         if m == "empty": return self.send(200, "[]")

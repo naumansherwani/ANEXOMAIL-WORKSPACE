@@ -119,6 +119,8 @@ docs/claude/AUDIT-EVERY-3-PHASES.md
 docs/claude/AUDIT-Q1D-17NOV.md
 docs/claude/AURORA-RING-PRESERVE-04DEC.md
 docs/claude/AUTOFIX-LAW-21NOV.md
+docs/claude/AW-FIRST-RUN-HIS-WORDS-29DEC-1222.md
+docs/claude/AW-HARD-TEST-HIS-WORDS-29DEC-1339.md
 docs/claude/AW-HTTPSIG-FEATURE-CHECKLIST-22DEC.md
 docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md
 docs/claude/AW-WIMSE-FEATURE-CHECKLIST-22DEC.md
@@ -268,6 +270,7 @@ docs/claude/CORE-UNFREEZE-OK.txt
 docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md
 docs/claude/CRM-HIS-LIST-29DEC-0522.md
 docs/claude/CRM-HIS-PLAN-CARDS-29DEC-0536.md
+docs/claude/CRM-INTEGRATIONS-MARKETPLACE-HIS-WORDS-29DEC-1118.md
 docs/claude/D4-BL-29CC1D4A-FEATURE-CHECKLIST-02DEC.md
 docs/claude/DECISION-REGISTRY.json
 docs/claude/DECISION-TANSTACK-ROUTER-ONLY-16NOV.md
@@ -425,6 +428,7 @@ docs/claude/ONE-TECHNOLOGY-THREE-SIDES-LAW-27DEC.md
 docs/claude/P-BL-AWAM-MIGRATOR-FEATURE-CHECKLIST-21DEC.md
 docs/claude/P10-BL-AWAM-MAIL-TRUST-FEATURE-CHECKLIST-24DEC.md
 docs/claude/P10-BL-AWAM-PHOTO-VAULT-FEATURE-CHECKLIST-24DEC.md
+docs/claude/P10-BL-AWAMPKG-FEATURE-CHECKLIST-29DEC.md
 docs/claude/P4-BL-AWAM-BILL-FEATURE-CHECKLIST-21DEC.md
 docs/claude/P5-BL-AWAM-LIVE-STREAM-FEATURE-CHECKLIST-24DEC.md
 docs/claude/P6-BL-AWAMTR-FEATURE-CHECKLIST-24DEC.md
@@ -1342,6 +1346,8 @@ docs/claude/state/00-FOUNDER-TECH-RULE.md
 docs/claude/state/AI-MOVED-PATHS.json
 docs/claude/state/CADDY-REAL-VALIDATE.json
 docs/claude/state/CHECKLIST-GREEN.json
+docs/claude/state/CRM-CODE-MATCH.json
+docs/claude/state/CRM-HIS-CODE-LIST.json
 docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/HUB-DASHBOARD-CARDS.json
@@ -1359,11 +1365,17 @@ docs/claude/state/LV13-BENCH-IDS.json
 docs/claude/state/LV13-DEMO-V2-LINES.json
 docs/claude/state/LV13-FOOTER-CODE.json
 docs/claude/state/MAX-DEMO-V4-CARD-GAP.json
+docs/claude/state/PACKAGE-DEMO-MANIFEST.json
+docs/claude/state/PACKAGE-WORD-MAP.json
+docs/claude/state/PACKAGE-WORD-MATCH.json
 docs/claude/state/PHASE-START.txt
 docs/claude/state/PHASES.json
+docs/claude/state/PKG-ATTACK-RECEIPT.txt
 docs/claude/state/PORTS-LIVE.md
 docs/claude/state/Q-STATE.jsonl
+docs/claude/state/SALES-ATTACK-RECEIPT.txt
 docs/claude/state/SERVER-FIRST.jsonl
+docs/claude/state/TOOLS-ATTACK-RECEIPT.txt
 docs/claude/state/WIMSE-ATTACK.json
 docs/claude/state/WORKING-NOW.md
 docs/claude/tech-contracts/00-FOUNDER-TECH-RULE.md
@@ -1533,6 +1545,7 @@ docs/cursor-work/sql-src/E286_wimse_workload_mesh.sql
 docs/cursor-work/sql-src/E287_ssh_watch_alerts.sql
 docs/cursor-work/sql-src/E288_founder_deck_doors.sql
 docs/cursor-work/sql-src/E289_platform_doors_walls.sql
+docs/cursor-work/sql-src/E290_package_truth.sql
 docs/glitch-whatsapp.md
 docs/package-feature-map.md
 docs/polar-products.md

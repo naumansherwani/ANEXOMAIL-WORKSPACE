@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useNavigate, createFileRoute } from "@tanstack/react-router";
+import { FirstState } from "@/components/app/FirstState";
 import { Check, MailPlus, UserPlus, Users } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/app/crm/leads")({
 const STATES: (Lead["state"] | "all")[] = ["new", "working", "converted", "moved", "dropped", "all"];
 
 function LeadsPage() {
+  const go = useNavigate();
   const { t } = useLocale();
   const [state, setState] = useState<Lead["state"] | "all">("new");
   const leads = useCrmLeads(state);
@@ -85,9 +87,7 @@ function LeadsPage() {
       >
         {(data) =>
           data.leads.length === 0 ? (
-            <p className="ax-caption text-muted-foreground">
-              {t("No leads in this state. Capture one above — we do not invent inbound people.")}
-            </p>
+            <FirstState title={t("Your leads will appear here")} hint={t("Add one above, or import a list. We never invent people.")} primaryCta={{ label: t("Create your first contact"), action: () => document.querySelector<HTMLInputElement>('input[type="email"]')?.focus() }} secondaryCta={{ label: t("Import from CSV"), action: () => void go({ to: "/app/people", search: { view: "people", id: "", q: "", filter: "all", tag: "" } }) }} />
           ) : (
             <ul className="space-y-ax-2">
               {data.leads.map((l) => (

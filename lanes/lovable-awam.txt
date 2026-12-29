@@ -233,6 +233,8 @@ src/components/app/ComposeOverlay.tsx
 src/components/app/ConfirmButton.tsx
 src/components/app/CrossPlatformBar.tsx
 src/components/app/FeatureGate.tsx
+src/components/app/FirstRun.tsx
+src/components/app/FirstState.tsx
 src/components/app/HScroll.tsx
 src/components/app/MaxMailAlerts.tsx
 src/components/app/MaxPageFrame.tsx
@@ -246,6 +248,7 @@ src/components/app/PlanSurfaceGate.tsx
 src/components/app/PremiumSkin.tsx
 src/components/app/PullRefresh.tsx
 src/components/app/TouchScrollbar.tsx
+src/components/app/UpgradeOffer.tsx
 src/components/app/WorkspaceLoader.tsx
 src/components/app/ZoomButtons.tsx
 src/components/app/account/00-FOUNDER-TECH-RULE.md
@@ -338,6 +341,7 @@ src/components/app/crm/CrmBits.tsx
 src/components/app/crm/CrmCapture.tsx
 src/components/app/crm/CrmGraph.tsx
 src/components/app/crm/CrmStage.tsx
+src/components/app/crm/Fresh.tsx
 src/components/app/crm/PipelineBoard.tsx
 src/components/app/dashboard/00-FOUNDER-TECH-RULE.md
 src/components/app/dashboard/DashClock.tsx
@@ -441,6 +445,14 @@ src/components/app/settings/MaxSwitch.tsx
 src/components/app/settings/MaxTimePlace.tsx
 src/components/app/settings/PremiumLookSettings.tsx
 src/components/app/settings/SettingsBits.tsx
+src/components/app/tools/00-FOUNDER-TECH-RULE.md
+src/components/app/tools/crm-care.tsx
+src/components/app/tools/crm-follow.tsx
+src/components/app/tools/crm-money.tsx
+src/components/app/tools/crm-numbers.tsx
+src/components/app/tools/kit.tsx
+src/components/app/tools/org-tools.tsx
+src/components/app/tools/registry.tsx
 src/components/app/trial/00-FOUNDER-TECH-RULE.md
 src/components/app/work/00-FOUNDER-TECH-RULE.md
 src/components/app/work/CallRecordPanel.tsx
@@ -729,6 +741,8 @@ src/lib/error-retry.ts
 src/lib/experience.ts
 src/lib/expiry.ts
 src/lib/find-time.ts
+src/lib/first-run.test.ts
+src/lib/first-run.ts
 src/lib/founder-admin-center.ts
 src/lib/founder-analytics.ts
 src/lib/founder-billing.test.ts
@@ -857,6 +871,7 @@ src/lib/outcomes.test.ts
 src/lib/outcomes.ts
 src/lib/overlap-focus.test.ts
 src/lib/overlap.ts
+src/lib/package-truth.test.ts
 src/lib/page-heading-ids.test.ts
 src/lib/passkey-login.test.ts
 src/lib/passkey-only-e269.test.ts
@@ -950,6 +965,8 @@ src/lib/tier-isolation.test.ts
 src/lib/time-grid.test.ts
 src/lib/time-grid.ts
 src/lib/timeFormat.ts
+src/lib/tool-doors.test.ts
+src/lib/tool-doors.ts
 src/lib/touch-scroll.test.ts
 src/lib/touch-scroll.ts
 src/lib/transfer-meter.test.ts
@@ -960,11 +977,15 @@ src/lib/travel.ts
 src/lib/trial.ts
 src/lib/trusted-devices-o71.test.ts
 src/lib/trusted-devices-pure.ts
+src/lib/upgrade-offer.test.ts
+src/lib/upgrade-offer.ts
 src/lib/use-drag-scroll.ts
 src/lib/use-pro-calendar.ts
 src/lib/useClockHealth.ts
 src/lib/utils.ts
 src/lib/visitor-preview.ts
+src/lib/waiting-notes.test.ts
+src/lib/waiting-notes.ts
 src/lib/wimse-copies.test.ts
 src/lib/workspace-i18n.ts
 src/lib/workspace-kind-route.test.ts
@@ -1029,6 +1050,7 @@ src/routes/app.crm.relationships.tsx
 src/routes/app.crm.reports.tsx
 src/routes/app.crm.setup.tsx
 src/routes/app.crm.tasks.tsx
+src/routes/app.crm.tool.$tool.tsx
 src/routes/app.crm.tsx
 src/routes/app.devices.tsx
 src/routes/app.domains.tsx
@@ -1051,6 +1073,7 @@ src/routes/app.org.members.tsx
 src/routes/app.org.policies.tsx
 src/routes/app.org.roles.tsx
 src/routes/app.org.security.tsx
+src/routes/app.org.tool.$tool.tsx
 src/routes/app.org.tsx
 src/routes/app.people.tsx
 src/routes/app.perf.budgets.tsx
@@ -1089,6 +1112,7 @@ src/routes/billing-policy.tsx
 src/routes/billing.tsx
 src/routes/book.$handle.tsx
 src/routes/book.manage.tsx
+src/routes/c.$token.tsx
 src/routes/calendar.tsx
 src/routes/chat.tsx
 src/routes/checkout.done.tsx

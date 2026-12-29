@@ -90,7 +90,7 @@ pub const STAGES: [&str; 6] = ["new", "qualified", "proposal", "negotiation", "w
 pub fn overview(deals: &[DealIn], leads: &[LeadIn], now: i64) -> Overview {
     let open: Vec<&DealIn> = deals.iter().filter(|d| d.stage != "won" && d.stage != "lost").collect();
     let ms = month_start(now);
-    let weighted: f64 = open.iter().map(|d| d.value * (d.prob.unwrap_or_else(|| stage_prob(&d.stage)) / 100.0)).sum();
+    let weighted: f64 = open.iter().map(|d| d.value * (d.prob.unwrap_or_else(|| stage_prob(&d.stage)) / 100.0)).sum::<f64>() + 0.0; // an empty sum of f64 is -0.0 in Rust; a new company must read 0, not "-0"
     Overview {
         pipeline_value: open.iter().map(|d| d.value).sum(),
         weighted_value: weighted.round(),

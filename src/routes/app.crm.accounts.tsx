@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useNavigate, createFileRoute, Link } from "@tanstack/react-router";
+import { FirstState } from "@/components/app/FirstState";
 import { Building2 } from "lucide-react";
 
 import { HealthRing, SectionTitle } from "@/components/app/crm/CrmBits";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/app/crm/accounts")({
 });
 
 function AccountsPage() {
+  const go = useNavigate();
   const { t } = useLocale();
   const companies = useCompanies({});
 
@@ -46,12 +48,8 @@ function AccountsPage() {
       >
         {(data) =>
           data.companies.length === 0 ? (
-            <div className="ax-plane flex min-h-[10rem] flex-col items-center justify-center gap-2 rounded-2xl p-ax-6 text-center">
-              <Building2 className="size-5 text-steel" />
-              <p className="text-sm font-semibold text-foreground">{t("No accounts yet")}</p>
-              <p className="ax-caption max-w-sm text-muted-foreground">
-                {t("Accounts grow out of mail. When the first conversation lands, the company appears here with its people.")}
-              </p>
+            <div className="ax-plane rounded-2xl">
+              <FirstState title={t("Your companies will appear here")} hint={t("Each company is made from its people and mail.")} primaryCta={{ label: t("Create your first contact"), action: () => void go({ to: "/app/crm/leads" }) }} secondaryCta={{ label: t("Import from CSV"), action: () => void go({ to: "/app/people", search: { view: "people", id: "", q: "", filter: "all", tag: "" } }) }} />
             </div>
           ) : (
             <div className="ax-plane divide-y divide-border rounded-2xl">

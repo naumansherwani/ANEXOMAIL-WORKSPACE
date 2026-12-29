@@ -336,6 +336,12 @@ export function useMoveDeal() {
   );
 }
 
+/** The company of an address: name, industry and size as the company writes them on its own website. The engine fills an empty company by itself; a failure changes nothing. */
+export function lookUpCompany(email: string): Promise<boolean> {
+  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+  return domain ? rpc("crm.company.details", { domain }).then(() => true, () => false) : Promise.resolve(false);
+}
+
 export function useCreateLead() {
   return useCrmMutationRust<{ ok: boolean; id?: string }, { email: string; display_name?: string; company?: string }>(
     "crm.createLead",

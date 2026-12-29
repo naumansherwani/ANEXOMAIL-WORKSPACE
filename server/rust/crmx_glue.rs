@@ -143,6 +143,61 @@ fn owner_list(o: &[String]) -> String {
     o.iter().map(|e| format!("%22{}%22", enc(&e.replace('"', "")))).collect::<Vec<_>>().join(",")
 }
 
+/* ---- what a role may not see (SQL E292 ent_rights292): asked once per call; the answer of every CRM door goes through hide() */
+pub struct Rights { pub pipes: Vec<String>, pub deal: Vec<String>, pub lead: Vec<String>, pub of_pipes: Value }
+impl Rights {
+    pub fn value_hidden(&self) -> bool { self.deal.iter().any(|x| x == "value") }
+    fn empty(&self) -> bool { self.pipes.is_empty() && self.deal.is_empty() && self.lead.is_empty() && self.of_pipes.as_object().map(|o| o.is_empty()).unwrap_or(true) }
+}
+pub async fn rights(uid: &str) -> Result<Rights, Resp> {
+    let l = |v: &Value, k: &str| -> Vec<String> { v[k].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default() };
+    match crate::sb_rpc("ent_rights292", json!({ "p_user": uid, "p": {} })).await {
+        Ok(v) => Ok(Rights { pipes: l(&v, "hidden_pipelines"), deal: l(&v, "hidden_deal_fields"), lead: l(&v, "hidden_lead_fields"), of_pipes: v["fields_of_pipelines"].clone() }),
+        Err(e) if e.contains("PGRST202") || e.contains("Could not find the function") => Ok(Rights { pipes: vec![], deal: vec![], lead: vec![], of_pipes: json!({}) }), // SQL E292 not installed yet: no rule exists
+        Err(_) => Err(fail(StatusCode::BAD_GATEWAY, "db_unavailable", "This could not be read right now. Please try again.")),
+    }
+}
+/// Takes hidden pipelines, hidden deal and lead fields and fields of another pipeline out of an answer.
+pub fn hide(v: &mut Value, r: &Rights) {
+    match v {
+        Value::Array(a) => {
+            a.retain(|x| {
+                let id = |k: &str| x.get(k).and_then(|y| y.as_str()).unwrap_or("");
+                !(r.pipes.iter().any(|p| p == id("pipeline_id")) || (x.get("is_default").is_some() && r.pipes.iter().any(|p| p == id("id"))))
+            });
+            a.iter_mut().for_each(|x| hide(x, r));
+        }
+        Value::Object(o) => {
+            let lead = o.contains_key("score") || (o.contains_key("state") && !o.contains_key("stage"));
+            let list = if lead { &r.lead } else { &r.deal };
+            for f in list {
+                if f == "value" { o.retain(|k, x| !(k.contains("value") || k.contains("weighted")) || x.is_string()); }
+                else if let Some(k) = f.strip_prefix("custom.") { if let Some(c) = o.get_mut("custom").and_then(|c| c.as_object_mut()) { c.remove(k); } }
+            }
+            let here = o.get("pipeline").and_then(|p| p.get("id")).and_then(|x| x.as_str()).map(String::from);
+            if let (Some(p), Some(f)) = (here, o.get_mut("fields").and_then(|f| f.as_array_mut())) {
+                f.retain(|x| {
+                    let mine = r.of_pipes.get(x["id"].as_str().unwrap_or("")).and_then(|l| l.as_array());
+                    mine.map(|l| l.iter().any(|y| y.as_str() == Some(&p))).unwrap_or(true) && !r.deal.iter().any(|h| h.strip_prefix("custom.") == x["key"].as_str())
+                });
+            }
+            o.values_mut().for_each(|x| hide(x, r));
+        }
+        _ => {}
+    }
+}
+pub async fn hide_answer(uid: &str, resp: Resp) -> Resp {
+    if !resp.status().is_success() { return resp; }
+    let r = match rights(uid).await { Ok(r) => r, Err(e) => return e };
+    if r.empty() { return resp; }
+    let (mut parts, body) = resp.into_parts();
+    let Ok(b) = axum::body::to_bytes(body, 32 * 1024 * 1024).await else { return fail(StatusCode::BAD_GATEWAY, "db_unavailable", "This could not be read right now. Please try again.") };
+    let Ok(mut v) = serde_json::from_slice::<Value>(&b) else { return fail(StatusCode::BAD_GATEWAY, "db_unavailable", "This could not be read right now. Please try again.") };
+    hide(&mut v, &r);
+    parts.headers.remove("content-length");
+    axum::response::Response::from_parts(parts, axum::body::Body::from(v.to_string()))
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let me = match crate::mail_identity(token, &st(input, "org_id")).await {
         Ok(m) => m,
@@ -158,9 +213,19 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         return fail(StatusCode::FORBIDDEN, "feature_not_available", "CRM setup (pipelines, custom fields, forms, merge) is on Pro and above.");
     };
     let scope = if me.org_id.is_empty() { format!("u:{}", me.email.to_lowercase()) } else { me.org_id.to_lowercase() };
-    match proc {
-        "crm.pipelines.list" => pipelines_list(&me, &scope, &lim).await,
-        "crm.pipelines.save" => pipelines_save(&me, &scope, &lim, input).await,
+    // a pipeline of another team and a field the role can not see are not written either
+    if matches!(proc, "crm.board" | "crm.deals.move" | "crm.deals.setPipeline" | "crm.custom.set") {
+        let r = match rights(&me.id).await { Ok(r) => r, Err(e) => return e };
+        if !r.pipes.is_empty() && !matches!(proc, "crm.custom.set") && r.pipes.contains(&st(input, "pipeline_id").to_lowercase()) { return fail(StatusCode::NOT_FOUND, "not_found", "Pipeline not found."); }
+        if proc == "crm.custom.set" && input.to_string().len() < 100_000 {
+            let keys: Vec<String> = input.as_object().map(|o| o.values().filter_map(|x| x.as_object()).flat_map(|x| x.keys().cloned()).chain(o.get("key").and_then(|k| k.as_str()).map(String::from)).collect()).unwrap_or_default();
+            if keys.iter().any(|k| r.deal.iter().chain(&r.lead).any(|h| h.strip_prefix("custom.") == Some(k))) { return fail(StatusCode::FORBIDDEN, "field_is_hidden", "This contains a field that your role can not see."); }
+        }
+    }
+    let uid = me.id.clone();
+    let resp = match proc {
+        "crm.pipelines.list" => pipelines_list(&me, &scope, &lim, &plan).await,
+        "crm.pipelines.save" => pipelines_save(&me, &plan, &scope, &lim, input).await,
         "crm.pipelines.delete" => simple_delete("crm_pipeline_delete", &scope, input).await,
         "crm.fields.list" => fields_list(&scope, &lim).await,
         "crm.fields.save" => fields_save(&scope, &lim, input).await,
@@ -175,7 +240,8 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         "crm.deals.move" => deal_move(&me, &plan, &scope, input).await,
         "crm.deals.setPipeline" => deal_set_pipeline(&me, &plan, &scope, input).await,
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", proc),
-    }
+    };
+    hide_answer(&uid, resp).await
 }
 
 fn lim_json(l: &c::Limits) -> Value {
@@ -217,9 +283,13 @@ async fn load_pipelines(me: &crate::MailMe, scope: &str) -> Result<Vec<Value>, R
     }
 }
 
-async fn pipelines_list(me: &crate::MailMe, scope: &str, lim: &c::Limits) -> Resp {
+async fn pipelines_list(me: &crate::MailMe, scope: &str, lim: &c::Limits, plan: &str) -> Resp {
     match load_pipelines(me, scope).await {
-        Ok(list) => crate::ok(json!({ "pipelines": list, "limits": lim_json(lim) })).into_response(),
+        Ok(list) => {
+            let mut most = lim_json(lim);
+            most["stages"] = json!(c::open_stage_cap(plan).map(|m| m as i64).unwrap_or(-1));
+            crate::ok(json!({ "pipelines": list, "limits": most })).into_response()
+        }
         Err(r) => r,
     }
 }
@@ -233,7 +303,7 @@ async fn rpc_id(func: &str, body: Value) -> Result<Value, Resp> {
     }
 }
 
-async fn pipelines_save(me: &crate::MailMe, scope: &str, lim: &c::Limits, input: &Value) -> Resp {
+async fn pipelines_save(me: &crate::MailMe, plan: &str, scope: &str, lim: &c::Limits, input: &Value) -> Resp {
     let name = st(input, "name").trim().to_string();
     if name.is_empty() || name.chars().count() > 60 {
         return fail(StatusCode::BAD_REQUEST, "bad_request", "Pipeline name must be 1 to 60 characters.");
@@ -253,6 +323,14 @@ async fn pipelines_save(me: &crate::MailMe, scope: &str, lim: &c::Limits, input:
         return fail(StatusCode::BAD_REQUEST, code, "Check the stages: 2 to 12, unique, won = 100%, lost = 0%, at least one open and one closed.");
     }
     let id = st(input, "id");
+    let open = stages.iter().filter(|s| s.kind == "open").count();
+    if let Some(most) = c::open_stage_cap(plan).filter(|m| open > *m) {
+        // a pipeline that already has more keeps them; only a bigger one than today is refused
+        let had = if uuid_ok(&id) { crate::sb_select(&format!("crm_pipeline_stages?select=key&kind=eq.open&pipeline_id=eq.{}", id.to_lowercase())).await.ok().and_then(|v| v.as_array().map(|a| a.len())).unwrap_or(0) } else { 0 };
+        if open > had {
+            return fail(StatusCode::FORBIDDEN, "limit_reached", &format!("Your package has up to {most} open stages in a pipeline."));
+        }
+    }
     let body = json!({
         "p_scope": scope, "p_id": opt_uuid(&id), "p_name": name, "p_actor": me.email,
         "p_cap": lim.pipelines,
@@ -368,11 +446,22 @@ async fn dups_list(me: &crate::MailMe, plan: &str, input: &Value) -> Resp {
         .iter()
         .map(|r| (st(r, "id"), if is_lead { c::lead_key(&st(r, "email")) } else { c::deal_key(&st(r, "title"), &st(r, "company")) }))
         .collect();
-    let groups = c::group_dups(&keyed);
+    let exact = c::group_dups(&keyed);
+    let mut groups: Vec<(u8, Vec<String>)> = exact.iter().map(|g| (100, g.clone())).collect();
+    if is_lead {
+        // the same person under two addresses; a group that is already inside an exact one is not shown twice
+        let people: Vec<(String, String)> = rows.iter().map(|r| (st(r, "id"), c::person_key(&st(r, "display_name"), &st(r, "company")))).collect();
+        for g in c::group_dups(&people) {
+            if exact.iter().any(|x| g.iter().all(|i| x.contains(i))) { continue; }
+            let mails: Vec<String> = g.iter().filter_map(|id| rows.iter().find(|r| st(r, "id") == *id).map(|r| st(r, "email"))).collect();
+            groups.push((c::dup_score(false, &mails), g));
+        }
+    }
+    groups.sort_by(|a, b| b.0.cmp(&a.0));
     let out: Vec<Value> = groups
         .iter()
         .take(200)
-        .map(|g| json!({ "records": g.iter().filter_map(|id| rows.iter().find(|r| st(r, "id") == *id).cloned()).collect::<Vec<_>>() }))
+        .map(|(score, g)| json!({ "score": score, "records": g.iter().filter_map(|id| rows.iter().find(|r| st(r, "id") == *id).cloned()).collect::<Vec<_>>() }))
         .collect();
     crate::ok(json!({ "kind": kind, "groups": out, "total_groups": groups.len() })).into_response()
 }
@@ -498,6 +587,10 @@ async fn board(me: &crate::MailMe, plan: &str, scope: &str, input: &Value) -> Re
     let (deals_r, defs_r) = tokio::join!(crate::sb_select(&dq), crate::sb_select(&fq));
     let rows = deals_r.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default();
     let now = now_secs();
+    let ids: Vec<String> = rows.iter().map(|d| st(d, "thread_id")).filter(|t| uuid_ok(t)).collect::<std::collections::BTreeSet<_>>().into_iter().take(200).collect();
+    let mails: std::collections::HashMap<String, Value> = if ids.is_empty() { Default::default() } else {
+        crate::sb_select(&format!("mail_threads?select=id,last_message_at&id=in.({})&limit=200", ids.join(","))).await.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default().iter().map(|t| (st(t, "id"), t.get("last_message_at").cloned().unwrap_or(Value::Null))).collect()
+    };
     let deals: Vec<Value> = rows
         .iter()
         .filter(|d| c::deal_in_pipeline(d.get("pipeline_id").and_then(|x| x.as_str()), &sel_id, sel_default))
@@ -511,7 +604,7 @@ async fn board(me: &crate::MailMe, plan: &str, scope: &str, input: &Value) -> Re
                 "stage": stage, "value": d.get("value").and_then(|x| x.as_f64()).unwrap_or(0.0), "currency": d.get("currency").and_then(|x| x.as_str()).unwrap_or("GBP"),
                 "probability": prob, "owner": d.get("owner"), "next_step": d.get("next_step"), "next_step_due": d.get("next_step_due"), "thread_id": d.get("thread_id"),
                 "stale_days": c::stale_days(open, d.get("updated_at").and_then(|x| x.as_str()).and_then(crate::cal_core::parse_ts), now),
-                "updated_at": d.get("updated_at"), "custom": d.get("custom").cloned().unwrap_or_else(|| json!({})), "pipeline_id": sel_id,
+                "last_mail_at": mails.get(&st(d, "thread_id")), "updated_at": d.get("updated_at"), "custom": d.get("custom").cloned().unwrap_or_else(|| json!({})), "pipeline_id": sel_id,
             })
         })
         .collect();

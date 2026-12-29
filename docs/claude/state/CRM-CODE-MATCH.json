@@ -1,0 +1,447 @@
+{
+ "counts": {
+  "code": 51,
+  "missing": 1,
+  "not software": 2
+ },
+ "things": [
+  {
+   "row": 1,
+   "his_line": "360° timeline: email, call note, invoice, ticket",
+   "thing": "one timeline of a contact",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 1,
+   "his_line": "360° timeline: email, call note, invoice, ticket",
+   "thing": "filter by kind",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 2,
+   "his_line": "Kanban, drag-drop, stages, deal value",
+   "thing": "board and drag",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 3,
+   "his_line": "Probability % har stage par",
+   "thing": "chance per stage",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 4,
+   "his_line": "Round-robin, SLA timers, idle deal laal, manager ko khabar",
+   "thing": "round robin",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 4,
+   "his_line": "Round-robin, SLA timers, idle deal laal, manager ko khabar",
+   "thing": "SLA timers",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 4,
+   "his_line": "Round-robin, SLA timers, idle deal laal, manager ko khabar",
+   "thing": "idle deal",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 4,
+   "his_line": "Round-robin, SLA timers, idle deal laal, manager ko khabar",
+   "thing": "manager is told",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 5,
+   "his_line": "IF/THEN rules, 7 din wala rule",
+   "thing": "rules",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 6,
+   "his_line": "Drip sequences (Day 1, Day 3)",
+   "thing": "sequences",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 7,
+   "his_line": "Pricing page kholne par sequence",
+   "thing": "page visit starts a sequence, with consent",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 8,
+   "his_line": "Email se lead",
+   "thing": "lead from a mail",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 9,
+   "his_line": "Duplicate aur data hygiene score",
+   "thing": "duplicates",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 9,
+   "his_line": "Duplicate aur data hygiene score",
+   "thing": "tidiness score",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 10,
+   "his_line": "Company enrichment",
+   "thing": "details from the company own website",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 11,
+   "his_line": "Custom fields, tags, smart segments",
+   "thing": "fields",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 11,
+   "his_line": "Custom fields, tags, smart segments",
+   "thing": "tags",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 11,
+   "his_line": "Custom fields, tags, smart segments",
+   "thing": "smart segments",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 12,
+   "his_line": "Web forms, drag-drop, kahin bhi embed",
+   "thing": "forms",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 12,
+   "his_line": "Web forms, drag-drop, kahin bhi embed",
+   "thing": "embed anywhere",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 13,
+   "his_line": "Shared inbox sales@, team mein assign",
+   "thing": "one owner per mail",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 14,
+   "his_line": "Comments, @mentions, internal notes",
+   "thing": "notes and mentions",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 15,
+   "his_line": "Call log, click-to-call",
+   "thing": "call log",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 16,
+   "his_line": "Offline note, baad mein sync",
+   "thing": "a note written offline is saved once",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 17,
+   "his_line": "Quote builder, e-sign, co-editing",
+   "thing": "quotes",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 17,
+   "his_line": "Quote builder, e-sign, co-editing",
+   "thing": "signing",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 17,
+   "his_line": "Quote builder, e-sign, co-editing",
+   "thing": "two people editing",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 18,
+   "his_line": "Contract templates, renewal reminder",
+   "thing": "templates",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 18,
+   "his_line": "Contract templates, renewal reminder",
+   "thing": "renewals",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 19,
+   "his_line": "Invoice, payment, record par khud likhna",
+   "thing": "invoices",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 19,
+   "his_line": "Invoice, payment, record par khud likhna",
+   "thing": "payment written on the record",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 20,
+   "his_line": "Client portal: quotes, invoices, tickets, documents",
+   "thing": "portal",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 20,
+   "his_line": "Client portal: quotes, invoices, tickets, documents",
+   "thing": "tickets",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 21,
+   "his_line": "Email campaigns",
+   "thing": "campaigns",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 22,
+   "his_line": "Revenue, win rate, conversion, forecast",
+   "thing": "numbers",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 22,
+   "his_line": "Revenue, win rate, conversion, forecast",
+   "thing": "forecast",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 23,
+   "his_line": "Custom aur Monday report, leaderboard",
+   "thing": "own reports",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 23,
+   "his_line": "Custom aur Monday report, leaderboard",
+   "thing": "Monday mail",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 23,
+   "his_line": "Custom aur Monday report, leaderboard",
+   "thing": "leaderboard",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 24,
+   "his_line": "Manual lead scoring",
+   "thing": "points",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 25,
+   "his_line": "Roles, kis ne kya dekha",
+   "thing": "roles",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 25,
+   "his_line": "Roles, kis ne kya dekha",
+   "thing": "who looked",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 26,
+   "his_line": "Field encryption, IP allowlist, data ki jagah",
+   "thing": "field encryption",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 26,
+   "his_line": "Field encryption, IP allowlist, data ki jagah",
+   "thing": "IP allowlist",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 26,
+   "his_line": "Field encryption, IP allowlist, data ki jagah",
+   "thing": "where the data is",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 27,
+   "his_line": "API aur event calls, apna logo",
+   "thing": "API keys",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 27,
+   "his_line": "API aur event calls, apna logo",
+   "thing": "event calls",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 27,
+   "his_line": "API aur event calls, apna logo",
+   "thing": "own logo",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 28,
+   "his_line": "SSO/SAML, audit export, kai companies",
+   "thing": "single sign-on",
+   "state": "missing",
+   "lacks": [
+    "org.sso.get",
+    "org.sso.save",
+    "auth.sso.start",
+    "auth.sso.finish",
+    "org_sso292"
+   ],
+   "why": ""
+  },
+  {
+   "row": 28,
+   "his_line": "SSO/SAML, audit export, kai companies",
+   "thing": "audit export",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 28,
+   "his_line": "SSO/SAML, audit export, kai companies",
+   "thing": "several companies",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  },
+  {
+   "row": 29,
+   "his_line": "Dedicated server, private cloud, 99.99%",
+   "thing": "own server resources",
+   "state": "not software",
+   "lacks": [],
+   "why": "a machine bought and set up by hand for that customer"
+  },
+  {
+   "row": 29,
+   "his_line": "Dedicated server, private cloud, 99.99%",
+   "thing": "private cloud",
+   "state": "not software",
+   "lacks": [],
+   "why": "a contract and a separate install"
+  },
+  {
+   "row": 29,
+   "his_line": "Dedicated server, private cloud, 99.99%",
+   "thing": "uptime measured",
+   "state": "code",
+   "lacks": [],
+   "why": ""
+  }
+ ]
+}

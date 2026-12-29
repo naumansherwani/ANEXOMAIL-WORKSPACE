@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useNavigate, createFileRoute, Link } from "@tanstack/react-router";
+import { FirstState } from "@/components/app/FirstState";
 import { CheckSquare } from "lucide-react";
 
 import { Chip, SectionTitle } from "@/components/app/crm/CrmBits";
@@ -32,6 +33,7 @@ const STATUS_TONE: Record<string, "quiet" | "warn" | "good"> = {
 };
 
 function CrmTasksPage() {
+  const go = useNavigate();
   const { t } = useLocale();
   const tasks = useTasks({});
 
@@ -54,12 +56,8 @@ function CrmTasksPage() {
       >
         {(data) =>
           data.tasks.length === 0 ? (
-            <div className="ax-plane flex min-h-[10rem] flex-col items-center justify-center gap-2 rounded-2xl p-ax-6 text-center">
-              <CheckSquare className="size-5 text-steel" />
-              <p className="text-sm font-semibold text-foreground">{t("No tasks yet")}</p>
-              <p className="ax-caption max-w-sm text-muted-foreground">
-                {t("Open a deal on the pipeline and press Work — the task appears here with its owner.")}
-              </p>
+            <div className="ax-plane rounded-2xl">
+              <FirstState title={t("Your tasks will appear here")} hint={t("Open a deal on the pipeline and press Work. The task appears here with its owner.")} primaryCta={{ label: t("Open the pipeline"), action: () => void go({ to: "/app/crm/pipeline" }) }} />
             </div>
           ) : (
             <div className="ax-plane divide-y divide-border rounded-2xl">

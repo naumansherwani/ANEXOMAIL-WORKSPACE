@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { UpgradeOffer } from "@/components/app/UpgradeOffer";
+import type { OfferKey } from "@/lib/upgrade-offer";
 import { PLEASE_UPGRADE, PlanBillingButton } from "@/components/app/PlanBillingButton";
 
 import { SectionTitle } from "@/components/app/crm/CrmBits";
@@ -121,7 +123,7 @@ function CapNote({ used, cap, what }: { used: number; cap: number; what: string 
   return (
     <p className="ax-caption text-muted-foreground">
       {used} of {capText(cap)} {what}
-      {/* T7 (his 17 Dec 2026 word): the own count stays, no upgrade link */}
+      {/* T7 (his 17 Dec 2026 word): the own count stays, no upgrade link. His 29 Dec 2026 13:39 word adds the offer of the next package only on the Add button at the end, never in this count line */}
       {atCap(used, cap) && (
         <>
           {" · "}
@@ -149,6 +151,7 @@ function PipelinesTab() {
   const save = useSavePipeline();
   const del = useDeletePipeline();
   const [editing, setEditing] = useState<{ id?: string; name: string; stages: StageRow[] } | null>(null);
+  const [offer, setOffer] = useState<OfferKey | null>(null);
 
   if (list.error) return <Gate error={list.error} />;
   if (!list.data) return <p className="ax-caption text-muted-foreground" aria-busy="true">Loading…</p>;
@@ -182,7 +185,7 @@ function PipelinesTab() {
           notify.done("Pipeline saved");
           setEditing(null);
         },
-        onError: fail("Could not save the pipeline"),
+        onError: (e) => (e.code === "limit_reached" ? setOffer(/stage/i.test(e.message) ? "stages" : "pipelines") : fail("Could not save the pipeline")(e)),
       },
     );
   };
@@ -193,13 +196,14 @@ function PipelinesTab() {
         <CapNote used={pipelines.length} cap={limits.pipelines} what="pipelines" />
         <Button
           size="sm"
-          disabled={atCap(pipelines.length, limits.pipelines) || !!editing}
-          onClick={() => setEditing({ name: "", stages: blankStages() })}
+          disabled={!!editing}
+          onClick={() => (atCap(pipelines.length, limits.pipelines) ? setOffer("pipelines") : setEditing({ name: "", stages: blankStages() }))}
           className="ax-press"
         >
           <Plus className="size-4" aria-hidden="true" /> New pipeline
         </Button>
       </div>
+      {offer ? <UpgradeOffer what={offer} /> : null}
 
       {pipelines.map((p) => (
         <section key={p.id} className="ax-plane rounded-2xl p-ax-4">
@@ -288,7 +292,7 @@ function PipelinesTab() {
               variant="outline"
               size="sm"
               disabled={editing.stages.length >= 12}
-              onClick={() => setEditing({ ...editing, stages: [{ _k: ++rowSeq, label: "", probability: 50, kind: "open" as StageKind }, ...editing.stages].slice(0, 12) })}
+              onClick={() => atCap(editing.stages.filter((s) => s.kind === "open").length, limits.stages ?? -1) ? setOffer("stages") : setEditing({ ...editing, stages: [{ _k: ++rowSeq, label: "", probability: 50, kind: "open" as StageKind }, ...editing.stages].slice(0, 12) })}
             >
               <Plus className="size-4" aria-hidden="true" /> Add stage
             </Button>
@@ -335,6 +339,7 @@ function FieldsTab() {
   return (
     <div className="space-y-ax-3">
       <CapNote used={fields.length} cap={limits.fields} what="custom fields" />
+      {atCap(fields.length, limits.fields) ? <UpgradeOffer what="fields" /> : null}
 
       <section className="ax-plane space-y-2 rounded-2xl p-ax-4" aria-label="Add a field">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -435,7 +440,7 @@ function DuplicatesTab() {
             aria-pressed={kind === k}
             className={cn("ax-press ax-tap rounded-full border px-3 py-1 text-[13px] font-semibold", kind === k ? "border-foreground bg-foreground text-background" : "border-border text-foreground")}
           >
-            {k === "lead" ? "Leads by email" : "Deals by name + company"}
+            {k === "lead" ? "Leads" : "Deals by name + company"}
           </button>
         ))}
       </div>
@@ -451,7 +456,7 @@ function DuplicatesTab() {
           return (
             <section key={g.records.map((r) => r.id).join("")} className="ax-plane rounded-2xl p-ax-4">
               <fieldset>
-                <legend className="ax-caption mb-2 text-muted-foreground">{g.records.length} records look like the same {kind}. Pick the one to keep.</legend>
+                <legend className="ax-caption mb-2 text-muted-foreground">{g.records.length} records look like the same {kind}{g.score ? `, ${g.score} out of 100 sure` : ""}. Pick the one to keep.</legend>
                 <div className="space-y-1.5">
                   {g.records.map((r) => (
                     <label key={r.id} className="flex cursor-pointer items-start gap-2 text-[13px] text-foreground">
@@ -511,6 +516,7 @@ function FormsTab() {
   const save = useSaveForm();
   const del = useDeleteForm();
   const [draft, setDraft] = useState<FormDraft | null>(null);
+  const [offer, setOffer] = useState(false);
 
   if (list.error) return <Gate error={list.error} />;
   if (!list.data) return <p className="ax-caption text-muted-foreground" aria-busy="true">Loading…</p>;
@@ -530,7 +536,7 @@ function FormsTab() {
         active: draft.active,
         fields: draft.fields.map(({ _k, ...f }) => ({ ...f, key: f.key || "", options: f.kind === "select" ? f.options ?? [] : undefined })) as FormField[],
       },
-      { onSuccess: () => { notify.done("Form saved"); setDraft(null); }, onError: fail("Could not save the form") },
+      { onSuccess: () => { notify.done("Form saved"); setDraft(null); }, onError: (e) => (e.code === "limit_reached" ? setOffer(true) : fail("Could not save the form")(e)) },
     );
   };
 
@@ -538,10 +544,11 @@ function FormsTab() {
     <div className="space-y-ax-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CapNote used={forms.length} cap={limits.forms} what="web forms" />
-        <Button size="sm" disabled={atCap(forms.length, limits.forms) || !!draft} onClick={() => setDraft(newForm())}>
+        <Button size="sm" disabled={!!draft} onClick={() => (atCap(forms.length, limits.forms) ? setOffer(true) : setDraft(newForm()))}>
           <Plus className="size-4" aria-hidden="true" /> New form
         </Button>
       </div>
+      {offer ? <UpgradeOffer what="forms" /> : null}
 
       {forms.map((f) => (
         <section key={f.id} className="ax-plane rounded-2xl p-ax-4">

@@ -56,6 +56,7 @@ export function ContactsPickButton({ onLoaded }: { onLoaded: (p: LoadedContacts)
         Import
       </button>
       <input
+        data-contacts-file=""
         ref={ref}
         type="file"
         accept=".vcf,.csv,text/vcard,text/x-vcard,text/csv"

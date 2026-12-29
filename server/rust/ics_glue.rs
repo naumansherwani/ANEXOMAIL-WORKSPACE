@@ -84,7 +84,7 @@ fn host_of(url: &str) -> &str {
     a.split(':').next().unwrap_or("")
 }
 
-async fn resolve_public(host: &str) -> Result<std::net::SocketAddr, &'static str> {
+pub(crate) async fn resolve_public(host: &str) -> Result<std::net::SocketAddr, &'static str> {
     if let Ok(ip) = host.parse::<std::net::IpAddr>() {
         return if ics::ip_allowed(ip) { Ok(std::net::SocketAddr::new(ip, 443)) } else { Err("feed_blocked_address") };
     }

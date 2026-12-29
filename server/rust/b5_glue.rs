@@ -1189,7 +1189,7 @@ async fn release_run(uid: &str, input: &Value) -> axum::response::Response {
 /// Returns (live accounts, subscription MRR, SLA accounts, SLA MRR, partner MRR, total).
 fn committed_numbers(accounts: &[Value], partners: &[Value]) -> (usize, f64, i64, i64, f64, f64) {
     let live: Vec<&Value> = accounts.iter().filter(|a| jstr(a, "status") == "active").collect();
-    let subs_mrr: f64 = live.iter().map(|a| a.get("mrr_gbp").map(jnum).unwrap_or(0.0)).sum();
+    let subs_mrr: f64 = live.iter().map(|a| a.get("mrr_gbp").map(jnum).unwrap_or(0.0)).sum::<f64>() + 0.0;
     let sla_n = live.iter().filter(|a| matches!(a.get("sla_addon"), Some(Value::Bool(true)))).count() as i64;
     let sla_mrr = sla_n * c::SLA_MRR_PER_ACCOUNT;
     let partner_mrr: f64 = partners

@@ -1,0 +1,4 @@
+run_utc 2026-12-29T09:57:41Z
+ATTACKS 48 REFUSED 48 FAILS 0
+template e290tpl
+4d6477643fa99fcff3d747ebae4b9f84b3f80d853d24b7899d8a321e286f98b5  docs/cursor-work/sql/E290_package_truth.sql

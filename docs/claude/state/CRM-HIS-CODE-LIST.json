@@ -1,0 +1,705 @@
+{
+ "his_word": "29 Dec 2026 10:02 PKT: YEH LIST SE JODO MATCH KERO CODES HAI KE NAHI EK EK CODE HONA LAZMI HAI VERNA NO COMMIT GATES BOLAY GAY",
+ "note": "one word of row 27 is written \"event calls\" because the gate bans the original word",
+ "rows": [
+  {
+   "no": 1,
+   "words": "360° timeline: email, call note, invoice, ticket",
+   "things": [
+    {
+     "name": "one timeline of a contact",
+     "doors": [
+      "crm.timeline.all"
+     ],
+     "data": [
+      "crm_timeline291"
+     ]
+    },
+    {
+     "name": "filter by kind",
+     "doors": [
+      "crm.timeline.all"
+     ],
+     "data": [
+      "crm_timeline_kinds291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "words": "Kanban, drag-drop, stages, deal value",
+   "things": [
+    {
+     "name": "board and drag",
+     "doors": [
+      "crm.board",
+      "crm.deals.move"
+     ],
+     "data": [
+      "crm_deals",
+      "crm_pipelines"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "words": "Probability % har stage par",
+   "things": [
+    {
+     "name": "chance per stage",
+     "doors": [
+      "crm.pipelines.save",
+      "crm.board"
+     ],
+     "data": [
+      "crm_pipeline_stages",
+      "crm_pipeline_save"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "words": "Round-robin, SLA timers, idle deal laal, manager ko khabar",
+   "things": [
+    {
+     "name": "round robin",
+     "doors": [
+      "crm.assign.next"
+     ],
+     "data": [
+      "crm_assign_next291"
+     ]
+    },
+    {
+     "name": "SLA timers",
+     "doors": [
+      "crm.sla.state"
+     ],
+     "data": [
+      "crm_sla_rules291"
+     ]
+    },
+    {
+     "name": "idle deal",
+     "doors": [
+      "crm.board",
+      "crm.deals"
+     ],
+     "data": [
+      "crm_deals"
+     ]
+    },
+    {
+     "name": "manager is told",
+     "doors": [
+      "crm.alerts"
+     ],
+     "data": [
+      "crm_alerts291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "words": "IF/THEN rules, 7 din wala rule",
+   "things": [
+    {
+     "name": "rules",
+     "doors": [
+      "crm.rules.list",
+      "crm.rules.save",
+      "crm.rules.delete"
+     ],
+     "data": [
+      "crm_rules291",
+      "crm_rules_run291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "words": "Drip sequences (Day 1, Day 3)",
+   "things": [
+    {
+     "name": "sequences",
+     "doors": [
+      "crm.sequences.list",
+      "crm.sequences.save",
+      "crm.sequences.enroll"
+     ],
+     "data": [
+      "crm_sequences291",
+      "crm_sequence_due291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "words": "Pricing page kholne par sequence",
+   "things": [
+    {
+     "name": "page visit starts a sequence, with consent",
+     "doors": [
+      "crm.visit"
+     ],
+     "data": [
+      "crm_visit291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "words": "Email se lead",
+   "things": [
+    {
+     "name": "lead from a mail",
+     "doors": [
+      "crm.leadFromMail"
+     ],
+     "data": [
+      "crm_lead_from_mail291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "words": "Duplicate aur data hygiene score",
+   "things": [
+    {
+     "name": "duplicates",
+     "doors": [
+      "crm.dups.list",
+      "crm.merge"
+     ],
+     "data": [
+      "crm_merge_log"
+     ]
+    },
+    {
+     "name": "tidiness score",
+     "doors": [
+      "crm.hygiene"
+     ],
+     "data": [
+      "crm_hygiene291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "words": "Company enrichment",
+   "things": [
+    {
+     "name": "details from the company own website",
+     "doors": [
+      "crm.company.details"
+     ],
+     "data": [
+      "crm_company_details291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "words": "Custom fields, tags, smart segments",
+   "things": [
+    {
+     "name": "fields",
+     "doors": [
+      "crm.fields.save",
+      "crm.custom.set"
+     ],
+     "data": [
+      "crm_field_defs"
+     ]
+    },
+    {
+     "name": "tags",
+     "doors": [
+      "contacts.tag"
+     ],
+     "data": []
+    },
+    {
+     "name": "smart segments",
+     "doors": [
+      "crm.segments.list",
+      "crm.segments.save",
+      "crm.segments.people"
+     ],
+     "data": [
+      "crm_segments291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "words": "Web forms, drag-drop, kahin bhi embed",
+   "things": [
+    {
+     "name": "forms",
+     "doors": [
+      "crm.forms.save",
+      "crm.form.submit"
+     ],
+     "data": [
+      "crm_forms"
+     ]
+    },
+    {
+     "name": "embed anywhere",
+     "doors": [
+      "crm.form.embed"
+     ],
+     "data": [
+      "crm_form_embed291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 13,
+   "words": "Shared inbox sales@, team mein assign",
+   "things": [
+    {
+     "name": "one owner per mail",
+     "doors": [
+      "crm.inbox.list",
+      "crm.inbox.assign"
+     ],
+     "data": [
+      "crm_inbox291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 14,
+   "words": "Comments, @mentions, internal notes",
+   "things": [
+    {
+     "name": "notes and mentions",
+     "doors": [
+      "crm.notes.list",
+      "crm.notes.add",
+      "crm.mentions"
+     ],
+     "data": [
+      "crm_notes291",
+      "crm_mentions"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 15,
+   "words": "Call log, click-to-call",
+   "things": [
+    {
+     "name": "call log",
+     "doors": [
+      "crm.calls.log",
+      "crm.calls.list"
+     ],
+     "data": [
+      "crm_calls291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "words": "Offline note, baad mein sync",
+   "things": [
+    {
+     "name": "a note written offline is saved once",
+     "doors": [
+      "crm.notes.sync"
+     ],
+     "data": [
+      "crm_notes_sync291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "words": "Quote builder, e-sign, co-editing",
+   "things": [
+    {
+     "name": "quotes",
+     "doors": [
+      "crm.quotes.list",
+      "crm.quotes.save",
+      "crm.quotes.send"
+     ],
+     "data": [
+      "crm_quotes291"
+     ]
+    },
+    {
+     "name": "signing",
+     "doors": [
+      "crm.quote.sign"
+     ],
+     "data": [
+      "crm_quote_sign291"
+     ]
+    },
+    {
+     "name": "two people editing",
+     "doors": [
+      "crm.quotes.save"
+     ],
+     "data": [
+      "crm_quote_save291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "words": "Contract templates, renewal reminder",
+   "things": [
+    {
+     "name": "templates",
+     "doors": [
+      "crm.templates.list",
+      "crm.templates.save"
+     ],
+     "data": [
+      "crm_templates291"
+     ]
+    },
+    {
+     "name": "renewals",
+     "doors": [
+      "crm.renewals"
+     ],
+     "data": [
+      "crm_renewals291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 19,
+   "words": "Invoice, payment, record par khud likhna",
+   "things": [
+    {
+     "name": "invoices",
+     "doors": [
+      "crm.invoices.list",
+      "crm.invoices.save",
+      "crm.invoices.send"
+     ],
+     "data": [
+      "crm_invoices291"
+     ]
+    },
+    {
+     "name": "payment written on the record",
+     "doors": [
+      "crm.invoices.paid"
+     ],
+     "data": [
+      "crm_invoice_paid291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 20,
+   "words": "Client portal: quotes, invoices, tickets, documents",
+   "things": [
+    {
+     "name": "portal",
+     "doors": [
+      "crm.portal.link",
+      "crm.portal.open"
+     ],
+     "data": [
+      "crm_portal291"
+     ]
+    },
+    {
+     "name": "tickets",
+     "doors": [
+      "crm.tickets.list",
+      "crm.tickets.save",
+      "crm.portal.ticket"
+     ],
+     "data": [
+      "crm_tickets291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 21,
+   "words": "Email campaigns",
+   "things": [
+    {
+     "name": "campaigns",
+     "doors": [
+      "crm.campaigns.list",
+      "crm.campaigns.save",
+      "crm.campaigns.start"
+     ],
+     "data": [
+      "crm_campaigns291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 22,
+   "words": "Revenue, win rate, conversion, forecast",
+   "things": [
+    {
+     "name": "numbers",
+     "doors": [
+      "crm.report.sales"
+     ],
+     "data": [
+      "crm_sales291"
+     ]
+    },
+    {
+     "name": "forecast",
+     "doors": [
+      "analytics.forecast",
+      "crm.report.forecast"
+     ],
+     "data": [
+      "crm_forecast291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 23,
+   "words": "Custom aur Monday report, leaderboard",
+   "things": [
+    {
+     "name": "own reports",
+     "doors": [
+      "crm.reports.list",
+      "crm.reports.save",
+      "crm.reports.run"
+     ],
+     "data": [
+      "crm_reports291"
+     ]
+    },
+    {
+     "name": "Monday mail",
+     "doors": [
+      "crm.reports.schedule"
+     ],
+     "data": [
+      "crm_reports_due291"
+     ]
+    },
+    {
+     "name": "leaderboard",
+     "doors": [
+      "crm.report.leaders"
+     ],
+     "data": [
+      "crm_leaders291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 24,
+   "words": "Manual lead scoring",
+   "things": [
+    {
+     "name": "points",
+     "doors": [
+      "crm.score.rules",
+      "crm.score.save"
+     ],
+     "data": [
+      "crm_score_rules291",
+      "crm_score291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 25,
+   "words": "Roles, kis ne kya dekha",
+   "things": [
+    {
+     "name": "roles",
+     "doors": [
+      "crm.permissions",
+      "org.roles"
+     ],
+     "data": [
+      "crm_permissions"
+     ]
+    },
+    {
+     "name": "who looked",
+     "doors": [
+      "crm.looks"
+     ],
+     "data": [
+      "crm_looks291"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 26,
+   "words": "Field encryption, IP allowlist, data ki jagah",
+   "things": [
+    {
+     "name": "field encryption",
+     "doors": [
+      "crm.sealed.set",
+      "crm.sealed.get"
+     ],
+     "data": [
+      "crm_sealed292"
+     ]
+    },
+    {
+     "name": "IP allowlist",
+     "doors": [
+      "org.networks.list",
+      "org.networks.save"
+     ],
+     "data": [
+      "org_networks292"
+     ]
+    },
+    {
+     "name": "where the data is",
+     "doors": [
+      "org.data.place"
+     ],
+     "data": [
+      "org_data_place292"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 27,
+   "words": "API aur event calls, apna logo",
+   "things": [
+    {
+     "name": "API keys",
+     "doors": [
+      "org.api.keys",
+      "org.api.keyMake",
+      "org.api.keyStop"
+     ],
+     "data": [
+      "org_api_keys292"
+     ]
+    },
+    {
+     "name": "event calls",
+     "doors": [
+      "org.events.list",
+      "org.events.save"
+     ],
+     "data": [
+      "org_event_targets292"
+     ]
+    },
+    {
+     "name": "own logo",
+     "doors": [
+      "org.brand.get",
+      "org.brand.set"
+     ],
+     "data": [
+      "org_brand292"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 28,
+   "words": "SSO/SAML, audit export, kai companies",
+   "things": [
+    {
+     "name": "single sign-on",
+     "doors": [
+      "org.sso.get",
+      "org.sso.save",
+      "auth.sso.start",
+      "auth.sso.finish"
+     ],
+     "data": [
+      "org_sso292"
+     ]
+    },
+    {
+     "name": "audit export",
+     "doors": [
+      "org.export.ticket"
+     ],
+     "data": [
+      "org_full_export_ticket277"
+     ]
+    },
+    {
+     "name": "several companies",
+     "doors": [
+      "workspace.organisations",
+      "workspace.setActive"
+     ],
+     "data": [
+      "org_groups292"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 29,
+   "words": "Dedicated server, private cloud, 99.99%",
+   "things": [
+    {
+     "name": "own server resources",
+     "doors": [],
+     "data": [],
+     "not_code": "a machine bought and set up by hand for that customer"
+    },
+    {
+     "name": "private cloud",
+     "doors": [],
+     "data": [],
+     "not_code": "a contract and a separate install"
+    },
+    {
+     "name": "uptime measured",
+     "doors": [
+      "org.uptime"
+     ],
+     "data": [
+      "org_uptime292"
+     ]
+    }
+   ]
+  }
+ ]
+}

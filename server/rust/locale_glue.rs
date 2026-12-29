@@ -61,10 +61,15 @@ struct UiPref {
 /// The caller's saved calendar preference (clock, layout, extra); empty when there is no row yet or the read fails
 /// (the browser then keeps its own device value — same "degrade quietly" rule as `locale.pref`).
 async fn ui_pref_of(user_id: &str) -> UiPref {
+    ui_pref_read(user_id).await.unwrap_or_else(|| UiPref { clock: None, layout: None, extra: Map::new() })
+}
+
+/// None = the read itself failed. A save must not build on that: it would write the patch over everything already stored.
+async fn ui_pref_read(user_id: &str) -> Option<UiPref> {
     let q = format!("awam_ui_pref?select=clock,cal_layout,extra&user_id=eq.{}&limit=1", lc::pct(user_id));
     let row = match crate::sb_select(&q).await {
         Ok(v) => v.as_array().and_then(|a| a.first()).cloned(),
-        Err(_) => None,
+        Err(_) => return None,
     };
     let pick = |k: &str, ok: fn(&str) -> bool| {
         row.as_ref()
@@ -79,7 +84,7 @@ async fn ui_pref_of(user_id: &str) -> UiPref {
         .and_then(|x| x.as_object())
         .cloned()
         .unwrap_or_default();
-    UiPref { clock: pick("clock", lc::clock_ok), layout: pick("cal_layout", lc::layout_ok), extra }
+    Some(UiPref { clock: pick("clock", lc::clock_ok), layout: pick("cal_layout", lc::layout_ok), extra })
 }
 
 /* ---- extra (E58): calendars, working hours, out-of-office.
@@ -262,10 +267,25 @@ fn clean_market(v: &Value) -> Result<Value, String> {
     }
 }
 
+/// The first-run wizard: only a step number 0..4 and whether it is finished.
+fn clean_onboarding(v: &Value) -> Result<Value, String> {
+    let o = v.as_object().ok_or("setup state must be an object")?;
+    let step = o.get("step").and_then(Value::as_i64).filter(|n| (0..=4).contains(n)).ok_or("setup step must be 0 to 4")?;
+    let done = o.get("done").and_then(Value::as_bool).ok_or("setup done must be yes or no")?;
+    if o.len() != 2 {
+        return Err("setup state holds only step and done".into());
+    }
+    Ok(json!({ "step": step, "done": done }))
+}
+
 /// Merge a client patch into the stored `extra`. Unknown keys are refused, `null` removes a key, the result stays small.
 fn clean_extra(old: &Map<String, Value>, patch: &Map<String, Value>) -> Result<Map<String, Value>, String> {
     let mut out = old.clone();
     for (k, v) in patch {
+        // A finished setup stays finished: no later write, from an old tab or by hand, opens it again.
+        if k == "onboarding" && old.get(k).and_then(|o| o.get("done")).and_then(Value::as_bool) == Some(true) {
+            continue;
+        }
         if v.is_null() {
             out.remove(k);
             continue;
@@ -278,6 +298,7 @@ fn clean_extra(old: &Map<String, Value>, patch: &Map<String, Value>) -> Result<M
             "home" => clean_home(v)?,
             "travel" => clean_travel(v)?,
             "market" => clean_market(v)?,
+            "onboarding" => clean_onboarding(v)?,
             _ => return Err(format!("unknown setting '{}'", clean_text(k, 24))),
         };
         out.insert(k.clone(), cleaned);
@@ -286,6 +307,25 @@ fn clean_extra(old: &Map<String, Value>, patch: &Map<String, Value>) -> Result<M
         return Err("settings are too large".into());
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod onboarding_tests {
+    use super::*;
+    fn obj(v: Value) -> Map<String, Value> {
+        v.as_object().cloned().unwrap_or_default()
+    }
+    #[test]
+    fn a_finished_setup_never_opens_again() {
+        let mid = clean_extra(&Map::new(), &obj(json!({ "onboarding": { "step": 2, "done": false } }))).unwrap();
+        let end = clean_extra(&mid, &obj(json!({ "onboarding": { "step": 4, "done": true } }))).unwrap();
+        for p in [json!({ "onboarding": { "step": 0, "done": false } }), json!({ "onboarding": null })] {
+            assert_eq!(clean_extra(&end, &obj(p)).unwrap(), end);
+        }
+        for bad in [json!(true), json!({ "step": 5, "done": false }), json!({ "step": -1, "done": false }), json!({ "step": 1 }), json!({ "step": 1, "done": "no" }), json!({ "step": 1, "done": false, "x": 1 })] {
+            assert!(clean_extra(&Map::new(), &obj(json!({ "onboarding": bad }))).is_err());
+        }
+    }
 }
 
 #[cfg(test)]
@@ -492,7 +532,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             if want_clock.is_some_and(|c| !lc::clock_ok(c)) || want_layout.is_some_and(|l| !lc::layout_ok(l)) {
                 return fail(StatusCode::BAD_REQUEST, "pref_not_allowed", "That preference value is not supported");
             }
-            let old = ui_pref_of(&user_id).await;
+            let Some(old) = ui_pref_read(&user_id).await else {
+                return fail(StatusCode::INTERNAL_SERVER_ERROR, "pref_failed", "Could not save preference");
+            };
             let extra = match want_extra {
                 Some(patch) => match clean_extra(&old.extra, patch) {
                     Ok(m) => m,

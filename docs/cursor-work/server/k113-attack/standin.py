@@ -28,6 +28,8 @@ class H(BaseHTTPRequestHandler):
         b = json.loads(self.rfile.read(int(self.headers.get("content-length", "0"))) or b"{}")
         fn = self.path.split("?")[0].split("/")[-1]
         with open(LOG, "a") as f: f.write("RPC " + fn + " " + json.dumps(b)[:400] + "\n")
+        # with no database the consent runs stand for a Business Max customer (Support access comes with Business Pro and above, his 29 Dec 04:17 word)
+        if DB == "none" and fn == "resolve_plan": return self.reply(200, json.dumps("business_max"))
         if not OK.match(fn): return self.reply(404, json.dumps({"code": "PGRST202", "message": "no function " + fn}))
         sql = "set role service_role; select coalesce(to_jsonb(public.%s(%s)),'null'::jsonb);" % (fn, ", ".join(f"{k} => {lit(v)}" for k, v in b.items()))
         r = subprocess.run(["su", "postgres", "-c", f"psql -X -At -v ON_ERROR_STOP=1 -d {DB}"], input=sql, capture_output=True, text=True)

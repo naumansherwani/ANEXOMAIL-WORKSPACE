@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx pkgx salesx toolx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs wimse2_core.rs wimse2_glue.rs wimse2_http.rs";; wimse2) echo "merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_http.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -262,7 +262,7 @@ CFG={
  # crmx (Pro CRM P1+P2, founder "haan" 26 Oct): pipelines/fields/forms/merge. Gate Pro+ Rust mein; cap SQL function mein (race-free). SQL E92 PEHLE. Public: crm.form.get/submit (bina login).
  "crmx": {"public": True, "label": "crmx", "procs": ['"crm.pipelines.list"','"crm.pipelines.save"','"crm.pipelines.delete"','"crm.fields.list"','"crm.fields.save"','"crm.fields.delete"','"crm.custom.set"','"crm.dups.list"','"crm.merge"','"crm.forms.list"','"crm.forms.save"','"crm.forms.delete"','"crm.form.get"','"crm.form.submit"']},
  # livex (Rule 52 G3, Rule 56): crm.live (Pro+) + org.members. Pehle Bun-only the (kernel_status_404). Koi SQL nahi. workx_core (plan gate) + cal_core (parse_ts) chahiye.
- "livex": {"public": False, "label": "livex", "procs": ['"crm.live"','"org.members"'], "need_mods": ["cal_core", "workx_core"]},
+ "livex": {"public": False, "label": "livex", "procs": ['"crm.live"','"org.members"'], "need_mods": ["crmx_core", "crmx_glue", "cal_core", "workx_core"]},
  # orgx (P7 AW-MIGRATE, 11 Dec 2026, Org area): the 19 Org procedures the screens call + 6 thin extras (breakGlass.revoke, staffAccess, evidencePack, chainProof, membersAsOf, riskScan); ORG-S3 (12 Dec 2026, SQL E231): org.export.make and org.export.fetch. org.members / org.mailboxes.* stay in livex / mail. Writes go ONLY through the E224 SQL doors, so SQL E224 PEHLE.
  # merkle_core.rs (awam's own copy of the RFC 9162 rule, sha2 already in Cargo.toml) comes as an extra file; the founder god view is founder code and is not here.
  "orgx": {"public": False, "label": "orgx", "procs": ['"org.overview"','"org.roles"','"org.privilegeRadar"','"org.departments"','"org.policies"','"org.policies.simulate"','"org.policies.toggle"','"org.sessions"','"org.sessions.kill"','"org.anomalies"','"org.proof"','"org.audit"','"org.audit.verify"','"org.compliance"','"org.graph"','"org.breakGlass"','"org.breakGlass.grant"','"org.members.blastRadius"','"org.members.revoke"','"org.breakGlass.revoke"','"org.staffAccess"','"org.evidencePack"','"org.chainProof"','"org.membersAsOf"','"org.riskScan"','"org.export.make"','"org.export.fetch"'], "need_mods": ["merkle_core"]},
@@ -287,7 +287,7 @@ CFG={
               'main: head signer loop', 'orghead_glue::signer_loop')
            ]},
  # crmd (Rule 52/56, Pro CRM desk): crm.leads/deals list + createLead/createDeal/moveDeal/convertLead/dealWork/dealThread/insights — Pehle Bun-only (browser POST /api/crm/leads). Koi SQL nahi. Gate Pro+ Rust mein.
- "crmd": {"public": False, "label": "crmd", "procs": ['"crm.leads"','"crm.deals"','"crm.createLead"','"crm.createDeal"','"crm.moveDeal"','"crm.convertLead"','"crm.dealWork"','"crm.dealThread"','"crm.insights"','"work.promise.commit"','"work.promise.dismiss"','"crm.memory"'], "need_mods": ["cal_core", "workx_core"]},
+ "crmd": {"public": False, "label": "crmd", "procs": ['"crm.leads"','"crm.deals"','"crm.createLead"','"crm.createDeal"','"crm.moveDeal"','"crm.convertLead"','"crm.dealWork"','"crm.dealThread"','"crm.insights"','"work.promise.commit"','"work.promise.dismiss"','"crm.memory"'], "need_mods": ["crmx_core", "crmx_glue", "cal_core", "workx_core"]},
  # trialx (Rule 52/56): trial lifecycle ke baaqi 3 procs (security/events/holds) — state/start/claim/address/activate pehle se Rust par. Sirf login (har plan). Koi SQL nahi.
  # wsx (Rule 52/56): onboarding workspace banana (personal/organisations), sab plans (login). Koi SQL nahi. Bun twin fallback.
  "wsx": {"public": False, "label": "wsx", "procs": ['"workspace.personal"','"workspace.organisations"']},
@@ -393,13 +393,38 @@ CFG={
  # perfq (K11.2 K2-13, 26 Dec 2026 11:17 word): the query lab, founder account only; signed answer (SIGNED_EXACT_K2); no new SQL.
  "perfq": {"public": False, "label": "perfq", "procs": ['"perf.runQuery"']},
  # consentx (K11.3.E, his 29 Dec 2026 02:18 word): the consent page; one loopback call to the customer relay with the person own sign-in; signed answers (SIGNED_EXACT_K3); no new SQL.
- "consentx": {"public": False, "label": "consentx", "procs": ['"consent.inbox"','"consent.issue"','"consent.decide"','"consent.revoke"']},
+ "consentx": {"public": False, "label": "consentx", "procs": ['"consent.inbox"','"consent.issue"','"consent.decide"','"consent.revoke"'], "need_mods": ["ansign_core", "ansign_glue", "mail_core"],
+              # SA-5, SA-6: the two signatures of every line and the mail to the owners and admins (CONSENT_LOOP=off stops it). SQL E290 PEHLE.
+              "late_replace": [('    tokio::spawn(start_safety_worker());\n', '    tokio::spawn(start_safety_worker());\n    // Support access: signed lines and the mail to the admins\n    tokio::spawn(consentx_glue::support_loop());\n', 'main: support access loop spawn', 'consentx_glue::support_loop')]},
  # platx (K11.3.D, his 28 Dec 2026 10:50 word): admin.*, perf.* (founder account only) and the four identity decisions of E70; no new SQL.
  "platx": {"public": False, "label": "platx", "procs": ['"admin.health"','"admin.heal"','"admin.storage"','"admin.incidents"','"admin.monitoring"','"admin.logs"','"admin.reports"','"admin.generateReport"','"admin.diagnostics"','"admin.runDiagnostics"','"perf.dashboard"','"perf.budgets"','"perf.prefetch"','"perf.search"','"perf.devices"','"perf.regressions"','"account.integrity.identity.hold"','"account.integrity.identity.gate"','"account.integrity.identity.evasion"','"account.integrity.identity.domain"'], "need_mods": ["secpx_glue", "techwatch_glue", "trustx_core"]},
  # faultx (K11.3.D): the page fault reporter, PUBLIC with a brake per address; before it called the old server past the census.
  "faultx": {"public": True, "label": "faultx", "procs": ['"fault.report"','"fault.trigger"'], "need_mods": ["signx_core"], "public_call": "public(&proc, &input, &headers)"},
  # maxday (SQL E267, his 24 Dec 2026 00:17 word): the top of the Business Max dashboard: the company's own name and the real "Your day" line. dashboard.* = signed, kernel-verified.
  "maxday": {"public": False, "label": "maxday", "procs": ['"dashboard.max.day"'], "need_mods": ["cal_core"]},
+ # pkgx (SQL E290 AW-PACKAGE-TRUTH, his 29 Dec 2026 08:26 and 09:06 words): what a company has, from the one package table. workspace.* = signed, kernel-verified.
+ "pkgx": {"public": False, "label": "pkgx", "procs": ['"workspace.package"']},
+ # salesx (SQL E291 AW-CRM-SALES, his 29 Dec 2026 10:02 word): the sales doors of the CRM, the customer page doors, the minute clock and the mail sender. crm.* = signed, kernel-verified.
+ "salesx": {"public": True, "label": "salesx", "procs": ['"crm.timeline.all"','"crm.quotes.list"'], "need_mods": ["signx_core", "mail_core", "ics_core", "ics_glue", "crmx_core", "crmx_glue"],
+            "public_call": "public(&proc, &input, &headers)",
+            "late_replace": [
+              ('        .layer(cors);\n',
+               '        .layer(axum::middleware::from_fn(salesx_glue::mw))\n        .layer(cors);\n',
+               'router: the stop page and the form page middleware cors se andar', 'salesx_glue::mw'),
+              ('    tokio::spawn(start_safety_worker());\n',
+               '    tokio::spawn(start_safety_worker());\n    // AW-CRM-SALES: the minute clock and the mail sender (CRM_CLOCK=off, CRM_MAIL=off stop them)\n    tokio::spawn(salesx_glue::clock_loop());\n    tokio::spawn(salesx_glue::mail_loop());\n',
+               'main: sales clock and mail loops spawn', 'salesx_glue::clock_loop')
+            ]},
+ # toolx (SQL E292 AW-COMPANY-TOOLS, his 29 Dec 2026 10:18 word): office networks, sealed fields, keys, event calls, own logo, holds, keeping time, own objects, the centre. Needs salesx.
+ "toolx": {"public": True, "label": "toolx", "procs": ['"org.networks.list"','"crm.center"'], "need_mods": ["signx_core", "salesx_core", "salesx_glue", "crmx_core", "crmx_glue", "ics_core", "ics_glue", "attroad_core", "attroad_glue", "export_core"],
+          "public_call": "public(&proc, &input, &headers)", "auth_call": "dispatch(&proc, &token, &input, &headers)",
+          # the office networks are asked right after the sign-in is read, before any door
+          "guard_marker": "toolx_glue::network_block(",
+          "guard_code": '    // E292 — office networks (toolx_glue::network_block)\n    if let Some(r) = toolx_glue::network_block(&proc, &token, &headers).await {\n        return r;\n    }\n\n',
+          "late_replace": [
+            ('        .layer(cors);\n', '        .layer(axum::middleware::from_fn(toolx_glue::mw))\n        .layer(cors);\n', 'router: reading by key (GET /rpc/org.api.read) cors se andar', 'toolx_glue::mw'),
+            ('    tokio::spawn(start_safety_worker());\n', '    tokio::spawn(start_safety_worker());\n    // AW-COMPANY-TOOLS: the minute clock and the event calls (ENT_CLOCK=off, ENT_EVENTS=off stop them)\n    tokio::spawn(toolx_glue::clock_loop());\n    tokio::spawn(toolx_glue::event_loop());\n', 'main: company tools clock and event loops spawn', 'toolx_glue::clock_loop')
+          ]},
  # mtasts (SQL E273, his 24 Dec 2026 07:39 + 07:45 words): MTA-STS for every package, DANE for Business Pro and above. GET /.well-known/mta-sts.txt by Host
  # mta-sts.<domain>; doors mail.trust.state / set / receipt / packages on the signed mail. area; the head signer (Ed25519 AND ML-DSA-65), the mail server key
  # reader (TLSA 3 1 1) and the DANE look run in ONE Tokio loop next to the other workers. wkd_glue::tls_ask asks it for mta-sts.<domain>. Needs ansign. SQL E273 PEHLE.
@@ -611,7 +636,7 @@ for m in mods:
         w=s.find('    // 8o — founder-only expiry watch', d.start())
     if w<0: print("PATCH FAIL: whoami / 8o anchor nahi mila"); sys.exit(4)
     auth=('    // %s — Rust PRIMARY (exact-match procs). Bun route sirf fallback (Rust 404/501/502/503 par).\n'
-          '    if %s::owns(&proc) {\n        return %s::dispatch(&proc, &token, &input).await;\n    }\n\n')%(c["label"],g,g)
+          '    if %s::owns(&proc) {\n        return %s::%s.await;\n    }\n\n')%(c["label"],g,g,c.get("auth_call","dispatch(&proc, &token, &input)"))
     s=s[:w]+auth+s[w:]
     if c.get("route_marker"):
         ra=s.find(c["route_after"])
@@ -1108,6 +1133,33 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> perfq: Rust ne perf.runQuery pakda (nakli login 401 = theek).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> perfq: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
         *) echo "   -> perfq: jawab upar dekhein";;
+      esac
+      ;;
+    toolx)
+      r="$(probe crm.center '{"input":{}}')"
+      echo "   crm.center (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> toolx: Rust ne crm.center pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> toolx: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> toolx: jawab upar dekhein";;
+      esac
+      ;;
+    salesx)
+      r="$(probe crm.quotes.list '{"input":{}}')"
+      echo "   crm.quotes.list (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> salesx: Rust ne crm.quotes.list pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> salesx: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> salesx: jawab upar dekhein";;
+      esac
+      ;;
+    pkgx)
+      r="$(probe workspace.package '{"input":{}}')"
+      echo "   workspace.package (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> pkgx: Rust ne workspace.package pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> pkgx: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> pkgx: jawab upar dekhein";;
       esac
       ;;
     maxday)

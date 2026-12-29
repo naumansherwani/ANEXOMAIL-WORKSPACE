@@ -6,6 +6,7 @@ import { useLocale } from "@/lib/i18n";
 import { useCrmLive } from "@/lib/crm";
 import { showCrmCollab, showCrmLedger, showCrmRisk, surfaceFromSession } from "@/lib/plan-surface";
 import { cn } from "@/lib/utils";
+import { CRM_TOOLS, useTools } from "@/components/app/tools/registry";
 
 type CrmPath =
   | "/app/crm"
@@ -115,6 +116,8 @@ export function CrmStage({ children }: { children: ReactNode }) {
   const { billed, kind } = surfaceFromSession(session?.user, organisation?.slug);
   const live = useCrmLive();
   const board = live.data;
+  const tools = useTools(CRM_TOOLS);
+  const groups = [...new Set(tools.map((x) => x.group))];
 
   const nav: NavItem[] = [
     { to: "/app/crm", label: "Overview", exact: true },
@@ -174,6 +177,24 @@ export function CrmStage({ children }: { children: ReactNode }) {
           ))}
         </nav>
 
+        {/* The company tools of this package (SQL E290): only what the company has is listed */}
+        <div className="relative mt-3 min-h-0 flex-[2] overflow-y-auto border-t border-border/70 px-2 pt-3 empty:hidden">
+          {groups.map((g) => (
+            <div key={g} className="pb-2">
+              <p className="px-1.5 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-steel">{t(g)}</p>
+              {tools.filter((x) => x.group === g).map((x) => {
+                const on = pathname === `/app/crm/tool/${x.key}`;
+                return (
+                  <Link key={x.key} to="/app/crm/tool/$tool" params={{ tool: x.key }} aria-current={on ? "page" : undefined}
+                    className={cn("ax-press ax-tap relative flex min-h-8 items-center rounded-[10px] ps-3.5 pe-3 text-[13px] font-semibold", on ? "bg-secondary/60 text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                    <span className="truncate">{t(x.label)}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+
         <div className="relative mt-3 flex min-h-0 flex-1 flex-col border-t border-border/70 px-2 pt-3">
           <p className="px-1.5 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-steel">
             {t("The loop")}
@@ -211,6 +232,15 @@ export function CrmStage({ children }: { children: ReactNode }) {
                 )}
               >
                 {t(item.label)}
+              </Link>
+            );
+          })}
+          {tools.map((x) => {
+            const active = pathname === `/app/crm/tool/${x.key}`;
+            return (
+              <Link key={x.key} to="/app/crm/tool/$tool" params={{ tool: x.key }} aria-current={active ? "page" : undefined}
+                className={cn("ax-press ax-tap inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-[12px] font-semibold", active ? "border-foreground/50 bg-secondary text-foreground" : "border-border/80 text-muted-foreground")}>
+                {t(x.label)}
               </Link>
             );
           })}

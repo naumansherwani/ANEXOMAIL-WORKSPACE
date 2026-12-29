@@ -83,6 +83,7 @@ import { Route as AppWorkRouteImport } from './routes/app.work'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as BookHandleRouteImport } from './routes/book.$handle'
 import { Route as BookManageRouteImport } from './routes/book.manage'
+import { Route as CTokenRouteImport } from './routes/c.$token'
 import { Route as CheckoutDoneRouteImport } from './routes/checkout.done'
 import { Route as FSlugRouteImport } from './routes/f.$slug'
 import { Route as FounderPreviewRouteImport } from './routes/founder.preview'
@@ -172,6 +173,7 @@ import { Route as AppSettingsMailkeyRouteImport } from './routes/app.settings.ma
 import { Route as AppSettingsNotificationsRouteImport } from './routes/app.settings.notifications'
 import { Route as AppSettingsPrivacyRouteImport } from './routes/app.settings.privacy'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/app.settings.workspace'
+import { Route as AppCrmToolToolRouteImport } from './routes/app.crm.tool.$tool'
 import { Route as AppFounderAiIndexRouteImport } from './routes/app.founder_.ai.index'
 import { Route as AppFounderAiArenaRouteImport } from './routes/app.founder_.ai.arena'
 import { Route as AppFounderAiAutomationRouteImport } from './routes/app.founder_.ai.automation'
@@ -190,6 +192,7 @@ import { Route as AppFounderLaunchRoadmapRouteImport } from './routes/app.founde
 import { Route as AppFounderRevenuePipelineRouteImport } from './routes/app.founder_.revenue_.pipeline'
 import { Route as AppMailFolderIndexRouteImport } from './routes/app.mail.$folder.index'
 import { Route as AppMailFolderThreadIdRouteImport } from './routes/app.mail.$folder.$threadId'
+import { Route as AppOrgToolToolRouteImport } from './routes/app.org.tool.$tool'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -559,6 +562,11 @@ const BookHandleRoute = BookHandleRouteImport.update({
 const BookManageRoute = BookManageRouteImport.update({
   id: '/book/manage',
   path: '/book/manage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CTokenRoute = CTokenRouteImport.update({
+  id: '/c/$token',
+  path: '/c/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutDoneRoute = CheckoutDoneRouteImport.update({
@@ -1007,6 +1015,11 @@ const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
   path: '/workspace',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppCrmToolToolRoute = AppCrmToolToolRouteImport.update({
+  id: '/tool/$tool',
+  path: '/tool/$tool',
+  getParentRoute: () => AppCrmRoute,
+} as any)
 const AppFounderAiIndexRoute = AppFounderAiIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1100,6 +1113,11 @@ const AppMailFolderThreadIdRoute = AppMailFolderThreadIdRouteImport.update({
   path: '/$threadId',
   getParentRoute: () => AppMailFolderRoute,
 } as any)
+const AppOrgToolToolRoute = AppOrgToolToolRouteImport.update({
+  id: '/tool/$tool',
+  path: '/tool/$tool',
+  getParentRoute: () => AppOrgRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1175,6 +1193,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/book/$handle': typeof BookHandleRoute
   '/book/manage': typeof BookManageRoute
+  '/c/$token': typeof CTokenRoute
   '/checkout/done': typeof CheckoutDoneRoute
   '/f/$slug': typeof FSlugRoute
   '/founder/preview': typeof FounderPreviewRoute
@@ -1265,6 +1284,7 @@ export interface FileRoutesByFullPath {
   '/app/perf/': typeof AppPerfIndexRoute
   '/app/security/': typeof AppSecurityIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
+  '/app/crm/tool/$tool': typeof AppCrmToolToolRoute
   '/app/founder/ai/arena': typeof AppFounderAiArenaRoute
   '/app/founder/ai/automation': typeof AppFounderAiAutomationRoute
   '/app/founder/ai/billing': typeof AppFounderAiBillingRoute
@@ -1280,6 +1300,7 @@ export interface FileRoutesByFullPath {
   '/app/founder/launch/roadmap': typeof AppFounderLaunchRoadmapRoute
   '/app/founder/revenue/pipeline': typeof AppFounderRevenuePipelineRoute
   '/app/mail/$folder/$threadId': typeof AppMailFolderThreadIdRoute
+  '/app/org/tool/$tool': typeof AppOrgToolToolRoute
   '/app/founder/ai/': typeof AppFounderAiIndexRoute
   '/app/founder/launch/': typeof AppFounderLaunchIndexRoute
   '/app/mail/$folder/': typeof AppMailFolderIndexRoute
@@ -1350,6 +1371,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/book/$handle': typeof BookHandleRoute
   '/book/manage': typeof BookManageRoute
+  '/c/$token': typeof CTokenRoute
   '/checkout/done': typeof CheckoutDoneRoute
   '/f/$slug': typeof FSlugRoute
   '/founder/preview': typeof FounderPreviewRoute
@@ -1437,6 +1459,7 @@ export interface FileRoutesByTo {
   '/app/perf': typeof AppPerfIndexRoute
   '/app/security': typeof AppSecurityIndexRoute
   '/app/settings': typeof AppSettingsIndexRoute
+  '/app/crm/tool/$tool': typeof AppCrmToolToolRoute
   '/app/founder/ai/arena': typeof AppFounderAiArenaRoute
   '/app/founder/ai/automation': typeof AppFounderAiAutomationRoute
   '/app/founder/ai/billing': typeof AppFounderAiBillingRoute
@@ -1452,6 +1475,7 @@ export interface FileRoutesByTo {
   '/app/founder/launch/roadmap': typeof AppFounderLaunchRoadmapRoute
   '/app/founder/revenue/pipeline': typeof AppFounderRevenuePipelineRoute
   '/app/mail/$folder/$threadId': typeof AppMailFolderThreadIdRoute
+  '/app/org/tool/$tool': typeof AppOrgToolToolRoute
   '/app/founder/ai': typeof AppFounderAiIndexRoute
   '/app/founder/launch': typeof AppFounderLaunchIndexRoute
   '/app/mail/$folder': typeof AppMailFolderIndexRoute
@@ -1531,6 +1555,7 @@ export interface FileRoutesById {
   '/auth_/callback': typeof AuthCallbackRoute
   '/book/$handle': typeof BookHandleRoute
   '/book/manage': typeof BookManageRoute
+  '/c/$token': typeof CTokenRoute
   '/checkout/done': typeof CheckoutDoneRoute
   '/f/$slug': typeof FSlugRoute
   '/founder/preview': typeof FounderPreviewRoute
@@ -1621,6 +1646,7 @@ export interface FileRoutesById {
   '/app/perf/': typeof AppPerfIndexRoute
   '/app/security/': typeof AppSecurityIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
+  '/app/crm/tool/$tool': typeof AppCrmToolToolRoute
   '/app/founder_/ai/arena': typeof AppFounderAiArenaRoute
   '/app/founder_/ai/automation': typeof AppFounderAiAutomationRoute
   '/app/founder_/ai/billing': typeof AppFounderAiBillingRoute
@@ -1636,6 +1662,7 @@ export interface FileRoutesById {
   '/app/founder_/launch/roadmap': typeof AppFounderLaunchRoadmapRoute
   '/app/founder_/revenue_/pipeline': typeof AppFounderRevenuePipelineRoute
   '/app/mail/$folder/$threadId': typeof AppMailFolderThreadIdRoute
+  '/app/org/tool/$tool': typeof AppOrgToolToolRoute
   '/app/founder_/ai/': typeof AppFounderAiIndexRoute
   '/app/founder_/launch/': typeof AppFounderLaunchIndexRoute
   '/app/mail/$folder/': typeof AppMailFolderIndexRoute
@@ -1716,6 +1743,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/book/$handle'
     | '/book/manage'
+    | '/c/$token'
     | '/checkout/done'
     | '/f/$slug'
     | '/founder/preview'
@@ -1806,6 +1834,7 @@ export interface FileRouteTypes {
     | '/app/perf/'
     | '/app/security/'
     | '/app/settings/'
+    | '/app/crm/tool/$tool'
     | '/app/founder/ai/arena'
     | '/app/founder/ai/automation'
     | '/app/founder/ai/billing'
@@ -1821,6 +1850,7 @@ export interface FileRouteTypes {
     | '/app/founder/launch/roadmap'
     | '/app/founder/revenue/pipeline'
     | '/app/mail/$folder/$threadId'
+    | '/app/org/tool/$tool'
     | '/app/founder/ai/'
     | '/app/founder/launch/'
     | '/app/mail/$folder/'
@@ -1891,6 +1921,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/book/$handle'
     | '/book/manage'
+    | '/c/$token'
     | '/checkout/done'
     | '/f/$slug'
     | '/founder/preview'
@@ -1978,6 +2009,7 @@ export interface FileRouteTypes {
     | '/app/perf'
     | '/app/security'
     | '/app/settings'
+    | '/app/crm/tool/$tool'
     | '/app/founder/ai/arena'
     | '/app/founder/ai/automation'
     | '/app/founder/ai/billing'
@@ -1993,6 +2025,7 @@ export interface FileRouteTypes {
     | '/app/founder/launch/roadmap'
     | '/app/founder/revenue/pipeline'
     | '/app/mail/$folder/$threadId'
+    | '/app/org/tool/$tool'
     | '/app/founder/ai'
     | '/app/founder/launch'
     | '/app/mail/$folder'
@@ -2071,6 +2104,7 @@ export interface FileRouteTypes {
     | '/auth_/callback'
     | '/book/$handle'
     | '/book/manage'
+    | '/c/$token'
     | '/checkout/done'
     | '/f/$slug'
     | '/founder/preview'
@@ -2161,6 +2195,7 @@ export interface FileRouteTypes {
     | '/app/perf/'
     | '/app/security/'
     | '/app/settings/'
+    | '/app/crm/tool/$tool'
     | '/app/founder_/ai/arena'
     | '/app/founder_/ai/automation'
     | '/app/founder_/ai/billing'
@@ -2176,6 +2211,7 @@ export interface FileRouteTypes {
     | '/app/founder_/launch/roadmap'
     | '/app/founder_/revenue_/pipeline'
     | '/app/mail/$folder/$threadId'
+    | '/app/org/tool/$tool'
     | '/app/founder_/ai/'
     | '/app/founder_/launch/'
     | '/app/mail/$folder/'
@@ -2231,6 +2267,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   BookHandleRoute: typeof BookHandleRoute
   BookManageRoute: typeof BookManageRoute
+  CTokenRoute: typeof CTokenRoute
   CheckoutDoneRoute: typeof CheckoutDoneRoute
   FSlugRoute: typeof FSlugRoute
   FounderSplatRoute: typeof FounderSplatRoute
@@ -2754,6 +2791,13 @@ declare module '@tanstack/react-router' {
       path: '/book/manage'
       fullPath: '/book/manage'
       preLoaderRoute: typeof BookManageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/c/$token': {
+      id: '/c/$token'
+      path: '/c/$token'
+      fullPath: '/c/$token'
+      preLoaderRoute: typeof CTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout/done': {
@@ -3379,6 +3423,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsWorkspaceRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/app/crm/tool/$tool': {
+      id: '/app/crm/tool/$tool'
+      path: '/tool/$tool'
+      fullPath: '/app/crm/tool/$tool'
+      preLoaderRoute: typeof AppCrmToolToolRouteImport
+      parentRoute: typeof AppCrmRoute
+    }
     '/app/founder_/ai/': {
       id: '/app/founder_/ai/'
       path: '/'
@@ -3505,6 +3556,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMailFolderThreadIdRouteImport
       parentRoute: typeof AppMailFolderRoute
     }
+    '/app/org/tool/$tool': {
+      id: '/app/org/tool/$tool'
+      path: '/tool/$tool'
+      fullPath: '/app/org/tool/$tool'
+      preLoaderRoute: typeof AppOrgToolToolRouteImport
+      parentRoute: typeof AppOrgRoute
+    }
   }
 }
 
@@ -3593,6 +3651,7 @@ interface AppCrmRouteChildren {
   AppCrmSetupRoute: typeof AppCrmSetupRoute
   AppCrmTasksRoute: typeof AppCrmTasksRoute
   AppCrmIndexRoute: typeof AppCrmIndexRoute
+  AppCrmToolToolRoute: typeof AppCrmToolToolRoute
 }
 
 const AppCrmRouteChildren: AppCrmRouteChildren = {
@@ -3606,6 +3665,7 @@ const AppCrmRouteChildren: AppCrmRouteChildren = {
   AppCrmSetupRoute: AppCrmSetupRoute,
   AppCrmTasksRoute: AppCrmTasksRoute,
   AppCrmIndexRoute: AppCrmIndexRoute,
+  AppCrmToolToolRoute: AppCrmToolToolRoute,
 }
 
 const AppCrmRouteWithChildren =
@@ -3622,6 +3682,7 @@ interface AppOrgRouteChildren {
   AppOrgRolesRoute: typeof AppOrgRolesRoute
   AppOrgSecurityRoute: typeof AppOrgSecurityRoute
   AppOrgIndexRoute: typeof AppOrgIndexRoute
+  AppOrgToolToolRoute: typeof AppOrgToolToolRoute
 }
 
 const AppOrgRouteChildren: AppOrgRouteChildren = {
@@ -3635,6 +3696,7 @@ const AppOrgRouteChildren: AppOrgRouteChildren = {
   AppOrgRolesRoute: AppOrgRolesRoute,
   AppOrgSecurityRoute: AppOrgSecurityRoute,
   AppOrgIndexRoute: AppOrgIndexRoute,
+  AppOrgToolToolRoute: AppOrgToolToolRoute,
 }
 
 const AppOrgRouteWithChildren =
@@ -3939,6 +4001,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   BookHandleRoute: BookHandleRoute,
   BookManageRoute: BookManageRoute,
+  CTokenRoute: CTokenRoute,
   CheckoutDoneRoute: CheckoutDoneRoute,
   FSlugRoute: FSlugRoute,
   FounderSplatRoute: FounderSplatRoute,

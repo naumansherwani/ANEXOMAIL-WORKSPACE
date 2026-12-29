@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { SectionTitle } from "@/components/app/crm/CrmBits";
+import { Fresh } from "@/components/app/crm/Fresh";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { useLocale } from "@/lib/i18n";
 import { money, STAGE_LABEL, useCrmOverview } from "@/lib/crm";
@@ -32,6 +33,7 @@ function ReportsPage() {
         hint={t("Numbers from your deal rows. If a figure is zero, the rows behind it are zero.")}
       />
 
+      <div className="mb-ax-3"><Fresh at={overview.dataUpdatedAt} busy={overview.isFetching} refresh={() => void overview.refetch()} /></div>
       <CardBody
         query={{
           data: overview.data,

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Database, RefreshCw } from "lucide-react";
+import { CheckCircle2, Database, RefreshCw } from "lucide-react";
 
 import { rpc } from "@/lib/rpc";
 import { relativeTime } from "@/lib/mail";
@@ -58,7 +58,6 @@ type StatePayload = {
 type HealthPayload = {
   health: Record<string, number | string | null> | null;
   gaps: { gap: string; ref: string; state: string; at: string | null; detail: string | null }[];
-  alerts: { id: string; severity: string; kind: string; message: string; created_at: string }[];
 };
 
 const STATE_TONE: Record<string, string> = {
@@ -69,23 +68,21 @@ const STATE_TONE: Record<string, string> = {
   abandoned: "text-muted-foreground bg-muted border-border",
 };
 
-/**
- * Phase 36 — State Sync truth panel.
- * Supabase authority hai; Polar sirf messenger. Yahan sirf Supabase ka sach
- * dikhta hai — koi payment kabhi "gum" nahi hoti.
- */
+/** What the person bought and where each payment stands, read from the database. The inner health of the payment road is not a customer matter and is not shown here. */
 function BillingStatePage() {
   const state = useQuery({
     queryKey: ["billing-state"],
     queryFn: () => rpc<StatePayload>("billing.state", {}),
     refetchInterval: 15000,
   });
+  // The Lovable health panel is kept as data; the customer sees one plain line, never inside names.
   const health = useQuery({
     queryKey: ["billing-state-health"],
     queryFn: () => rpc<HealthPayload>("billing.stateHealth", {}),
     refetchInterval: 30000,
     retry: false,
   });
+  const checking = health.data?.gaps?.length ?? 0;
 
   const ent = state.data?.entitlement;
 
@@ -93,12 +90,12 @@ function BillingStatePage() {
     <div className="space-y-8">
       <header className="space-y-2">
         <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground">
-          <Database className="h-3.5 w-3.5" /> Source of truth: Supabase — Polar sirf messenger
+          <Database className="h-3.5 w-3.5" /> Your payment record
         </div>
-        <h2 className="text-xl font-semibold tracking-tight">Payment state sync</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Payments and what they opened</h2>
         <p className="text-sm text-muted-foreground">
-          Har purchase pehle Supabase mein intent banti hai, phir checkout. Webhook aaye ya na aaye,
-          sync loop payment ka sach kheench kar entitlement laga deta hai.
+          Every purchase you start is written down here before you pay, and your plan opens as soon as the
+          payment is confirmed.
         </p>
       </header>
 
@@ -110,11 +107,11 @@ function BillingStatePage() {
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-sm font-medium">Purchase intents</h3>
+        <h3 className="text-sm font-medium">Your purchases</h3>
         {state.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {state.isError && (
           <p className="text-sm text-muted-foreground">
-            State sync backend abhi reachable nahi — dobara koshish jari hai.
+            Your payments could not be read right now. We keep trying.
           </p>
         )}
         {state.data?.intents.length === 0 && (
@@ -145,7 +142,7 @@ function BillingStatePage() {
               {i.last_error && (
                 <div className="mt-2 flex items-start gap-2 text-xs text-amber-600">
                   <RefreshCw className="mt-0.5 h-3.5 w-3.5" />
-                  <span>Retrying: {i.last_error}</span>
+                  <span>We are checking this payment again. You do not need to pay twice.</span>
                 </div>
               )}
             </li>
@@ -154,36 +151,12 @@ function BillingStatePage() {
       </section>
 
       {health.data?.health && (
-        <section className="space-y-3">
-          <h3 className="text-sm font-medium">Sync health</h3>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Open intents" value={String(health.data.health["open_intents"] ?? 0)} />
-            <Stat label="Paid pending" value={String(health.data.health["paid_pending"] ?? 0)} />
-            <Stat label="Stuck" value={String(health.data.health["stuck_intents"] ?? 0)} />
-            <Stat label="Open gaps" value={String(health.data.health["open_gaps"] ?? 0)} />
-          </div>
-          {health.data.gaps.length === 0 ? (
-            <p className="inline-flex items-center gap-2 text-sm text-green-600">
-              <CheckCircle2 className="h-4 w-4" /> Koi truth gap nahi — har paid payment entitled
-              hai.
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {health.data.gaps.map((g) => (
-                <li
-                  key={`${g.gap}-${g.ref}`}
-                  className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm"
-                >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 text-red-500" />
-                  <span>
-                    <span className="font-medium">{g.gap}</span> · {g.ref}
-                    {g.detail ? ` — ${g.detail}` : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <p className="inline-flex items-center gap-2 text-sm text-muted-foreground" data-pay-health>
+          <CheckCircle2 className="h-4 w-4" />
+          {checking === 0
+            ? "Every confirmed payment has opened what it paid for."
+            : `${checking} payment${checking === 1 ? " is" : "s are"} still being checked. Nothing is lost and you do not need to pay again.`}
+        </p>
       )}
     </div>
   );

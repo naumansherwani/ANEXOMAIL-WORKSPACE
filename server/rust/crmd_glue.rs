@@ -174,7 +174,8 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     }
     let owners = owners_of(&me, &plan).await;
     let cx = Ctx { me, plan, owners };
-    match proc {
+    let uid = cx.me.id.clone();
+    let resp = match proc {
         "crm.leads" => leads(&cx, input).await,
         "crm.deals" => deals(&cx).await,
         "crm.createLead" => create_lead(&cx, input).await,
@@ -187,7 +188,8 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         "crm.insights" => crate::ok(json!({ "insights": [] })).into_response(),
         // 404 sirf "yeh proc Rust ke paas nahi" ke liye — baaqi sab domain errors 409 (client 404 par Bun fallback karta hai; live loophole 27 Oct: deals/thread 404 -> Bun).
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", proc),
-    }
+    };
+    crate::crmx_glue::hide_answer(&uid, resp).await // SQL E292: what this role may not see
 }
 
 async fn leads(cx: &Ctx, input: &Value) -> Resp {

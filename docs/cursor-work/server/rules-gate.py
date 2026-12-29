@@ -823,7 +823,7 @@ try:
     for _w in ("TABLE KE FEATURES DEMO SE MATCH KERNA QANOON HAI", "BUSINESS MAX APPROVED HAI", "MAILBOX HAMESHA PREMIUM BANAO", "GOLD YELLOW ALREADY MAX KE LIYE HAIN", "SIRF MAILBOX KE ANDAR COMPOSE AYE GA", "BOTTOM PE BHI KYN KE MAX SE BHUT MILTA HAI", "YEH DEMO SAB KE APPROVED HAI", "PEHELE SAB KA BACKEND BANYA JAYE GA", "KAHIN PE BHI LOCKED KA NISHAN NAZAR NAHI AYE GA", "FRONT BNAYA HUWA HAI USE KO BHI INTACT RAKHO", "ORIGINAL SHIMMER SAATH LAGAO", "- V5-13 "):
         if _w not in _bdt:
             fail("PACKAGE DEMO DECISIONS", f"his word left the demo law: {_w}")
-    for _f, _h in (("docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V1-29DEC.html", "ab08fb65fab50828a1ee62469e8a794664c68e3bd1bf365cd292ca0a26cfb3c9"), ("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V4-29DEC.html", "1d5ecdef6a456b77575434b5970f72d2bf47d6706393bc564b94a1f16a39c385"), ("docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V2-29DEC.html", "e91c965430ce1583e794bca6c287069b27d32b7f5948e55c221f1687b962c283"), ("docs/claude/awam-demo/AWAM-BUSINESS-PREMIUM-LIVING-PAGES-DEMO-V1-29DEC.html", "b5969f880920865bae809c61aeef244043e4fccdbd8469966a8bebc120b023cd")):
+    for _f, _h in (("docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V1-29DEC.html", "ab08fb65fab50828a1ee62469e8a794664c68e3bd1bf365cd292ca0a26cfb3c9"), ("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V4-29DEC.html", "1d5ecdef6a456b77575434b5970f72d2bf47d6706393bc564b94a1f16a39c385"), ("docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V2-29DEC.html", "e91c965430ce1583e794bca6c287069b27d32b7f5948e55c221f1687b962c283"), ("docs/claude/awam-demo/AWAM-BUSINESS-PREMIUM-LIVING-PAGES-DEMO-V1-29DEC.html", "b5969f880920865bae809c61aeef244043e4fccdbd8469966a8bebc120b023cd"), ("docs/claude/awam-demo/AWAM-BUSINESS-MAX-GROUP-DEMO-V5-29DEC.html", "a3bd02ca2c96286503ea301ce781bf2e8f59afd9ba6e682c606219aa7ae42ed5")):
         if hashlib.sha256(open(_f, "rb").read()).hexdigest() != _h:
             fail("PACKAGE DEMO DECISIONS", f"{_f} changed; it is kept as he saw it until his word")
     _mg = subprocess.run(["bun", "docs/cursor-work/server/max-demo-card-gap.ts"], capture_output=True, text=True, timeout=60)
@@ -1509,6 +1509,34 @@ try:
         fail("HUB MAILBOX DEMO V3", "the kept Hub mailbox demo V3 changed; it stays as he chose it")
 except FileNotFoundError:
     fail("HUB MAILBOX DEMO V3", f"{_hdv3} must stay")
+# AW-PACKAGE-TRUTH (his 29 Dec 2026 08:26, 09:06, 09:09, 09:22, 09:34 and 09:45 words): the cards, the price table, the limits, the approved demos and Support access
+# live as data in SQL E290; the order is backend first, then live, then the screens, then matched. Before every commit: the SQL seed equals the page code,
+# every line of his CRM lists is placed (card and SQL, or the same words on the card, or left out by his written word), the five approved demos are unchanged,
+# the attack run refused everything, and his words stay in the checklist.
+try:
+    import hashlib
+    _ck = open("docs/claude/P10-BL-AWAMPKG-FEATURE-CHECKLIST-29DEC.md", encoding="utf-8").read()
+    for _w in ("BACKEND READY HOGA TABLE , PACKGE CARD SEEDHA SEEDHA SQL", "Support access YEH BHI SHAMIL HAI", "SARAY PACKAGES SHAMIL HAI", "DEMO KA NO MOCK DATA",
+               "TEST ACCOUNT AUR REAL ACCOUNT USER KA DATA MIX NAHI HOGA", "MAX KA COMPOSE KA BUTTON ORIGINAL HAI", "SIRF UI CHANGE HO USE KA BACKEND ENGINE INTACT RAHY GA",
+               "CRM KA EK EK WORD MATCH KERO", "ONE GO GREEN KERNA  HAI BACKEND", "CONDITION SIRF HAI RAIL YANI SCROLL BAR ORIGINAL WALA INTACT RAHAY GA"):
+        if _w not in _ck: fail("PACKAGE TRUTH", f"his word left the AW-PACKAGE-TRUTH checklist: {_w}")
+    for _n in range(1, 27):
+        if f"| P10-{_n} |" not in _ck: fail("PACKAGE TRUTH", f"line P10-{_n} left the AW-PACKAGE-TRUTH checklist")
+    _seedsrc = open("docs/cursor-work/sql-src/E290_package_truth.sql", encoding="utf-8").read()
+    _a, _b = _seedsrc.find("-- SEED-BEGIN"), _seedsrc.find("-- SEED-END")
+    _gen = subprocess.run(["bun", "docs/cursor-work/server/package-truth-seed.ts", "--print"], capture_output=True, text=True, timeout=120)
+    if _gen.returncode != 0: fail("PACKAGE TRUTH", "the seed generator did not run: " + _gen.stderr[-200:])
+    elif _gen.stdout.strip() != _seedsrc[_seedsrc.find("\n", _a) + 1:_b].strip(): fail("PACKAGE TRUTH", "the package data in SQL E290 is not the page code any more (cards, price table or demo hashes changed): run package-truth-seed.ts --write and run E290 again")
+    _wm = subprocess.run(["python3", "docs/cursor-work/server/package-word-match.py"], capture_output=True, text=True, timeout=120)
+    if _wm.returncode != 0: fail("PACKAGE TRUTH", "a line of his CRM lists is placed nowhere: " + _wm.stdout[-300:])
+    _dm = subprocess.run(["python3", "docs/cursor-work/server/package-demo-manifest.py", "--check"], capture_output=True, text=True, timeout=120)
+    if _dm.returncode != 0: fail("PACKAGE TRUTH", "an approved demo is not its manifest any more: " + _dm.stdout[-200:])
+    _ar = open("docs/claude/state/PKG-ATTACK-RECEIPT.txt", encoding="utf-8").read()
+    _sh = hashlib.sha256(open("docs/cursor-work/sql/E290_package_truth.sql", "rb").read()).hexdigest()
+    if _sh not in _ar or "FAILS 0" not in _ar: fail("PACKAGE TRUTH", "the attack receipt is not for this E290 or it has a fail: run docs/cursor-work/server/pkg-attack/run.sh")
+except Exception as _e:
+    fail("PACKAGE TRUTH", f"the package truth check could not run: {_e}")
+
 # HUB MAILBOX DEMO V4 KEPT (his 27 Dec 2026 09:50 word "YEH DEMO SAVE KERO", STANDING): the Hub mailbox demo V4 stays word for word; his tweak lives in V5.
 _hdv4 = "docs/claude/anexomail-command-center/admin-desk/demo/HUB-MAILBOX-DEMO-V4-PRESERVE-27DEC.html"
 try:
@@ -1597,7 +1625,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

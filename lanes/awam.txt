@@ -153,6 +153,7 @@ docs/cursor-work/server/code-backup.py
 docs/cursor-work/server/commit-msg.hook
 docs/cursor-work/server/core-freeze.py
 docs/cursor-work/server/count-endpoints.py
+docs/cursor-work/server/crm-code-match.py
 docs/cursor-work/server/crm-tenant-check.sh
 docs/cursor-work/server/cron-root-mail-fix.sh
 docs/cursor-work/server/cron_pct_fix.py
@@ -319,7 +320,10 @@ docs/cursor-work/server/org-export-look.sh
 docs/cursor-work/server/org-heads-proof.sh
 docs/cursor-work/server/org-witness-box.sh
 docs/cursor-work/server/org-witness-install.sh
+docs/cursor-work/server/package-demo-manifest.py
 docs/cursor-work/server/package-table.py
+docs/cursor-work/server/package-truth-seed.ts
+docs/cursor-work/server/package-word-match.py
 docs/cursor-work/server/passkey-proof.py
 docs/cursor-work/server/passkey_patch.py
 docs/cursor-work/server/people-check.sh
@@ -334,6 +338,9 @@ docs/cursor-work/server/pg-local-install.sh
 docs/cursor-work/server/pg-local-run198.sh
 docs/cursor-work/server/pg-local-vector.sh
 docs/cursor-work/server/phases.py
+docs/cursor-work/server/pkg-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/pkg-attack/run.sh
+docs/cursor-work/server/pkg-attack/sqlhack.py
 docs/cursor-work/server/plan-data-look.sh
 docs/cursor-work/server/plan-sites-scan.py
 docs/cursor-work/server/polar-control-plane-install.sh
@@ -391,6 +398,19 @@ docs/cursor-work/server/rust-procs-check.sh
 docs/cursor-work/server/rust-safe-deploy.sh
 docs/cursor-work/server/rustc-edition-upgrade.sh
 docs/cursor-work/server/s5try-test-name.sh
+docs/cursor-work/server/sales-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/sales-attack/hack.py
+docs/cursor-work/server/sales-attack/run.sh
+docs/cursor-work/server/sales-attack/seed.psql
+docs/cursor-work/server/sales-attack/standin.py
+docs/cursor-work/server/screens-e2e/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/screens-e2e/assert.cjs
+docs/cursor-work/server/screens-e2e/hard.cjs
+docs/cursor-work/server/screens-e2e/hard.py
+docs/cursor-work/server/screens-e2e/packages.cjs
+docs/cursor-work/server/screens-e2e/press.cjs
+docs/cursor-work/server/screens-e2e/standin.py
+docs/cursor-work/server/screens-e2e/up.sh
 docs/cursor-work/server/seat-look.sh
 docs/cursor-work/server/security-blueprint.md
 docs/cursor-work/server/security-mailbox-on.sh
@@ -436,6 +456,9 @@ docs/cursor-work/server/tests/events/00-FOUNDER-TECH-RULE.md
 docs/cursor-work/server/tests/events/wt_probe.rs
 docs/cursor-work/server/tests/membership_guard_test.py
 docs/cursor-work/server/tier-sweep.sh
+docs/cursor-work/server/tools-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/tools-attack/hack.py
+docs/cursor-work/server/tools-attack/run.sh
 docs/cursor-work/server/vault-match.py
 docs/cursor-work/server/wave-b-look.sh
 docs/cursor-work/server/wimse-attack/00-FOUNDER-TECH-RULE.md
@@ -654,6 +677,7 @@ docs/cursor-work/sql/CHECK_E286.sql
 docs/cursor-work/sql/CHECK_E287.sql
 docs/cursor-work/sql/CHECK_E288.sql
 docs/cursor-work/sql/CHECK_E289.sql
+docs/cursor-work/sql/CHECK_E290.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -811,6 +835,7 @@ docs/cursor-work/sql/E286_wimse_workload_mesh.sql
 docs/cursor-work/sql/E287_ssh_watch_alerts.sql
 docs/cursor-work/sql/E289_platform_doors_walls.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
+docs/cursor-work/sql/E290_package_truth.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
 docs/cursor-work/sql/E31_calendar_v2.sql
@@ -1253,6 +1278,8 @@ server/rust/perfq_core.rs
 server/rust/perfq_glue.rs
 server/rust/photox_core.rs
 server/rust/photox_glue.rs
+server/rust/pkgx_core.rs
+server/rust/pkgx_glue.rs
 server/rust/platx_core.rs
 server/rust/platx_glue.rs
 server/rust/polar-payment/00-FOUNDER-TECH-RULE.md
@@ -1412,6 +1439,8 @@ src/components/app/ComposeOverlay.tsx
 src/components/app/ConfirmButton.tsx
 src/components/app/CrossPlatformBar.tsx
 src/components/app/FeatureGate.tsx
+src/components/app/FirstRun.tsx
+src/components/app/FirstState.tsx
 src/components/app/HScroll.tsx
 src/components/app/MaxMailAlerts.tsx
 src/components/app/MaxPageFrame.tsx
@@ -1425,6 +1454,7 @@ src/components/app/PlanSurfaceGate.tsx
 src/components/app/PremiumSkin.tsx
 src/components/app/PullRefresh.tsx
 src/components/app/TouchScrollbar.tsx
+src/components/app/UpgradeOffer.tsx
 src/components/app/WorkspaceLoader.tsx
 src/components/app/ZoomButtons.tsx
 src/components/app/account/00-FOUNDER-TECH-RULE.md
@@ -1517,6 +1547,7 @@ src/components/app/crm/CrmBits.tsx
 src/components/app/crm/CrmCapture.tsx
 src/components/app/crm/CrmGraph.tsx
 src/components/app/crm/CrmStage.tsx
+src/components/app/crm/Fresh.tsx
 src/components/app/crm/PipelineBoard.tsx
 src/components/app/dashboard/00-FOUNDER-TECH-RULE.md
 src/components/app/dashboard/DashClock.tsx
@@ -1620,6 +1651,14 @@ src/components/app/settings/MaxSwitch.tsx
 src/components/app/settings/MaxTimePlace.tsx
 src/components/app/settings/PremiumLookSettings.tsx
 src/components/app/settings/SettingsBits.tsx
+src/components/app/tools/00-FOUNDER-TECH-RULE.md
+src/components/app/tools/crm-care.tsx
+src/components/app/tools/crm-follow.tsx
+src/components/app/tools/crm-money.tsx
+src/components/app/tools/crm-numbers.tsx
+src/components/app/tools/kit.tsx
+src/components/app/tools/org-tools.tsx
+src/components/app/tools/registry.tsx
 src/components/app/trial/00-FOUNDER-TECH-RULE.md
 src/components/app/work/00-FOUNDER-TECH-RULE.md
 src/components/app/work/CallRecordPanel.tsx
@@ -1908,6 +1947,8 @@ src/lib/error-retry.ts
 src/lib/experience.ts
 src/lib/expiry.ts
 src/lib/find-time.ts
+src/lib/first-run.test.ts
+src/lib/first-run.ts
 src/lib/founder-admin-center.ts
 src/lib/founder-analytics.ts
 src/lib/founder-billing.test.ts
@@ -2030,6 +2071,7 @@ src/lib/outcomes.test.ts
 src/lib/outcomes.ts
 src/lib/overlap-focus.test.ts
 src/lib/overlap.ts
+src/lib/package-truth.test.ts
 src/lib/page-heading-ids.test.ts
 src/lib/passkey-login.test.ts
 src/lib/passkey-only-e269.test.ts
@@ -2123,6 +2165,8 @@ src/lib/tier-isolation.test.ts
 src/lib/time-grid.test.ts
 src/lib/time-grid.ts
 src/lib/timeFormat.ts
+src/lib/tool-doors.test.ts
+src/lib/tool-doors.ts
 src/lib/touch-scroll.test.ts
 src/lib/touch-scroll.ts
 src/lib/transfer-meter.test.ts
@@ -2133,11 +2177,15 @@ src/lib/travel.ts
 src/lib/trial.ts
 src/lib/trusted-devices-o71.test.ts
 src/lib/trusted-devices-pure.ts
+src/lib/upgrade-offer.test.ts
+src/lib/upgrade-offer.ts
 src/lib/use-drag-scroll.ts
 src/lib/use-pro-calendar.ts
 src/lib/useClockHealth.ts
 src/lib/utils.ts
 src/lib/visitor-preview.ts
+src/lib/waiting-notes.test.ts
+src/lib/waiting-notes.ts
 src/lib/wimse-copies.test.ts
 src/lib/workspace-i18n.ts
 src/lib/workspace-kind-route.test.ts
@@ -2202,6 +2250,7 @@ src/routes/app.crm.relationships.tsx
 src/routes/app.crm.reports.tsx
 src/routes/app.crm.setup.tsx
 src/routes/app.crm.tasks.tsx
+src/routes/app.crm.tool.$tool.tsx
 src/routes/app.crm.tsx
 src/routes/app.devices.tsx
 src/routes/app.domains.tsx
@@ -2224,6 +2273,7 @@ src/routes/app.org.members.tsx
 src/routes/app.org.policies.tsx
 src/routes/app.org.roles.tsx
 src/routes/app.org.security.tsx
+src/routes/app.org.tool.$tool.tsx
 src/routes/app.org.tsx
 src/routes/app.people.tsx
 src/routes/app.perf.budgets.tsx
@@ -2262,6 +2312,7 @@ src/routes/billing-policy.tsx
 src/routes/billing.tsx
 src/routes/book.$handle.tsx
 src/routes/book.manage.tsx
+src/routes/c.$token.tsx
 src/routes/calendar.tsx
 src/routes/chat.tsx
 src/routes/checkout.done.tsx

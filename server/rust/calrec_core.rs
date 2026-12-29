@@ -362,8 +362,8 @@ mod tests {
             m(60, 2, false, vec![p(Some(10.0), "person", Some("A"), false), p(Some(300.0), "person", Some("B"), false)]),
             m(45, 1, false, vec![p(Some(50.0), "meeting", Some("A"), false)]),
         ]);
-        let sum_cost: f64 = r.departments.iter().map(|d| d.cost).sum();
-        let sum_hours: f64 = r.departments.iter().map(|d| d.hours).sum();
+        let sum_cost: f64 = r.departments.iter().map(|d| d.cost).sum::<f64>() + 0.0;
+        let sum_hours: f64 = r.departments.iter().map(|d| d.hours).sum::<f64>() + 0.0;
         assert!((sum_cost - r.cost).abs() < 0.011, "{sum_cost} {}", r.cost);
         assert!((sum_hours - r.hours).abs() < 0.011);
         assert!(r.departments.windows(2).all(|w| w[0].cost >= w[1].cost));

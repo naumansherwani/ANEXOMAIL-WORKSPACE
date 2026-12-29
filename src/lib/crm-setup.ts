@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api";
 import { rpc } from "@/lib/rpc";
 
-export type Limits = { pipelines: number; fields: number; forms: number };
+export type Limits = { pipelines: number; fields: number; forms: number; stages?: number };
 
 export type StageKind = "open" | "won" | "lost";
 export type PipelineStage = { key: string; label: string; position: number; probability: number; kind: StageKind };
@@ -44,7 +44,7 @@ export type DupRecord = {
   source?: string;
   created_at: string;
 };
-export type DupGroup = { records: DupRecord[] };
+export type DupGroup = { score?: number; records: DupRecord[] };
 
 export type BoardDeal = {
   id: string;
@@ -60,6 +60,7 @@ export type BoardDeal = {
   next_step_due: string | null;
   thread_id: string | null;
   stale_days: number | null;
+  last_mail_at?: string | null;
   updated_at: string;
   custom: Record<string, string>;
   pipeline_id: string;

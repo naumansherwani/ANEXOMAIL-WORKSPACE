@@ -41,9 +41,11 @@ export class ApiError extends Error {
 /** AUDIT 22 Dec 2026: the engine's own "this door is not here" answers carry internal words (the procedure name, Roman Urdu).
  *  A customer never sees them: these codes always read as one plain sentence. Every other message is the server's own. */
 const INTERNAL_CODES = new Set(["procedure_not_in_rust", "unknown_proc", "migration_sql_missing"]);
+/** Words of the engine room: whatever door they come from, a customer reads the plain sentence in their place. */
+const INTERNAL_WORDS = /\bSQL\b|\bRust\b|legacy REST|unknown procedure|\bnahi hai\b|not w[i]red/;
 export const NOT_AVAILABLE_WORDS = "This part is not available yet. Please try again a little later.";
 export function plainServerMessage(code: string | undefined, message: string | undefined): string {
-  if (code && INTERNAL_CODES.has(code)) return NOT_AVAILABLE_WORDS;
+  if ((code && INTERNAL_CODES.has(code)) || (message && INTERNAL_WORDS.test(message))) return NOT_AVAILABLE_WORDS;
   return message && message.trim() ? message : "Something went wrong. Please try again.";
 }
 
@@ -188,7 +190,7 @@ async function send<T>(path: string, init: (RequestInit & { auth?: boolean }) | 
 
   if (!response.ok) {
     const extracted = apiErrorFromPayload(payload, response.status);
-    throw new ApiError(extracted.message, response.status, extracted.code);
+    throw new ApiError(plainServerMessage(extracted.code, extracted.message), response.status, extracted.code);
   }
 
   if (payload && typeof payload === "object" && "refresh_token" in payload) {

@@ -54,7 +54,7 @@ export function describeSeats(s: SeatState | undefined): { line: string; tone: "
   if (!s.enforced || !s.seats) return { line: "", tone: "none" };
   const free = s.free ?? Math.max(s.seats - used - waiting, 0);
   const base = `${used} of ${plural(s.seats, "seat", "seats")} used${wait}`;
-  if (free <= 0) return { line: `${base} — no free seat. Add seats in Billing to invite more people.`, tone: "full" };
+  if (free <= 0) return { line: `${base} — no free seat. A bigger package has room for more people.`, tone: "full" };
   return { line: `${base} · ${plural(free, "seat", "seats")} free`, tone: free === 1 ? "warn" : "ok" };
 }
 
@@ -92,7 +92,7 @@ export function summariseInvites(res: InviteResult | undefined, asked: number): 
   if (res.over_cap) bits.push(`${res.over_cap} more than 50 at once — send them again separately.`);
   if (res.over_seats)
     bits.push(
-      `${plural(res.over_seats, "more person", "more people")} would go over your seats — not invited. Add seats in Billing, then invite them.`,
+      `${plural(res.over_seats, "more person", "more people")} would go over your seats — not invited. A bigger package has room for them.`,
     );
   if (res.seat_refused) bits.push(res.seat_refused);
   if (res.work_address) bits.push(`Work address ${res.work_address} is created when they join.`);

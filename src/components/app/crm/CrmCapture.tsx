@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLocale } from "@/lib/i18n";
 import { notify } from "@/lib/notify";
-import { useCreateDeal, useCreateLead } from "@/lib/crm";
+import { lookUpCompany, useCreateDeal, useCreateLead } from "@/lib/crm";
 
 export function CaptureLead() {
   const { t } = useLocale();
-  const create = useCreateLead();
+  const create = useCreateLead(), qc = useQueryClient();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -28,6 +29,7 @@ export function CaptureLead() {
       },
       {
         onSuccess: () => {
+          if (!company.trim()) void lookUpCompany(address).then((ok) => { if (ok) void qc.invalidateQueries({ queryKey: ["crm"] }); });
           setEmail("");
           setName("");
           setCompany("");

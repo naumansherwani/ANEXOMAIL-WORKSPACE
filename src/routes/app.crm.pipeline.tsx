@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { FirstState } from "@/components/app/FirstState";
 import { ArrowRight, ChevronDown, Mail, Plus } from "lucide-react";
 import { Component, useRef, useState, type ReactNode } from "react";
 
@@ -165,6 +166,7 @@ function ClassicPipeline() {
       >
         {(data) => (
           <>
+            {data.deals.length === 0 ? <FirstState title={t("Your first deal will appear here")} hint={t("Open one here, or capture one from mail.")} primaryCta={{ label: t("Create your first deal"), action: () => setDrawer(true) }} /> : null}
             {/* Phone: the whole pipeline at a glance; tap a stage to jump to its column. */}
             <nav
               aria-label={t("Pipeline stages")}

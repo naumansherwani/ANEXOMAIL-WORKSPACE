@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useNavigate, createFileRoute } from "@tanstack/react-router";
+import { FirstState } from "@/components/app/FirstState";
 import { ArrowUp, CalendarDays, CheckSquare, KanbanSquare, Mail, Activity } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -71,6 +72,7 @@ const KIND_ICON: Record<string, typeof Mail> = {
 };
 
 function RelationshipsPage() {
+  const go = useNavigate();
   const { t } = useLocale();
   const { email: qEmail } = Route.useSearch();
   const [picked, setPicked] = useState(qEmail);
@@ -141,11 +143,8 @@ function RelationshipsPage() {
             {(data) => {
               const people = data.people.filter((p) => matches(p, filter));
               return people.length === 0 ? (
-                <div className="ax-plane flex min-h-[10rem] flex-col items-center justify-center gap-2 rounded-2xl p-6 text-center">
-                  <p className="text-sm font-semibold text-foreground">{t("No one in this view")}</p>
-                  <p className="ax-caption max-w-sm text-muted-foreground">
-                    {t("People fill in from real mail. Change the filter or write the first email.")}
-                  </p>
+                <div className="ax-plane rounded-2xl">
+                  <FirstState title={data.people.length ? t("No one in this view") : t("Your people will appear here")} hint={data.people.length ? t("Change the filter to see others.") : t("People come from real mail and from the contacts you add.")} primaryCta={data.people.length ? undefined : { label: t("Create your first contact"), action: () => void go({ to: "/app/crm/leads" }) }} />
                 </div>
               ) : (
                 <div className="ax-plane overflow-hidden rounded-2xl">

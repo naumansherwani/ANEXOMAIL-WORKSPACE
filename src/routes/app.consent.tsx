@@ -11,10 +11,13 @@ export const Route = createFileRoute("/app/consent")({
   component: ConsentScreen,
 });
 
-type Row = { consent: string; case_ref: string; scope: "metadata" | "headers" | "content"; reason: string; minutes: number; status: string; asked_at: number; window_end: number | null };
+type Row = { consent: string; case_ref: string; scope: "metadata" | "headers"; reason: string; minutes: number; status: string; asked_at: number; window_end: number | null };
+/** One line of the company's own record of support access (SQL E290), signed by the server and checked with the answer. */
+type Line = { line: number; at: string; kind: string; case_ref: string; scope: string; until: string | null; what: string; line256: string; sig: string | null };
+export const LINE_WORDS: Record<string, string> = { asked: "Support asked", approved: "You said yes", denied: "You said no", cancelled: "Support withdrew the request", revoked: "You ended the access", looked: "Support looked" };
 type Inbox = { requests: Row[]; allowed?: boolean };
 type Issued = { stepup: string; challenge: string; expires_at: number; purpose: string };
-export const SCOPE_WORDS: Record<Row["scope"], string> = { metadata: "message details only (no content)", headers: "message headers", content: "message content" };
+export const SCOPE_WORDS: Record<Row["scope"], string> = { metadata: "message details only (no content)", headers: "message headers" };
 export const STATUS_WORDS: Record<string, string> = { requested: "Waiting for you", approved: "Approved, access is open", denied: "Denied", cancelled: "Withdrawn by support", revoked: "Ended by you", expired: "Expired" };
 /** Closed outcome words from the database (AD41) in plain language. Anything unknown is shown as the safe default: nothing was decided. */
 export const OUTCOME_WORDS: Record<string, string> = {
@@ -35,7 +38,8 @@ async function signWithPasskey(challengeHex: string) {
 
 function ConsentScreen() {
   const [rows, setRows] = useState<Row[] | null>(null), [allowed, setAllowed] = useState(true), [down, setDown] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState("");
-  const load = useCallback(() => { rpc<Inbox>("consent.inbox", {}).then((r) => { if (!Array.isArray(r.requests)) throw new Error("shape"); setRows(r.requests); setAllowed(r.allowed !== false); setDown(false); }).catch(() => { setRows(null); setDown(true); }); }, []);
+  const [lines, setLines] = useState<Line[] | null>(null), [whole, setWhole] = useState(true);
+  const load = useCallback(() => { rpc<{ lines?: Line[]; verifies?: boolean; allowed?: boolean }>("consent.receipts", {}).then((r) => { setLines(r.allowed && Array.isArray(r.lines) ? r.lines : null); setWhole(r.verifies !== false); }).catch(() => setLines(null)); rpc<Inbox>("consent.inbox", {}).then((r) => { if (!Array.isArray(r.requests)) throw new Error("shape"); setRows(r.requests); setAllowed(r.allowed !== false); setDown(false); }).catch(() => { setRows(null); setDown(true); }); }, []);
   useEffect(() => { load(); const t = setInterval(load, 30_000); return () => clearInterval(t); }, [load]);
   async function act(row: Row, purpose: "approve" | "deny" | "revoke") {
     setBusy(row.consent + purpose); setMsg("");
@@ -71,6 +75,19 @@ function ConsentScreen() {
           ))}
         </ul>
       )}
+      {lines && lines.length > 0 ? (
+        <section style={{ marginTop: 28 }}>
+          <h2 style={{ fontSize: "1.15rem", margin: "0 0 4px" }}>Record of support access</h2>
+          <p style={{ margin: "0 0 12px", opacity: 0.8 }}>{whole ? "Every request, answer and look is written here and can not be changed." : "This record does not add up. Please contact security@anexomail.com."}</p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+            {lines.map((l) => (
+              <li key={l.line} style={{ padding: "10px 14px", border: "1px solid currentColor", borderRadius: 12, minWidth: 0, overflowWrap: "anywhere" }}>
+                <strong>{l.line}. {LINE_WORDS[l.kind] ?? "Not available"}</strong> · case {l.case_ref} · {new Date(l.at).toLocaleString()} · {l.sig ? "signed" : "waiting for its signature"}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </main>
   );
 }

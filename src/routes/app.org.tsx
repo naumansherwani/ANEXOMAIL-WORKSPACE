@@ -1,5 +1,7 @@
 import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
 
+import { ORG_TOOLS, useTools } from "@/components/app/tools/registry";
+import { usePack } from "@/lib/tool-doors";
 import { cn } from "@/lib/utils";
 
 /**
@@ -60,9 +62,11 @@ const TABS: Tab[] = [
 
 function OrgLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const tools = useTools(ORG_TOOLS), pack = usePack();
+  const tab = (on: boolean) => cn("ax-press whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-[13px] font-semibold transition-colors", on ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground");
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="shrink-0 border-b border-border px-ax-5 pt-ax-4">
         <p className="ax-eyebrow">Organization Center</p>
         <nav className="mt-ax-3 flex gap-1 overflow-x-auto">
@@ -85,6 +89,9 @@ function OrgLayout() {
               </Link>
             );
           })}
+          {tools.map((x) => <Link key={x.key} to="/app/org/tool/$tool" params={{ tool: x.key }} className={tab(pathname === `/app/org/tool/${x.key}`)}>{x.label}</Link>)}
+          {/* SA-8, his 29 Dec 2026 09:22 word: Support access stands in the menu of the packages that carry it */}
+          {pack.has("support.access") ? <Link to="/app/consent" className={tab(pathname === "/app/consent")}>Support access</Link> : null}
         </nav>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">

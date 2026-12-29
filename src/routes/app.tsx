@@ -1,5 +1,5 @@
-import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { AppShell } from "@/components/app/AppShell";
 import { PlanSurfaceGate } from "@/components/app/PlanSurfaceGate";
@@ -15,6 +15,8 @@ import { useRegisterDevice } from "@/lib/chat-safety";
 import { useExperience } from "@/lib/experience";
 import { useAccountState } from "@/lib/trial";
 import { setFounderPreview, workspaceTourFromUrl } from "@/lib/founder-preview";
+
+const FirstRun = lazy(async () => ({ default: (await import("@/components/app/FirstRun")).FirstRun }));
 
 export const Route = createFileRoute("/app")({
   // Session lives in the browser, so the gate runs client-side only.
@@ -40,6 +42,7 @@ export const Route = createFileRoute("/app")({
 
 function AppLayout() {
   const navigate = useNavigate();
+  const home = useRouterState({ select: (r) => r.location.pathname.replace(/\/$/, "") === "/app" });
   const { status, unavailableReason, refresh } = useAuth();
   // Phase 29 — paints calm / delight / focus-audit preferences onto <html>.
   useExperience();
@@ -164,6 +167,12 @@ function AppLayout() {
       {/* His 22 Dec 2026 word: the paid-until reminder (5, 3, 2, 1 days; then 3 grace days) shows inside the app, on every page. */}
       {status === "signed-in" && !preview && <BillingAlertBanner />}
       {status === "signed-in" && !preview && <MailKeyWatcher />}
+      {/* His 29 Dec 2026 12:22 word: a new company owner is walked through four short steps, once. */}
+      {status === "signed-in" && !preview && home && (
+        <Suspense fallback={null}>
+          <FirstRun />
+        </Suspense>
+      )}
       {/* His 22 Dec 2026 04:49 word: frozen after the 3 grace days; only Billing opens, every other click shows his popup. */}
       {status === "signed-in" && !preview && (
         <FreezeLayer frozen={account.data?.state === "expired" && account.data?.stop_reason === "paid_until_passed"} />

@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { FirstState } from "@/components/app/FirstState";
 import { ArrowLeft, Building2, Search, Users, X } from "lucide-react";
 import { useState } from "react";
 
@@ -148,7 +149,7 @@ function PeoplePage() {
         </div>
 
         {view === "people" ? (
-          <PeopleRail state={contacts} activeId={id} onOpen={(next) => set({ id: next })} />
+          <PeopleRail hasCrm={hasCrm} state={contacts} activeId={id} onOpen={(next) => set({ id: next })} />
         ) : (
           <CompanyRail state={companies} activeId={id} onOpen={(next) => set({ id: next })} />
         )}
@@ -189,15 +190,19 @@ function PeoplePage() {
 }
 
 function PeopleRail({
+  hasCrm,
   state,
   activeId,
   onOpen,
 }: {
+  hasCrm: boolean;
   state: ReturnType<typeof useContacts>;
   activeId: string;
   onOpen: (id: string) => void;
 }) {
   const { t } = useLocale();
+  const go = useNavigate();
+  const pick = () => document.querySelector<HTMLInputElement>("input[data-contacts-file]")?.click();
   if (state.error) {
     if (state.error.isNotImplemented || state.error.code === "no_api_url") {
       return (
@@ -212,10 +217,11 @@ function PeopleRail({
   const contacts = state.data?.contacts ?? [];
   if (contacts.length === 0) {
     return (
-      <EmptyState
-        icon={<Users className="size-5" />}
-        title={t("No people yet")}
-        body={t("People appear here from real conversations — as soon as someone else writes to you, or you write to them.")}
+      <FirstState
+        title={t("Your people will appear here")}
+        hint={t("They come from real conversations, and from the contacts you add or import.")}
+        primaryCta={hasCrm ? { label: t("Create your first contact"), action: () => void go({ to: "/app/crm/leads" }) } : { label: t("Import contacts"), action: pick }}
+        secondaryCta={hasCrm ? { label: t("Import from CSV"), action: pick } : undefined}
       />
     );
   }

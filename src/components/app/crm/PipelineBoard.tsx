@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { FirstState } from "@/components/app/FirstState";
 import { ArrowRight, ChevronDown, Mail, SlidersHorizontal } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -6,6 +7,7 @@ import { Chip } from "@/components/app/crm/CrmBits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { money, probabilityPercent, useAttachDealThread, useDealToWork } from "@/lib/crm";
+import { Fresh } from "./Fresh";
 import { useCrmBoard, useMoveDealStage, useSetCustom, useSetDealPipeline, type Board, type BoardDeal, type FieldDef } from "@/lib/crm-setup";
 import { useLocale } from "@/lib/i18n";
 import { notify } from "@/lib/notify";
@@ -18,10 +20,10 @@ export function PipelineBoard({ pipelineId, onPipeline, onNewDeal }: { pipelineI
   const board = useCrmBoard(pipelineId);
   if (board.error) throw board.error; // parent decides: fall back to the classic board when the server lacks CRM setup
   if (!board.data) return <p className="ax-caption text-muted-foreground" aria-busy="true">Loading…</p>;
-  return <BoardView data={board.data} onPipeline={onPipeline} onNewDeal={onNewDeal} />;
+  return <BoardView data={board.data} fresh={<Fresh at={board.dataUpdatedAt} busy={board.isFetching} refresh={() => void board.refetch()} />} onPipeline={onPipeline} onNewDeal={onNewDeal} />;
 }
 
-function BoardView({ data, onPipeline, onNewDeal }: { data: Board; onPipeline: (id: string) => void; onNewDeal: () => void }) {
+function BoardView({ data, fresh, onPipeline, onNewDeal }: { data: Board; fresh: React.ReactNode; onPipeline: (id: string) => void; onNewDeal: () => void }) {
   const { t } = useLocale();
   const move = useMoveDealStage();
   const toWork = useDealToWork();
@@ -49,6 +51,7 @@ function BoardView({ data, onPipeline, onNewDeal }: { data: Board; onPipeline: (
 
   return (
     <>
+      {deals.length === 0 ? <FirstState title={t("Your first deal will appear here")} hint={t("Open one here, or capture one from mail.")} primaryCta={{ label: t("Create your first deal"), action: onNewDeal }} /> : null}
       {pipelines.length > 1 && (
         <div className="mb-ax-3 flex items-center gap-2">
           <label htmlFor="pipeline-pick" className="ax-caption text-muted-foreground">{t("Pipeline")}</label>
@@ -63,6 +66,7 @@ function BoardView({ data, onPipeline, onNewDeal }: { data: Board; onPipeline: (
         </div>
       )}
 
+      <div className="mb-ax-3">{fresh}</div>
       <nav aria-label={t("Pipeline stages")} className="-mx-ax-4 mb-ax-3 flex gap-1.5 overflow-x-auto px-ax-4 [scrollbar-width:none] md:hidden">
         {pipeline.stages.map((s) => (
           <button key={s.key} type="button" onClick={() => jumpTo(s.key)} className="ax-press ax-tap inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[12px] font-semibold text-foreground">
@@ -157,8 +161,9 @@ function DealCard({
       <div className="mt-1.5 flex flex-wrap items-center gap-2">
         <span className="text-[13px] font-semibold text-foreground">{money(d.value, d.currency)}</span>
         {probabilityPercent(d.probability) !== null && <Chip>{probabilityPercent(d.probability)}% {t("likely")}</Chip>}
-        {d.stale_days !== null && d.stale_days > 7 && <Chip tone="warn">{d.stale_days}d {t("quiet")}</Chip>}
+        {d.stale_days !== null && d.stale_days > 7 && <Chip tone="warn">{t("Slowing")}</Chip>}
       </div>
+      {d.stale_days !== null && d.stale_days > 7 && <p className="ax-caption mt-1 text-muted-foreground" data-why>{t("No activity")} {d.stale_days} {t("days")}{d.last_mail_at ? ` · ${t("last email")} ${new Date(d.last_mail_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}</p>}
       {d.next_step && (
         <p className="ax-caption mt-1.5 text-muted-foreground">{t("Next")}: {d.next_step}{d.next_step_due ? ` · ${d.next_step_due}` : ""}</p>
       )}

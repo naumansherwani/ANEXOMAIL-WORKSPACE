@@ -485,7 +485,7 @@ async fn encryption() -> Value {
     let v = json!({
         "at_rest": [
             { "surface": "Mail, contacts, calendar (database)", "algorithm": "AES-256", "state": "on",
-              "detail": "Supabase managed Postgres — disk and backups encrypted by the provider; keys held and rotated by the provider." }
+              "detail": "Disk and backups are encrypted by the database provider, which holds and rotates the keys." }
         ],
         "in_transit": hops,
         "key_rotated_at": Value::Null,

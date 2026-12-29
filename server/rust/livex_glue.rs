@@ -54,6 +54,13 @@ async fn rows(q: &str) -> Vec<Value> {
     }
 }
 
+/// "22 Dec", and the year only when it is another year.
+pub fn day_words(t: i64, now: i64) -> String {
+    let (y, m, d) = crate::cal_core::civil_from_days(t.div_euclid(86_400));
+    let name = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][(m.clamp(1, 12) - 1) as usize];
+    if y == crate::cal_core::civil_from_days(now.div_euclid(86_400)).0 { format!("{d} {name}") } else { format!("{d} {name} {y}") }
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let me = match crate::mail_identity(token, &st(input, "org_id")).await {
         Ok(m) => m,
@@ -75,7 +82,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             if me.org_id.is_empty() {
                 return fail(StatusCode::CONFLICT, "no_workspace", "No workspace");
             }
-            crm_live(&me, &plan).await
+            crate::crmx_glue::hide_answer(&me.id, crm_live(&me, &plan).await).await // SQL E292: what this role may not see
         }
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", proc),
     }
@@ -337,8 +344,13 @@ async fn crm_live(me: &crate::MailMe, plan: &str) -> Resp {
         let title = st(d, "title");
         if quiet >= c::SILENT_DAYS {
             let href = thread.as_ref().map(|t| format!("/app/mail/inbox/{t}")).unwrap_or_else(|| "/app/crm/pipeline".to_string());
-            radar.push(json!({"kind": "silent", "title": title, "why": format!("Deal untouched {quiet} days"), "source": format!("crm_deals:{}", st(d, "id")), "href": href}));
-            next.push(json!({"kind": "follow_up", "title": title, "action": "Write the thread or set a next step", "why": format!("{quiet} days silent"), "href": href}));
+            let contact = c::email_of(&st(d, "contact_email"));
+            let last = mail.iter().filter(|m| (thread.is_some() && opt(m, "thread_id") == thread) || (!contact.is_empty() && c::email_of(&st(m, "from_address")) == contact)).filter_map(|m| ts(m, "sent_at")).max()
+                .max(people.iter().find(|p| !contact.is_empty() && p.addr == contact).and_then(|p| p.last_contact_at.as_str().and_then(crate::cal_core::parse_ts)));
+            let why = c::quiet_why(quiet, last.map(|t| day_words(t, now)).as_deref());
+            let said = why.clone();
+            radar.push(json!({"kind": "silent", "title": title, "why": why, "source": format!("crm_deals:{}", st(d, "id")), "href": href}));
+            next.push(json!({"kind": "follow_up", "title": title, "action": "Write the thread or set a next step", "why": said, "href": href}));
         }
         let contact = c::email_of(&st(d, "contact_email"));
         if !contact.is_empty() {
@@ -352,10 +364,10 @@ async fn crm_live(me: &crate::MailMe, plan: &str) -> Resp {
             };
             if gap.map(|g| g >= c::MEETING_GAP_DAYS).unwrap_or(false) {
                 let why = match last {
-                    Some(e) => format!("Last meeting {}", st(e, "starts_at")),
+                    Some(e) => format!("Last meeting {}", ts(e, "starts_at").map(|t| day_words(t, now)).unwrap_or_else(|| "long ago".to_string())),
                     None => "No meeting on record".to_string(),
                 };
-                next.push(json!({"kind": "meeting", "title": title, "action": "No decision-maker meeting in 12 days", "why": why, "href": "/app/calendar"}));
+                next.push(json!({"kind": "meeting", "title": title, "action": "Meet the client: no meeting in the last 12 days", "why": why, "href": "/app/calendar"}));
             }
         }
     }
@@ -385,9 +397,9 @@ async fn crm_live(me: &crate::MailMe, plan: &str) -> Resp {
             continue;
         }
         if ts(t, "due_at").map(|d| d < now).unwrap_or(false) {
-            let due = st(t, "due_at");
-            radar.push(json!({"kind": "promise_overdue", "title": t.get("title"), "why": format!("Due {due}"), "source": format!("work_tasks:{}", st(t, "id")), "href": "/app/work"}));
-            next.push(json!({"kind": "promise", "title": t.get("title"), "action": "Promise overdue — complete with evidence or move the date", "why": format!("work_tasks:{}", st(t, "id")), "href": "/app/work"}));
+            let due_day = ts(t, "due_at").map(|x| day_words(x, now)).unwrap_or_default();
+            radar.push(json!({"kind": "promise_overdue", "title": t.get("title"), "why": format!("Was due {}", due_day), "source": format!("work_tasks:{}", st(t, "id")), "href": "/app/work"}));
+            next.push(json!({"kind": "promise", "title": t.get("title"), "action": "This is late. Finish it or move the date", "why": format!("Was due {}", due_day), "href": "/app/work"}));
         }
     }
     for pr in &promises {
@@ -395,13 +407,14 @@ async fn crm_live(me: &crate::MailMe, plan: &str) -> Resp {
         if due.is_empty() || ts(pr, "suggested_due_at").map(|d| d >= now).unwrap_or(true) {
             continue;
         }
+        let due_day = ts(pr, "suggested_due_at").map(|x| day_words(x, now)).unwrap_or_default();
         let s = st(pr, "status");
         if s == "done" || s == "kept" {
             continue;
         }
         let title = c::promise_title(&st(pr, "suggested_title"), &st(pr, "quote"));
-        radar.push(json!({"kind": "promise_overdue", "title": title, "why": format!("Due {due}"), "source": format!("work_promises:{}", st(pr, "id")), "href": "/app/work"}));
-        next.push(json!({"kind": "promise", "title": title, "action": "Promise overdue — complete with evidence or move the date", "why": format!("work_promises:{}", st(pr, "id")), "href": "/app/work"}));
+        radar.push(json!({"kind": "promise_overdue", "title": title, "why": format!("Was due {}", due_day), "source": format!("work_promises:{}", st(pr, "id")), "href": "/app/work"}));
+        next.push(json!({"kind": "promise", "title": title, "action": "This is late. Keep the promise or move the date", "why": format!("Was due {}", due_day), "href": "/app/work"}));
     }
 
     // ---- timeline

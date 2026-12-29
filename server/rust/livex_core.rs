@@ -52,16 +52,15 @@ pub fn health_radar(relationship: &str, quiet: Option<i64>, has_open_deal: bool)
     relationship == "at_risk" || relationship == "dormant" || (quiet.map(|q| q >= SILENT_DAYS).unwrap_or(false) && has_open_deal)
 }
 
-pub fn health_why(relationship: &str, health: Option<f64>, quiet: Option<i64>) -> String {
-    if !relationship.is_empty() {
-        match health {
-            Some(h) => format!("Relationship {relationship} · health {}", num_text(h)),
-            None => format!("Relationship {relationship}"),
-        }
-    } else {
-        let q = quiet.map(|q| q.to_string()).unwrap_or_else(|| "unknown".to_string());
-        format!("Last touch {q} days ago · health {}", health.map(num_text).unwrap_or_else(|| "null".to_string()))
-    }
+pub fn health_why(relationship: &str, _health: Option<f64>, quiet: Option<i64>) -> String {
+    let since = match quiet { Some(1) => "last contact yesterday".to_string(), Some(0) => "last contact today".to_string(), Some(q) => format!("last contact {q} days ago"), None => "no contact yet".to_string() };
+    match relationship { "at_risk" => format!("Slowing down · {since}"), "dormant" => format!("Gone quiet · {since}"), _ => { let mut t = since; if let Some(f) = t.get_mut(0..1) { f.make_ascii_uppercase(); } t } }
+}
+
+/// The reason under a quiet deal, in words a person reads (his 29 Dec 2026 13:39 word): "No activity 18 days · last email 22 Dec".
+pub fn quiet_why(days: i64, last_mail: Option<&str>) -> String {
+    let d = if days == 1 { "No activity 1 day".to_string() } else { format!("No activity {days} days") };
+    match last_mail { Some(m) => format!("{d} · last email {m}"), None => format!("{d} · no email yet") }
 }
 
 /// Promise ka title: suggested_title || quote || "Promise".
@@ -133,10 +132,12 @@ mod tests {
 
     #[test]
     fn why_text_matches_bun_template() {
-        assert_eq!(health_why("at_risk", Some(40.0), Some(3)), "Relationship at_risk · health 40");
-        assert_eq!(health_why("", Some(54.0), None), "Last touch unknown days ago · health 54");
-        assert_eq!(health_why("", Some(54.5), Some(20)), "Last touch 20 days ago · health 54.5");
-        assert_eq!(health_why("dormant", None, None), "Relationship dormant");
+        assert_eq!(health_why("at_risk", Some(40.0), Some(3)), "Slowing down · last contact 3 days ago");
+        assert_eq!(health_why("", Some(54.0), None), "No contact yet");
+        assert_eq!(health_why("", Some(54.5), Some(20)), "Last contact 20 days ago");
+        assert_eq!(health_why("dormant", None, None), "Gone quiet · no contact yet");
+        assert_eq!(quiet_why(18, Some("22 Dec")), "No activity 18 days · last email 22 Dec");
+        assert_eq!(quiet_why(1, None), "No activity 1 day · no email yet");
     }
 
     #[test]

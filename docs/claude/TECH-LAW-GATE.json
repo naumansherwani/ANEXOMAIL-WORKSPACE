@@ -27077,6 +27077,188 @@
    "must": "| HB-11 |",
    "status": "planned",
    "why": "his 29 Dec 2026 06:05 fix list: Money by month no longer takes the calendar's boxes"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-1",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create table if not exists public.package_cards290",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-1 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-2",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create table if not exists public.package_prices290",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-2 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-3",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.package_effective290(p_plan text)",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-3 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-4",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "case when j.gone then j.rest else j.words end",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-4 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-5",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "constraint package_limit_unlimited290 check (unlimited = (value is null))",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-5 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-6",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.package_older_value290",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-6 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-7",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "constraint package_order290 check (",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-7 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-8",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.package_of_company290(p_org uuid, p_user uuid)",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-8 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-9",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.package_has290(p_org uuid, p_feat text)",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-9 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-10",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "screen text check (screen is null or screen ~",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-10 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-11",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create table if not exists public.package_demos290",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-11 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-12",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create table if not exists public.package_area_tech290",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-12 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-13",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.package_note290(",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-13 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-14",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.package_proof290(p_seq bigint)",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-14 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-15",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.package_feature_stage290(",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-15 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-16",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.package_ddl_guard290()",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-16 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-17",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "constraint support_content_never290 check",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-17 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-18",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "public.package_has290(p_org, 'support.access')",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-18 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-19",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "'one_case_at_a_time'",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-19 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-20",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.support_look290(p_consent uuid, p_what text)",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-20 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-21",
+   "file": "docs/cursor-work/sql-src/E290_package_truth.sql",
+   "must": "create or replace function public.support_due290(",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-21 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-22",
+   "file": "server/rust/pkgx_glue.rs",
+   "must": "crate::sb_rpc(\"package_of_company290\"",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-22 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-23",
+   "file": "server/rust/consentx_core.rs",
+   "must": "pub const SCOPES: &[&str] = &[\"metadata\", \"headers\"];",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-23 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-24",
+   "file": "docs/cursor-work/server/package-word-match.py",
+   "must": "MAP = json.loads(rd('docs/claude/state/PACKAGE-WORD-MAP.json'))",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-24 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-25",
+   "file": "docs/cursor-work/server/package-demo-manifest.py",
+   "must": "OUT = 'docs/claude/state/PACKAGE-DEMO-MANIFEST.json'",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-25 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMPKG-P10-26",
+   "file": "docs/cursor-work/server/pkg-attack/sqlhack.py",
+   "must": "attack('A1 message content asked by the Hub login'",
+   "status": "ok",
+   "why": "AW-PACKAGE-TRUTH line P10-26 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
   }
  ]
 }

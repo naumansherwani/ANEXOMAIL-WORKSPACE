@@ -1,7 +1,7 @@
 // ============================================================================
 // crmx_core — CRM P1 + P2 ka HISAAB (pipelines, custom fields, duplicate merge, web forms). Sirf std: installer pre-flight `rustc --edition 2021 --test`.
 // Package cap yahan (limits); asli atomic cap SQL function (E92) p_cap se lagta hai. I/O crmx_glue.rs mein.
-// Pro 1 pipeline / 5 fields / 1 form · Business 5 / 25 / 10 · Business Pro+ unlimited · Basic: CRM-config Pro+ hai (403).
+// Pro 1 pipeline / 5 fields / 1 form · Business 1 / 25 / 3 · Business Pro 3 pipelines · Premium+ unlimited · Basic: CRM-config Pro+ hai (403).
 // ============================================================================
 
 /// Pro+ procs (Basic ko 403). Public form procs (get/submit) yahan NAHI — woh bina login ke hain.
@@ -31,8 +31,10 @@ pub fn limits(plan: &str) -> Option<Limits> {
     let p = plan.trim().to_lowercase().replace([' ', '-'], "_");
     match p.as_str() {
         "pro" => Some(Limits { pipelines: 1, fields: 5, forms: 1 }),
-        "business" => Some(Limits { pipelines: 5, fields: 25, forms: 10 }),
-        "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium" | "business_max" | "businessmax" => Some(Limits { pipelines: -1, fields: -1, forms: -1 }),
+        // his 29 Dec 2026 05:36 table (SQL E290): Business 1 pipeline, 5 open stages, 3 forms; Business Pro 3 pipelines. A company that has more keeps what it has.
+        "business" => Some(Limits { pipelines: 1, fields: 25, forms: 3 }),
+        "business_pro" | "businesspro" => Some(Limits { pipelines: 3, fields: -1, forms: -1 }),
+        "enterprise" | "business_premium" | "businesspremium" | "business_max" | "businessmax" => Some(Limits { pipelines: -1, fields: -1, forms: -1 }),
         s if s.starts_with("ai_") => Some(Limits { pipelines: -1, fields: -1, forms: -1 }),
         _ => None,
     }
@@ -156,6 +158,11 @@ pub fn check_stages(st: &[StageIn]) -> Result<(), &'static str> {
     Ok(())
 }
 
+/// Open stages a pipeline may have (his 29 Dec 2026 05:36 table: Business up to 5 own stages; Won and Lost are not counted). None = no limit of the package.
+pub fn open_stage_cap(plan: &str) -> Option<usize> {
+    match plan.trim().to_lowercase().replace([' ', '-'], "_").as_str() { "pro" | "business" => Some(5), _ => None }
+}
+
 pub fn form_field_kind_ok(k: &str) -> bool {
     matches!(k, "text" | "email" | "number" | "date" | "select" | "textarea")
 }
@@ -222,6 +229,19 @@ pub fn deal_key(title: &str, company: &str) -> String {
     if t.is_empty() { String::new() } else { format!("{t}|{c}") }
 }
 
+/// The same person under two addresses: name and company together. Empty when one of them is missing, so nobody is called a double for a common first name.
+pub fn person_key(name: &str, company: &str) -> String {
+    let norm = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_lowercase();
+    let (n, c) = (norm(name), norm(company));
+    if n.chars().count() < 3 || c.is_empty() { String::new() } else { format!("{n}|{c}") }
+}
+/// How sure a group is, out of 100, by its weakest pair: the same key is 100; the same name and company under another address is 80 (90 when the address is of the same house).
+pub fn dup_score(same_key: bool, emails: &[String]) -> u8 {
+    if same_key { return 100; }
+    let house = |e: &str| e.rsplit('@').next().unwrap_or("").to_lowercase();
+    let first = emails.first().map(|e| house(e)).unwrap_or_default();
+    if !first.is_empty() && emails.iter().all(|e| house(e) == first) { 90 } else { 80 }
+}
 /// (id, key) -> woh groups jinmein 2+ hon; har group mein pehli entry sabse purani/pehli (input ki tarteeb). Group bhi pehle-aaye tarteeb se.
 pub fn group_dups(items: &[(String, String)]) -> Vec<Vec<String>> {
     let mut order: Vec<String> = vec![];
@@ -264,8 +284,9 @@ mod tests {
     #[test]
     fn caps_follow_the_founder_table_and_pro_is_below_business() {
         assert_eq!(limits("pro"), Some(Limits { pipelines: 1, fields: 5, forms: 1 }));
-        assert_eq!(limits("Business"), Some(Limits { pipelines: 5, fields: 25, forms: 10 }));
-        for p in ["business_pro", "Business Pro", "enterprise", "ai_pro", "business_premium", "business_max", "Business Max"] {
+        assert_eq!(limits("Business"), Some(Limits { pipelines: 1, fields: 25, forms: 3 }));
+        assert_eq!(limits("business_pro"), Some(Limits { pipelines: 3, fields: -1, forms: -1 }));
+        for p in ["enterprise", "ai_pro", "business_premium", "business_max", "Business Max"] {
             assert_eq!(limits(p), Some(Limits { pipelines: -1, fields: -1, forms: -1 }), "{p}");
         }
         for p in ["pro", "business", "business_pro", "business_premium", "business_max", "Business Max", "business-max"] {
@@ -275,7 +296,7 @@ mod tests {
         assert_eq!(limits("basic"), None);
         assert_eq!(limits(""), None);
         let (p, b) = (limits("pro").unwrap(), limits("business").unwrap());
-        assert!(p.pipelines < b.pipelines && p.fields < b.fields && p.forms < b.forms);
+        assert!(p.pipelines <= b.pipelines && p.fields < b.fields && p.forms < b.forms);
     }
 
     #[test]
@@ -285,6 +306,11 @@ mod tests {
         }
         assert!(!pro_only("crm.form.submit") && !pro_only("crm.form.get") && !pro_only("crm.overview"));
         assert!(plan_allows_pro("pro") && !plan_allows_pro("basic"));
+    }
+
+    #[test]
+    fn open_stages_follow_the_table() {
+        assert!(open_stage_cap("Business") == Some(5) && open_stage_cap("business_pro").is_none() && open_stage_cap("Business Max").is_none());
     }
 
     #[test]
@@ -381,5 +407,9 @@ mod tests {
         ];
         assert_eq!(group_dups(&items), vec![vec!["1".to_string(), "3".to_string(), "6".to_string()]]);
         assert!(group_dups(&[]).is_empty());
+        assert_eq!(person_key("Al Client", "Shop Ltd."), person_key("al-client", "SHOP LTD"));
+        assert!(person_key("Al", "Shop").is_empty() && person_key("Al Client", " ").is_empty());
+        let e = |a: &str, b: &str| vec![a.to_string(), b.to_string()];
+        assert_eq!((dup_score(true, &[]), dup_score(false, &e("a@x.com", "b@X.com")), dup_score(false, &e("a@x.com", "a@y.com")), dup_score(false, &e("", ""))), (100, 90, 80, 80));
     }
 }

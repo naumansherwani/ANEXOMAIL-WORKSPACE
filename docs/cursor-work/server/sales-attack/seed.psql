@@ -1,0 +1,15 @@
+-- SANDBOX ONLY: two made-up companies in a scratch copy
+do $$ declare a uuid := 'a0000000-0000-4000-8000-0000000000a1'; b uuid := 'b0000000-0000-4000-8000-0000000000b1'; x record;
+begin
+  for x in select * from (values (a, 'a1111111-1111-4111-8111-111111111111'::uuid, 'owner@alpha.test', 'business_max', 'Alpha <b>'), (b, 'b1111111-1111-4111-8111-111111111111'::uuid, 'owner@beta.test', 'business', 'Beta')) v(o, u, m, p, n) loop
+    insert into auth.users (id, email) values (x.u, x.m);
+    insert into public.organisations (id, name, slug, domain, owner_id) values (x.o, x.n, 'atk-' || left(x.o::text, 8), split_part(x.m, '@', 2), x.u);
+    insert into public.trial_accounts (user_id, plan) values (x.u, x.p);
+    if not exists (select 1 from public.org_members where org_id = x.o and user_id = x.u) then insert into public.org_members (org_id, user_id, email, role, status) values (x.o, x.u, x.m, 'owner', 'active'); end if;
+    update public.org_members set role = 'owner', email = x.m, status = 'active' where org_id = x.o and user_id = x.u;
+    insert into public.mail_accounts (id, org_id, address) values (gen_random_uuid(), x.o, x.m);
+  end loop;
+  insert into public.org_members (org_id, user_id, email, role, status) values (a, 'a2222222-2222-4222-8222-222222222222', 'seller@alpha.test', 'member', 'active'), (a, 'a3333333-3333-4333-8333-333333333333', 'viewer@alpha.test', 'viewer', 'active');
+  insert into public.crm_deals (id, org_id, title, contact_email, stage, value, currency, owner, probability) values ('d0000000-0000-4000-8000-0000000000d1', a, 'Deal A', 'client@shop.test', 'new', 5000, 'GBP', 'owner@alpha.test', 40), ('d0000000-0000-4000-8000-0000000000d2', b, 'Deal B', 'client@shop.test', 'new', 7000, 'GBP', 'owner@beta.test', 40);
+end $$;
+insert into public.crm_forms (id, scope, org_id, name, slug, owner, fields, success_message, active) values ('f0000000-0000-4000-8000-0000000000f1', 'a0000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-0000000000a1', 'Ask "><script>alert(1)</script>', '0123456789abcdef', 'owner@alpha.test', '[{"key":"email","label":"<img src=x onerror=1>","kind":"email","required":true},{"key":"size","label":"Size","kind":"select","options":["\"><script>1</script>","B"]}]', 'Thanks', true);

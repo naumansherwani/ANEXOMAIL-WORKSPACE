@@ -1,0 +1,34 @@
+{
+ "why": "His 05:36 word: 'SIRF DUPLICATE KO FILTER KER DO'. A line of his list that the card already says in other words stands here with the card line that carries it (the card line must exist). His 05:22 table rows stand with the price table row that carries them (the row label must exist in src/routes/plans.tsx). Changing any of these words to his exact words waits for his answer.",
+ "same_as": {
+  "Audit log of all account activity": "Policies & audit ledger",
+  "File attachments up to 45MB, virus-checked before storage": "Email attachments up to 45MB",
+  "Sign in with name@yourcompany.com or name@anexomail.com — same account, once your domain is verified": "Sign in with your company address too, once your domain is verified",
+  "Everything in Business, for up to 570 users — no per-user fees": "Up to 570 users — no per-user fees",
+  "10TB shared storage and 28.5TB monthly transfer": "10TB shared storage for the whole company",
+  "Email attachments up to 60MB, virus-checked before storage": "Email attachments up to 60MB",
+  "Everything in lower tiers, for up to 7,000 users — no per-user fees": "Up to 7,000 users — no per-user fees",
+  "Email attachments up to 100MB, virus-checked before storage": "Email attachments up to 100MB",
+  "Everything in Business Premium, for unlimited users": "Unlimited users — no per-user fees",
+  "3TB monthly transfer for the whole company": "business: \"3TB\"",
+  "350TB monthly transfer for the whole company": "business_premium: \"350TB\""
+ },
+ "table_row": {
+  "Contacts + 360° timeline": "Every email, call note, invoice and case of a customer on one timeline",
+  "Visual kanban pipeline (limited stages)": "Sales pipelines and stages",
+  "Web lead capture forms": "Drag and drop web forms",
+  "Email sequences (drip campaigns)": "Email sequences that stop when the customer answers",
+  "Quote/proposal builder": "Quote and proposal builder",
+  "Invoices + payment integration": "Invoices and payments on the customer record",
+  "Custom reports builder": "Build your own reports",
+  "Scheduled management reports": "Reports mailed to management on a schedule",
+  "Manual lead scoring rules": "Lead scoring by your own rules",
+  "Rotating lead assignment (round-robin)": "New leads shared out in turn",
+  "API access + event calls to other systems": "API and events to your own systems",
+  "SLA timers + escalation": "Response timers and escalation",
+  "Custom branding (portal + quotes pe apna logo)": "Your own logo on the portal and quotes",
+  "Dedicated server resources / priority support": "Dedicated server resources",
+  "SSO / SAML login": "Single sign-on (SAML)",
+  "Multi-domain management (ek account, kai companies/domains)": "One account for many companies and domains"
+ }
+}

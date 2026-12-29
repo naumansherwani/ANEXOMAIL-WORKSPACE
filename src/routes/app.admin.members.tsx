@@ -1,3 +1,4 @@
+import { UpgradeOffer } from "@/components/app/UpgradeOffer";
 import { BrandSpinner } from "@/components/state/BrandLoader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -151,6 +152,7 @@ function MembersPage() {
               {seatLine.line}
             </p>
           )}
+          {seatLine.tone === "full" ? <div className="mt-3"><UpgradeOffer what="people" /></div> : null}
           <div className="mt-3 space-y-1.5">
             <Label htmlFor="invite-emails" className="ax-caption text-foreground">
               Emails

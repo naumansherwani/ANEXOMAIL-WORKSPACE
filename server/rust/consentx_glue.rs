@@ -72,6 +72,56 @@ fn shape(method: &str, v: &Value) -> Option<Value> {
     Some(json!({ "outcome": c::outcome(txt(v, "outcome")) }))
 }
 
+/// SA-5 and SA-6 (his 29 Dec 2026 09:22 word): every line of support access gets the two signatures of this server, and the owners and admins get a mail at once.
+/// CONSENT_LOOP=off stops it. A mail that did not leave is tried again in the next round; it is stamped only after the mail server took it.
+pub async fn support_loop() {
+    if std::env::var("CONSENT_LOOP").map(|v| v == "off").unwrap_or(false) { eprintln!("[consentx] the support access loop is OFF by CONSENT_LOOP"); return; }
+    let mut t = tokio::time::interval(Duration::from_secs(20));
+    t.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut told = false;
+    loop {
+        t.tick().await;
+        let list = match crate::sb_rpc("support_unsigned290", json!({ "p_limit": 50 })).await {
+            Ok(v) => { told = false; v.as_array().cloned().unwrap_or_default() }
+            Err(e) => { if !told { eprintln!("[consentx] the support access round failed (SQL E290 installed?): {}", e.chars().take(160).collect::<String>()); told = true; } continue; }
+        };
+        for r in &list {
+            let (org, line, text) = (txt(r, "org"), r.get("line").and_then(|x| x.as_i64()).unwrap_or(0), txt(r, "text"));
+            if let Some(sig) = sign_line(org, line, text) { let _ = crate::sb_rpc("support_stamp290", json!({ "p_org": org, "p_seq": line, "p_sig": sig, "p_mailed": false })).await; }
+        }
+        for r in crate::sb_rpc("support_due290", json!({ "p_limit": 20 })).await.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default() {
+            let (org, line) = (txt(&r, "org").to_string(), r.get("line").and_then(|x| x.as_i64()).unwrap_or(0));
+            let to: Vec<String> = r.get("to").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).filter(|a| crate::mail_core::valid_addr(a)).take(20).map(String::from).collect()).unwrap_or_default();
+            let (subject, text) = c::asked_mail(txt(&r, "case_ref"), txt(&r, "words"));
+            let mut sent = 0;
+            for one in &to { if notice(one, &subject, &text, &org, line).await { sent += 1; } }
+            if sent > 0 { let _ = crate::sb_rpc("support_stamp290", json!({ "p_org": org, "p_seq": line, "p_sig": null, "p_mailed": true })).await; }
+        }
+    }
+}
+fn line_nonce(org: &str, line: i64) -> String { use sha2::Digest; sha2::Sha256::digest(c::line_place(org, line).as_bytes()).iter().take(16).map(|b| format!("{b:02x}")).collect() }
+fn sign_line(org: &str, line: i64, text: &str) -> Option<String> { if !c::uuid_ok(org) || line < 1 || text.is_empty() { None } else { crate::ansign_glue::sign_statement("/support/access-line", &line_nonce(org, line), text.as_bytes()) } }
+async fn notice(to: &str, subject: &str, text: &str, org: &str, line: i64) -> bool {
+    let unix = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+    let (one, mid, date) = (vec![to.to_string()], format!("support-{}@{}", line_nonce(&format!("{org}|{to}"), line), crate::mail_core::DOMAIN), crate::mail_core::rfc_date(unix));
+    let data = format!("Auto-Submitted: auto-generated\r\n{}", crate::mail_core::build_message(&crate::mail_core::Msg { from: "security@anexomail.com", from_name: Some("Anexomail Security"), to: &one, cc: &[], reply_to: None, subject, text, html: None, message_id: &mid, date: &date, boundary: "ax_support" }));
+    let host = std::env::var("MAIL_SMTP_HOST").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "127.0.0.1".into());
+    let port = std::env::var("MAIL_SMTP_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(25);
+    match tokio::task::spawn_blocking(move || crate::mail_core::smtp_send(&host, port, "security@anexomail.com", &one, &data)).await {
+        Ok(Ok(_)) => true,
+        Ok(Err(e)) => { eprintln!("[consentx] a support access mail waits: {}", e.chars().take(160).collect::<String>()); false }
+        Err(_) => false,
+    }
+}
+/// The company's own record of support access: each line with its place in the chain and whether both signatures of this server hold.
+async fn receipts(org: &str, uid: &str) -> Resp {
+    match crate::sb_rpc("support_receipts_of290", json!({ "p_org": org, "p_user": uid, "p_limit": 100 })).await {
+        Ok(v) if v["ok"] == json!(true) => crate::ok(json!({ "allowed": true, "verifies": v["verifies"], "lines": v["lines"] })).into_response(),
+        Ok(_) => crate::ok(json!({ "allowed": false, "lines": [] })).into_response(),
+        Err(e) => { eprintln!("[consentx] receipts: {}", e.chars().take(160).collect::<String>()); fail(502, "not_reachable", "This is not available right now.") }
+    }
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let Some(method) = c::method(proc) else { return fail(404, "unknown_proc", "unknown proc") };
     if !c::token_ok(token) { return fail(401, "unauthorized", "unauthorized"); }
@@ -80,6 +130,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             // his 29 Dec 2026 04:17 word: Business Pro, Business Premium and Business Max only; a plan that cannot be read is refused
             let plan = crate::sb_rpc("resolve_plan", json!({ "_user_id": me.id, "_email": me.email })).await.ok().and_then(|v| v.as_str().map(|s| s.to_string())).unwrap_or_default();
             if !c::plan_allows(&plan) { return fail(403, "feature_not_available", c::PLAN_REFUSED); }
+            if method == "receipts" { return receipts(&me.org_id, &me.id).await; }
         }
         Err((s, code, _)) if s == StatusCode::UNAUTHORIZED => return fail(401, code, "unauthorized"),
         Err((s, code, e)) => {
@@ -132,8 +183,11 @@ mod tests {
     }
     #[test]
     fn the_answer_carries_only_named_fields() {
-        let v = shape("inbox", &json!([{ "consent": ID, "case_ref": "C-1", "scope": "content", "reason": "look\u{202e}", "minutes": 30, "status": "requested", "asked_at": 5, "window_end": null, "staff_email": "s@x" }, { "consent": "bad" }])).unwrap();
+        let v = shape("inbox", &json!([{ "consent": ID, "case_ref": "C-1", "scope": "headers", "reason": "look\u{202e}", "minutes": 30, "status": "requested", "asked_at": 5, "window_end": null, "staff_email": "s@x" }, { "consent": "bad" }])).unwrap();
         assert_eq!(v["requests"].as_array().unwrap().len(), 1);
+        // the biggest law: a row that asks for message content never reaches the screen
+        let c = shape("inbox", &json!([{ "consent": ID, "case_ref": "C-2", "scope": "content", "reason": "x", "minutes": 15, "status": "requested", "asked_at": 5, "window_end": null }])).unwrap();
+        assert_eq!(c["requests"].as_array().unwrap().len(), 0);
         assert!(v["requests"][0].get("staff_email").is_none() && v["requests"][0]["reason"] == "look");
         assert_eq!(v["allowed"], true);
         // the three real answers of the relay: an empty list, a person who may not decide, and anything else (never read as "no requests")
