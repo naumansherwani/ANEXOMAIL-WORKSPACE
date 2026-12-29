@@ -27630,6 +27630,125 @@
    "must": "the owner can not lock himself out",
    "status": "ok",
    "why": "T92-BL-AWAMTOOLS line T92-20"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-1",
+   "file": "docs/cursor-work/server/screens-e2e/up.sh",
+   "must": "if [ \"${DEMO_SEED:-0}\" = 1 ]; then",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-1"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-2",
+   "file": "src/components/app/FirstState.tsx",
+   "must": "primaryCta",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-2"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-3",
+   "file": "src/components/app/FirstRun.tsx",
+   "must": "org.brand.set",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-3"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-4",
+   "file": "docs/cursor-work/server/screens-e2e/press.cjs",
+   "must": "first-day-quiet",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-4"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-5",
+   "file": "docs/cursor-work/server/screens-e2e/press.cjs",
+   "must": "first-day-real",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-5"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-6",
+   "file": "src/components/app/UpgradeOffer.tsx",
+   "must": "Upgrade now",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-6"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-7",
+   "file": "src/lib/upgrade-offer.ts",
+   "must": "ALL_PLAN_CARDS",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-7"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-8",
+   "file": "src/routes/app.admin.members.tsx",
+   "must": "<UpgradeOffer what=\"people\" />",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-8"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-9",
+   "file": "src/routes/app.crm.setup.tsx",
+   "must": "setOffer(\"stages\")",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-9"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-10",
+   "file": "src/components/app/tools/crm-follow.tsx",
+   "must": "<UpgradeOffer what=\"rules\" />",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-10"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-11",
+   "file": "src/components/app/tools/registry.tsx",
+   "must": "offer:",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-11"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-12",
+   "file": "src/components/app/crm/Fresh.tsx",
+   "must": "Updated ${m} min ago",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-12"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-13",
+   "file": "src/routes/app.crm.index.tsx",
+   "must": "data-need",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-13"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-14",
+   "file": "src/lib/tool-doors.ts",
+   "must": "export function monthWords",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-14"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-15",
+   "file": "docs/cursor-work/server/screens-e2e/hard.py",
+   "must": "five leads at once are shared 2, 2 and 1 among three people",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-15"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-16",
+   "file": "docs/cursor-work/server/screens-e2e/hard.cjs",
+   "must": "on a phone the client opens his page and signs",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-16"
+  },
+  {
+   "id": "BL-AWAMFIRST-F1-17",
+   "file": "docs/cursor-work/server/screens-e2e/packages.cjs",
+   "must": "has everything of",
+   "status": "ok",
+   "why": "F1-BL-AWAMFIRST line F1-17"
   }
  ]
 }
