@@ -26965,6 +26965,41 @@
    "must": "| CRM4-50 |",
    "status": "planned",
    "why": "CRM feature by his 29 Dec 2026 05:22 list: Call transcript, summary, coaching, talk scoring"
+  },
+  {
+   "id": "BL-AWAM-SA-11",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| SA-11 |",
+   "status": "planned",
+   "why": "Support access, demo V4 (his 29 Dec 2026 04:53 word): Lens: the admin sees exactly what support will see before the yes"
+  },
+  {
+   "id": "BL-AWAM-SA-12",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| SA-12 |",
+   "status": "planned",
+   "why": "Support access, demo V4 (his 29 Dec 2026 04:53 word): Second yes for the most sensitive cases (Business Premium and Max)"
+  },
+  {
+   "id": "BL-AWAM-SA-13",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| SA-13 |",
+   "status": "planned",
+   "why": "Support access, demo V4 (his 29 Dec 2026 04:53 word): 15 more minutes is a new yes; support is cut off the same second when ended"
+  },
+  {
+   "id": "BL-AWAM-SA-14",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| SA-14 |",
+   "status": "planned",
+   "why": "Support access, demo V4 (his 29 Dec 2026 04:53 word): Mail body sealed at rest so nobody on our server can read it (big separate work: search and virus check change; discussed with him first)"
+  },
+  {
+   "id": "BL-AWAM-SA-15",
+   "file": "docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| SA-15 |",
+   "status": "planned",
+   "why": "Support access, demo V4 (his 29 Dec 2026 04:53 word): Receipts an auditor can check without us, and a board statement"
   }
  ]
 }
