@@ -19,17 +19,37 @@ set lock_timeout = '60s';
 set idle_in_transaction_session_timeout = '120s';
 do $one_e292$
 begin
-  -- ONE RUN AT A TIME: a run that the screen gave up on keeps going in the database; a later run stops here at once.
+  -- LOST RUN: an earlier run that a closed screen left open is ended here first (idle in a transaction for over 2 minutes,
+  -- or an E-file run still going after 10 minutes, which no E-file needs); a run younger than that is never touched.
+  declare
+    lost int[];
+    w int := 0;
+  begin
+    select coalesce(array_agg(a.pid), '{}') into lost from pg_stat_activity a
+     where a.datname = current_database() and a.pid <> pg_backend_pid() and a.backend_type = 'client backend'
+       and ((a.state like 'idle in transaction%' and now() - a.state_change > interval '2 minutes'
+             and (a.query like '%-- E' || '___ %' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock')))
+         or (a.query like '%-- E' || '___ %' and now() - coalesce(a.xact_start, a.query_start) > interval '10 minutes'));
+    if cardinality(lost) > 0 then
+      begin
+        perform pg_terminate_backend(x) from unnest(lost) x;
+      exception when insufficient_privilege then
+        raise exception '%', 'E292 was not started: an earlier SQL run is still open (sessions ' || array_to_string(lost, ', ') || ') and this role may not end it. Run the sql-stuck line with MODE=end, then run again; nothing was changed';
+      end;
+      while w < 20 and exists (select 1 from pg_stat_activity where pid = any(lost)) loop perform pg_sleep(0.5); w := w + 1; end loop;
+      raise notice 'E292: ended a lost earlier run (sessions %)', array_to_string(lost, ', ');
+    end if;
+  end;
+  -- ONE RUN AT A TIME: a run that is really still working keeps going; this run stops at once and names it.
   if not pg_try_advisory_xact_lock(hashtextextended('one_awam_sql', 0))
      or exists (select 1 from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()
                 and state in ('active', 'idle in transaction') and query like '%-- E' || '___ %')
-     -- a run whose text is not visible (a lost editor tab) still holds the exclusive lock of the table it was making
      or exists (select 1 from pg_locks l join pg_stat_activity a on a.pid = l.pid where l.pid <> pg_backend_pid() and l.granted
                 and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock' and l.database = (select oid from pg_database where datname = current_database())
-                and now() - coalesce(a.xact_start, a.query_start) > interval '30 seconds') then
-    raise exception '%', 'E292 was not started: an earlier SQL run is still open in the database (' || coalesce((select format('session %s, %s, %s minutes', a.pid, a.state, (extract(epoch from now() - coalesce(a.xact_start, a.query_start)) / 60)::int)
+                ) then
+    raise exception '%', 'E292 was not started: an earlier SQL run is still working in the database (' || coalesce((select format('session %s, %s, %s minutes', a.pid, a.state, (extract(epoch from now() - coalesce(a.xact_start, a.query_start)) / 60)::int)
       from pg_stat_activity a where a.datname = current_database() and a.pid <> pg_backend_pid() and (a.query like '%-- E' || '___ %' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock')) order by a.xact_start limit 1), 'another run holds the install lock')
-      || '). Run the sql-stuck line with MODE=end, then run again; nothing was changed';
+      || '). Wait two minutes and run the same line again; nothing was changed';
   end if;
   execute $s0001$do $sw$ begin perform set_config('anexo.e292_install', 'on', false); perform set_config('client_min_messages', 'warning', false); end $sw$
 $s0001$;
