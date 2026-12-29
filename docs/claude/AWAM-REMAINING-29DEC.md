@@ -10,9 +10,9 @@ A line leaves this list only with its proof. Nothing here is called done.
 | REM-3 | SA-11 to SA-13 and SA-15 (see before yes, second yes, more time, auditor receipts) | not in code | Claude |
 | REM-4 | SA-14 mail body sealed at rest | not in code | discuss with him first |
 | REM-5 | 3c.4: the full new look of the four approved demos joined to the screens | CRM and Org tool pages joined; the four full looks not | Claude |
-| REM-6 | Single sign-on (SAML / OIDC) | not in code | his decision (passkey-only law) |
-| REM-7 | Email open and click tracking on CRM mails | not in code | his decision (mails carry no pixel) |
-| REM-8 | Online card payment by the client | not in code; invoices are marked paid by the company | his decision (own bank, no vendor) |
+| REM-6 | Single sign-on (SAML / OIDC) | REMOVED for ever by his 15:50 word, no Coming soon | card line and matrix row out in the next code commit |
+| REM-7 | Email open and click tracking on CRM mails | NEVER by his 15:50 word | the two card lines and matrix rows out in the next code commit |
+| REM-8 | Online card payment by the client | not in code; his 15:50 words "HAAN YEH MERE ACCOUNT MAIN AYE GA" | his answer: whose account |
 | REM-9 | Card lines that are services or hardware (99.99% credits, dedicated server, private cloud, training, reviews, account manager, migration help) | stay Coming soon | his people, not code |
 | REM-10 | ANEXOChat lines of the cards | P11 | its turn |
 | REM-11 | Integrations and App Marketplace (his 11:18 text saved) | text only | discussion, after the current work |
@@ -27,3 +27,5 @@ A line leaves this list only with its proof. Nothing here is called done.
 - "HATA DO" (New email button on the live dashboard): removed when the approved demos are joined (REM-5).
 - "YEH HAAN HAI" (Hub staff see only mail headers and account details, never the content): SA-7 is built this way.
 - "YEH LIST LIKHTE JAO BUS" (quote co-editing): REM-14 stays on this list.
+| REM-15 | The "New email" button off the live dashboards (his 15:50 "HATA DO") | not done | order row 3c.4 |
+| REM-16 | Hub staff see only mail headers and account details in a case (his 15:50 "YEH HAAN HAI") | rule written; Hub screen is SA-7 | SA-7 |

@@ -28,3 +28,11 @@ His 29 Dec 2026 04:15 words: "Mail ka matan kabhi hamare server par na khule YEH
 - Never on a card, in the price matrix or in the product: second factor, data on your own server, unlimited everything, unlimited storage, WhatsApp, SMS, Stripe, bought company data, AI.
 - A company's own invoices: money straight to the company's own bank, matched by reference (docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md, decision 4).
 - Every new feature gets its own working screen.
+
+## His decisions, 29 Dec 2026 15:50 PKT ("MERE FAISLAY REPO MAIN LIKHO")
+1. Single sign-on (SAML / OIDC): removed for ever, not even Coming soon ("SSO KHATHAM KERO NO COMING SOON"). The card line leaves the Business Max card and the price matrix in the next code commit.
+2. Mail open and link click tracking: never ("NA LAGAO"). Mails carry no pixel and no tracked link; the two Business card lines leave the card and the price matrix in the next code commit.
+3. Online card payment by a client: his words "HAAN YEH MERE ACCOUNT MAIN AYE GA". Recorded word for word; whose account (his own, or the customer company's own bank as decided at 06:23) is asked of him before any code.
+4. The "New email" button on the live dashboards: removed ("HATA DO"), done when the approved demos are joined to the screens (order row 3c.4).
+5. What Hub staff may see in a support case: only the mail headers and the account details, never what a message says ("YEH HAAN HAI").
+6. Quote co-editing (two people typing in one quote at once): stays on the list ("YEH LIST LIKHTE JAO BUS").
