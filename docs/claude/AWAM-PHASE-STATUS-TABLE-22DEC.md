@@ -49,7 +49,7 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | 3b.5a | GREEN 27 Dec 22:3x (his paste, invite door 410 live). Loophole review 27 Dec 22:0x: purana invite darwaza band (role aur seat ki jaanch nahi thi), resend ki rok aur seat inkaar, org policy device rule passkey par | CODE MEIN; install baqi | - | - | - | - |
 | 3b.7 | Server = repo milan: har WEB line purane server ko khud repo jaisa banati hai (brain sync); 2FA darwaze, purana Org export, purani settings live band honge | GREEN 27 Dec 23:5x (his WEB paste: BRAIN SYNC 20 files, BRAIN MATCH same=65 diff=0 missing=0; live Chrome: 2FA 404, Org export 410, settings 410); billing-sync: Aap ki haan 27 Dec 23:54, K11.3 ke andar theek hoga | - | - | - | - |
 | 3b.6 | K11.6 (S5, S6, S8) | Frozen aur live | S8 outbox ka jumla saada lafzon mein (IN CODE 27 Dec 22:0x, refrozen); S5 100% slow-down INSTALL HO GAYA 28 Dec 00:17 (engine a5d2def6fa54), live saboot 100% wali company par; S6 lock wali mail = reminder (pehli asli company mailbox par) | S8 IN CODE; S5 agla; S6 reminder | Unfreeze haan 21:53 | docs/claude/AWAM-WAITING-ON-OUTSIDE-REMINDERS-27DEC.md |
-| 3c.1 | P10 (E290) | Backend pehle: packages ka table database mein | Har package ka har feature aur had data ke taur par, naya feature khud apne packages ko mile; SQL E290 | Code mein, committed (7d0ae72c2); install baqi | E290, 48 hamle nakaam | - |
+| 3c.1 | P10 (E290) | Backend pehle: packages ka table database mein | Har package ka har feature aur had data ke taur par, naya feature khud apne packages ko mile; SQL E290 | Code mein; 29 Dec install waqt ki had par ruka (sab wapis), 30 Dec fix; SQL install dobara baqi | E290, 48 hamle nakaam | - |
 | 3c.2 | AW-SUPPORT-ACCESS | SA-2 se SA-15, ek hi baar mein | Support access Business Pro, Premium, Max | SA-2..SA-6, SA-8 code mein; SA-7, SA-11..15 baqi | Committed; install baqi | - |
 | 3c.3 | BL-AWAM-CRMV4 | Charon packages ke naye features ka backend (CRM4-1..61 aur card ki lines) | SQL, Rust darwaze, signed jawab | Code mein, committed (E291 74965b6e6, E292 beb5929c7); install baqi | 61 aur 77 hamle nakaam | - |
 | 3c.4 | P1 | Manzoor demos ko backend se jorna, kahin lock ka nishan nahi | Business, Business Pro, Premium, Max ki asli screens | CRM aur Org ke safhe jure; charon demos ka poora look baqi | Baqi: docs/claude/AWAM-REMAINING-29DEC.md | - |
@@ -69,6 +69,34 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | Aap ka lafz | AWL-9 | SWISS program | Legal aur technical records | Aap ka faisla | - | L: AWL-9 |
 
 PEHLA KAAM AB (tarteeb 4): P7.3 ORG-S3 role button, demo pehle. K1, K2 GREEN 25 Dec 02:4x; P7.2 GREEN 25 Dec 02:1x.
+
+## OPEN WORK BY PACKAGE INSIDE THE ORIGINAL ORDER (his 30 Dec 2026 01:17 PKT word: "JO KAAM TUNE NAHI KIYE USE KO TARTEEB SE PHASE MAIN DALO ... ORIGINAL WALAY KE ANDAR")
+
+No new phase number: every line sits in an order row that already exists above. The lines come from the package table (E290 package_features290, stage 0) and docs/claude/AWAM-REMAINING-29DEC.md.
+Monthly prices as on the cards: Basic 40, Pro 105, Business 360, Business Pro 2,850, Business Premium 21,000, Business Max 125,000 pounds.
+
+| Step | Package | Open line | Original phase (order row) |
+|---|---|---|---|
+| 1 | All | Install SQL E290, E291, E292 (E290 stopped 29 Dec on the time limit, fixed 30 Dec), then the live Chrome look | 3c.1, 3c.3 |
+| 2 | Pro | No open CRM line (3 of 3 in code) | - |
+| 3 | Business | The two tracking lines leave the card and the price table (never, his word) | 3c.3 |
+| 4 | Business Pro | Quote: two people writing at the same time | 3c.3 |
+| 5 | Business Premium | The company's own bank details on the invoice, a bank statement matched to invoice and deal | 3c.3 |
+| 6 | Business Max | The single sign-on line leaves the card and the price table (his word) | 3c.3 |
+| 7 | Business Pro, Premium, Max | SA-7 staff side in the Hub: only mail headers and account details | 3c.2 |
+| 8 | Business Pro, Premium, Max | SA-11 the admin sees what support will see; SA-13 more time is a new yes; SA-15 receipts an auditor can check | 3c.2 |
+| 9 | Premium, Max | SA-12 a second yes for the most sensitive cases | 3c.2 |
+| 10 | Business Pro, Premium, Max | SA-14 mail body sealed at rest: discussed with him first | 3c.2 |
+| 11 | Business | The approved demo look on the real screens; New email button off the dashboard | 3c.4 |
+| 12 | Business Pro | The approved demo look on the real screens; New email button off the dashboard | 3c.4 |
+| 13 | Business Premium | The approved demo look on the real screens; New email button off the dashboard | 3c.4 |
+| 14 | Business Max | The approved demo V5 on the real screens, the original front kept; New email button off the dashboard | 3c.4 |
+| 15 | Business | ANEXOChat, 8 card lines | 15 (P11) |
+| 16 | Business Pro | ANEXOChat, 8 card lines | 15 (P11) |
+| 17 | Business Premium | ANEXOChat, files to 4GB, 1 card line | 15 (P11) |
+| 18 | Business Max | ANEXOChat, files to 10GB, 1 card line | 15 (P11) |
+| - | Business Max | 11 service lines (99.99 percent, own server, private cloud, training, account manager, migration help, security review, quarterly review, engineering line, early access, roadmap votes): people or hardware, not code | stay Coming soon |
+| - | All | Integrations (his 11:18 text) | discussed after this work |
 
 ## AUTH CHECKLIST BY PHASE (his 25 Dec 2026 02:54 PKT word: "YEH AUTH WALA MUJHE AB PHASE MAIN CLEAR NAZR AYE"; source docs/claude/AWAM-AUTH-FEATURE-CHECKLIST-13DEC.md, registry docs/claude/state/CHECKLIST-GREEN.json)
 

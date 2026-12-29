@@ -36,3 +36,7 @@ His 29 Dec 2026 04:15 words: "Mail ka matan kabhi hamare server par na khule YEH
 4. The "New email" button on the live dashboards: removed ("HATA DO"), done when the approved demos are joined to the screens (order row 3c.4).
 5. What Hub staff may see in a support case: only the mail headers and the account details, never what a message says ("YEH HAAN HAI").
 6. Quote co-editing (two people typing in one quote at once): stays on the list ("YEH LIST LIKHTE JAO BUS").
+
+## His decision, 30 Dec 2026 01:23 PKT (closes item 3 above)
+"MERE PASS SIRF WOH PAISA AYE GA JO MAIN PACKAGE/PLAN MAIN CARD PE OFFER KERTA HOON"; "AGAR PAISA CLIENT KA HAI TOH ZAHIR SI BAAT HAI WOH CLIENT KE PASS JAYE GA"; "KHUD FASILA KERO".
+Subscriptions of the package cards go to him, as today. Money a customer company earns from its own clients goes into that company's own bank; Anexomail never receives, holds or moves it.

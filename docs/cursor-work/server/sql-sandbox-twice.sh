@@ -25,12 +25,15 @@ for T in $TPLS; do
   su postgres -c "psql -X -At -c \"select 1 from pg_database where datname='$T'\"" | grep -q 1 || { echo "FAIL: template $T missing"; ok=0; continue; }
   D="sbx_${N,,}_$T"
   su postgres -c "dropdb --if-exists $D >/dev/null 2>&1; createdb -T $T $D" || { ok=0; continue; }
+  # his server ends a statement that runs too long (29 Dec 2026, E290: "canceling statement due to statement timeout"); the sandbox has the same kind of limit
+  su postgres -c "psql -X -q -d $D -c \"alter database $D set statement_timeout='20s'\"" >/dev/null
   for run in 1 2; do
     out="$(pg "$D" "-f $W/f.sql")"; rc=$?
     if [ $rc -ne 0 ] || echo "$out" | grep -q 'ERROR:'; then echo "FAIL: $T server run $run"; echo "$out" | grep -E 'ERROR|at RAISE' | head -3; ok=0; else echo "OK  : $T server run $run"; fi
   done
   E="sbx_${N,,}_${T}_ed"
   su postgres -c "dropdb --if-exists $E >/dev/null 2>&1; createdb -T $T $E"
+  su postgres -c "psql -X -q -d $E -c \"alter database $E set statement_timeout='20s'\"" >/dev/null
   out="$(su postgres -c "psql -X -q -v ON_ERROR_STOP=1 -d $E" 2>&1 <<SQL
 begin; select pg_sleep(11);
 \i $W/f.sql

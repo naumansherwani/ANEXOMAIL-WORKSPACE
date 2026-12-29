@@ -89,6 +89,10 @@ def main():
     text = '\n' + '\n'.join(head_lines).strip('\n') + '\n'
     text += ('-- ONE STATEMENT INSTALL (his 26 Dec 2026 05:15 word): every statement of this file runs in order inside the ONE DO block below,\n'
              '-- so the install switch and the helpers live for the whole run in every road (Supabase SQL editor, psql, the Hub SQL line).\n')
+    # 29 Dec 2026: E290 stopped on his server with "canceling statement due to statement timeout". The whole file is one statement, every
+    # DDL step in it wakes all the older DDL guards, and a timer is read when a statement STARTS, so it must be lifted before the DO block.
+    text += ('-- TIME: the block below is one long statement, so the time limit of the session is lifted before it starts; a wait for a lock stays limited.\n'
+             'set statement_timeout = 0;\nset lock_timeout = \'60s\';\n')
     text += 'do ' + outer + '\nbegin\n' + '\n'.join(body) + '\nend\n' + outer + ';\n'
     text += "select '" + name + " installed in one statement' as result;\n"
     open(dst, 'w', encoding='utf-8').write(text)

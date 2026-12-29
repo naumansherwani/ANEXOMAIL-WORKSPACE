@@ -22,6 +22,9 @@
 -- SAFE: idempotent, one statement for the Supabase editor, no older file edited, no price or limit changed, no customer row written.
 -- ONE STATEMENT INSTALL (his 26 Dec 2026 05:15 word): every statement of this file runs in order inside the ONE DO block below,
 -- so the install switch and the helpers live for the whole run in every road (Supabase SQL editor, psql, the Hub SQL line).
+-- TIME: the block below is one long statement, so the time limit of the session is lifted before it starts; a wait for a lock stays limited.
+set statement_timeout = 0;
+set lock_timeout = '60s';
 do $one_e290$
 begin
   execute $s0001$set client_min_messages = warning
