@@ -33,6 +33,8 @@ end $h$;
 do $pre$
 declare t text;
 begin
+  if to_regclass('public.package_features290') is null then raise exception 'E291 comes after E290: E290 is not installed yet. Run E290, then E291, then E292; nothing was changed'; end if;
+
   foreach t in array array['public.crm_leads', 'public.crm_deals', 'public.crm_mentions', 'public.crm_pipelines', 'public.crm_pipeline_stages', 'public.crm_forms', 'public.contacts', 'public.contact_tags', 'public.contact_tag_map',
                            'public.mail_threads', 'public.mail_messages', 'public.mail_accounts', 'public.org_members', 'public.organisations', 'public.work_tasks', 'public.package_features290', 'public.package_limits290'] loop
     if to_regclass(t) is null then raise exception 'E291: % is missing; nothing was changed (run the older SQL first)', t; end if;
@@ -168,9 +170,9 @@ declare t text; k record;
 begin
   -- only what is not there yet: every statement here wakes every older guard of the database, so a second run makes none
   foreach t in array public.crm_tables291() loop
-    if not (select c.relrowsecurity and c.relforcerowsecurity from pg_class c where c.oid = to_regclass('public.' || t)) then perform pg_temp.e291_ddl(format('alter table public.%I enable row level security, force row level security', t)); end if;
     if not exists (select 1 from pg_policy where polrelid = to_regclass('public.' || t) and polname = 'deny291' and not polpermissive) then
-      perform pg_temp.e291_ddl(format('drop policy if exists deny291 on public.%I', t)); perform pg_temp.e291_ddl(format('create policy deny291 on public.%I as restrictive for all to anon, authenticated using (false) with check (false)', t)); end if;
+      if exists (select 1 from pg_policy where polrelid = to_regclass('public.' || t) and polname = 'deny291') then perform pg_temp.e291_ddl(format('drop policy deny291 on public.%I', t)); end if;
+      perform pg_temp.e291_ddl(format('create policy deny291 on public.%I as restrictive for all to anon, authenticated using (false) with check (false)', t)); end if;
     if not exists (select 1 from pg_policy where polrelid = to_regclass('public.' || t) and polname = 'owner291') then perform pg_temp.e291_ddl(format('create policy owner291 on public.%I as permissive for all to %I using (true) with check (true)', t, current_user)); end if;
   end loop;
   for k in select x.t, 'empty291' tg, 'before truncate' w, 'statement' e, 'crm_empty_wall291' f from unnest(public.crm_tables291()) x(t)
@@ -178,8 +180,14 @@ begin
     union all select x.t, 'wall291', 'before update or delete', 'row', 'crm_final_wall291' from unnest(array['crm_quotes291', 'crm_invoices291']) x(t)
     union all select x.t, 'wall291', 'before update or delete', 'row', 'crm_grow_wall291' from unnest(array['crm_payments291', 'crm_ticket_lines291', 'crm_looks291']) x(t) loop
     if exists (select 1 from pg_trigger where tgrelid = to_regclass('public.' || k.t) and tgname = k.tg and tgenabled = 'A' and tgfoid = ('public.' || k.f || '()')::regprocedure) then continue; end if;
-    perform pg_temp.e291_ddl(format('drop trigger if exists %I on public.%I', k.tg, k.t)); perform pg_temp.e291_ddl(format('create trigger %I %s on public.%I for each %s execute function public.%I()', k.tg, k.w, k.t, k.e, k.f));
-    perform pg_temp.e291_ddl(format('alter table public.%I enable always trigger %I', k.t, k.tg));
+    perform pg_temp.e291_ddl(format('create or replace trigger %I %s on public.%I for each %s execute function public.%I()', k.tg, k.w, k.t, k.e, k.f));
+  end loop;
+  -- one ALTER TABLE for each table (every command wakes every older guard): row level security and ENABLE ALWAYS together
+  for k in select x.t, concat_ws(', ',
+      (select string_agg(format('enable always trigger %I', g.tgname), ', ' order by g.tgname) from pg_trigger g where g.tgrelid = c.oid and g.tgname in ('wall291', 'empty291') and g.tgenabled <> 'A'),
+      case when not (c.relrowsecurity and c.relforcerowsecurity) then 'enable row level security, force row level security' end) as w
+    from unnest(public.crm_tables291()) x(t) join pg_class c on c.oid = to_regclass('public.' || x.t) loop
+    if k.w <> '' then perform pg_temp.e291_ddl(format('alter table public.%I ', k.t) || k.w); end if;
   end loop;
 end $w$;
 

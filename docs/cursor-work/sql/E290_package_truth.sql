@@ -27,6 +27,12 @@ set statement_timeout = 0;
 set lock_timeout = '60s';
 do $one_e290$
 begin
+  -- ONE RUN AT A TIME: a run that the screen gave up on keeps going in the database; a later run stops here at once.
+  if not pg_try_advisory_xact_lock(hashtextextended('one_awam_sql', 0))
+     or exists (select 1 from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()
+                and state in ('active', 'idle in transaction') and query like '%-- E' || '___ %') then
+    raise exception 'E290 was not started: an earlier SQL run is still going in the database. Wait until it finishes, then run again; nothing was changed';
+  end if;
   execute $s0001$set client_min_messages = warning
 $s0001$;
   execute $s0002$select set_config('anexo.p290_door', 'on', false)

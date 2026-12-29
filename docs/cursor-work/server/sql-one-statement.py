@@ -93,7 +93,15 @@ def main():
     # DDL step in it wakes all the older DDL guards, and a timer is read when a statement STARTS, so it must be lifted before the DO block.
     text += ('-- TIME: the block below is one long statement, so the time limit of the session is lifted before it starts; a wait for a lock stays limited.\n'
              'set statement_timeout = 0;\nset lock_timeout = \'60s\';\n')
-    text += 'do ' + outer + '\nbegin\n' + '\n'.join(body) + '\nend\n' + outer + ';\n'
+    # 30 Dec 2026: the SQL editor gave up ("Unable to reach the server") while the database kept running the file, so the next run waited on the
+    # first one and ended with "lock timeout". A second run now stops at once and says which run is still going.
+    guard = ('  -- ONE RUN AT A TIME: a run that the screen gave up on keeps going in the database; a later run stops here at once.\n'
+             '  if not pg_try_advisory_xact_lock(hashtextextended(\'one_awam_sql\', 0))\n'
+             '     or exists (select 1 from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()\n'
+             '                and state in (\'active\', \'idle in transaction\') and query like \'%-- E\' || \'___ %\') then\n'
+             '    raise exception \'' + name + ' was not started: an earlier SQL run is still going in the database. Wait until it finishes, then run again; nothing was changed\';\n'
+             '  end if;\n')
+    text += 'do ' + outer + '\nbegin\n' + guard + '\n'.join(body) + '\nend\n' + outer + ';\n'
     text += "select '" + name + " installed in one statement' as result;\n"
     open(dst, 'w', encoding='utf-8').write(text)
     print(name, 'statements wrapped:', len(body))

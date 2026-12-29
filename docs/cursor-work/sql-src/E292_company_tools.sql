@@ -26,6 +26,9 @@ begin
   end loop;
 end $h$;
 do $pre$ declare t text; begin
+  if to_regclass('public.package_features290') is null then raise exception 'E292 comes last: E290 is not installed yet. Run E290, then E291, then E292; nothing was changed'; end if;
+  if to_regclass('public.crm_outbox291') is null then raise exception 'E292 comes after E291: E291 is not installed yet. Run E291, then E292; nothing was changed'; end if;
+
   foreach t in array array['public.crm_deals', 'public.crm_leads', 'public.crm_forms', 'public.crm_pipelines', 'public.crm_field_defs', 'public.contacts', 'public.mail_threads', 'public.org_domains', 'public.org_audit_chain', 'public.account_profiles', 'public.crm_outbox291', 'public.crm_groups291', 'public.package_features290'] loop
     if to_regclass(t) is null then raise exception 'E292: % is missing; nothing was changed (run the older SQL first)', t; end if; end loop;
   foreach t in array array['public.crm_in291(uuid,text,boolean)', 'public.crm_test291(jsonb,jsonb)', 'public.crm_group_next291(uuid,uuid)', 'public.crm_look291(uuid,text,text,text)', 'public.org_ledger_append225(text,text,jsonb)'] loop
@@ -73,13 +76,16 @@ begin
   if old.ended_at is not null or (to_jsonb(new) - 'ended_at' - 'ended_by' - 'ended_why') is distinct from (to_jsonb(old) - 'ended_at' - 'ended_by' - 'ended_why') or new.ended_at is null or length(btrim(coalesce(new.ended_why, ''))) < 5 then raise exception 'E292: a legal hold can only be ended, with a reason' using errcode = 'P0E92'; end if;
   return new;
 end $$;
-do $w$ declare t text; begin
+do $w$ declare t text; w text; begin
   foreach t in array public.ent_tables292() loop
-    if not (select relrowsecurity and relforcerowsecurity from pg_class where oid = to_regclass('public.' || t)) then perform pg_temp.e292_ddl(format('alter table public.%I enable row level security', t)); perform pg_temp.e292_ddl(format('alter table public.%I force row level security', t)); end if;
-    if not exists (select 1 from pg_policy where polrelid = to_regclass('public.' || t) and polname = 'deny292' and not polpermissive) then perform pg_temp.e292_ddl(format('drop policy if exists deny292 on public.%I', t)); perform pg_temp.e292_ddl(format('create policy deny292 on public.%I as restrictive for all to anon, authenticated using (false) with check (false)', t)); end if;
-    if not exists (select 1 from pg_trigger where tgrelid = to_regclass('public.' || t) and tgname = 'empty292' and tgenabled = 'A') then perform pg_temp.e292_ddl(format('drop trigger if exists empty292 on public.%I', t)); perform pg_temp.e292_ddl(format('create trigger empty292 before truncate on public.%I for each statement execute function public.ent_empty_wall292()', t)); perform pg_temp.e292_ddl(format('alter table public.%I enable always trigger empty292', t)); end if;
+    if not exists (select 1 from pg_policy where polrelid = to_regclass('public.' || t) and polname = 'deny292' and not polpermissive) then if exists (select 1 from pg_policy where polrelid = to_regclass('public.' || t) and polname = 'deny292') then perform pg_temp.e292_ddl(format('drop policy deny292 on public.%I', t)); end if; perform pg_temp.e292_ddl(format('create policy deny292 on public.%I as restrictive for all to anon, authenticated using (false) with check (false)', t)); end if;
+    if not exists (select 1 from pg_trigger where tgrelid = to_regclass('public.' || t) and tgname = 'empty292' and tgenabled = 'A') then perform pg_temp.e292_ddl(format('create or replace trigger empty292 before truncate on public.%I for each statement execute function public.ent_empty_wall292()', t)); end if;
+    -- one ALTER TABLE for each table (every command wakes every older guard): row level security and ENABLE ALWAYS together
+    select concat_ws(', ', case when exists (select 1 from pg_trigger g where g.tgrelid = c.oid and g.tgname = 'empty292' and g.tgenabled <> 'A') then 'enable always trigger empty292' end,
+                           case when not (c.relrowsecurity and c.relforcerowsecurity) then 'enable row level security, force row level security' end) into w from pg_class c where c.oid = to_regclass('public.' || t);
+    if w <> '' then perform pg_temp.e292_ddl(format('alter table public.%I ', t) || w); end if;
   end loop;
-  if not exists (select 1 from pg_trigger where tgrelid = 'public.org_holds292'::regclass and tgname = 'wall292' and tgenabled = 'A') then perform pg_temp.e292_ddl('drop trigger if exists wall292 on public.org_holds292'); perform pg_temp.e292_ddl('create trigger wall292 before update or delete on public.org_holds292 for each row execute function public.ent_hold_wall292()'); perform pg_temp.e292_ddl('alter table public.org_holds292 enable always trigger wall292'); end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.org_holds292'::regclass and tgname = 'wall292' and tgenabled = 'A') then perform pg_temp.e292_ddl('create or replace trigger wall292 before update or delete on public.org_holds292 for each row execute function public.ent_hold_wall292()'); perform pg_temp.e292_ddl('alter table public.org_holds292 enable always trigger wall292'); end if;
 end $w$;
 insert into public.org_data_place292 (part, words, place, country) values ('server', 'The programs, the mail server and the stored files', 'Helsinki', 'Finland'), ('database', 'The database', 'Singapore', 'Singapore') on conflict (part) do nothing;
 
@@ -331,7 +337,7 @@ create or replace function public.ent_hold_guard292() returns trigger language p
 declare e text := case tg_table_name when 'contacts' then to_jsonb(old) ->> 'primary_address' when 'crm_deals' then to_jsonb(old) ->> 'contact_email' when 'crm_leads' then to_jsonb(old) ->> 'email' else to_jsonb(old) ->> 'from_address' end;
 begin if public.ent_held292((to_jsonb(old) ->> 'org_id')::uuid, e) then raise exception 'This record is under a legal hold and can not be deleted.' using errcode = 'P0H92'; end if; return old; end $$;
 do $t$ declare t text; begin foreach t in array array['contacts', 'crm_deals', 'crm_leads', 'mail_threads'] loop
-  if not exists (select 1 from pg_trigger where tgrelid = to_regclass('public.' || t) and tgname = 'hold292' and tgenabled = 'A') then perform pg_temp.e292_ddl(format('drop trigger if exists hold292 on public.%I', t)); perform pg_temp.e292_ddl(format('create trigger hold292 before delete on public.%I for each row execute function public.ent_hold_guard292()', t)); perform pg_temp.e292_ddl(format('alter table public.%I enable always trigger hold292', t)); end if; end loop; end $t$;
+  if not exists (select 1 from pg_trigger where tgrelid = to_regclass('public.' || t) and tgname = 'hold292' and tgenabled = 'A') then perform pg_temp.e292_ddl(format('create or replace trigger hold292 before delete on public.%I for each row execute function public.ent_hold_guard292()', t)); perform pg_temp.e292_ddl(format('alter table public.%I enable always trigger hold292', t)); end if; end loop; end $t$;
 create or replace function public.ent_keep292(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'enterprise.custom_data_retention_policies_per_folder_and', p ? 'folder'); org uuid; mb text := coalesce(public.crm_mail291(p ->> 'mailbox'), case when coalesce(p ->> 'mailbox', '*') = '*' then '*' end);
 begin

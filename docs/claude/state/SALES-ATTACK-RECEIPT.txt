@@ -1,6 +1,6 @@
-run_utc 2026-12-29T10:11:34Z
+run_utc 2026-12-29T21:37:26Z
 ATTACKS 61 FAILS 0
 c6b34e205fc73b2bcc33024ee25143b5a2ab067dd04f7682e81828fb0934149a  server/rust/salesx_core.rs
 3f3df096d6fdd1f75b1ce0886f1cd615ec4a743fab05797f7b96452589eb5a1c  server/rust/salesx_glue.rs
-9e647b7dc095eff7476d1915857e379c52807fa536c4b485034fb28cc5e4eb9e  docs/cursor-work/sql/E291_crm_sales_engine.sql
+afcc1ab79bc63746e08bfbdcdbdc3aae7caba2e12aa8cae868a5bf169272cbc7  docs/cursor-work/sql/E291_crm_sales_engine.sql
 4c963d10ea55b7b69204a2090c017cee5541db3acf13721314d4f7b503547a49  docs/cursor-work/server/sales-attack/hack.py
