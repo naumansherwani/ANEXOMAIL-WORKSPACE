@@ -148,3 +148,6 @@ git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-w
 
 It changes nothing. It says SAME or DIFFERENT for the web files, the old Bun brain, the Rust engine, the awam edge, the org witness and the awam SQL,
 and ends with MATCH: ALL SAME or how many parts differ. A reply with nothing to install still gives this one line, so he always sees whether repo and server match.
+
+## THE DEMO LINK IS ALWAYS GIVEN (his 29 Dec 2026 06:30 word, STANDING)
+His words: "DEMO KA LINK DAINA QANOON HAI HAMESHA DO". Every reply about a demo carries its link. The package table (src/lib/plans.ts) is the source of truth: "TABLE SOURCE OF TRUTH HAI YEH LAW GATES KO DO".

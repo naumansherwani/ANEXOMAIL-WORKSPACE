@@ -138,6 +138,7 @@ docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md
 docs/claude/AWAM-BLUEPRINT-CLEAN-17NOV.md
 docs/claude/AWAM-BLUEPRINT-DIAMOND-10DEC.md
 docs/claude/AWAM-BUSINESS-HUB-COLOURS-16DEC.md
+docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md
 docs/claude/AWAM-BUSINESS-RULE52-TECH-MAP-10DEC.md
 docs/claude/AWAM-BUSINESS-SKIN-AND-HUB-DEMO-CHECKLIST-16DEC.md
 docs/claude/AWAM-CALENDAR-COUNTS-FEATURE-CHECKLIST-17DEC.md
@@ -1282,6 +1283,8 @@ docs/claude/anexomail-command-center/domain-migration/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/domain-migration/BL-R3A0-MIGRATE-DOMAIN-FEATURE-CHECKLIST-05DEC.md
 docs/claude/archive/00-FOUNDER-TECH-RULE.md
 docs/claude/archive/CLAUDE-ARCHIVE-UNTIL-23DEC-2026.md
+docs/claude/awam-demo/00-FOUNDER-TECH-RULE.md
+docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V1-29DEC.html
 docs/claude/awam-passkey-reference/00-FOUNDER-TECH-RULE.md
 docs/claude/awam-passkey-reference/E139_founder_webauthn_l3.sql.txt
 docs/claude/awam-passkey-reference/E151_ceremony.sql.txt

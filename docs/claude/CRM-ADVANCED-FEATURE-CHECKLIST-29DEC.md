@@ -29,12 +29,12 @@ Footer technology on every line: WebTransport primary, HTTP/3 fallback; answers 
 | CRM4-21 | ANEXOChat | Quote and video call in one link | Nahi | Nahi | Haan | Haan | proposal, his decision | with ANEXOChat (P11) | Media over QUIC (P11) | P11 ke baad | BL-AWAM-CRMV4-21 | planned |
 | CRM4-22 | Money | Quote and proposal builder linked to the deal | Nahi | Haan | Haan | Haan | his 05:22 table | CRM | dual-signed documents, RFC 9162 receipts | - | BL-AWAM-CRMV4-22 | planned |
 | CRM4-23 | Money | The customer signs with a click, the deal moves by itself | Nahi | Haan | Haan | Haan | his 05:22 table | CRM | dual-signed documents, RFC 9162 receipts | - | BL-AWAM-CRMV4-23 | planned |
-| CRM4-24 | Money | Invoices and payments, the payment lands on the customer record | Nahi | Nahi | Haan | Haan | his 05:22 table | CRM | dual-signed documents, RFC 9162 receipts | Stripe nahi, sirf Polar: vendor ka qanoon | BL-AWAM-CRMV4-24 | planned |
+| CRM4-24 | Money | Invoices and payments, the payment lands on the customer record | Nahi | Nahi | Haan | Haan | his 05:22 table | CRM | dual-signed documents, RFC 9162 receipts | the money goes straight to the company's own bank account; matched by reference; states due, invoiced, paid, void | BL-AWAM-CRMV4-24 | planned |
 | CRM4-25 | Money | Contract templates and renewal reminders | Nahi | Nahi | Haan | Haan | proposal, his decision | CRM | dual-signed documents, RFC 9162 receipts | - | BL-AWAM-CRMV4-25 | planned |
 | CRM4-26 | Money | Customer portal: quotes, invoices, cases, documents | Nahi | Nahi | Haan | Haan | his 05:22 table | CRM | dual-signed documents, RFC 9162 receipts | - | BL-AWAM-CRMV4-26 | planned |
 | CRM4-27 | Money | Your own logo on the portal and quotes | Nahi | Nahi | Haan | Haan | his 05:22 table | CRM | dual-signed documents, RFC 9162 receipts | - | BL-AWAM-CRMV4-27 | planned |
 | CRM4-28 | Campaigns | Email campaigns: templates, lists, planned sending | Nahi | Haan | Haan | Haan | his 05:36 list | CRM | RFC 8058 one-click unsubscribe, DMARC RFC 9989 | Unsubscribe aur consent lazmi | BL-AWAM-CRMV4-28 | planned |
-| CRM4-29 | Campaigns | WhatsApp and SMS follow-ups | Nahi | Nahi | Faisla | Faisla | proposal, his decision | CRM | RFC 8058 one-click unsubscribe, DMARC RFC 9989 | Bahar ki company chahiye: vendor ke qanoon ka faisla Aap ka | BL-AWAM-CRMV4-29 | planned |
+| CRM4-29 | Campaigns | WhatsApp and SMS follow-ups | Nahi | Nahi | Nahi | Nahi | never, his final word 29 Dec 06:23 | CRM | RFC 8058 one-click unsubscribe, DMARC RFC 9989 | competitors, vendor law | BL-AWAM-CRMV4-29 | planned |
 | CRM4-30 | Reports | Live money screen: monthly income, open value, win rate, conversion by stage | Haan, basic | Haan, basic | Haan | Haan | his 05:36 list | CRM | signed heads over the numbers | - | BL-AWAM-CRMV4-30 | planned |
 | CRM4-31 | Reports | Build your own reports | Nahi | Nahi | Haan | Haan | his 05:22 table | CRM | signed heads over the numbers | - | BL-AWAM-CRMV4-31 | planned |
 | CRM4-32 | Reports | A report mailed to management every Monday | Nahi | Nahi | Haan | Haan | his 05:22 table | CRM | signed heads over the numbers | - | BL-AWAM-CRMV4-32 | planned |
@@ -55,7 +55,7 @@ Footer technology on every line: WebTransport primary, HTTP/3 fallback; answers 
 | CRM4-47 | Enterprise | Own server resources and priority support | Nahi | Nahi | Nahi | Haan | his 05:22 table | CRM | RFC 9421 for API calls, RFC 9162 export proof | - | BL-AWAM-CRMV4-47 | planned |
 | CRM4-48 | Enterprise | On your own server or a private cloud | Nahi | Nahi | Nahi | Haan | his 05:22 table | CRM | RFC 9421 for API calls, RFC 9162 export proof | - | BL-AWAM-CRMV4-48 | planned |
 | CRM4-49 | Enterprise | Uptime guarantee of 99.99% | Nahi | Nahi | Nahi | Haan | his 05:22 table | CRM | RFC 9421 for API calls, RFC 9162 export proof | Do server aur napa hua record pehle | BL-AWAM-CRMV4-49 | planned |
-| CRM4-50 | AI product | Call transcript, summary, coaching, talk scoring | Nahi | Nahi | Nahi | Nahi | proposal, his decision | AI product, never in awam | none | AI alag product hai: Aap ka qanoon | BL-AWAM-CRMV4-50 | planned |
+| CRM4-50 | AI product | Call transcript, summary, coaching, talk scoring | Nahi | Nahi | Nahi | Nahi | never, his final word 29 Dec 06:23 | AI product, never in awam | none | AI alag product hai: Aap ka qanoon | BL-AWAM-CRMV4-50 | planned |
 
 ## His four package lists, 29 Dec 2026 05:36 PKT (exact words: docs/claude/CRM-HIS-PLAN-CARDS-29DEC-0536.md)
 His words: "YEH LIST KO STRICTLY FOLLOW KERO ... YEH PLAN CARDS MAIN ADD KERO ABHI EK ABHI AUR USE KE AAGAY COMING SOON LIKH DO ... LEKIN SIRF DUPLICATE KO FILTER KER DO". Upgrade offers when a limit is reached (5 stages, 1 pipeline, 3 forms) are in demo V4.
@@ -78,7 +78,7 @@ His words: "YEH LIST KO STRICTLY FOLLOW KERO ... YEH PLAN CARDS MAIN ADD KERO AB
 | CB-14 | Business | Team activity feed — who did what, when | Work, Activity | Coming soon | planned |
 | CB-15 | Business | Basic dashboard — open deals, won deals, pipeline value | Today | Coming soon | planned |
 | CB-16 | Business | User roles — admin, manager, team member | Org, Keys | Coming soon | planned |
-| CB-17 | Business | Two-factor authentication for every team member | Har package: passkey | waits for his word | planned |
+| CB-17 | Business | Two-factor authentication for every team member | Har package: passkey | Removed | never, his final word 29 Dec 06:23 |
 | CB-18 | Business | Audit log of all account activity | Org, Proof | already on the card | planned |
 | CB-19 | Business | Search across contacts, deals, emails and notes | Upar ki search | Coming soon | planned |
 | CB-20 | Business | Bulk contact import — CSV upload in seconds | Setup, Bring in and take out | Coming soon | planned |
@@ -144,14 +144,14 @@ His words: "YEH LIST KO STRICTLY FOLLOW KERO ... YEH PLAN CARDS MAIN ADD KERO AB
 | CR-20 | Business Premium | Field-level permissions — hide sensitive fields by role | Setup, Who sees what | Coming soon | planned |
 | CR-21 | Business Premium | Custom objects — track anything beyond contacts and deals | Setup, Your own records | Coming soon | planned |
 | CR-22 | Business Premium | Full contact, deal and activity export API | Setup, Connect your systems | Coming soon | planned |
-| CR-23 | Business Premium | Data residency statement — your data stays on your own server | Setup, Where your data is | waits for his word | planned |
+| CR-23 | Business Premium | Data residency statement — your data stays on your own server | Setup, Where your data is | Removed | never, his final word 29 Dec 06:23 |
 | CR-24 | Business Premium | Post-quantum mail keys for your mailboxes, with a key record you can check on your own device | Mail | already on the card | planned |
 | CR-25 | Business Premium | Mailboxes on your company's own domain | Domains | already on the card | planned |
 | CR-26 | Business Premium | Everything in lower tiers, for up to 7,000 users — no per-user fees | Org, Seats | already on the card | planned |
 | CR-27 | Business Premium | 70TB shared storage for the whole company | Mail | already on the card | planned |
 | CR-28 | Business Premium | 350TB monthly transfer for the whole company | Mail | already on the card | planned |
 | CR-29 | Business Premium | Email attachments up to 100MB, virus-checked before storage | Mail | already on the card | planned |
-| CM-1 | Business Max | Unlimited users, unlimited everything | Org, Seats | waits for his word | planned |
+| CM-1 | Business Max | Unlimited users, unlimited everything | Org, Seats | Removed | never, his final word 29 Dec 06:23 |
 | CM-2 | Business Max | Single Sign-On — SAML / OIDC with your identity provider | Setup, Single sign-on | Coming soon | planned |
 | CM-3 | Business Max | Multi-domain management — one account, many companies and domains | Setup, Many companies | Coming soon | planned |
 | CM-4 | Business Max | Dedicated account manager for your company | Setup, Your account manager | Coming soon | planned |
@@ -169,18 +169,23 @@ His words: "YEH LIST KO STRICTLY FOLLOW KERO ... YEH PLAN CARDS MAIN ADD KERO AB
 | CM-16 | Business Max | Feature request priority — your roadmap votes count first | Setup, New things first | Coming soon | planned |
 | CM-17 | Business Max | Quarterly business review with our team | Setup, Meeting every three months | Coming soon | planned |
 | CM-18 | Business Max | Everything in Business Premium, for unlimited users | Org, Seats | already on the card | planned |
-| CM-19 | Business Max | Unlimited storage and transfer fair-use policy | Mail | waits for his word | planned |
+| CM-19 | Business Max | Unlimited storage and transfer fair-use policy | Mail | Removed | never, his final word 29 Dec 06:23 |
 | CM-20 | Business Max | Direct engineering support line | Setup, Direct line to engineers | Coming soon | planned |
 
-## Decisions that wait for him
-1. Second factor (CB-17): his 10 Nov law says never in awam; passkey stands in its place.
-2. Where the data is (CR-23): the database runs in Singapore today, not on his own server; the line is not true yet.
-3. Unlimited storage and everything on Max (CM-1, CM-19): the Max card says 250TB and 500TB.
-4. 99.99% uptime with service credits (CM-6) needs a second server and a measured record before anybody may buy it.
-5. Customers paying customers (CR-3): Polar takes Anexomail's own payments; a company's own invoices need a payment way he chooses.
-6. Open and click tracking (CB-22, CB-23): only where the reader agreed; our own mail blocks tracking pixels.
-7. WhatsApp and SMS need an outside company, against his vendor law.
-8. The code gives Business 5 pipelines and 10 forms and Business Pro no pipeline limit today; his list (1, 3 and 3) is applied when the CRM is built.
+## His final decisions, 29 Dec 2026 06:23 PKT
+1. Second factor (CB-17): banned. His words: "YEH BAANED HAI CROSS X". Passkey stands in its place.
+2. Data on your own server (CR-23): removed. His words: "YEH MISTAKE HAI IS KO SUPABASE KA HAI. YEH LINE GHALTI SE AYE HAIN IS KO REMOVE KERO DO GATES KO UPDATE KERO."
+3. Unlimited everything and unlimited storage on Max (CM-1, CM-19): removed, the original Max numbers are the truth (250TB storage, 500TB transfer, unlimited users). His words: "MAX KE BARAY MAIN JO ORIGINAL LIKHAHAI WOHI SACH HAI YEH LINE REMOVE IGNORE KERO GATES KO BATAO."
+4. A company's own invoices (CR-3, CRM4-24): his words: "IS KA PLAN JO DATABASE MAIN LIKHA HAI WOHI HAQEEQAT HAI TUM DEKH LENA FASILA TUM KER LENA JO ANEXOMAIL KE HAQ MAN BEST HAI." Decided by Claude on that word, from the plan already in the database (movein_payments: due, invoiced, paid, void, matched by an id; SQL E251, AD87): the customer pays straight into the company's own bank account, the invoice carries a reference, the company brings its bank file and the invoice is matched and written on the customer record. Anexomail never holds a customer's money and no outside payment company is used; Polar stays only for Anexomail's own payments.
+5. WhatsApp and SMS (CRM4-29): never. His words: "BILKUL YEH MERE COMPETIOTRS HAI MAIN KYUN LUN." Stripe and LinkedIn data: never ("YEH BHI FASILA SAHI KIYA HAI").
+6. AI (CRM4-50): not in this product at all. His words: "YEH HAI HI NAHI AI MERE WALAY MAIN."
+7. Support access on the three cards: the words of the Support access page and of the Hub. His words: "YAR JO TUMNE SUPPORT ACCES MAIN WORDS LIKHE HAIN JO HUB MAIN LIKHA HAI WOHI SACH HAI MERA WOHI FAISLA HAI".
+8. Every new feature gets its own working screen. His words: "NEW FEATURES KE LIYE SECREEN YA JO BHI HAI WOH BANAYE ADD HOGA."
+
+## Notes for the build
+- 99.99% uptime with service credits (CM-6) stays Coming soon; it needs a second server and a measured record before anybody may buy it (he gave no new word on it).
+- Open and click numbers (CB-22, CB-23): only from a link, only where the reader is told; our mail carries no tracking pixel.
+- The code gives Business 5 pipelines and 10 forms and Business Pro no pipeline limit today; his list (1, 3 and 3) is applied when the CRM is built.
 
 ## CRM features read on the web, 29 Dec 2026
 ZoomInfo articles on Salesforce Sales Cloud and HubSpot Sales Hub, Zapier Pipedrive against Zoho, Nutshell on CRM problems, the HubSpot Sales Enterprise page. AI features were left out.

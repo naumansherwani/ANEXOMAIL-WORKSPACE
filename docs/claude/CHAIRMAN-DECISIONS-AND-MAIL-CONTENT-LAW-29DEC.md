@@ -22,3 +22,9 @@ His 29 Dec 2026 04:15 words: "Mail ka matan kabhi hamare server par na khule YEH
 - Server sign-in: one passphrase, like before ("YEH WAPIS SIRF ITNA KERO KE EK BAR PASSPHRASE ENTER KERUN YEH CHAL PARAY JAISE MERA SERVER PEHLE CHALTA THA") = LoginGraceTime 120.
 - The repo = server match line stays as it is; the server checks itself against GitHub ("NAHI. BALAKY YEH AB SIRF COMAMND AYE GI SERVER KHUDI GITHUB SE KARAY GA JO NOMRAL TAREEKA HAI").
 - The old Caddy consent road is closed ("HAAN HAI").
+
+## His final decisions, 29 Dec 2026 06:23 PKT ("BAKI MERE FASILAY REPO MAIN AUR GATES KO DAI DO FINAL FASILA")
+- Support access card: "Support can only look at one case, for a short time, and only after you approve. Every choice asks for your passkey." is the truth, on the page, in the Hub and on the three cards. The Hub still offers "Message content (15 minutes)" today; law 2 above stands, so SA-2 takes it away.
+- Never on a card, in the price matrix or in the product: second factor, data on your own server, unlimited everything, unlimited storage, WhatsApp, SMS, Stripe, bought company data, AI.
+- A company's own invoices: money straight to the company's own bank, matched by reference (docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md, decision 4).
+- Every new feature gets its own working screen.

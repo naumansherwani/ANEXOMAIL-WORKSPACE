@@ -35,3 +35,4 @@ case "${1:-}" in
   *) refresh force; echo "refreshed $F" ;;
 esac
 echo "REPO = SERVER MATCH LINE (his 28 Dec 12:39 law): every install list ends with the read-only line: bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/repo-server-match.sh)"
+echo "DEMO LINK (his 29 Dec 2026 06:30 law): every reply about a demo carries its link. TABLE = SOURCE OF TRUTH: the package cards in src/lib/plans.ts; the Business demo is matched with them word for word by the gate."

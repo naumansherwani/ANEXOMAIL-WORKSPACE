@@ -128,7 +128,7 @@ export const CALENDAR_COUNT_LINES: Record<"business" | "business_pro" | "busines
 /**
  * His 29 Dec 2026 05:36 PKT lists (docs/claude/CRM-HIS-PLAN-CARDS-29DEC-0536.md), in his words and his order, on the four company cards.
  * None of it is built yet, so every line is a Coming soon line (his word). A line that the card already carries is not repeated.
- * Waiting for his word and therefore not on a card: second factor (his 10 Nov law), where the data is, and unlimited storage on Max.
+ * Not on any card by his final word of 29 Dec 2026 06:23 PKT: lines CB-17, CR-23, CM-1 and CM-19 (docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md).
  */
 export const CRM_SOON: Record<"business" | "business_pro" | "business_premium" | "business_max", readonly string[]> = {
   business: [
@@ -375,7 +375,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       ...BUSINESS_PRO_CALENDAR_LINES,
       CALENDAR_COUNT_LINES.business_pro,
       "Priority Support included — resolved@anexomail.com",
-      "Support access only with your approval: one case, a short time, a signed receipt; your mail is never opened on our servers",
+      "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_pro", "CRM and sales"),
       // ANEXOChat is parked until after the awam launch (his 21 Dec 2026 22:42 word): every word kept, shown as Coming soon
       soonHeading("ANEXOChat"),
@@ -430,7 +430,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       CALENDAR_COUNT_LINES.business_premium,
       ...TOP_CALENDAR_LINES.slice(1),
       "Priority Support included — resolved@anexomail.com",
-      "Support access only with your approval: one case, a short time, a signed receipt; your mail is never opened on our servers",
+      "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_premium", "CRM, billing and customer portal"),
       soonHeading("ANEXOChat"),
       soonLine("ANEXOChat included — send files and videos up to 4GB in chat"),
@@ -466,7 +466,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       CALENDAR_COUNT_LINES.business_max,
       ...TOP_CALENDAR_LINES.slice(1),
       "Priority Support included — resolved@anexomail.com",
-      "Support access only with your approval: one case, a short time, a signed receipt; your mail is never opened on our servers",
+      "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_max", "Enterprise"),
       soonHeading("ANEXOChat"),
       soonLine("ANEXOChat included — send files and videos up to 10GB in chat"),

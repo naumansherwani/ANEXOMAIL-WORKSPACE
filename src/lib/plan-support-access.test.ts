@@ -14,8 +14,11 @@ describe("support access on the package cards", () => {
   test("no other card carries it", () => {
     for (const c of all) if (!["business_pro", "business_premium", "business_max"].includes(c.id)) expect(has(c.id)).toBe(false);
   });
-  test("the line promises that mail is never opened on our servers", () => {
-    expect(readFileSync("src/lib/plans.ts", "utf8")).toContain("your mail is never opened on our servers");
+  test("the line says the words of the Support access page (his 29 Dec 06:23 final word)", () => {
+    const src = readFileSync("src/lib/plans.ts", "utf8");
+    expect(src).not.toContain("never opened on our servers");
+    expect(src.split("support can only look at one case, for a short time, and every choice asks for your passkey").length).toBe(4);
+    expect(readFileSync("src/routes/app.consent.tsx", "utf8")).toContain("Support can only look at one case, for a short time, and only after you approve. Every choice asks for your passkey.");
   });
   test("his 29 Dec 04:49 word: the line is no longer marked Coming soon", () => {
     const src = readFileSync("src/lib/plans.ts", "utf8");

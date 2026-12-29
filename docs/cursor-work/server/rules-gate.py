@@ -573,8 +573,14 @@ for _n in range(1, 11):
     if ("| SA-%d |" % _n) not in _stxt:
         fail("CHAIRMAN DECISIONS", _sal + ": line SA-%d was removed; the Support access lines only grow" % _n)
 _pl = open("src/lib/plans.ts", errors="ignore").read() if os.path.exists("src/lib/plans.ts") else ""
-if _pl.count("Support access only with your approval") != 3 or "your mail is never opened on our servers" not in _pl:
-    fail("CHAIRMAN DECISIONS", "src/lib/plans.ts: Support access must stand on exactly the Business Pro, Premium and Max cards (his 29 Dec 04:15 word)")
+if _pl.count("Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey") != 3 or "never opened on our servers" in _pl:
+    fail("CHAIRMAN DECISIONS", "src/lib/plans.ts: Support access must stand on exactly the Business Pro, Premium and Max cards (his 29 Dec 04:15 word), in the words of the Support access page (his 06:23 final word)")
+if "MERE FASILAY REPO MAIN AUR GATES KO DAI DO FINAL FASILA" not in _ctxt:
+    fail("CHAIRMAN DECISIONS", "his 29 Dec 06:23 final decisions left the law file")
+_plm = (_pl + (open("src/routes/plans.tsx", errors="ignore").read() if os.path.exists("src/routes/plans.tsx") else "")).lower()
+for _w in ("two-factor authentication", "data stays on your own server", "unlimited everything", "unlimited storage", "whatsapp", "stripe"):
+    if _w in _plm:
+        fail("CHAIRMAN DECISIONS", f"a package card or the price matrix says {_w!r}: he removed it for good on 29 Dec 2026 06:23")
 if "BL-AWAM-SA-2" in open("docs/claude/TECH-LAW-GATE.json", errors="ignore").read() and re.search(r'"ok"[^{}]*BL-AWAM-SA-2|BL-AWAM-SA-2[^{}]*"status": "ok"', open("docs/claude/TECH-LAW-GATE.json", errors="ignore").read()) and '"content"' in open("server/rust/consentx_core.rs", errors="ignore").read():
     fail("CHAIRMAN DECISIONS", "server/rust/consentx_core.rs still names the content scope while SA-2 says ok: mail content is never opened on our server")
 _rlaw = "docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md"
@@ -783,7 +789,10 @@ try:
     for _pre, _cnt in (("CB", 30), ("CP", 30), ("CR", 29), ("CM", 20)):
         for _n in range(1, _cnt + 1):
             _m = re.search(r"\| %s-%d \| [^|]+ \| ([^|]+) \| [^|]+ \| ([^|]+) \|" % (_pre, _n), _v4c)
-            if not _m or _m.group(1) not in _v4t.replace('\\"', '"'):
+            if _m and _m.group(2) == "Removed":  # his 29 Dec 06:23 final word: gone from the demo and the cards
+                if _m.group(1) in _v4t.replace('\\"', '"') or _m.group(1) in _v4p:
+                    fail("MAX DEMO V4 AND CRM LIST", f"line {_pre}-{_n} was removed by his 06:23 word and came back")
+            elif not _m or _m.group(1) not in _v4t.replace('\\"', '"'):
                 fail("MAX DEMO V4 AND CRM LIST", f"his package line {_pre}-{_n} left the checklist or demo V4")
             elif _m.group(2) == "Coming soon" and _m.group(1).replace('"', '\\"') not in _v4p:
                 fail("MAX DEMO V4 AND CRM LIST", f"his package line {_pre}-{_n} left the plan card")
@@ -797,6 +806,17 @@ try:
         fail("MAX DEMO V4 AND CRM LIST", "his CRM table must stay in the price matrix with its test")
 except OSError as _e:
     fail("MAX DEMO V4 AND CRM LIST", f"a file of demo V4 or his CRM list is missing: {_e}")
+# BUSINESS DEMO MATCH (his 29 Dec 2026 07:19 word "GATES MATCH KARAY GAY"): the Business and Business Pro demo equals the package cards word for word, on every commit; the package table is the source of truth.
+_bdl = "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md"
+_bdt = open(_bdl, errors="ignore").read() if os.path.exists(_bdl) else ""
+if "GATES MATCH KARAY GAY" not in _bdt or "TABLE SOURCE OF TRUTH HAI" not in _bdt or "LOCK WALA NISHAN NAHI AYE GA" not in _bdt:
+    fail("BUSINESS DEMO MATCH", "the Business demo law with his words must stay")
+try:
+    _bdr = subprocess.run(["bun", "test", "src/lib/business-demo-match.test.ts"], capture_output=True, text=True, timeout=120)
+    if _bdr.returncode != 0:
+        fail("BUSINESS DEMO MATCH", "the demo and the package cards differ: " + " ".join((_bdr.stderr or _bdr.stdout)[-300:].split()))
+except Exception as _e:
+    fail("BUSINESS DEMO MATCH", f"the word by word match could not run: {_e}")
 # SITE IMPORTS RESOLVE (his 28 Dec 2026 09:23 word "JO NAHI USE KO FIX KER KE SEND KERO"): his awam WEB build failed because a screen kept an
 # import of a name K11.3.C had removed. No commit may leave a site file that imports a missing file or a name its file no longer exports.
 try:
@@ -1562,7 +1582,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

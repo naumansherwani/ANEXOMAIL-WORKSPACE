@@ -66,3 +66,8 @@ describe("his 29 Dec 2026 05:36 lists on the four company cards", () => {
     expect(ALL_PLAN_CARDS.flatMap((c) => c.features).join(" ")).not.toMatch(/two-factor|2FA/i);
   });
 });
+
+it("his 29 Dec 06:23 final word: these lines stand on no card and in no matrix row", () => {
+  const t = (readFileSync("src/lib/plans.ts", "utf8") + readFileSync("src/routes/plans.tsx", "utf8")).toLowerCase();
+  for (const w of ["two-factor authentication", "data stays on your own server", "unlimited everything", "unlimited storage", "whatsapp", "stripe"]) expect(t.includes(w)).toBe(false);
+});
