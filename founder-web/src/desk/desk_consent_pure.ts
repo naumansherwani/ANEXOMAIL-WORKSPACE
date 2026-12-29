@@ -1,6 +1,8 @@
 // ADMIN DESK desk_consent_pure.ts (BL-46 B13 step Z3, 24 Nov 2026): pure logic of the Customer data access screen. No network, no browser. Fail closed: an answer that is not exactly the expected shape is "unavailable".
 // Staff see metadata only; customer data opens ONLY after the customer's Company Admin / Security Admin approves, for a short window (metadata 60, headers 30, content 15 minutes). No break-glass, no auto-approval, no self-approval field exists.
 export const SCOPES = [["metadata", "Metadata (60 minutes)"], ["headers", "Message headers (30 minutes)"], ["content", "Message content (15 minutes)"]] as const;
+/** What staff may ask for. His 29 Dec 2026 04:17 word: what a message says is never opened on our server, so it is not offered and not sent. */
+export const ASK_SCOPES = SCOPES.filter(([k]) => k !== "content");
 export type Scope = (typeof SCOPES)[number][0];
 export const REASON_MIN = 20, REASON_MAX = 300;
 export const caseRefOk = (c: string) => /^[A-Za-z0-9_.:-]{3,64}$/.test(c.trim());
@@ -14,7 +16,7 @@ export function reasonProblem(r: string): string | null {
 export type ConsentBody = { case_ref: string; scope: Scope; reason: string };
 export function buildRequest(f: { caseRef: string; scope: Scope; reason: string }): ConsentBody | null {
   const c = f.caseRef.trim(), r = f.reason.trim();
-  if (!caseRefOk(c) || !SCOPES.some(([k]) => k === f.scope) || reasonProblem(r) !== null) return null;
+  if (!caseRefOk(c) || !ASK_SCOPES.some(([k]) => k === f.scope) || reasonProblem(r) !== null) return null;
   return { case_ref: c, scope: f.scope, reason: r };
 }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

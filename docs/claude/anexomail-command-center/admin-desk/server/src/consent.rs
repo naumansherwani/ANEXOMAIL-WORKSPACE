@@ -21,7 +21,8 @@ fn uuid_ok(s: &str) -> bool { s.len() == 36 && s.bytes().enumerate().all(|(i, b)
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct RequestIn { case_ref: String, scope: String, reason: String }
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct OpenIn { consent_id: String }
 
-fn request_ok(b: &RequestIn) -> bool { valid_case(&b.case_ref) && SCOPES.contains(&b.scope.as_str()) && valid_reason(&b.reason) }
+/// His 29 Dec 2026 04:17 word, the biggest law: what a message says is never opened on our server, so it can not even be asked for. (Old rows of the third kind are still read.)
+fn request_ok(b: &RequestIn) -> bool { valid_case(&b.case_ref) && matches!(b.scope.as_str(), "metadata" | "headers") && valid_reason(&b.reason) }
 
 /// POST /desk/v1/consent/request {case_ref, scope, reason}: ask for ONE case. 200 {consent_id,status:"requested"}; 409 refused by the database (restricted content, too many waiting, not active, no such case); 400 bad shape.
 pub async fn request(h: HeaderMap, body: Bytes) -> Response {
@@ -66,7 +67,7 @@ mod tests {
     fn good() -> RequestIn { RequestIn { case_ref: "CASE-231123-00001".into(), scope: "metadata".into(), reason: "customer asked us to look at the delay".into() } }
     #[test] fn request_shape_blocks_odd_input() {
         assert!(request_ok(&good()));
-        for f in [|c: &mut RequestIn| c.case_ref = "a'; drop table x;--".into(), |c: &mut RequestIn| c.case_ref = "ab".into(), |c: &mut RequestIn| c.scope = "everything".into(), |c: &mut RequestIn| c.scope = "".into(),
+        for f in [|c: &mut RequestIn| c.case_ref = "a'; drop table x;--".into(), |c: &mut RequestIn| c.case_ref = "ab".into(), |c: &mut RequestIn| c.scope = "everything".into(), |c: &mut RequestIn| c.scope = "content".into(), |c: &mut RequestIn| c.scope = "".into(),
             |c: &mut RequestIn| c.reason = "too short".into(), |c: &mut RequestIn| c.reason = "x".repeat(301), |c: &mut RequestIn| c.reason = format!("{}\nline", "y".repeat(25))] { let mut c = good(); f(&mut c); assert!(!request_ok(&c)); }
     }
     #[test] fn the_three_scopes_match_the_database() { assert_eq!(SCOPES, ["metadata", "headers", "content"]); }

@@ -3,7 +3,7 @@ import { deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
 import { DeskCaseCompany } from "./DeskCaseCompany";
 import { DeskMailGuard } from "./DeskMailGuard";
-import { REASON_MAX, SCOPES, buildRequest, leftWords, parseBoard, parseOpened, parseRequested, refusalWords, reasonProblem, statusWords, caseRefOk, type Board, type Scope } from "./desk_consent_pure";
+import { REASON_MAX, ASK_SCOPES, buildRequest, leftWords, parseBoard, parseOpened, parseRequested, refusalWords, reasonProblem, statusWords, caseRefOk, type Board, type Scope } from "./desk_consent_pure";
 
 /** ADMIN DESK B13 (BL-46, 24 Nov 2026): Customer data access. Staff ask to look at ONE case; the customer's Company Admin / Security Admin must approve; then a short window opens (metadata 60, headers 30, content 15 minutes).
  *  Every answer is kernel-verified (Rule 52); one that cannot be trusted shows "Data unavailable". There is no approve button here and no way around the customer: no break-glass, no auto-approval.
@@ -52,7 +52,7 @@ export function DeskConsent() {
       <section className="dco-box"><h3>Ask to look at one case</h3>
         <div className="dco-grid">
           <label>Case reference <input value={caseRef} onChange={(e) => setCaseRef(e.target.value)} autoComplete="off" spellCheck={false} /></label>
-          <label>What you need to see <select value={scope} onChange={(e) => setScope(e.target.value as Scope)}>{SCOPES.map(([k, w]) => <option key={k} value={k}>{w}</option>)}</select></label>
+          <label>What you need to see <select value={scope} onChange={(e) => setScope(e.target.value as Scope)}>{ASK_SCOPES.map(([k, w]) => <option key={k} value={k}>{w}</option>)}</select></label>
         </div>
         <DeskCaseCompany caseRef={caseRef} />
         <DeskMailGuard caseRef={caseRef} />

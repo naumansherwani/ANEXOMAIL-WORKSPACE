@@ -49,3 +49,8 @@ test("the apply words of the company link (T3c): a known word is plain, everythi
   expect(bindWords("already_bound")).toBe("Company already confirmed.");
   for (const w of ["not_resolved", "no_attempt", "refused", "BOUND", "", "maybe", null, 7, undefined]) expect(bindWords(w)).toMatch(/^Waiting:/);
 });
+
+test("what a message says can not be asked for (his 29 Dec 2026 word)", () => {
+  expect(buildRequest({ caseRef: "CASE-1", scope: "content", reason: "customer asked us to look at the delay" } as never)).toBeNull();
+  expect(buildRequest({ caseRef: "CASE-1", scope: "headers", reason: "customer asked us to look at the delay" })).not.toBeNull();
+});
