@@ -72,6 +72,20 @@ for n in "$@"; do
           out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
         fi
       done
+      # 30 Dec 2026 (his word: ROOT SE FIX): when another run (the Supabase editor, or an earlier server line) is still working, this line
+      # no longer stops with an error. It WAITS for that run to finish and then runs the same file by itself (every E-file is idempotent),
+      # at most 40 minutes, and says so every minute on the terminal even behind "| tail".
+      waited=0
+      while [ $prc -ne 0 ] && echo "$out" | grep -q 'an earlier SQL run is still' && [ $waited -lt 2400 ]; do
+        msg="   ($n waits: another SQL run is still working ($(echo "$out" | grep -o 'session [0-9]*, [a-z ]*, [0-9]* minutes' | head -1)). Do nothing; it starts by itself. Waited ${waited}s)"
+        if [ $((waited % 60)) -eq 0 ]; then echo "$msg"; { echo "$msg" >/dev/tty; } 2>/dev/null || true; fi
+        sleep 20; waited=$((waited+20))
+        out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
+        for try in 2 3; do
+          if [ $prc -ne 0 ] && echo "$out" | grep -qE 'tuple concurrently updated|deadlock detected|lock timeout'; then sleep 3; out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?; fi
+        done
+      done
+      [ $waited -gt 0 ] && [ $prc -eq 0 ] && echo "   ($n: the other run finished after ${waited}s, this file then ran)"
       echo "$out" | grep -v '^NOTICE\|^psql:.*NOTICE' | tail -12
       if [ $prc -ne 0 ]; then
         # 28 Dec 2026: the real cause sat above the last 12 lines (a long CONTEXT) and was cut off; it is now repeated at the very end,
