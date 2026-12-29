@@ -20,10 +20,25 @@
 set statement_timeout = 0;
 set lock_timeout = '60s';
 set idle_in_transaction_session_timeout = '120s';
+-- RESUMABLE (30 Dec 2026): the Supabase SQL editor waits one minute for a query. Run from there, this file works for 40 seconds, keeps what
+-- is done and stops; run the SAME file again and it goes on from that step, until the result line says COMPLETE. The server line runs it whole.
 do $one_e291$
+declare
+  ax_name text := 'E291';
+  ax_body text := '6268314570801959';
+  ax_total int := 173;
+  ax_done int := 0;
+  ax_t0 timestamptz := clock_timestamp();
+  ax_budget interval;
+  ax_stop boolean := false;
+  ax_tabs oid[];
+  ax_fns oid[];
+  ax_r record;
+  ax_l text;
+  ax_who text;
 begin
   -- LOST RUN: an earlier run that a closed screen left open is ended here first (idle in a transaction for over 2 minutes,
-  -- or an E-file run still going after 10 minutes, which no E-file needs); a run younger than that is never touched.
+  -- or an E-file run still going after 45 minutes, which no E-file needs); a run younger than that is never touched.
   declare
     lost int[];
     w int := 0;
@@ -32,7 +47,7 @@ begin
      where a.datname = current_database() and a.pid <> pg_backend_pid() and a.backend_type = 'client backend'
        and ((a.state like 'idle in transaction%' and now() - a.state_change > interval '2 minutes'
              and (a.query like '%-- E' || '___ %' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock')))
-         or (a.query like '%-- E' || '___ %' and now() - coalesce(a.xact_start, a.query_start) > interval '10 minutes'));
+         or (a.query like '%-- E' || '___ %' and now() - coalesce(a.xact_start, a.query_start) > interval '45 minutes'));
     if cardinality(lost) > 0 then
       begin
         perform pg_terminate_backend(x) from unnest(lost) x;
@@ -52,11 +67,42 @@ begin
                 ) then
     raise exception '%', 'E291 was not started: an earlier SQL run is still working in the database (' || coalesce((select format('session %s, %s, %s minutes', a.pid, a.state, (extract(epoch from now() - coalesce(a.xact_start, a.query_start)) / 60)::int)
       from pg_stat_activity a where a.datname = current_database() and a.pid <> pg_backend_pid() and (a.query like '%-- E' || '___ %' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock')) order by a.xact_start limit 1), 'another run holds the install lock')
-      || '). Wait two minutes and run the same line again; nothing was changed';
+      || '). It ends by itself (a run from the Supabase editor within two minutes); then run the same file again; nothing was changed';
   end if;
-  execute $s0001$do $sw$ begin perform set_config('anexo.e291_install', 'on', false); perform set_config('client_min_messages', 'warning', false); end $sw$
+  -- RESUMABLE: where did the last run of this very file stop
+  if to_regclass('public.sql_install_steps') is null then
+    create table public.sql_install_steps (name text primary key, body text not null, step int not null check (step >= 0), total int not null check (total > 0), runs int not null default 0, at timestamptz not null default now());
+    alter table public.sql_install_steps enable row level security;
+    alter table public.sql_install_steps force row level security;
+    revoke all on public.sql_install_steps from public;
+    for ax_r in select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role') loop
+      execute format('revoke all on public.sql_install_steps from %I', ax_r.rolname);
+    end loop;
+    comment on table public.sql_install_steps is 'Which step of an SQL install file is finished, so the same file run again goes on from there (30 Dec 2026). No customer data.';
+  end if;
+  select s.step into ax_done from public.sql_install_steps s where s.name = ax_name and s.body = ax_body and s.total = ax_total;
+  if not found or ax_done >= ax_total then ax_done := 0; end if;
+  insert into public.sql_install_steps (name, body, step, total, runs) values (ax_name, ax_body, ax_done, ax_total, 1)
+    on conflict (name) do update set body = excluded.body, step = excluded.step, total = excluded.total, runs = public.sql_install_steps.runs + 1, at = now();
+  if coalesce(current_setting('anexo.sql_budget_ms', true), '') ~ '^[0-9]+$' then ax_budget := (current_setting('anexo.sql_budget_ms', true) || ' milliseconds')::interval;
+  elsif coalesce(current_setting('application_name', true), '') like 'supabase/dashboard%' then ax_budget := interval '40 seconds';
+  end if;
+  select coalesce(array_agg(c.oid), '{}') into ax_tabs from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');
+  select coalesce(array_agg(p.oid), '{}') into ax_fns from pg_proc p where p.pronamespace = 'public'::regnamespace;
+  -- step 1 of 173 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 1 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0001$do $sw$ begin perform set_config('anexo.e291_install', 'on', false); perform set_config('client_min_messages', 'warning', false); end $sw$
 $s0001$;
-  execute $s0002$create or replace function pg_temp.e291_ddl(p text) returns void language plpgsql as $h$
+      if ax_done < 1 then ax_done := 1; end if;
+    end if;
+  end if;
+  -- step 2 of 173 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 2 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0002$create or replace function pg_temp.e291_ddl(p text) returns void language plpgsql as $h$
 declare i int;
 begin
   for i in 1..30 loop
@@ -70,7 +116,14 @@ begin
   end loop;
 end $h$
 $s0002$;
-  execute $s0003$do $pre$
+      if ax_done < 2 then ax_done := 2; end if;
+    end if;
+  end if;
+  -- step 3 of 173
+  if not ax_stop and (ax_done < 3) then
+    if ax_done < 3 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0003$do $pre$
 declare t text;
 begin
   if to_regclass('public.package_features290') is null then raise exception 'E291 comes after E290: E290 is not installed yet. Run E290, then E291, then E292; nothing was changed'; end if;
@@ -84,133 +137,420 @@ begin
   end loop;
 end $pre$
 $s0003$;
-  execute $s0004$-- 1) TABLES (every row belongs to one company; no client role may read or write them) ---------------------------------------------------------------------------------------------------------------------
+      if ax_done < 3 then ax_done := 3; end if;
+    end if;
+  end if;
+  -- step 4 of 173
+  if not ax_stop and (ax_done < 4) then
+    if ax_done < 4 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0004$-- 1) TABLES (every row belongs to one company; no client role may read or write them) ---------------------------------------------------------------------------------------------------------------------
 create table if not exists public.crm_sales_log291 (
   org_id uuid not null, seq bigint not null, kind text not null check (kind ~ '^[a-z]+\.[a-z_]+$'), actor text not null, target text, detail jsonb not null default '{}'::jsonb, at timestamptz not null,
   prev256 text not null, h256 text not null, prev512 text not null, h512 text not null, primary key (org_id, seq))
 $s0004$;
-  execute $s0005$create table if not exists public.crm_notes291 (
+      if ax_done < 4 then ax_done := 4; end if;
+    end if;
+  end if;
+  -- step 5 of 173
+  if not ax_stop and (ax_done < 5) then
+    if ax_done < 5 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0005$create table if not exists public.crm_notes291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, client_id text not null check (client_id ~ '^[A-Za-z0-9_-]{8,64}$'), email text, deal_id uuid, body text not null check (length(btrim(body)) between 1 and 8000),
   mentions text[] not null default '{}', author text not null, written_at timestamptz not null, created_at timestamptz not null default now(), check (email is not null or deal_id is not null), unique (org_id, author, client_id))
 $s0005$;
-  execute $s0006$create table if not exists public.crm_calls291 (
+      if ax_done < 5 then ax_done := 5; end if;
+    end if;
+  end if;
+  -- step 6 of 173
+  if not ax_stop and (ax_done < 6) then
+    if ax_done < 6 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0006$create table if not exists public.crm_calls291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, client_id text not null check (client_id ~ '^[A-Za-z0-9_-]{8,64}$'), email text not null, deal_id uuid, direction text not null check (direction in ('in', 'out')),
   outcome text not null check (outcome in ('answered', 'no_answer', 'voicemail', 'busy', 'wrong_number')), minutes int not null default 0 check (minutes between 0 and 1440), said text check (length(said) <= 4000),
   next_step text check (length(next_step) <= 500), actor text not null, called_at timestamptz not null, created_at timestamptz not null default now(), unique (org_id, actor, client_id))
 $s0006$;
-  execute $s0007$create table if not exists public.crm_groups291 (
+      if ax_done < 6 then ax_done := 6; end if;
+    end if;
+  end if;
+  -- step 7 of 173
+  if not ax_stop and (ax_done < 7) then
+    if ax_done < 7 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0007$create table if not exists public.crm_groups291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, name text not null check (length(btrim(name)) between 1 and 60), people text[] not null check (cardinality(people) between 1 and 200), turn bigint not null default 0,
   territory text[] not null default '{}', source text[] not null default '{}', created_at timestamptz not null default now(), unique (org_id, name))
 $s0007$;
-  execute $s0008$create table if not exists public.crm_sla_rules291 (
+      if ax_done < 7 then ax_done := 7; end if;
+    end if;
+  end if;
+  -- step 8 of 173
+  if not ax_stop and (ax_done < 8) then
+    if ax_done < 8 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0008$create table if not exists public.crm_sla_rules291 (
   org_id uuid not null, kind text not null check (kind in ('deal', 'ticket')), hours int not null check (hours between 1 and 2160), warn_hours int not null default 0 check (warn_hours >= 0), primary key (org_id, kind), check (warn_hours < hours))
 $s0008$;
-  execute $s0009$create table if not exists public.crm_alerts291 (
+      if ax_done < 8 then ax_done := 8; end if;
+    end if;
+  end if;
+  -- step 9 of 173
+  if not ax_stop and (ax_done < 9) then
+    if ax_done < 9 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0009$create table if not exists public.crm_alerts291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, person text not null, kind text not null, words text not null check (length(words) <= 400), ref text, once_key text not null, at timestamptz not null default now(), read_at timestamptz,
   unique (org_id, person, once_key))
 $s0009$;
-  execute $s0010$create table if not exists public.crm_rules291 (
+      if ax_done < 9 then ax_done := 9; end if;
+    end if;
+  end if;
+  -- step 10 of 173
+  if not ax_stop and (ax_done < 10) then
+    if ax_done < 10 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0010$create table if not exists public.crm_rules291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, name text not null check (length(btrim(name)) between 1 and 80), whenx jsonb not null, ifx jsonb not null default '[]'::jsonb, thenx jsonb not null, is_on boolean not null default true,
   owner text not null, runs bigint not null default 0, last_run timestamptz, created_at timestamptz not null default now(), unique (org_id, name))
 $s0010$;
-  execute $s0011$create table if not exists public.crm_rule_runs291 (rule_id uuid not null references public.crm_rules291 (id) on delete cascade, ref text not null, bucket text not null, at timestamptz not null default now(), did jsonb not null, primary key (rule_id, ref, bucket))
+      if ax_done < 10 then ax_done := 10; end if;
+    end if;
+  end if;
+  -- step 11 of 173
+  if not ax_stop and (ax_done < 11) then
+    if ax_done < 11 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0011$create table if not exists public.crm_rule_runs291 (rule_id uuid not null references public.crm_rules291 (id) on delete cascade, ref text not null, bucket text not null, at timestamptz not null default now(), did jsonb not null, primary key (rule_id, ref, bucket))
 $s0011$;
-  execute $s0012$create table if not exists public.crm_sequences291 (
+      if ax_done < 11 then ax_done := 11; end if;
+    end if;
+  end if;
+  -- step 12 of 173
+  if not ax_stop and (ax_done < 12) then
+    if ax_done < 12 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0012$create table if not exists public.crm_sequences291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, name text not null check (length(btrim(name)) between 1 and 80), steps jsonb not null, start_page text check (start_page ~ '^/[A-Za-z0-9/_.~%-]{0,120}$'), is_on boolean not null default true,
   owner text not null, created_at timestamptz not null default now(), unique (org_id, name))
 $s0012$;
-  execute $s0013$create table if not exists public.crm_sequence_people291 (
+      if ax_done < 12 then ax_done := 12; end if;
+    end if;
+  end if;
+  -- step 13 of 173
+  if not ax_stop and (ax_done < 13) then
+    if ax_done < 13 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0013$create table if not exists public.crm_sequence_people291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, sequence_id uuid not null references public.crm_sequences291 (id) on delete cascade, email text not null, deal_id uuid, sender text not null, step int not null default 0,
   started_at timestamptz not null default now(), next_at timestamptz, state text not null default 'running' check (state in ('running', 'done', 'stopped')), why text, unique (sequence_id, email))
 $s0013$;
-  execute $s0014$create table if not exists public.crm_consents291 (
+      if ax_done < 13 then ax_done := 13; end if;
+    end if;
+  end if;
+  -- step 14 of 173
+  if not ax_stop and (ax_done < 14) then
+    if ax_done < 14 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0014$create table if not exists public.crm_consents291 (
   org_id uuid not null, email text not null, kind text not null check (kind in ('marketing', 'visits')), given boolean not null, how text not null check (length(btrim(how)) between 3 and 300), at timestamptz not null default now(),
   token text not null unique default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), primary key (org_id, email, kind))
 $s0014$;
-  execute $s0015$create table if not exists public.crm_visits291 (id bigint generated always as identity primary key, org_id uuid not null, email text not null, page text not null, at timestamptz not null default now())
+      if ax_done < 14 then ax_done := 14; end if;
+    end if;
+  end if;
+  -- step 15 of 173
+  if not ax_stop and (ax_done < 15) then
+    if ax_done < 15 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0015$create table if not exists public.crm_visits291 (id bigint generated always as identity primary key, org_id uuid not null, email text not null, page text not null, at timestamptz not null default now())
 $s0015$;
-  execute $s0016$create table if not exists public.crm_company_details291 (
+      if ax_done < 15 then ax_done := 15; end if;
+    end if;
+  end if;
+  -- step 16 of 173
+  if not ax_stop and (ax_done < 16) then
+    if ax_done < 16 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0016$create table if not exists public.crm_company_details291 (
   org_id uuid not null, domain text not null check (domain ~ '^[a-z0-9.-]{3,253}$'), title text, about text, phone text, place text, source_url text not null, read_at timestamptz not null default now(), primary key (org_id, domain))
 $s0016$;
-  execute $s0017$alter table public.crm_company_details291 add column if not exists name text, add column if not exists industry text, add column if not exists size text
+      if ax_done < 16 then ax_done := 16; end if;
+    end if;
+  end if;
+  -- step 17 of 173
+  if not ax_stop and (ax_done < 17) then
+    if ax_done < 17 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0017$alter table public.crm_company_details291 add column if not exists name text, add column if not exists industry text, add column if not exists size text
 $s0017$;
-  execute $s0018$create table if not exists public.crm_segments291 (id uuid primary key default gen_random_uuid(), org_id uuid not null, name text not null check (length(btrim(name)) between 1 and 80), rule jsonb not null, owner text not null, created_at timestamptz not null default now(), unique (org_id, name))
+      if ax_done < 17 then ax_done := 17; end if;
+    end if;
+  end if;
+  -- step 18 of 173
+  if not ax_stop and (ax_done < 18) then
+    if ax_done < 18 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0018$create table if not exists public.crm_segments291 (id uuid primary key default gen_random_uuid(), org_id uuid not null, name text not null check (length(btrim(name)) between 1 and 80), rule jsonb not null, owner text not null, created_at timestamptz not null default now(), unique (org_id, name))
 $s0018$;
-  execute $s0019$create table if not exists public.crm_templates291 (
+      if ax_done < 18 then ax_done := 18; end if;
+    end if;
+  end if;
+  -- step 19 of 173
+  if not ax_stop and (ax_done < 19) then
+    if ax_done < 19 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0019$create table if not exists public.crm_templates291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, kind text not null check (kind in ('mail', 'quote', 'contract')), name text not null check (length(btrim(name)) between 1 and 80), subject text not null default '' check (length(subject) <= 200),
   body text not null check (length(body) between 1 and 40000), owner text not null, updated_at timestamptz not null default now(), unique (org_id, kind, name))
 $s0019$;
-  execute $s0020$create table if not exists public.crm_quotes291 (
+      if ax_done < 19 then ax_done := 19; end if;
+    end if;
+  end if;
+  -- step 20 of 173
+  if not ax_stop and (ax_done < 20) then
+    if ax_done < 20 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0020$create table if not exists public.crm_quotes291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, no bigint not null, deal_id uuid, email text not null, title text not null check (length(btrim(title)) between 1 and 200), intro text not null default '' check (length(intro) <= 40000),
   lines jsonb not null, currency text not null check (currency ~ '^[A-Z]{3}$'), tax_percent numeric not null default 0 check (tax_percent between 0 and 100), total numeric not null, state text not null default 'draft' check (state in ('draft', 'sent', 'viewed', 'signed', 'declined')),
   valid_until date, renews_on date, version int not null default 1, owner text not null, sent_at timestamptz, viewed_at timestamptz, signed_at timestamptz, signed_name text, text256 text, text512 text, updated_at timestamptz not null default now(),
   created_at timestamptz not null default now(), unique (org_id, no), check ((state = 'signed') = (signed_at is not null and signed_name is not null and text256 is not null and text512 is not null)))
 $s0020$;
-  execute $s0021$create table if not exists public.crm_invoices291 (
+      if ax_done < 20 then ax_done := 20; end if;
+    end if;
+  end if;
+  -- step 21 of 173
+  if not ax_stop and (ax_done < 21) then
+    if ax_done < 21 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0021$create table if not exists public.crm_invoices291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, no bigint not null, quote_id uuid references public.crm_quotes291 (id), deal_id uuid, email text not null, title text not null check (length(btrim(title)) between 1 and 200), lines jsonb not null,
   currency text not null check (currency ~ '^[A-Z]{3}$'), tax_percent numeric not null default 0 check (tax_percent between 0 and 100), total numeric not null check (total >= 0), paid numeric not null default 0 check (paid >= 0), pay_words text not null default '' check (length(pay_words) <= 2000),
   due_on date not null, state text not null default 'draft' check (state in ('draft', 'sent', 'paid', 'void')), repeats text not null default 'no' check (repeats in ('no', 'month', 'year')), next_on date, came_from uuid, owner text not null, sent_at timestamptz,
   paid_at timestamptz, created_at timestamptz not null default now(), unique (org_id, no), check (paid <= total))
 $s0021$;
-  execute $s0022$create table if not exists public.crm_payments291 (
+      if ax_done < 21 then ax_done := 21; end if;
+    end if;
+  end if;
+  -- step 22 of 173
+  if not ax_stop and (ax_done < 22) then
+    if ax_done < 22 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0022$create table if not exists public.crm_payments291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, invoice_id uuid not null references public.crm_invoices291 (id), client_id text not null check (client_id ~ '^[A-Za-z0-9_-]{8,64}$'), amount numeric not null check (amount > 0), paid_on date not null, reference text check (length(reference) <= 200),
   written_by text not null, at timestamptz not null default now(), unique (org_id, client_id))
 $s0022$;
-  execute $s0023$create table if not exists public.crm_portal291 (
+      if ax_done < 22 then ax_done := 22; end if;
+    end if;
+  end if;
+  -- step 23 of 173
+  if not ax_stop and (ax_done < 23) then
+    if ax_done < 23 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0023$create table if not exists public.crm_portal291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, email text not null, token256 text not null unique check (token256 ~ '^[0-9a-f]{64}$'), made_by text not null, made_at timestamptz not null default now(), ends_at timestamptz not null, stopped_at timestamptz, opened_at timestamptz)
 $s0023$;
-  execute $s0024$create table if not exists public.crm_documents291 (id uuid primary key default gen_random_uuid(), org_id uuid not null, email text not null, title text not null check (length(btrim(title)) between 1 and 200), body text not null check (length(body) between 1 and 40000), owner text not null, at timestamptz not null default now())
+      if ax_done < 23 then ax_done := 23; end if;
+    end if;
+  end if;
+  -- step 24 of 173
+  if not ax_stop and (ax_done < 24) then
+    if ax_done < 24 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0024$create table if not exists public.crm_documents291 (id uuid primary key default gen_random_uuid(), org_id uuid not null, email text not null, title text not null check (length(btrim(title)) between 1 and 200), body text not null check (length(body) between 1 and 40000), owner text not null, at timestamptz not null default now())
 $s0024$;
-  execute $s0025$create table if not exists public.crm_tickets291 (
+      if ax_done < 24 then ax_done := 24; end if;
+    end if;
+  end if;
+  -- step 25 of 173
+  if not ax_stop and (ax_done < 25) then
+    if ax_done < 25 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0025$create table if not exists public.crm_tickets291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, no bigint not null, email text not null, subject text not null check (length(btrim(subject)) between 1 and 200), state text not null default 'open' check (state in ('open', 'waiting', 'closed')), owner text,
   opened_at timestamptz not null default now(), first_answer_at timestamptz, due_at timestamptz, closed_at timestamptz, unique (org_id, no))
 $s0025$;
-  execute $s0026$create table if not exists public.crm_ticket_lines291 (id uuid primary key default gen_random_uuid(), org_id uuid not null, ticket_id uuid not null references public.crm_tickets291 (id), side text not null check (side in ('customer', 'team', 'inside')), author text not null, body text not null check (length(btrim(body)) between 1 and 8000), at timestamptz not null default now())
+      if ax_done < 25 then ax_done := 25; end if;
+    end if;
+  end if;
+  -- step 26 of 173
+  if not ax_stop and (ax_done < 26) then
+    if ax_done < 26 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0026$create table if not exists public.crm_ticket_lines291 (id uuid primary key default gen_random_uuid(), org_id uuid not null, ticket_id uuid not null references public.crm_tickets291 (id), side text not null check (side in ('customer', 'team', 'inside')), author text not null, body text not null check (length(btrim(body)) between 1 and 8000), at timestamptz not null default now())
 $s0026$;
-  execute $s0027$create table if not exists public.crm_campaigns291 (
+      if ax_done < 26 then ax_done := 26; end if;
+    end if;
+  end if;
+  -- step 27 of 173
+  if not ax_stop and (ax_done < 27) then
+    if ax_done < 27 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0027$create table if not exists public.crm_campaigns291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, name text not null check (length(btrim(name)) between 1 and 80), segment_id uuid not null references public.crm_segments291 (id), subject text not null check (length(btrim(subject)) between 1 and 200),
   body text not null check (length(btrim(body)) between 1 and 40000), state text not null default 'draft' check (state in ('draft', 'sending', 'done', 'stopped')), owner text not null, started_at timestamptz, people int not null default 0, created_at timestamptz not null default now(), unique (org_id, name))
 $s0027$;
-  execute $s0028$create table if not exists public.crm_reports291 (
+      if ax_done < 27 then ax_done := 27; end if;
+    end if;
+  end if;
+  -- step 28 of 173
+  if not ax_stop and (ax_done < 28) then
+    if ax_done < 28 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0028$create table if not exists public.crm_reports291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, name text not null check (length(btrim(name)) between 1 and 80), def jsonb not null, monday_to text[] not null default '{}' check (cardinality(monday_to) <= 20), tz text not null default 'UTC', last_week text, owner text not null,
   created_at timestamptz not null default now(), unique (org_id, name))
 $s0028$;
-  execute $s0029$create table if not exists public.crm_score_rules291 (id uuid primary key default gen_random_uuid(), org_id uuid not null, field text not null, op text not null, val text not null check (length(val) <= 200), points int not null check (points between -100 and 100), unique (org_id, field, op, val))
+      if ax_done < 28 then ax_done := 28; end if;
+    end if;
+  end if;
+  -- step 29 of 173
+  if not ax_stop and (ax_done < 29) then
+    if ax_done < 29 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0029$create table if not exists public.crm_score_rules291 (id uuid primary key default gen_random_uuid(), org_id uuid not null, field text not null, op text not null, val text not null check (length(val) <= 200), points int not null check (points between -100 and 100), unique (org_id, field, op, val))
 $s0029$;
-  execute $s0030$create table if not exists public.crm_looks291 (org_id uuid not null, who text not null, kind text not null check (kind in ('contact', 'deal', 'quote', 'invoice', 'ticket', 'sealed')), ref text not null, slot bigint not null, at timestamptz not null default now(), primary key (org_id, kind, ref, who, slot))
+      if ax_done < 29 then ax_done := 29; end if;
+    end if;
+  end if;
+  -- step 30 of 173
+  if not ax_stop and (ax_done < 30) then
+    if ax_done < 30 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0030$create table if not exists public.crm_looks291 (org_id uuid not null, who text not null, kind text not null check (kind in ('contact', 'deal', 'quote', 'invoice', 'ticket', 'sealed')), ref text not null, slot bigint not null, at timestamptz not null default now(), primary key (org_id, kind, ref, who, slot))
 $s0030$;
-  execute $s0031$create table if not exists public.crm_inbox291 (org_id uuid not null, address text not null, group_id uuid references public.crm_groups291 (id) on delete set null, primary key (org_id, address))
+      if ax_done < 30 then ax_done := 30; end if;
+    end if;
+  end if;
+  -- step 31 of 173
+  if not ax_stop and (ax_done < 31) then
+    if ax_done < 31 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0031$create table if not exists public.crm_inbox291 (org_id uuid not null, address text not null, group_id uuid references public.crm_groups291 (id) on delete set null, primary key (org_id, address))
 $s0031$;
-  execute $s0032$create table if not exists public.crm_inbox_owners291 (org_id uuid not null, thread_id uuid not null, owner text not null, given_by text not null, at timestamptz not null default now(), version int not null default 1, primary key (org_id, thread_id))
+      if ax_done < 31 then ax_done := 31; end if;
+    end if;
+  end if;
+  -- step 32 of 173
+  if not ax_stop and (ax_done < 32) then
+    if ax_done < 32 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0032$create table if not exists public.crm_inbox_owners291 (org_id uuid not null, thread_id uuid not null, owner text not null, given_by text not null, at timestamptz not null default now(), version int not null default 1, primary key (org_id, thread_id))
 $s0032$;
-  execute $s0033$create table if not exists public.crm_outbox291 (
+      if ax_done < 32 then ax_done := 32; end if;
+    end if;
+  end if;
+  -- step 33 of 173
+  if not ax_stop and (ax_done < 33) then
+    if ax_done < 33 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0033$create table if not exists public.crm_outbox291 (
   id uuid primary key default gen_random_uuid(), org_id uuid not null, kind text not null check (kind in ('sequence', 'campaign', 'quote', 'invoice', 'report', 'rule', 'portal', 'ticket', 'form')), sender text not null, rcpt text not null, subject text not null, body text not null, link text, stop_token text,
   ref uuid, once_key text not null, state text not null default 'queued' check (state in ('queued', 'sending', 'sent', 'failed', 'dropped')), tries int not null default 0, next_at timestamptz not null default now(), lease_until timestamptz, last_error text, sent_at timestamptz,
   created_at timestamptz not null default now(), unique (org_id, once_key))
 $s0033$;
-  execute $s0034$create table if not exists public.crm_counters291 (org_id uuid not null, kind text not null, last bigint not null default 0, primary key (org_id, kind))
+      if ax_done < 33 then ax_done := 33; end if;
+    end if;
+  end if;
+  -- step 34 of 173
+  if not ax_stop and (ax_done < 34) then
+    if ax_done < 34 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0034$create table if not exists public.crm_counters291 (org_id uuid not null, kind text not null, last bigint not null default 0, primary key (org_id, kind))
 $s0034$;
-  execute $s0035$create index if not exists crm_notes_mail291 on public.crm_notes291 (org_id, email, written_at desc)
+      if ax_done < 34 then ax_done := 34; end if;
+    end if;
+  end if;
+  -- step 35 of 173
+  if not ax_stop and (ax_done < 35) then
+    if ax_done < 35 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0035$create index if not exists crm_notes_mail291 on public.crm_notes291 (org_id, email, written_at desc)
 $s0035$;
-  execute $s0036$create index if not exists crm_calls_mail291 on public.crm_calls291 (org_id, email, called_at desc)
+      if ax_done < 35 then ax_done := 35; end if;
+    end if;
+  end if;
+  -- step 36 of 173
+  if not ax_stop and (ax_done < 36) then
+    if ax_done < 36 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0036$create index if not exists crm_calls_mail291 on public.crm_calls291 (org_id, email, called_at desc)
 $s0036$;
-  execute $s0037$create index if not exists crm_quotes_mail291 on public.crm_quotes291 (org_id, email, created_at desc)
+      if ax_done < 36 then ax_done := 36; end if;
+    end if;
+  end if;
+  -- step 37 of 173
+  if not ax_stop and (ax_done < 37) then
+    if ax_done < 37 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0037$create index if not exists crm_quotes_mail291 on public.crm_quotes291 (org_id, email, created_at desc)
 $s0037$;
-  execute $s0038$create index if not exists crm_invoices_mail291 on public.crm_invoices291 (org_id, email, created_at desc)
+      if ax_done < 37 then ax_done := 37; end if;
+    end if;
+  end if;
+  -- step 38 of 173
+  if not ax_stop and (ax_done < 38) then
+    if ax_done < 38 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0038$create index if not exists crm_invoices_mail291 on public.crm_invoices291 (org_id, email, created_at desc)
 $s0038$;
-  execute $s0039$create index if not exists crm_tickets_mail291 on public.crm_tickets291 (org_id, email, opened_at desc)
+      if ax_done < 38 then ax_done := 38; end if;
+    end if;
+  end if;
+  -- step 39 of 173
+  if not ax_stop and (ax_done < 39) then
+    if ax_done < 39 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0039$create index if not exists crm_tickets_mail291 on public.crm_tickets291 (org_id, email, opened_at desc)
 $s0039$;
-  execute $s0040$create index if not exists crm_out_due291 on public.crm_outbox291 (next_at) where state in ('queued', 'sending')
+      if ax_done < 39 then ax_done := 39; end if;
+    end if;
+  end if;
+  -- step 40 of 173
+  if not ax_stop and (ax_done < 40) then
+    if ax_done < 40 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0040$create index if not exists crm_out_due291 on public.crm_outbox291 (next_at) where state in ('queued', 'sending')
 $s0040$;
-  execute $s0041$create index if not exists crm_seq_due291 on public.crm_sequence_people291 (next_at) where state = 'running'
+      if ax_done < 40 then ax_done := 40; end if;
+    end if;
+  end if;
+  -- step 41 of 173
+  if not ax_stop and (ax_done < 41) then
+    if ax_done < 41 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0041$create index if not exists crm_seq_due291 on public.crm_sequence_people291 (next_at) where state = 'running'
 $s0041$;
-  execute $s0042$create index if not exists crm_visits_mail291 on public.crm_visits291 (org_id, email, at desc)
+      if ax_done < 41 then ax_done := 41; end if;
+    end if;
+  end if;
+  -- step 42 of 173
+  if not ax_stop and (ax_done < 42) then
+    if ax_done < 42 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0042$create index if not exists crm_visits_mail291 on public.crm_visits291 (org_id, email, at desc)
 $s0042$;
-  execute $s0043$-- 2) WALLS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 42 then ax_done := 42; end if;
+    end if;
+  end if;
+  -- step 43 of 173
+  if not ax_stop and (ax_done < 43) then
+    if ax_done < 43 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0043$-- 2) WALLS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_log_text291(l public.crm_sales_log291) returns text language sql immutable set search_path = pg_catalog, public as $$
   select concat_ws('|', l.org_id, l.seq, l.kind, l.actor, coalesce(l.target, ''), l.detail::text, to_char(l.at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')) $$
 $s0043$;
-  execute $s0044$create or replace function public.crm_log_wall291() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+      if ax_done < 43 then ax_done := 43; end if;
+    end if;
+  end if;
+  -- step 44 of 173
+  if not ax_stop and (ax_done < 44) then
+    if ax_done < 44 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0044$create or replace function public.crm_log_wall291() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 declare p record;
 begin
   if tg_op <> 'INSERT' then raise exception 'E291: the sales record only grows (% refused)', tg_op using errcode = '42501'; end if;
@@ -221,7 +561,14 @@ begin
   return new;
 end $$
 $s0044$;
-  execute $s0045$-- a signed quote and a paid or void invoice are finished: nothing in them changes any more, also not by a direct statement
+      if ax_done < 44 then ax_done := 44; end if;
+    end if;
+  end if;
+  -- step 45 of 173
+  if not ax_stop and (ax_done < 45) then
+    if ax_done < 45 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0045$-- a signed quote and a paid or void invoice are finished: nothing in them changes any more, also not by a direct statement
 create or replace function public.crm_final_wall291() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin
   if tg_op = 'DELETE' then
@@ -237,18 +584,46 @@ begin
   return new;
 end $$
 $s0045$;
-  execute $s0046$create or replace function public.crm_grow_wall291() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+      if ax_done < 45 then ax_done := 45; end if;
+    end if;
+  end if;
+  -- step 46 of 173
+  if not ax_stop and (ax_done < 46) then
+    if ax_done < 46 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0046$create or replace function public.crm_grow_wall291() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin raise exception 'E291: % only grows (% refused)', tg_table_name, tg_op using errcode = '42501'; end $$
 $s0046$;
-  execute $s0047$create or replace function public.crm_empty_wall291() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+      if ax_done < 46 then ax_done := 46; end if;
+    end if;
+  end if;
+  -- step 47 of 173
+  if not ax_stop and (ax_done < 47) then
+    if ax_done < 47 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0047$create or replace function public.crm_empty_wall291() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin raise exception 'E291: % is never emptied', tg_table_name using errcode = '42501'; end $$
 $s0047$;
-  execute $s0048$create or replace function public.crm_tables291() returns text[] language sql immutable set search_path = pg_catalog as $$
+      if ax_done < 47 then ax_done := 47; end if;
+    end if;
+  end if;
+  -- step 48 of 173
+  if not ax_stop and (ax_done < 48) then
+    if ax_done < 48 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0048$create or replace function public.crm_tables291() returns text[] language sql immutable set search_path = pg_catalog as $$
   select array['crm_sales_log291', 'crm_notes291', 'crm_calls291', 'crm_groups291', 'crm_sla_rules291', 'crm_alerts291', 'crm_rules291', 'crm_rule_runs291', 'crm_sequences291', 'crm_sequence_people291', 'crm_consents291', 'crm_visits291', 'crm_company_details291',
     'crm_segments291', 'crm_templates291', 'crm_quotes291', 'crm_invoices291', 'crm_payments291', 'crm_portal291', 'crm_documents291', 'crm_tickets291', 'crm_ticket_lines291', 'crm_campaigns291', 'crm_reports291', 'crm_score_rules291', 'crm_looks291', 'crm_inbox291',
     'crm_inbox_owners291', 'crm_outbox291', 'crm_counters291'] $$
 $s0048$;
-  execute $s0049$do $w$
+      if ax_done < 48 then ax_done := 48; end if;
+    end if;
+  end if;
+  -- step 49 of 173
+  if not ax_stop and (ax_done < 49) then
+    if ax_done < 49 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0049$do $w$
 declare t text; k record;
 begin
   -- only what is not there yet: every statement here wakes every older guard of the database, so a second run makes none
@@ -274,7 +649,14 @@ begin
   end loop;
 end $w$
 $s0049$;
-  execute $s0050$-- 3) WHO MAY, AND THE RECORD ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 49 then ax_done := 49; end if;
+    end if;
+  end if;
+  -- step 50 of 173
+  if not ax_stop and (ax_done < 50) then
+    if ax_done < 50 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0050$-- 3) WHO MAY, AND THE RECORD ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- a company has a feature when its package reaches the lowest package of that feature and the backend of it stands (step 1 or later); read from E290 at every call
 create or replace function public.crm_may291(p_org uuid, p_feat text) returns boolean language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare pl text;
@@ -284,7 +666,14 @@ begin
 exception when others then return false;
 end $$
 $s0050$;
-  execute $s0051$create or replace function public.crm_cap291(p_org uuid, p_key text) returns bigint language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 50 then ax_done := 50; end if;
+    end if;
+  end if;
+  -- step 51 of 173
+  if not ax_stop and (ax_done < 51) then
+    if ax_done < 51 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0051$create or replace function public.crm_cap291(p_org uuid, p_key text) returns bigint language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare pl text; r record;
 begin
   select x.plan into pl from public.package_seat_plan238(p_org) x;
@@ -294,12 +683,33 @@ begin
 exception when others then return 0;
 end $$
 $s0051$;
-  execute $s0052$create or replace function public.crm_no291(p text) returns jsonb language sql immutable set search_path = pg_catalog as $$ select jsonb_build_object('ok', false, 'error', p) $$
+      if ax_done < 51 then ax_done := 51; end if;
+    end if;
+  end if;
+  -- step 52 of 173
+  if not ax_stop and (ax_done < 52) then
+    if ax_done < 52 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0052$create or replace function public.crm_no291(p text) returns jsonb language sql immutable set search_path = pg_catalog as $$ select jsonb_build_object('ok', false, 'error', p) $$
 $s0052$;
-  execute $s0053$create or replace function public.crm_mail291(p text) returns text language sql immutable set search_path = pg_catalog as $$
+      if ax_done < 52 then ax_done := 52; end if;
+    end if;
+  end if;
+  -- step 53 of 173
+  if not ax_stop and (ax_done < 53) then
+    if ax_done < 53 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0053$create or replace function public.crm_mail291(p text) returns text language sql immutable set search_path = pg_catalog as $$
   select case when lower(btrim(p)) ~ '^[a-z0-9._%+''-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$' and length(btrim(p)) <= 254 then lower(btrim(p)) end $$
 $s0053$;
-  execute $s0054$-- the caller: his company, his address, manager or not; a viewer only reads
+      if ax_done < 53 then ax_done := 53; end if;
+    end if;
+  end if;
+  -- step 54 of 173
+  if not ax_stop and (ax_done < 54) then
+    if ax_done < 54 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0054$-- the caller: his company, his address, manager or not; a viewer only reads
 create or replace function public.crm_in291(p_user uuid, p_feat text, p_write boolean default false) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_ctx236(p_user);
 begin
@@ -309,7 +719,14 @@ begin
   return c || jsonb_build_object('manager', c ->> 'role' in ('owner', 'admin'));
 end $$
 $s0054$;
-  execute $s0055$create or replace function public.crm_log291(p_org uuid, p_kind text, p_actor text, p_target text, p_detail jsonb default '{}') returns bigint language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 54 then ax_done := 54; end if;
+    end if;
+  end if;
+  -- step 55 of 173
+  if not ax_stop and (ax_done < 55) then
+    if ax_done < 55 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0055$create or replace function public.crm_log291(p_org uuid, p_kind text, p_actor text, p_target text, p_detail jsonb default '{}') returns bigint language plpgsql security definer set search_path = pg_catalog, public as $$
 declare p record; l public.crm_sales_log291;
 begin
   perform pg_advisory_xact_lock(hashtextextended('crm_sales_log291:' || p_org::text, 0));
@@ -320,7 +737,14 @@ begin
   insert into public.crm_sales_log291 select l.*; return l.seq;
 end $$
 $s0055$;
-  execute $s0056$create or replace function public.crm_verify291(p_org uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 55 then ax_done := 55; end if;
+    end if;
+  end if;
+  -- step 56 of 173
+  if not ax_stop and (ax_done < 56) then
+    if ax_done < 56 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0056$create or replace function public.crm_verify291(p_org uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare l public.crm_sales_log291; a text := repeat('0', 64); b text := repeat('0', 128); n bigint := 0;
 begin
   for l in select * from public.crm_sales_log291 where org_id = p_org order by seq loop
@@ -332,28 +756,84 @@ begin
   return jsonb_build_object('ok', true, 'lines', n, 'h256', a, 'h512', b);
 end $$
 $s0056$;
-  execute $s0057$create or replace function public.crm_managers291(p_org uuid) returns setof text language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 56 then ax_done := 56; end if;
+    end if;
+  end if;
+  -- step 57 of 173
+  if not ax_stop and (ax_done < 57) then
+    if ax_done < 57 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0057$create or replace function public.crm_managers291(p_org uuid) returns setof text language sql stable security definer set search_path = pg_catalog, public as $$
   select distinct lower(m.email) from public.org_members m where m.org_id = p_org and m.role in ('owner', 'admin') and coalesce(m.status, 'active') = 'active' and coalesce(m.email, '') <> '' $$
 $s0057$;
-  execute $s0058$create or replace function public.crm_member291(p_org uuid, p_email text) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 57 then ax_done := 57; end if;
+    end if;
+  end if;
+  -- step 58 of 173
+  if not ax_stop and (ax_done < 58) then
+    if ax_done < 58 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0058$create or replace function public.crm_member291(p_org uuid, p_email text) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
   select exists (select 1 from public.org_members m where m.org_id = p_org and lower(m.email) = lower(btrim(p_email)) and coalesce(m.status, 'active') = 'active') $$
 $s0058$;
-  execute $s0059$create or replace function public.crm_tell291(p_org uuid, p_person text, p_kind text, p_words text, p_ref text, p_once text) returns void language sql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 58 then ax_done := 58; end if;
+    end if;
+  end if;
+  -- step 59 of 173
+  if not ax_stop and (ax_done < 59) then
+    if ax_done < 59 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0059$create or replace function public.crm_tell291(p_org uuid, p_person text, p_kind text, p_words text, p_ref text, p_once text) returns void language sql security definer set search_path = pg_catalog, public as $$
   insert into public.crm_alerts291 (org_id, person, kind, words, ref, once_key) values (p_org, lower(p_person), p_kind, left(p_words, 400), p_ref, p_once) on conflict do nothing $$
 $s0059$;
-  execute $s0060$create or replace function public.crm_next_no291(p_org uuid, p_kind text) returns bigint language sql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 59 then ax_done := 59; end if;
+    end if;
+  end if;
+  -- step 60 of 173
+  if not ax_stop and (ax_done < 60) then
+    if ax_done < 60 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0060$create or replace function public.crm_next_no291(p_org uuid, p_kind text) returns bigint language sql security definer set search_path = pg_catalog, public as $$
   insert into public.crm_counters291 as c (org_id, kind, last) values (p_org, p_kind, 1) on conflict (org_id, kind) do update set last = c.last + 1 returning last $$
 $s0060$;
-  execute $s0061$create or replace function public.crm_look291(p_org uuid, p_who text, p_kind text, p_ref text) returns void language sql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 60 then ax_done := 60; end if;
+    end if;
+  end if;
+  -- step 61 of 173
+  if not ax_stop and (ax_done < 61) then
+    if ax_done < 61 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0061$create or replace function public.crm_look291(p_org uuid, p_who text, p_kind text, p_ref text) returns void language sql security definer set search_path = pg_catalog, public as $$
   insert into public.crm_looks291 (org_id, who, kind, ref, slot) values (p_org, p_who, p_kind, p_ref, (extract(epoch from now()) / 600)::bigint) on conflict do nothing $$
 $s0061$;
-  execute $s0062$create or replace function public.crm_date291(p text) returns date language plpgsql immutable set search_path = pg_catalog as $$
+      if ax_done < 61 then ax_done := 61; end if;
+    end if;
+  end if;
+  -- step 62 of 173
+  if not ax_stop and (ax_done < 62) then
+    if ax_done < 62 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0062$create or replace function public.crm_date291(p text) returns date language plpgsql immutable set search_path = pg_catalog as $$
 begin if p !~ '^\d{4}-\d{2}-\d{2}$' then return null; end if; return p::date; exception when others then return null; end $$
 $s0062$;
-  execute $s0063$create or replace function public.crm_uuid291(p text) returns uuid language sql immutable set search_path = pg_catalog as $$
+      if ax_done < 62 then ax_done := 62; end if;
+    end if;
+  end if;
+  -- step 63 of 173
+  if not ax_stop and (ax_done < 63) then
+    if ax_done < 63 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0063$create or replace function public.crm_uuid291(p text) returns uuid language sql immutable set search_path = pg_catalog as $$
   select case when p ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then p::uuid end $$
 $s0063$;
-  execute $s0064$-- 4) ROW 25: WHO LOOKED (managers see who opened a contact, a deal, a quote, an invoice or a case) ------------------------------------------------------------------------------------------------------------
+      if ax_done < 63 then ax_done := 63; end if;
+    end if;
+  end if;
+  -- step 64 of 173
+  if not ax_stop and (ax_done < 64) then
+    if ax_done < 64 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0064$-- 4) ROW 25: WHO LOOKED (managers see who opened a contact, a deal, a quote, an invoice or a case) ------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_looks_of291(p_user uuid, p_kind text, p_ref text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.user_roles_admin_manager_team_member');
 begin
@@ -363,7 +843,14 @@ begin
     (select * from public.crm_looks291 where org_id = (c ->> 'org_id')::uuid and (p_kind is null or kind = p_kind) and (p_ref is null or ref = p_ref) order by at desc limit 200) x));
 end $$
 $s0064$;
-  execute $s0065$-- 5) ROWS 14 AND 16: NOTES, MENTIONS, AND NOTES WRITTEN WITHOUT INTERNET (the device gives each note its own id, so a note that is sent twice is kept once) ----------------------------------------------------
+      if ax_done < 64 then ax_done := 64; end if;
+    end if;
+  end if;
+  -- step 65 of 173
+  if not ax_stop and (ax_done < 65) then
+    if ax_done < 65 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0065$-- 5) ROWS 14 AND 16: NOTES, MENTIONS, AND NOTES WRITTEN WITHOUT INTERNET (the device gives each note its own id, so a note that is sent twice is kept once) ----------------------------------------------------
 create or replace function public.crm_note_add291(p_user uuid, p_note jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.notes_and_attachments_on_any_contact_or', true); org uuid; me text; em text := public.crm_mail291(p_note ->> 'email'); d uuid := public.crm_uuid291(p_note ->> 'deal_id'); who text[]; w timestamptz; nid uuid; x text; cid text := p_note ->> 'client_id';
 begin
@@ -388,7 +875,14 @@ begin
   return jsonb_build_object('ok', true, 'id', nid, 'told', to_jsonb(who));
 end $$
 $s0065$;
-  execute $s0066$create or replace function public.crm_notes_sync291(p_user uuid, p_notes jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 65 then ax_done := 65; end if;
+    end if;
+  end if;
+  -- step 66 of 173
+  if not ax_stop and (ax_done < 66) then
+    if ax_done < 66 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0066$create or replace function public.crm_notes_sync291(p_user uuid, p_notes jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare x jsonb; o jsonb := '[]';
 begin
   if jsonb_typeof(p_notes) is distinct from 'array' or jsonb_array_length(p_notes) not between 1 and 100 then return public.crm_no291('between_1_and_100_notes'); end if;
@@ -396,7 +890,14 @@ begin
   return jsonb_build_object('ok', true, 'notes', o);
 end $$
 $s0066$;
-  execute $s0067$create or replace function public.crm_notes_list291(p_user uuid, p_email text, p_deal uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 66 then ax_done := 66; end if;
+    end if;
+  end if;
+  -- step 67 of 173
+  if not ax_stop and (ax_done < 67) then
+    if ax_done < 67 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0067$create or replace function public.crm_notes_list291(p_user uuid, p_email text, p_deal uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.notes_and_attachments_on_any_contact_or');
 begin
   if not (c ->> 'ok')::boolean then return c; end if;
@@ -404,7 +905,14 @@ begin
     (select * from public.crm_notes291 where org_id = (c ->> 'org_id')::uuid and (p_email is null or email = public.crm_mail291(p_email)) and (p_deal is null or deal_id = p_deal) order by written_at desc limit 200) n));
 end $$
 $s0067$;
-  execute $s0068$-- 6) ROW 15: THE CALL LOG ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 67 then ax_done := 67; end if;
+    end if;
+  end if;
+  -- step 68 of 173
+  if not ax_stop and (ax_done < 68) then
+    if ax_done < 68 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0068$-- 6) ROW 15: THE CALL LOG ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_call_log291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.call_logging_with_outcome_tracking', true); org uuid; me text; em text := public.crm_mail291(p ->> 'email'); d uuid := public.crm_uuid291(p ->> 'deal_id'); w timestamptz; cid uuid; m int;
 begin
@@ -424,7 +932,14 @@ begin
   return jsonb_build_object('ok', true, 'id', cid);
 end $$
 $s0068$;
-  execute $s0069$create or replace function public.crm_calls_list291(p_user uuid, p_email text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 68 then ax_done := 68; end if;
+    end if;
+  end if;
+  -- step 69 of 173
+  if not ax_stop and (ax_done < 69) then
+    if ax_done < 69 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0069$create or replace function public.crm_calls_list291(p_user uuid, p_email text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.call_logging_with_outcome_tracking');
 begin
   if not (c ->> 'ok')::boolean then return c; end if;
@@ -432,10 +947,24 @@ begin
     (select * from public.crm_calls291 where org_id = (c ->> 'org_id')::uuid and (p_email is null or email = public.crm_mail291(p_email)) order by called_at desc limit 200) x));
 end $$
 $s0069$;
-  execute $s0070$-- 7) ROW 1: ONE TIMELINE OF A PERSON, WITH A FILTER (a mail shows its subject, never its text) ---------------------------------------------------------------------------------------------------------------------
+      if ax_done < 69 then ax_done := 69; end if;
+    end if;
+  end if;
+  -- step 70 of 173
+  if not ax_stop and (ax_done < 70) then
+    if ax_done < 70 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0070$-- 7) ROW 1: ONE TIMELINE OF A PERSON, WITH A FILTER (a mail shows its subject, never its text) ---------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_timeline_kinds291() returns text[] language sql immutable set search_path = pg_catalog as $$ select array['mail', 'note', 'call', 'quote', 'invoice', 'ticket', 'deal'] $$
 $s0070$;
-  execute $s0071$create or replace function public.crm_timeline291(p_user uuid, p_email text, p_kinds text[], p_before timestamptz, p_limit int) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 70 then ax_done := 70; end if;
+    end if;
+  end if;
+  -- step 71 of 173
+  if not ax_stop and (ax_done < 71) then
+    if ax_done < 71 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0071$create or replace function public.crm_timeline291(p_user uuid, p_email text, p_kinds text[], p_before timestamptz, p_limit int) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.360_contact_timeline_every_email_note_and'); org uuid; em text := public.crm_mail291(p_email); k text[] := coalesce(nullif(p_kinds, '{}'), public.crm_timeline_kinds291()); b timestamptz := coalesce(p_before, 'infinity'); n int := least(greatest(coalesce(p_limit, 50), 1), 200); r jsonb;
 begin
   if not (c ->> 'ok')::boolean then return c; end if;
@@ -457,7 +986,14 @@ begin
   return jsonb_build_object('ok', true, 'email', em, 'kinds', to_jsonb(public.crm_timeline_kinds291()), 'timeline', r);
 end $$
 $s0071$;
-  execute $s0072$-- 8) ROW 8: A LEAD FROM A MAIL (the sender of the thread becomes a lead once; the text of the mail is not read) ----------------------------------------------------------------------------------------------------
+      if ax_done < 71 then ax_done := 71; end if;
+    end if;
+  end if;
+  -- step 72 of 173
+  if not ax_stop and (ax_done < 72) then
+    if ax_done < 72 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0072$-- 8) ROW 8: A LEAD FROM A MAIL (the sender of the thread becomes a lead once; the text of the mail is not read) ----------------------------------------------------------------------------------------------------
 create or replace function public.crm_lead_from_mail291(p_user uuid, p_thread uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.email_to_lead_conversion_every_inbound_email', true); org uuid; t record; em text; lid uuid;
 begin
@@ -475,7 +1011,14 @@ begin
   return jsonb_build_object('ok', true, 'id', lid);
 end $$
 $s0072$;
-  execute $s0073$-- 9) THE PEOPLE OF A COMPANY AS ONE LIST: used by segments, campaigns, scoring and tidiness -------------------------------------------------------------------------------------------------------------------
+      if ax_done < 72 then ax_done := 72; end if;
+    end if;
+  end if;
+  -- step 73 of 173
+  if not ax_stop and (ax_done < 73) then
+    if ax_done < 73 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0073$-- 9) THE PEOPLE OF A COMPANY AS ONE LIST: used by segments, campaigns, scoring and tidiness -------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_people291(p_org uuid) returns table (email text, name text, company text, source text, score numeric, stage text, value numeric, last_days int, owner text, tags text[], custom jsonb) language sql stable security definer set search_path = pg_catalog, public as $$
   with a as (select lower(primary_address) em from public.contacts where org_id = p_org union select lower(l.email) from public.crm_leads l where org_id = p_org union select lower(contact_email) from public.crm_deals where org_id = p_org and coalesce(contact_email, '') <> '')
   select a.em, coalesce(ct.display_name, l.display_name), coalesce(l.company, d.company, ct.company_domain), l.source, l.score, d.stage, d.value,
@@ -486,11 +1029,25 @@ create or replace function public.crm_people291(p_org uuid) returns table (email
          left join lateral (select * from public.crm_deals x where x.org_id = p_org and lower(x.contact_email) = a.em order by x.updated_at desc limit 1) d on true
   where public.crm_mail291(a.em) is not null $$
 $s0073$;
-  execute $s0074$create or replace function public.crm_test_ok291(p jsonb) returns boolean language sql immutable set search_path = pg_catalog as $$
+      if ax_done < 73 then ax_done := 73; end if;
+    end if;
+  end if;
+  -- step 74 of 173
+  if not ax_stop and (ax_done < 74) then
+    if ax_done < 74 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0074$create or replace function public.crm_test_ok291(p jsonb) returns boolean language sql immutable set search_path = pg_catalog as $$
   select jsonb_typeof(p) = 'object' and coalesce(p ->> 'field', '') ~ '^(name|company|source|stage|owner|tag|score|value|last_days|domain|custom\.[a-z][a-z0-9_]{0,29})$' and coalesce(p ->> 'op', '') in ('is', 'is_not', 'has', 'at_least', 'at_most', 'empty') and length(coalesce(p ->> 'value', '')) <= 200
     and (p ->> 'op' not in ('at_least', 'at_most') or coalesce(p ->> 'value', '') ~ '^-?\d{1,12}(\.\d{1,4})?$') and (p ->> 'op' <> 'has' or length(btrim(coalesce(p ->> 'value', ''))) > 0) $$
 $s0074$;
-  execute $s0075$create or replace function public.crm_test291(r jsonb, p jsonb) returns boolean language plpgsql immutable set search_path = pg_catalog as $$
+      if ax_done < 74 then ax_done := 74; end if;
+    end if;
+  end if;
+  -- step 75 of 173
+  if not ax_stop and (ax_done < 75) then
+    if ax_done < 75 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0075$create or replace function public.crm_test291(r jsonb, p jsonb) returns boolean language plpgsql immutable set search_path = pg_catalog as $$
 declare f text := p ->> 'field'; o text := p ->> 'op'; v text := lower(btrim(coalesce(p ->> 'value', ''))); h text; num numeric;
 begin
   if f = 'tag' then
@@ -507,21 +1064,49 @@ begin
   return case o when 'is' then h = v when 'is_not' then h <> v else position(v in h) > 0 end;
 end $$
 $s0075$;
-  execute $s0076$-- 10) ROW 11: SMART SEGMENTS (a rule, not a list: a person enters and leaves by himself) ----------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 75 then ax_done := 75; end if;
+    end if;
+  end if;
+  -- step 76 of 173
+  if not ax_stop and (ax_done < 76) then
+    if ax_done < 76 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0076$-- 10) ROW 11: SMART SEGMENTS (a rule, not a list: a person enters and leaves by himself) ----------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_rule_ok291(p jsonb) returns boolean language sql immutable set search_path = pg_catalog, public as $$
   select jsonb_typeof(p) = 'object' and coalesce(p ->> 'match', 'all') in ('all', 'any') and jsonb_typeof(p -> 'tests') = 'array' and jsonb_array_length(p -> 'tests') between 1 and 10 and (select bool_and(public.crm_test_ok291(t)) from jsonb_array_elements(p -> 'tests') t) $$
 $s0076$;
-  execute $s0077$create or replace function public.crm_segment_emails291(p_org uuid, p_rule jsonb) returns setof text language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 76 then ax_done := 76; end if;
+    end if;
+  end if;
+  -- step 77 of 173
+  if not ax_stop and (ax_done < 77) then
+    if ax_done < 77 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0077$create or replace function public.crm_segment_emails291(p_org uuid, p_rule jsonb) returns setof text language sql stable security definer set search_path = pg_catalog, public as $$
   select x.email from public.crm_people291(p_org) x where case coalesce(p_rule ->> 'match', 'all') when 'any' then (select bool_or(public.crm_test291(to_jsonb(x), t)) from jsonb_array_elements(p_rule -> 'tests') t) else (select bool_and(public.crm_test291(to_jsonb(x), t)) from jsonb_array_elements(p_rule -> 'tests') t) end $$
 $s0077$;
-  execute $s0078$create or replace function public.crm_segments_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 77 then ax_done := 77; end if;
+    end if;
+  end if;
+  -- step 78 of 173
+  if not ax_stop and (ax_done < 78) then
+    if ax_done < 78 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0078$create or replace function public.crm_segments_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.smart_segments_auto_updating_contact_lists_by'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
   return jsonb_build_object('ok', true, 'segments', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'rule', s.rule, 'people', (select count(*) from public.crm_segment_emails291(org, s.rule))) order by s.name), '[]') from public.crm_segments291 s where s.org_id = org));
 end $$
 $s0078$;
-  execute $s0079$create or replace function public.crm_segment_save291(p_user uuid, p_id uuid, p_name text, p_rule jsonb, p_delete boolean default false) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 78 then ax_done := 78; end if;
+    end if;
+  end if;
+  -- step 79 of 173
+  if not ax_stop and (ax_done < 79) then
+    if ax_done < 79 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0079$create or replace function public.crm_segment_save291(p_user uuid, p_id uuid, p_name text, p_rule jsonb, p_delete boolean default false) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.smart_segments_auto_updating_contact_lists_by', true); org uuid; sid uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -537,7 +1122,14 @@ begin
 exception when unique_violation then return public.crm_no291('name_is_used');
 end $$
 $s0079$;
-  execute $s0080$create or replace function public.crm_segment_people291(p_user uuid, p_id uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 79 then ax_done := 79; end if;
+    end if;
+  end if;
+  -- step 80 of 173
+  if not ax_stop and (ax_done < 80) then
+    if ax_done < 80 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0080$create or replace function public.crm_segment_people291(p_user uuid, p_id uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.smart_segments_auto_updating_contact_lists_by'); org uuid; r jsonb;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -545,7 +1137,14 @@ begin
   return jsonb_build_object('ok', true, 'people', (select coalesce(jsonb_agg(jsonb_build_object('email', p.email, 'name', p.name, 'company', p.company) order by p.email), '[]') from public.crm_people291(org) p where p.email in (select public.crm_segment_emails291(org, r))));
 end $$
 $s0080$;
-  execute $s0081$-- 11) ROW 9: HOW TIDY THE RECORDS ARE, 0 TO 100, WITH THE REASON OF EVERY LOST POINT -------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 80 then ax_done := 80; end if;
+    end if;
+  end if;
+  -- step 81 of 173
+  if not ax_stop and (ax_done < 81) then
+    if ax_done < 81 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0081$-- 11) ROW 9: HOW TIDY THE RECORDS ARE, 0 TO 100, WITH THE REASON OF EVERY LOST POINT -------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_hygiene291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.duplicate_detection_on_import'); org uuid; n int; a int; b int; o int; s int; d int;
 begin
@@ -557,7 +1156,14 @@ begin
     'why', jsonb_build_array(jsonb_build_object('what', 'no name', 'people', a), jsonb_build_object('what', 'no company', 'people', b), jsonb_build_object('what', 'no owner', 'people', o), jsonb_build_object('what', 'no contact for 180 days', 'people', s), jsonb_build_object('what', 'written twice', 'people', d)));
 end $$
 $s0081$;
-  execute $s0082$-- 12) ROW 10: DETAILS OF A COMPANY FROM ITS OWN WEBSITE (the engine reads the page; only the domain of a known contact is allowed) ----------------------------------------------------------------------------------
+      if ax_done < 81 then ax_done := 81; end if;
+    end if;
+  end if;
+  -- step 82 of 173
+  if not ax_stop and (ax_done < 82) then
+    if ax_done < 82 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0082$-- 12) ROW 10: DETAILS OF A COMPANY FROM ITS OWN WEBSITE (the engine reads the page; only the domain of a known contact is allowed) ----------------------------------------------------------------------------------
 create or replace function public.crm_company_details291(p_user uuid, p_domain text, p_found jsonb default null) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.full_crm_with_unlimited_contacts_and_companies', p_found is not null); org uuid; d text := lower(btrim(coalesce(p_domain, ''))); r public.crm_company_details291;
 begin
@@ -573,7 +1179,14 @@ begin
   return jsonb_build_object('ok', true, 'domain', d, 'fresh', coalesce(r.read_at > now() - interval '30 days', false), 'details', case when r.domain is null then null else to_jsonb(r) - 'org_id' end);
 end $$
 $s0082$;
-  execute $s0083$-- 13) ROW 12: A FORM ANYWHERE (its address; the engine writes the snippet) -------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 82 then ax_done := 82; end if;
+    end if;
+  end if;
+  -- step 83 of 173
+  if not ax_stop and (ax_done < 83) then
+    if ax_done < 83 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0083$-- 13) ROW 12: A FORM ANYWHERE (its address; the engine writes the snippet) -------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_form_embed291(p_user uuid, p_form uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.lead_capture_web_forms_drag_and_drop'); f record;
 begin
@@ -583,7 +1196,14 @@ begin
   return jsonb_build_object('ok', true, 'slug', f.slug, 'name', f.name, 'active', f.active);
 end $$
 $s0083$;
-  execute $s0084$-- 14) ROW 4 AND 13: THE SHARED INBOX WITH ONE OWNER PER MAIL, AND TAKING TURNS -----------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 83 then ax_done := 83; end if;
+    end if;
+  end if;
+  -- step 84 of 173
+  if not ax_stop and (ax_done < 84) then
+    if ax_done < 84 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0084$-- 14) ROW 4 AND 13: THE SHARED INBOX WITH ONE OWNER PER MAIL, AND TAKING TURNS -----------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_group_next291(p_org uuid, p_group uuid) returns text language plpgsql security definer set search_path = pg_catalog, public as $$
 declare g record; p text[];
 begin
@@ -593,7 +1213,14 @@ begin
   return p[((g.turn - 1) % cardinality(p)) + 1];
 end $$
 $s0084$;
-  execute $s0085$-- the teams of a company with whose turn it is next; without this list no screen could show or pick a team
+      if ax_done < 84 then ax_done := 84; end if;
+    end if;
+  end if;
+  -- step 85 of 173
+  if not ax_stop and (ax_done < 85) then
+    if ax_done < 85 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0085$-- the teams of a company with whose turn it is next; without this list no screen could show or pick a team
 create or replace function public.crm_groups_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.round_robin_email_assignment_to_team_members');
 begin
@@ -601,7 +1228,14 @@ begin
   return jsonb_build_object('ok', true, 'groups', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'people', to_jsonb(people), 'next', on_[1 + (turn % greatest(cardinality(on_), 1))::int]) order by name), '[]') from (select g.*, array(select w.u from unnest(g.people) with ordinality w(u, i) where public.crm_member291(g.org_id, w.u) order by w.i) on_ from public.crm_groups291 g where g.org_id = (c ->> 'org_id')::uuid) q));
 end $$
 $s0085$;
-  execute $s0086$create or replace function public.crm_groups_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 85 then ax_done := 85; end if;
+    end if;
+  end if;
+  -- step 86 of 173
+  if not ax_stop and (ax_done < 86) then
+    if ax_done < 86 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0086$create or replace function public.crm_groups_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.round_robin_email_assignment_to_team_members', true); org uuid; pe text[]; gid uuid := public.crm_uuid291(p ->> 'id');
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -616,7 +1250,14 @@ begin
 exception when unique_violation then return public.crm_no291('name_is_used');
 end $$
 $s0086$;
-  execute $s0087$create or replace function public.crm_assign_next291(p_user uuid, p_group uuid, p_deal uuid, p_lead uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 86 then ax_done := 86; end if;
+    end if;
+  end if;
+  -- step 87 of 173
+  if not ax_stop and (ax_done < 87) then
+    if ax_done < 87 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0087$create or replace function public.crm_assign_next291(p_user uuid, p_group uuid, p_deal uuid, p_lead uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.round_robin_email_assignment_to_team_members', true); org uuid; w text; ttl text;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -630,7 +1271,14 @@ begin
   return jsonb_build_object('ok', true, 'owner', w);
 end $$
 $s0087$;
-  execute $s0088$create or replace function public.crm_inbox_list291(p_user uuid, p_address text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 87 then ax_done := 87; end if;
+    end if;
+  end if;
+  -- step 88 of 173
+  if not ax_stop and (ax_done < 88) then
+    if ax_done < 88 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0088$create or replace function public.crm_inbox_list291(p_user uuid, p_address text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.shared_team_inbox_assign_incoming_emails_like'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -639,7 +1287,14 @@ begin
        left join public.crm_inbox_owners291 o on o.org_id = org and o.thread_id = t.id where t.org_id = org and t.folder = 'inbox' and (p_address is null or i.address = lower(btrim(p_address))) order by t.last_message_at desc limit 200) x));
 end $$
 $s0088$;
-  execute $s0089$create or replace function public.crm_inbox_set291(p_user uuid, p_address text, p_group uuid, p_remove boolean default false) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 88 then ax_done := 88; end if;
+    end if;
+  end if;
+  -- step 89 of 173
+  if not ax_stop and (ax_done < 89) then
+    if ax_done < 89 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0089$create or replace function public.crm_inbox_set291(p_user uuid, p_address text, p_group uuid, p_remove boolean default false) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.shared_team_inbox_assign_incoming_emails_like', true); org uuid; a text := public.crm_mail291(p_address);
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -652,7 +1307,14 @@ begin
   perform public.crm_log291(org, 'inbox.shared', c ->> 'email', a, jsonb_build_object('group', p_group)); return '{"ok":true}';
 end $$
 $s0089$;
-  execute $s0090$create or replace function public.crm_inbox_assign291(p_user uuid, p_thread uuid, p_owner text, p_version int) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 89 then ax_done := 89; end if;
+    end if;
+  end if;
+  -- step 90 of 173
+  if not ax_stop and (ax_done < 90) then
+    if ax_done < 90 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0090$create or replace function public.crm_inbox_assign291(p_user uuid, p_thread uuid, p_owner text, p_version int) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.shared_team_inbox_assign_incoming_emails_like', true); org uuid; o public.crm_inbox_owners291; w text := lower(btrim(coalesce(p_owner, ''))); s text;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -666,7 +1328,14 @@ begin
   return jsonb_build_object('ok', true, 'owner', o.owner, 'version', o.version);
 end $$
 $s0090$;
-  execute $s0091$-- 15) ROW 4: WAITING TIMES (SLA) AND ALERTS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 90 then ax_done := 90; end if;
+    end if;
+  end if;
+  -- step 91 of 173
+  if not ax_stop and (ax_done < 91) then
+    if ax_done < 91 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0091$-- 15) ROW 4: WAITING TIMES (SLA) AND ALERTS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_sla_save291(p_user uuid, p_kind text, p_hours int, p_warn int) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.sla_timers_on_deals_and_tickets_breach', true); org uuid;
 begin
@@ -678,15 +1347,36 @@ begin
   insert into public.crm_sla_rules291 values (org, p_kind, p_hours, coalesce(p_warn, 0)) on conflict (org_id, kind) do update set hours = excluded.hours, warn_hours = excluded.warn_hours; return '{"ok":true}';
 end $$
 $s0091$;
-  execute $s0092$create or replace function public.crm_open_deals291(p_org uuid) returns table (id uuid, title text, owner text, stage text, value numeric, currency text, source text, email text, updated_at timestamptz, chance numeric) language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 91 then ax_done := 91; end if;
+    end if;
+  end if;
+  -- step 92 of 173
+  if not ax_stop and (ax_done < 92) then
+    if ax_done < 92 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0092$create or replace function public.crm_open_deals291(p_org uuid) returns table (id uuid, title text, owner text, stage text, value numeric, currency text, source text, email text, updated_at timestamptz, chance numeric) language sql stable security definer set search_path = pg_catalog, public as $$
   select d.id, d.title, d.owner, d.stage, d.value, d.currency, (select l.source from public.crm_leads l where l.org_id = p_org and lower(l.email) = lower(d.contact_email) limit 1), lower(d.contact_email), d.updated_at, coalesce(d.probability, s.probability, 0)
     from public.crm_deals d left join public.crm_pipeline_stages s on s.pipeline_id = d.pipeline_id and s.key = d.stage where d.org_id = p_org and coalesce(s.kind, case when d.stage in ('won', 'lost') then d.stage else 'open' end) = 'open' $$
 $s0092$;
-  execute $s0093$create or replace function public.crm_sla_state291(p_org uuid) returns table (kind text, ref uuid, title text, owner text, due_at timestamptz, late boolean, soon boolean) language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 92 then ax_done := 92; end if;
+    end if;
+  end if;
+  -- step 93 of 173
+  if not ax_stop and (ax_done < 93) then
+    if ax_done < 93 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0093$create or replace function public.crm_sla_state291(p_org uuid) returns table (kind text, ref uuid, title text, owner text, due_at timestamptz, late boolean, soon boolean) language sql stable security definer set search_path = pg_catalog, public as $$
   select 'deal', d.id, d.title, d.owner, d.updated_at + make_interval(hours => r.hours), now() > d.updated_at + make_interval(hours => r.hours), now() > d.updated_at + make_interval(hours => r.hours - r.warn_hours) from public.crm_sla_rules291 r, public.crm_open_deals291(p_org) d where r.org_id = p_org and r.kind = 'deal'
   union all select 'ticket', t.id, t.subject, t.owner, t.due_at, now() > t.due_at, now() > t.due_at - make_interval(hours => r.warn_hours) from public.crm_sla_rules291 r join public.crm_tickets291 t on t.org_id = r.org_id where r.org_id = p_org and r.kind = 'ticket' and t.state = 'open' and t.first_answer_at is null and t.due_at is not null $$
 $s0093$;
-  execute $s0094$create or replace function public.crm_sla_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 93 then ax_done := 93; end if;
+    end if;
+  end if;
+  -- step 94 of 173
+  if not ax_stop and (ax_done < 94) then
+    if ax_done < 94 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0094$create or replace function public.crm_sla_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.sla_timers_on_deals_and_tickets_breach'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -694,7 +1384,14 @@ begin
     'waiting', (select coalesce(jsonb_agg(to_jsonb(s) order by s.due_at), '[]') from (select * from public.crm_sla_state291(org) order by due_at limit 200) s));
 end $$
 $s0094$;
-  execute $s0095$create or replace function public.crm_alerts_list291(p_user uuid, p_read uuid[] default null) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 94 then ax_done := 94; end if;
+    end if;
+  end if;
+  -- step 95 of 173
+  if not ax_stop and (ax_done < 95) then
+    if ax_done < 95 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0095$create or replace function public.crm_alerts_list291(p_user uuid, p_read uuid[] default null) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.notifications_inbox_alerts_mentions_rule_triggers_in'); org uuid; me text;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid; me := c ->> 'email';
@@ -703,7 +1400,14 @@ begin
     'alerts', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'kind', kind, 'words', words, 'ref', ref, 'at', at, 'read', read_at is not null) order by at desc), '[]') from (select * from public.crm_alerts291 where org_id = org and person = me order by at desc limit 100) a));
 end $$
 $s0095$;
-  execute $s0096$-- 16) ROW 17 AND 18: TEMPLATES, QUOTES, TWO PEOPLE EDITING, SIGNING, RENEWALS ------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 95 then ax_done := 95; end if;
+    end if;
+  end if;
+  -- step 96 of 173
+  if not ax_stop and (ax_done < 96) then
+    if ax_done < 96 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0096$-- 16) ROW 17 AND 18: TEMPLATES, QUOTES, TWO PEOPLE EDITING, SIGNING, RENEWALS ------------------------------------------------------------------------------------------------------------------------------------------
 -- the money of a paper is worked out here and nowhere else: a total that a browser sends is never read
 create or replace function public.crm_total291(p_lines jsonb, p_tax numeric) returns numeric language plpgsql immutable set search_path = pg_catalog as $$
 declare x jsonb; s numeric := 0; q numeric; u numeric;
@@ -717,13 +1421,34 @@ begin
   return case when s >= 0 and s < 1000000000000 then s end;
 end $$
 $s0096$;
-  execute $s0097$create or replace function public.crm_lines291(p jsonb) returns jsonb language sql immutable set search_path = pg_catalog as $$
+      if ax_done < 96 then ax_done := 96; end if;
+    end if;
+  end if;
+  -- step 97 of 173
+  if not ax_stop and (ax_done < 97) then
+    if ax_done < 97 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0097$create or replace function public.crm_lines291(p jsonb) returns jsonb language sql immutable set search_path = pg_catalog as $$
   select jsonb_agg(jsonb_build_object('what', btrim(x ->> 'what'), 'qty', x ->> 'qty', 'price', x ->> 'price') order by o) from jsonb_array_elements(p) with ordinality e(x, o) $$
 $s0097$;
-  execute $s0098$create or replace function public.crm_quote_text291(q public.crm_quotes291) returns text language sql immutable set search_path = pg_catalog, public as $$
+      if ax_done < 97 then ax_done := 97; end if;
+    end if;
+  end if;
+  -- step 98 of 173
+  if not ax_stop and (ax_done < 98) then
+    if ax_done < 98 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0098$create or replace function public.crm_quote_text291(q public.crm_quotes291) returns text language sql immutable set search_path = pg_catalog, public as $$
   select concat_ws(E'\n', 'anexo-quote-v1', q.org_id, q.id, q.no, q.version, q.email, q.title, q.currency, q.tax_percent, q.total, coalesce(q.valid_until::text, '-'), q.lines::text, q.intro) $$
 $s0098$;
-  execute $s0099$create or replace function public.crm_template_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 98 then ax_done := 98; end if;
+    end if;
+  end if;
+  -- step 99 of 173
+  if not ax_stop and (ax_done < 99) then
+    if ax_done < 99 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0099$create or replace function public.crm_template_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb; org uuid; k text := coalesce(p ->> 'kind', ''); tid uuid := public.crm_uuid291(p ->> 'id');
 begin
   c := public.crm_in291(p_user, case k when 'mail' then 'crm.email_templates_with_merge_fields_name_company' else 'crm.quote_templates_library' end, true);
@@ -737,17 +1462,38 @@ begin
 exception when unique_violation then return public.crm_no291('name_is_used');
 end $$
 $s0099$;
-  execute $s0100$create or replace function public.crm_templates_list291(p_user uuid, p_kind text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 99 then ax_done := 99; end if;
+    end if;
+  end if;
+  -- step 100 of 173
+  if not ax_stop and (ax_done < 100) then
+    if ax_done < 100 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0100$create or replace function public.crm_templates_list291(p_user uuid, p_kind text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.email_templates_with_merge_fields_name_company');
 begin
   if not (c ->> 'ok')::boolean then return c; end if;
   return jsonb_build_object('ok', true, 'templates', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'kind', kind, 'name', name, 'subject', subject, 'body', body, 'owner', owner, 'updated_at', updated_at) order by kind, name), '[]') from public.crm_templates291 where org_id = (c ->> 'org_id')::uuid and (p_kind is null or kind = p_kind)));
 end $$
 $s0100$;
-  execute $s0101$create or replace function public.crm_quote_view291(q public.crm_quotes291) returns jsonb language sql stable set search_path = pg_catalog, public as $$
+      if ax_done < 100 then ax_done := 100; end if;
+    end if;
+  end if;
+  -- step 101 of 173
+  if not ax_stop and (ax_done < 101) then
+    if ax_done < 101 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0101$create or replace function public.crm_quote_view291(q public.crm_quotes291) returns jsonb language sql stable set search_path = pg_catalog, public as $$
   select (to_jsonb(q) - 'org_id' - 'text256' - 'text512') || jsonb_build_object('state', case when q.state in ('sent', 'viewed') and q.valid_until < current_date then 'expired' else q.state end, 'text256', coalesce(q.text256, encode(sha256(convert_to(public.crm_quote_text291(q), 'UTF8')), 'hex')), 'text512', q.text512) $$
 $s0101$;
-  execute $s0102$create or replace function public.crm_quote_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 101 then ax_done := 101; end if;
+    end if;
+  end if;
+  -- step 102 of 173
+  if not ax_stop and (ax_done < 102) then
+    if ax_done < 102 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0102$create or replace function public.crm_quote_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.quote_and_proposal_builder_branded_linked_to', true); org uuid; q public.crm_quotes291; qid uuid := public.crm_uuid291(p ->> 'id'); em text := public.crm_mail291(p ->> 'email'); d uuid := public.crm_uuid291(p ->> 'deal_id'); tax numeric; tot numeric;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -768,7 +1514,14 @@ begin
   return jsonb_build_object('ok', true, 'quote', public.crm_quote_view291(q));
 end $$
 $s0102$;
-  execute $s0103$create or replace function public.crm_quotes_list291(p_user uuid, p_id uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 102 then ax_done := 102; end if;
+    end if;
+  end if;
+  -- step 103 of 173
+  if not ax_stop and (ax_done < 103) then
+    if ax_done < 103 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0103$create or replace function public.crm_quotes_list291(p_user uuid, p_id uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.quote_and_proposal_builder_branded_linked_to'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -776,17 +1529,38 @@ begin
   return jsonb_build_object('ok', true, 'quotes', (select coalesce(jsonb_agg(public.crm_quote_view291(q) order by q.no desc), '[]') from (select * from public.crm_quotes291 where org_id = org and (p_id is null or id = p_id) order by no desc limit 200) q));
 end $$
 $s0103$;
-  execute $s0104$-- a link for the customer: only its hash is kept; the clear link lives in the mail that carries it and is wiped when that mail has left
+      if ax_done < 103 then ax_done := 103; end if;
+    end if;
+  end if;
+  -- step 104 of 173
+  if not ax_stop and (ax_done < 104) then
+    if ax_done < 104 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0104$-- a link for the customer: only its hash is kept; the clear link lives in the mail that carries it and is wiped when that mail has left
 create or replace function public.crm_link_make291(p_org uuid, p_email text, p_by text, p_days int) returns text language plpgsql security definer set search_path = pg_catalog, public as $$
 declare t text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
 begin
   insert into public.crm_portal291 (org_id, email, token256, made_by, ends_at) values (p_org, p_email, encode(sha256(convert_to(t, 'UTF8')), 'hex'), p_by, now() + make_interval(days => least(greatest(p_days, 1), 365))); return t;
 end $$
 $s0104$;
-  execute $s0105$create or replace function public.crm_out291(p_org uuid, p_kind text, p_sender text, p_to text, p_subject text, p_body text, p_once text, p_ref uuid default null, p_link text default null, p_stop text default null) returns uuid language sql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 104 then ax_done := 104; end if;
+    end if;
+  end if;
+  -- step 105 of 173
+  if not ax_stop and (ax_done < 105) then
+    if ax_done < 105 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0105$create or replace function public.crm_out291(p_org uuid, p_kind text, p_sender text, p_to text, p_subject text, p_body text, p_once text, p_ref uuid default null, p_link text default null, p_stop text default null) returns uuid language sql security definer set search_path = pg_catalog, public as $$
   insert into public.crm_outbox291 (org_id, kind, sender, rcpt, subject, body, once_key, ref, link, stop_token) values (p_org, p_kind, lower(p_sender), p_to, left(regexp_replace(p_subject, '[\r\n\t]+', ' ', 'g'), 200), p_body, p_once, p_ref, p_link, p_stop) on conflict (org_id, once_key) do nothing returning id $$
 $s0105$;
-  execute $s0106$create or replace function public.crm_quote_send291(p_user uuid, p_id uuid, p_version int) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 105 then ax_done := 105; end if;
+    end if;
+  end if;
+  -- step 106 of 173
+  if not ax_stop and (ax_done < 106) then
+    if ax_done < 106 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0106$create or replace function public.crm_quote_send291(p_user uuid, p_id uuid, p_version int) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.quote_and_proposal_builder_branded_linked_to', true); org uuid; q public.crm_quotes291; t text;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -800,10 +1574,24 @@ begin
   perform public.crm_log291(org, 'quote.sent', c ->> 'email', q.id::text, jsonb_build_object('no', q.no, 'version', q.version, 'total', q.total, 'currency', q.currency)); return jsonb_build_object('ok', true, 'quote', public.crm_quote_view291(q));
 end $$
 $s0106$;
-  execute $s0107$create or replace function public.crm_portal_of291(p_token text) returns public.crm_portal291 language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 106 then ax_done := 106; end if;
+    end if;
+  end if;
+  -- step 107 of 173
+  if not ax_stop and (ax_done < 107) then
+    if ax_done < 107 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0107$create or replace function public.crm_portal_of291(p_token text) returns public.crm_portal291 language sql stable security definer set search_path = pg_catalog, public as $$
   select * from public.crm_portal291 where p_token ~ '^[0-9a-f]{64}$' and token256 = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and stopped_at is null and ends_at > now() $$
 $s0107$;
-  execute $s0108$-- the customer signs the exact text he saw: his browser sends its hash, and a quote that was changed meanwhile is not signed
+      if ax_done < 107 then ax_done := 107; end if;
+    end if;
+  end if;
+  -- step 108 of 173
+  if not ax_stop and (ax_done < 108) then
+    if ax_done < 108 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0108$-- the customer signs the exact text he saw: his browser sends its hash, and a quote that was changed meanwhile is not signed
 create or replace function public.crm_quote_sign291(p_token text, p_id uuid, p_yes boolean, p_name text, p_text256 text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v public.crm_portal291 := public.crm_portal_of291(p_token); q public.crm_quotes291; t text; n text := btrim(regexp_replace(coalesce(p_name, ''), '[[:cntrl:]]', '', 'g'));
 begin
@@ -826,7 +1614,14 @@ begin
   return jsonb_build_object('ok', true, 'state', 'signed', 'signed_at', q.signed_at, 'text256', q.text256, 'text512', q.text512);
 end $$
 $s0108$;
-  execute $s0109$create or replace function public.crm_renewals291(p_user uuid, p_days int) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 108 then ax_done := 108; end if;
+    end if;
+  end if;
+  -- step 109 of 173
+  if not ax_stop and (ax_done < 109) then
+    if ax_done < 109 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0109$create or replace function public.crm_renewals291(p_user uuid, p_days int) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.quote_and_proposal_builder_branded_linked_to');
 begin
   if not (c ->> 'ok')::boolean then return c; end if;
@@ -834,11 +1629,25 @@ begin
     where org_id = (c ->> 'org_id')::uuid and state = 'signed' and renews_on between current_date - 30 and current_date + least(greatest(coalesce(p_days, 90), 1), 730)));
 end $$
 $s0109$;
-  execute $s0110$-- 17) ROW 19: INVOICES AND PAYMENTS THAT ARE WRITTEN DOWN (the money goes straight into the company's own bank) -------------------------------------------------------------------------------------------------------
+      if ax_done < 109 then ax_done := 109; end if;
+    end if;
+  end if;
+  -- step 110 of 173
+  if not ax_stop and (ax_done < 110) then
+    if ax_done < 110 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0110$-- 17) ROW 19: INVOICES AND PAYMENTS THAT ARE WRITTEN DOWN (the money goes straight into the company's own bank) -------------------------------------------------------------------------------------------------------
 create or replace function public.crm_invoice_view291(i public.crm_invoices291) returns jsonb language sql stable set search_path = pg_catalog, public as $$
   select (to_jsonb(i) - 'org_id') || jsonb_build_object('left', i.total - i.paid, 'state', case when i.state = 'sent' and i.due_on < current_date then 'overdue' else i.state end) $$
 $s0110$;
-  execute $s0111$create or replace function public.crm_invoice_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 110 then ax_done := 110; end if;
+    end if;
+  end if;
+  -- step 111 of 173
+  if not ax_stop and (ax_done < 111) then
+    if ax_done < 111 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0111$create or replace function public.crm_invoice_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.invoicing_create_and_send_invoices_straight_from', true); org uuid; i public.crm_invoices291; iid uuid := public.crm_uuid291(p ->> 'id'); em text; q public.crm_quotes291; tax numeric; tot numeric; ln jsonb; cur text; ttl text; d uuid; due date := public.crm_date291(p ->> 'due_on'); rep text := coalesce(p ->> 'repeats', 'no');
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -865,10 +1674,24 @@ begin
   return jsonb_build_object('ok', true, 'invoice', public.crm_invoice_view291(i));
 end $$
 $s0111$;
-  execute $s0112$create or replace function public.crm_invoice_mail291(i public.crm_invoices291, p_by text) returns void language sql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 111 then ax_done := 111; end if;
+    end if;
+  end if;
+  -- step 112 of 173
+  if not ax_stop and (ax_done < 112) then
+    if ax_done < 112 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0112$create or replace function public.crm_invoice_mail291(i public.crm_invoices291, p_by text) returns void language sql security definer set search_path = pg_catalog, public as $$
   select public.crm_out291(i.org_id, 'invoice', p_by, i.email, 'Invoice ' || i.no || ': ' || i.title, 'Invoice ' || i.no || ', ' || i.title || E'.\nAmount: ' || i.currency || ' ' || i.total || E'\nPlease pay by ' || i.due_on || '.' || case when btrim(i.pay_words) <> '' then E'\n\n' || i.pay_words else '' end || E'\n\nYou can see it here:\n{{link}}', 'invoice:' || i.id, i.id, public.crm_link_make291(i.org_id, i.email, p_by, 180)) $$
 $s0112$;
-  execute $s0113$create or replace function public.crm_invoice_send291(p_user uuid, p_id uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 112 then ax_done := 112; end if;
+    end if;
+  end if;
+  -- step 113 of 173
+  if not ax_stop and (ax_done < 113) then
+    if ax_done < 113 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0113$create or replace function public.crm_invoice_send291(p_user uuid, p_id uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.invoicing_create_and_send_invoices_straight_from', true); org uuid; i public.crm_invoices291;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -878,7 +1701,14 @@ begin
   perform public.crm_invoice_mail291(i, c ->> 'email'); perform public.crm_log291(org, 'invoice.sent', c ->> 'email', i.id::text, jsonb_build_object('no', i.no, 'total', i.total, 'currency', i.currency)); return jsonb_build_object('ok', true, 'invoice', public.crm_invoice_view291(i));
 end $$
 $s0113$;
-  execute $s0114$create or replace function public.crm_invoice_paid291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 113 then ax_done := 113; end if;
+    end if;
+  end if;
+  -- step 114 of 173
+  if not ax_stop and (ax_done < 114) then
+    if ax_done < 114 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0114$create or replace function public.crm_invoice_paid291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.payment_status_tracking_paid_pending_overdue', true); org uuid; i public.crm_invoices291; a numeric; dn date := coalesce(public.crm_date291(p ->> 'paid_on'), current_date);
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -893,7 +1723,14 @@ begin
   perform public.crm_log291(org, 'invoice.paid', c ->> 'email', i.id::text, jsonb_build_object('no', i.no, 'amount', a, 'left', i.total - i.paid, 'currency', i.currency)); return jsonb_build_object('ok', true, 'invoice', public.crm_invoice_view291(i));
 end $$
 $s0114$;
-  execute $s0115$create or replace function public.crm_invoice_void291(p_user uuid, p_id uuid, p_stop_repeat boolean) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 114 then ax_done := 114; end if;
+    end if;
+  end if;
+  -- step 115 of 173
+  if not ax_stop and (ax_done < 115) then
+    if ax_done < 115 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0115$create or replace function public.crm_invoice_void291(p_user uuid, p_id uuid, p_stop_repeat boolean) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.invoicing_create_and_send_invoices_straight_from', true); org uuid; i public.crm_invoices291;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -903,7 +1740,14 @@ begin
   update public.crm_invoices291 set state = 'void', next_on = null where id = i.id returning * into i; perform public.crm_log291(org, 'invoice.void', c ->> 'email', i.id::text, jsonb_build_object('no', i.no)); return jsonb_build_object('ok', true, 'invoice', public.crm_invoice_view291(i));
 end $$
 $s0115$;
-  execute $s0116$create or replace function public.crm_invoices_list291(p_user uuid, p_id uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 115 then ax_done := 115; end if;
+    end if;
+  end if;
+  -- step 116 of 173
+  if not ax_stop and (ax_done < 116) then
+    if ax_done < 116 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0116$create or replace function public.crm_invoices_list291(p_user uuid, p_id uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.invoicing_create_and_send_invoices_straight_from'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -912,7 +1756,14 @@ begin
     'payments', case when p_id is null then null else (select coalesce(jsonb_agg(jsonb_build_object('amount', amount, 'paid_on', paid_on, 'reference', reference, 'written_by', written_by) order by at), '[]') from public.crm_payments291 where org_id = org and invoice_id = p_id) end);
 end $$
 $s0116$;
-  execute $s0117$-- 18) ROW 20: SUPPORT CASES AND THE CUSTOMER'S OWN PAGE ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 116 then ax_done := 116; end if;
+    end if;
+  end if;
+  -- step 117 of 173
+  if not ax_stop and (ax_done < 117) then
+    if ax_done < 117 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0117$-- 18) ROW 20: SUPPORT CASES AND THE CUSTOMER'S OWN PAGE ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_ticket_open291(p_org uuid, p_email text, p_subject text, p_body text, p_side text, p_author text) returns uuid language plpgsql security definer set search_path = pg_catalog, public as $$
 declare tid uuid; n bigint; h int;
 begin
@@ -922,7 +1773,14 @@ begin
   perform public.crm_tell291(p_org, m, 'ticket', 'New case ' || n || ' from ' || p_email || ': ' || left(btrim(p_subject), 200), tid::text, 'ticket:' || tid) from public.crm_managers291(p_org) m; return tid;
 end $$
 $s0117$;
-  execute $s0118$create or replace function public.crm_ticket_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 117 then ax_done := 117; end if;
+    end if;
+  end if;
+  -- step 118 of 173
+  if not ax_stop and (ax_done < 118) then
+    if ax_done < 118 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0118$create or replace function public.crm_ticket_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.support_ticketing_built_into_the_same_contact', true); org uuid; tk public.crm_tickets291; em text; tid uuid := public.crm_uuid291(p ->> 'id'); b text := btrim(coalesce(p ->> 'body', '')); ins boolean := coalesce((p ->> 'inside')::boolean, false); w text := lower(btrim(coalesce(p ->> 'owner', '')));
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -946,7 +1804,14 @@ begin
   if w <> '' and w <> c ->> 'email' then perform public.crm_tell291(org, w, 'given', 'Case ' || tk.no || ' is yours: ' || tk.subject, tid::text, 'case:' || tid || ':' || w); end if; return jsonb_build_object('ok', true, 'id', tid);
 end $$
 $s0118$;
-  execute $s0119$create or replace function public.crm_tickets_list291(p_user uuid, p_id uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 118 then ax_done := 118; end if;
+    end if;
+  end if;
+  -- step 119 of 173
+  if not ax_stop and (ax_done < 119) then
+    if ax_done < 119 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0119$create or replace function public.crm_tickets_list291(p_user uuid, p_id uuid) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.support_ticketing_built_into_the_same_contact'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -955,7 +1820,14 @@ begin
     'lines', case when p_id is null then null else (select coalesce(jsonb_agg(jsonb_build_object('side', side, 'author', author, 'body', body, 'at', at) order by at), '[]') from public.crm_ticket_lines291 where org_id = org and ticket_id = p_id) end);
 end $$
 $s0119$;
-  execute $s0120$create or replace function public.crm_portal_link291(p_user uuid, p_email text, p_stop boolean, p_document jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 119 then ax_done := 119; end if;
+    end if;
+  end if;
+  -- step 120 of 173
+  if not ax_stop and (ax_done < 120) then
+    if ax_done < 120 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0120$create or replace function public.crm_portal_link291(p_user uuid, p_email text, p_stop boolean, p_document jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.client_portal_clients_sign_in_to_see', true); org uuid; em text := public.crm_mail291(p_email); n int;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid; if em is null then return public.crm_no291('contact_or_deal_needed'); end if;
@@ -968,7 +1840,14 @@ begin
   perform public.crm_log291(org, 'portal.link', c ->> 'email', em); return jsonb_build_object('ok', true);
 end $$
 $s0120$;
-  execute $s0121$create or replace function public.crm_portal_open291(p_token text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 120 then ax_done := 120; end if;
+    end if;
+  end if;
+  -- step 121 of 173
+  if not ax_stop and (ax_done < 121) then
+    if ax_done < 121 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0121$create or replace function public.crm_portal_open291(p_token text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v public.crm_portal291 := public.crm_portal_of291(p_token); q record;
 begin
   if v.id is null or not public.crm_may291(v.org_id, 'crm.quote_and_proposal_builder_branded_linked_to') then return public.crm_no291('link_ended'); end if;
@@ -982,7 +1861,14 @@ begin
     'requests', (select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'no', t.no, 'subject', t.subject, 'state', t.state, 'opened_at', t.opened_at, 'lines', (select jsonb_agg(jsonb_build_object('side', l.side, 'body', l.body, 'at', l.at) order by l.at) from public.crm_ticket_lines291 l where l.ticket_id = t.id and l.side <> 'inside')) order by t.opened_at desc), '[]') from public.crm_tickets291 t where t.org_id = v.org_id and t.email = v.email));
 end $$
 $s0121$;
-  execute $s0122$create or replace function public.crm_portal_ticket291(p_token text, p_id uuid, p_subject text, p_body text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 121 then ax_done := 121; end if;
+    end if;
+  end if;
+  -- step 122 of 173
+  if not ax_stop and (ax_done < 122) then
+    if ax_done < 122 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0122$create or replace function public.crm_portal_ticket291(p_token text, p_id uuid, p_subject text, p_body text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v public.crm_portal291 := public.crm_portal_of291(p_token); tk public.crm_tickets291; tid uuid;
 begin
   if v.id is null or not public.crm_may291(v.org_id, 'crm.support_ticketing_built_into_the_same_contact') then return public.crm_no291('link_ended'); end if;
@@ -994,7 +1880,14 @@ begin
   if tk.owner is not null then perform public.crm_tell291(v.org_id, tk.owner, 'ticket', 'The customer answered case ' || tk.no || ': ' || tk.subject, tk.id::text, 'answer:' || tk.id || ':' || extract(epoch from now())::bigint); end if; return jsonb_build_object('ok', true, 'id', tk.id);
 end $$
 $s0122$;
-  execute $s0123$-- 19) ROW 7: PERMISSION FIRST, THEN A PAGE VISIT COUNTS (without a yes for visits nothing is stored about a visitor) ------------------------------------------------------------------------------------------------------------
+      if ax_done < 122 then ax_done := 122; end if;
+    end if;
+  end if;
+  -- step 123 of 173
+  if not ax_stop and (ax_done < 123) then
+    if ax_done < 123 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0123$-- 19) ROW 7: PERMISSION FIRST, THEN A PAGE VISIT COUNTS (without a yes for visits nothing is stored about a visitor) ------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_consent_set291(p_user uuid, p_email text, p_kind text, p_given boolean, p_how text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.email_sequences_automated_drip_campaigns_on_a', true); org uuid; em text := public.crm_mail291(p_email); k public.crm_consents291;
 begin
@@ -1007,13 +1900,34 @@ begin
   perform public.crm_log291(org, 'consent.set', c ->> 'email', em, jsonb_build_object('kind', p_kind, 'given', p_given)); return '{"ok":true}';
 end $$
 $s0123$;
-  execute $s0124$create or replace function public.crm_stop_token291(p_org uuid, p_email text) returns text language sql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 123 then ax_done := 123; end if;
+    end if;
+  end if;
+  -- step 124 of 173
+  if not ax_stop and (ax_done < 124) then
+    if ax_done < 124 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0124$create or replace function public.crm_stop_token291(p_org uuid, p_email text) returns text language sql security definer set search_path = pg_catalog, public as $$
   insert into public.crm_consents291 as k (org_id, email, kind, given, how) values (p_org, p_email, 'marketing', true, 'no stop was asked yet') on conflict (org_id, email, kind) do update set email = k.email returning token $$
 $s0124$;
-  execute $s0125$create or replace function public.crm_mail_allowed291(p_org uuid, p_email text) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 124 then ax_done := 124; end if;
+    end if;
+  end if;
+  -- step 125 of 173
+  if not ax_stop and (ax_done < 125) then
+    if ax_done < 125 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0125$create or replace function public.crm_mail_allowed291(p_org uuid, p_email text) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
   select not exists (select 1 from public.crm_consents291 where org_id = p_org and email = p_email and kind = 'marketing' and not given) $$
 $s0125$;
-  execute $s0126$-- the person himself says stop (one click, RFC 8058): every sequence ends and every waiting mail of this kind is dropped
+      if ax_done < 125 then ax_done := 125; end if;
+    end if;
+  end if;
+  -- step 126 of 173
+  if not ax_stop and (ax_done < 126) then
+    if ax_done < 126 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0126$-- the person himself says stop (one click, RFC 8058): every sequence ends and every waiting mail of this kind is dropped
 create or replace function public.crm_stop291(p_token text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare k public.crm_consents291;
 begin
@@ -1027,7 +1941,14 @@ begin
   perform public.crm_log291(k.org_id, 'consent.stopped', 'the person', k.email, jsonb_build_object('kind', k.kind)); return '{"ok":true}';
 end $$
 $s0126$;
-  execute $s0127$create or replace function public.crm_visit291(p_token text, p_page text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 126 then ax_done := 126; end if;
+    end if;
+  end if;
+  -- step 127 of 173
+  if not ax_stop and (ax_done < 127) then
+    if ax_done < 127 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0127$create or replace function public.crm_visit291(p_token text, p_page text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare k public.crm_consents291; pg text := split_part(split_part(coalesce(p_page, ''), '?', 1), '#', 1); s record; n int := 0;
 begin
   select * into k from public.crm_consents291 where token = p_token and p_token ~ '^[0-9a-f]{64}$' and kind = 'visits' and given;
@@ -1038,12 +1959,26 @@ begin
   return jsonb_build_object('ok', true, 'started', n);
 end $$
 $s0127$;
-  execute $s0128$-- 20) ROW 6: SEQUENCES (day 1, day 3 and so on; a reply, a stop or a finished deal ends them) -----------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 127 then ax_done := 127; end if;
+    end if;
+  end if;
+  -- step 128 of 173
+  if not ax_stop and (ax_done < 128) then
+    if ax_done < 128 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0128$-- 20) ROW 6: SEQUENCES (day 1, day 3 and so on; a reply, a stop or a finished deal ends them) -----------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_steps_ok291(p jsonb) returns boolean language sql immutable set search_path = pg_catalog as $$
   select jsonb_typeof(p) = 'array' and jsonb_array_length(p) between 1 and 20 and (select bool_and(coalesce(x ->> 'day', '') ~ '^\d{1,3}$' and length(btrim(coalesce(x ->> 'subject', ''))) between 1 and 200 and length(btrim(coalesce(x ->> 'body', ''))) between 1 and 20000) from jsonb_array_elements(p) x)
     and (select bool_and(d > lag_d) from (select (x ->> 'day')::int d, coalesce(lag((x ->> 'day')::int) over (order by o), -1) lag_d from jsonb_array_elements(p) with ordinality e(x, o) where x ->> 'day' ~ '^\d{1,3}$') q) $$
 $s0128$;
-  execute $s0129$create or replace function public.crm_enroll291(p_org uuid, p_seq uuid, p_email text, p_sender text, p_deal uuid) returns text language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 128 then ax_done := 128; end if;
+    end if;
+  end if;
+  -- step 129 of 173
+  if not ax_stop and (ax_done < 129) then
+    if ax_done < 129 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0129$create or replace function public.crm_enroll291(p_org uuid, p_seq uuid, p_email text, p_sender text, p_deal uuid) returns text language plpgsql security definer set search_path = pg_catalog, public as $$
 declare s public.crm_sequences291;
 begin
   select * into s from public.crm_sequences291 where id = p_seq and org_id = p_org and is_on; if not found then return 'not_found'; end if;
@@ -1053,7 +1988,14 @@ begin
   return case when found then 'added' else 'already_there' end;
 end $$
 $s0129$;
-  execute $s0130$create or replace function public.crm_sequence_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 129 then ax_done := 129; end if;
+    end if;
+  end if;
+  -- step 130 of 173
+  if not ax_stop and (ax_done < 130) then
+    if ax_done < 130 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0130$create or replace function public.crm_sequence_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.email_sequences_automated_drip_campaigns_on_a', true); org uuid; sid uuid := public.crm_uuid291(p ->> 'id'); pg text := nullif(btrim(coalesce(p ->> 'start_page', '')), '');
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1067,14 +2009,28 @@ begin
 exception when unique_violation then return public.crm_no291('name_is_used');
 end $$
 $s0130$;
-  execute $s0131$create or replace function public.crm_sequences_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 130 then ax_done := 130; end if;
+    end if;
+  end if;
+  -- step 131 of 173
+  if not ax_stop and (ax_done < 131) then
+    if ax_done < 131 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0131$create or replace function public.crm_sequences_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.email_sequences_automated_drip_campaigns_on_a'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
   return jsonb_build_object('ok', true, 'sequences', (select coalesce(jsonb_agg((to_jsonb(s) - 'org_id') || (select jsonb_build_object('running', count(*) filter (where state = 'running'), 'done', count(*) filter (where state = 'done'), 'stopped', count(*) filter (where state = 'stopped')) from public.crm_sequence_people291 where sequence_id = s.id) order by s.name), '[]') from public.crm_sequences291 s where s.org_id = org));
 end $$
 $s0131$;
-  execute $s0132$create or replace function public.crm_sequence_enroll291(p_user uuid, p_seq uuid, p_emails text[], p_deal uuid, p_stop boolean default false) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 131 then ax_done := 131; end if;
+    end if;
+  end if;
+  -- step 132 of 173
+  if not ax_stop and (ax_done < 132) then
+    if ax_done < 132 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0132$create or replace function public.crm_sequence_enroll291(p_user uuid, p_seq uuid, p_emails text[], p_deal uuid, p_stop boolean default false) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.email_sequences_automated_drip_campaigns_on_a', true); org uuid; e text; r jsonb := '{}'; w text;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1089,14 +2045,28 @@ begin
   return jsonb_build_object('ok', true, 'people', r);
 end $$
 $s0132$;
-  execute $s0133$create or replace function public.crm_fill291(p_org uuid, p_text text, p_email text, p_sender text) returns text language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 132 then ax_done := 132; end if;
+    end if;
+  end if;
+  -- step 133 of 173
+  if not ax_stop and (ax_done < 133) then
+    if ax_done < 133 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0133$create or replace function public.crm_fill291(p_org uuid, p_text text, p_email text, p_sender text) returns text language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare n text; co text;
 begin
   select name, company into n, co from public.crm_people291(p_org) where email = p_email limit 1;
   return replace(replace(replace(replace(p_text, '{{name}}', coalesce(nullif(btrim(n), ''), 'there')), '{{company}}', coalesce(nullif(btrim(co), ''), 'your company')), '{{sender}}', coalesce((select display_name from public.org_members where org_id = p_org and lower(email) = p_sender limit 1), p_sender)), '{{link}}', '');
 end $$
 $s0133$;
-  execute $s0134$create or replace function public.crm_sequence_due291(p_limit int) returns int language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 133 then ax_done := 133; end if;
+    end if;
+  end if;
+  -- step 134 of 173
+  if not ax_stop and (ax_done < 134) then
+    if ax_done < 134 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0134$create or replace function public.crm_sequence_due291(p_limit int) returns int language plpgsql security definer set search_path = pg_catalog, public as $$
 declare e public.crm_sequence_people291; s public.crm_sequences291; x jsonb; w text; n int := 0;
 begin
   for e in select * from public.crm_sequence_people291 where state = 'running' and next_at <= now() order by next_at limit p_limit for update skip locked loop
@@ -1116,7 +2086,14 @@ begin
   return n;
 end $$
 $s0134$;
-  execute $s0135$-- 21) ROW 21: CAMPAIGNS (one mail to a segment; a person who said stop never gets it) -------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 134 then ax_done := 134; end if;
+    end if;
+  end if;
+  -- step 135 of 173
+  if not ax_stop and (ax_done < 135) then
+    if ax_done < 135 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0135$-- 21) ROW 21: CAMPAIGNS (one mail to a segment; a person who said stop never gets it) -------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_campaign_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.bulk_email_send_to_segments', true); org uuid; cid uuid := public.crm_uuid291(p ->> 'id'); sg uuid := public.crm_uuid291(p ->> 'segment_id');
 begin
@@ -1130,7 +2107,14 @@ begin
 exception when unique_violation then return public.crm_no291('name_is_used');
 end $$
 $s0135$;
-  execute $s0136$create or replace function public.crm_campaign_start291(p_user uuid, p_id uuid, p_people int, p_stop boolean default false) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 135 then ax_done := 135; end if;
+    end if;
+  end if;
+  -- step 136 of 173
+  if not ax_stop and (ax_done < 136) then
+    if ax_done < 136 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0136$create or replace function public.crm_campaign_start291(p_user uuid, p_id uuid, p_people int, p_stop boolean default false) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.bulk_email_send_to_segments', true); org uuid; k public.crm_campaigns291; em text[]; e text; n int := 0;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1148,14 +2132,28 @@ begin
   update public.crm_campaigns291 set state = 'sending', started_at = now(), people = n where id = k.id; perform public.crm_log291(org, 'campaign.started', c ->> 'email', k.id::text, jsonb_build_object('people', n)); return jsonb_build_object('ok', true, 'people', n);
 end $$
 $s0136$;
-  execute $s0137$create or replace function public.crm_campaigns_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 136 then ax_done := 136; end if;
+    end if;
+  end if;
+  -- step 137 of 173
+  if not ax_stop and (ax_done < 137) then
+    if ax_done < 137 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0137$create or replace function public.crm_campaigns_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.bulk_email_send_to_segments'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
   return jsonb_build_object('ok', true, 'campaigns', (select coalesce(jsonb_agg((to_jsonb(k) - 'org_id') || (select jsonb_build_object('sent', count(*) filter (where state = 'sent'), 'waiting', count(*) filter (where state in ('queued', 'sending')), 'failed', count(*) filter (where state = 'failed'), 'dropped', count(*) filter (where state = 'dropped')) from public.crm_outbox291 o where o.org_id = org and o.kind = 'campaign' and o.ref = k.id) order by k.created_at desc), '[]') from public.crm_campaigns291 k where k.org_id = org));
 end $$
 $s0137$;
-  execute $s0138$-- 22) ROW 24: LEAD SCORING BY HAND-WRITTEN POINTS (no guess, every point has its reason) ----------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 137 then ax_done := 137; end if;
+    end if;
+  end if;
+  -- step 138 of 173
+  if not ax_stop and (ax_done < 138) then
+    if ax_done < 138 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0138$-- 22) ROW 24: LEAD SCORING BY HAND-WRITTEN POINTS (no guess, every point has its reason) ----------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_score291(p_org uuid) returns int language plpgsql security definer set search_path = pg_catalog, public as $$
 declare n int;
 begin
@@ -1164,7 +2162,14 @@ begin
   get diagnostics n = row_count; return n;
 end $$
 $s0138$;
-  execute $s0139$create or replace function public.crm_score_save291(p_user uuid, p_rules jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 138 then ax_done := 138; end if;
+    end if;
+  end if;
+  -- step 139 of 173
+  if not ax_stop and (ax_done < 139) then
+    if ax_done < 139 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0139$create or replace function public.crm_score_save291(p_user uuid, p_rules jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.manual_lead_scoring_assign_points_by_industry', p_rules is not null); org uuid; n int := 0;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1177,16 +2182,37 @@ begin
   return jsonb_build_object('ok', true, 'changed', n, 'rules', (select coalesce(jsonb_agg(jsonb_build_object('field', field, 'op', op, 'value', val, 'points', points) order by points desc, field), '[]') from public.crm_score_rules291 where org_id = org));
 end $$
 $s0139$;
-  execute $s0140$-- 23) ROW 5: IF THIS THEN THAT ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 139 then ax_done := 139; end if;
+    end if;
+  end if;
+  -- step 140 of 173
+  if not ax_stop and (ax_done < 140) then
+    if ax_done < 140 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0140$-- 23) ROW 5: IF THIS THEN THAT ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_when_ok291(p jsonb) returns boolean language sql immutable set search_path = pg_catalog as $$
   select case p ->> 'kind' when 'deal_idle' then coalesce(p ->> 'days', '') ~ '^[1-9]\d{0,2}$' when 'stage' then coalesce(p ->> 'stage', '') ~ '^[a-z][a-z0-9_]{0,29}$' when 'visit' then coalesce(p ->> 'page', '') ~ '^/[A-Za-z0-9/_.~%-]{0,120}$'
     when 'lead_new' then true when 'quote_viewed' then true when 'quote_signed' then true when 'invoice_overdue' then true when 'ticket_late' then true else false end $$
 $s0140$;
-  execute $s0141$create or replace function public.crm_then_ok291(p_org uuid, p jsonb) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 140 then ax_done := 140; end if;
+    end if;
+  end if;
+  -- step 141 of 173
+  if not ax_stop and (ax_done < 141) then
+    if ax_done < 141 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0141$create or replace function public.crm_then_ok291(p_org uuid, p jsonb) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
   select jsonb_typeof(p) = 'array' and jsonb_array_length(p) between 1 and 5 and (select bool_and(coalesce(case x ->> 'do' when 'tell_manager' then true when 'mail_manager' then true when 'tell_owner' then true when 'task' then length(btrim(x ->> 'title')) between 1 and 200
     when 'mail' then length(btrim(x ->> 'subject')) between 1 and 200 and length(btrim(x ->> 'body')) between 1 and 20000 when 'sequence' then exists (select 1 from public.crm_sequences291 s where s.org_id = p_org and s.id = public.crm_uuid291(x ->> 'id')) when 'turn' then exists (select 1 from public.crm_groups291 g where g.org_id = p_org and g.id = public.crm_uuid291(x ->> 'id')) else false end, false)) from jsonb_array_elements(p) x) $$
 $s0141$;
-  execute $s0142$create or replace function public.crm_rule_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 141 then ax_done := 141; end if;
+    end if;
+  end if;
+  -- step 142 of 173
+  if not ax_stop and (ax_done < 142) then
+    if ax_done < 142 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0142$create or replace function public.crm_rule_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.if_then_automation_builder_if_deal_idle', true); org uuid; rid uuid := public.crm_uuid291(p ->> 'id'); iff jsonb := coalesce(p -> 'if', '[]');
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1202,14 +2228,28 @@ begin
 exception when unique_violation then return public.crm_no291('name_is_used');
 end $$
 $s0142$;
-  execute $s0143$create or replace function public.crm_rules_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 142 then ax_done := 142; end if;
+    end if;
+  end if;
+  -- step 143 of 173
+  if not ax_stop and (ax_done < 143) then
+    if ax_done < 143 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0143$create or replace function public.crm_rules_list291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.if_then_automation_builder_if_deal_idle'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
   return jsonb_build_object('ok', true, 'most', public.crm_cap291(org, 'automation_rules'), 'rules', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'when', whenx, 'if', ifx, 'then', thenx, 'is_on', is_on, 'owner', owner, 'runs', runs, 'last_run', last_run) order by name), '[]') from public.crm_rules291 where org_id = org));
 end $$
 $s0143$;
-  execute $s0144$-- what a rule looks at. bucket = one happening: the same happening never fires a rule twice, a new one does
+      if ax_done < 143 then ax_done := 143; end if;
+    end if;
+  end if;
+  -- step 144 of 173
+  if not ax_stop and (ax_done < 144) then
+    if ax_done < 144 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0144$-- what a rule looks at. bucket = one happening: the same happening never fires a rule twice, a new one does
 create or replace function public.crm_rule_hits291(r public.crm_rules291) returns table (ref text, bucket text, title text, email text, owner text, deal_id uuid, lead_id uuid) language sql stable security definer set search_path = pg_catalog, public as $$
   select d.id::text, 'idle:' || extract(epoch from d.updated_at)::bigint, d.title, d.email, d.owner, d.id, null::uuid from public.crm_open_deals291(r.org_id) d where r.whenx ->> 'kind' = 'deal_idle' and d.updated_at < now() - make_interval(days => (r.whenx ->> 'days')::int)
   union all select d.id::text, 'stage:' || d.stage || ':' || extract(epoch from d.updated_at)::bigint, d.title, lower(d.contact_email), d.owner, d.id, null from public.crm_deals d where r.whenx ->> 'kind' = 'stage' and d.org_id = r.org_id and d.stage = r.whenx ->> 'stage' and d.updated_at > r.created_at
@@ -1221,7 +2261,14 @@ create or replace function public.crm_rule_hits291(r public.crm_rules291) return
   union all select s.ref::text, 'late', s.title, (select t.email from public.crm_tickets291 t where t.id = s.ref), s.owner, null, null from public.crm_sla_state291(r.org_id) s where r.whenx ->> 'kind' = 'ticket_late' and s.kind = 'ticket' and s.late
   union all select v.id::text, 'visit', v.page, v.email, null, null, null from public.crm_visits291 v where r.whenx ->> 'kind' = 'visit' and v.org_id = r.org_id and v.page = r.whenx ->> 'page' and v.at > r.created_at $$
 $s0144$;
-  execute $s0145$create or replace function public.crm_rules_run291(p_org uuid, p_limit int default 200) returns int language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 144 then ax_done := 144; end if;
+    end if;
+  end if;
+  -- step 145 of 173
+  if not ax_stop and (ax_done < 145) then
+    if ax_done < 145 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0145$create or replace function public.crm_rules_run291(p_org uuid, p_limit int default 200) returns int language plpgsql security definer set search_path = pg_catalog, public as $$
 declare r public.crm_rules291; h record; x jsonb; did jsonb; per jsonb; own text; n int := 0; m text; w text;
 begin
   if not public.crm_may291(p_org, 'crm.if_then_automation_builder_if_deal_idle') then return 0; end if;
@@ -1256,12 +2303,26 @@ begin
   return n;
 end $$
 $s0145$;
-  execute $s0146$-- 24) ROWS 22 AND 23: THE NUMBERS, THE FORECAST, THE LEADERBOARD, OWN REPORTS, THE MONDAY MAIL -------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 145 then ax_done := 145; end if;
+    end if;
+  end if;
+  -- step 146 of 173
+  if not ax_stop and (ax_done < 146) then
+    if ax_done < 146 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0146$-- 24) ROWS 22 AND 23: THE NUMBERS, THE FORECAST, THE LEADERBOARD, OWN REPORTS, THE MONDAY MAIL -------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_deal_kind291(p_org uuid) returns table (id uuid, kind text, stage text, label text, pos int, value numeric, currency text, owner text, chance numeric, created_at timestamptz, updated_at timestamptz, due timestamptz, source text) language sql stable security definer set search_path = pg_catalog, public as $$
   select d.id, coalesce(s.kind, case when d.stage in ('won', 'lost') then d.stage else 'open' end), d.stage, coalesce(s.label, d.stage), coalesce(s.position, 0), d.value, d.currency, coalesce(d.owner, 'nobody'), coalesce(d.probability, s.probability, 0), d.created_at, d.updated_at, d.next_step_due,
     coalesce((select l.source from public.crm_leads l where l.org_id = p_org and lower(l.email) = lower(d.contact_email) limit 1), 'not known') from public.crm_deals d left join public.crm_pipeline_stages s on s.pipeline_id = d.pipeline_id and s.key = d.stage where d.org_id = p_org $$
 $s0146$;
-  execute $s0147$create or replace function public.crm_sales291(p_user uuid, p_days int) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 146 then ax_done := 146; end if;
+    end if;
+  end if;
+  -- step 147 of 173
+  if not ax_stop and (ax_done < 147) then
+    if ax_done < 147 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0147$create or replace function public.crm_sales291(p_user uuid, p_days int) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.basic_dashboard_open_deals_won_deals_pipeline'); org uuid; f timestamptz := now() - make_interval(days => least(greatest(coalesce(p_days, 90), 1), 1095));
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1273,7 +2334,14 @@ begin
     'stages', (select coalesce(jsonb_agg(jsonb_build_object('stage', label, 'deals', n, 'idle_days', idle) order by pos), '[]') from (select label, min(pos) pos, count(*) n, round(avg(extract(epoch from now() - updated_at) / 86400)::numeric, 1) idle from public.crm_deal_kind291(org) where kind = 'open' group by label) z));
 end $$
 $s0147$;
-  execute $s0148$create or replace function public.crm_forecast291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 147 then ax_done := 147; end if;
+    end if;
+  end if;
+  -- step 148 of 173
+  if not ax_stop and (ax_done < 148) then
+    if ax_done < 148 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0148$create or replace function public.crm_forecast291(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.forecast_view_expected_revenue_by_month_per'); org uuid;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1281,7 +2349,14 @@ begin
     'teams', (select coalesce(jsonb_agg(to_jsonb(x) order by x.expected desc), '[]') from (select coalesce(nullif(btrim(m.department), ''), 'no team') team, d.currency, round(sum(d.value * d.chance / 100), 2) expected from public.crm_deal_kind291(org) d left join public.org_members m on m.org_id = org and lower(m.email) = lower(d.owner) where d.kind = 'open' group by 1, 2) x));
 end $$
 $s0148$;
-  execute $s0149$create or replace function public.crm_leaders291(p_user uuid, p_days int) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 148 then ax_done := 148; end if;
+    end if;
+  end if;
+  -- step 149 of 173
+  if not ax_stop and (ax_done < 149) then
+    if ax_done < 149 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0149$create or replace function public.crm_leaders291(p_user uuid, p_days int) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.sales_leaderboard_calls_emails_deals_won_per'); org uuid; f timestamptz := now() - make_interval(days => least(greatest(coalesce(p_days, 30), 1), 366));
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1290,11 +2365,25 @@ begin
     (select count(*) from public.crm_quotes291 q where q.org_id = org and q.owner = lower(m.email) and q.signed_at >= f) signed from public.org_members m where m.org_id = org and coalesce(m.status, 'active') = 'active' and m.email is not null) x where x.won + x.calls + x.mails + x.signed > 0));
 end $$
 $s0149$;
-  execute $s0150$create or replace function public.crm_def_ok291(p jsonb) returns boolean language sql immutable set search_path = pg_catalog as $$
+      if ax_done < 149 then ax_done := 149; end if;
+    end if;
+  end if;
+  -- step 150 of 173
+  if not ax_stop and (ax_done < 150) then
+    if ax_done < 150 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0150$create or replace function public.crm_def_ok291(p jsonb) returns boolean language sql immutable set search_path = pg_catalog as $$
   select coalesce(p ->> 'what', '') in ('deals', 'leads', 'calls', 'quotes', 'invoices', 'tickets') and coalesce(p ->> 'group', '') in ('state', 'owner', 'month', 'source') and coalesce(p ->> 'measure', '') in ('count', 'value') and coalesce(p ->> 'days', '') ~ '^[1-9]\d{0,3}$'
     and (p ->> 'measure' = 'count' or p ->> 'what' in ('deals', 'quotes', 'invoices')) and (p ->> 'group' <> 'source' or p ->> 'what' in ('deals', 'leads')) $$
 $s0150$;
-  execute $s0151$create or replace function public.crm_report_rows291(p_org uuid, p jsonb) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 150 then ax_done := 150; end if;
+    end if;
+  end if;
+  -- step 151 of 173
+  if not ax_stop and (ax_done < 151) then
+    if ax_done < 151 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0151$create or replace function public.crm_report_rows291(p_org uuid, p jsonb) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   with f as (select now() - make_interval(days => (p ->> 'days')::int) t), a as (
     select label state, owner, updated_at at, source, value v, currency cur from public.crm_deal_kind291(p_org), f where p ->> 'what' = 'deals' and updated_at >= f.t
     union all select state, coalesce(owner, 'nobody'), created_at, source, null, '' from public.crm_leads, f where p ->> 'what' = 'leads' and org_id = p_org and created_at >= f.t
@@ -1304,7 +2393,14 @@ $s0150$;
     union all select state, coalesce(owner, 'nobody'), opened_at, '', null, '' from public.crm_tickets291, f where p ->> 'what' = 'tickets' and org_id = p_org and opened_at >= f.t)
   select coalesce(jsonb_agg(jsonb_build_object('name', g, 'currency', nullif(cur, ''), 'number', n) order by g, cur), '[]') from (select case p ->> 'group' when 'state' then state when 'owner' then owner when 'month' then to_char(at, 'YYYY-MM') else source end g, case when p ->> 'measure' = 'value' then cur else '' end cur, case when p ->> 'measure' = 'value' then sum(v) else count(*) end n from a group by 1, 2 order by 1, 2 limit 500) z $$
 $s0151$;
-  execute $s0152$create or replace function public.crm_report_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 151 then ax_done := 151; end if;
+    end if;
+  end if;
+  -- step 152 of 173
+  if not ax_stop and (ax_done < 152) then
+    if ax_done < 152 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0152$create or replace function public.crm_report_save291(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.custom_report_builder_drag_the_fields_you', true); org uuid; rid uuid := public.crm_uuid291(p ->> 'id'); mt text[]; z text := coalesce(p ->> 'tz', 'UTC');
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1321,7 +2417,14 @@ begin
 exception when unique_violation then return public.crm_no291('name_is_used');
 end $$
 $s0152$;
-  execute $s0153$create or replace function public.crm_reports_list291(p_user uuid, p_run uuid, p_def jsonb) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 152 then ax_done := 152; end if;
+    end if;
+  end if;
+  -- step 153 of 173
+  if not ax_stop and (ax_done < 153) then
+    if ax_done < 153 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0153$create or replace function public.crm_reports_list291(p_user uuid, p_run uuid, p_def jsonb) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.custom_report_builder_drag_the_fields_you'); org uuid; d jsonb := p_def;
 begin
   if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
@@ -1330,7 +2433,14 @@ begin
   return jsonb_build_object('ok', true, 'reports', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'def', def, 'monday_to', monday_to, 'tz', tz, 'owner', owner) order by name), '[]') from public.crm_reports291 where org_id = org));
 end $$
 $s0153$;
-  execute $s0154$create or replace function public.crm_reports_due291(p_now timestamptz default now()) returns int language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 153 then ax_done := 153; end if;
+    end if;
+  end if;
+  -- step 154 of 173
+  if not ax_stop and (ax_done < 154) then
+    if ax_done < 154 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0154$create or replace function public.crm_reports_due291(p_now timestamptz default now()) returns int language plpgsql security definer set search_path = pg_catalog, public as $$
 declare r public.crm_reports291; w text; l timestamp; x text; b text; n int := 0;
 begin
   for r in select * from public.crm_reports291 where cardinality(monday_to) > 0 for update skip locked loop
@@ -1343,7 +2453,14 @@ begin
   return n;
 end $$
 $s0154$;
-  execute $s0155$-- 25) THE CLOCK: everything that happens by itself, once a minute, one company never stops another ---------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 154 then ax_done := 154; end if;
+    end if;
+  end if;
+  -- step 155 of 173
+  if not ax_stop and (ax_done < 155) then
+    if ax_done < 155 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0155$-- 25) THE CLOCK: everything that happens by itself, once a minute, one company never stops another ---------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_tick291() returns jsonb language plpgsql security definer set search_path = pg_catalog, public set statement_timeout = '55s' as $$
 declare o uuid; s record; i public.crm_invoices291; k public.crm_invoices291; r jsonb := '{}'; a int := 0; b int := 0; inv int := 0; f int := 0; t record; w text; m text;
 begin
@@ -1379,7 +2496,14 @@ begin
   return jsonb_build_object('ok', true, 'rules', a, 'waiting', b, 'mails', public.crm_sequence_due291(500), 'invoices', inv, 'reports', public.crm_reports_due291(), 'skipped', f);
 end $$
 $s0155$;
-  execute $s0156$-- 26) THE MAIL QUEUE (the engine takes a lease, sends, and says what happened; a crash gives the mail back, a link is wiped when the mail has left) ---------------------------------------------------------------------------------
+      if ax_done < 155 then ax_done := 155; end if;
+    end if;
+  end if;
+  -- step 156 of 173
+  if not ax_stop and (ax_done < 156) then
+    if ax_done < 156 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0156$-- 26) THE MAIL QUEUE (the engine takes a lease, sends, and says what happened; a crash gives the mail back, a link is wiped when the mail has left) ---------------------------------------------------------------------------------
 create or replace function public.crm_out_take291(p_limit int default 20) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare r jsonb; x record;
 begin
@@ -1393,7 +2517,14 @@ begin
   return r;
 end $$
 $s0156$;
-  execute $s0157$create or replace function public.crm_out_done291(p_id uuid, p_ok boolean, p_error text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 156 then ax_done := 156; end if;
+    end if;
+  end if;
+  -- step 157 of 173
+  if not ax_stop and (ax_done < 157) then
+    if ax_done < 157 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0157$create or replace function public.crm_out_done291(p_id uuid, p_ok boolean, p_error text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare x public.crm_outbox291;
 begin
   update public.crm_outbox291 set state = case when p_ok then 'sent' when tries >= 8 then 'failed' else 'queued' end, sent_at = case when p_ok then now() end, link = case when p_ok or tries >= 8 then null else link end, lease_until = null, last_error = case when p_ok then null else left(p_error, 300) end, next_at = now() + make_interval(mins => power(2, least(tries, 8))::int) where id = p_id and state = 'sending' returning * into x;
@@ -1402,14 +2533,28 @@ begin
   return jsonb_build_object('ok', true, 'state', x.state);
 end $$
 $s0157$;
-  execute $s0158$-- 27) WATCHING ITSELF -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 157 then ax_done := 157; end if;
+    end if;
+  end if;
+  -- step 158 of 173
+  if not ax_stop and (ax_done < 158) then
+    if ax_done < 158 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0158$-- 27) WATCHING ITSELF -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_doors291() returns text[] language sql immutable set search_path = pg_catalog as $$
   select array['crm_may291', 'crm_looks_of291', 'crm_note_add291', 'crm_notes_sync291', 'crm_notes_list291', 'crm_call_log291', 'crm_calls_list291', 'crm_timeline291', 'crm_lead_from_mail291', 'crm_segments_list291', 'crm_segment_save291', 'crm_segment_people291', 'crm_hygiene291', 'crm_company_details291', 'crm_form_embed291',
     'crm_groups_list291', 'crm_groups_save291', 'crm_assign_next291', 'crm_inbox_list291', 'crm_inbox_set291', 'crm_inbox_assign291', 'crm_sla_save291', 'crm_sla_list291', 'crm_alerts_list291', 'crm_template_save291', 'crm_templates_list291', 'crm_quote_save291', 'crm_quotes_list291', 'crm_quote_send291', 'crm_quote_sign291', 'crm_renewals291',
     'crm_invoice_save291', 'crm_invoice_send291', 'crm_invoice_paid291', 'crm_invoice_void291', 'crm_invoices_list291', 'crm_ticket_save291', 'crm_tickets_list291', 'crm_portal_link291', 'crm_portal_open291', 'crm_portal_ticket291', 'crm_consent_set291', 'crm_stop291', 'crm_visit291', 'crm_sequence_save291', 'crm_sequences_list291',
     'crm_sequence_enroll291', 'crm_campaign_save291', 'crm_campaign_start291', 'crm_campaigns_list291', 'crm_score_save291', 'crm_rule_save291', 'crm_rules_list291', 'crm_sales291', 'crm_forecast291', 'crm_leaders291', 'crm_report_save291', 'crm_reports_list291', 'crm_tick291', 'crm_out_take291', 'crm_out_done291', 'crm_verify291', 'crm_census291'] $$
 $s0158$;
-  execute $s0159$create or replace function public.crm_drift291() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 158 then ax_done := 158; end if;
+    end if;
+  end if;
+  -- step 159 of 173
+  if not ax_stop and (ax_done < 159) then
+    if ax_done < 159 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0159$create or replace function public.crm_drift291() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
   select t || ': the table is missing' from unnest(public.crm_tables291()) t where to_regclass('public.' || t) is null
   union all select t || ': the row wall is not forced' from unnest(public.crm_tables291()) t join pg_class c on c.oid = to_regclass('public.' || t) where not (c.relrowsecurity and c.relforcerowsecurity)
   union all select t || ': the deny rule is missing' from unnest(public.crm_tables291()) t where not exists (select 1 from pg_policy p where p.polrelid = to_regclass('public.' || t) and p.polname = 'deny291' and not p.polpermissive)
@@ -1420,12 +2565,26 @@ $s0158$;
   union all select p.proname || ': the search path is open' from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^crm_.*291$' and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) x where x like 'search_path=%')
   union all select d || ': the door is missing' from unnest(public.crm_doors291()) d where not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = d) $$
 $s0159$;
-  execute $s0160$create or replace function public.crm_census291() returns jsonb language sql stable security definer set search_path = pg_catalog, public set statement_timeout = '20s' as $$
+      if ax_done < 159 then ax_done := 159; end if;
+    end if;
+  end if;
+  -- step 160 of 173
+  if not ax_stop and (ax_done < 160) then
+    if ax_done < 160 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0160$create or replace function public.crm_census291() returns jsonb language sql stable security definer set search_path = pg_catalog, public set statement_timeout = '20s' as $$
   select jsonb_build_object('quotes', (select count(*) from public.crm_quotes291), 'signed', (select count(*) from public.crm_quotes291 where state = 'signed'), 'invoices', (select count(*) from public.crm_invoices291), 'cases', (select count(*) from public.crm_tickets291), 'rules', (select count(*) from public.crm_rules291), 'sequences', (select count(*) from public.crm_sequences291),
     'mails_waiting', (select count(*) from public.crm_outbox291 where state in ('queued', 'sending')), 'mails_failed', (select count(*) from public.crm_outbox291 where state = 'failed'), 'oldest_waiting_minutes', (select coalesce(round(extract(epoch from now() - min(created_at)) / 60)::int, 0) from public.crm_outbox291 where state in ('queued', 'sending')),
     'signed_text_changed', (select count(*) from public.crm_quotes291 q where state = 'signed' and text256 <> encode(sha256(convert_to(public.crm_quote_text291(q), 'UTF8')), 'hex')), 'broken_records', (select count(*) from (select distinct org_id from public.crm_sales_log291) z where not (public.crm_verify291(z.org_id) ->> 'ok')::boolean), 'drift', (select count(*) from public.crm_drift291())) $$
 $s0160$;
-  execute $s0161$create or replace function public.crm_ddl_guard291() returns event_trigger language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 160 then ax_done := 160; end if;
+    end if;
+  end if;
+  -- step 161 of 173
+  if not ax_stop and (ax_done < 161) then
+    if ax_done < 161 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0161$create or replace function public.crm_ddl_guard291() returns event_trigger language plpgsql security definer set search_path = pg_catalog, public as $$
 declare r record; v text;
 begin
   if coalesce(current_setting('anexo.e291_install', true), '') = 'on' and pg_has_role(session_user, (select c.relowner from pg_class c where c.oid = 'public.crm_sales_log291'::regclass), 'MEMBER') then return; end if;
@@ -1438,7 +2597,14 @@ begin
   end if;
 end $$
 $s0161$;
-  execute $s0162$create or replace function public.crm_drop_guard291() returns event_trigger language plpgsql set search_path = pg_catalog, public as $$
+      if ax_done < 161 then ax_done := 161; end if;
+    end if;
+  end if;
+  -- step 162 of 173
+  if not ax_stop and (ax_done < 162) then
+    if ax_done < 162 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0162$create or replace function public.crm_drop_guard291() returns event_trigger language plpgsql set search_path = pg_catalog, public as $$
 declare r record;
 begin
   if coalesce(current_setting('anexo.e291_install', true), '') = 'on' then return; end if;
@@ -1447,7 +2613,14 @@ begin
   end loop;
 end $$
 $s0162$;
-  execute $s0163$create or replace function public.crm_features291() returns text[] language sql immutable set search_path = pg_catalog as $$
+      if ax_done < 162 then ax_done := 162; end if;
+    end if;
+  end if;
+  -- step 163 of 173
+  if not ax_stop and (ax_done < 163) then
+    if ax_done < 163 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0163$create or replace function public.crm_features291() returns text[] language sql immutable set search_path = pg_catalog as $$
   select array['crm.full_crm_with_unlimited_contacts_and_companies', 'crm.360_contact_timeline_every_email_note_and', 'crm.email_to_lead_conversion_every_inbound_email', 'crm.lead_capture_web_forms_drag_and_drop', 'crm.smart_segments_auto_updating_contact_lists_by', 'crm.deal_values_and_weighted_pipeline_total', 'crm.call_logging_with_outcome_tracking',
     'crm.basic_dashboard_open_deals_won_deals_pipeline', 'crm.user_roles_admin_manager_team_member', 'crm.duplicate_detection_on_import', 'crm.notes_and_attachments_on_any_contact_or', 'crm.email_sequences_automated_drip_campaigns_on_a', 'crm.if_then_automation_builder_if_deal_idle', 'crm.up_to_50_automation_rules',
     'crm.shared_team_inbox_assign_incoming_emails_like', 'crm.round_robin_email_assignment_to_team_members', 'crm.quote_and_proposal_builder_branded_linked_to', 'crm.built_in_e_signature_clients_sign_quotes', 'crm.quote_status_tracking_sent_viewed_signed_expired', 'crm.quote_templates_library', 'crm.internal_notes_and_mentions_on_any_deal',
@@ -1455,7 +2628,14 @@ $s0162$;
     'crm.invoicing_create_and_send_invoices_straight_from', 'crm.payment_status_tracking_paid_pending_overdue', 'crm.recurring_invoices_for_retainers_and_subscriptions', 'crm.client_portal_clients_sign_in_to_see', 'crm.support_ticketing_built_into_the_same_contact', 'crm.manual_lead_scoring_assign_points_by_industry',
     'crm.rotating_lead_assignment_across_sales_teams', 'crm.sla_timers_on_deals_and_tickets_breach', 'crm.escalation_rules_auto_escalate_idle_deals_to', 'crm.custom_report_builder_drag_the_fields_you', 'crm.scheduled_reports_management_gets_numbers_by_email', 'crm.revenue_dashboard_mrr_win_rate_average_deal', 'crm.forecast_view_expected_revenue_by_month_per'] $$
 $s0163$;
-  execute $s0164$-- 28) RIGHTS (after the last function; the retry helper tries "tuple concurrently updated" again) -----------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 163 then ax_done := 163; end if;
+    end if;
+  end if;
+  -- step 164 of 173
+  if not ax_stop and (ax_done < 164) then
+    if ax_done < 164 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0164$-- 28) RIGHTS (after the last function; the retry helper tries "tuple concurrently updated" again) -----------------------------------------------------------------------------------------------------------------------------------------
 do $p$ declare al text; dr text; tb text; ro text; begin
   select string_agg(p.oid::regprocedure::text, ', '), string_agg(p.oid::regprocedure::text, ', ') filter (where p.proname = any (public.crm_doors291())) into al, dr from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^crm_.*291$';
   select string_agg('public.' || quote_ident(t), ', ') into tb from unnest(public.crm_tables291()) t;
@@ -1464,9 +2644,23 @@ do $p$ declare al text; dr text; tb text; ro text; begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then perform pg_temp.e291_ddl('grant execute on function ' || dr || ' to service_role'); end if;
 end $p$
 $s0164$;
-  execute $s0165$revoke all on function public.crm_census291() from public
+      if ax_done < 164 then ax_done := 164; end if;
+    end if;
+  end if;
+  -- step 165 of 173
+  if not ax_stop and (ax_done < 165) then
+    if ax_done < 165 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0165$revoke all on function public.crm_census291() from public
 $s0165$;
-  execute $s0166$-- 29) THE PACKAGES LEARN THAT THE BACKEND STANDS (step 0 to step 1 through the one door of E290; customers still read "coming" until his word brings a feature to step 2) ---------------------------------------------------------------------
+      if ax_done < 165 then ax_done := 165; end if;
+    end if;
+  end if;
+  -- step 166 of 173
+  if not ax_stop and (ax_done < 166) then
+    if ax_done < 166 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0166$-- 29) THE PACKAGES LEARN THAT THE BACKEND STANDS (step 0 to step 1 through the one door of E290; customers still read "coming" until his word brings a feature to step 2) ---------------------------------------------------------------------
 do $st$ declare f text; r jsonb; begin
   foreach f in array public.crm_features291() loop
     if (select stage from public.package_features290 where feat = f) = 0 then r := public.package_feature_stage290(f, 1, 'the backend of this line stands in SQL E291 (his word of 29 Dec 2026)', true); if not (r ->> 'ok')::boolean then raise exception 'E291: % did not move to step 1: %', f, r; end if;
@@ -1474,15 +2668,43 @@ do $st$ declare f text; r jsonb; begin
   end loop;
 end $st$
 $s0166$;
-  execute $s0167$-- 30) SELFTEST: THE WHOLE STORY WITH REFUSALS (rolled back) -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 166 then ax_done := 166; end if;
+    end if;
+  end if;
+  -- step 167 of 173 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 167 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0167$-- 30) SELFTEST: THE WHOLE STORY WITH REFUSALS (rolled back) -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function pg_temp.e291_ok(b boolean, what text) returns void language plpgsql as $t$ begin if b is not true then raise exception 'E291 selftest failed: %', what; end if; end $t$
 $s0167$;
-  execute $s0168$create or replace function pg_temp.e291_is(j jsonb, e text, what text) returns void language plpgsql as $t$ begin if j ->> 'error' is distinct from e then raise exception 'E291 selftest failed: % (got %)', what, left(j::text, 300); end if; end $t$
+      if ax_done < 167 then ax_done := 167; end if;
+    end if;
+  end if;
+  -- step 168 of 173 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 168 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0168$create or replace function pg_temp.e291_is(j jsonb, e text, what text) returns void language plpgsql as $t$ begin if j ->> 'error' is distinct from e then raise exception 'E291 selftest failed: % (got %)', what, left(j::text, 300); end if; end $t$
 $s0168$;
-  execute $s0169$create or replace function pg_temp.e291_no(stmt text, what text) returns void language plpgsql as $t$
+      if ax_done < 168 then ax_done := 168; end if;
+    end if;
+  end if;
+  -- step 169 of 173 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 169 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0169$create or replace function pg_temp.e291_no(stmt text, what text) returns void language plpgsql as $t$
 begin begin execute stmt; exception when others then return; end; raise exception 'E291 selftest failed: % was not refused', what; end $t$
 $s0169$;
-  execute $s0170$do $s$
+      if ax_done < 169 then ax_done := 169; end if;
+    end if;
+  end if;
+  -- step 170 of 173
+  if not ax_stop and (ax_done < 170) then
+    if ax_done < 170 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0170$do $s$
 declare o uuid; u uuid; me text; n int := 0; r jsonb; q jsonb; d uuid; tk text; e text := 'client291@example.test'; h text; sg uuid; sq uuid; gid uuid; iid text; tid uuid; ln jsonb := '[{"what":"Work","qty":"3","price":"99.99"},{"what":"Discount","qty":"1","price":"-10.00"}]'; x record; o2 uuid := gen_random_uuid(); u2 uuid := gen_random_uuid(); mv uuid := gen_random_uuid(); th uuid := gen_random_uuid(); mm uuid := gen_random_uuid(); pl text;
 begin
   -- pure facts, on every database
@@ -1591,14 +2813,28 @@ begin
   end;
 end $s$
 $s0170$;
-  execute $s0171$-- 31) THE GUARD IS ARMED (ENABLE ALWAYS) AND THE INSTALL LINE ON THE E225 LEDGER (once per body) ---------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 170 then ax_done := 170; end if;
+    end if;
+  end if;
+  -- step 171 of 173
+  if not ax_stop and (ax_done < 171) then
+    if ax_done < 171 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0171$-- 31) THE GUARD IS ARMED (ENABLE ALWAYS) AND THE INSTALL LINE ON THE E225 LEDGER (once per body) ---------------------------------------------------------------------------------------------------------------------------------------------
 do $e$ begin
   if not exists (select 1 from pg_event_trigger where evtname = 'crm_ddl291') then create event trigger crm_ddl291 on ddl_command_end when tag in ('GRANT', 'REVOKE', 'ALTER TABLE', 'CREATE POLICY', 'ALTER POLICY', 'CREATE TRIGGER', 'ALTER TRIGGER', 'CREATE FUNCTION', 'ALTER FUNCTION', 'CREATE RULE') execute function public.crm_ddl_guard291(); end if;
   if not exists (select 1 from pg_event_trigger where evtname = 'crm_drop291') then create event trigger crm_drop291 on sql_drop execute function public.crm_drop_guard291(); end if;
   alter event trigger crm_ddl291 enable always; alter event trigger crm_drop291 enable always;
 exception when insufficient_privilege then raise notice 'E291: the guard needs the database owner role; the CHECK file shows it'; end $e$
 $s0171$;
-  execute $s0172$do $inst$
+      if ax_done < 171 then ax_done := 171; end if;
+    end if;
+  end if;
+  -- step 172 of 173
+  if not ax_stop and (ax_done < 172) then
+    if ax_done < 172 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0172$do $inst$
 declare src text; h256 text;
 begin
   select string_agg(p.proname || E'\n' || p.prosrc, E'\n' order by p.proname, p.oid::regprocedure::text) into src from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^crm_.*291$';
@@ -1607,8 +2843,42 @@ begin
     perform public.org_ledger_append225('crm.install', 'E291', jsonb_build_object('file', 'E291_crm_sales_engine.sql', 'doors256', h256, 'doors512', encode(sha512(convert_to(src, 'UTF8')), 'hex'), 'doors', cardinality(public.crm_doors291()), 'tables', cardinality(public.crm_tables291()))); end if;
 end $inst$
 $s0172$;
-  execute $s0173$do $sw$ begin perform set_config('anexo.e291_install', 'off', false); end $sw$
+      if ax_done < 172 then ax_done := 172; end if;
+    end if;
+  end if;
+  -- step 173 of 173 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 173 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0173$do $sw$ begin perform set_config('anexo.e291_install', 'off', false); end $sw$
 $s0173$;
+      if ax_done < 173 then ax_done := 173; end if;
+    end if;
+  end if;
+  update public.sql_install_steps set step = ax_done, at = now() where name = ax_name;
+  if ax_stop then
+    -- stopped inside the time of the editor: nothing half open is left behind until the next run
+    select coalesce(string_agg(format(', %I', rolname), ''), '') into ax_who from pg_roles where rolname in ('anon', 'authenticated');
+    for ax_r in select c.oid::regclass::text as t from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not (c.oid = any(ax_tabs)) and not c.relrowsecurity loop
+      begin execute format('alter table %s enable row level security', ax_r.t);
+      exception when others then raise notice '%: could not close % until the next run (%)', ax_name, ax_r.t, sqlerrm; end;
+    end loop;
+    select string_agg(c.oid::regclass::text, ', ') into ax_l from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not (c.oid = any(ax_tabs));
+    if ax_l is not null then
+      begin execute 'revoke all on table ' || ax_l || ' from public' || ax_who;
+      exception when others then raise notice '%: could not close the new tables until the next run (%)', ax_name, sqlerrm; end;
+    end if;
+    select string_agg(p.oid::regprocedure::text, ', ') into ax_l from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind in ('f', 'p') and not (p.oid = any(ax_fns));
+    if ax_l is not null then
+      begin execute 'revoke all on routine ' || ax_l || ' from public' || ax_who;
+      exception when others then raise notice '%: could not close the new functions until the next run (%)', ax_name, sqlerrm; end;
+    end if;
+    execute $t0173$do $sw$ begin perform set_config('anexo.e291_install', 'off', false); end $sw$
+$t0173$;
+    raise notice '%: step % of % is done; run the same file again', ax_name, ax_done, ax_total;
+  end if;
 end
 $one_e291$;
-select 'E291 installed in one statement' as result;
+select case when s.step >= s.total then 'E291 COMPLETE: all ' || s.total || ' steps are installed'
+            else 'E291 NOT FINISHED YET: step ' || s.step || ' of ' || s.total || ' is done. Run this same file again, as often as needed, until it says COMPLETE' end as result
+  from public.sql_install_steps s where s.name = 'E291';

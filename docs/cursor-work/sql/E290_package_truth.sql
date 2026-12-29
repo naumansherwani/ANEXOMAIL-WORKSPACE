@@ -26,10 +26,25 @@
 set statement_timeout = 0;
 set lock_timeout = '60s';
 set idle_in_transaction_session_timeout = '120s';
+-- RESUMABLE (30 Dec 2026): the Supabase SQL editor waits one minute for a query. Run from there, this file works for 40 seconds, keeps what
+-- is done and stops; run the SAME file again and it goes on from that step, until the result line says COMPLETE. The server line runs it whole.
 do $one_e290$
+declare
+  ax_name text := 'E290';
+  ax_body text := '51286dadebd5e090';
+  ax_total int := 97;
+  ax_done int := 0;
+  ax_t0 timestamptz := clock_timestamp();
+  ax_budget interval;
+  ax_stop boolean := false;
+  ax_tabs oid[];
+  ax_fns oid[];
+  ax_r record;
+  ax_l text;
+  ax_who text;
 begin
   -- LOST RUN: an earlier run that a closed screen left open is ended here first (idle in a transaction for over 2 minutes,
-  -- or an E-file run still going after 10 minutes, which no E-file needs); a run younger than that is never touched.
+  -- or an E-file run still going after 45 minutes, which no E-file needs); a run younger than that is never touched.
   declare
     lost int[];
     w int := 0;
@@ -38,7 +53,7 @@ begin
      where a.datname = current_database() and a.pid <> pg_backend_pid() and a.backend_type = 'client backend'
        and ((a.state like 'idle in transaction%' and now() - a.state_change > interval '2 minutes'
              and (a.query like '%-- E' || '___ %' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock')))
-         or (a.query like '%-- E' || '___ %' and now() - coalesce(a.xact_start, a.query_start) > interval '10 minutes'));
+         or (a.query like '%-- E' || '___ %' and now() - coalesce(a.xact_start, a.query_start) > interval '45 minutes'));
     if cardinality(lost) > 0 then
       begin
         perform pg_terminate_backend(x) from unnest(lost) x;
@@ -58,15 +73,60 @@ begin
                 ) then
     raise exception '%', 'E290 was not started: an earlier SQL run is still working in the database (' || coalesce((select format('session %s, %s, %s minutes', a.pid, a.state, (extract(epoch from now() - coalesce(a.xact_start, a.query_start)) / 60)::int)
       from pg_stat_activity a where a.datname = current_database() and a.pid <> pg_backend_pid() and (a.query like '%-- E' || '___ %' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock')) order by a.xact_start limit 1), 'another run holds the install lock')
-      || '). Wait two minutes and run the same line again; nothing was changed';
+      || '). It ends by itself (a run from the Supabase editor within two minutes); then run the same file again; nothing was changed';
   end if;
-  execute $s0001$set client_min_messages = warning
+  -- RESUMABLE: where did the last run of this very file stop
+  if to_regclass('public.sql_install_steps') is null then
+    create table public.sql_install_steps (name text primary key, body text not null, step int not null check (step >= 0), total int not null check (total > 0), runs int not null default 0, at timestamptz not null default now());
+    alter table public.sql_install_steps enable row level security;
+    alter table public.sql_install_steps force row level security;
+    revoke all on public.sql_install_steps from public;
+    for ax_r in select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role') loop
+      execute format('revoke all on public.sql_install_steps from %I', ax_r.rolname);
+    end loop;
+    comment on table public.sql_install_steps is 'Which step of an SQL install file is finished, so the same file run again goes on from there (30 Dec 2026). No customer data.';
+  end if;
+  select s.step into ax_done from public.sql_install_steps s where s.name = ax_name and s.body = ax_body and s.total = ax_total;
+  if not found or ax_done >= ax_total then ax_done := 0; end if;
+  insert into public.sql_install_steps (name, body, step, total, runs) values (ax_name, ax_body, ax_done, ax_total, 1)
+    on conflict (name) do update set body = excluded.body, step = excluded.step, total = excluded.total, runs = public.sql_install_steps.runs + 1, at = now();
+  if coalesce(current_setting('anexo.sql_budget_ms', true), '') ~ '^[0-9]+$' then ax_budget := (current_setting('anexo.sql_budget_ms', true) || ' milliseconds')::interval;
+  elsif coalesce(current_setting('application_name', true), '') like 'supabase/dashboard%' then ax_budget := interval '40 seconds';
+  end if;
+  select coalesce(array_agg(c.oid), '{}') into ax_tabs from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');
+  select coalesce(array_agg(p.oid), '{}') into ax_fns from pg_proc p where p.pronamespace = 'public'::regnamespace;
+  -- step 1 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 1 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0001$set client_min_messages = warning
 $s0001$;
-  execute $s0002$select set_config('anexo.p290_door', 'on', false)
+      if ax_done < 1 then ax_done := 1; end if;
+    end if;
+  end if;
+  -- step 2 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 2 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0002$select set_config('anexo.p290_door', 'on', false)
 $s0002$;
-  execute $s0003$set check_function_bodies = off
+      if ax_done < 2 then ax_done := 2; end if;
+    end if;
+  end if;
+  -- step 3 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 3 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0003$set check_function_bodies = off
 $s0003$;
-  execute $s0004$create or replace function pg_temp.e290_ddl(p text) returns void language plpgsql as $h$
+      if ax_done < 3 then ax_done := 3; end if;
+    end if;
+  end if;
+  -- step 4 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 4 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0004$create or replace function pg_temp.e290_ddl(p text) returns void language plpgsql as $h$
 declare i int;
 begin
   for i in 1..30 loop
@@ -80,7 +140,14 @@ begin
   end loop;
 end $h$
 $s0004$;
-  execute $s0005$do $pre$
+      if ax_done < 4 then ax_done := 4; end if;
+    end if;
+  end if;
+  -- step 5 of 97
+  if not ax_stop and (ax_done < 5) then
+    if ax_done < 5 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0005$do $pre$
 declare t text;
 begin
   foreach t in array array['public.package_fact', 'public.package_seat_cap', 'public.org_members', 'public.organisations', 'public.org_system_ledger225'] loop
@@ -92,12 +159,26 @@ begin
   end loop;
 end $pre$
 $s0005$;
-  execute $s0006$do $g$ begin
+      if ax_done < 5 then ax_done := 5; end if;
+    end if;
+  end if;
+  -- step 6 of 97
+  if not ax_stop and (ax_done < 6) then
+    if ax_done < 6 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0006$do $g$ begin
   if exists (select 1 from pg_event_trigger where evtname = 'package_ddl290') then execute 'alter event trigger package_ddl290 disable'; end if;
   if exists (select 1 from pg_event_trigger where evtname = 'package_drop290') then execute 'alter event trigger package_drop290 disable'; end if;
 exception when insufficient_privilege then raise notice 'E290: guard switch skipped (role)'; end $g$
 $s0006$;
-  execute $s0007$-- 1) THE TABLES -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 6 then ax_done := 6; end if;
+    end if;
+  end if;
+  -- step 7 of 97
+  if not ax_stop and (ax_done < 7) then
+    if ax_done < 7 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0007$-- 1) THE TABLES -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 1a) the packages in order; a higher package has everything of the ones below it
 create table if not exists public.package_ladder290 (
   plan text primary key check (plan ~ '^[a-z][a-z0-9_]{1,39}$'),
@@ -105,7 +186,14 @@ create table if not exists public.package_ladder290 (
   label text not null check (length(label) between 2 and 40)
 )
 $s0007$;
-  execute $s0008$-- 1b) one row per feature. from_plan = the lowest package that has it. stage = his order, and no step can be skipped (package_order290)
+      if ax_done < 7 then ax_done := 7; end if;
+    end if;
+  end if;
+  -- step 8 of 97
+  if not ax_stop and (ax_done < 8) then
+    if ax_done < 8 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0008$-- 1b) one row per feature. from_plan = the lowest package that has it. stage = his order, and no step can be skipped (package_order290)
 create table if not exists public.package_features290 (
   feat text primary key check (feat ~ '^[a-z_]{2,20}\.[a-z0-9_]{2,60}$'),
   area text not null check (area in ('company', 'mail', 'mail_keys', 'storage', 'sign_in', 'work', 'calendar', 'crm', 'enterprise', 'support', 'chat')),
@@ -124,9 +212,23 @@ create table if not exists public.package_features290 (
     and coalesce(live_at >= backend_at, true) and coalesce(screen_at >= live_at, true) and coalesce(matched_at >= screen_at, true))
 )
 $s0008$;
-  execute $s0009$create index if not exists package_features290_from on public.package_features290 (from_plan)
+      if ax_done < 8 then ax_done := 8; end if;
+    end if;
+  end if;
+  -- step 9 of 97
+  if not ax_stop and (ax_done < 9) then
+    if ax_done < 9 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0009$create index if not exists package_features290_from on public.package_features290 (from_plan)
 $s0009$;
-  execute $s0010$-- 1c) the cards, line by line, in his order; screen = where that line opens in the approved demo
+      if ax_done < 9 then ax_done := 9; end if;
+    end if;
+  end if;
+  -- step 10 of 97
+  if not ax_stop and (ax_done < 10) then
+    if ax_done < 10 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0010$-- 1c) the cards, line by line, in his order; screen = where that line opens in the approved demo
 create table if not exists public.package_cards290 (
   plan text not null references public.package_ladder290(plan),
   pos int not null check (pos between 1 and 400),
@@ -139,7 +241,14 @@ create table if not exists public.package_cards290 (
   constraint package_card_once290 unique (plan, feat)
 )
 $s0010$;
-  execute $s0011$-- 1d) the price table of the plans page, word for word
+      if ax_done < 10 then ax_done := 10; end if;
+    end if;
+  end if;
+  -- step 11 of 97
+  if not ax_stop and (ax_done < 11) then
+    if ax_done < 11 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0011$-- 1d) the price table of the plans page, word for word
 create table if not exists public.package_prices290 (
   pos int primary key check (pos between 1 and 999),
   grp text not null check (length(grp) between 2 and 80),
@@ -148,7 +257,14 @@ create table if not exists public.package_prices290 (
   constraint package_price_label290 unique (grp, label)
 )
 $s0011$;
-  execute $s0012$-- 1e) the limits as numbers. value null = unlimited, and only then; shown = the words a person reads
+      if ax_done < 11 then ax_done := 11; end if;
+    end if;
+  end if;
+  -- step 12 of 97
+  if not ax_stop and (ax_done < 12) then
+    if ax_done < 12 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0012$-- 1e) the limits as numbers. value null = unlimited, and only then; shown = the words a person reads
 create table if not exists public.package_limit_names290 (
   key text primary key check (key ~ '^[a-z][a-z_]{2,40}$'),
   words text not null check (length(words) between 3 and 80),
@@ -158,7 +274,14 @@ create table if not exists public.package_limit_names290 (
   held_by text not null default 'E290' check (held_by ~ '^E[0-9]{2,3}$')
 )
 $s0012$;
-  execute $s0013$create table if not exists public.package_limits290 (
+      if ax_done < 12 then ax_done := 12; end if;
+    end if;
+  end if;
+  -- step 13 of 97
+  if not ax_stop and (ax_done < 13) then
+    if ax_done < 13 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0013$create table if not exists public.package_limits290 (
   plan text not null references public.package_ladder290(plan),
   key text not null references public.package_limit_names290(key),
   value numeric check (value is null or value >= 0),
@@ -168,7 +291,14 @@ $s0012$;
   constraint package_limit_unlimited290 check (unlimited = (value is null))
 )
 $s0013$;
-  execute $s0014$-- 1f) the approved demos with both hashes; 1g) the footer and the areas it carries
+      if ax_done < 13 then ax_done := 13; end if;
+    end if;
+  end if;
+  -- step 14 of 97
+  if not ax_stop and (ax_done < 14) then
+    if ax_done < 14 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0014$-- 1f) the approved demos with both hashes; 1g) the footer and the areas it carries
 create table if not exists public.package_demos290 (
   plan text primary key references public.package_ladder290(plan),
   file text not null check (file ~ '^docs/claude/awam-demo/[A-Za-z0-9._-]+\.html$'),
@@ -178,19 +308,40 @@ create table if not exists public.package_demos290 (
   approved text not null check (length(approved) between 10 and 300)
 )
 $s0014$;
-  execute $s0015$create table if not exists public.package_footer290 (
+      if ax_done < 14 then ax_done := 14; end if;
+    end if;
+  end if;
+  -- step 15 of 97
+  if not ax_stop and (ax_done < 15) then
+    if ax_done < 15 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0015$create table if not exists public.package_footer290 (
   line_no int primary key check (line_no between 1 and 40),
   where_text text not null check (length(where_text) between 2 and 60),
   what_text text not null check (length(what_text) between 5 and 400 and what_text !~* 'http/2|http/1|websocket')
 )
 $s0015$;
-  execute $s0016$create table if not exists public.package_area_tech290 (
+      if ax_done < 15 then ax_done := 15; end if;
+    end if;
+  end if;
+  -- step 16 of 97
+  if not ax_stop and (ax_done < 16) then
+    if ax_done < 16 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0016$create table if not exists public.package_area_tech290 (
   area text not null,
   line_no int not null references public.package_footer290(line_no),
   primary key (area, line_no)
 )
 $s0016$;
-  execute $s0017$-- 1h) Support access: what support may ever ask for. THE BIGGEST LAW IS A RULE OF THE TABLE: message content is never allowed
+      if ax_done < 16 then ax_done := 16; end if;
+    end if;
+  end if;
+  -- step 17 of 97
+  if not ax_stop and (ax_done < 17) then
+    if ax_done < 17 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0017$-- 1h) Support access: what support may ever ask for. THE BIGGEST LAW IS A RULE OF THE TABLE: message content is never allowed
 create table if not exists public.support_scopes290 (
   scope text primary key check (scope in ('metadata', 'headers', 'content')),
   allowed boolean not null,
@@ -200,7 +351,14 @@ create table if not exists public.support_scopes290 (
   constraint support_minutes290 check (allowed = (minutes > 0))
 )
 $s0017$;
-  execute $s0018$-- 1i) the record of every change of the packages (append-only, chained SHA-256 AND SHA-512, with the hash of the whole package state after the change)
+      if ax_done < 17 then ax_done := 17; end if;
+    end if;
+  end if;
+  -- step 18 of 97
+  if not ax_stop and (ax_done < 18) then
+    if ax_done < 18 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0018$-- 1i) the record of every change of the packages (append-only, chained SHA-256 AND SHA-512, with the hash of the whole package state after the change)
 create table if not exists public.package_log290 (
   seq bigint primary key check (seq >= 1),
   at timestamptz not null,
@@ -216,7 +374,14 @@ create table if not exists public.package_log290 (
   line512 text not null unique check (line512 ~ '^[0-9a-f]{128}$')
 )
 $s0018$;
-  execute $s0019$-- 1j) Support access receipts: one chain per company. asked, approved, denied, cancelled, revoked, looked. sig and mailed_at are set once by the engine
+      if ax_done < 18 then ax_done := 18; end if;
+    end if;
+  end if;
+  -- step 19 of 97
+  if not ax_stop and (ax_done < 19) then
+    if ax_done < 19 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0019$-- 1j) Support access receipts: one chain per company. asked, approved, denied, cancelled, revoked, looked. sig and mailed_at are set once by the engine
 create table if not exists public.support_receipts290 (
   org_id uuid not null,
   seq bigint not null check (seq >= 1),
@@ -237,9 +402,23 @@ create table if not exists public.support_receipts290 (
   constraint support_look_kind290 check ((kind = 'looked') = (what <> ''))
 )
 $s0019$;
-  execute $s0020$create index if not exists support_receipts290_due on public.support_receipts290 (at) where kind = 'asked' and mailed_at is null
+      if ax_done < 19 then ax_done := 19; end if;
+    end if;
+  end if;
+  -- step 20 of 97
+  if not ax_stop and (ax_done < 20) then
+    if ax_done < 20 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0020$create index if not exists support_receipts290_due on public.support_receipts290 (at) where kind = 'asked' and mailed_at is null
 $s0020$;
-  execute $s0021$-- 2) THE WALLS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 20 then ax_done := 20; end if;
+    end if;
+  end if;
+  -- step 21 of 97
+  if not ax_stop and (ax_done < 21) then
+    if ax_done < 21 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0021$-- 2) THE WALLS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- The switch alone is never enough: any session can set a switch, only the owner of the table can be the install or a door (28 Dec attack run, S8). Every door runs as the owner and is open to nobody.
 create or replace function public.package_wall290() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin
@@ -250,11 +429,25 @@ begin
   raise exception 'E290: % changes only through its door (% refused)', tg_table_name, tg_op using errcode = 'P0E90';
 end $$
 $s0021$;
-  execute $s0022$create or replace function public.package_log_text290(l public.package_log290) returns text language sql immutable set search_path = pg_catalog, public as $$
+      if ax_done < 21 then ax_done := 21; end if;
+    end if;
+  end if;
+  -- step 22 of 97
+  if not ax_stop and (ax_done < 22) then
+    if ax_done < 22 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0022$create or replace function public.package_log_text290(l public.package_log290) returns text language sql immutable set search_path = pg_catalog, public as $$
   select concat_ws(E'\n', 'anexo-package-record-v1', l.seq, to_char(l.at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US'), l.kind, l.subject, l.word, l.detail::text, l.state256, l.state512, l.prev256, l.prev512)
 $$
 $s0022$;
-  execute $s0023$create or replace function public.package_log_wall290() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+      if ax_done < 22 then ax_done := 22; end if;
+    end if;
+  end if;
+  -- step 23 of 97
+  if not ax_stop and (ax_done < 23) then
+    if ax_done < 23 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0023$create or replace function public.package_log_wall290() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 declare p public.package_log290;
 begin
   if tg_op <> 'INSERT' then raise exception 'E290: the package record is written once and never changed (% refused)', tg_op using errcode = 'P0E90'; end if;
@@ -271,12 +464,26 @@ begin
   return new;
 end $$
 $s0023$;
-  execute $s0024$create or replace function public.support_receipt_text290(r public.support_receipts290) returns text language sql immutable set search_path = pg_catalog, public as $$
+      if ax_done < 23 then ax_done := 23; end if;
+    end if;
+  end if;
+  -- step 24 of 97
+  if not ax_stop and (ax_done < 24) then
+    if ax_done < 24 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0024$create or replace function public.support_receipt_text290(r public.support_receipts290) returns text language sql immutable set search_path = pg_catalog, public as $$
   select concat_ws(E'\n', 'anexo-support-access-v1', r.org_id, r.seq, to_char(r.at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US'), r.consent_id, r.kind, r.case_ref, r.scope,
                    coalesce(to_char(r.until_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US'), '-'), coalesce(nullif(r.what, ''), '-'), r.prev256, r.prev512)
 $$
 $s0024$;
-  execute $s0025$create or replace function public.support_receipt_wall290() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+      if ax_done < 24 then ax_done := 24; end if;
+    end if;
+  end if;
+  -- step 25 of 97
+  if not ax_stop and (ax_done < 25) then
+    if ax_done < 25 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0025$create or replace function public.support_receipt_wall290() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 declare p public.support_receipts290; was public.support_receipts290;
 begin
   if tg_op in ('DELETE', 'TRUNCATE') then raise exception 'E290: a support access receipt is never removed (% refused)', tg_op using errcode = 'P0E90'; end if;
@@ -299,7 +506,14 @@ begin
   return new;
 end $$
 $s0025$;
-  execute $s0026$do $w$ declare t text; f text; o text; begin
+      if ax_done < 25 then ax_done := 25; end if;
+    end if;
+  end if;
+  -- step 26 of 97
+  if not ax_stop and (ax_done < 26) then
+    if ax_done < 26 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0026$do $w$ declare t text; f text; o text; begin
   foreach t in array array['package_ladder290', 'package_features290', 'package_cards290', 'package_prices290', 'package_limit_names290', 'package_limits290', 'package_demos290', 'package_footer290',
                            'package_area_tech290', 'support_scopes290', 'package_log290', 'support_receipts290'] loop
     f := case t when 'package_log290' then 'package_log_wall290' when 'support_receipts290' then 'support_receipt_wall290' else 'package_wall290' end;
@@ -316,18 +530,60 @@ $s0025$;
   end loop;
 end $w$
 $s0026$;
-  execute $s0027$-- 3) THE DATA: the cards, the price table and the demos, written by the generator from the real page code ----------------------------------------------------------------------------------------
+      if ax_done < 26 then ax_done := 26; end if;
+    end if;
+  end if;
+  -- step 27 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 27 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0027$-- 3) THE DATA: the cards, the price table and the demos, written by the generator from the real page code ----------------------------------------------------------------------------------------
 create temp table if not exists pkg_seed_feature (feat text, area text, words text, from_plan text, soon boolean, slots text[], rest text)
 $s0027$;
-  execute $s0028$create temp table if not exists pkg_seed_card (plan text, pos int, kind text, feat text, shown text, screen text)
+      if ax_done < 27 then ax_done := 27; end if;
+    end if;
+  end if;
+  -- step 28 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 28 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0028$create temp table if not exists pkg_seed_card (plan text, pos int, kind text, feat text, shown text, screen text)
 $s0028$;
-  execute $s0029$create temp table if not exists pkg_seed_price (pos int, grp text, label text, basic text, pro text, business text, business_pro text, business_premium text, business_max text)
+      if ax_done < 28 then ax_done := 28; end if;
+    end if;
+  end if;
+  -- step 29 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 29 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0029$create temp table if not exists pkg_seed_price (pos int, grp text, label text, basic text, pro text, business text, business_pro text, business_premium text, business_max text)
 $s0029$;
-  execute $s0030$create temp table if not exists pkg_seed_demo (plan text, file text, version text, sha256 text, sha512 text)
+      if ax_done < 29 then ax_done := 29; end if;
+    end if;
+  end if;
+  -- step 30 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 30 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0030$create temp table if not exists pkg_seed_demo (plan text, file text, version text, sha256 text, sha512 text)
 $s0030$;
-  execute $s0031$truncate pkg_seed_feature, pkg_seed_card, pkg_seed_price, pkg_seed_demo
+      if ax_done < 30 then ax_done := 30; end if;
+    end if;
+  end if;
+  -- step 31 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 31 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0031$truncate pkg_seed_feature, pkg_seed_card, pkg_seed_price, pkg_seed_demo
 $s0031$;
-  execute $s0032$-- SEED-BEGIN (made by docs/cursor-work/server/package-truth-seed.ts, never typed by hand)
+      if ax_done < 31 then ax_done := 31; end if;
+    end if;
+  end if;
+  -- step 32 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 32 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0032$-- SEED-BEGIN (made by docs/cursor-work/server/package-truth-seed.ts, never typed by hand)
 insert into pkg_seed_feature (feat, area, words, from_plan, soon, slots, rest) values
   ('company.up_to_5_users_no_per_user', 'company', 'Up to 5 users — no per-user fees', 'basic', false, array['users'], null),
   ('company.every_app_below_is_included_no_charges', 'company', 'Every app below is included — no charges for any app, nothing extra to buy', 'basic', false, '{}'::text[], null),
@@ -530,7 +786,14 @@ insert into pkg_seed_feature (feat, area, words, from_plan, soon, slots, rest) v
   ('enterprise.direct_engineering_support_line', 'enterprise', 'Direct engineering support line', 'business_max', true, '{}'::text[], null),
   ('chat.anexochat_included_send_files_and_videos_up_2', 'chat', 'ANEXOChat included — send files and videos up to 10GB in chat', 'business_max', true, array['chat_file','chat_included'], null)
 $s0032$;
-  execute $s0033$insert into pkg_seed_card (plan, pos, kind, feat, shown, screen) values
+      if ax_done < 32 then ax_done := 32; end if;
+    end if;
+  end if;
+  -- step 33 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 33 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0033$insert into pkg_seed_card (plan, pos, kind, feat, shown, screen) values
   ('basic', 1, 'feature', 'company.up_to_5_users_no_per_user', 'Up to 5 users — no per-user fees', 'org/mem'),
   ('basic', 2, 'feature', 'company.every_app_below_is_included_no_charges', 'Every app below is included — no charges for any app, nothing extra to buy', 'org/mem'),
   ('basic', 3, 'feature', 'company.bring_your_own_company_domain_1_domain', 'Bring your own company domain (1 domain)', 'dom/all'),
@@ -782,7 +1045,14 @@ $s0032$;
   ('business_max', 39, 'heading', null, '#~ ANEXOChat', null),
   ('business_max', 40, 'feature', 'chat.anexochat_included_send_files_and_videos_up_2', '~ ANEXOChat included — send files and videos up to 10GB in chat', 'soon')
 $s0033$;
-  execute $s0034$insert into pkg_seed_price (pos, grp, label, basic, pro, business, business_pro, business_premium, business_max) values
+      if ax_done < 33 then ax_done := 33; end if;
+    end if;
+  end if;
+  -- step 34 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 34 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0034$insert into pkg_seed_price (pos, grp, label, basic, pro, business, business_pro, business_premium, business_max) values
   (1, 'Mailboxes and storage', 'Price per month', '£40 / month (up to 5 users)', '£105 / month (up to 20 users)', '£360 / month (up to 60 users)', '£2,850 / month (up to 570 users)', '£21,000 / month (up to 7,000 users)', '£125,000 / month (unlimited users)'),
   (2, 'Mailboxes and storage', 'Users included', 'Up to 5', 'Up to 20', 'Up to 60', 'Up to 570', 'Up to 7,000', 'Unlimited'),
   (3, 'Mailboxes and storage', 'Mailboxes included', '5', '20', '60', '570', 'No limit, on your own domain', 'No limit, on your own domain'),
@@ -850,37 +1120,86 @@ $s0033$;
   (65, 'Support', 'Priority Support', 'Add-on £790/mo', 'Add-on £790/mo', 'Included', 'Included', 'Included', 'Included'),
   (66, 'Support', 'Managed Migration to Anexomail from your old provider', 'Coming soon', 'Coming soon', 'Coming soon', 'Coming soon', 'Coming soon', 'Coming soon')
 $s0034$;
-  execute $s0035$insert into pkg_seed_demo (plan, file, version, sha256, sha512) values
+      if ax_done < 34 then ax_done := 34; end if;
+    end if;
+  end if;
+  -- step 35 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 35 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0035$insert into pkg_seed_demo (plan, file, version, sha256, sha512) values
   ('business', 'docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V2-29DEC.html', 'V2', 'e91c965430ce1583e794bca6c287069b27d32b7f5948e55c221f1687b962c283', '35be0e3a6583f62ca82274e5b08d60526fe94e80e5376e8af8b714f679f62302fc1ab798c57241f914a3cfe6ca51bd892ebab3f657b105953dcdfa6e80740a12'),
   ('business_pro', 'docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V2-29DEC.html', 'V2', 'e91c965430ce1583e794bca6c287069b27d32b7f5948e55c221f1687b962c283', '35be0e3a6583f62ca82274e5b08d60526fe94e80e5376e8af8b714f679f62302fc1ab798c57241f914a3cfe6ca51bd892ebab3f657b105953dcdfa6e80740a12'),
   ('business_premium', 'docs/claude/awam-demo/AWAM-BUSINESS-PREMIUM-LIVING-PAGES-DEMO-V1-29DEC.html', 'V1', 'b5969f880920865bae809c61aeef244043e4fccdbd8469966a8bebc120b023cd', 'd4f73463494ffbc1d03e6ecaa344ae8df185214106be64da826662b2ef9ebce91b1f7a701655ec112ea20cd918737d369283ac054a8ac1b6eea2b849d94f979f'),
   ('business_max', 'docs/claude/awam-demo/AWAM-BUSINESS-MAX-GROUP-DEMO-V5-29DEC.html', 'V5', 'a3bd02ca2c96286503ea301ce781bf2e8f59afd9ba6e682c606219aa7ae42ed5', '7c49bca6d2c2cefd1903216c12990baf31756f875c3da877a7621fb3749798bce8183263ae98057bdae57beb45190f9046e8daab6a90730e080d4c7e8e61fa61')
 $s0035$;
-  execute $s0036$-- SEED-END
+      if ax_done < 35 then ax_done := 35; end if;
+    end if;
+  end if;
+  -- step 36 of 97
+  if not ax_stop and (ax_done < 36) then
+    if ax_done < 36 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0036$-- SEED-END
 
 insert into public.package_ladder290 (plan, rank, label) values
   ('basic', 1, 'Basic'), ('pro', 2, 'Pro'), ('business', 3, 'Business'), ('business_pro', 4, 'Business Pro'), ('business_premium', 5, 'Business Premium'), ('business_max', 6, 'Business Max')
 on conflict (plan) do nothing
 $s0036$;
-  execute $s0037$-- a line that stands on a card today without "Coming soon" is on the screens already (step 3); a "Coming soon" line starts at step 0
+      if ax_done < 36 then ax_done := 36; end if;
+    end if;
+  end if;
+  -- step 37 of 97
+  if not ax_stop and (ax_done < 37) then
+    if ax_done < 37 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0037$-- a line that stands on a card today without "Coming soon" is on the screens already (step 3); a "Coming soon" line starts at step 0
 insert into public.package_features290 (feat, area, words, from_plan, slots, rest, stage, backend_at, live_at, screen_at)
 select s.feat, s.area, s.words, s.from_plan, s.slots, s.rest, case when s.soon then 0 else 3 end, case when s.soon then null else now() end, case when s.soon then null else now() end, case when s.soon then null else now() end
   from pkg_seed_feature s
 on conflict (feat) do nothing
 $s0037$;
-  execute $s0038$insert into public.package_cards290 (plan, pos, kind, feat, words, screen)
+      if ax_done < 37 then ax_done := 37; end if;
+    end if;
+  end if;
+  -- step 38 of 97
+  if not ax_stop and (ax_done < 38) then
+    if ax_done < 38 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0038$insert into public.package_cards290 (plan, pos, kind, feat, words, screen)
 select c.plan, c.pos, c.kind, c.feat, regexp_replace(regexp_replace(c.shown, '^#~? ', ''), '^~ ', ''), c.screen from pkg_seed_card c
 on conflict (plan, pos) do nothing
 $s0038$;
-  execute $s0039$insert into public.package_prices290 select * from pkg_seed_price on conflict (pos) do nothing
+      if ax_done < 38 then ax_done := 38; end if;
+    end if;
+  end if;
+  -- step 39 of 97
+  if not ax_stop and (ax_done < 39) then
+    if ax_done < 39 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0039$insert into public.package_prices290 select * from pkg_seed_price on conflict (pos) do nothing
 $s0039$;
-  execute $s0040$insert into public.package_demos290 (plan, file, version, sha256, sha512, approved)
+      if ax_done < 39 then ax_done := 39; end if;
+    end if;
+  end if;
+  -- step 40 of 97
+  if not ax_stop and (ax_done < 40) then
+    if ax_done < 40 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0040$insert into public.package_demos290 (plan, file, version, sha256, sha512, approved)
 select d.plan, d.file, d.version, d.sha256, d.sha512,
        case when d.version = 'V5' then 'his 29 Dec 2026 09:06 word: V5 APPROVED HAI, with the original scroll bar and the original lights' else 'his 29 Dec 2026 08:26 word: YEH DEMO SAB KE APPROVED HAI' end
   from pkg_seed_demo d
 on conflict (plan) do nothing
 $s0040$;
-  execute $s0041$insert into public.package_limit_names290 (key, words, unit, better, soon, held_by) values
+      if ax_done < 40 then ax_done := 40; end if;
+    end if;
+  end if;
+  -- step 41 of 97
+  if not ax_stop and (ax_done < 41) then
+    if ax_done < 41 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0041$insert into public.package_limit_names290 (key, words, unit, better, soon, held_by) values
   ('users',              'People',                                       'people',  'more', false, 'E201'),
   ('mailboxes',          'Mailboxes',                                    'count',   'more', false, 'E237'),
   ('domains',            'Company domains',                              'count',   'more', false, 'E290'),
@@ -901,7 +1220,14 @@ $s0040$;
   ('chat_call_people',   'People in one video call',                     'people',  'more', true,  'E290')
 on conflict (key) do nothing
 $s0041$;
-  execute $s0042$insert into public.package_limits290 (plan, key, value, unlimited, shown) values
+      if ax_done < 41 then ax_done := 41; end if;
+    end if;
+  end if;
+  -- step 42 of 97
+  if not ax_stop and (ax_done < 42) then
+    if ax_done < 42 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0042$insert into public.package_limits290 (plan, key, value, unlimited, shown) values
   ('basic', 'users', 5, false, '5'), ('pro', 'users', 20, false, '20'), ('business', 'users', 60, false, '60'), ('business_pro', 'users', 570, false, '570'), ('business_premium', 'users', 7000, false, '7,000'),
   ('business_max', 'users', 125000, false, 'Unlimited'),   -- his 8 Nov 02:55 word: the card says unlimited, the strict cap behind it is 125,000 (E201)
   ('basic', 'mailboxes', 5, false, '5'), ('pro', 'mailboxes', 20, false, '20'), ('business', 'mailboxes', 60, false, '60'), ('business_pro', 'mailboxes', 570, false, '570'),
@@ -929,7 +1255,14 @@ $s0041$;
   ('business', 'chat_call_people', 8, false, '8'), ('business_pro', 'chat_call_people', 40, false, '40')
 on conflict (plan, key) do nothing
 $s0042$;
-  execute $s0043$-- the footer technology, his thirteen lines (E280 is the law of these words; this copy is the second witness and the census compares them)
+      if ax_done < 42 then ax_done := 42; end if;
+    end if;
+  end if;
+  -- step 43 of 97
+  if not ax_stop and (ax_done < 43) then
+    if ax_done < 43 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0043$-- the footer technology, his thirteen lines (E280 is the law of these words; this copy is the second witness and the census compares them)
 insert into public.package_footer290 (line_no, where_text, what_text) values
   (1,  'Built into your browser', 'A Rust WebAssembly kernel verifies every answer'),
   (2,  'Backend Engine', 'Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback'),
@@ -946,24 +1279,52 @@ insert into public.package_footer290 (line_no, where_text, what_text) values
   (13, 'ANEXOCHAT TECHNOLOGY', 'Strict capability gate · WebCodecs · AV1 · Opus · MLS (RFC 9420 PQ, X25519MLKEM768) · SFrame (RFC 9605) · MLS state sync & offline recovery · Dual-signed delivery receipt hash chain · Coming soon')
 on conflict (line_no) do nothing
 $s0043$;
-  execute $s0044$-- every area runs on the common lines (kernel, engine, network, transport, signatures, proofs, data, website); some areas have their own line too
+      if ax_done < 43 then ax_done := 43; end if;
+    end if;
+  end if;
+  -- step 44 of 97
+  if not ax_stop and (ax_done < 44) then
+    if ax_done < 44 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0044$-- every area runs on the common lines (kernel, engine, network, transport, signatures, proofs, data, website); some areas have their own line too
 insert into public.package_area_tech290 (area, line_no)
 select a, n from unnest(array['company', 'mail', 'mail_keys', 'storage', 'sign_in', 'work', 'calendar', 'crm', 'enterprise', 'support', 'chat']) a cross join unnest(array[1, 2, 3, 4, 5, 6, 10, 11]) n
 union all values ('mail', 7), ('mail', 8), ('mail', 12), ('mail_keys', 7), ('mail_keys', 8), ('storage', 12), ('sign_in', 9), ('enterprise', 9), ('support', 9), ('chat', 13)
 on conflict do nothing
 $s0044$;
-  execute $s0045$insert into public.support_scopes290 (scope, allowed, minutes, words) values
+      if ax_done < 44 then ax_done := 44; end if;
+    end if;
+  end if;
+  -- step 45 of 97
+  if not ax_stop and (ax_done < 45) then
+    if ax_done < 45 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0045$insert into public.support_scopes290 (scope, allowed, minutes, words) values
   ('metadata', true, 60, 'Message details of one case: sender, time, size and delivery result. Never what the message says.'),
   ('headers', true, 30, 'The technical header lines of the messages of one case. Never what the message says.'),
   ('content', false, 0, 'What a message says is never opened on our server, by anybody.')
 on conflict (scope) do nothing
 $s0045$;
-  execute $s0046$-- 4) READING: WHAT A PACKAGE HAS (pure reading, one place) ----------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 45 then ax_done := 45; end if;
+    end if;
+  end if;
+  -- step 46 of 97
+  if not ax_stop and (ax_done < 46) then
+    if ax_done < 46 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0046$-- 4) READING: WHAT A PACKAGE HAS (pure reading, one place) ----------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.package_rank290(p_plan text) returns int language sql stable security definer set search_path = pg_catalog, public as $$
   select l.rank from public.package_ladder290 l where l.plan = p_plan
 $$
 $s0046$;
-  execute $s0047$-- every feature of the package and of the packages below it. A weaker line gives way to a stronger one of the same kind, but a working line never gives way to one that is only coming.
+      if ax_done < 46 then ax_done := 46; end if;
+    end if;
+  end if;
+  -- step 47 of 97
+  if not ax_stop and (ax_done < 47) then
+    if ax_done < 47 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0047$-- every feature of the package and of the packages below it. A weaker line gives way to a stronger one of the same kind, but a working line never gives way to one that is only coming.
 create or replace function public.package_effective290(p_plan text)
 returns table (feat text, area text, words text, from_plan text, stage smallint, replaced boolean) language sql stable security definer set search_path = pg_catalog, public as $$
   with mine as (
@@ -978,14 +1339,28 @@ returns table (feat text, area text, words text, from_plan text, stage smallint,
     from judged j where not j.gone or j.rest is not null
 $$
 $s0047$;
-  execute $s0048$create or replace function public.package_effective_limits290(p_plan text)
+      if ax_done < 47 then ax_done := 47; end if;
+    end if;
+  end if;
+  -- step 48 of 97
+  if not ax_stop and (ax_done < 48) then
+    if ax_done < 48 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0048$create or replace function public.package_effective_limits290(p_plan text)
 returns table (key text, words text, unit text, value numeric, unlimited boolean, shown text, from_plan text, soon boolean, better text) language sql stable security definer set search_path = pg_catalog, public as $$
   select distinct on (n.key) n.key, n.words, n.unit, x.value, x.unlimited, x.shown, x.plan, n.soon, n.better
     from public.package_limit_names290 n join public.package_limits290 x on x.key = n.key join public.package_ladder290 l on l.plan = x.plan
    where l.rank <= public.package_rank290(p_plan) order by n.key, l.rank desc
 $$
 $s0048$;
-  execute $s0049$-- a card as the page shows it: "~ " in front of a line that is not on the screens yet, "#~ " in front of a heading when nothing under it is
+      if ax_done < 48 then ax_done := 48; end if;
+    end if;
+  end if;
+  -- step 49 of 97
+  if not ax_stop and (ax_done < 49) then
+    if ax_done < 49 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0049$-- a card as the page shows it: "~ " in front of a line that is not on the screens yet, "#~ " in front of a heading when nothing under it is
 create or replace function public.package_card290(p_plan text) returns table (pos int, shown text, feat text, screen text) language sql stable security definer set search_path = pg_catalog, public as $$
   with c as (
     select x.*, f.stage, count(*) filter (where x.kind = 'heading') over (order by x.pos) as part from public.package_cards290 x left join public.package_features290 f using (feat) where x.plan = p_plan
@@ -994,13 +1369,27 @@ create or replace function public.package_card290(p_plan text) returns table (po
     from c join p using (part) order by c.pos
 $$
 $s0049$;
-  execute $s0050$create or replace function public.package_prices_json290() returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 49 then ax_done := 49; end if;
+    end if;
+  end if;
+  -- step 50 of 97
+  if not ax_stop and (ax_done < 50) then
+    if ax_done < 50 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0050$create or replace function public.package_prices_json290() returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   select coalesce(jsonb_agg(jsonb_build_object('group', g.grp, 'rows', g.rows) order by g.first), '[]'::jsonb)
     from (select grp, min(pos) as first, jsonb_agg(jsonb_build_object('label', label, 'cells', jsonb_build_array(basic, pro, business, business_pro, business_premium, business_max)) order by pos) as rows
             from public.package_prices290 group by grp) g
 $$
 $s0050$;
-  execute $s0051$-- where a package gets a feature from, or nothing at all (a feature it does not have is never explained as closed)
+      if ax_done < 50 then ax_done := 50; end if;
+    end if;
+  end if;
+  -- step 51 of 97
+  if not ax_stop and (ax_done < 51) then
+    if ax_done < 51 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0051$-- where a package gets a feature from, or nothing at all (a feature it does not have is never explained as closed)
 create or replace function public.package_why290(p_plan text, p_feat text) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   select jsonb_build_object('feat', f.feat, 'words', f.words, 'from', l.label, 'own', f.from_plan = p_plan, 'stage', f.stage,
                             'step', (array['planned', 'backend ready', 'live', 'on the screens', 'matched with the demo'])[f.stage + 1],
@@ -1008,7 +1397,14 @@ create or replace function public.package_why290(p_plan text, p_feat text) retur
     from public.package_features290 f join public.package_ladder290 l on l.plan = f.from_plan where f.feat = p_feat and l.rank <= public.package_rank290(p_plan)
 $$
 $s0051$;
-  execute $s0052$-- what a move from one package to another adds (words only, for the offer page)
+      if ax_done < 51 then ax_done := 51; end if;
+    end if;
+  end if;
+  -- step 52 of 97
+  if not ax_stop and (ax_done < 52) then
+    if ax_done < 52 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0052$-- what a move from one package to another adds (words only, for the offer page)
 create or replace function public.package_gain290(p_from text, p_to text) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   select case when public.package_rank290(p_to) > public.package_rank290(p_from) then jsonb_build_object('from', p_from, 'to', p_to,
     'adds', (select coalesce(jsonb_agg(jsonb_build_object('area', t.area, 'words', t.words, 'coming', t.stage < 2) order by t.area, t.feat), '[]'::jsonb) from public.package_effective290(p_to) t
@@ -1017,7 +1413,14 @@ create or replace function public.package_gain290(p_from text, p_to text) return
                 left join public.package_effective_limits290(p_from) f using (key) where not t.soon and f.shown is distinct from t.shown)) end
 $$
 $s0052$;
-  execute $s0053$-- 5) THE DOORS THE ENGINE ASKS --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 52 then ax_done := 52; end if;
+    end if;
+  end if;
+  -- step 53 of 97
+  if not ax_stop and (ax_done < 53) then
+    if ax_done < 53 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0053$-- 5) THE DOORS THE ENGINE ASKS --------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- One feature of one company: yes only when the company holds a package that has it AND it is live. Anything unknown is no.
 create or replace function public.package_has290(p_org uuid, p_feat text) returns boolean language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare pl text;
@@ -1027,7 +1430,14 @@ begin
 exception when others then return false;
 end $$
 $s0053$;
-  execute $s0054$create or replace function public.package_limit290(p_org uuid, p_key text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 53 then ax_done := 53; end if;
+    end if;
+  end if;
+  -- step 54 of 97
+  if not ax_stop and (ax_done < 54) then
+    if ax_done < 54 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0054$create or replace function public.package_limit290(p_org uuid, p_key text) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare pl text; r record;
 begin
   select x.plan into pl from public.package_seat_plan238(p_org) x;
@@ -1036,7 +1446,14 @@ begin
   return jsonb_build_object('has', true, 'value', r.value, 'unlimited', r.unlimited, 'shown', r.shown, 'unit', r.unit);
 end $$
 $s0054$;
-  execute $s0055$-- What a company has, for a person who belongs to it. Only what it has: no list of what it does not have, no word that something is closed.
+      if ax_done < 54 then ax_done := 54; end if;
+    end if;
+  end if;
+  -- step 55 of 97
+  if not ax_stop and (ax_done < 55) then
+    if ax_done < 55 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0055$-- What a company has, for a person who belongs to it. Only what it has: no list of what it does not have, no word that something is closed.
 create or replace function public.package_of_company290(p_org uuid, p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public set statement_timeout = '5s' as $$
 declare pl text; lb text; h public.package_log290;
 begin
@@ -1052,7 +1469,14 @@ begin
     'record', jsonb_build_object('size', coalesce(h.seq, 0), 'state256', h.state256, 'state512', h.state512, 'line256', h.line256));
 end $$
 $s0055$;
-  execute $s0056$-- 6) THE STATE AND THE RECORD ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 55 then ax_done := 55; end if;
+    end if;
+  end if;
+  -- step 56 of 97
+  if not ax_stop and (ax_done < 56) then
+    if ax_done < 56 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0056$-- 6) THE STATE AND THE RECORD ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- the whole package state as one canonical text: any change of any cell changes both hashes
 create or replace function public.package_state290() returns text language sql stable security definer set search_path = pg_catalog, public as $$
   select concat_ws(E'\n', 'anexo-package-state-v1',
@@ -1068,7 +1492,14 @@ create or replace function public.package_state290() returns text language sql s
     (select string_agg(jsonb_build_array('S', scope, allowed, minutes, words)::text, E'\n' order by scope collate "C") from public.support_scopes290))
 $$
 $s0056$;
-  execute $s0057$create or replace function public.package_note290(p_kind text, p_subject text, p_word text, p_detail jsonb) returns bigint language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 56 then ax_done := 56; end if;
+    end if;
+  end if;
+  -- step 57 of 97
+  if not ax_stop and (ax_done < 57) then
+    if ax_done < 57 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0057$create or replace function public.package_note290(p_kind text, p_subject text, p_word text, p_detail jsonb) returns bigint language plpgsql security definer set search_path = pg_catalog, public as $$
 declare p public.package_log290; n public.package_log290; st text := public.package_state290();
 begin
   perform pg_advisory_xact_lock(hashtextextended('package_log290', 0));
@@ -1081,7 +1512,14 @@ begin
   return n.seq;
 end $$
 $s0057$;
-  execute $s0058$create or replace function public.package_verify290() returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 57 then ax_done := 57; end if;
+    end if;
+  end if;
+  -- step 58 of 97
+  if not ax_stop and (ax_done < 58) then
+    if ax_done < 58 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0058$create or replace function public.package_verify290() returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare r public.package_log290; p256 text := repeat('0', 64); p512 text := repeat('0', 128); want bigint := 1; st text;
 begin
   for r in select * from public.package_log290 order by seq loop
@@ -1095,12 +1533,26 @@ begin
                                                                           and r.state512 is not distinct from encode(sha512(convert_to(st, 'UTF8')), 'hex'));
 end $$
 $s0058$;
-  execute $s0059$-- the RFC 9162 head of the record, and the proof that one line stands inside it (E273 tree, E224 check; asked, never copied)
+      if ax_done < 58 then ax_done := 58; end if;
+    end if;
+  end if;
+  -- step 59 of 97
+  if not ax_stop and (ax_done < 59) then
+    if ax_done < 59 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0059$-- the RFC 9162 head of the record, and the proof that one line stands inside it (E273 tree, E224 check; asked, never copied)
 create or replace function public.package_head290() returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   select jsonb_build_object('size', count(*), 'root', public.mail_trust_mth273(coalesce(array_agg(line256 order by seq), '{}'::text[])), 'last512', (array_agg(line512 order by seq desc))[1]) from public.package_log290
 $$
 $s0059$;
-  execute $s0060$create or replace function public.package_proof290(p_seq bigint) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 59 then ax_done := 59; end if;
+    end if;
+  end if;
+  -- step 60 of 97
+  if not ax_stop and (ax_done < 60) then
+    if ax_done < 60 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0060$create or replace function public.package_proof290(p_seq bigint) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare leaves text[]; n int; path text[]; root text;
 begin
   select array_agg(line256 order by seq) into leaves from public.package_log290;
@@ -1110,14 +1562,35 @@ begin
   return jsonb_build_object('ok', public.org_inclusion_verify224(leaves[p_seq], (p_seq - 1)::int, n, root, path), 'leaf', leaves[p_seq], 'index', p_seq - 1, 'size', n, 'root', root, 'path', to_jsonb(path));
 end $$
 $s0060$;
-  execute $s0061$-- 7) THE DOORS THAT CHANGE A PACKAGE (open to nobody but the owner of the database; a dry run is the default) -----------------------------------------------------------------------------------------
+      if ax_done < 60 then ax_done := 60; end if;
+    end if;
+  end if;
+  -- step 61 of 97
+  if not ax_stop and (ax_done < 61) then
+    if ax_done < 61 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0061$-- 7) THE DOORS THAT CHANGE A PACKAGE (open to nobody but the owner of the database; a dry run is the default) -----------------------------------------------------------------------------------------
 create or replace function public.package_word_ok290(p text) returns boolean language sql immutable set search_path = pg_catalog as $$ select p is not null and length(btrim(p)) between 10 and 400 $$
 $s0061$;
-  execute $s0062$create or replace function public.package_reach290(p_plan text) returns text[] language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 61 then ax_done := 61; end if;
+    end if;
+  end if;
+  -- step 62 of 97
+  if not ax_stop and (ax_done < 62) then
+    if ax_done < 62 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0062$create or replace function public.package_reach290(p_plan text) returns text[] language sql stable security definer set search_path = pg_catalog, public as $$
   select array_agg(l.plan order by l.rank) from public.package_ladder290 l where l.rank >= public.package_rank290(p_plan)
 $$
 $s0062$;
-  execute $s0063$-- a new feature: given to its lowest package, it stands on that card and reaches every higher package in the same moment
+      if ax_done < 62 then ax_done := 62; end if;
+    end if;
+  end if;
+  -- step 63 of 97
+  if not ax_stop and (ax_done < 63) then
+    if ax_done < 63 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0063$-- a new feature: given to its lowest package, it stands on that card and reaches every higher package in the same moment
 create or replace function public.package_feature_add290(p_feat text, p_area text, p_words text, p_from text, p_slots text[], p_word text, p_apply boolean default false) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $$
 declare reach text[] := public.package_reach290(p_from); n int;
@@ -1138,7 +1611,14 @@ begin
   return jsonb_build_object('ok', true, 'dry_run', false, 'reaches', to_jsonb(reach));
 end $$
 $s0063$;
-  execute $s0064$-- his order: one step up at a time; a step back is allowed (a fault found later), and says so in the record
+      if ax_done < 63 then ax_done := 63; end if;
+    end if;
+  end if;
+  -- step 64 of 97
+  if not ax_stop and (ax_done < 64) then
+    if ax_done < 64 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0064$-- his order: one step up at a time; a step back is allowed (a fault found later), and says so in the record
 create or replace function public.package_feature_stage290(p_feat text, p_stage int, p_word text, p_apply boolean default false) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $$
 declare f public.package_features290; t timestamptz := clock_timestamp();
@@ -1160,7 +1640,14 @@ begin
   return jsonb_build_object('ok', true, 'dry_run', false, 'from', f.stage, 'to', p_stage, 'reaches', to_jsonb(public.package_reach290(f.from_plan)));
 end $$
 $s0064$;
-  execute $s0065$-- a feature moves to a lower package (more companies get it) or to a higher one; taking a live feature away from a package is refused unless it is said in plain words
+      if ax_done < 64 then ax_done := 64; end if;
+    end if;
+  end if;
+  -- step 65 of 97
+  if not ax_stop and (ax_done < 65) then
+    if ax_done < 65 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0065$-- a feature moves to a lower package (more companies get it) or to a higher one; taking a live feature away from a package is refused unless it is said in plain words
 create or replace function public.package_feature_package290(p_feat text, p_from text, p_word text, p_takes_away boolean default false, p_apply boolean default false) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $$
 declare f public.package_features290; was text[]; will text[] := public.package_reach290(p_from); lose text[]; n int;
@@ -1189,7 +1676,14 @@ begin
   return jsonb_build_object('ok', true, 'dry_run', false, 'before', to_jsonb(was), 'after', to_jsonb(will));
 end $$
 $s0065$;
-  execute $s0066$-- a limit: a higher package never has less than a lower one, and a number held by an older table is changed there first
+      if ax_done < 65 then ax_done := 65; end if;
+    end if;
+  end if;
+  -- step 66 of 97
+  if not ax_stop and (ax_done < 66) then
+    if ax_done < 66 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0066$-- a limit: a higher package never has less than a lower one, and a number held by an older table is changed there first
 create or replace function public.package_limit_set290(p_plan text, p_key text, p_value numeric, p_unlimited boolean, p_shown text, p_word text, p_apply boolean default false) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, public as $$
 declare n public.package_limit_names290; bad text; v numeric := case when coalesce(p_unlimited, false) then null else p_value end; old_ jsonb;
@@ -1214,12 +1708,26 @@ begin
   return jsonb_build_object('ok', true, 'dry_run', false, 'before', old_);
 end $$
 $s0066$;
-  execute $s0067$-- is a at least as good as b? null = unlimited
+      if ax_done < 66 then ax_done := 66; end if;
+    end if;
+  end if;
+  -- step 67 of 97
+  if not ax_stop and (ax_done < 67) then
+    if ax_done < 67 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0067$-- is a at least as good as b? null = unlimited
 create or replace function public.package_at_least290(a numeric, b numeric, better text) returns boolean language sql immutable set search_path = pg_catalog as $$
   select case when better = 'more' then a is null or (b is not null and a >= b) else (a is not null and (b is null or a <= b)) end
 $$
 $s0067$;
-  execute $s0068$-- the same number as the older table holds it (null when it says unlimited); raises nothing when the older table is not in this database
+      if ax_done < 67 then ax_done := 67; end if;
+    end if;
+  end if;
+  -- step 68 of 97
+  if not ax_stop and (ax_done < 68) then
+    if ax_done < 68 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0068$-- the same number as the older table holds it (null when it says unlimited); raises nothing when the older table is not in this database
 create or replace function public.package_older_value290(p_plan text, p_key text) returns numeric language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare v numeric;
 begin
@@ -1236,7 +1744,14 @@ begin
   return v;
 end $$
 $s0068$;
-  execute $s0069$-- can the older table be asked at all in this database, and does it hold this package?
+      if ax_done < 68 then ax_done := 68; end if;
+    end if;
+  end if;
+  -- step 69 of 97
+  if not ax_stop and (ax_done < 69) then
+    if ax_done < 69 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0069$-- can the older table be asked at all in this database, and does it hold this package?
 create or replace function public.package_older_there290(p_plan text, p_key text) returns boolean language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare ok boolean := false;
 begin
@@ -1254,7 +1769,14 @@ begin
   return false;
 end $$
 $s0069$;
-  execute $s0070$-- 8) SUPPORT ACCESS (his 29 Dec 04:17 decisions, SA-2, SA-3, SA-4 and the database halves of SA-5 and SA-6) ----------------------------------------------------------------------------------------------
+      if ax_done < 69 then ax_done := 69; end if;
+    end if;
+  end if;
+  -- step 70 of 97
+  if not ax_stop and (ax_done < 70) then
+    if ax_done < 70 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0070$-- 8) SUPPORT ACCESS (his 29 Dec 04:17 decisions, SA-2, SA-3, SA-4 and the database halves of SA-5 and SA-6) ----------------------------------------------------------------------------------------------
 -- May support ask this company for this? One pure answer with its reason. It is asked again at the moment of the yes.
 create or replace function public.support_access_may290(p_org uuid, p_scope text, p_consent uuid default null) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare open_ boolean := false;
@@ -1272,7 +1794,14 @@ begin
   return jsonb_build_object('ok', true, 'minutes', (select s.minutes from public.support_scopes290 s where s.scope = p_scope));
 end $$
 $s0070$;
-  execute $s0071$create or replace function public.support_receipt_add290(p_org uuid, p_consent uuid, p_kind text, p_case text, p_scope text, p_until timestamptz, p_what text) returns bigint
+      if ax_done < 70 then ax_done := 70; end if;
+    end if;
+  end if;
+  -- step 71 of 97
+  if not ax_stop and (ax_done < 71) then
+    if ax_done < 71 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0071$create or replace function public.support_receipt_add290(p_org uuid, p_consent uuid, p_kind text, p_case text, p_scope text, p_until timestamptz, p_what text) returns bigint
 language plpgsql security definer set search_path = pg_catalog, public as $$
 declare p public.support_receipts290; n public.support_receipts290;
 begin
@@ -1287,7 +1816,14 @@ begin
   return n.seq;
 end $$
 $s0071$;
-  execute $s0072$-- the wall at the customer's own request table. The database owner's own session (an install with its selftest) is not a request of support; every login of a program is.
+      if ax_done < 71 then ax_done := 71; end if;
+    end if;
+  end if;
+  -- step 72 of 97
+  if not ax_stop and (ax_done < 72) then
+    if ax_done < 72 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0072$-- the wall at the customer's own request table. The database owner's own session (an install with its selftest) is not a request of support; every login of a program is.
 create or replace function public.support_wall290() returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
 declare a jsonb;
 begin
@@ -1302,7 +1838,14 @@ begin
   return new;
 end $$
 $s0072$;
-  execute $s0073$create or replace function public.support_receipt290() returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 72 then ax_done := 72; end if;
+    end if;
+  end if;
+  -- step 73 of 97
+  if not ax_stop and (ax_done < 73) then
+    if ax_done < 73 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0073$create or replace function public.support_receipt290() returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
 begin
   if pg_has_role(session_user, (select c.relowner from pg_class c where c.oid = tg_relid), 'MEMBER') then return null; end if;
   if tg_op = 'INSERT' then perform public.support_receipt_add290(new.org_id, new.consent_id, 'asked', new.case_ref, new.scope, null, '');
@@ -1312,7 +1855,14 @@ begin
   return null;
 end $$
 $s0073$;
-  execute $s0074$do $c$ begin
+      if ax_done < 73 then ax_done := 73; end if;
+    end if;
+  end if;
+  -- step 74 of 97
+  if not ax_stop and (ax_done < 74) then
+    if ax_done < 74 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0074$do $c$ begin
   if to_regclass('cp.consent_inbox') is null then raise notice 'E290: the consent tables (AD25) are not in this database; the support wall is put up when E290 runs after them'; return; end if;
   drop trigger if exists support_wall290 on cp.consent_inbox;
   create trigger support_wall290 before insert or update on cp.consent_inbox for each row execute function public.support_wall290();
@@ -1322,7 +1872,14 @@ $s0073$;
   alter table cp.consent_inbox enable always trigger support_receipt290;
 end $c$
 $s0074$;
-  execute $s0075$-- a look of support: written BEFORE anything is shown, and refused when the open time is over, ended, or the thing asked for is outside the yes
+      if ax_done < 74 then ax_done := 74; end if;
+    end if;
+  end if;
+  -- step 75 of 97
+  if not ax_stop and (ax_done < 75) then
+    if ax_done < 75 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0075$-- a look of support: written BEFORE anything is shown, and refused when the open time is over, ended, or the thing asked for is outside the yes
 create or replace function public.support_look290(p_consent uuid, p_what text) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare r record; s bigint;
 begin
@@ -1336,7 +1893,14 @@ begin
   return jsonb_build_object('ok', true, 'line', s, 'until', r.until_at, 'case_ref', r.case_ref);
 end $$
 $s0075$;
-  execute $s0076$-- the engine's list of requests whose mail to the admins has not gone out, and the stamp that it went (set once)
+      if ax_done < 75 then ax_done := 75; end if;
+    end if;
+  end if;
+  -- step 76 of 97
+  if not ax_stop and (ax_done < 76) then
+    if ax_done < 76 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0076$-- the engine's list of requests whose mail to the admins has not gone out, and the stamp that it went (set once)
 create or replace function public.support_due290(p_limit int default 20) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   select coalesce(jsonb_agg(jsonb_build_object('org', d.org_id, 'line', d.seq, 'case_ref', d.case_ref, 'asked_at', d.at, 'words', d.words, 'to', d.mails) order by d.at), '[]'::jsonb) from (
     select r.org_id, r.seq, r.case_ref, r.at, s.words,
@@ -1345,12 +1909,26 @@ create or replace function public.support_due290(p_limit int default 20) returns
      order by r.at limit least(greatest(coalesce(p_limit, 20), 1), 100)) d
 $$
 $s0076$;
-  execute $s0077$-- every line that still waits for the engine's two signatures, with the exact text that is signed (never what a message says)
+      if ax_done < 76 then ax_done := 76; end if;
+    end if;
+  end if;
+  -- step 77 of 97
+  if not ax_stop and (ax_done < 77) then
+    if ax_done < 77 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0077$-- every line that still waits for the engine's two signatures, with the exact text that is signed (never what a message says)
 create or replace function public.support_unsigned290(p_limit int default 50) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   select coalesce(jsonb_agg(jsonb_build_object('org', d.org_id, 'line', d.seq, 'text', public.support_receipt_text290(d)) order by d.at), '[]'::jsonb) from (select * from public.support_receipts290 where sig is null order by at limit least(greatest(coalesce(p_limit, 50), 1), 200)) d
 $$
 $s0077$;
-  execute $s0078$create or replace function public.support_stamp290(p_org uuid, p_seq bigint, p_sig text, p_mailed boolean) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+      if ax_done < 77 then ax_done := 77; end if;
+    end if;
+  end if;
+  -- step 78 of 97
+  if not ax_stop and (ax_done < 78) then
+    if ax_done < 78 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0078$create or replace function public.support_stamp290(p_org uuid, p_seq bigint, p_sig text, p_mailed boolean) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare r public.support_receipts290;
 begin
   if p_sig is not null and not coalesce(public.mail_trust_sig_shape273(p_sig), false) then return jsonb_build_object('ok', false, 'why', 'signature_shape'); end if;
@@ -1362,7 +1940,14 @@ begin
   return jsonb_build_object('ok', true);
 end $$
 $s0078$;
-  execute $s0079$-- the company's own receipts, for its owner or admin only
+      if ax_done < 78 then ax_done := 78; end if;
+    end if;
+  end if;
+  -- step 79 of 97
+  if not ax_stop and (ax_done < 79) then
+    if ax_done < 79 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0079$-- the company's own receipts, for its owner or admin only
 create or replace function public.support_receipts_of290(p_org uuid, p_user uuid, p_limit int default 50) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 begin
   if coalesce(public.org_role224(p_org, p_user), '') not in ('owner', 'admin') then return jsonb_build_object('ok', false, 'why', 'owner_or_admin_only'); end if;
@@ -1371,7 +1956,14 @@ begin
     from (select * from public.support_receipts290 x where x.org_id = p_org order by x.seq desc limit least(greatest(coalesce(p_limit, 50), 1), 200)) r));
 end $$
 $s0079$;
-  execute $s0080$create or replace function public.support_verify290(p_org uuid) returns boolean language plpgsql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 79 then ax_done := 79; end if;
+    end if;
+  end if;
+  -- step 80 of 97
+  if not ax_stop and (ax_done < 80) then
+    if ax_done < 80 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0080$create or replace function public.support_verify290(p_org uuid) returns boolean language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare r public.support_receipts290; p256 text := repeat('0', 64); p512 text := repeat('0', 128); want bigint := 1;
 begin
   for r in select * from public.support_receipts290 where org_id = p_org order by seq loop
@@ -1382,7 +1974,14 @@ begin
   return true;
 end $$
 $s0080$;
-  execute $s0081$-- 9) THE CENSUS OF DRIFT -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 80 then ax_done := 80; end if;
+    end if;
+  end if;
+  -- step 81 of 97
+  if not ax_stop and (ax_done < 81) then
+    if ax_done < 81 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0081$-- 9) THE CENSUS OF DRIFT -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- rights and walls only (asked by the guard after every change of the database, so it stays light and never depends on a data row)
 create or replace function public.package_rights290() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
   with t(tbl) as (select unnest(array['package_ladder290', 'package_features290', 'package_cards290', 'package_prices290', 'package_limit_names290', 'package_limits290', 'package_demos290', 'package_footer290',
@@ -1402,7 +2001,14 @@ create or replace function public.package_rights290() returns table (what text) 
      and has_function_privilege(r.role, p.oid, 'EXECUTE') and not (r.role = 'service_role' and p.proname in (select sig from open_))
 $$
 $s0081$;
-  execute $s0082$create or replace function public.package_drift290() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 81 then ax_done := 81; end if;
+    end if;
+  end if;
+  -- step 82 of 97
+  if not ax_stop and (ax_done < 82) then
+    if ax_done < 82 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0082$create or replace function public.package_drift290() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
   select x.what from public.package_rights290() x
   union all select 'record:' || (v ->> 'broken_at') from (select public.package_verify290() v) q where not (v ->> 'ok')::boolean
   union all select 'state:the packages were changed past their doors' from (select public.package_verify290() v) q where (v ->> 'ok')::boolean and not (v ->> 'state_recorded')::boolean
@@ -1425,7 +2031,14 @@ $s0081$;
   union all select 'order:the step rule left the table' where not exists (select 1 from pg_constraint where conname = 'package_order290')
 $$
 $s0082$;
-  execute $s0083$-- the footer here against E280, word for word (the version number of the database itself is held by E280, which reads it from the running server)
+      if ax_done < 82 then ax_done := 82; end if;
+    end if;
+  end if;
+  -- step 83 of 97
+  if not ax_stop and (ax_done < 83) then
+    if ax_done < 83 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0083$-- the footer here against E280, word for word (the version number of the database itself is held by E280, which reads it from the running server)
 create or replace function public.package_footer_diff290() returns setof text language plpgsql stable security definer set search_path = pg_catalog, public as $$
 begin
   if to_regprocedure('public.footer_lines280()') is null then return; end if;
@@ -1433,7 +2046,14 @@ begin
     where a.where_text is distinct from b.where_text or regexp_replace(a.what_text, ''PostgreSQL [0-9]+'', ''PostgreSQL'') is distinct from regexp_replace(b.what_text, ''PostgreSQL [0-9]+'', ''PostgreSQL'')';
 end $$
 $s0083$;
-  execute $s0084$-- numbers only, for the founder and the Hub: never a name, an address or a company id
+      if ax_done < 83 then ax_done := 83; end if;
+    end if;
+  end if;
+  -- step 84 of 97
+  if not ax_stop and (ax_done < 84) then
+    if ax_done < 84 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0084$-- numbers only, for the founder and the Hub: never a name, an address or a company id
 create or replace function public.package_census290() returns jsonb language sql stable security definer set search_path = pg_catalog, public set statement_timeout = '20s' as $$
   select jsonb_build_object(
     'packages', (select count(*) from public.package_ladder290), 'features', (select count(*) from public.package_features290), 'card_lines', (select count(*) from public.package_cards290),
@@ -1444,13 +2064,27 @@ create or replace function public.package_census290() returns jsonb language sql
     'drift', (select count(*) from public.package_drift290()))
 $$
 $s0084$;
-  execute $s0085$create or replace function public.package_audit290() returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
+      if ax_done < 84 then ax_done := 84; end if;
+    end if;
+  end if;
+  -- step 85 of 97
+  if not ax_stop and (ax_done < 85) then
+    if ax_done < 85 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0085$create or replace function public.package_audit290() returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   select jsonb_build_object('ok', v.ok and d.n = 0 and h.ok, 'record', v.ok, 'drift', d.n, 'first', d.first, 'proof', h.ok)
     from (select (public.package_verify290() ->> 'ok')::boolean as ok) v, (select count(*) n, min(what) as first from public.package_drift290()) d,
          (select coalesce((public.package_proof290((select max(seq) from public.package_log290)) ->> 'ok')::boolean, false) as ok) h
 $$
 $s0085$;
-  execute $s0086$-- 10) THE GUARD: A WALL, A DOOR OR A TABLE OF THIS FILE CHANGES ONLY DURING THE E290 INSTALL ----------------------------------------------------------------------------------------------------------------
+      if ax_done < 85 then ax_done := 85; end if;
+    end if;
+  end if;
+  -- step 86 of 97
+  if not ax_stop and (ax_done < 86) then
+    if ax_done < 86 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0086$-- 10) THE GUARD: A WALL, A DOOR OR A TABLE OF THIS FILE CHANGES ONLY DURING THE E290 INSTALL ----------------------------------------------------------------------------------------------------------------
 create or replace function public.package_ddl_guard290() returns event_trigger language plpgsql security definer set search_path = pg_catalog, public as $$
 declare r record; v text;
 begin
@@ -1465,7 +2099,14 @@ begin
   if v is not null then raise exception 'E290 guard: this statement would open a right or a wall of the packages (%); it is refused. Run the SQL line again if this was there before.', left(v, 300) using errcode = 'P0E90'; end if;
 end $$
 $s0086$;
-  execute $s0087$create or replace function public.package_drop_guard290() returns event_trigger language plpgsql set search_path = pg_catalog, public as $$
+      if ax_done < 86 then ax_done := 86; end if;
+    end if;
+  end if;
+  -- step 87 of 97
+  if not ax_stop and (ax_done < 87) then
+    if ax_done < 87 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0087$create or replace function public.package_drop_guard290() returns event_trigger language plpgsql set search_path = pg_catalog, public as $$
 declare r record;
 begin
   if coalesce(current_setting('anexo.p290_door', true), '') = 'on' then return; end if;
@@ -1476,7 +2117,14 @@ begin
   end loop;
 end $$
 $s0087$;
-  execute $s0088$-- 11) RIGHTS (after the last function, through the retry helper: "tuple concurrently updated" is tried again) --------------------------------------------------------------------------------------------------
+      if ax_done < 87 then ax_done := 87; end if;
+    end if;
+  end if;
+  -- step 88 of 97
+  if not ax_stop and (ax_done < 88) then
+    if ax_done < 88 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0088$-- 11) RIGHTS (after the last function, through the retry helper: "tuple concurrently updated" is tried again) --------------------------------------------------------------------------------------------------
 do $p$ declare fns text; api text; tbls text; who text; begin
   -- one command for all functions and one for all tables: the same rights as before, far fewer wake-ups of the older guards
   select 'public' || coalesce(string_agg(', ' || quote_ident(r), '' order by r), '') into who
@@ -1495,7 +2143,14 @@ do $p$ declare fns text; api text; tbls text; who text; begin
   perform pg_temp.e290_ddl(format('revoke all on %s from %s', tbls, who));
 end $p$
 $s0088$;
-  execute $s0089$-- 12) THE INSTALL LINE OF THE RECORD (only when the state is not the last recorded one) -------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 88 then ax_done := 88; end if;
+    end if;
+  end if;
+  -- step 89 of 97
+  if not ax_stop and (ax_done < 89) then
+    if ax_done < 89 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0089$-- 12) THE INSTALL LINE OF THE RECORD (only when the state is not the last recorded one) -------------------------------------------------------------------------------------------------------------------------
 do $l$ declare v jsonb := public.package_verify290(); begin
   if not (v ->> 'ok')::boolean and (v ->> 'broken_at')::int > 0 then raise exception 'E290: the package record is broken at line %; nothing is written over it', v ->> 'broken_at' using errcode = 'P0E90'; end if;
   perform set_config('anexo.p290_past_door', '', false);
@@ -1509,13 +2164,34 @@ do $l$ declare v jsonb := public.package_verify290(); begin
   end if;
 end $l$
 $s0089$;
-  execute $s0090$-- 13) SELFTEST WITH REFUSALS (everything it writes is rolled back) -------------------------------------------------------------------------------------------------------------------------------------------------
+      if ax_done < 89 then ax_done := 89; end if;
+    end if;
+  end if;
+  -- step 90 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 90 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0090$-- 13) SELFTEST WITH REFUSALS (everything it writes is rolled back) -------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function pg_temp.e290_ok(b boolean, what text) returns void language plpgsql as $t$ begin if b is not true then raise exception 'E290 selftest failed: %', what; end if; end $t$
 $s0090$;
-  execute $s0091$create or replace function pg_temp.e290_no(stmt text, what text) returns void language plpgsql as $t$
+      if ax_done < 90 then ax_done := 90; end if;
+    end if;
+  end if;
+  -- step 91 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 91 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0091$create or replace function pg_temp.e290_no(stmt text, what text) returns void language plpgsql as $t$
 begin begin execute stmt; exception when others then return; end; raise exception 'E290 selftest failed: REFUSAL expected for %', what; end $t$
 $s0091$;
-  execute $s0092$do $s$
+      if ax_done < 91 then ax_done := 91; end if;
+    end if;
+  end if;
+  -- step 92 of 97
+  if not ax_stop and (ax_done < 92) then
+    if ax_done < 92 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0092$do $s$
 declare a jsonb; n int := 0; o uuid; u uuid; first_ boolean; k text; b text; lv text := (select feat from public.package_features290 where stage = 0 and from_plan = 'business' order by feat limit 1);
 begin
   first_ := not exists (select 1 from public.package_log290 where kind <> 'install');
@@ -1617,7 +2293,14 @@ begin
   perform set_config('anexo.p290_door', 'on', false);
 end $s$
 $s0092$;
-  execute $s0093$-- 14) THE GUARD IS ARMED AGAIN (ENABLE ALWAYS) AND THE INSTALL LINE ON THE E225 LEDGER (once per body) ------------------------------------------------------------------------------------------------------------------
+      if ax_done < 92 then ax_done := 92; end if;
+    end if;
+  end if;
+  -- step 93 of 97
+  if not ax_stop and (ax_done < 93) then
+    if ax_done < 93 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0093$-- 14) THE GUARD IS ARMED AGAIN (ENABLE ALWAYS) AND THE INSTALL LINE ON THE E225 LEDGER (once per body) ------------------------------------------------------------------------------------------------------------------
 do $e$ begin
   if not exists (select 1 from pg_event_trigger where evtname = 'package_ddl290') then
     create event trigger package_ddl290 on ddl_command_end
@@ -1629,7 +2312,14 @@ do $e$ begin
   alter event trigger package_drop290 enable always;
 exception when insufficient_privilege then raise notice 'E290: the guard needs the database owner role; the CHECK file shows it'; end $e$
 $s0093$;
-  execute $s0094$do $inst$
+      if ax_done < 93 then ax_done := 93; end if;
+    end if;
+  end if;
+  -- step 94 of 97
+  if not ax_stop and (ax_done < 94) then
+    if ax_done < 94 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0094$do $inst$
 declare src text; h256 text; h jsonb := public.package_head290();
 begin
   select string_agg(p.proname || E'\n' || p.prosrc, E'\n' order by p.proname) into src from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^(package|support)_.*290$';
@@ -1639,12 +2329,64 @@ begin
   end if;
 end $inst$
 $s0094$;
-  execute $s0095$drop table if exists pkg_seed_feature, pkg_seed_card, pkg_seed_price, pkg_seed_demo
+      if ax_done < 94 then ax_done := 94; end if;
+    end if;
+  end if;
+  -- step 95 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 95 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0095$drop table if exists pkg_seed_feature, pkg_seed_card, pkg_seed_price, pkg_seed_demo
 $s0095$;
-  execute $s0096$select set_config('anexo.p290_door', '', false)
+      if ax_done < 95 then ax_done := 95; end if;
+    end if;
+  end if;
+  -- step 96 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 96 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0096$select set_config('anexo.p290_door', '', false)
 $s0096$;
-  execute $s0097$select set_config('check_function_bodies', 'on', false)
+      if ax_done < 96 then ax_done := 96; end if;
+    end if;
+  end if;
+  -- step 97 of 97 (session step, runs in every run)
+  if not ax_stop and (true) then
+    if ax_done < 97 and ax_budget is not null and clock_timestamp() - ax_t0 > ax_budget then ax_stop := true;
+    else
+      execute $s0097$select set_config('check_function_bodies', 'on', false)
 $s0097$;
+      if ax_done < 97 then ax_done := 97; end if;
+    end if;
+  end if;
+  update public.sql_install_steps set step = ax_done, at = now() where name = ax_name;
+  if ax_stop then
+    -- stopped inside the time of the editor: nothing half open is left behind until the next run
+    select coalesce(string_agg(format(', %I', rolname), ''), '') into ax_who from pg_roles where rolname in ('anon', 'authenticated');
+    for ax_r in select c.oid::regclass::text as t from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not (c.oid = any(ax_tabs)) and not c.relrowsecurity loop
+      begin execute format('alter table %s enable row level security', ax_r.t);
+      exception when others then raise notice '%: could not close % until the next run (%)', ax_name, ax_r.t, sqlerrm; end;
+    end loop;
+    select string_agg(c.oid::regclass::text, ', ') into ax_l from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not (c.oid = any(ax_tabs));
+    if ax_l is not null then
+      begin execute 'revoke all on table ' || ax_l || ' from public' || ax_who;
+      exception when others then raise notice '%: could not close the new tables until the next run (%)', ax_name, sqlerrm; end;
+    end if;
+    select string_agg(p.oid::regprocedure::text, ', ') into ax_l from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind in ('f', 'p') and not (p.oid = any(ax_fns));
+    if ax_l is not null then
+      begin execute 'revoke all on routine ' || ax_l || ' from public' || ax_who;
+      exception when others then raise notice '%: could not close the new functions until the next run (%)', ax_name, sqlerrm; end;
+    end if;
+    execute $t0095$drop table if exists pkg_seed_feature, pkg_seed_card, pkg_seed_price, pkg_seed_demo
+$t0095$;
+    execute $t0096$select set_config('anexo.p290_door', '', false)
+$t0096$;
+    execute $t0097$select set_config('check_function_bodies', 'on', false)
+$t0097$;
+    raise notice '%: step % of % is done; run the same file again', ax_name, ax_done, ax_total;
+  end if;
 end
 $one_e290$;
-select 'E290 installed in one statement' as result;
+select case when s.step >= s.total then 'E290 COMPLETE: all ' || s.total || ' steps are installed'
+            else 'E290 NOT FINISHED YET: step ' || s.step || ' of ' || s.total || ' is done. Run this same file again, as often as needed, until it says COMPLETE' end as result
+  from public.sql_install_steps s where s.name = 'E290';

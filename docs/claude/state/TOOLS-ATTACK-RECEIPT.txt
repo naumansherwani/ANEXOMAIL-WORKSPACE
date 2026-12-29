@@ -1,9 +1,9 @@
-run_utc 2026-12-29T22:38:07Z
+run_utc 2026-12-29T23:48:19Z
 ATTACKS 77 FAILS 0
 0203f82d04187899d8785fd551421341ecb9d7fea82633d71f110d3c3275327a  server/rust/toolx_core.rs
 d24b3e810064f90401aee6cf2b15fe17ef14a3e4e928e156ff371bcba25d1175  server/rust/toolx_glue.rs
 cf9e78d3b4b1a13ff9f625fd20fc370c2a897494dce2d697fc29d4e71087fea8  server/rust/crmx_glue.rs
 dc4a3a6527e9a9696c7b4d39b07f6acc789c331392fa7121e3796f2b22882a43  server/rust/consentx_core.rs
 750b4a75158b009f25dcd44ae6abab6ec9b8f179c592985f6b924ce89793ebbe  server/rust/consentx_glue.rs
-4ea4d01716cf3fda1e0796facf05149e36eded96750737ef87d4964db7c4908e  docs/cursor-work/sql/E292_company_tools.sql
+9e972f42fb5f4e96cfa102f4ae72c5438f8a204942b00d0a3a2a9dba701d669c  docs/cursor-work/sql/E292_company_tools.sql
 d91015f2238573c886e4c2f358db8bc29fec9f98b907744e534726332ab1aae8  docs/cursor-work/server/tools-attack/hack.py
