@@ -787,6 +787,10 @@ try:
                 fail("MAX DEMO V4 AND CRM LIST", f"his package line {_pre}-{_n} left the checklist or demo V4")
             elif _m.group(2) == "Coming soon" and _m.group(1).replace('"', '\\"') not in _v4p:
                 fail("MAX DEMO V4 AND CRM LIST", f"his package line {_pre}-{_n} left the plan card")
+    # his 29 Dec 2026 06:05 fix list: one live graph (CRM Today), a reason beside every alarm, and the rest, line by line
+    for _n, _w in [[1, "const LIVE8=()=>pg==='crm'&&tab==='today'"], [2, "const WHY8="], [3, "likely of ${gb(q.all)}"], [4, "['Dec','This month'],['Jan','Next month']"], [5, "never from the mail itself. The page tells them so."], [6, "const BD8="], [7, "FN.need8="], [8, "Search people, companies, deals, domains"], [9, "body{font-weight:500}:root{--mu:#c0cee6"], [10, "ax-live-off"], [11, ".lands .mo{display:grid;grid-template-columns:repeat(4"]]:
+        if _w not in _v4t or f"| HB-{_n} |" not in _v4c:
+            fail("MAX DEMO V4 AND CRM LIST", f"his 06:05 line HB-{_n} left demo V4 or the checklist")
     if "const ORIG=" not in _v4t or "ORIGINAL CODES KO DEMO MAIN AS IT IS ADD KERO" not in open("docs/claude/AWAM-MAX-DEMO-V4-LAW-29DEC.md", errors="ignore").read():
         fail("MAX DEMO V4 AND CRM LIST", "the list of original features or his 05:11 law is missing")
     if not os.path.exists("src/lib/plans-crm-matrix.test.ts") or 'group: "CRM and sales"' not in open("src/routes/plans.tsx", errors="ignore").read():

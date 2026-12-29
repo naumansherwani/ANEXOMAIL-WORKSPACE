@@ -14,3 +14,4 @@ His words:
 3. The Support access series is built in one go, only after his yes on this demo.
 4. Every line of docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md stands in the demo and never leaves the checklist.
 5. Order: his yes, the Support access series, P7.3, the Hub mailbox, then the real Max pages on the original engines (WebTransport primary, HTTP/3 fallback; Rust + Tokio + Axum only the engine), then P11.
+6. ONE LIVE GRAPH (his 29 Dec 06:05 word: "Live heartbeat sirf 'Today' tab mein rahe ... Jab sab kuch chillata hai toh koi cheez nahi chillati"): only CRM Today moves; every other page is still with "Updated ... ago" and a refresh. Lines HB-1 to HB-11 of the checklist. This replaces the earlier heartbeat on every Max page.

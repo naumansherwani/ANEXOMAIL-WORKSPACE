@@ -190,3 +190,19 @@ Before: 36 Setup names in Business Max had an Open button with no screen behind 
 After: every Setup name opens its own screen in every package, and all the above are screens that work in demo V4.
 Not in the demo by his own laws: 2FA (10 Nov, passkey in its place), WhatsApp and SMS, Stripe, bought company profiles (vendor law), transcript, summary and coaching (separate AI product).
 Coming soon with ANEXOChat (P11): chat messages, video recording, meeting notes, quote and call in one link.
+
+## His 29 Dec 2026 06:05 fix list ("TUNE SAB KO HEARTBEAT DAI DIYA HAI AKAL KERO", "EK EK LINE READ KERO GATES KO DO")
+The same rules hold for the real CRM and every Max page when they are built. Real code today: mail that leaves Anexomail carries no tracking pixel (server/rust/mail_inline_core.rs), and none may be added.
+| # | Line | Gate id | State |
+|---|---|---|---|
+| HB-1 | Live graph and live line only on CRM Today; every other tab stays still and says Updated 2 min ago with a refresh button | BL-AWAM-CRMV4-51 | in demo V4, real code planned |
+| HB-2 | At risk and Slowing always carry the reason and the last mail date, on Today and on the board | BL-AWAM-CRMV4-52 | in demo V4, real code planned |
+| HB-3 | Full amounts in headers, the short k only in small cards | BL-AWAM-CRMV4-53 | in demo V4, real code planned |
+| HB-4 | Month names: This month, Next month, then the month with its year | BL-AWAM-CRMV4-54 | in demo V4, real code planned |
+| HB-5 | Proposal opened is counted only from the link to the buyer's own page, never from the mail; the page tells the buyer | BL-AWAM-CRMV4-55 | in demo V4, real code planned |
+| HB-6 | Every number in the side menu says what it counts | BL-AWAM-CRMV4-56 | in demo V4, real code planned |
+| HB-7 | 4 deals need you opens the list: which, why, and one button each | BL-AWAM-CRMV4-57 | in demo V4, real code planned |
+| HB-8 | Search says companies and deals, not promises | BL-AWAM-CRMV4-58 | in demo V4, real code planned |
+| HB-9 | Heavier letters and lighter grey on dark blue | BL-AWAM-CRMV4-59 | in demo V4, real code planned |
+| HB-10 | Live graph can stay off, kept on the device | BL-AWAM-CRMV4-60 | in demo V4, real code planned |
+| HB-11 | Money by month no longer takes the calendar's boxes | BL-AWAM-CRMV4-61 | in demo V4, real code planned |

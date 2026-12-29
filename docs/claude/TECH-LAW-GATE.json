@@ -27000,6 +27000,83 @@
    "must": "| SA-15 |",
    "status": "planned",
    "why": "Support access, demo V4 (his 29 Dec 2026 04:53 word): Receipts an auditor can check without us, and a board statement"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-51",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-1 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Live graph and live line only on CRM Today; every other tab stays still and says Updated 2 min ago with a refresh button"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-52",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-2 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: At risk and Slowing always carry the reason and the last mail date, on Today and on the board"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-53",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-3 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Full amounts in headers, the short k only in small cards"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-54",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-4 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Month names: This month, Next month, then the month with its year"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-55",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-5 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Proposal opened is counted only from the link to the buyer's own page, never from the mail; the page tells the buyer"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-56",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-6 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Every number in the side menu says what it counts"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-57",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-7 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: 4 deals need you opens the list: which, why, and one button each"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-58",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-8 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Search says companies and deals, not promises"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-59",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-9 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Heavier letters and lighter grey on dark blue"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-60",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-10 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Live graph can stay off, kept on the device"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-61",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| HB-11 |",
+   "status": "planned",
+   "why": "his 29 Dec 2026 06:05 fix list: Money by month no longer takes the calendar's boxes"
   }
  ]
 }
