@@ -19,13 +19,20 @@
 -- TIME: the block below is one long statement, so the time limit of the session is lifted before it starts; a wait for a lock stays limited.
 set statement_timeout = 0;
 set lock_timeout = '60s';
+set idle_in_transaction_session_timeout = '120s';
 do $one_e291$
 begin
   -- ONE RUN AT A TIME: a run that the screen gave up on keeps going in the database; a later run stops here at once.
   if not pg_try_advisory_xact_lock(hashtextextended('one_awam_sql', 0))
      or exists (select 1 from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()
-                and state in ('active', 'idle in transaction') and query like '%-- E' || '___ %') then
-    raise exception 'E291 was not started: an earlier SQL run is still going in the database. Wait until it finishes, then run again; nothing was changed';
+                and state in ('active', 'idle in transaction') and query like '%-- E' || '___ %')
+     -- a run whose text is not visible (a lost editor tab) still holds the exclusive lock of the table it was making
+     or exists (select 1 from pg_locks l join pg_stat_activity a on a.pid = l.pid where l.pid <> pg_backend_pid() and l.granted
+                and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock' and l.database = (select oid from pg_database where datname = current_database())
+                and now() - coalesce(a.xact_start, a.query_start) > interval '30 seconds') then
+    raise exception '%', 'E291 was not started: an earlier SQL run is still open in the database (' || coalesce((select format('session %s, %s, %s minutes', a.pid, a.state, (extract(epoch from now() - coalesce(a.xact_start, a.query_start)) / 60)::int)
+      from pg_stat_activity a where a.datname = current_database() and a.pid <> pg_backend_pid() and (a.query like '%-- E' || '___ %' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock')) order by a.xact_start limit 1), 'another run holds the install lock')
+      || '). Run the sql-stuck line with MODE=end, then run again; nothing was changed';
   end if;
   execute $s0001$do $sw$ begin perform set_config('anexo.e291_install', 'on', false); perform set_config('client_min_messages', 'warning', false); end $sw$
 $s0001$;

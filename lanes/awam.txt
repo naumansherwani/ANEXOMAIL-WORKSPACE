@@ -420,6 +420,7 @@ docs/cursor-work/server/signin-try.sh
 docs/cursor-work/server/site-imports-check.py
 docs/cursor-work/server/sql-one-statement.py
 docs/cursor-work/server/sql-sandbox-twice.sh
+docs/cursor-work/server/sql-stuck.sh
 docs/cursor-work/server/sql-why.sh
 docs/cursor-work/server/ssh-guard.sh
 docs/cursor-work/server/switch-journey-check.sh
