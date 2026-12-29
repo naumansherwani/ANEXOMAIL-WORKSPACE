@@ -1625,6 +1625,17 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
+# HIS DECISIONS 30 Dec 2026 01:40: no open or click tracking ever; a company's money goes to its own bank; the New email button stays in the product; Hub staff never get mail content
+_law40 = open("docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md", errors="ignore").read()
+if any(_q not in _law40 for _q in ("Open/click tracking: NAHI lagana", "Paisa seedha company ke bank", "product = button hai, demos = button nahi dikhta", "matan kabhi nahi", "Faisla: yeh qanoon kabhi mat todna")):
+    fail("CHAIRMAN DECISIONS", "his 30 Dec 2026 01:40 decisions left the law file")
+_trk = [os.path.join(_r, _n) for _root in ("server/rust", "src") for _r, _, _ns in os.walk(_root) if "target" not in _r for _n in _ns
+        if _n.endswith((".rs", ".ts", ".tsx")) and re.search(r"open_track|click_track|track_open|track_click|trackopens|trackclicks", open(os.path.join(_r, _n), errors="ignore").read(), re.I)]
+if _trk:
+    fail("CHAIRMAN DECISIONS", f"code that tracks opened mail or clicked links: {_trk[:3]} (his word: never)")
+_old3 = (open("src/lib/plans.ts", errors="ignore").read() + open("src/routes/plans.tsx", errors="ignore").read()).lower()
+if sum(_old3.count(_w) for _w in ("open tracking", "click tracking", "single sign-on")) > 4:
+    fail("CHAIRMAN DECISIONS", "a new tracking or single sign-on promise is on a card or the price matrix (the 4 old mentions may only go away)")
 # AWAM REMAINING 29DEC (his 29 Dec 2026 14:36 word): what is left after the commits stays written, line by line
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):

@@ -87,10 +87,10 @@ Monthly prices as on the cards: Basic 40, Pro 105, Business 360, Business Pro 2,
 | 8 | Business Pro, Premium, Max | SA-11 the admin sees what support will see; SA-13 more time is a new yes; SA-15 receipts an auditor can check | 3c.2 |
 | 9 | Premium, Max | SA-12 a second yes for the most sensitive cases | 3c.2 |
 | 10 | Business Pro, Premium, Max | SA-14 mail body sealed at rest: discussed with him first | 3c.2 |
-| 11 | Business | The approved demo look on the real screens; New email button off the dashboard | 3c.4 |
-| 12 | Business Pro | The approved demo look on the real screens; New email button off the dashboard | 3c.4 |
-| 13 | Business Premium | The approved demo look on the real screens; New email button off the dashboard | 3c.4 |
-| 14 | Business Max | The approved demo V5 on the real screens, the original front kept; New email button off the dashboard | 3c.4 |
+| 11 | Business | The approved demo look on the real screens | 3c.4 |
+| 12 | Business Pro | The approved demo look on the real screens | 3c.4 |
+| 13 | Business Premium | The approved demo look on the real screens | 3c.4 |
+| 14 | Business Max | The approved demo V5 on the real screens, the original front kept | 3c.4 |
 | 15 | Business | ANEXOChat, 8 card lines | 15 (P11) |
 | 16 | Business Pro | ANEXOChat, 8 card lines | 15 (P11) |
 | 17 | Business Premium | ANEXOChat, files to 4GB, 1 card line | 15 (P11) |

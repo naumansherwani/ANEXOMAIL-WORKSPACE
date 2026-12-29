@@ -40,3 +40,9 @@ His 29 Dec 2026 04:15 words: "Mail ka matan kabhi hamare server par na khule YEH
 ## His decision, 30 Dec 2026 01:23 PKT (closes item 3 above)
 "MERE PASS SIRF WOH PAISA AYE GA JO MAIN PACKAGE/PLAN MAIN CARD PE OFFER KERTA HOON"; "AGAR PAISA CLIENT KA HAI TOH ZAHIR SI BAAT HAI WOH CLIENT KE PASS JAYE GA"; "KHUD FASILA KERO".
 Subscriptions of the package cards go to him, as today. Money a customer company earns from its own clients goes into that company's own bank; Anexomail never receives, holds or moves it.
+
+## His decisions, 30 Dec 2026 01:40 PKT (word for word; "YEH MERE FASILAY HAI YEH REPO MAIN GATES KO BATAO")
+1. "Open/click tracking: NAHI lagana — MANZOOR (aur yeh tumhari sab se badi taqat hai)". "Apple Mail ka fake opens aur EU ki disclosure — yeh dono sar dard hain." "Hum track nahi karte". "CRM mein jo \"Sofia has waited 4 days\" wali insight hai, woh activity timestamps se aati hai (jab us ne khud kuch kiya), tracking se nahi. Woh waise hi rahegi."
+2. "Paisa seedha company ke bank — MANZOOR". "Online card payment → Seedha company ke bank (decided)."
+3. New email button: "Button product mein rehne do — woh real feature hai, hatao ge toh user ko mail ka rasta nahi milega." "Faisla: product = button hai, demos = button nahi dikhta." This replaces the 15:50 word "HATA DO" (item 4 of that list).
+4. "Hub staff sirf headers + tafseel, matan kabhi nahi — MANZOOR (yeh architecture ka dil hai)". "staff ko kabhi bhi, kisi bhi haalat mein mail ka content nahi milna chahiye, sirf admin-approved viewer customer ke device pe khulta hai. Headers (from/to/date/subject) aur account tafseel itni hai ke staff case solve kare." "Faisla: yeh qanoon kabhi mat todna".

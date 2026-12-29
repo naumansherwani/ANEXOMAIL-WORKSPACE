@@ -24,10 +24,10 @@ A line leaves this list only with its proof. Nothing here is called done.
 - "SSO KHATHAM KERO NO COMING SOON." REM-6 closed: single sign-on is removed from the cards, not Coming soon (card change in the next code step).
 - "NA LAGAO" (email open and click tracking). REM-7 closed: never; the two card lines are removed in the next code step.
 - "HAAN YEH MERE ACCOUNT MAIN AYE GA" (online card payment). REM-8: client payments go into the company's own bank account; no outside payment company.
-- "HATA DO" (New email button on the live dashboard): removed when the approved demos are joined (REM-5).
+- "HATA DO" (New email button on the live dashboard): removed when the approved demos are joined (REM-5). REPLACED 30 Dec 01:40: the button stays in the product, demos do not show it.
 - "YEH HAAN HAI" (Hub staff see only mail headers and account details, never the content): SA-7 is built this way.
 - "YEH LIST LIKHTE JAO BUS" (quote co-editing): REM-14 stays on this list.
-| REM-15 | The "New email" button off the live dashboards (his 15:50 "HATA DO") | not done | order row 3c.4 |
+| REM-15 | "New email" button (his 30 Dec 01:40 word, replaces the 15:50 "HATA DO") | DECIDED: the button stays in the product; demos do not show it on a dashboard | nothing to build |
 | REM-16 | Hub staff see only mail headers and account details in a case (his 15:50 "YEH HAAN HAI") | rule written; Hub screen is SA-7 | SA-7 |
 
 ## HIS WORD 30 Dec 2026 01:23 (payment, closes the question of REM-8)
