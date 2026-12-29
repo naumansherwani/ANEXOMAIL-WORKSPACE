@@ -1,4 +1,6 @@
 
+
+**29 Dec 2026: what remains after the package, CRM and company tools commits is in docs/claude/AWAM-REMAINING-29DEC.md (REM-1..REM-13).**
 # AWAM: SAB BAQI KAAM, EK HI LIST (25 Dec 2026 04:5x PKT)
 
 His 04:45 word: "MUJHE EK HI BAR MAIN BATAO KE KITNE SURPRISES MERE LIYE AUR HAIN".
