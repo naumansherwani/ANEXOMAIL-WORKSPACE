@@ -19,3 +19,11 @@ A line leaves this list only with its proof. Nothing here is called done.
 | REM-12 | His own golden path walk with a real passkey, inbox and phone | not done | his hands after install |
 | REM-13 | The company website read for enrichment on the live server (sandbox could not reach a real site) | unit and database test only | live check after install |
 | REM-14 | Quote co-editing: two people typing in one quote at the same moment (today a version number stops one from wiping the other's work) | not in code | Claude, after his yes |
+
+## HIS DECISIONS 29 Dec 2026 15:48 (word for word, final)
+- "SSO KHATHAM KERO NO COMING SOON." REM-6 closed: single sign-on is removed from the cards, not Coming soon (card change in the next code step).
+- "NA LAGAO" (email open and click tracking). REM-7 closed: never; the two card lines are removed in the next code step.
+- "HAAN YEH MERE ACCOUNT MAIN AYE GA" (online card payment). REM-8: client payments go into the company's own bank account; no outside payment company.
+- "HATA DO" (New email button on the live dashboard): removed when the approved demos are joined (REM-5).
+- "YEH HAAN HAI" (Hub staff see only mail headers and account details, never the content): SA-7 is built this way.
+- "YEH LIST LIKHTE JAO BUS" (quote co-editing): REM-14 stays on this list.
