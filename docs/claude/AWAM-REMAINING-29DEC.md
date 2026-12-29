@@ -18,3 +18,4 @@ A line leaves this list only with its proof. Nothing here is called done.
 | REM-11 | Integrations and App Marketplace (his 11:18 text saved) | text only | discussion, after the current work |
 | REM-12 | His own golden path walk with a real passkey, inbox and phone | not done | his hands after install |
 | REM-13 | The company website read for enrichment on the live server (sandbox could not reach a real site) | unit and database test only | live check after install |
+| REM-14 | Quote co-editing: two people typing in one quote at the same moment (today a version number stops one from wiping the other's work) | not in code | Claude, after his yes |
