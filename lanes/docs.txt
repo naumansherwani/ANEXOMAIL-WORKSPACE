@@ -249,6 +249,7 @@ docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md
 docs/claude/BRAIN-DRIFT-27DEC.md
 docs/claude/BRIDGE-EMAIL-CHAT-ENGINE-DESIGN-01NOV.md
 docs/claude/BULLETPROOF-RELIABILITY-26OCT.md
+docs/claude/C91-BL-AWAMCRMS-FEATURE-CHECKLIST-29DEC.md
 docs/claude/CALDAV-BLUEPRINT.md
 docs/claude/CALENDAR-BLUEPRINT.md
 docs/claude/CELLULAR-CORE-J7-J9-RESEARCH-03NOV.md
@@ -1546,6 +1547,7 @@ docs/cursor-work/sql-src/E287_ssh_watch_alerts.sql
 docs/cursor-work/sql-src/E288_founder_deck_doors.sql
 docs/cursor-work/sql-src/E289_platform_doors_walls.sql
 docs/cursor-work/sql-src/E290_package_truth.sql
+docs/cursor-work/sql-src/E291_crm_sales_engine.sql
 docs/glitch-whatsapp.md
 docs/package-feature-map.md
 docs/polar-products.md

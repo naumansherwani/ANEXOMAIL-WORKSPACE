@@ -27259,6 +27259,237 @@
    "must": "attack('A1 message content asked by the Hub login'",
    "status": "ok",
    "why": "AW-PACKAGE-TRUTH line P10-26 (his 29 Dec 2026 09:06 and 09:09 words): SQL E290, its engine door and its checks"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-1",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.timeline.all\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-1"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-2",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.looks\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-2"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-3",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.notes.sync\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-3"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-4",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.calls.log\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-4"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-5",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.leadFromMail\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-5"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-6",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.segments.save\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-6"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-7",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.hygiene\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-7"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-8",
+   "file": "server/rust/salesx_core.rs",
+   "must": "pub fn embed_code",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-8"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-9",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.assign.next\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-9"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-10",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.inbox.assign\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-10"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-11",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.sla.save\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-11"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-12",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.alerts\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-12"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-13",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.templates.save\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-13"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-14",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.quotes.send\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-14"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-15",
+   "file": "docs/cursor-work/sql-src/E291_crm_sales_engine.sql",
+   "must": "crm_quote_text291",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-15"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-16",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.renewals\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-16"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-17",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.invoices.paid\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-17"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-18",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.tickets.save\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-18"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-19",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.portal.link\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-19"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-20",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.consent.set\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-20"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-21",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.sequences.enroll\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-21"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-22",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.campaigns.start\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-22"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-23",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.score.save\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-23"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-24",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.rules.save\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-24"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-25",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.report.forecast\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-25"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-26",
+   "file": "server/rust/salesx_core.rs",
+   "must": "\"crm.reports.schedule\"",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-26"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-27",
+   "file": "server/rust/salesx_core.rs",
+   "must": "pub fn shared_mail",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-27"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-28",
+   "file": "server/rust/crmx_core.rs",
+   "must": "pub fn dup_score",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-28"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-29",
+   "file": "server/rust/livex_core.rs",
+   "must": "pub fn quiet_why",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-29"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-30",
+   "file": "server/rust/salesx_glue.rs",
+   "must": "pub async fn clock_loop",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-30"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-31",
+   "file": "docs/cursor-work/sql-src/E291_crm_sales_engine.sql",
+   "must": "crm_log_wall291",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-31"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-32",
+   "file": "docs/cursor-work/server/sales-attack/hack.py",
+   "must": "signing refused: ",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-32"
+  },
+  {
+   "id": "BL-AWAMCRMS-C91-33",
+   "file": "docs/cursor-work/server/crm-code-match.py",
+   "must": "not software",
+   "status": "ok",
+   "why": "C91-BL-AWAMCRMS line C91-33"
   }
  ]
 }
