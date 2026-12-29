@@ -1,0 +1,20 @@
+
+-- CHECK_E292: read only, one statement (company tools, AW-COMPANY-TOOLS)
+select 'E292 23 tables stand with a forced row wall and a deny rule' as check, case when cardinality(public.ent_tables292()) = 23 and not exists (select 1 from unnest(public.ent_tables292()) t left join pg_class c on c.oid = to_regclass('public.' || t) where c.oid is null or not c.relforcerowsecurity) and (select count(*) from pg_policy where polname = 'deny292' and not polpermissive) = 23 then 'OK' else 'FAIL' end as state
+union all select 'E292 no wall, right or door is open (drift is empty)', case when not exists (select 1 from public.ent_drift292()) then 'OK' else 'FAIL' end
+union all select 'E292 the legal hold wall stands on contacts, deals, leads and mails', case when (select count(*) from pg_trigger where tgname = 'hold292' and tgenabled = 'A') = 4 then 'OK' else 'FAIL' end
+union all select 'E292 a hold can not be rewritten or removed', case when exists (select 1 from pg_trigger where tgrelid = 'public.org_holds292'::regclass and tgname = 'wall292' and tgenabled = 'A') then 'OK' else 'FAIL' end
+union all select 'E292 the stage of a deal reaches the event calls', case when exists (select 1 from pg_trigger where tgrelid = 'public.crm_deals'::regclass and tgname = 'stage292' and tgenabled <> 'D') then 'OK' else 'FAIL' end
+union all select 'E292 the guard is armed', case when (select count(*) from pg_event_trigger where evtname in ('ent_ddl292', 'ent_drop292') and evtenabled = 'A') = 2 then 'OK' else 'FAIL' end
+union all select 'E292 the browser roles run no door', case when not exists (select 1 from pg_proc p cross join pg_roles r where p.pronamespace = 'public'::regnamespace and p.proname ~ '^ent_.*292$' and r.rolname in ('anon', 'authenticated') and has_function_privilege(r.oid, p.oid, 'EXECUTE')) then 'OK' else 'FAIL' end
+union all select 'E292 the engine role runs the doors', case when not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any (public.ent_doors292()) and not has_function_privilege('service_role', p.oid, 'EXECUTE')) then 'OK' else 'FAIL' end
+union all select 'E292 the engine role has no right on a table', case when not exists (select 1 from information_schema.role_table_grants where table_schema = 'public' and table_name = any (public.ent_tables292()) and grantee = 'service_role') then 'OK' else 'FAIL' end
+union all select 'E292 where the data is stands as a fact', case when (select count(*) from public.org_data_place292 where part in ('server', 'database')) = 2 then 'OK' else 'FAIL' end
+union all select 'E292 no API key stands readable', case when not exists (select 1 from public.org_api_keys292 where key256 !~ '^[0-9a-f]{64}$') then 'OK' else 'FAIL' end
+union all select 'E292 the chosen company counts in the CRM', case when (select prosrc from pg_proc where oid = 'public.crm_ctx236(uuid)'::regprocedure) like '%active_organisation_id%' then 'OK' else 'FAIL' end
+union all select 'E292 every line of this file stands at step 1 or more in the packages', case when not exists (select 1 from public.package_features290 where stage = 0 and feat in ('enterprise.ip_allowlisting_access_only_from_your_office', 'enterprise.legal_hold_lock_records_from_deletion_during', 'crm.api_access_connect_anexomail_to_any_tool', 'crm.custom_objects_track_anything_beyond_contacts_and', 'crm.team_activity_feed_who_did_what_when', 'crm.search_across_contacts_deals_emails_and_notes')) then 'OK' else 'FAIL' end
+union all select 'E292 the older parts are whole (E290, E291)', case when (select count(*) from public.crm_drift291()) = 0 then 'OK' else 'FAIL' end
+union all select 'E292 the ANEXOChat room is said to be coming soon and never more', case when not exists (select 1 from public.crm_rooms292 where channel_id is not null) then 'OK' else 'FAIL' end
+union all select 'E292 the install stands in the record', case when exists (select 1 from public.org_system_ledger225 where kind = 'tools.install') then 'OK' else 'FAIL' end
+union all select 'E292 info: ' || public.ent_census292()::text, 'INFO'
+union all select 'E292 info: finding ' || what, 'INFO' from public.ent_drift292();

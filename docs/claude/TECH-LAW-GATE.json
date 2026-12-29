@@ -27490,6 +27490,146 @@
    "must": "not software",
    "status": "ok",
    "why": "C91-BL-AWAMCRMS line C91-33"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-1",
+   "file": "server/rust/toolx_glue.rs",
+   "must": "pub async fn network_block",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-1"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-2",
+   "file": "docs/cursor-work/sql-src/E292_company_tools.sql",
+   "must": "ent_net_refused292",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-2"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-3",
+   "file": "docs/cursor-work/sql-src/E292_company_tools.sql",
+   "must": "you_would_lock_yourself_out",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-3"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-4",
+   "file": "docs/cursor-work/sql-src/E292_company_tools.sql",
+   "must": "ent_sealed_get292",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-4"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-5",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"org.data.place\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-5"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-6",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"org.brand.set\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-6"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-7",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"org.companies\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-7"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-8",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"org.uptime\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-8"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-9",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"org.hold\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-9"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-10",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"crm.views\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-10"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-11",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"crm.digest\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-11"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-12",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"crm.search\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-12"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-13",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"crm.rights\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-13"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-14",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"crm.objects\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-14"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-15",
+   "file": "server/rust/toolx_core.rs",
+   "must": "\"crm.center\"",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-15"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-16",
+   "file": "server/rust/toolx_core.rs",
+   "must": "#[path = \"salesx_core.rs\"]",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-16"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-17",
+   "file": "docs/cursor-work/sql-src/E292_company_tools.sql",
+   "must": "do $lv$ declare f text; k int; r jsonb; begin",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-17"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-18",
+   "file": "src/components/app/tools/registry.tsx",
+   "must": "needs:",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-18"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-19",
+   "file": "src/routes/c.$token.tsx",
+   "must": "Your full name",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-19"
+  },
+  {
+   "id": "BL-AWAMTOOLS-T92-20",
+   "file": "docs/cursor-work/server/tools-attack/hack.py",
+   "must": "the owner can not lock himself out",
+   "status": "ok",
+   "why": "T92-BL-AWAMTOOLS line T92-20"
   }
  ]
 }

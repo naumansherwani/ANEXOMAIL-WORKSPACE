@@ -679,6 +679,7 @@ docs/cursor-work/sql/CHECK_E288.sql
 docs/cursor-work/sql/CHECK_E289.sql
 docs/cursor-work/sql/CHECK_E290.sql
 docs/cursor-work/sql/CHECK_E291.sql
+docs/cursor-work/sql/CHECK_E292.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -838,6 +839,7 @@ docs/cursor-work/sql/E289_platform_doors_walls.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E290_package_truth.sql
 docs/cursor-work/sql/E291_crm_sales_engine.sql
+docs/cursor-work/sql/E292_company_tools.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
 docs/cursor-work/sql/E31_calendar_v2.sql
@@ -1343,6 +1345,8 @@ server/rust/team_core.rs
 server/rust/team_glue.rs
 server/rust/techwatch_core.rs
 server/rust/techwatch_glue.rs
+server/rust/toolx_core.rs
+server/rust/toolx_glue.rs
 server/rust/trialx_core.rs
 server/rust/trialx_glue.rs
 server/rust/trustx_core.rs
