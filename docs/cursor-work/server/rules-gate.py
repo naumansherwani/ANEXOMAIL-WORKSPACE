@@ -820,10 +820,10 @@ except Exception as _e:
 import hashlib
 # PACKAGE DEMO DECISIONS (his 29 Dec 2026 07:39, 07:44, 07:48, 07:57 and 08:00 words): Max V4 approved and unchanged, the first Business demo kept, Compose only in the mailbox, no Max card line newly missing.
 try:
-    for _w in ("TABLE KE FEATURES DEMO SE MATCH KERNA QANOON HAI", "BUSINESS MAX APPROVED HAI", "MAILBOX HAMESHA PREMIUM BANAO", "GOLD YELLOW ALREADY MAX KE LIYE HAIN", "SIRF MAILBOX KE ANDAR COMPOSE AYE GA", "BOTTOM PE BHI KYN KE MAX SE BHUT MILTA HAI"):
+    for _w in ("TABLE KE FEATURES DEMO SE MATCH KERNA QANOON HAI", "BUSINESS MAX APPROVED HAI", "MAILBOX HAMESHA PREMIUM BANAO", "GOLD YELLOW ALREADY MAX KE LIYE HAIN", "SIRF MAILBOX KE ANDAR COMPOSE AYE GA", "BOTTOM PE BHI KYN KE MAX SE BHUT MILTA HAI", "YEH DEMO SAB KE APPROVED HAI", "PEHELE SAB KA BACKEND BANYA JAYE GA", "KAHIN PE BHI LOCKED KA NISHAN NAZAR NAHI AYE GA", "FRONT BNAYA HUWA HAI USE KO BHI INTACT RAKHO", "ORIGINAL SHIMMER SAATH LAGAO", "- V5-13 "):
         if _w not in _bdt:
             fail("PACKAGE DEMO DECISIONS", f"his word left the demo law: {_w}")
-    for _f, _h in (("docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V1-29DEC.html", "ab08fb65fab50828a1ee62469e8a794664c68e3bd1bf365cd292ca0a26cfb3c9"), ("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V4-29DEC.html", "1d5ecdef6a456b77575434b5970f72d2bf47d6706393bc564b94a1f16a39c385")):
+    for _f, _h in (("docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V1-29DEC.html", "ab08fb65fab50828a1ee62469e8a794664c68e3bd1bf365cd292ca0a26cfb3c9"), ("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V4-29DEC.html", "1d5ecdef6a456b77575434b5970f72d2bf47d6706393bc564b94a1f16a39c385"), ("docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V2-29DEC.html", "e91c965430ce1583e794bca6c287069b27d32b7f5948e55c221f1687b962c283"), ("docs/claude/awam-demo/AWAM-BUSINESS-PREMIUM-LIVING-PAGES-DEMO-V1-29DEC.html", "b5969f880920865bae809c61aeef244043e4fccdbd8469966a8bebc120b023cd")):
         if hashlib.sha256(open(_f, "rb").read()).hexdigest() != _h:
             fail("PACKAGE DEMO DECISIONS", f"{_f} changed; it is kept as he saw it until his word")
     _mg = subprocess.run(["bun", "docs/cursor-work/server/max-demo-card-gap.ts"], capture_output=True, text=True, timeout=60)

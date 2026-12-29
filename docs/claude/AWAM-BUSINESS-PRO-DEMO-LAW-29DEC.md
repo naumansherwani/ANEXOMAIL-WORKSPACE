@@ -25,3 +25,30 @@ His 07:30 word: "BUSINESS MAX KA DEMO APPROVED THA MUJHE SAB KE LINKS SEND KERO"
 10. Rule 5 is changed by his 07:57 word for Business Pro only: a soft light passes on its top line and its bottom line, and stands still for a person who asked for less motion.
 11. Business Max demo V4 is APPROVED. Its file does not change without his word (sha256 1d5ecdef6a456b77575434b5970f72d2bf47d6706393bc564b94a1f16a39c385). Eighteen of its card lines are not named word for word in it; they stand in docs/claude/state/MAX-DEMO-V4-CARD-GAP.json and that list may only get shorter.
 12. Business Pro never looks like Max: its sidebar is a floating glass panel with line signs, its open area is a white bar with the rainbow end, its cards and stages use the same rainbow colours.
+
+## His 08:26 and 08:37 words (29 Dec 2026)
+- 08:26 "MERE SARAY PACKAGES I LOVE IT APPROVED HAI GATES KO BATAO. YEH DEMO SAB KE APPROVED HAI."
+- 08:26 "PEHELE SAB KA BACKEND BANYA JAYE GA PHIR UN KO UI UX SE JODA JAYE GA TAKAY JIS PACKAGE JO MILNA HAI TABLE KE HISAB SE REPO MAIN CODES LIKHE HAIN DATABASE MAIN JO DECIDED HAI AUR JO NAYA ADD HUWA HAI SAB AUTOMATIC HER PACKAGE KO MILE GA KAHIN PE BHI LOCKED KA NISHAN NAZAR NAHI AYE GA SAB KUCH NATURAL DEKHAY GA."
+- 08:26, the night world for Business Max: "YEH JO MANZAR TUMNE SOCHA HAI IS KO TUM ZAMEEN PE UTAR LO. YEH LINES GATES KO DO EK EK LINE GATES KO DO." The original colours, dashboard, mailbox and approved sidebar of Max stay.
+- 08:37 "MUJHE ORIGINAL WALA DASHBOARD KA JO PAGE HAI FRONT BNAYA HUWA HAI USE KO BHI INTACT RAKHO."
+13. The demos of Business, Business Pro, Business Premium and Business Max (V4) are APPROVED. Their files do not change without his word; the gate holds their sha256.
+14. BACKEND FIRST. The database and the engine of every package come first; the screens are joined to them after that. The package table is data in the database. A package gets what its row says, and a feature added to the table later reaches its packages by itself.
+15. Nothing on a screen says that something is locked. What a package does not have is not drawn.
+16. Business Max demo V5 (docs/claude/awam-demo/AWAM-BUSINESS-MAX-GROUP-DEMO-V5-29DEC.html, link https://claude.ai/artifact/5EH5KFHjeBvP5tq1RkXp6i) stands on V4. It waits for his yes. V4 stays the approved one until then.
+- 08:43 "ORIGINAL SHIMMER SAATH LAGAO."
+17. Business Max carries the original lights of the live site and no others: the running light on the line of the top bar, the changing light on the sidebar edge, the amber rim at the bottom of the screen and the soft pulse of the clock dot (src/lib/max-skin-pure.ts). His 06:30 word took away the wide shine of demo V4; that one stays away. All of them stand still for a person who asked for less motion.
+
+## Business Max demo V5, line by line (V5-1 to V5-13, held by src/lib/business-demo-match.test.ts)
+- V5-1 The original front stands first and as it is on the site: greeting, company name, clock, Your day, four counters.
+- V5-2 The original lower part stays too: storage strip, Email analytics, Recent activity, Quick actions, Upcoming.
+- V5-3 Under the counters stands the world at night, with one light for each company of the group.
+- V5-4 Day and night on the world follow the real sun of this minute.
+- V5-5 One sentence says how many decisions only he can make, and how many his people handle.
+- V5-6 Each decision has yes and not yet; a yes sends a light to that office and the next decision comes.
+- V5-7 A line of seven offices shows the local time of each and whether it is at work.
+- V5-8 The company chooser on top of the sidebar turns the whole workspace to one company: dashboard, mail, CRM.
+- V5-9 The mailbox opens inside the demo, with "Only you" for the mails that wait on him.
+- V5-10 The first day shows an empty world with one light, never invented numbers.
+- V5-11 Every one of the card lines of Business Max is listed word for word and opens its screen.
+- V5-13 The original lights of the live site stand in the demo, rule by rule.
+- V5-12 New mail stands only in the mailbox. The live dashboard still has a New email button under Quick actions; it leaves when the real screen is joined.

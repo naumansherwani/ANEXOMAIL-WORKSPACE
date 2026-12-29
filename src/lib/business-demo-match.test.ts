@@ -6,6 +6,7 @@ import { ALL_PLAN_CARDS, type PlanCard } from "./plans";
 const read = (f: string) => readFileSync(new URL(`../../docs/claude/awam-demo/${f}`, import.meta.url), "utf8");
 const BUSINESS = read("AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V2-29DEC.html");
 const PREMIUM = read("AWAM-BUSINESS-PREMIUM-LIVING-PAGES-DEMO-V1-29DEC.html");
+const MAX = read("AWAM-BUSINESS-MAX-GROUP-DEMO-V5-29DEC.html");
 type List = [string, [string, string][]][];
 const listOf = (demo: string) => JSON.parse(/^const LIST=(\[.*\]);$/m.exec(demo)![1]!) as List;
 const card = (id: string): string[] =>
@@ -81,5 +82,36 @@ describe("his mailbox and Compose words hold in all three packages", () => {
     expect(/bt\('new','New mail'/.test(demo)).toBe(false);
     const box = demo.indexOf("the mailbox: folders, statement rows");
     for (const m of demo.matchAll(/data-a="new"/g)) expect(m.index!).toBeGreaterThan(box);
+  });
+});
+
+describe("Business Max demo V5 keeps the original dashboard and carries the card", () => {
+  const from = MAX.indexOf("const dash=()=>{");
+  const dash = MAX.slice(from, MAX.indexOf("PAGE.dash=", from));
+  it("every card line is in the demo, word for word, in the same order, and opens a screen", () => {
+    const list = JSON.parse(/const MAXCARD=(\[\[.*?\]\]);/s.exec(MAX)![1]!) as [string, string][];
+    expect(list.map((x) => x[0])).toEqual(card("business_max"));
+    expect(list.filter((x) => x[1] === "soon").length).toBe(1); // ANEXOChat
+  });
+  it("the original front comes first, in the order of the live page, and the world after it", () => {
+    const order = ["Your day", "Meetings, mail waiting for you and work due, on one line", "NOW", "Unread", "Assigned to me", "Meetings today", 'id="world"', "Unlimited users", "Email analytics", "Recent activity", "Quick actions", "Upcoming"].map((w) => dash.indexOf(w));
+    expect(order.every((x) => x > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+  it("no New mail on the dashboard and no lock sign", () => {
+    expect(/New e?mail/i.test(dash)).toBe(false);
+    expect(/🔒|🔐|padlock/i.test(dash)).toBe(false);
+  });
+  it("the lights are the original ones of the live site, rule by rule", () => {
+    const skin = readFileSync(new URL("./max-skin-pure.ts", import.meta.url), "utf8");
+    for (const w of ["@keyframes axmx-run{from{background-position:-56% 0,0 0}to{background-position:156% 0,0 0}}", "animation:axmx-run 5s linear infinite", "animation:axmx-run 9s linear infinite", "animation:axmx-rail 4s ease-in-out infinite alternate", "@keyframes axmx-pulse{0%{box-shadow:0 0 0 0 rgba(95,168,255,.4)}", "linear-gradient(90deg,transparent,#9CCBFF 50%,transparent) 0 0/36% 100% no-repeat", "linear-gradient(90deg,transparent,#FFE2B5 50%,transparent) 0 0/22% 100% no-repeat"]) {
+      expect([w, skin.includes(w)]).toEqual([w, true]);
+      expect([w, MAX.includes(w)]).toEqual([w, true]);
+    }
+  });
+  it("his lines V5-1 to V5-13 stand in the law", () => {
+    const law = readFileSync(new URL("../../docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md", import.meta.url), "utf8");
+    for (let i = 1; i <= 13; i++) expect(law).toContain(`- V5-${i} `);
+    for (const w of ["scope:", "yes5:", "look5:", "Only you"]) expect([w, MAX.includes(w)]).toEqual([w, true]);
   });
 });
