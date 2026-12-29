@@ -17,6 +17,14 @@ describe("support access on the package cards", () => {
   test("the line promises that mail is never opened on our servers", () => {
     expect(readFileSync("src/lib/plans.ts", "utf8")).toContain("your mail is never opened on our servers");
   });
+  test("his 29 Dec 04:49 word: the line is no longer marked Coming soon", () => {
+    const src = readFileSync("src/lib/plans.ts", "utf8");
+    expect(src).not.toContain('soonLine("Support access');
+    for (const id of ["business_pro", "business_premium", "business_max"]) {
+      const l = (all.find((c) => c.id === id)?.features ?? []).find((f) => f.includes("Support access only with your approval"));
+      expect(l?.startsWith("Support access")).toBe(true);
+    }
+  });
   test("the engine uses the same three packages", () => {
     const core = readFileSync("server/rust/consentx_core.rs", "utf8");
     expect(core).toContain('pub const SUPPORT_PLANS: [&str; 3] = ["business_pro", "business_premium", "business_max"];');

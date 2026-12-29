@@ -761,6 +761,38 @@ try:
         fail("MAX DEMO V3 APPROVED", "the approved-demo law (his words, the original CRM engine, the footer road) must stay")
 except OSError as _e:
     fail("MAX DEMO V3 APPROVED", f"the approved demo or its law is missing: {_e}")
+# MAX DEMO V4 AND CRM LIST (his 29 Dec 2026 05:04, 05:11, 05:22 and 05:25 words): the first V4 is kept, his CRM list stays word for word, no line leaves the checklist, the demo or the price matrix.
+try:
+    import hashlib as _v4h
+    _v4d = "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V4"
+    if _v4h.sha256(open(_v4d + "-FIRST-PRESERVE-29DEC.html", "rb").read()).hexdigest() != "56ca5f4a0d77c120d5597f751a891ee490a1cb39a32e36af741ee34c0e3d692b":
+        fail("MAX DEMO V4 AND CRM LIST", "the first form of demo V4 changed; it is kept as he saw it")
+    if _v4h.sha256(open("docs/claude/CRM-HIS-LIST-29DEC-0522.md", "rb").read()).hexdigest() != "0519619384cab1f2e60befa958e25cca958bd8bdd44cbe97a7190ced14190b4a":
+        fail("MAX DEMO V4 AND CRM LIST", "his 05:22 list changed; it stays word for word")
+    _v4c = open("docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md", errors="ignore").read()
+    _v4t = open(_v4d + "-29DEC.html", errors="ignore").read()
+    for _n in range(1, 51):
+        _m = re.search(r"\| CRM4-%d \| [^|]+ \| ([^|]+) \|" % _n, _v4c)
+        if not _m:
+            fail("MAX DEMO V4 AND CRM LIST", f"line CRM4-{_n} left the checklist; lines only grow")
+        elif json.dumps(_m.group(1), ensure_ascii=False) not in _v4t:
+            fail("MAX DEMO V4 AND CRM LIST", f"line CRM4-{_n} is not in demo V4")
+    if _v4h.sha256(open("docs/claude/CRM-HIS-PLAN-CARDS-29DEC-0536.md", "rb").read()).hexdigest() != "7044d261e2d72abdda6ca093726666376339bc01b08b106db39ed686c87550c8":
+        fail("MAX DEMO V4 AND CRM LIST", "his 05:36 package lists changed; they stay word for word")
+    _v4p = open("src/lib/plans.ts", errors="ignore").read()
+    for _pre, _cnt in (("CB", 30), ("CP", 30), ("CR", 29), ("CM", 20)):
+        for _n in range(1, _cnt + 1):
+            _m = re.search(r"\| %s-%d \| [^|]+ \| ([^|]+) \| [^|]+ \| ([^|]+) \|" % (_pre, _n), _v4c)
+            if not _m or _m.group(1) not in _v4t.replace('\\"', '"'):
+                fail("MAX DEMO V4 AND CRM LIST", f"his package line {_pre}-{_n} left the checklist or demo V4")
+            elif _m.group(2) == "Coming soon" and _m.group(1).replace('"', '\\"') not in _v4p:
+                fail("MAX DEMO V4 AND CRM LIST", f"his package line {_pre}-{_n} left the plan card")
+    if "const ORIG=" not in _v4t or "ORIGINAL CODES KO DEMO MAIN AS IT IS ADD KERO" not in open("docs/claude/AWAM-MAX-DEMO-V4-LAW-29DEC.md", errors="ignore").read():
+        fail("MAX DEMO V4 AND CRM LIST", "the list of original features or his 05:11 law is missing")
+    if not os.path.exists("src/lib/plans-crm-matrix.test.ts") or 'group: "CRM and sales"' not in open("src/routes/plans.tsx", errors="ignore").read():
+        fail("MAX DEMO V4 AND CRM LIST", "his CRM table must stay in the price matrix with its test")
+except OSError as _e:
+    fail("MAX DEMO V4 AND CRM LIST", f"a file of demo V4 or his CRM list is missing: {_e}")
 # SITE IMPORTS RESOLVE (his 28 Dec 2026 09:23 word "JO NAHI USE KO FIX KER KE SEND KERO"): his awam WEB build failed because a screen kept an
 # import of a name K11.3.C had removed. No commit may leave a site file that imports a missing file or a name its file no longer exports.
 try:
@@ -1526,7 +1558,7 @@ try:
         fail("WIMSE MESH LAW", "the downgrade locks (witness: no way back to the token; engine: mesh_seen) must stay")
 except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
-_forever = ["CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

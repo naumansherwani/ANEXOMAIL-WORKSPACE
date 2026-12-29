@@ -23,7 +23,7 @@ src/components/site/AnexoMailField.tsx 138ddcd2225732b2
 src/components/site/SiteNav.tsx ac95c79a20d449dd
 src/components/site/PlanFeatureList.tsx 4bea6eb7dc128661
 src/routes/index.tsx b31722837cdb9e4a
-src/routes/plans.tsx a161815517c62ffd
+src/routes/plans.tsx 13ee0df31426d6c0
 src/routes/app.people.tsx ea2ad11c3f1f25fa
 src/routes/app.work.tsx 1eb2bd127eb5a6fb
 src/components/app/people/ContactProfile.tsx 57e25d1019faf52f
@@ -250,7 +250,7 @@ docs/cursor-work/server/jwt-life-probe.sh 5d7822d754849e83
 src/lib/time-grid.ts 67225ce68bd76f30
 src/lib/time-grid.test.ts 27f58c1aac704716
 src/components/app/calendar/TimeGrid.tsx e99750ba4f3106a4
-src/lib/plans.ts b8c93b913577808b
+src/lib/plans.ts d717599aca02672b
 docs/cursor-work/sql/E52_alias_fair_use.sql c484bcfe67a0c2cf
 docs/cursor-work/sql/CHECK_E52.sql 7884b25b262eb1e6
 src/lib/api.ts cfab01e420c12588
@@ -945,8 +945,8 @@ founder-web/src/fonts/Inter-Bold.woff2 7a2cfbc25078d618
 founder-web/src/fonts/Inter-Medium.woff2 c8f84bf00cbd6136
 founder-web/src/fonts/Inter-Regular.woff2 21d73733fb1fbfe6
 founder-web/src/fonts/Inter-SemiBold.woff2 43443e801ec3cb75
-docs/cursor-work/server/rules-gate.py 51f9fb5e87c329e3
-CLAUDE.md 3ec2afd4105b000a
+docs/cursor-work/server/rules-gate.py b5a0489e0d20bfca
+CLAUDE.md 435c3da1352f5971
 docs/claude/FOUNDER-KILLER-FEATURES-28OCT.md 9273a2bfb9183f48
 founder-web/src/cinema.css 56c47acbc5388ad4
 docs/claude/FOUNDER-BRIDGE-VS-DASHBOARD-28OCT.md 9dbae25b3c61c93d
@@ -1173,7 +1173,7 @@ eslint.config.js 7880b13681af1ac1
 bunfig.toml 95aa208a2e288cb8
 .prettierignore d139089165db2bf8
 lanes/FOUNDER-INDEX.md 7ad0448ed409c76f
-lovable-gold/MANIFEST.sha256 1b546293fdec3d5d
+lovable-gold/MANIFEST.sha256 25db641d0f533982
 lovable-gold/awam/server/routes/auth.ts 6d3f02858729d31e
 lovable-gold/awam/src/lib/kernel/kernel.test.ts 15ef13d655f4121f
 lovable-gold/awam/src/lib/kernel/pin.gen.ts 21f0c9d1639ddf48
@@ -1187,12 +1187,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv f195710e2d009394
-lanes/awam.txt 65b9678f347c1960
-lanes/docs.txt 363c51e62e271444
+lanes/ALL-FILES.csv 6e89e12f375ba23b
+lanes/awam.txt 5388d0db36a9ec9c
+lanes/docs.txt f9efa663bedacdb8
 lanes/founder.txt a60cde0975014108
-lanes/shared.txt 7bf8f57cba56d029
-lovable-gold/README.md 595b33ee86ff70f3
+lanes/shared.txt ac85cd38ffebe1bc
+lovable-gold/README.md f186b80402add1e4
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1258,7 +1258,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md ac487141300ed7b4
 docs/claude/RESUME-POINT.md 1d34008c74646260
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 99dc096b31de561b
+docs/claude/TECH-LAW-GATE.json 22d837db2d981f90
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1312,7 +1312,7 @@ server/founder/src/fmail_rich_ep.rs ad8e7243fdc1cbb3
 server/founder/src/fmail_mime.rs 1dc561dbd4284236
 docs/claude/QC3-PLAN-20NOV.md 36e90328e2420dae
 src/components/app/compose/emoji/sticker_toggle.test.ts d7f01cfe9262756b
-lanes/lovable-awam.txt c70b75f65bcb3873
+lanes/lovable-awam.txt e70bb053f0a2f28c
 lanes/lovable-founder.txt d8022b07d9571104
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 6795487786c7aab5
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
@@ -1787,7 +1787,7 @@ src/lib/org-export.test.ts 2def019d057fffe5
 src/lib/attach-download.test.ts 66dcb04a6a3baaa4
 src/lib/attach-download.ts 905d28d8003bd445
 docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md d11d8ca8d0f6679c
-docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md 11e0d9f9c653d6fb
+docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md 564ebe31c5cba3a2
 docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md 3a322161384ddaa0
 docs/claude/archive/00-FOUNDER-TECH-RULE.md 5cf67ef47762e3ad
 docs/claude/archive/CLAUDE-ARCHIVE-UNTIL-23DEC-2026.md 06c98dcbd267a827
@@ -1809,7 +1809,7 @@ docs/cursor-work/server/attvault-db-login.sh f2cd19a199dc099c
 docs/cursor-work/sql/E283_attach_vault_direct_move.sql 6f5c1b05c1ea2043
 docs/cursor-work/sql/CHECK_E283.sql bdc07690c1d80753
 founder-web/src/desk/desk_keycopy_mailbox.test.tsx c44618ad109e5192
-docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md 39ef10b282f99e63
+docs/claude/AWAM-P-SERIES-REPLY-TABLE-26DEC.md 5cad99c514af93f7
 src/lib/about-words.test.ts 8f7bb3ceb78610c7
 docs/cursor-work/server/security-mailbox-on.sh 2063b31d3ce985e5
 docs/claude/K11-2-SIGNED-DOORS-FEATURE-CHECKLIST-26DEC.md 1b480a5fc390c5d6
@@ -1835,7 +1835,7 @@ docs/claude/ONE-TECHNOLOGY-THREE-SIDES-LAW-27DEC.md fabeccd7a61cef3f
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-27DEC.html 61b9ca0c5be0bb3a
 docs/claude/CF-FOUNDER-CLEAN-MAILBOX-FEATURE-CHECKLIST-27DEC.md b6dd0c88041d3474
 admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-27DEC.html 61b9ca0c5be0bb3a
-docs/claude/state/PHASE-START.txt ea5656abb52bc969
+docs/claude/state/PHASE-START.txt 1de569dea7e84654
 src/components/app/mail/MailFolderSigns.tsx d4476daeac588f19
 src/components/app/mail/mail-folder-signs.test.tsx 2a0eb1a353aba783
 founder-web/src/MailBulkBar.tsx 3a50c0f97accf212
@@ -1930,5 +1930,6 @@ server/rust/consentx_glue.rs 8c73fc3c8e86b521
 docs/cursor-work/server/caddy-consent-close.sh 1f6cba42d9fdfe4f
 docs/cursor-work/server/caddy-samples/awam-consent.Caddyfile c31d88026106ab6a
 docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md c4fcd1da8ca78205
-docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md 556ef9e9688cbe3a
-src/lib/plan-support-access.test.ts fd814c0d1c1d0941
+docs/claude/SUPPORT-ACCESS-FEATURE-CHECKLIST-29DEC.md 27abdcb7bfa1e212
+src/lib/plan-support-access.test.ts 5f60c5548dbb1a6c
+src/lib/plans-crm-matrix.test.ts a8b03cde5baccca3

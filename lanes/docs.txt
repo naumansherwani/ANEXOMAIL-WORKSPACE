@@ -172,6 +172,7 @@ docs/claude/AWAM-LOVABLE-MIGRATION-PLAN-13DEC.md
 docs/claude/AWAM-MAILBOX-UI-INHERIT-LAW-16NOV.md
 docs/claude/AWAM-MAX-DASHBOARD-TOP-CHECKLIST-24DEC.md
 docs/claude/AWAM-MAX-DEMO-V3-APPROVED-LAW-29DEC.md
+docs/claude/AWAM-MAX-DEMO-V4-LAW-29DEC.md
 docs/claude/AWAM-MAX-FEATURE-CHECKLIST-10DEC.md
 docs/claude/AWAM-MAX-FIRST-PACKAGE-TABLE-24DEC.md
 docs/claude/AWAM-MAX-GETS-EVERYTHING-BUILT-10DEC.md
@@ -263,6 +264,9 @@ docs/claude/COMPOSE-RESEARCH-17NOV.md
 docs/claude/COPY-SYSTEM-LAW-01DEC.md
 docs/claude/CORE-FREEZE.json
 docs/claude/CORE-UNFREEZE-OK.txt
+docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md
+docs/claude/CRM-HIS-LIST-29DEC-0522.md
+docs/claude/CRM-HIS-PLAN-CARDS-29DEC-0536.md
 docs/claude/D4-BL-29CC1D4A-FEATURE-CHECKLIST-02DEC.md
 docs/claude/DECISION-REGISTRY.json
 docs/claude/DECISION-TANSTACK-ROUTER-ONLY-16NOV.md
@@ -715,6 +719,8 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V2-PRESERVE-29DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V3-29DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V3-PRESERVE-29DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V4-29DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-LIVING-PAGES-DEMO-V4-FIRST-PRESERVE-29DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V2-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-APPROVED-PRESERVE-23DEC.html

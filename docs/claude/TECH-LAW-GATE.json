@@ -26529,7 +26529,7 @@
    "id": "BL-AWAM-K113E-16",
    "file": "docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md",
    "must": "| E-16 |",
-   "status": "planned",
+   "status": "ok",
    "why": "K11.3.E by his 29 Dec 2026 02:18 word (AB K11.3.E ek hi baar mein SHURU KERO. GATES KO CHECK LIST DO) and 02:25 (REPO MAIN HUMLAY KERO HACKER KI TARAH); checklist docs/claude/K11-3-OLD-ROAD-ZERO-FEATURE-CHECKLIST-28DEC.md"
   },
   {
@@ -26615,6 +26615,356 @@
    "must": "SA-10 attack receipt",
    "status": "planned",
    "why": "Support access by his 29 Dec 2026 04:15 decisions (docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md)"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-1",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-1 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Contacts with the full timeline of one person: every email, call note, invoice, case"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-2",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-2 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Tags and your own fields on a contact"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-3",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-3 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Smart lists that update by themselves (segments)"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-4",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-4 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Company details filled from the company's own website"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-5",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-5 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Duplicate finding and a data tidiness score"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-6",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-6 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Visual board, drag and drop, deal values, chance per stage"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-7",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-7 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Round-robin: new leads go to the team in turn"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-8",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-8 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Response timers and escalation: a deal idle 5 or 7 days turns red, the manager is told"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-9",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-9 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Lead scoring by your own rules, by hand, no AI"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-10",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-10 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: If this, then that: rule builder"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-11",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-11 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Email sequences: Day 1, Day 3, stops on a reply"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-12",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-12 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: A page visit on your own site starts a sequence, only with the visitor's consent"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-13",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-13 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Email becomes a lead"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-14",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-14 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Web forms, drag and drop, on any site"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-15",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-15 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Shared inbox: sales@ mail assigned to one person"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-16",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-16 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Comments, mentions and inside notes the customer never sees"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-17",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-17 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Two people write one proposal at the same time"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-18",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-18 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Call notes and call log by hand, one tap to call"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-19",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-19 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Company chat messages on the same customer timeline"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-20",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-20 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Video call recording and meeting notes on the same timeline"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-21",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-21 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Quote and video call in one link"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-22",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-22 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Quote and proposal builder linked to the deal"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-23",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-23 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: The customer signs with a click, the deal moves by itself"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-24",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-24 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Invoices and payments, the payment lands on the customer record"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-25",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-25 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Contract templates and renewal reminders"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-26",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-26 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Customer portal: quotes, invoices, cases, documents"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-27",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-27 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Your own logo on the portal and quotes"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-28",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-28 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Email campaigns: templates, lists, planned sending"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-29",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-29 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: WhatsApp and SMS follow-ups"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-30",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-30 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Live money screen: monthly income, open value, win rate, conversion by stage"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-31",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-31 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Build your own reports"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-32",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-32 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: A report mailed to management every Monday"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-33",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-33 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Team activity: who wrote, called and answered how much"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-34",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-34 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Forecast against target, per person, what moved, how right before"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-35",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-35 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Who decides, steps that must be done, competitor, shared deals"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-36",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-36 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Products, currencies, own records, partners, try-out copy"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-37",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-37 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Support cases on the same customer record"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-38",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-38 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Whole CRM on the phone, notes written offline and sent later"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-39",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-39 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Rights by role, and a record of who saw and changed what"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-40",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-40 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Sensitive fields locked on their own (field encryption)"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-41",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-41 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Only allowed network addresses may enter"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-42",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-42 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Passkey sign-in, in place of 2FA"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-43",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-43 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: API and events to the company's own systems"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-44",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-44 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Single sign-on for the company (SAML)"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-45",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-45 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Record export for auditors"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-46",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-46 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: One account, many companies and domains"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-47",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-47 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Own server resources and priority support"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-48",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-48 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: On your own server or a private cloud"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-49",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-49 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Uptime guarantee of 99.99%"
+  },
+  {
+   "id": "BL-AWAM-CRMV4-50",
+   "file": "docs/claude/CRM-ADVANCED-FEATURE-CHECKLIST-29DEC.md",
+   "must": "| CRM4-50 |",
+   "status": "planned",
+   "why": "CRM feature by his 29 Dec 2026 05:22 list: Call transcript, summary, coaching, talk scoring"
   }
  ]
 }
