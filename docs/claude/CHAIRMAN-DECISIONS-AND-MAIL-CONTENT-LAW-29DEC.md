@@ -49,3 +49,21 @@ Subscriptions of the package cards go to him, as today. Money a customer company
 
 ## His decision, 30 Dec 2026 09:05 PKT
 On the question whether the two tracking lines of the Business card become "No open or click tracking": "YEH MERI HAAN HAI GATES KO BATAO". The two old lines leave the Business card and the price matrix, and the new line stands in their place, together with the same change in the package table of the database (SQL E293), so card and database never say two things.
+
+## His decisions, 30 Dec 2026 10:19 PKT (word for word; the newest word stands over every older line above)
+1. SSO: "SSO: Coming soon — MANZOOR". "Passkeys + DBSC device-bound sessions pehle se enterprise-level hain. SSO/SAML sirf Max tier ke 2-3 bade clients maangein ge — tab tak aa jayega. Faisla: Coming soon rakho, Max ke feature list mein waise hi likha hai, koi waada toot nahi raha." This replaces his 29 Dec 15:50 word "SSO KHATHAM KERO NO COMING SOON": the Business Max line stays, as Coming soon, on that package only.
+2. Tracking: "Open/click tracking: NAHI lagana — MANZOOR (aur yeh tumhari sab se badi taqat hai)". "\"Sofia has waited 4 days\" wali insight ... activity timestamps se aati hai ... Woh waise hi rahegi." Unchanged.
+3. Client money: "Paisa seedha company ke bank — MANZOOR". "Stripe/PayFast BYOK mein payment seedha client ke apne merchant account mein jata hai — tumhara koi liability nahi, koi PCI-DSS headache nahi. Faisla: wahi rakho." The decision (straight to the company) is unchanged. The two payment companies he names are not built from this line alone: his 29 Dec 06:23 word keeps Stripe off the cards and the product, so which of the two stands is his to say.
+4. New email button: "\"New email\" button live dashboard PE HOGA LEKIN DEMO MAIN NAHI HOGA DATABASE LIVE SAB KUCH DEKHAYA GA — MANZOOR". "Faisla: product = button hai, demos = button nahi dikhta. (Ya phir demo mode mein ek flag banao DEMO_MODE=1 jo sirf presentation ke waqt chhupata hai.)"
+5. Hub staff: "Hub staff sirf headers + tafseel, matan kabhi nahi — MANZOOR (yeh architecture ka dil hai)". "staff ko kabhi bhi, kisi bhi haalat mein mail ka content nahi milna chahiye, sirf admin-approved viewer customer ke device pe khulta hai." "Faisla: yeh qanoon kabhi mat todna".
+6. hello@anexomail.com: "HELLO@ KA LUN BACHA. CHUO". No mailbox is made and it is not raised with him again.
+
+## BACKEND PEHLE, DEMOS BAAD MEIN (his 30 Dec 2026 10:19 PKT law, "KANOON SUN LO GATES KO BATAO")
+His words: "JAB TAK BACKEND KAAM COMPLATE NAHI HOGA DEMO WALA KAAM PE NAHI JAYE GA MERI BAAT KO WRONG QOUTE NAHI KERNA HAI". "3C.2 MAIN SUPPORT ACCESS KA BACKEND SA-7, SA-11 se 15 baqi PHIR 3c.3 CRM backend (E291, E292) SQL GREEN; E293 agla kaam YEH JAB SAB BACKEND READY HOGA LIVE HOGA PHIR 3C.4 DEMOS PACKAGES EK SAATH BANAYE GAY AUR WOH JOD JAYE GAY APNE KAAM KE SAATH USE KE BAAD YEH QANOON KHATHAM WAPIS ROUTINE WALA KAAM". "TUNE ADVANCE NAHI JANA HAI TARTEEB FOLLOW KERNA KHUD KE BAAD MERA QANOON HAI".
+The order, never skipped and never run ahead of:
+1. 3c.2: Support access backend, SA-7, then SA-11 to SA-15.
+2. 3c.3: SQL E293.
+3. All of that live on his server.
+4. 3c.4: the four package demos built together and joined to their backend.
+5. Then this law ends and the routine order comes back.
+While he is still giving his answers, no code is written: "TU SIRF MERE JAWAB GATES KO DAI AUR REPO MAIN TAB TAK TUNE CODES NAHI LIKHNA HAI".

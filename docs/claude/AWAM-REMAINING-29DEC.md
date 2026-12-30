@@ -9,8 +9,8 @@ A line leaves this list only with its proof. Nothing here is called done.
 | REM-2 | SA-7 the staff side of Support access in the Resolution Hub (demo approved) | not in code | Claude, its own Hub commit |
 | REM-3 | SA-11 to SA-13 and SA-15 (see before yes, second yes, more time, auditor receipts) | not in code | Claude |
 | REM-4 | SA-14 mail body sealed at rest | not in code | discuss with him first |
-| REM-5 | 3c.4: the full new look of the four approved demos joined to the screens | CRM and Org tool pages joined; the four full looks not | Claude |
-| REM-6 | Single sign-on (SAML / OIDC) | REMOVED for ever by his 15:50 word, no Coming soon | card line and matrix row out in the next code commit |
+| REM-5 | WAITS for the whole backend, 3c.2 then 3c.3, live (his 30 Dec 10:19 law). 3c.4: the full new look of the four approved demos joined to the screens | CRM and Org tool pages joined; the four full looks not | Claude |
+| REM-6 | Single sign-on (SAML / OIDC) | STAYS Coming soon on Business Max by his 30 Dec 10:19 word (replaces the 29 Dec 15:50 word) | nothing to change on the card |
 | REM-7 | Email open and click tracking on CRM mails | NEVER by his 15:50 word; the card says "No open or click tracking" by his 30 Dec 09:05 haan | with SQL E293, card and database together |
 | REM-8 | Payment of a company's own invoices (Business Premium) | not in code; DECIDED 30 Dec 2026 01:23 by his word (below): the money goes straight into the customer company's own bank, Anexomail never holds or moves it | Claude, order row 3c.3: the company's own bank details and a payment reference on the invoice and the client page; a bank statement file matched to the invoice and the deal |
 | REM-9 | Card lines that are services or hardware (99.99% credits, dedicated server, private cloud, training, reviews, account manager, migration help) | stay Coming soon | his people, not code |
@@ -21,7 +21,7 @@ A line leaves this list only with its proof. Nothing here is called done.
 | REM-14 | Quote co-editing: two people typing in one quote at the same moment (today a version number stops one from wiping the other's work) | not in code | Claude, after his yes |
 
 ## HIS DECISIONS 29 Dec 2026 15:48 (word for word, final)
-- "SSO KHATHAM KERO NO COMING SOON." REM-6 closed: single sign-on is removed from the cards, not Coming soon (card change in the next code step).
+- "SSO KHATHAM KERO NO COMING SOON." REPLACED 30 Dec 10:19: "Coming soon rakho, Max ke feature list mein waise hi likha hai".
 - "NA LAGAO" (email open and click tracking). REM-7 closed: never; the two card lines are removed in the next code step.
 - "HAAN YEH MERE ACCOUNT MAIN AYE GA" (online card payment). REM-8: client payments go into the company's own bank account; no outside payment company.
 - "HATA DO" (New email button on the live dashboard): removed when the approved demos are joined (REM-5). REPLACED 30 Dec 01:40: the button stays in the product, demos do not show it.
