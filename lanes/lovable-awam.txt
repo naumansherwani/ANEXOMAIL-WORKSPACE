@@ -476,6 +476,7 @@ src/components/auth/SignupReview.tsx
 src/components/book/00-FOUNDER-TECH-RULE.md
 src/components/book/SlotPicker.tsx
 src/components/fx/00-FOUNDER-TECH-RULE.md
+src/components/fx/CardTilt.tsx
 src/components/fx/Fx3D.tsx
 src/components/fx/FxAmbient.tsx
 src/components/fx/GemScene.tsx
@@ -483,7 +484,6 @@ src/components/fx/LogoScene.tsx
 src/components/fx/MailboxScene.tsx
 src/components/fx/OrbScene.tsx
 src/components/fx/Stage.tsx
-src/components/fx/TiltCard.tsx
 src/components/i18n/00-FOUNDER-TECH-RULE.md
 src/components/i18n/T.tsx
 src/components/site/00-FOUNDER-TECH-RULE.md
@@ -662,6 +662,8 @@ src/lib/calendar-subs.test.ts
 src/lib/calendar-subs.ts
 src/lib/calendar.ts
 src/lib/calprefs.ts
+src/lib/card-tilt.test.ts
+src/lib/card-tilt.ts
 src/lib/chat-atmosphere.ts
 src/lib/chat-attachments.ts
 src/lib/chat-call-record.ts

@@ -1,4 +1,3 @@
-import { TiltCard } from "@/components/fx/TiltCard";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { useState } from "react";
@@ -815,7 +814,7 @@ function PlansPage() {
             const maxRhythm = p.id === "business_max" && cycle === "yearly";
             const price = maxRhythm ? maxRhythmPrice(rhythm) : priceFor(p, cycle);
             return (
-              <TiltCard key={p.id} className="flex">
+              <div key={p.id} className="flex">
               <article
                 className="ax-plane group flex w-full flex-col rounded-3xl p-7 transition-colors duration-300 hover:border-primary/55"
               >
@@ -853,7 +852,7 @@ function PlansPage() {
                 )}
                 <PolicyGuidanceLink from="/plans" className="mt-3" />
               </article>
-              </TiltCard>
+              </div>
             );
           })}
         </section>

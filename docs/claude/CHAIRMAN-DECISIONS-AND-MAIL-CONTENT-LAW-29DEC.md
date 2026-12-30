@@ -120,3 +120,6 @@ While he is still giving his answers, no code is written: "TU SIRF MERE JAWAB GA
 10. hello@: "JAB HUB KA MAILBOX BANAYE GA".
 11. The install screen: "YEH AJJ KE BAAD MUJHE FAILED AUR ERROR WALI LINES NAHI DEKHAY ... AGAR WEB PULL FAILED HAI TOH WOHI AYE GA FAILED WAJA AYE GI AGAR WEB INSTALL SAHI HUWA HAI TOH WEB INSTALL SUCESS AYE GA". The screen says WEB INSTALL SUCCESS, or WEB INSTALL FAILED with the reason. A side matter that does not touch the website is named calmly and Claude reports it to him in words; it is never hidden from him.
 12. "NO CODES KAAM HOGA SHAAM KO TARTEEB SE": after this record no code until the evening, then in the order, on his start word.
+
+## HIS DECISION, 30 Dec 2026 12:54 PKT (the movement of the cards; replaces item 7 of the 12:11 list)
+"MUJHE LIKE KERTA HOON CARD KA HLNA LEKIN 7 DEEGREE ZEDIA THA IS KO MUNASIB KERO CARD HILAY LEKIN MUNASIB MAZA AYE. SIRF FIX KERO AUR HER PAGE PE JAHAN PE CARDS HAIN LANDING PAGE PE BHI". The cards of every public page move gently under the cursor, by one rule (src/lib/card-tilt.ts). The rest of the work waits for the evening.

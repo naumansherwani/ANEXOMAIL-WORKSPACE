@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -15,6 +16,7 @@ import { AuthProvider } from "@/lib/auth";
 import { CrossPlatformBar } from "@/components/app/CrossPlatformBar";
 import { BootSplash, BOOT_CSS, BOOT_SCRIPT, useBootRelease } from "@/components/site/BootSplash";
 import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
+import { CardTilt } from "@/components/fx/CardTilt";
 import { SiteLock } from "@/components/site/SiteLock";
 import { FounderBar } from "@/components/site/FounderBar";
 import { VisitorBadge } from "@/components/site/VisitorBadge";
@@ -213,6 +215,8 @@ function RootComponent() {
     return () => window.removeEventListener("vite:preloadError", onPreloadError);
   }, []);
 
+  const path = useRouterState({ select: (r) => r.location.pathname });
+
   // Fade the boot "A" out once a real page / loader is painted (BootSplash).
   useBootRelease();
 
@@ -231,6 +235,7 @@ function RootComponent() {
           <FounderBar />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
+          <CardTilt path={path} />
           <CrossPlatformBar />
           <VisitorBadge />
           <Toaster />

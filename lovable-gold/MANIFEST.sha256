@@ -494,6 +494,7 @@ ffe6c0aa0754e30c59835a583b00b075820b0b24e3b39bed5124f88a903f021a  awam/src/compo
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/book/00-FOUNDER-TECH-RULE.md
 d2bba386822bef2d00c138619cf6b5ad63274bac405b931b875f9c7bf6038221  awam/src/components/book/SlotPicker.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/fx/00-FOUNDER-TECH-RULE.md
+781e3c0fb19b060ba14e4b638166a569153d917d19f4e05c318b46ce67c25322  awam/src/components/fx/CardTilt.tsx
 d65b2b3420c1a19ebd1ed1bbdc38cc7e4bb64dd16d9722fb0f40bd09ff203cff  awam/src/components/fx/Fx3D.tsx
 30983ae55876c9a1e6d6c252b5b6a9d526de153b8427f63b5dc9a89fe5dcd9de  awam/src/components/fx/FxAmbient.tsx
 e51392ff7bc1bec56a2de3e1810d82cb404dcf291ae4bbbec514a77e195d9c19  awam/src/components/fx/GemScene.tsx
@@ -501,7 +502,6 @@ e51392ff7bc1bec56a2de3e1810d82cb404dcf291ae4bbbec514a77e195d9c19  awam/src/compo
 2b25f9e3f1fbc94b656611b84eba91fb5c04435fc9eee0e1705d361bce19c227  awam/src/components/fx/MailboxScene.tsx
 7709e50fb0c213876b067959ee6c84457a2b1814fc97319590e93340e18772a6  awam/src/components/fx/OrbScene.tsx
 4ad7cd7bfe088bcad28a001683f4f2a923da1556326c868a2d29a928f42fd64e  awam/src/components/fx/Stage.tsx
-d4972cae3ca77cf71e4199351ef61a8962ca9411feb750dbec360c300bfe33eb  awam/src/components/fx/TiltCard.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/i18n/00-FOUNDER-TECH-RULE.md
 463bb2462a1a299075db240f0bd104b1b695b1452757848ad69e4900de73906d  awam/src/components/i18n/T.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/site/00-FOUNDER-TECH-RULE.md
@@ -681,6 +681,8 @@ ec2a37c4ee6149e99920b0afd0533af615de227b0a881c3e81d50a5f76095782  awam/src/lib/c
 86d32b104ae6bd583bea590a30de63d24cf388f8c8ea1de85343db98c2a82824  awam/src/lib/calendar-subs.ts
 0562ce86f6ed21b5ca4de3dd236cf8d5f313aaebd61698360eb69a42fb8a4c2f  awam/src/lib/calendar.ts
 90b206e28e9fca9e98c955f3395db10a45dd88fb038973a9063f83d71ed926ba  awam/src/lib/calprefs.ts
+7a8cc21748624d687f67fb845db7cce34c15af649bc892bbdad4c6b2d0e7b3d3  awam/src/lib/card-tilt.test.ts
+e7b9929a5ba78d2b277033e36005ca5fa9cde0e8a0eeca054e912ffa58a4dcc1  awam/src/lib/card-tilt.ts
 7e2068c8a6b2b5b0062068d3e45a53402624b0e8caec4d16f3699f4fe2598c0d  awam/src/lib/chat-atmosphere.ts
 cfd070430565c1daac72d1e84a98a2ae818200055df27aa869946eea7ebca29c  awam/src/lib/chat-attachments.ts
 fe5a3f22289054e1021479954e89532e565298f8be91bb44857a55712855df52  awam/src/lib/chat-call-record.ts

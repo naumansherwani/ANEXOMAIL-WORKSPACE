@@ -1,11 +1,11 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 643,
-  "NOT A DOOR": 428,
+  "CONVERTED": 644,
+  "NOT A DOOR": 429,
   "OWN SIDE": 77,
   "PART": 5,
-  "RETIRED": 2
+  "RETIRED": 3
  },
  "rows": [
   {
@@ -2414,6 +2414,11 @@
    "why": "kept as the record"
   },
   {
+   "gold": "lovable-gold/awam/src/components/fx/CardTilt.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/components/fx/Fx3D.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
@@ -2450,8 +2455,8 @@
   },
   {
    "gold": "lovable-gold/awam/src/components/fx/TiltCard.tsx",
-   "state": "CONVERTED",
-   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+   "state": "RETIRED",
+   "why": "the live file is gone; this copy is the record"
   },
   {
    "gold": "lovable-gold/awam/src/components/i18n/00-FOUNDER-TECH-RULE.md",
@@ -3340,6 +3345,16 @@
   },
   {
    "gold": "lovable-gold/awam/src/lib/calprefs.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/card-tilt.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/card-tilt.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
