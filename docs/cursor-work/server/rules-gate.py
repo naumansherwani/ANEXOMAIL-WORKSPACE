@@ -1766,6 +1766,19 @@ except Exception as _e:
     fail("TECH REMINDER", f"the reminder list could not be read: {_e}")
 if _h33.sha256(open("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-CLEAN-PRICE-PAGE-DEMO-V1-30DEC.html", "rb").read()).hexdigest() != "f19aeb8c6a6b0b0bcc182b9d5ac8b6d1569fc40969df9afa438d0118399c82a7":
     fail("PACKAGE DEMO DECISIONS", "the price page demo V1 changed; his 30 Dec 21:06 word: DEMO CODES KO SAVE KERO")
+# his 31 Dec 2026 00:04 word on the six demos of the night: SAB ARTIFACT LOVE IT SAVE KERO
+for _f, _h in (
+    ("docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V2-30DEC.html", "a9e39cfdc9a31ce0ece0859026ab1402ea7ace90e93ec078ed5e32b9d452058f"),
+    ("docs/claude/awam-demo/AWAM-BUSINESS-PRO-DAY-NIGHT-DEMO-V6-30DEC.html", "f05af2568e6e51c13620a6e360d5a14e14483893730bb21f4a6a99526b4f382a"),
+    ("docs/claude/awam-demo/AWAM-BUSINESS-LIVING-PAGES-DEMO-V3-30DEC.html", "88ff5b0ede5904219e8c30661d26101fb57737f93715b3ec3e23036aaf1db608"),
+    ("docs/claude/awam-demo/AWAM-BUSINESS-PREMIUM-LIVING-PAGES-DEMO-V2-30DEC.html", "bf5bc88ca069a41e88641aea55f002b8278066114d689579137f8ae208af0da5"),
+    ("docs/claude/awam-demo/AWAM-COMPANY-NAME-PLATES-DEMO-V1-30DEC.html", "98eb5c44904712da3cd598726418bc33d260828912227e4631c73a2a60304c55"),
+    ("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-CLEAN-PRICE-PAGE-DEMO-V3-30DEC.html", "a03c2e2f08988b5993edd8e025326ce0c6eb5b9a10364e1f3603643ee6f18ec6"),
+):
+    if not os.path.exists(_f) or _h33.sha256(open(_f, "rb").read()).hexdigest() != _h:
+        fail("PACKAGE DEMO DECISIONS", _f + " changed; his 31 Dec 00:04 word: SAB ARTIFACT LOVE IT SAVE KERO")
+if "SAB ARTIFACT LOVE IT SAVE KERO" not in open("docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md", encoding="utf-8").read():
+    fail("PACKAGE DEMO DECISIONS", "his 31 Dec 00:04 approval left the demo law")
 # AWAM REMAINING 29DEC (his 29 Dec 2026 14:36 word): what is left after the commits stays written, line by line
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):

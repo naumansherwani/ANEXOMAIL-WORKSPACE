@@ -186,3 +186,6 @@ FV-17 WKD CLOSED (his Caddy paste 1 Dec 11:13): /.well-known/openpgpkey/* on ane
 
 
 - Y6 timing script (scripts/y6-timing.sh) written, not yet run on his server; the phase stays open until my Chrome measurement. TESTED: scratch PG16, full AD line, script published test package timing_check version 1 in 68 ms and fadm_plans_digest lists it (first run failed on pkg_id format and features type, fixed, re-run passed).
+
+## 31 Dec 2026 00:19 PKT, his word on the dates
+- "YEH FOUNDER KA KAAM MARCH MAIN LE JAO". FV-5, FV-6, FV-8 and FV-9 move from 31 December 2026 to 31 March 2027. No line leaves the list; all four stay open.

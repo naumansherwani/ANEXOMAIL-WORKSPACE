@@ -93,3 +93,33 @@ His 07:30 word: "BUSINESS MAX KA DEMO APPROVED THA MUJHE SAB KE LINKS SEND KERO"
 - Lake, snow mountains and Anexomail's buildings; the tower clock and the sky show the visitor's own hour with city and country from the time zone of the device, nothing is sent.
 - The lamp on the summit follows the cursor: we watch the door, not you.
 - The Swiss look is only a picture. The page never says that data or servers stand in Switzerland, and carries no Swiss flag.
+
+## 30 Dec 2026 23:16 to 23:40, his words on the landing scene, the Business Pro clock and the price cards
+- 23:16: "PACKAGE CARDS KA DEMO KAHAN HAI MAINAY APPROVED KIYA THA USE MAIN SIRF BUSINESS PRO KE COLOURS AYE GAY AUR BUSINESS PRO KI CLOCK KAHAN HAI JAISE BAKI PACKAEGES KI HAI YEH ADD KERO. ANEXOMAIL KE PAGES MUJHE THEEK LAGAY HAIN LEKIN ENTERPRISE LEVEL PE UN KO YEH CARTOON LAGAY GA", "I LOVE SWITZERLAND LEKIN WOH DESIGN CARTOON BAN GAYA WOH LIVING WALA FEEL NAHI AA RAHA HAI", "BUSINESS PRO WALA SAVED KERO. SAB SAVE KERO"
+- 23:26: "ELON MUSK DEKHAY TOH USE KO PAGE PE KYA DEKHNA CHAIYE HAIN KYA CINEMATIC GRAPICHS HONE CHAIIYE HAIN. MANZAR ANEXOMAIL KO MIND MAIN RAKHO MERA VISOION KO MIND MAIN RAKH KE SOCHO YEH FUTURISTIC KAISE LAGAY GA"
+- 23:32: "VERY GOOD LOVED THE CONCEPT AB YEH ORIGINAL PAGE ABHI LIVE CHAL RAHA HAI USE KE CODES DEMO MAIN DALO", "SOCHO KYA BETTER KERNA HAI TUM JUDGE BAN KE SOCHO"
+- 23:40: "BHUT ALA BANA HAI LEKIN A KA MANZAR CHUP GAYA HAI TUMHARA MAIN CONCEPT KHARAB HUWA HAI MOUNTAIN BACKGROUD BHI NAHI AYA NAZAR"
+
+## Landing alpine scene demo V2, line by line (LV-1 to LV-7), approved 31 Dec 00:04, the site is unchanged
+- LV-1 The landing page of today with its own sections and words stands over one real 3D world: a lake, snow mountains and a glass tower in the shape of the Anexomail A.
+- LV-2 On a wide screen the words stand on the left; the tower and the mountains stay free on the right in every part of the page (his 23:40 words). On a phone each part begins with the tower, the words follow below it.
+- LV-3 Messages are lines of light that cross the lake, pass through the tower and leave behind the mountains.
+- LV-4 In the part Four proofs, a message passes four rings: DKIM, SPF, DMARC, TLS 1.3.
+- LV-5 The light of the first screen and the clock follow the visitor's own hour, city and country.
+- LV-6 In the part What we claim, the visitor's own browser checks a real signature; one changed letter is refused and the windows of the tower turn red. The key of the demo is made in the browser; the site must use a real signed answer of the engine.
+- LV-7 The Swiss look is only a picture: no sentence that data or servers stand in Switzerland, no Swiss flag.
+
+## Business Pro demo V6 and price cards demo V3, both approved 31 Dec 00:04
+- V6 = the approved V5 with one clock card: the person's own time, day, city and country, in the colours of each light. V5 stays kept byte for byte.
+- Price cards V3 = the approved V2 with only the Business Pro card in the Business Pro colours (white, soft blue, orange at the right top and at the bottom) and his three heading lines of 22:03. V2 stays kept byte for byte.
+
+## 30 Dec 2026 23:43 and 23:49, the A of each package and the company name on each dashboard
+- 23:43: "BUSINESS PRO PE A LOGO BLUE MAIN BURA LAGA RAHA HAI US KO USE KA DASHBAORD SUBHA WALA COLORS DO, CONCEPT YEH HER PACKAGE KO US KE COLORS MAIN A LOGO DO SIRF MAX KA ORIGINAL A MAIN COLOURS HOGAY AUR MAX KYUN KE HOGA ULTIMATE HAI"
+- 23:49: "MAX KI TARAH COMPANY KA NAAM ADDRESS WOH WALA CONCEPT BHI NAHI HAI KISI BHI PACKAGE MAIN DADHBOARD KE ANDAR DEKHO JO DEMO BANA HAI WOH INTACT RAHAY GA SIRF YEH MAX WALA NAAM BUSINESS COMPANY NAME", "BUSINESS PRO AUR PREMIUM EK JAISA A HAI BURA LAG RAHA HAI BUSINESS PRO KA A LOGO US KO KUCH AUR COLOURS DO", "HER KISI KA ALAG STYLE MAIN SOCHO"
+- NP-1 (his 23:55 words below) The A stands on the price card, never on the dashboard plate. Outside it keeps the original A colours, its heart carries the colour of the package: Basic violet, Pro bright blue, Business amber, Business Pro morning peach. Business Premium keeps its copper A, Business Max the original A whole.
+- NP-2 Every dashboard shows the company name, the package and the address, each in its own style: Basic small at the top left; Pro with a blue line under the name; Business one wide plate with an amber edge above the greeting; Business Pro inside the scene beside the clock; Business Premium in the middle between copper lines; Business Max stays as it is live today.
+- NP-3 On the site the name comes from the database, as on Business Max (SQL E267 gives it to Max only today; the other packages get it in order row 3c.4, backend first).
+- Demos: Business V3, Business Premium V2, Business Pro V6, the six plates together V1. The approved older versions stay kept byte for byte. All approved 31 Dec 00:04.
+- 23:55: "LOGO A PACKAGE CARD PE RAKHNA THA TUMEN DASHBOARD PE DALA HAI YEH HATAO. SAB SE ACHA LOGO BUSINESS KA HAI USE KI SIDE ORIGIAL COLORS A WALI HAI ANDAR SE US KA PACKAGE WALA COLOURS HAI YEH CONCEPT BHUT ACHA HAI AUR PREMIUM KA SUIT KERTA HAI USE KE LOGO KE MUTABIQ WOH INTACT RAKHO BAKI KO TRY KERO. DEMO SAVE KERO"
+- 31 Dec 2026 00:04: "SAB ARTIFACT LOVE IT SAVE KERO" = the six demos of the night are approved and kept byte for byte by the gate: landing V2, price cards V3, Business Pro V6, Business V3, Business Premium V2, name plates V1.
+- 31 Dec 2026 00:19, the menu of the public site in this order: About, Workspace, Security, Ownership, Pricing (today Workspace stands first). "AUR YEH PAGES TUMNE NAHI BANYA HAI DEMO KE ANDAR. SIRF PRICING BANYA HAI WOH SAHI HAI. SAB DEMO SAVE KERO": the landing demo gets the pages About, Workspace, Security and Ownership too, as demo V3; Pricing stays as it is.

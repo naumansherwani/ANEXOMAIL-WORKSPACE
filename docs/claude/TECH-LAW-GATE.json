@@ -2344,7 +2344,7 @@
    "must": "B12 FEATURE MATCH",
    "status": "open",
    "why": "FV-9 his 1 Dec 00:46/00:49 order: the 8 B12 features must match in the founder copy, loopholes fixed on the founder side: (1) key log with two signatures per entry checked by the browser, (2) WKD /.well-known/openpgpkey/ with abuse guard, (3) security@ restricted mailbox + secret-key scan, (4) key made in the kernel ML-DSA-65+Ed25519 / ML-KEM-768+X25519 with signed revocation, private key never in JavaScript, (5) sealed vault per passkey WebAuthn PRF + AES-256-GCM, (6) publish public part only, (7) vault card register / make+seal / open / backup / lock, (8) SQL. Done: 4, 5, 7 (UI written), 8 (E203 + CHECK). OPEN: 1, 2, 3, 6 are public-key-log items that stay on the OS; the founder copy only exports the public certificate by his hands. RULE 52 COMBO: S=yes M=N/A L=yes.",
-   "fail_after": "2026-12-31",
+   "fail_after": "2027-03-31",
    "live": "1 Dec 2026 01:2x PKT: features 4, 5, 7, 8 built on the founder side; 1, 2, 3, 6 are the OS key log and WKD (not copied: his isolation order), matched later by the copy system. 1 Dec 02:2x PKT: SQL part of 1, 3, 6 and 8 now WRITTEN as E204/E205/E206 (copy system, scratch PG16 twice, CHECK 46 of 46 t), NOT installed; kernel keylog, WKD door, browser key log still open. 1 Dec 2026 PKT: SQL part (E204, E205, E206) GREEN on his server by his paste; kernel keylog, server wkd + pq + publish door, browser key log, tests still to copy."
   },
   {
@@ -2371,7 +2371,7 @@
    "must": "DESK COPY STAYS, CARBON COPY",
    "status": "open",
    "why": "FV-5 (his word 1 Dec 00:22): the OS (Admin Desk) vault code is NOT deleted; the founder code is the master and the Desk copy is matched to it as a carbon copy by the copy system (desk-copy-sync). RULE 52 COMBO: S=yes M=N/A L=yes.",
-   "fail_after": "2026-12-31",
+   "fail_after": "2027-03-31",
    "live": "1 Dec 2026 01:4x PKT: carbon copy MAP written and enforced: docs/claude/VAULT-CARBON-COPY-MAP.md lists all 6 layers side by side (kernel, browser helpers, browser doors, screen, server doors, SQL) with line counts and hashes; gate VAULT MATCH fails when core functions drift or the map is stale. Core kernel 11 fns + browser 7 fns byte-identical. Desk code NOT deleted. Carrying the founder-ahead items (kernel-built AAD, rollback, pin) to the Desk door is queued (TECH-FLOW-REGISTRY vault-hardening, until 5 Dec)."
   },
   {
@@ -2380,7 +2380,7 @@
    "must": "INSTALLED + LIVE",
    "status": "open",
    "why": "FV-6 INSTALLED + LIVE: his founder-install and sql-run pastes SAME, my live Chrome, his two passkeys registered on the founder host, seal done. RULE 52 COMBO: S=yes M=N/A L=yes. Rule 75: WIRED test first, all lines in one reply, the reply ends with the install-line.sh line.",
-   "fail_after": "2026-12-31",
+   "fail_after": "2027-03-31",
    "live": "1 Dec 2026: planned only, his word 00:13 PKT."
   },
   {
@@ -2398,7 +2398,7 @@
    "must": "RETIRE OLD DESK VAULT",
    "status": "open",
    "why": "FV-8 RETIRE OLD DESK VAULT: only after FV-6 is proven and his word: old Desk vault tables retired. RULE 52 COMBO: S=yes M=N/A L=yes.",
-   "fail_after": "2026-12-31",
+   "fail_after": "2027-03-31",
    "live": "1 Dec 2026: planned only, his word 00:13 PKT."
   },
   {
