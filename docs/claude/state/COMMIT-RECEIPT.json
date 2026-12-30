@@ -1,5 +1,5 @@
 {
- "plan": "His words of 31 Dec 03:49, 03:54, 04:15 and 04:23: every page of the Business Max test account pressed live, what works says Included with a written proof, what fails is repaired at once; the living valley on the landing page: mist that comes and goes, a new scene each week, snow at night and on New Year's Day.",
+ "plan": "His 03:54 word: a loophole found in the stress test is repaired at once. The tabs of one browser share one session, so one tab renews it at a time and the others take its token; a no to an old token keeps the new one; a real no still signs out.",
  "checklist": [
   "docs/claude/LANDING-LIVING-ALPINE-LAW-31DEC.md"
  ],
@@ -11,19 +11,9 @@
  },
  "technology": [
   {
-   "name": "weather made in the fragment shader, by depth, behind the tower and the words",
-   "file": "src/components/site/world/world-engine.ts",
-   "code": "vec3 wea(vec3 c,vec2 s,vec3 m"
-  },
-  {
-   "name": "a round of seventy seconds and one weather for each week",
-   "file": "src/components/site/world/weather.ts",
-   "code": "export function weatherOfWeek("
-  },
-  {
-   "name": "the session ticket has its own count in the Rust engine",
-   "file": "server/rust/analytics_glue.rs",
-   "code": "TICKET_LIMIT"
+   "name": "Web Locks: one tab renews the shared session",
+   "file": "src/lib/api.ts",
+   "code": "locks.request(\"anx-session-renew\""
   }
  ],
  "demo": {
@@ -31,46 +21,20 @@
  },
  "attacks": [
   {
-   "tried": "many screens opened within one minute on the live test account",
-   "result": "the session ticket was refused at 30 a minute and screens said Data unavailable; own count and a second ask now, tested"
+   "tried": "two tabs renewing one session at the same moment, and a no to an old token after another tab had stored a new one",
+   "result": "before it signed the person out, now the new token is taken; two tests"
   },
   {
-   "tried": "a lock broken on purpose in the counting of requests",
-   "result": "before it let everything through, now it goes on counting; unit test"
+   "tried": "the renewal ending before its own promise was kept",
+   "result": "my first draft kept a finished renewal for ever, the test caught it, the clearing now stands outside the work"
   },
   {
-   "tried": "the live client page signed with an old version of the quote, a stopped API key used again, an office list without the own address saved",
-   "result": "refused with 409, 401 and plain words"
-  },
-  {
-   "tried": "the valley with the weather held at its fullest in every light, at 1440 and 390, with the clock set to three different weeks and to night",
-   "result": "the words stay clear, snow only at night, the tower stands before the mist after its depth line was corrected"
-  },
-  {
-   "tried": "Save pressed with an empty number of hours, a draft of another device taken over, a payment dated today at four in the morning",
-   "result": "each was a real fault and is repaired with a test or a closed button"
+   "tried": "a real no with no other token, and fifteen refused calls at once",
+   "result": "the person is signed out as before, and one renewal is asked, as before"
   }
  ],
  "files": {
-  "docs/cursor-work/server/card-changes.ts": "b510b7d3b90d5c981cc970b86a52b3458676dff5a751b65df571e5b5a17f7a36",
-  "docs/cursor-work/server/rules-gate.py": "b0bd26b6cc97356186ca54b0282d7aaed0ee1b59fddeab6fad2ac68ddaac483d",
-  "server/rust/analytics_glue.rs": "684f69c93a5295c5c64b38a9987b54cf90666e889f4fb52ec6f90bc3ba512c17",
-  "src/components/app/ComposeOverlay.tsx": "0a25d06995701d6b15a317578b63a091d2b3af89b9fcdbe3e88a127e7a2143b4",
-  "src/components/app/CrossPlatformBar.tsx": "df7fe7b675626a16cc0affac894434abd674b5e7cbd71dcf7647e55c795480e4",
-  "src/components/app/safety/SafetyPanels.tsx": "4aec43004365fbb91e7eb52ebafa16ed87cdab996a0427ad2f13ce00168aa006",
-  "src/components/app/tools/crm-follow.tsx": "11db8c9825f613c2749d1828a9fc5f9b7c01c9f47bff449885db1c04eb605cab",
-  "src/components/app/tools/crm-money.tsx": "f18345568c498a03c64f69c13e92236098f65e557e6fe43e3ed4979b3d09983e",
-  "src/components/site/world/weather.ts": "b55e25503aae890d730a57e80bcce82e313ddc85372baf2c927a77885ab4da86",
-  "src/components/site/world/world-engine.ts": "c39d25041174fb744349696c4ef77adf34ba211a8798873b59612bd98f2a1534",
-  "src/lib/handoff.ts": "43428c536c13d60f951239e6743447d97cffecd8b2f958e20f6782057b2f85ca",
-  "src/lib/kernel/boot.ts": "7f53534229c94f4a7973ca7b7cb96ac91f1296ecfd5111c218988c20315551a6",
-  "src/lib/landing-world.test.ts": "6fc97b1be4d39bd601c71051cecae0576ac02cce33e8021cbf0f888a59cd2f7b",
-  "src/lib/live-stress.test.ts": "a50448339dde251e64561759e8fcba5c409c2889da6d1ac587064b1f4a5d1468",
-  "src/lib/plans-crm-matrix.test.ts": "b1e68b4ee653350ae4a7935eabed037113eefb16822398b68ec145e936c66d97",
-  "src/lib/tool-doors.ts": "e9d08168c627ebd1e2cad32433766920c3654038e1bf5c580ba2cbc1b617ca95",
-  "src/routes/app.crm.setup.tsx": "eb8e6e7464896fc01fdaa4a922e58ed9cafc3eb0b6f2996974ca50346bffec9f",
-  "src/routes/app.devices.tsx": "f88a571a4b0a6cffbfe8fd5486703389e584392882f141840bfcfc1d3936501a",
-  "src/routes/app.work.tsx": "ca60d54e25ba35a49ed29652c3df710a7219b07dd27656e64dce6f8038572fbd",
-  "src/routes/plans.tsx": "7956ebdab6fd8ad38893a56c3d0b1ab7cefea72ef51b38e3e9cb5334a06e409a"
+  "src/lib/api-refresh.test.ts": "baebf19af7e03e6d7638473a0ea1880bf6214ad33c02a6e3a236713f0be041e3",
+  "src/lib/api.ts": "3b48602104a538d243d1b012f4f1044a166b8c7a0e670f57962af4b1380e5ba5"
  }
 }

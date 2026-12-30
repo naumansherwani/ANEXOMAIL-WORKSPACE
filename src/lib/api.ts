@@ -103,12 +103,18 @@ export function refreshSessionOnce(): Promise<boolean> {
   if (refreshing) return refreshing;
   const rt = readRefresh();
   if (!rt) return Promise.resolve(false);
-  refreshing = (async () => {
+  refreshing = oneTabAtATime(async () => {
     try {
+      // While this tab waited, another tab of the same browser may have renewed the session: its token is the good one.
+      const held = readRefresh();
+      if (held && held !== rt) return true;
       // S1b: the signed Rust refresh first; the old refresh only when the Rust road is not ready.
       const viaRust = await import("@/lib/signin").then((m) => m.refreshViaRust(rt)).catch(() => "not_ready" as const);
       if (viaRust === "later") return false;
       if (viaRust === "invalid") {
+        // A no to an OLD token never throws away the new one another tab has just stored (31 Dec 2026: that signed the person out).
+        const now = readRefresh();
+        if (now && now !== rt) return true;
         try {
           window.localStorage.removeItem(REFRESH_KEY);
           window.localStorage.removeItem(EXPIRES_KEY);
@@ -129,11 +135,20 @@ export function refreshSessionOnce(): Promise<boolean> {
       return false; // 429/5xx/network: temporary — kuch saaf nahi, agli koshish par dobara
     } catch {
       return false;
-    } finally {
-      refreshing = null;
     }
-  })();
-  return refreshing;
+  });
+  // cleared here and not inside the work: the work may end before the line above has kept it
+  const mine = refreshing;
+  const done = () => { if (refreshing === mine) refreshing = null; };
+  mine.then(done, done);
+  return mine;
+}
+
+/** All tabs of one browser share one session, so only one of them renews it at a time. A browser without locks goes on as before. */
+function oneTabAtATime(work: () => Promise<boolean>): Promise<boolean> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (!locks?.request) return work();
+  return Promise.resolve(locks.request("anx-session-renew", work)).then((x) => x);
 }
 
 /** Expiry se 5 minute pehle (ya guzar chuki) ho to refresh. Timer / tab-wapsi / online par chalta hai. */

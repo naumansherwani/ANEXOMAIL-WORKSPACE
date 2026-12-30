@@ -111,4 +111,30 @@ describe("session refresh", () => {
     sessionToken.clear();
     expect([...store.keys()]).toEqual([]);
   });
+
+  test("two tabs renew one session: the second takes the token of the first and asks nothing", async () => {
+    const was = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: { locks: { request: async (_n: string, f: () => Promise<boolean>) => { store.set("anexo.session.refresh", "R2"); sessionToken.set("NEW"); return f(); } } },
+    });
+    try {
+      sessionToken.set("OLD");
+      store.set("anexo.session.refresh", "R1");
+      mockFetch((c) => (c.auth === "Bearer NEW" ? { status: 200, json: { ok: true } } : { status: 401, json: { error: "unauthorized" } }));
+      expect((await api<{ ok: boolean }>("/api/mail/thing")).ok).toBe(true);
+      expect(rustCalls).toBe(0);
+    } finally {
+      if (was) Object.defineProperty(globalThis, "navigator", was);
+    }
+  });
+
+  test("a no to an old token never throws away the new one of another tab", async () => {
+    sessionToken.set("OLD");
+    store.set("anexo.session.refresh", "R1");
+    rustAnswer = () => { store.set("anexo.session.refresh", "R2"); sessionToken.set("NEW"); return "invalid"; };
+    mockFetch((c) => (c.auth === "Bearer NEW" ? { status: 200, json: { ok: true } } : { status: 401, json: { error: "unauthorized" } }));
+    expect((await api<{ ok: boolean }>("/api/mail/thing")).ok).toBe(true);
+    expect(store.get("anexo.session.refresh")).toBe("R2");
+  });
 });
