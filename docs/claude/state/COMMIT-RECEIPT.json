@@ -1,0 +1,50 @@
+{
+ "plan": "The Hub mail door takes a living database connection for every question, so mail for security@ and every Hub address is never refused because an old line broke.",
+ "checklist": [
+  "docs/claude/WORK-RECEIPT-LAW-30DEC.md"
+ ],
+ "web_search": {
+  "pages": [
+   "https://github.com/sfackler/rust-postgres/issues/592"
+  ]
+ },
+ "technology": [
+  {
+   "name": "self healing PostgreSQL line on Tokio",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs",
+   "code": "async fn ask(&self, q: &str)"
+  },
+  {
+   "name": "TCP keepalive on the TLS database line",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/door.rs",
+   "code": "keepalives_idle(Duration::from_secs(30))"
+  }
+ ],
+ "demo": {
+  "none_because": "no screen changes, only the mail door of the engine"
+ },
+ "attacks": [
+  {
+   "tried": "the database server killed the door's connection three times while it worked",
+   "result": "each time the next question was answered on a fresh connection"
+  },
+  {
+   "tried": "the database was gone, nobody listened on its port",
+   "result": "plain refusal, the mail stays in Postfix, the door healed when it was back"
+  },
+  {
+   "tried": "a false database took the line and never spoke",
+   "result": "found a hang that held the whole Hub; closed, now refused after 15 seconds"
+  },
+  {
+   "tried": "a question the database refuses (unknown column), to make the door ask again and again",
+   "result": "asked once only, never repeated"
+  }
+ ],
+ "files": {
+  "admin-desk/server/src/door.rs": "c319fe1296070b2c6ef04a1a15212cca26f31eaedf87452ae35da7b7829910fa",
+  "admin-desk/server/src/lmtp.rs": "593efadf31b96f2c7ab1e341e31f01794526b090cb227f8ea6d1af84ec4357f8",
+  "docs/claude/anexomail-command-center/admin-desk/server/src/door.rs": "c319fe1296070b2c6ef04a1a15212cca26f31eaedf87452ae35da7b7829910fa",
+  "docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs": "593efadf31b96f2c7ab1e341e31f01794526b090cb227f8ea6d1af84ec4357f8"
+ }
+}

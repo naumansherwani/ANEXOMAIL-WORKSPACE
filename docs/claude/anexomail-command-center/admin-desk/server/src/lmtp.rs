@@ -94,32 +94,52 @@ pub trait Store: Send + Sync {
     fn receipt(&self, local: &str, msg: &str, sig: &str, kid: &str) -> impl std::future::Future<Output = Result<String, String>> + Send;
     fn sender_note(&self, local: &str, msg: &str, domain: &str) -> impl std::future::Future<Output = Result<String, String>> + Send;
 }
-pub struct PgStore { pub db: Arc<tokio_postgres::Client> }
+/// The store asks for the living database connection at EVERY question. Before 30 Dec 2026 it kept the one connection of the start: when that broke, every mail got 451 until the
+/// service was restarted (nine notices to security@ waited). `fixed` is only for the tests.
+pub struct PgStore { pub fixed: Option<Arc<tokio_postgres::Client>> }
+/// True when the refusal is about the connection (none, closed, shut down by the server or the pooler), so a fresh connection may answer; a refusal of the question itself is never asked twice.
+pub fn is_conn_fault(code: Option<&str>) -> bool { match code { None => true, Some(c) => c.starts_with("08") || c.starts_with("57P") || c.starts_with("53") || c == "XX000" } }
+impl PgStore {
+    /// One question, asked again ONCE on a fresh connection. Safe to repeat: mail_ingest answers `duplicate` for a message it already holds.
+    async fn ask(&self, q: &str) -> Result<Vec<tokio_postgres::SimpleQueryRow>, String> {
+        let mut why = String::new();
+        for _ in 0..2 {
+            let c = match &self.fixed { Some(c) => c.clone(), None => match crate::door::connect().await { Ok(c) => c, Err(_) => { why = "no connection".into(); continue } } };
+            match tokio::time::timeout(std::time::Duration::from_secs(20), rows(&c, q)).await {
+                Ok(Ok(r)) => return Ok(r),
+                Ok(Err(e)) => { let code = e.code().map(|x| x.code().to_string()); why = format!("db {}", code.as_deref().unwrap_or("connection lost")); if !is_conn_fault(code.as_deref()) { break; } }
+                Err(_) => why = "db silent for 20 s".into(),
+            }
+            crate::door::forget(&c).await;
+        }
+        eprintln!("desk: LMTP door: the database did not answer ({why}); the mail waits in Postfix and comes again"); Err(why)
+    }
+}
 const OUTCOMES: [&str; 8] = ["ingested", "duplicate", "quarantined", "suppressed", "no_such_address", "rate_limited", "bad_shape", "tempfail"];
 impl Store for PgStore {
     // only the granted door (the Desk login has no table right); a system address passes here and mail_ingest (AD44) answers no_such_address for it, per recipient after DATA
     async fn route_ok(&self, local: &str) -> Result<bool, String> {
-        let r = rows(&self.db, &format!("select count(*) from desk.fadm_route_inbound({0})", lit(local))).await.map_err(|e| e.to_string())?;
+        let r = self.ask(&format!("select count(*) from desk.fadm_route_inbound({0})", lit(local))).await?;
         Ok(r.first().and_then(|x| x.get(0)).unwrap_or("0") != "0")
     }
     async fn ingest(&self, local: &str, msg: &str, thread: &str, subject: &str, size: usize, scan: &str, facts: Option<&serde_json::Value>) -> Result<Ingested, String> {
         let f = facts.map(|v| format!("{}::jsonb", lit(&v.to_string()))).unwrap_or_else(|| "null::jsonb".into());
         let q = format!("select outcome, case_ref, verdict from desk.mail_ingest({}, {}, {}, {}, {size}, {}, {f})", lit(local), lit(msg), lit(thread), lit(subject), lit(scan));
-        let r = rows(&self.db, &q).await.map_err(|e| format!("db: {e}"))?;
+        let r = self.ask(&q).await?;
         let x = r.first().ok_or("no row")?; let o = x.get(0).unwrap_or("").to_string();
         if !OUTCOMES.contains(&o.as_str()) { return Err("bad_outcome".into()); }
         Ok(Ingested { outcome: o, case_ref: x.get(1).map(|s| s.to_string()), verdict: x.get(2).map(|s| s.to_string()) })
     }
     async fn payload(&self, local: &str, msg: &str) -> Result<Option<String>, String> {
-        let r = rows(&self.db, &format!("select desk.mail_receipt_payload({}, {})", lit(local), lit(msg))).await.map_err(|e| e.to_string())?;
+        let r = self.ask(&format!("select desk.mail_receipt_payload({}, {})", lit(local), lit(msg))).await?;
         Ok(r.first().and_then(|x| x.get(0)).map(|s| s.to_string()))
     }
     async fn receipt(&self, local: &str, msg: &str, sig: &str, kid: &str) -> Result<String, String> {
-        let r = rows(&self.db, &format!("select desk.mail_receipt_store({}, {}, {}, {})", lit(local), lit(msg), lit(sig), lit(kid))).await.map_err(|e| e.to_string())?;
+        let r = self.ask(&format!("select desk.mail_receipt_store({}, {}, {}, {})", lit(local), lit(msg), lit(sig), lit(kid))).await?;
         Ok(r.first().and_then(|x| x.get(0)).unwrap_or("").to_string())
     }
     async fn sender_note(&self, local: &str, msg: &str, domain: &str) -> Result<String, String> {
-        let r = rows(&self.db, &format!("select desk.mail_sender_note({}, {}, {})", lit(local), lit(msg), lit(domain))).await.map_err(|e| e.to_string())?;
+        let r = self.ask(&format!("select desk.mail_sender_note({}, {}, {})", lit(local), lit(msg), lit(domain))).await?;
         Ok(r.first().and_then(|x| x.get(0)).unwrap_or("").to_string())
     }
 }
@@ -244,7 +264,7 @@ pub async fn start_from_env() {
     let cfg = Arc::new(Cfg { authserv: std::env::var("DESK_AUTHSERV").unwrap_or_default(), known, clamd: std::env::var("DESK_CLAMD").unwrap_or_else(|_| "127.0.0.1:3310".into()), sign: seedless, dkim, allowed_uid: Some(uid), sock_gid: std::env::var("DESK_LMTP_GID").ok().and_then(|v| v.trim().parse().ok()) });
     tokio::spawn(async move {
         loop {
-            match crate::door::connect().await { Ok(db) => { if let Err(e) = serve_unix(&path, cfg.clone(), Arc::new(PgStore { db })).await { eprintln!("desk: LMTP door stopped: {e}"); } } Err(e) => eprintln!("desk: LMTP door waits for the database: {e}") }
+            if let Err(e) = serve_unix(&path, cfg.clone(), Arc::new(PgStore { fixed: None })).await { eprintln!("desk: LMTP door stopped: {e}"); }
             tokio::time::sleep(std::time::Duration::from_secs(5)).await;
         }
     });
@@ -254,6 +274,35 @@ pub async fn start_from_env() {
 mod tests {
     use super::*;
     use std::sync::Mutex;
+    #[test] fn only_a_connection_fault_is_asked_again() {
+        for c in [None, Some("08006"), Some("57P01"), Some("53300"), Some("XX000")] { assert!(is_conn_fault(c), "{c:?}"); }
+        for c in ["42501", "42883", "23505", "22P02", "P0001"] { assert!(!is_conn_fault(Some(c)), "{c}"); }
+    }
+    /// Real database (TEST_DESK_DB = a scratch postgres url with ssl off): the connection is killed by the server and the next question still gets its answer.
+    #[tokio::test] async fn a_killed_connection_heals_by_itself() {
+        let Ok(url) = std::env::var("TEST_DESK_DB") else { return };
+        unsafe { std::env::set_var("DESK_APP_URL", &url) };   // only this test reads it
+        let st = PgStore { fixed: None };
+        let pid = st.ask("select pg_backend_pid()").await.unwrap()[0].get(0).unwrap().to_string();
+        for round in 0..3 {
+            let (k, conn) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await.unwrap(); tokio::spawn(conn);
+            k.simple_query("select pg_terminate_backend(pid) from pg_stat_activity where usename = current_user and pid <> pg_backend_pid()").await.unwrap();
+            let now = st.ask("select pg_backend_pid()").await.expect("the door must heal"); assert_ne!(now[0].get(0).unwrap(), pid, "round {round}");
+        }
+        assert_eq!(st.ask("select no_such_column").await.unwrap_err(), "db 42703");
+        // attack: the database is gone (nobody listens), then a listener that takes the line and never speaks; both end with a refusal, and the door heals when the database is back
+        let drop_shared = || async { if let Ok(c) = crate::door::connect().await { crate::door::forget(&c).await } };
+        drop_shared().await;
+        unsafe { std::env::set_var("DESK_APP_URL", "postgres://x:y@127.0.0.1:1/x?sslmode=disable") };
+        assert_eq!(st.ask("select 1").await.unwrap_err(), "no connection");
+        let mute = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap(); let port = mute.local_addr().unwrap().port();
+        let held = tokio::spawn(async move { let mut v = vec![]; while let Ok(s) = mute.accept().await { v.push(s) } });
+        unsafe { std::env::set_var("DESK_APP_URL", format!("postgres://x:y@127.0.0.1:{port}/x?sslmode=disable")) };
+        let t = std::time::Instant::now();
+        assert_eq!(st.ask("select 1").await.unwrap_err(), "no connection"); assert!(t.elapsed().as_secs() < 35); held.abort();
+        unsafe { std::env::set_var("DESK_APP_URL", &url) };
+        assert_eq!(st.ask("select 7").await.unwrap()[0].get(0), Some("7"));
+    }
     #[test] fn commands_are_closed() {
         assert_eq!(parse_cmd("LHLO x\r\n"), Cmd::Lhlo); assert_eq!(parse_cmd("ehlo x"), Cmd::Helo);
         assert_eq!(parse_cmd("RCPT TO:<Support@anexomail.com>\r\n"), Cmd::Rcpt("support".into()));
@@ -367,7 +416,7 @@ MAIL FROM:<a@b.c>\r\nRCPT TO:<support@anexomail.com>\r\nDATA\r\nMessage-ID: <v@x
         let cfg = Arc::new(Cfg { authserv: "mx.test".into(), known: vec!["paypal.com".into()], clamd: fake_clamd().await,
             sign: { let k = sg; Arc::new(move |m: &[u8]| (k.sign_raw(m), k.kid())) }, dkim: None, allowed_uid: Some(uid), sock_gid: None });
         let path = format!("/tmp/lmtp-wired-{tag}.sock");
-        let (p2, c2) = (path.clone(), cfg.clone()); let st = Arc::new(PgStore { db: db.clone() });
+        let (p2, c2) = (path.clone(), cfg.clone()); let st = Arc::new(PgStore { fixed: Some(db.clone()) });
         tokio::spawn(async move { let _ = serve_unix(&p2, c2, st).await; });
         for _ in 0..50 { if std::path::Path::new(&path).exists() { break; } tokio::time::sleep(std::time::Duration::from_millis(50)).await; }
         let mail = |id: &str, from: &str, auth: &str, subj: &str, body: &str| format!("{auth}Message-ID: <{id}-{tag}@t.example>\r\nFrom: <{from}>\r\nSubject: {subj}\r\nContent-Type: text/html\r\n\r\n{body}\r\n");
@@ -408,7 +457,7 @@ MAIL FROM:<a@b.c>\r\nRCPT TO:<support@anexomail.com>\r\nDATA\r\nMessage-ID: <v@x
         assert_eq!(q("select desk.fadm_ledger_verify()::text".into()).await[0].get(0), Some("true"));
         // a peer with another uid is refused before a byte is read
         let cfg2 = Arc::new(Cfg { authserv: String::new(), known: vec![], clamd: String::new(), sign: Arc::new(|_| (String::new(), String::new())), dkim: None, allowed_uid: Some(uid + 1), sock_gid: None });
-        let path2 = format!("/tmp/lmtp-wired2-{tag}.sock"); let (p3, st2) = (path2.clone(), Arc::new(PgStore { db: db.clone() }));
+        let path2 = format!("/tmp/lmtp-wired2-{tag}.sock"); let (p3, st2) = (path2.clone(), Arc::new(PgStore { fixed: Some(db.clone()) }));
         tokio::spawn(async move { let _ = serve_unix(&p3, cfg2, st2).await; });
         for _ in 0..50 { if std::path::Path::new(&path2).exists() { break; } tokio::time::sleep(std::time::Duration::from_millis(50)).await; }
         let mut s2 = tokio::net::UnixStream::connect(&path2).await.unwrap(); let mut o2 = String::new(); let _ = s2.write_all(b"LHLO x\r\n").await; let _ = s2.read_to_string(&mut o2).await; assert!(!o2.contains("220"), "a wrong uid must get no greeting: {o2}");

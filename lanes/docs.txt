@@ -1365,6 +1365,7 @@ docs/claude/state/CARD-CHANGES-30DEC.json
 docs/claude/state/CARD-LIVE-BASE.json
 docs/claude/state/CARDS-E290.json
 docs/claude/state/CHECKLIST-GREEN.json
+docs/claude/state/COMMIT-RECEIPT.json
 docs/claude/state/CRM-CODE-MATCH.json
 docs/claude/state/CRM-HIS-CODE-LIST.json
 docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt

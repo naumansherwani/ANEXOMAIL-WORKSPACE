@@ -43,7 +43,9 @@ static FAILS: Mutex<Option<HashMap<String, (u32, Instant)>>> = Mutex::new(None);
 
 async fn open(listen: bool) -> Result<Client, String> {
     let url = std::env::var("DESK_APP_URL").map_err(|_| "DESK_APP_URL not set".to_string())?;
-    let cfg: Config = url.parse().map_err(|_| "DESK_APP_URL is not a valid postgres url".to_string())?;
+    let mut cfg: Config = url.parse().map_err(|_| "DESK_APP_URL is not a valid postgres url".to_string())?;
+    // a line that died without a word is noticed in about a minute, not after two hours
+    cfg.connect_timeout(Duration::from_secs(10)).keepalives_idle(Duration::from_secs(30)).keepalives_interval(Duration::from_secs(10)).keepalives_retries(3);
     if cfg.get_ssl_mode() == tokio_postgres::config::SslMode::Disable {
         let (c, conn) = cfg.connect(NoTls).await.map_err(|e| e.to_string())?;
         tokio::spawn(drive(conn, listen)); return Ok(c);
@@ -64,8 +66,11 @@ static DB: tokio::sync::Mutex<Option<std::sync::Arc<Client>>> = tokio::sync::Mut
 pub async fn connect() -> Result<std::sync::Arc<Client>, String> {
     let mut g = DB.lock().await;
     if let Some(c) = g.as_ref() { if !c.is_closed() { return Ok(c.clone()); } }
-    let c = std::sync::Arc::new(open(false).await?); *g = Some(c.clone()); Ok(c)
+    // a database that takes the line and then stays silent must not hold the whole Hub
+    let c = std::sync::Arc::new(tokio::time::timeout(Duration::from_secs(15), open(false)).await.map_err(|_| "the database took the line and stayed silent".to_string())??); *g = Some(c.clone()); Ok(c)
 }
+/// Lets go of a connection that failed, only if it is still the shared one: the next question opens a fresh one, a question already running on it is not touched.
+pub(crate) async fn forget(bad: &std::sync::Arc<Client>) { let mut g = DB.lock().await; if g.as_ref().is_some_and(|c| std::sync::Arc::ptr_eq(c, bad)) { *g = None; } }
 pub async fn warm() { match connect().await { Ok(_) => eprintln!("desk door: database connection ready (role desk_app)"), Err(e) => eprintln!("desk door: database not ready yet: {e}") } }
 // every value below is validated or generated here (hex token hash, uuid, allowlisted email), so no prepared statement is needed.
 pub(crate) fn lit(s: &str) -> String { format!("'{}'", s.replace('\'', "''")) }
