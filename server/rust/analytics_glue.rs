@@ -27,6 +27,10 @@ use std::sync::Mutex;
 
 const RATE_LIMIT: usize = 30; // calls per user per minute (hisaab bhari hai)
 const RATE_WINDOW_MS: u64 = 60_000;
+/// The session ticket every checked screen needs, and the small report after it. Each has its own count, so a person who opens many pages quickly
+/// (or many tabs at once) never loses the ticket because of the heavy analytics questions (live finding, 31 Dec 2026: every screen said Data unavailable).
+const TICKET_LIMIT: usize = 300;
+const REPORT_LIMIT: usize = 120;
 static RATE: std::sync::OnceLock<Mutex<HashMap<String, VecDeque<u64>>>> = std::sync::OnceLock::new();
 
 pub fn owns(proc: &str) -> bool {
@@ -47,9 +51,14 @@ fn now_ms() -> u64 {
 }
 
 fn allowed_now(user: &str) -> bool {
+    allowed_in(user, RATE_LIMIT)
+}
+
+fn allowed_in(user: &str, most: usize) -> bool {
     let m = RATE.get_or_init(|| Mutex::new(HashMap::new()));
     let now = now_ms();
-    match m.lock() {
+    // a crash while the lock was held must not open the brake: the book is taken as it is and goes on counting
+    match m.lock().or_else(|e| Ok::<_, ()>(e.into_inner())) {
         Ok(mut map) => {
             if map.len() > 5_000 {
                 map.retain(|_, q| q.back().map(|t| now.saturating_sub(*t) < RATE_WINDOW_MS).unwrap_or(false));
@@ -58,14 +67,14 @@ fn allowed_now(user: &str) -> bool {
             while q.front().map(|t| now.saturating_sub(*t) >= RATE_WINDOW_MS).unwrap_or(false) {
                 q.pop_front();
             }
-            if q.len() >= RATE_LIMIT {
+            if q.len() >= most {
                 false
             } else {
                 q.push_back(now);
                 true
             }
         }
-        Err(_) => true,
+        Err(()) => false,
     }
 }
 
@@ -103,7 +112,8 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> axum::response:
             Some(u) => u,
             None => return fail(StatusCode::UNAUTHORIZED, "unauthorized", "Session invalid"),
         };
-        if !allowed_now(&id) {
+        let (lane, most) = if proc == "kernel.ticket" { ("ticket", TICKET_LIMIT) } else { ("report", REPORT_LIMIT) };
+        if !allowed_in(&format!("{lane}:{id}"), most) {
             return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_requests", "Too many requests — please try again in a minute.");
         }
         let Some(host) = clean_host(input.get("host").and_then(|x| x.as_str()).unwrap_or("")) else {
@@ -243,5 +253,10 @@ mod tests {
         }
         assert!(!allowed_now(&u));
         assert!(allowed_now(&format!("{u}-other")));
+        // the ticket has its own count: a used-up analytics minute never takes it away, and it is bounded too
+        for _ in 0..TICKET_LIMIT {
+            assert!(allowed_in(&format!("ticket:{u}"), TICKET_LIMIT));
+        }
+        assert!(!allowed_in(&format!("ticket:{u}"), TICKET_LIMIT));
     }
 }

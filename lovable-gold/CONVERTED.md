@@ -6,8 +6,8 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 
 | State | Files |
 |---|---|
-| CONVERTED | 658 |
-| NOT A DOOR | 449 |
+| CONVERTED | 659 |
+| NOT A DOOR | 450 |
 | OWN SIDE | 77 |
 | PART | 5 |
 | RETIRED | 3 |
@@ -292,6 +292,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/components/site/world/new-year.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/world/road-sprites.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/world/scenes.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/components/site/world/weather.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/world/world-engine.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/world/world-pictures.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/state/BrandLoader.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |

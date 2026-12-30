@@ -9,7 +9,8 @@ import { useRouterState } from "@tanstack/react-router";
 import { Download, Laptop, SignalLow, WifiOff, X } from "lucide-react";
 
 import { useNetwork } from "@/lib/network";
-import { deviceId, useClaimHandoff, useHandoffDrafts } from "@/lib/handoff";
+import { ComposeOverlay } from "@/components/app/ComposeOverlay";
+import { deviceId, handoffCompose, useClaimHandoff, useHandoffDrafts, type HandoffDraft } from "@/lib/handoff";
 import { notify } from "@/lib/notify";
 
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice?: Promise<unknown> };
@@ -152,11 +153,14 @@ export function HandoffBanner({ onResume }: { onResume?: (draftId: string) => vo
   const drafts = useHandoffDrafts();
   const claim = useClaimHandoff();
   const [dismissed, setDismissed] = useState<string[]>([]);
+  // The text a person takes over opens in compose at once (31 Dec 2026: the button moved it and showed nothing).
+  const [taken, setTaken] = useState<HandoffDraft | null>(null);
 
   const mine = deviceId();
   const other = (drafts.data?.drafts ?? []).find(
     (d) => d.device_id !== mine && !dismissed.includes(d.id) && (d.body ?? "").trim().length > 0,
   );
+  if (taken) return <ComposeOverlay key={taken.id} {...handoffCompose(taken)} onClose={() => setTaken(null)} />;
   if (!other) return null;
 
   return (
@@ -172,8 +176,9 @@ export function HandoffBanner({ onResume }: { onResume?: (draftId: string) => vo
           claim.mutate(
             { id: other.id },
             {
-              onSuccess: () => {
+              onSuccess: (draft) => {
                 notify.done("Draft moved to this device");
+                setTaken(draft);
                 onResume?.(other.id);
               },
               onError: (error) =>

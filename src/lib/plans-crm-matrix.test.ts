@@ -1,4 +1,4 @@
-// His 29 Dec 2026 05:22 word: his CRM table stands in the price matrix. Not built yet, so no new row may say Included.
+// His 29 Dec 2026 05:22 word: his CRM table stands in the price matrix. A cell says more than Coming soon only with a live proof for that very package.
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 
@@ -36,13 +36,18 @@ describe("CRM rows of the price matrix", () => {
     for (const r of ROWS) expect(group.split(`label: "${r}"`).length).toBe(2);
   });
   it("only what works today says Included", () => {
-    expect(group.match(/"Included"/g)?.length).toBe(2);
+    const seen = (JSON.parse(readFileSync("docs/claude/state/LIVE-FEATURE-PROOF.json", "utf8")) as { proofs: { line: string; packages: string[] }[] }).proofs;
+    for (const r of ROWS) {
+      const b = group.slice(group.indexOf(`label: "${r}"`)).split("},")[0]!;
+      for (const [, plan, cell] of b.matchAll(/(basic|pro|business\w*): "([^"]*)"/g))
+        if (cell !== "—" && !cell!.startsWith("Coming soon")) expect([r, plan, seen.some((p) => p.line === r && p.packages.includes(plan!))]).toEqual([r, plan, true]);
+    }
   });
   it("the enterprise rows belong to Business Max alone", () => {
     for (const r of ROWS.slice(ROWS.indexOf("Audit record export"))) {
       const b = group.slice(group.indexOf(`label: "${r}"`)).split("},")[0];
       expect(b).toContain('business_premium: "—"');
-      expect(b).toContain('business_max: "Coming soon"');
+      expect(b).toMatch(/business_max: "(Coming soon|Included)"/);
     }
   });
 });

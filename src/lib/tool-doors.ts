@@ -62,3 +62,13 @@ export function monthWords(v: unknown, now = new Date()) {
   if (far === 1) return "Next month";
   return new Date(y, i, 1).toLocaleDateString("en-GB", y === now.getFullYear() ? { month: "long" } : { month: "long", year: "numeric" });
 }
+
+/**
+ * The day a payment arrived, as the database can take it. The database counts its days in UTC and refuses a day that has not begun there,
+ * so in the first hours of a morning east of London "today" is still tomorrow for it: then nothing is sent and it writes its own today.
+ */
+export function dayForServer(d: string, now: Date = new Date()): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  const ahead = d > now.toISOString().slice(0, 10), y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, "0"), t = String(now.getDate()).padStart(2, "0");
+  return ahead && d === `${y}-${m}-${t}` ? null : d;
+}

@@ -30,6 +30,7 @@ import { useState } from "react";
 
 import { FeatureGate } from "@/components/app/FeatureGate";
 import { DetailPanel, ListPanel } from "@/components/app/Panel";
+import { isParked } from "@/lib/coming-soon-pure";
 import { CallRecordPanel } from "@/components/app/work/CallRecordPanel";
 import { ConversationTruth } from "@/components/app/work/ConversationTruth";
 import { DecisionLedger } from "@/components/app/work/DecisionLedger";
@@ -373,12 +374,15 @@ function WorkPage() {
                 </div>
               </BusinessSection>
 
-              <BusinessSection delay={0.21}>
-                <SectionHead icon={Phone} label={t("Call record")} delay={0.21} />
-                <div className="mt-3">
-                  <CallRecordPanel />
-                </div>
-              </BusinessSection>
+              {/* the record of a call comes with company calls: until those are open there is nothing to show here */}
+              {isParked("anexochat") ? null : (
+                <BusinessSection delay={0.21}>
+                  <SectionHead icon={Phone} label={t("Call record")} delay={0.21} />
+                  <div className="mt-3">
+                    <CallRecordPanel />
+                  </div>
+                </BusinessSection>
+              )}
 
               <BusinessSection delay={0.24}>
                 <SectionHead icon={MessageSquare} label={t("Conversation truth")} delay={0.24} />

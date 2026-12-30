@@ -1,8 +1,8 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 658,
-  "NOT A DOOR": 449,
+  "CONVERTED": 659,
+  "NOT A DOOR": 450,
   "OWN SIDE": 77,
   "PART": 5,
   "RETIRED": 3
@@ -2749,6 +2749,11 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/components/site/world/weather.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/components/site/world/world-engine.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
@@ -4137,6 +4142,11 @@
    "gold": "lovable-gold/awam/src/lib/live-sse.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/live-stress.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
   },
   {
    "gold": "lovable-gold/awam/src/lib/live.ts",

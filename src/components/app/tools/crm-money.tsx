@@ -1,7 +1,7 @@
 /** Quotes and signing, invoices and money, the texts a team shares, the client's own page (SQL E291). Every total is worked out by the database. */
 import { useState } from "react";
 
-import { cash, day, list, onceId, plain, str, useAct, useDoor, usePack, when, type Row } from "@/lib/tool-doors";
+import { cash, day, dayForServer, list, onceId, plain, str, useAct, useDoor, usePack, when, type Row } from "@/lib/tool-doors";
 import { Box, Btn, Grid, Line, Page, Read, Said, Sure, Text } from "./kit";
 import { FirstState } from "../FirstState";
 
@@ -91,7 +91,7 @@ export function Invoices() {
       {pay ? (
         <Box title={`Money received for invoice ${str(pay.no)}`} right={<Btn onClick={() => setPay(null)}>Close</Btn>}>
           <div className="grid gap-3"><Grid><Text label="Amount" value={str(pay.amount)} set={(v) => setPay({ ...pay, amount: v })} hint={`Still open: ${cash(pay.left, pay.currency)}`} max={16} /><Text label="Arrived on" type="date" value={str(pay.paid_on)} set={(v) => setPay({ ...pay, paid_on: v })} /><Text label="Reference" value={str(pay.reference)} set={(v) => setPay({ ...pay, reference: v })} max={200} /></Grid>
-            <div><Btn strong disabled={busy} onClick={() => void act("crm.invoices.paid", { id: pay.id, client_id: pay.once, amount: str(pay.amount), paid_on: str(pay.paid_on) || null, reference: str(pay.reference) }, "The payment is written down.").then((x) => x && setPay(null))}>Write it down</Btn></div></div>
+            <div><Btn strong disabled={busy} onClick={() => void act("crm.invoices.paid", { id: pay.id, client_id: pay.once, amount: str(pay.amount), paid_on: dayForServer(str(pay.paid_on)), reference: str(pay.reference) }, "The payment is written down.").then((x) => x && setPay(null))}>Write it down</Btn></div></div>
         </Box>
       ) : null}
       <Box title="Your invoices">

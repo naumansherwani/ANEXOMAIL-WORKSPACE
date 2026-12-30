@@ -1,5 +1,6 @@
 {
  "his_words": [
+  "KOI BHI FEATURE COMING SOON NAHI HO ... JO LIVE HAI US KO LIVE KERO (31 Dec 03:49)",
   "VAADA HATAO CARD SE (30 Dec 11:33)",
   "CARDS PACKAGE PE SAAF LIKH DO (30 Dec 11:33)",
   "CARDS PACKAGE KE UPDATE KERO (30 Dec 12:11)",
@@ -78,14 +79,42 @@
   "left": [
    "Mailboxes and storage | ANEXOChat files up to | — | — | Coming soon | Coming soon | Coming soon | Coming soon",
    "Workspace | ANEXOChat company chat | — | — | Coming soon | Coming soon | Coming soon | Coming soon",
+   "CRM and sales | Sales pipelines and stages | — | — | Coming soon · 1 pipeline, 5 stages | Coming soon · 3 pipelines, unlimited stages | Coming soon · unlimited | Coming soon · unlimited",
+   "CRM and sales | Every email becomes a trackable lead | — | — | Coming soon | Coming soon | Coming soon | Coming soon",
+   "CRM and sales | Every email, call note, invoice and case of a customer on one timeline | — | — | Coming soon | Coming soon | Coming soon | Coming soon",
+   "CRM and sales | If this, then that: your own rules | — | — | — | Coming soon · up to 50 rules | Coming soon · unlimited rules | Coming soon · unlimited rules",
+   "CRM and sales | Quote and proposal builder | — | — | — | Coming soon | Coming soon | Coming soon",
+   "CRM and sales | Customer signs the quote with a click | — | — | — | Coming soon | Coming soon | Coming soon",
+   "CRM and sales | Invoices and payments on the customer record | — | — | — | — | Coming soon | Coming soon",
+   "CRM and sales | Customer portal: quotes, invoices, cases, documents | — | — | — | — | Coming soon | Coming soon",
+   "CRM and sales | Your own logo on the portal and quotes | — | — | — | — | Coming soon | Coming soon",
+   "CRM and sales | Build your own reports | — | — | — | — | Coming soon | Coming soon",
+   "CRM and sales | Lead scoring by your own rules | — | — | — | — | Coming soon | Coming soon",
+   "CRM and sales | New leads shared out in turn | — | — | — | — | Coming soon | Coming soon",
    "CRM and sales | Single sign-on (SAML) | — | — | — | — | — | Coming soon",
+   "CRM and sales | Audit record export | — | — | — | — | — | Coming soon",
    "CRM and sales | Dedicated account manager | — | — | — | — | — | Coming soon",
    "CRM and sales | Dedicated server resources | — | — | — | — | — | Coming soon",
    "CRM and sales | On your own servers or a private cloud | — | — | — | — | — | Coming soon",
-   "CRM and sales | Uptime guarantee (99.99%) | — | — | — | — | — | Coming soon"
+   "CRM and sales | Uptime guarantee (99.99%) | — | — | — | — | — | Coming soon",
+   "Security technology | Time Machine and dual-signed export receipts | — | — | — | — | Coming soon | Coming soon"
   ],
   "came": [
-   "CRM and sales | Two people write one quote together | — | — | — | — | Coming soon | Coming soon"
+   "CRM and sales | Sales pipelines and stages | — | — | Coming soon · 1 pipeline, 5 stages | Coming soon · 3 pipelines, unlimited stages | Coming soon · unlimited | Unlimited",
+   "CRM and sales | Every email becomes a trackable lead | — | — | Coming soon | Coming soon | Coming soon | Included",
+   "CRM and sales | Every email, call note, invoice and case of a customer on one timeline | — | — | Coming soon | Coming soon | Coming soon | Included",
+   "CRM and sales | If this, then that: your own rules | — | — | — | Coming soon · up to 50 rules | Coming soon · unlimited rules | Unlimited rules",
+   "CRM and sales | Quote and proposal builder | — | — | — | Coming soon | Coming soon | Included",
+   "CRM and sales | Two people write one quote together | — | — | — | — | Coming soon | Coming soon",
+   "CRM and sales | Customer signs the quote with a click | — | — | — | Coming soon | Coming soon | Included",
+   "CRM and sales | Invoices and payments on the customer record | — | — | — | — | Coming soon | Included",
+   "CRM and sales | Customer portal: quotes, invoices, cases, documents | — | — | — | — | Coming soon | Included",
+   "CRM and sales | Your own logo on the portal and quotes | — | — | — | — | Coming soon | Included",
+   "CRM and sales | Build your own reports | — | — | — | — | Coming soon | Included",
+   "CRM and sales | Lead scoring by your own rules | — | — | — | — | Coming soon | Included",
+   "CRM and sales | New leads shared out in turn | — | — | — | — | Coming soon | Included",
+   "CRM and sales | Audit record export | — | — | — | — | — | Included",
+   "Security technology | Time Machine and dual-signed export receipts | — | — | — | — | Coming soon | Included"
   ]
  }
 }

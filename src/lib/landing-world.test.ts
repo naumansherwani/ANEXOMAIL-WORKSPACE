@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { isNewYearDay, whereTheYearIs } from "../components/site/world/new-year";
 import { SCENES } from "../components/site/world/scenes";
 import { lightOfHour, startWorld } from "../components/site/world/world-engine";
+import { ROUND, weatherAmount, weatherOfWeek } from "../components/site/world/weather";
 import { TILT_STILL } from "./card-tilt";
 import { moatGroups, PLAN_MOAT, rowIsLive } from "./plan-moat";
 import { ALL_PLAN_CARDS } from "./plans";
@@ -102,5 +103,27 @@ describe("the signed line", () => {
     const b = '{"a":1,"updated_at":"2026-12-31T00:00:00Z","z":2}';
     const [x, y] = readablePart(b);
     expect(b.slice(x, y)).toBe('"updated_at":"2026-12-31T00:00:00Z"');
+  });
+});
+
+describe("the weather of the valley (his 31 Dec 2026 04:15 and 04:23 words)", () => {
+  test("a round is seventy seconds: clear, comes, stays, goes, without a jump", () => {
+    expect(ROUND.clear + ROUND.come + ROUND.stay + ROUND.go).toBe(70);
+    expect([0, 29.9, 70, 95].map(weatherAmount)).toEqual([0, 0, 0, 0]);
+    expect(weatherAmount(45)).toBe(1);
+    for (let s = 0; s < 140; s += 0.1) expect(Math.abs(weatherAmount(s + 0.1) - weatherAmount(s))).toBeLessThan(0.02);
+  });
+  test("one weather for each week from Monday to Sunday, in turn", () => {
+    expect(weatherOfWeek(new Date(2026, 11, 28))).toBe("mist");
+    expect(weatherOfWeek(new Date(2027, 0, 3, 23, 59))).toBe("mist");
+    expect(weatherOfWeek(new Date(2027, 0, 4))).toBe("cloud");
+    expect(weatherOfWeek(new Date(2027, 0, 11))).toBe("beams");
+    expect(weatherOfWeek(new Date(2027, 0, 18))).toBe("mist");
+  });
+  test("snow only at night and on New Year's Day, nothing on the words, nothing for a still picture", () => {
+    const e = read("components/site/world/world-engine.ts");
+    expect(e).toContain("max(step(.9,nt),N)");
+    expect(e).toContain("RM ? 0 : weatherAmount(T - T0)");
+    expect(e).toContain("smoothstep(.24,.60,e.x)");
   });
 });

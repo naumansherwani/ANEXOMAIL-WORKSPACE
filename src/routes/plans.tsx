@@ -185,7 +185,7 @@ const compare: { group: string; rows: Row[] }[] = [
     ],
   },
   {
-    // His 29 Dec 2026 05:22 table (docs/claude/CRM-HIS-LIST-29DEC-0522.md). Nothing here is built yet, so every cell says Coming soon.
+    // His 29 Dec 2026 05:22 table (docs/claude/CRM-HIS-LIST-29DEC-0522.md). A cell says more than Coming soon only when it was seen working live on that very package (docs/claude/state/LIVE-FEATURE-PROOF.json).
     // Pipelines and web forms follow his table and his 05:36 lists; the limits in code follow when the CRM is built.
     group: "CRM and sales",
     rows: [
@@ -197,7 +197,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "Coming soon · 1 pipeline, 5 stages",
         business_pro: "Coming soon · 3 pipelines, unlimited stages",
         business_premium: "Coming soon · unlimited",
-        business_max: "Coming soon · unlimited",
+        business_max: "Unlimited",
       },
       {
         label: "Drag and drop web forms",
@@ -215,7 +215,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "Coming soon",
         business_pro: "Coming soon",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Shared team inbox: mails assigned like tickets",
@@ -233,7 +233,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "Coming soon",
         business_pro: "Coming soon",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Email sequences that stop when the customer answers",
@@ -251,7 +251,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "Coming soon · up to 50 rules",
         business_premium: "Coming soon · unlimited rules",
-        business_max: "Coming soon · unlimited rules",
+        business_max: "Unlimited rules",
       },
       {
         label: "Quote and proposal builder",
@@ -260,7 +260,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "Coming soon",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Two people write one quote together",
@@ -278,7 +278,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "Coming soon",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Invoices and payments on the customer record",
@@ -287,7 +287,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Customer portal: quotes, invoices, cases, documents",
@@ -296,7 +296,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Your own logo on the portal and quotes",
@@ -305,7 +305,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Forecast against target, per person",
@@ -323,7 +323,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Reports mailed to management on a schedule",
@@ -341,7 +341,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "New leads shared out in turn",
@@ -350,7 +350,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Response timers and escalation",
@@ -377,7 +377,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "—",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "One account for many companies and domains",
@@ -499,7 +499,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "Public key directory for other mail systems, copies on two sites, dedicated machines",

@@ -5,7 +5,8 @@ import { Download, Laptop, Smartphone, Trash2, WifiOff } from "lucide-react";
 import { CardBody } from "@/components/app/dashboard/DashboardCard";
 import { ListSkeleton } from "@/components/state/Skeletons";
 import { clearOffline, offlineSize } from "@/lib/offline";
-import { deviceLabel, useClaimHandoff, useHandoffDrafts } from "@/lib/handoff";
+import { ComposeOverlay } from "@/components/app/ComposeOverlay";
+import { deviceLabel, handoffCompose, useClaimHandoff, useHandoffDrafts, type HandoffDraft } from "@/lib/handoff";
 import { notify } from "@/lib/notify";
 import { useNetwork, type DataMode } from "@/lib/network";
 
@@ -29,6 +30,7 @@ function DevicesPage() {
   const net = useNetwork();
   const drafts = useHandoffDrafts();
   const claim = useClaimHandoff();
+  const [taken, setTaken] = useState<HandoffDraft | null>(null);
   const [cache, setCache] = useState<{ threads: number; thread: number; drafts: number } | null>(
     null,
   );
@@ -151,7 +153,10 @@ function DevicesPage() {
                           claim.mutate(
                             { id: draft.id },
                             {
-                              onSuccess: () => notify.done("Draft moved to this device"),
+                              onSuccess: (moved) => {
+                                notify.done("Draft moved to this device");
+                                setTaken(moved);
+                              },
                               onError: (error) =>
                                 notify.failed("Couldn't pick it up", {
                                   description: error.message,
@@ -171,6 +176,9 @@ function DevicesPage() {
           </CardBody>
         </div>
       </section>
+      {taken && (
+        <ComposeOverlay key={taken.id} {...handoffCompose(taken)} onClose={() => setTaken(null)} />
+      )}
     </div>
   );
 }

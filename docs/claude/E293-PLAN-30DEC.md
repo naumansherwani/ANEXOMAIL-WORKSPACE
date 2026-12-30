@@ -14,4 +14,9 @@ Form: one plain file, 1200 lines or more, pasted once into the Supabase editor o
 | E293-8 | All the top currencies of the world as data, the company picks its own in Settings (a Currency option) and the CRM shows it; no fixed pound in the CRM, no conversion | 11:33, 12:43 |
 | E293-10 | ANEXOChat: the one equal list on the four company cards (same lines, same order) | 12:14 |
 | E293-9 | The 11 missing indexes of E290 to E292 | loophole fix |
+| E293-11 | A payment written down between midnight and the UTC day change is accepted on the customer's own day, with the right words when a day is refused (live test 31 Dec) | loophole fix |
+| E293-12 | A sales target for each person, so "Forecast against target, per person" becomes true (31 Dec: no target exists anywhere) | 31 Dec 03:49 |
+| E293-13 | Making or stopping an API key, a legal hold and the office networks also write a line in the company audit record | loophole fix |
+| E293-14 | Company policies: the page can only say "No policies defined yet", nothing creates one; it is built or the page leaves | loophole fix |
+| E293-15 | A time limit is switched off only by the word Turn off, never by an empty number | loophole fix |
 With it, outside SQL: a page keeps what it showed when one reading fails.

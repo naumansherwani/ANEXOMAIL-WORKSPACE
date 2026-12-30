@@ -542,6 +542,7 @@ src/components/site/world/VisitorClock.tsx
 src/components/site/world/new-year.ts
 src/components/site/world/road-sprites.ts
 src/components/site/world/scenes.ts
+src/components/site/world/weather.ts
 src/components/site/world/world-engine.ts
 src/components/site/world/world-pictures.ts
 src/components/site/world/world.css
@@ -818,6 +819,7 @@ src/lib/live-core.test.ts
 src/lib/live-core.ts
 src/lib/live-sse.test.ts
 src/lib/live-sse.ts
+src/lib/live-stress.test.ts
 src/lib/live.ts
 src/lib/loader-handoff.ts
 src/lib/locale-sync.ts

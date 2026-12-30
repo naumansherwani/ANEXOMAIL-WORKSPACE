@@ -561,6 +561,7 @@ d81f783bbf65acff6541fb4b5a09952cd7169f457d1978406c5c5951cc2d3123  awam/src/compo
 c7cece1b001ab2132a98ad53042a137cc8012348395d85409ce42172ba0fd622  awam/src/components/site/world/new-year.ts
 b707164da2c1a5a7fa152270a5f6225d4397a7bb2fc7ed7e59a0eb6d145a0254  awam/src/components/site/world/road-sprites.ts
 41ce561356e3dee1428b6328578b0867eac7aa2baf6b6cfdd1a475553dce76f6  awam/src/components/site/world/scenes.ts
+b55e25503aae890d730a57e80bcce82e313ddc85372baf2c927a77885ab4da86  awam/src/components/site/world/weather.ts
 eefa58bbef30c508f69c2ff947bcb3673aec4ae84126b496b9506d84ff4f9cdc  awam/src/components/site/world/world-engine.ts
 0caaa2ced380371e5f75966069be6d487ffd1826abdabdce3d46c29db5168b05  awam/src/components/site/world/world-pictures.ts
 aafcbed6599587f1aefdada5dcb185dfd1c4fa78cc42b4091f7eca025725a275  awam/src/components/site/world/world.css
@@ -840,6 +841,7 @@ f581c3bb16b5163449eae4a3f43055938d5f4499af3b658640a45b1ac837ea99  awam/src/lib/k
 447711c97f655afaa4502a6741e96c220b60631a47f7076c4e73a8bc019ddde2  awam/src/lib/live-core.ts
 37e93c60531a6cf0369b7302575abeb9f552fed974ef2dd6909b8abb18abdf6e  awam/src/lib/live-sse.test.ts
 842bb5686c67975a4dba9d34c028ec51b24fe5369a25c62a0eb6f3f40bda59cf  awam/src/lib/live-sse.ts
+a50448339dde251e64561759e8fcba5c409c2889da6d1ac587064b1f4a5d1468  awam/src/lib/live-stress.test.ts
 37bf586f087ff783dcc6e432911b6b62353dbb8aebc04c001aa4cdb3595857d8  awam/src/lib/live.ts
 35c49dc1cd9500898d4088700e2325edd9f60e0764dfdedadfe3c544694c5568  awam/src/lib/loader-handoff.ts
 6115a54f0a3eecf793fdeb18273c19352b338085303d3fb947b1e982baea1e65  awam/src/lib/locale-sync.ts

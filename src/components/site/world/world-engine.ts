@@ -7,6 +7,7 @@
  * RULES OF THE A (his 02:07 word, gate SHAPE OF THE A): one joined line round the A, a closed tip, no word or ring over the A.
  */
 import { ROAD_SPRITES } from "./road-sprites";
+import { WEATHERS, WEATHER_TINT, weatherAmount, weatherOfWeek } from "./weather";
 import { DEPTH, PICTURES, ROAD } from "./world-pictures";
 
 export type Stop = [
@@ -82,12 +83,22 @@ export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onRe
       return [0.5 + ((dot(d, c.r) / z) * c.l) / 36, 0.5 + (c.sy || 0) - ((((dot(d, c.u) / z) * c.l) / 36) * 16) / 9, Math.pow(cl(220 / D), 0.55)];
     };
   const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
-  const FS = `precision highp float;uniform sampler2D A,B,DA,DB;uniform vec2 R,P;uniform float T,M,zA,zB,horA,horB,dA,dB,sA,sB,al,nA,nB;uniform vec4 fA,fB;
+  const FS = `precision highp float;uniform sampler2D A,B,DA,DB;uniform vec2 R,P;uniform float T,M,zA,zB,horA,horB,dA,dB,sA,sB,al,nA,nB;uniform vec4 fA,fB;uniform vec3 cA,cB;uniform float F,K,N;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
 float dm(sampler2D D,vec2 q){vec2 e=vec2(.0028,.005);float d=texture2D(D,clamp(q,.001,.999)).r;d=max(d,texture2D(D,clamp(q+vec2(e.x,0.),.001,.999)).r);d=max(d,texture2D(D,clamp(q-vec2(e.x,0.),.001,.999)).r);d=max(d,texture2D(D,clamp(q+vec2(0.,e.y),.001,.999)).r);return max(d,texture2D(D,clamp(q-vec2(0.,e.y),.001,.999)).r);}
-vec3 pic(sampler2D I,sampler2D D,vec4 f,float z,float hor,float dk,float side,float nt){
+/* the weather of the week: only in the distance, behind the tower; sz keeps it off the words */
+vec3 wea(vec3 c,vec2 s,vec3 m,float hor,float nt,vec3 tc,float sz){
+ float far=1.-smoothstep(.355,.415,m.r),up=hor-s.y,q=F*mix(.35,1.,sz);
+ if(K<.5){float b=smoothstep(-.02,.025,up)*(1.-smoothstep(.06,.27,up));float d=fb(vec2(s.x*3.6-T*.040,s.y*11.+T*.010));float d2=fb(vec2(s.x*7.-T*.065,s.y*18.));d=smoothstep(.28,.74,d*.72+d2*.34);return mix(c,tc,d*b*q*mix(.78,.60,nt)*mix(.13,1.,far));}
+ if(K<1.5){float b=smoothstep(.14,.27,up)*(1.-smoothstep(.40,.58,up));float d=fb(vec2(s.x*2.6-T*.030,s.y*8.-T*.004));d=smoothstep(.36,.66,d);return mix(c,tc,d*b*q*.66*far);}
+ float ray=fb(vec2((s.x+up*.75)*7.-T*.035,1.3));ray=smoothstep(.40,.68,ray)*smoothstep(-.02,.10,up)*(1.-smoothstep(.45,.70,up)*.6);
+ return c+mix(tc,vec3(.45,.58,.92),nt)*ray*q*far*mix(.24,.13,nt);
+}
+/* slow snow, only at night and on New Year's Day */
+float sno(vec2 s){float v=0.;for(int i=0;i<3;i++){float k=float(i);vec2 p=vec2(s.x*(64.+k*40.)+sin(T*.30+k*2.+s.y*5.)*.7,s.y*(36.+k*22.)-T*(1.5-k*.3));vec2 q=floor(p),o=fract(p)-.5;float r=h(q+k*17.);o+=vec2(fract(r*7.)-.5,fract(r*13.)-.5)*.55;v+=step(.84,r)*(1.-smoothstep(.04,.17,length(o)))*(.8-k*.2);}return v;}
+vec3 pic(sampler2D I,sampler2D D,vec4 f,float z,float hor,float dk,float side,float nt,vec3 tc){
  vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 q=(px-f.xy)/f.zw;/* 0..1 in the picture */
  vec2 foc=vec2(.62,hor-.06);vec2 s=q;float d=dm(D,q);
  for(int i=0;i<3;i++){s=foc+(q-foc)/(1.+z*(.55+.30*d))+P*vec2(.011,.005)*(d-.30);d=dm(D,s);}
@@ -101,12 +112,17 @@ vec3 pic(sampler2D I,sampler2D D,vec4 f,float z,float hor,float dk,float side,fl
  /* breath of mist over the lake, always behind the tower */
  float band=exp(-pow((s.y-hor+.028)/.034,2.));float mi=fb(vec2(s.x*4.-T*.018,s.y*22.+T*.01));mi=smoothstep(.36,.78,mi)*band*(1.-smoothstep(.40,.47,m.r));
  vec3 mc=mix(vec3(.80,.78,.80),vec3(.22,.29,.46),nt);c=mix(c,mc,mi*.42);
+ vec2 e=px/R;float sz=R.x<R.y*.95?1.-smoothstep(.30,.46,e.y):smoothstep(.24,.60,e.x);
+ if(F>.002)c=wea(c,s,m,hor,nt,tc,sz);
+ float sn=max(step(.9,nt),N);if(sn>.01)c=mix(c,mix(vec3(1.),vec3(.76,.83,.96),nt),sno(s)*.55*sz*sn);
+ /* the edges of the tower breathe once in six seconds, in the evening and at night */
+ c*=1.+smoothstep(.3,.55,nt)*smoothstep(.40,.43,m.r)*(1.-smoothstep(.50,.56,m.r))*(1.-win)*(1.-w)*smoothstep(.38,.75,L)*(.14*sin(T*1.0472)+.05);
  c=mix(c,vec3(1.,.16,.10)*L*1.5,al*win);
- vec2 e=px/R;float sc=0.;if(side<.5)sc=mix(.66+.20*(1.-nt),0.,smoothstep(.12,.64,e.x));else if(side<1.5)sc=.0;else if(side<2.5)sc=.70*smoothstep(.35,.95,e.y);else sc=.45*(1.-smoothstep(.0,.42,e.y));
+ float sc=0.;if(side<.5)sc=mix(.66+.20*(1.-nt),0.,smoothstep(.12,.64,e.x));else if(side<1.5)sc=.0;else if(side<2.5)sc=.70*smoothstep(.35,.95,e.y);else sc=.45*(1.-smoothstep(.0,.42,e.y));
  if(R.x<R.y*.95)sc=mix(.0,.86,smoothstep(.40,.62,e.y));
  c=mix(c,(c-.5)*1.12+.55,(1.-nt)*.8);c=mix(c,vec3(.016,.036,.085),clamp(sc,0.,1.));c*=1.-dk;
  float out1=max(smoothstep(1.,1.03,q.y),0.);return mix(c,vec3(.012,.022,.05),out1);}
-void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA);if(M>.001){vec3 b=pic(B,DB,fB,zB,horB,dB,sB,nB);a=mix(a,b,M);}
+void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,fB,zB,horB,dB,sB,nB,cB);a=mix(a,b,M);}
  a+=(h(gl_FragCoord.xy+fract(T)*91.)-.5)*.014;gl_FragColor=vec4(a,1.);}`;
   let U = {},
     prog,
@@ -136,7 +152,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA);if(M>.001){vec3 b=pic(B,DB,fB,z
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     g.enableVertexAttribArray(0);
     g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    for (const k of "A B DA DB R P T M zA zB horA horB dA dB sA sB al nA nB fA fB".split(" ")) U[k] = g.getUniformLocation(prog, k);
+    for (const k of "A B DA DB R P T M zA zB horA horB dA dB sA sB al nA nB fA fB cA cB F K N".split(" ")) U[k] = g.getUniformLocation(prog, k);
     ["A", "B", "DA", "DB"].forEach((k, i) => g.uniform1i(U[k], i));
     return true;
   }
@@ -267,6 +283,9 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA);if(M>.001){vec3 b=pic(B,DB,fB,z
         if (s[1] === "M") sheet(lightFor(s));
       }
   };
+  // the weather of this week, counted from the moment the picture stands (first a clear valley)
+  const WK = WEATHERS.indexOf(weatherOfWeek(new Date()));
+  let T0 = -1;
   let G = null,
     Z = [0, 0];
   function draw(T) {
@@ -306,6 +325,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA);if(M>.001){vec3 b=pic(B,DB,fB,z
       g.uniform1f(U["hor" + X], CAM[s[1]].hor);
       g.uniform1f(U["d" + X], W < H * 0.95 ? sm(cl((pr - 0.12) / 0.4)) * 0.78 : s[3]);
       g.uniform1f(U["s" + X], SD[s[6]]);
+      g.uniform3fv(U["c" + X], WEATHER_TINT[k.slice(2)] || WEATHER_TINT.noon);
       g.uniform1f(U["n" + X], /night/.test(k) ? 1 : /eve/.test(k) ? 0.55 : 0);
       g.activeTexture(g.TEXTURE0 + u);
       g.bindTexture(g.TEXTURE_2D, TX[k]);
@@ -319,6 +339,10 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA);if(M>.001){vec3 b=pic(B,DB,fB,z
     g.uniform1f(U.T, T % 3600);
     g.uniform1f(U.M, A === B ? 0 : G.t);
     g.uniform1f(U.al, al);
+    if (T0 < 0) T0 = T;
+    g.uniform1f(U.F, RM ? 0 : weatherAmount(T - T0));
+    g.uniform1f(U.K, WK);
+    g.uniform1f(U.N, !RM && nyWant ? 1 : 0);
     g.drawArrays(g.TRIANGLES, 0, 3);
     c.clearRect(0, 0, W, H);
     road(T, A, Z[0], A === B ? 1 : 1 - G.t, ka);

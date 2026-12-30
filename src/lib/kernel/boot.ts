@@ -48,17 +48,30 @@ type Ticket = { ticket: string; key: Uint8Array; expMs: number };
 let tk: Ticket | null = null;
 let tkLoading: Promise<void> | null = null;
 
+/** The pauses between asking again for a refused ticket, in milliseconds. */
+export const TICKET_WAITS: readonly number[] = [700, 2000, 5000];
+/** Pure: this answer means "not now", not "no". */
+export const ticketBusy = (status: number): boolean => status === 429 || status === 502 || status === 503 || status === 504;
+
 async function ensureTicket(): Promise<void> {
   if (tk && tk.expMs - Date.now() > 60_000) return;
   tkLoading ??= (async () => {
     try {
       const token = sessionToken.get();
       if (!token) return;
-      const res = await fetch(`${API}/rpc/kernel.ticket`, {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-        body: JSON.stringify({ input: { host: window.location.hostname } }),
-      });
+      const ask = () =>
+        fetch(`${API}/rpc/kernel.ticket`, {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+          body: JSON.stringify({ input: { host: window.location.hostname } }),
+        });
+      let res = await ask();
+      // busy for a moment (many tabs at once, or the engine starting again): the page waits a little and asks again, so no screen is lost for one refused ticket
+      for (const waitMs of TICKET_WAITS) {
+        if (!ticketBusy(res.status)) break;
+        await new Promise((r) => setTimeout(r, waitMs));
+        res = await ask();
+      }
       if (!res.ok) throw new Error(String(res.status));
       const j = (await res.json()) as { result?: { data?: Record<string, unknown> } } & Record<string, unknown>;
       const d = (j.result?.data ?? j) as { ticket?: string; session_key?: string; expires_at?: string };

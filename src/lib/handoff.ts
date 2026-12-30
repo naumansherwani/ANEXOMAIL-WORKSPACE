@@ -55,6 +55,16 @@ export type HandoffDraft = {
   updated_at: string;
 };
 
+/** What compose starts with when a person takes a text over from another device. A reply stays in its conversation. */
+export function handoffCompose(d: HandoffDraft) {
+  return {
+    initialTo: d.to_address ?? "",
+    initialSubject: d.subject ?? "",
+    initialBody: d.body ?? "",
+    ...(d.thread_id ? { threadId: d.thread_id } : {}),
+  };
+}
+
 export function useHandoffDrafts(enabled = true) {
   return useQuery<{ drafts: HandoffDraft[] }, ApiError>({
     queryKey: ["handoff", "drafts"],

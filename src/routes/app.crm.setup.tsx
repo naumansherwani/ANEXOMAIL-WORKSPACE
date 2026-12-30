@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { UpgradeOffer } from "@/components/app/UpgradeOffer";
@@ -122,7 +122,7 @@ function Gate({ error }: { error: ApiError | null }) {
 function CapNote({ used, cap, what }: { used: number; cap: number; what: string }) {
   return (
     <p className="ax-caption text-muted-foreground">
-      {used} of {capText(cap)} {what}
+      {cap < 0 ? `${used} ${what}, no limit` : `${used} of ${capText(cap)} ${what}`}
       {/* T7 (his 17 Dec 2026 word): the own count stays, no upgrade link. His 29 Dec 2026 13:39 word adds the offer of the next package only on the Add button at the end, never in this count line */}
       {atCap(used, cap) && (
         <>
@@ -516,6 +516,7 @@ function FormsTab() {
   const save = useSaveForm();
   const del = useDeleteForm();
   const [draft, setDraft] = useState<FormDraft | null>(null);
+  const [held, setHeld] = useState<number | null>(null);
   const [offer, setOffer] = useState(false);
 
   if (list.error) return <Gate error={list.error} />;
@@ -524,6 +525,14 @@ function FormsTab() {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   const edit = (f: WebForm) => setDraft({ id: f.id, name: f.name, success_message: f.success_message, active: f.active, fields: f.fields.map((x) => ({ ...x, _k: ++rowSeq })) });
+  /** Drag a field to its new place; the arrows do the same with a keyboard or on a phone. */
+  const moveField = (from: number, to: number) =>
+    setDraft((d) => {
+      if (!d || from === to || !d.fields[from] || !d.fields[to]) return d;
+      const fields = [...d.fields];
+      fields.splice(to, 0, ...fields.splice(from, 1));
+      return { ...d, fields };
+    });
   const setField = (i: number, v: Partial<FormField>) => setDraft((d) => (d ? { ...d, fields: d.fields.map((f, j) => (j === i ? { ...f, ...v } : f)) } : d));
 
   const submit = () => {
@@ -593,7 +602,27 @@ function FormsTab() {
           </label>
           <div className="space-y-2">
             {draft.fields.map((f, i) => (
-              <div key={f._k} className="grid grid-cols-[1fr_7rem_auto_auto] items-center gap-2 max-sm:grid-cols-2">
+              <div
+                key={f._k}
+                onDragOver={(e) => held !== null && e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (held !== null) moveField(held, i);
+                  setHeld(null);
+                }}
+                className={`grid grid-cols-[auto_1fr_7rem_auto_auto] items-center gap-2 rounded-xl max-sm:grid-cols-2 ${held === i ? "opacity-50" : ""}`}
+              >
+                <div className="flex items-center text-muted-foreground max-sm:col-span-full">
+                  <span draggable title="Drag to move" onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(i)); setHeld(i); }} onDragEnd={() => setHeld(null)} className="hidden cursor-grab p-2 sm:block">
+                    <GripVertical className="size-4" aria-hidden="true" />
+                  </span>
+                  <Button type="button" size="icon" variant="ghost" aria-label={`Move ${f.label || "field"} up`} disabled={i === 0} onClick={() => moveField(i, i - 1)}>
+                    <ArrowUp className="size-4" />
+                  </Button>
+                  <Button type="button" size="icon" variant="ghost" aria-label={`Move ${f.label || "field"} down`} disabled={i === draft.fields.length - 1} onClick={() => moveField(i, i + 1)}>
+                    <ArrowDown className="size-4" />
+                  </Button>
+                </div>
                 <Input aria-label="Field label" value={f.label} maxLength={60} disabled={f.key === "email"} onChange={(e) => setField(i, { label: e.target.value })} />
                 <select aria-label="Field type" className={selectCls} value={f.kind} disabled={f.key === "email"} onChange={(e) => setField(i, { kind: e.target.value as FormFieldKind })}>
                   {FIELD_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}

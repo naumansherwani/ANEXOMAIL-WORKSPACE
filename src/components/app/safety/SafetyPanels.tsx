@@ -162,7 +162,7 @@ export function SafetyReviewQueue() {
   if (q.data && q.data.ok === false)
     return (
       <p className="ax-caption text-muted-foreground">
-        This queue is for Business Pro, AI Executive and founder accounts.
+        This queue comes with Business Pro and the packages above it.
       </p>
     );
 

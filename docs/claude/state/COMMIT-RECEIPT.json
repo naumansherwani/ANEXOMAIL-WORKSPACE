@@ -1,30 +1,29 @@
 {
- "plan": "His words of 31 Dec 03:25: the approved landing V4, the other public pages and the approved price cards V3 on the real site, UI only, checkout and engine unchanged; his new hero words; the Hub line that stood 6 hours is noted and looked at read-only.",
+ "plan": "His words of 31 Dec 03:49, 03:54, 04:15 and 04:23: every page of the Business Max test account pressed live, what works says Included with a written proof, what fails is repaired at once; the living valley on the landing page: mist that comes and goes, a new scene each week, snow at night and on New Year's Day.",
  "checklist": [
-  "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md"
+  "docs/claude/LANDING-LIVING-ALPINE-LAW-31DEC.md"
  ],
  "web_search": {
   "pages": [
-   "https://web.dev/articles/top-cwv",
-   "https://hackernoon.com (how to ship a webgl hero without hurting page load)"
+   "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices"
   ],
-  "applied": "words are drawn first, the scene is loaded in a free moment, the canvas fades in after its first frame, pictures come only when near, quality has a cap"
+  "applied": "the weather costs nothing while the valley is clear (one branch), no extra picture is loaded, the canvas stays at a capped size, built-in mix and smoothstep only"
  },
  "technology": [
   {
-   "name": "WebGL world that gives up quietly without graphics",
+   "name": "weather made in the fragment shader, by depth, behind the tower and the words",
    "file": "src/components/site/world/world-engine.ts",
-   "code": "cv.getContext(\"webgl\""
+   "code": "vec3 wea(vec3 c,vec2 s,vec3 m"
   },
   {
-   "name": "scene loaded only in a free moment",
-   "file": "src/components/site/world/AlpineWorld.tsx",
-   "code": "window.requestIdleCallback(begin"
+   "name": "a round of seventy seconds and one weather for each week",
+   "file": "src/components/site/world/weather.ts",
+   "code": "export function weatherOfWeek("
   },
   {
-   "name": "a real engine answer checked Ed25519 AND ML-DSA-65 in the visitor's browser",
-   "file": "src/lib/signed-line.ts",
-   "code": "rpcPublicVerifiedWith("
+   "name": "the session ticket has its own count in the Rust engine",
+   "file": "server/rust/analytics_glue.rs",
+   "code": "TICKET_LIMIT"
   }
  ],
  "demo": {
@@ -32,53 +31,46 @@
  },
  "attacks": [
   {
-   "tried": "the page opened with a clock faked to 1 January 2027 while the server still counted 2026",
-   "result": "the page, the fireworks and the stop button worked at 1440 and 390; the year in the footer makes the browser draw the page once again, the page stays whole"
+   "tried": "many screens opened within one minute on the live test account",
+   "result": "the session ticket was refused at 30 a minute and screens said Data unavailable; own count and a second ask now, tested"
   },
   {
-   "tried": "the page opened with JavaScript off, with reduced motion and with no WebGL",
-   "result": "the words and buttons are complete, one still picture is drawn, no page error"
+   "tried": "a lock broken on purpose in the counting of requests",
+   "result": "before it let everything through, now it goes on counting; unit test"
   },
   {
-   "tried": "the engine made to refuse the checkout and the signed answer",
-   "result": "plain words on the card and in the signed box, nothing invented, the button asked the same door with the same product as before"
+   "tried": "the live client page signed with an old version of the quote, a stopped API key used again, an office list without the own address saved",
+   "result": "refused with 409, 401 and plain words"
   },
   {
-   "tried": "a price card line that waits for its live look was asked from the card",
-   "result": "it is refused by the test and not drawn"
+   "tried": "the valley with the weather held at its fullest in every light, at 1440 and 390, with the clock set to three different weeks and to night",
+   "result": "the words stay clear, snow only at night, the tower stands before the mist after its depth line was corrected"
   },
   {
-   "tried": "a slow computer: the picture lowered its own quality twice while it was watched",
-   "result": "it went black for a moment at first; repaired, it is drawn again in the same moment"
+   "tried": "Save pressed with an empty number of hours, a draft of another device taken over, a payment dated today at four in the morning",
+   "result": "each was a real fault and is repaired with a test or a closed button"
   }
  ],
  "files": {
-  "docs/cursor-work/server/hub-install-look.sh": "dfbf96d0515328bc423a93f57b5fd1b838d09e314d1d0ded94d755f848805953",
-  "docs/cursor-work/server/rules-gate.py": "e541e6c57a6573ffd0f35a852cd9856a529a8e451d7c2b0a5c6a7a24a830288a",
-  "src/components/site/SiteNav.tsx": "ec521fd37b6d7b1b3fe44cdb467ab3089da5551298dd3f8f37d93a98c70eeeff",
-  "src/components/site/price/PlanMark.tsx": "885613ead2f91835d0934ea47f542342838f8ef48d64ba05433efe0776cc6968",
-  "src/components/site/price/PriceCard.tsx": "16391fd02f517993f04c93442034336b13e2f69b2d93d6ece13c6986f92d070a",
-  "src/components/site/price/PriceProof.tsx": "db592dd76e748d0c1f47a0e4bb3c3aa957b33fb6afd0f638b04e3a88192b35e9",
-  "src/components/site/price/plan-scene.ts": "0975cb5e83a4828d0bf620bb6a5fe82ff4a8f528dab7986416d2a73b439754a8",
-  "src/components/site/price/price-cards.css": "2fc52082008d26995c9e0aaa5920fdaf00aa32f75fcba2f640074a6930fb5046",
-  "src/components/site/world/AlpineWorld.tsx": "0a41c50e1e03ad27185b37b93b01c2d5131a97e85c2c4e2d74cf5659c63ce543",
-  "src/components/site/world/SignedLineCheck.tsx": "8ffa3c92709737f286c9e4bff45e9e808a3d60458ffd0ccb7ca8dcfa39364f83",
-  "src/components/site/world/VisitorClock.tsx": "d81f783bbf65acff6541fb4b5a09952cd7169f457d1978406c5c5951cc2d3123",
-  "src/components/site/world/new-year.ts": "c7cece1b001ab2132a98ad53042a137cc8012348395d85409ce42172ba0fd622",
-  "src/components/site/world/road-sprites.ts": "b707164da2c1a5a7fa152270a5f6225d4397a7bb2fc7ed7e59a0eb6d145a0254",
-  "src/components/site/world/scenes.ts": "41ce561356e3dee1428b6328578b0867eac7aa2baf6b6cfdd1a475553dce76f6",
-  "src/components/site/world/world-engine.ts": "8eaa1af47a1a788117a79c5bfb16732f534116a1fd426e59541d96b029572d56",
-  "src/components/site/world/world-pictures.ts": "0caaa2ced380371e5f75966069be6d487ffd1826abdabdce3d46c29db5168b05",
-  "src/components/site/world/world.css": "aafcbed6599587f1aefdada5dcb185dfd1c4fa78cc42b4091f7eca025725a275",
-  "src/lib/card-tilt.ts": "ca25e6b5ae2f3e8399c5d3821617cb7eec990c7ab3eac1c18bd6c0464586b829",
-  "src/lib/landing-world.test.ts": "b498d6d3242e4299ea4b4f8b62cdd69894fb9ffa204b40a921f263f6033e9435",
-  "src/lib/plan-moat.ts": "071051a2297aaba5cc42ca3f358b1bfafda9b238d79a30c0ccc1bd32416a8e43",
-  "src/lib/signed-line.ts": "0ed1d46cb996aefd599a93f2e4dce0d39e0f4a143844a2342f4515befbaebb38",
-  "src/routes/about.tsx": "d27ce93fcba176d6cabb3aa30f146638cb4290abdbc40b45ad489e88a99a50d4",
-  "src/routes/index.tsx": "cd119b6747ee4a30d4f23ed6b9867135982b844bee294e103bb8592d6894000d",
-  "src/routes/migration.tsx": "bc7bb741c3c70dc669edc0cf2ee760c5e782179bef6a08d1799582cd609225fa",
-  "src/routes/ownership.tsx": "099175e3999e2b0d88275bb0c02b20216c369af508c9f62c81380397e11e1052",
-  "src/routes/plans.tsx": "2d80511ff9aff78415138a1412d4e456b776361753dc09871a0b1fea5367b40a",
-  "src/routes/security.tsx": "50881c19eff2471d20b17e5b3058c52b78b55d95f0a5c06ac116c627d85fda9e"
+  "docs/cursor-work/server/card-changes.ts": "b510b7d3b90d5c981cc970b86a52b3458676dff5a751b65df571e5b5a17f7a36",
+  "docs/cursor-work/server/rules-gate.py": "b0bd26b6cc97356186ca54b0282d7aaed0ee1b59fddeab6fad2ac68ddaac483d",
+  "server/rust/analytics_glue.rs": "684f69c93a5295c5c64b38a9987b54cf90666e889f4fb52ec6f90bc3ba512c17",
+  "src/components/app/ComposeOverlay.tsx": "0a25d06995701d6b15a317578b63a091d2b3af89b9fcdbe3e88a127e7a2143b4",
+  "src/components/app/CrossPlatformBar.tsx": "df7fe7b675626a16cc0affac894434abd674b5e7cbd71dcf7647e55c795480e4",
+  "src/components/app/safety/SafetyPanels.tsx": "4aec43004365fbb91e7eb52ebafa16ed87cdab996a0427ad2f13ce00168aa006",
+  "src/components/app/tools/crm-follow.tsx": "11db8c9825f613c2749d1828a9fc5f9b7c01c9f47bff449885db1c04eb605cab",
+  "src/components/app/tools/crm-money.tsx": "f18345568c498a03c64f69c13e92236098f65e557e6fe43e3ed4979b3d09983e",
+  "src/components/site/world/weather.ts": "b55e25503aae890d730a57e80bcce82e313ddc85372baf2c927a77885ab4da86",
+  "src/components/site/world/world-engine.ts": "c39d25041174fb744349696c4ef77adf34ba211a8798873b59612bd98f2a1534",
+  "src/lib/handoff.ts": "43428c536c13d60f951239e6743447d97cffecd8b2f958e20f6782057b2f85ca",
+  "src/lib/kernel/boot.ts": "7f53534229c94f4a7973ca7b7cb96ac91f1296ecfd5111c218988c20315551a6",
+  "src/lib/landing-world.test.ts": "6fc97b1be4d39bd601c71051cecae0576ac02cce33e8021cbf0f888a59cd2f7b",
+  "src/lib/live-stress.test.ts": "a50448339dde251e64561759e8fcba5c409c2889da6d1ac587064b1f4a5d1468",
+  "src/lib/plans-crm-matrix.test.ts": "b1e68b4ee653350ae4a7935eabed037113eefb16822398b68ec145e936c66d97",
+  "src/lib/tool-doors.ts": "e9d08168c627ebd1e2cad32433766920c3654038e1bf5c580ba2cbc1b617ca95",
+  "src/routes/app.crm.setup.tsx": "eb8e6e7464896fc01fdaa4a922e58ed9cafc3eb0b6f2996974ca50346bffec9f",
+  "src/routes/app.devices.tsx": "f88a571a4b0a6cffbfe8fd5486703389e584392882f141840bfcfc1d3936501a",
+  "src/routes/app.work.tsx": "ca60d54e25ba35a49ed29652c3df710a7219b07dd27656e64dce6f8038572fbd",
+  "src/routes/plans.tsx": "7956ebdab6fd8ad38893a56c3d0b1ab7cefea72ef51b38e3e9cb5334a06e409a"
  }
 }

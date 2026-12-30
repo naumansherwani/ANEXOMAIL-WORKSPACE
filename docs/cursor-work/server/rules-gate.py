@@ -1815,6 +1815,16 @@ if -1 in _mo or _mo != sorted(_mo):
     fail("LANDING LIVE", "the menu order is About, Workspace, Security, Ownership, Pricing (his 31 Dec 00:19 word)")
 if re.search(r"signMessage|ed25519.{0,40}sign|generateKey", _ll["src/lib/signed-line.ts"]):
     fail("LANDING LIVE", "the signed line must be a real answer of the engine; the page never signs for itself")
+# his 31 Dec 2026 04:15 and 04:23 words "GATES KO BATAO YEH EK EK LINE AS IT IS": the living valley and his two messages stay
+_lv = open("docs/claude/LANDING-LIVING-ALPINE-LAW-31DEC.md", errors="ignore").read() if os.path.exists("docs/claude/LANDING-LIVING-ALPINE-LAW-31DEC.md") else ""
+_lh = hashlib.sha256(_lv[_lv.find("## MESSAGE 1"):].encode()).hexdigest() if "## MESSAGE 1" in _lv else ""
+if _lh != "21d9df2a28cc50257e4a8a7ae2e3aa34df9a3836df2a5c6f0a2adf6d75063928":
+    fail("LANDING LIVE", "docs/claude/LANDING-LIVING-ALPINE-LAW-31DEC.md: his two messages changed or are gone")
+for _p, _ws in (("src/components/site/world/weather.ts", ("clear: 30, come: 10, stay: 15, go: 15", '"mist", "cloud", "beams"')), ("src/components/site/world/world-engine.ts", ("weatherAmount(T - T0)", "max(step(.9,nt),N)", "sin(T*1.0472)", "float sz="))):
+    _x = open(_p, encoding="utf-8").read() if os.path.exists(_p) else ""
+    for _w in _ws:
+        if _w not in _x:
+            fail("LANDING LIVE", f"{_p} lost a line of the living valley: {_w}")
 # AWAM REMAINING 29DEC (his 29 Dec 2026 14:36 word): what is left after the commits stays written, line by line
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):

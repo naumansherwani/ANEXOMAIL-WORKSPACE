@@ -1,4 +1,131 @@
 {
  "how": "One entry per line seen working on the live site by Claude in Chrome or shown by his own paste. line = the exact card line or matrix label.",
- "proofs": []
+ "proofs": [
+  {
+   "line": "Sales pipelines and stages",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/setup",
+   "what": "The Max test company saved a second pipeline with its own stages; the page counts it and sets no limit."
+  },
+  {
+   "line": "Every email becomes a trackable lead",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/leads",
+   "what": "A real mail of the inbox was made into a lead; the lead stands in the list with its owner."
+  },
+  {
+   "line": "Every email, call note, invoice and case of a customer on one timeline",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/timeline",
+   "what": "Mails, note, call, quote, invoice, case and deal were read back on client timelines."
+  },
+  {
+   "line": "If this, then that: your own rules",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/rules",
+   "what": "A saved rule ran by itself when a deal changed its stage and the task it made stood on the Work page."
+  },
+  {
+   "line": "Quote and proposal builder",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/quotes",
+   "what": "A quote with a line and tax was built, mailed and opened by the receiver on its own page."
+  },
+  {
+   "line": "Customer signs the quote with a click",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/quotes",
+   "what": "The receiver signed the quote on the client page and the quote turned to signed with name and time."
+  },
+  {
+   "line": "Invoices and payments on the customer record",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/invoices",
+   "what": "An invoice was made and mailed, a payment was written down, and it turned to paid with nothing left."
+  },
+  {
+   "line": "Customer portal: quotes, invoices, cases, documents",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/client-page",
+   "what": "The client page showed the quote, the invoice, a document and a question that became a case."
+  },
+  {
+   "line": "Your own logo on the portal and quotes",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/client-page",
+   "what": "A picture was saved as the logo and stood on the client page above the quote, with the company name."
+  },
+  {
+   "line": "Build your own reports",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/own-reports",
+   "what": "A report of the company's own choice was run, showed its numbers and was saved."
+  },
+  {
+   "line": "Lead scoring by your own rules",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/limits",
+   "what": "Points were saved for a rule and the leads were worked out again; one lead stands at 25."
+  },
+  {
+   "line": "New leads shared out in turn",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/crm/tool/teams",
+   "what": "A lead and a deal were given to the next person of a team by one press."
+  },
+  {
+   "line": "Time Machine and dual-signed export receipts",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/calendar",
+   "what": "A meeting showed its history, its three record lines verified and the signed receipt was accepted."
+  },
+  {
+   "line": "Audit record export",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 04:28 PKT",
+   "page": "https://anexomail.com/app/org/audit",
+   "what": "The company audit record was exported as a file after an action and the file held its lines."
+  }
+ ]
 }
