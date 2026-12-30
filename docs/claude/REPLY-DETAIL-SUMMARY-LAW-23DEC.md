@@ -152,3 +152,9 @@ and ends with MATCH: ALL SAME or how many parts differ. A reply with nothing to 
 ## THE DEMO LINK IS ALWAYS GIVEN (his 29 Dec 2026 06:30 word, STANDING)
 His words: "DEMO KA LINK DAINA QANOON HAI HAMESHA DO". Every reply about a demo carries its link. The package table (src/lib/plans.ts) is the source of truth: "TABLE SOURCE OF TRUTH HAI YEH LAW GATES KO DO".
 Links now: Business https://claude.ai/artifact/CxLKn6Rq3nxbvSkcCESAsH#business, Business Pro https://claude.ai/artifact/CxLKn6Rq3nxbvSkcCESAsH#pro, Business Premium https://claude.ai/artifact/3keSJ9uF76p8jdekUePi7L, Business Max https://claude.ai/artifact/CpFxDZtdhRRBfWwjQeYZtv#max, Business Max V5 with the world (waits for his yes) https://claude.ai/artifact/5EH5KFHjeBvP5tq1RkXp6i
+
+## A DISCUSSION REPLY CARRIES THE BLUEPRINT TOO (his 30 Dec 2026 09:56 word, in anger, STANDING)
+His words: "MAINAY BOLA THA EK EK LINE READ KER KE SIRF JAWAB DAINA HAI BAKI KOI KAAM YA CODES NAHI LIKHNA HAI MERE BLUEPRINTS DETAIL MAIN SUMMARY KUCH NHAI AYA HAI YEH GATES NE KAISE ALLOW KIYA HAI TUJHE".
+- When he asks for a discussion, Claude answers and gives advice and writes no code; only the records are brought up to date.
+- That reply carries the same full tables as a reply after a commit: P SERIES BLUEPRINT (six columns), the package table under "WebTransport primary, HTTP/3 fallback", and the implementation order (No., Kaam, Haalat).
+- Cause of the miss: the gate reads files at a commit, it never sees the words of a chat reply.

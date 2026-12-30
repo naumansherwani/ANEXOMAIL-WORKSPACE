@@ -5,7 +5,7 @@ A line leaves this list only with its proof. Nothing here is called done.
 
 | No. | What | State | Needs |
 |---|---|---|---|
-| REM-1 | Install: SQL E290, E291, E292, awam WEB, Hub WEB, the repo = server match line | DONE 30 Dec 2026: awam WEB and Hub WEB by his pastes, SQL E290, E291, E292 by his photos, live Chrome look | the server SQL line ran beside it on his word; its last lines and the match line are still to be seen |
+| REM-1 | Install: SQL E290, E291, E292, awam WEB, Hub WEB, the repo = server match line | DONE 30 Dec 2026: awam WEB and Hub WEB by his pastes, SQL E290, E291, E292 by his photos, live Chrome look | the server SQL line ended 30 Dec 09:53 PKT with DONE sab theek, 57 CHECK rows OK (23, 18, 16); only the repo = server match line is still to be seen |
 | REM-2 | SA-7 the staff side of Support access in the Resolution Hub (demo approved) | not in code | Claude, its own Hub commit |
 | REM-3 | SA-11 to SA-13 and SA-15 (see before yes, second yes, more time, auditor receipts) | not in code | Claude |
 | REM-4 | SA-14 mail body sealed at rest | not in code | discuss with him first |
