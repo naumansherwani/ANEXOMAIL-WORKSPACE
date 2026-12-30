@@ -63,33 +63,38 @@ for n in "$@"; do
       alt=""; [ -z "$(head -n1 "$T")" ] && alt="$(tail -n +2 "$T" | sha256sum | cut -c1-16)"   # pehli khali line Rule 42 ne jodi — purani sha bhi pehchano
       if [ "${FORCE:-0}" != 1 ] && { grep -q "^$n	$sha	" "$LEDGER" || { [ -n "$alt" ] && grep -q "^$n	$alt	" "$LEDGER"; }; }; then echo "== $n: pehle se chali hui (sha $sha) — skip (FORCE=1 se dobara)"; continue; fi
       echo "== $n chal rahi hai (sha $sha)"
-      out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
-      # 24 Dec 2026: "tuple concurrently updated" is a passing race on a catalog row (another session touched the same grant or function
-      # at that moment), never a fault of the SQL; every E-file is idempotent by law, so the SAME file runs once more after a short wait.
-      for try in 2 3; do
-        if [ $prc -ne 0 ] && echo "$out" | grep -qE 'tuple concurrently updated|deadlock detected|lock timeout'; then
-          echo "   (catalog race or deadlock with a live session -- same file once more, try $try)"; sleep 3
-          out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
-        fi
-      done
-      # 30 Dec 2026 (his word: ROOT SE FIX): when another run (the Supabase editor, or an earlier server line) is still working, this line
-      # no longer stops with an error. It WAITS for that run to finish and then runs the same file by itself (every E-file is idempotent),
-      # at most 40 minutes, and says so every minute on the terminal even behind "| tail".
-      waited=0
-      # 30 Dec 2026 05:0x (his paste: "SSL error: unexpected eof" while waiting): a connection the pooler refused or cut is waited out the same way;
-      # an SQL error is never taken for that (it starts with "psql:<file>:" and names ERROR).
-      NOCONN='connection to server .*failed|server closed the connection unexpectedly|SSL SYSCALL error|connection to the server was lost'
-      while [ $prc -ne 0 ] && echo "$out" | grep -qE "an earlier SQL run is still|$NOCONN" && [ $waited -lt 2400 ]; do
-        if echo "$out" | grep -q 'an earlier SQL run is still'; then why="another SQL run is still working ($(echo "$out" | grep -o 'session [0-9]*, [a-z ]*, [0-9]* minutes' | head -1))"; else why="the database connection dropped"; fi
-        msg="   ($n waits: $why. Do nothing; it starts by itself. Waited ${waited}s)"
-        if [ $((waited % 60)) -eq 0 ]; then echo "$msg"; { echo "$msg" >/dev/tty; } 2>/dev/null || true; fi
-        sleep 20; waited=$((waited+20))
-        out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
+      # 30 Dec 2026 06:1x (his paste: one run "active, 25 minutes" and nothing on the screen): a resumable E-file runs in SHORT PARTS. Each part is
+      # its own transaction, so finished steps stay, a cut connection loses one part only, and every part prints how far it is.
+      budget="${SQL_PART_MS:-45000}"; last=""
+      grep -q 'sql_install_steps' "$T" && RESUME=1 || RESUME=0
+      runfile(){ if [ "$RESUME" = 1 ]; then psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -c "set anexo.sql_budget_ms = '$budget'" -f "$T" 2>&1; else psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1; fi; }
+      out="$(runfile)"; prc=$?
+      while :; do
+        waited=0; NOCONN='connection to server .*failed|server closed the connection unexpectedly|SSL SYSCALL error|connection to the server was lost'
         for try in 2 3; do
-          if [ $prc -ne 0 ] && echo "$out" | grep -qE 'tuple concurrently updated|deadlock detected|lock timeout'; then sleep 3; out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?; fi
+          if [ $prc -ne 0 ] && echo "$out" | grep -qE 'tuple concurrently updated|deadlock detected|lock timeout'; then
+            echo "   (catalog race or deadlock with a live session -- same file once more, try $try)"; sleep 3; out="$(runfile)"; prc=$?
+          fi
         done
+        # another run is still working, or the pooler refused or cut the connection: wait and run the same file again (idempotent),
+        # at most 40 minutes; an SQL error is never taken for that
+        while [ $prc -ne 0 ] && echo "$out" | grep -qE "an earlier SQL run is still|$NOCONN" && [ $waited -lt 2400 ]; do
+          if echo "$out" | grep -q 'an earlier SQL run is still'; then why="another SQL run is still working ($(echo "$out" | grep -o 'session [0-9]*, [a-z ]*, [0-9]* minutes' | head -1))"; else why="the database connection dropped"; fi
+          msg="   ($n waits: $why. Do nothing; it starts by itself. Waited ${waited}s)"
+          if [ $((waited % 60)) -eq 0 ]; then echo "$msg"; { echo "$msg" >/dev/tty; } 2>/dev/null || true; fi
+          sleep 20; waited=$((waited+20)); out="$(runfile)"; prc=$?
+        done
+        [ $waited -gt 0 ] && [ $prc -eq 0 ] && echo "   ($n: ran after waiting ${waited}s)"
+        [ $prc -eq 0 ] && echo "$out" | grep -q 'NOT FINISHED YET' || break
+        at="$(echo "$out" | grep -o 'step [0-9]* of [0-9]*' | tail -1)"
+        msg="   ($n: $at done, going on. $(date +%H:%M:%S))"
+        echo "$msg"; { echo "$msg" >/dev/tty; } 2>/dev/null || true
+        # a part that moved no step needs more time, not the same again
+        if [ "$at" = "$last" ]; then budget=$((budget*2)); [ $budget -gt 1800000 ] && { out="$out
+ERROR:  $n did not move past $at"; prc=1; break; }; fi
+        last="$at"
+        out="$(runfile)"; prc=$?
       done
-      [ $waited -gt 0 ] && [ $prc -eq 0 ] && echo "   ($n: ran after waiting ${waited}s)"
       echo "$out" | grep -v '^NOTICE\|^psql:.*NOTICE' | tail -12
       if [ $prc -ne 0 ]; then
         # 28 Dec 2026: the real cause sat above the last 12 lines (a long CONTEXT) and was cut off; it is now repeated at the very end,
