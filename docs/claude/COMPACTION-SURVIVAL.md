@@ -3,7 +3,7 @@
 > **AFTER THIS FILE, READ docs/claude/Q-MASTER-PLAN-15NOV.md (the Q series, its advance technology and code, the world-class SQL standard, Admin > Mail Desk) AND CONTINUE FROM ITS 'NEXT ACTION'.**
 
 ## 1. WHO AND HOW
-Founder Nauman Sherwani. Roman Urdu, short, "Nauman bhai", often angry, London seminar in January so finishing phases is the priority. Every reply ends with the Rule-70 table (Code | Technology | Phase) and a line "Abhi code mein NAHI: ...". I commit and push myself after every step (rec.sh), never ask "commit kero?".
+Founder Nauman Sherwani. Roman Urdu, short, "Nauman bhai", often angry; finishing phases is the priority. Every reply ends with the Rule-70 table (Code | Technology | Phase) and a line "Abhi code mein NAHI: ...". I commit and push myself after every step (rec.sh), never ask "commit kero?".
 
 ## 2. THE TECHNOLOGY (never older, a listed item missing from code = OPEN GAP, never green)
 Rust WASM kernel (one kernel), Rust + Tokio + Axum, HTTP/3 ONLY on the founder host (quinn + h3, UDP 443, WebTransport /wt/rpc + /wt/live, no H2, no H1, no SSE, no WebSocket), X25519MLKEM768, AES-256-GCM only, ML-DSA hybrid, OpenPGP PQC (RFC 9980) where listed, React 19 + TS + TanStack + Vite 8 + Tailwind 4 + Radix/shadcn + Framer + GSAP + Three.js WebGPU, PostgreSQL with RLS, Hetzner Storage Box, ClamAV. No Bun/Node in the website or any server runtime (my sandbox tools are fine). No third-party vendor ever (allowed: Caddy, Namecheap by his hands, Hetzner, his own Rust). Full text: CLAUDE.md line 18 block.

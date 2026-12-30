@@ -681,6 +681,7 @@ ec2a37c4ee6149e99920b0afd0533af615de227b0a881c3e81d50a5f76095782  awam/src/lib/c
 86d32b104ae6bd583bea590a30de63d24cf388f8c8ea1de85343db98c2a82824  awam/src/lib/calendar-subs.ts
 0562ce86f6ed21b5ca4de3dd236cf8d5f313aaebd61698360eb69a42fb8a4c2f  awam/src/lib/calendar.ts
 90b206e28e9fca9e98c955f3395db10a45dd88fb038973a9063f83d71ed926ba  awam/src/lib/calprefs.ts
+f3e7f3cac24a32b405ea0bc4fe94784d12cb60cf6774337927c63852df2c71c3  awam/src/lib/card-live-law.test.ts
 7a8cc21748624d687f67fb845db7cce34c15af649bc892bbdad4c6b2d0e7b3d3  awam/src/lib/card-tilt.test.ts
 e7b9929a5ba78d2b277033e36005ca5fa9cde0e8a0eeca054e912ffa58a4dcc1  awam/src/lib/card-tilt.ts
 7e2068c8a6b2b5b0062068d3e45a53402624b0e8caec4d16f3699f4fe2598c0d  awam/src/lib/chat-atmosphere.ts

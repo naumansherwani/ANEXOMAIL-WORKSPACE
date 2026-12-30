@@ -54,12 +54,49 @@ fn tls() -> Result<tokio_postgres_rustls::MakeRustlsConnect, String> {
     Ok(tokio_postgres_rustls::MakeRustlsConnect::new(cfg))
 }
 
+/// A password the database refused is never sent again until the root file changes (or six hours pass). The managed database shuts out a server
+/// address for 30 minutes after two wrong passwords in a row ("Connection refused"), so an engine that kept knocking with an old password kept
+/// its own door closed for ever (found on 30 Dec 2026 on the live server). A road that is only down for a moment is tried again as before.
+static REFUSED: std::sync::Mutex<Option<([u8; 32], u64)>> = std::sync::Mutex::new(None);
+const REFUSED_REST_SECS: u64 = 6 * 3600;
+
+fn login_refused(sqlstate: &str) -> bool {
+    matches!(sqlstate, "28P01" | "28000")
+}
+fn may_knock(refused: Option<([u8; 32], u64)>, mark: &[u8; 32], now: u64) -> bool {
+    match refused {
+        Some((m, at)) => &m != mark || now.saturating_sub(at) >= REFUSED_REST_SECS,
+        None => true,
+    }
+}
+fn mark_of(url: &str) -> [u8; 32] {
+    let d = ring::digest::digest(&ring::digest::SHA256, url.as_bytes());
+    let mut m = [0u8; 32];
+    m.copy_from_slice(d.as_ref());
+    m
+}
+fn now_secs() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
 async fn connect() -> Result<tokio_postgres::Client, String> {
-    let mut cfg: tokio_postgres::Config = setting("ATTACH_VAULT_DB_URL").parse().map_err(|_| "the direct road address is not readable".to_string())?;
+    let url = setting("ATTACH_VAULT_DB_URL");
+    let mark = mark_of(&url);
+    // a broken lock keeps the brake: the value inside is still read
+    if !may_knock(*REFUSED.lock().unwrap_or_else(|p| p.into_inner()), &mark, now_secs()) {
+        return Err("the database refused this login; waiting for a new one, no further try".into());
+    }
+    let mut cfg: tokio_postgres::Config = url.parse().map_err(|_| "the direct road address is not readable".to_string())?;
     cfg.ssl_mode(tokio_postgres::config::SslMode::Require);
     cfg.connect_timeout(Duration::from_secs(10));
     cfg.application_name("anexomail-attvault");
-    let (client, conn) = cfg.connect(tls()?).await.map_err(|e| format!("the direct road did not open ({})", cause(&e)))?;
+    let (client, conn) = cfg.connect(tls()?).await.map_err(|e| {
+        if e.code().map(|c| login_refused(c.code())).unwrap_or(false) {
+            *REFUSED.lock().unwrap_or_else(|p| p.into_inner()) = Some((mark, now_secs()));
+        }
+        format!("the direct road did not open ({})", cause(&e))
+    })?;
+    *REFUSED.lock().unwrap_or_else(|p| p.into_inner()) = None;
     tokio::spawn(async move {
         if conn.await.is_err() {
             eprintln!("[attvault] the direct database road closed; it opens again on the next call");
@@ -128,6 +165,17 @@ pub async fn call(door: &str, args: &Value) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_refused_password_is_never_sent_twice_but_a_new_one_goes_at_once() {
+        let (old, new) = (mark_of("postgres://a:old@h/db"), mark_of("postgres://a:new@h/db"));
+        assert!(may_knock(None, &old, 100));
+        assert!(!may_knock(Some((old, 100)), &old, 101));
+        assert!(!may_knock(Some((old, 100)), &old, 100 + REFUSED_REST_SECS - 1));
+        assert!(may_knock(Some((old, 100)), &old, 100 + REFUSED_REST_SECS));
+        assert!(may_knock(Some((old, 100)), &new, 101));
+        assert!(login_refused("28P01") && login_refused("28000") && !login_refused("57P03") && !login_refused("53300"));
+    }
 
     #[test]
     fn values_are_sent_as_text_and_null_stays_null() {

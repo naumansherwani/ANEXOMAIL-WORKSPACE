@@ -141,6 +141,7 @@ docs/cursor-work/server/calendar-invite-check.sh
 docs/cursor-work/server/calendar-status.sh
 docs/cursor-work/server/carbon-copy.py
 docs/cursor-work/server/card-changes.ts
+docs/cursor-work/server/card-live-law.ts
 docs/cursor-work/server/cargo_fast_profile.py
 docs/cursor-work/server/cargo_migration_deps.py
 docs/cursor-work/server/cert-chain-look.sh
@@ -1879,6 +1880,7 @@ src/lib/calendar-subs.test.ts
 src/lib/calendar-subs.ts
 src/lib/calendar.ts
 src/lib/calprefs.ts
+src/lib/card-live-law.test.ts
 src/lib/card-tilt.test.ts
 src/lib/card-tilt.ts
 src/lib/chat-atmosphere.ts

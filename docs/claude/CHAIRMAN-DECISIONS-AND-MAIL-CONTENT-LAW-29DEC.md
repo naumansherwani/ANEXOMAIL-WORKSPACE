@@ -126,3 +126,6 @@ While he is still giving his answers, no code is written: "TU SIRF MERE JAWAB GA
 
 ## HIS DECISION, 30 Dec 2026 13:20 PKT (the price cards)
 "MUJHE SAAF SUTHRA PRICE CARD CHAIYE HAIN ANEXOHAT KE FEATURES REPO MAIN LIKHE HAIN WAHAN YEH LIKHO PRICE CARDS PE SE HATAO". ANEXOChat stands on no price card and in no price table row until P11; its full list is in docs/claude/ANEXOCHAT-STANDALONE-PACKAGES-PLAN-13DEC.md. For the rest of the price page he asked for advice; nothing of it is decided or in code until his yes (docs/claude/PRICE-PAGE-ADVICE-30DEC.md).
+
+## HIS DECISION, 30 Dec 2026 20:11 PKT (cards, matrix, core rules, last code; word for word in docs/claude/CARD-LIVE-AND-CORE-RULES-LAW-30DEC.md)
+"USI WAQAT ADD HOGA PACKAGE CARD PE LEKIN HER FEATURE ADD KER KE CLUSTER YANI BAHARA HUWA NAHI DEKHNA HAI SIRF WOH JO MOAT LAGAY GAY". "COMING SOON WALAY SAB BANAY GAY UN KO LIVE WORKING WIRE KERNA QANOON HAI". A card takes a feature only when it is seen working live and sets us apart; the matrix takes every working feature; every Coming soon is built and seen live. The gate decides by the core rules of docs/claude/CORE-RULES.json.

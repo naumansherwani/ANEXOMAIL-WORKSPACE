@@ -1704,11 +1704,48 @@ try:
             fail("CARD CHANGES 30DEC", "%s does not carry %d changed card line(s): %s" % (_f33, len(_lost), "; ".join(_lost[:3])))
 except Exception as _e:
     fail("CARD CHANGES 30DEC", f"the card change check could not run: {_e}")
+# CARD LIVE LAW, CORE RULES, LAST CODE POINT (his 30 Dec 2026 20:11 words, docs/claude/CARD-LIVE-AND-CORE-RULES-LAW-30DEC.md)
+_lw20 = open("docs/claude/CARD-LIVE-AND-CORE-RULES-LAW-30DEC.md", encoding="utf-8").read() if os.path.exists("docs/claude/CARD-LIVE-AND-CORE-RULES-LAW-30DEC.md") else ""
+if _h33.sha256(_lw20.split("---BEGIN HIS MESSAGE---\n", 1)[-1].split("\n---END HIS MESSAGE---", 1)[0].encode()).hexdigest() != "0218f4f3d101c5f5d4eefefbd22d1468be488bcc22ea021a6e09e4c4638b7d58":
+    fail("CARD LIVE LAW", "docs/claude/CARD-LIVE-AND-CORE-RULES-LAW-30DEC.md is missing or one letter of his 20:11 message was changed")
+try:
+    _cl20 = subprocess.run(["bun", "docs/cursor-work/server/card-live-law.ts"], capture_output=True, text=True, timeout=60)
+    if _cl20.returncode != 0:
+        for _l in (_cl20.stdout.strip() or _cl20.stderr[-300:]).splitlines()[:6]:
+            fail("CARD LIVE LAW", _l)
+    else:
+        print("== " + _cl20.stdout.strip())
+except Exception as _e:
+    fail("CARD LIVE LAW", f"the check could not run: {_e}")
+if _h33.sha256(open("docs/claude/state/CARD-LIVE-BASE.json", "rb").read()).hexdigest() != "7a0cee820d55a6aa7f1ec81f0d9259269e3377a3ea2af4b81bb109eb1e610748":
+    fail("CARD LIVE LAW", "docs/claude/state/CARD-LIVE-BASE.json changed; it is the cards and the matrix of 30 Dec 2026 and never moves")
+try:
+    _cr20 = json.load(open("docs/claude/CORE-RULES.json"))["rules"]
+    _me20 = open(__file__, errors="ignore").read()
+    if [_r["id"] for _r in _cr20][:15] != ["C%d" % _i for _i in range(1, 16)]:
+        fail("CORE RULES", "one of the core rules C1 to C15 left docs/claude/CORE-RULES.json")
+    for _r in _cr20:
+        _gone = [_g for _g in _r["gates"] if 'fail("' + _g + '"' not in _me20]
+        if _gone or not _r["gates"]:
+            fail("CORE RULES", _r["id"] + " (" + _r["rule"] + ") lost the check that holds it: " + ", ".join(_gone))
+except Exception as _e:
+    fail("CORE RULES", f"docs/claude/CORE-RULES.json can not be read: {_e}")
+_lcp = "docs/claude/state/LAST-CODE.md"
+_lct = open(_lcp, errors="ignore").read() if os.path.exists(_lcp) else ""
+for _k in ("LAST CODE:", "NEXT CODE:", "WAITS FOR HIM:"):
+    if not re.search(r"(?m)^" + _k + r" \S.{20,}", _lct):
+        fail("LAST CODE POINT", _lcp + " has no full line " + _k)
+_lcm = re.search(r"(?m)^LAST CODE: .*", _lct)
+_lcf = re.findall(r"`([^`]+)`", _lcm.group(0)) if _lcm else []
+if not _lcf or any(not os.path.exists(_f) for _f in _lcf):
+    fail("LAST CODE POINT", "the LAST CODE line must name real files in backquotes")
+if any(re.search(r"\.(rs|sql|ts|tsx|css|sh|py)$", _f) and not _f.startswith("lovable-gold/") for _f in staged) and _lcp not in staged:
+    fail("LAST CODE POINT", "code changed but " + _lcp + " (last code, next code) is not in this commit, so a new session would not know where to go on")
 # AWAM REMAINING 29DEC (his 29 Dec 2026 14:36 word): what is left after the commits stays written, line by line
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):
     fail("AWAM REMAINING 29DEC", "docs/claude/AWAM-REMAINING-29DEC.md lost his words or one of the lines REM-1..REM-14")
-_forever = ["CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

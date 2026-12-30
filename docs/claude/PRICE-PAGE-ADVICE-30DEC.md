@@ -12,3 +12,5 @@ He sent four points and asked for advice: too many Coming soon, two pipeline row
 
 Facts read for PP-5 (UK pages): Google Workspace £5.90, £11.80, £18.40 per user; eSignature, mail merge and booking pages from Standard. Microsoft 365 Business £4.20 to £24.60 per user, at most 300 users. 60 users: Google £354 to £1,104, Microsoft £252 to £1,476.
 False or unproven in the text he pasted, never to be written: Google has no e-sign; Google and Microsoft have no post-quantum connection; Google and Microsoft track opens; Anexomail Business has e-sign (it starts at Business Pro).
+
+30 Dec 2026 20:1x PKT, his 20:11 word (docs/claude/CARD-LIVE-AND-CORE-RULES-LAW-30DEC.md): PP-1 is decided: every Coming soon is built, wired and seen live, then it says Included. PP-3 is decided in its aim: a card carries only what sets us apart and is never crowded; its look is shown to him as a demo first. PP-2, PP-4 and PP-5 stay advice until his yes.

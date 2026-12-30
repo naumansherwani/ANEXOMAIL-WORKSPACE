@@ -1,0 +1,122 @@
+{
+ "his_words": "WOH KAUN SE RULES IMPORTANT HAIN TUM DECIDE KERO AUR WOH GATES KO DAI DO",
+ "rules": [
+  {
+   "id": "C1",
+   "rule": "The footer is the promise to the awam: every footer line is in code; the road is WebTransport primary, HTTP/3 fallback",
+   "gates": [
+    "FOOTER TRUTH",
+    "WEBTRANSPORT FIRST",
+    "TRANSPORT ROAD LAW"
+   ]
+  },
+  {
+   "id": "C2",
+   "rule": "What a mail says is never opened on our server",
+   "gates": [
+    "CHAIRMAN DECISIONS"
+   ]
+  },
+  {
+   "id": "C3",
+   "rule": "Awam, founder and Hub code are never mixed; the technology is one",
+   "gates": [
+    "AWAM NO-MIX",
+    "ONE TECHNOLOGY THREE SIDES"
+   ]
+  },
+  {
+   "id": "C4",
+   "rule": "No mock data, no invented number, on any screen",
+   "gates": [
+    "69 NO MOCK"
+   ]
+  },
+  {
+   "id": "C5",
+   "rule": "A loophole is fixed at the root in the same step",
+   "gates": [
+    "LOOPHOLE ZERO"
+   ]
+  },
+  {
+   "id": "C6",
+   "rule": "A new feature is a checklist line found in real code; new code has its test",
+   "gates": [
+    "CHECKLIST IN CODE",
+    "NO TEST NO COMMIT"
+   ]
+  },
+  {
+   "id": "C7",
+   "rule": "SQL at the world's advanced level, a plain file, run twice before he runs it",
+   "gates": [
+    "E-SERIES ADVANCE DEPTH",
+    "PLAIN SQL LAW",
+    "SQL SANDBOX TWICE"
+   ]
+  },
+  {
+   "id": "C8",
+   "rule": "The whole website is built before a commit that touches it",
+   "gates": [
+    "FULL SITE BUILD"
+   ]
+  },
+  {
+   "id": "C9",
+   "rule": "The order is kept: backend first, demos after",
+   "gates": [
+    "BACKEND FIRST LAW"
+   ]
+  },
+  {
+   "id": "C10",
+   "rule": "His decisions stay letter for letter, and what he deleted never comes back",
+   "gates": [
+    "HIS ANSWERS 30DEC",
+    "CARD CHANGES 30DEC"
+   ]
+  },
+  {
+   "id": "C11",
+   "rule": "Cards and matrix: only what was seen working live, only what sets us apart, never crowded",
+   "gates": [
+    "CARD LIVE LAW"
+   ]
+  },
+  {
+   "id": "C12",
+   "rule": "Frozen files and approved demos change only on his word",
+   "gates": [
+    "CORE FREEZE",
+    "HUB FREEZE",
+    "PACKAGE DEMO DECISIONS"
+   ]
+  },
+  {
+   "id": "C13",
+   "rule": "Banned vendors and WebSocket never come in",
+   "gates": [
+    "VENDOR BAN",
+    "WEBSOCKET BANNED"
+   ]
+  },
+  {
+   "id": "C14",
+   "rule": "Repo and server are the same after every install",
+   "gates": [
+    "SERVER REPO MATCH"
+   ]
+  },
+  {
+   "id": "C15",
+   "rule": "The rules are read and the point of the last code is written before a commit",
+   "gates": [
+    "RULES NOT READ",
+    "RESUME POINT",
+    "LAST CODE POINT"
+   ]
+  }
+ ]
+}

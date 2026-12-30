@@ -662,6 +662,7 @@ src/lib/calendar-subs.test.ts
 src/lib/calendar-subs.ts
 src/lib/calendar.ts
 src/lib/calprefs.ts
+src/lib/card-live-law.test.ts
 src/lib/card-tilt.test.ts
 src/lib/card-tilt.ts
 src/lib/chat-atmosphere.ts

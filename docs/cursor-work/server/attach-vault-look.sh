@@ -56,6 +56,7 @@ echo "   the engine's own key copy lines (last 8, any anexomail service):"
   for f in /root/.pm2/logs/anexomail-rust-error.log /root/.pm2/logs/anexomail-rust-out.log; do [ -r "$f" ] && tail -n 4000 "$f" | grep -F "[attvault]"; done; } | tail -8 | cut -c1-220 | sed 's/^/   /'
 echo "   does the mail server know the mailbox security@anexomail.com (read only):"
 for m in $(postconf -h virtual_mailbox_maps virtual_alias_maps transport_maps 2>/dev/null | tr ', ' '\n\n' | grep -E '^[a-z]+:' ); do printf '   %s -> %s\n' "$m" "$(postmap -q security@anexomail.com "$m" 2>/dev/null || echo 'not found')"; done
-echo "   the mail log about security@anexomail.com (last 5 lines, status only):"
-grep -h "security@anexomail.com" /var/log/mail.log /var/log/maillog 2>/dev/null | grep -E "NOQUEUE|status=" | sed -E 's/^.*(NOQUEUE: [a-z]+: RCPT from [^:]*: |status=)/\1/' | tail -5 | cut -c1-200 | sed 's/^/   /'
+echo "   the mail log about security@anexomail.com (last 8, with the time; a mail that waited and was then taken shows status=sent later):"
+grep -h "security@anexomail.com" /var/log/mail.log /var/log/maillog 2>/dev/null | grep -E "NOQUEUE|status=" | sed -E 's/^([A-Z][a-z]{2} +[0-9]+ [0-9:]{5}|[0-9-]{10}T[0-9:]{5}).*(NOQUEUE: [a-z]+: RCPT from [^:]*: |status=)/\1 \2/' | tail -8 | cut -c1-200 | sed 's/^/   /'
+echo "   mails still waiting for security@ in the mail server: $(postqueue -p 2>/dev/null | grep -c 'security@anexomail.com')"
 echo "== done (nothing changed)"

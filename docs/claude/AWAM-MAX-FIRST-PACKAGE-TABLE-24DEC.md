@@ -160,3 +160,5 @@ The matrix of rows 5 to 8 is data in public.mail_trust_packages273 (E273), chang
 Training sessions and quarterly review (Business Max): deleted by his 30 Dec 2026 12:11 word. The cards and the price table carry all of this since 30 Dec 12:2x; the database follows with SQL E293. ANEXOChat stands as one equal list on Business (500MB, 8 people), Business Pro (1.5GB, 40), Business Premium (4GB, 40) and Business Max (10GB, 40).
 
 30 Dec 2026 13:20 PKT, his word: ANEXOChat stands on no price card and in no price table row until P11; numbers per package kept in docs/claude/ANEXOCHAT-STANDALONE-PACKAGES-PLAN-13DEC.md.
+
+30 Dec 2026 20:1x PKT, his 20:11 word: a feature goes on a package card or into Feature Matrix by Plan only after it was seen working live in that package; a card takes only what sets us apart; every Coming soon is built and seen live. 27 matrix rows and 79 card lines still wait. Gate check CARD LIVE LAW.
