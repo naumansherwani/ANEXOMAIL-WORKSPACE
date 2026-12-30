@@ -8318,7 +8318,7 @@
    "id": "BL-29CC1-D5C-72",
    "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-17 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
    "file": "founder-web/src/desk/desk_case_detail_pure.ts",
-   "must": "checked \u00b7 mark ${c.proofDigest}",
+   "must": "checked · mark ${c.proofDigest}",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -14682,9 +14682,9 @@
   {
    "id": "BL-AWAM-BASE-55",
    "file": "src/lib/plans.ts",
-   "must": "Send files and videos up to 1.5GB in chat",
+   "must": "business_pro: [\"1.5GB\"",
    "status": "ok",
-   "why": "BASE-25: his table is the only truth (50 GB per seat on every plan: Business 60 x 50 = 3 TB, Business Pro 570 x 50 = 28.5 TB), so the Business Pro card no longer says 150GB per user."
+   "why": "BASE-25: his table is the only truth (50 GB per seat on every plan: Business 60 x 50 = 3 TB, Business Pro 570 x 50 = 28.5 TB), so the Business Pro card no longer says 150GB per user. Re-pointed 30 Dec 2026: the number now stands in the one ANEXOChat list (his 12:14 word)."
   },
   {
    "id": "BL-AWAM-BASE-56",
@@ -15165,7 +15165,7 @@
   {
    "id": "BL-AWAM-AUTH-114",
    "file": "src/routes/app.domains.tsx",
-   "must": "{t(\"Back \u2014 fix the domain\")}",
+   "must": "{t(\"Back — fix the domain\")}",
    "status": "ok",
    "why": "Back button on step 2 keeps the typed domain"
   },
@@ -15333,7 +15333,7 @@
   {
    "id": "BL-AWAM-BPS-13",
    "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-APPROVED-PRESERVE-16DEC.html",
-   "must": "{k:\"C\",n:\"C \u00b7 Graphite and indigo\"",
+   "must": "{k:\"C\",n:\"C · Graphite and indigo\"",
    "status": "ok",
    "why": "His 16 Dec 2026 04:16 PKT word: from the colour demo Pro = option B (Hub navy, clean blue line) LOCKED, Basic = option C (graphite and indigo) LOCKED; write the demo codes real for those packages; preserve the demo."
   },
@@ -18357,14 +18357,14 @@
   {
    "id": "BL-AWAMMOVEIN-M3-39",
    "file": "src/components/app/movein/MoveInM3Panel.tsx",
-   "must": "{save.isPending ? \"Saving\u2026\" : \"Save my details\"}",
+   "must": "{save.isPending ? \"Saving…\" : \"Save my details\"}",
    "status": "ok",
    "why": "M3: The page: Your details form with labels on every field and a 44 px Save button."
   },
   {
    "id": "BL-AWAMMOVEIN-M3-40",
    "file": "src/components/app/movein/MoveInM3Panel.tsx",
-   "must": "{reply.isPending ? \"Saving\u2026\" : \"Accept the plan\"}",
+   "must": "{reply.isPending ? \"Saving…\" : \"Accept the plan\"}",
    "status": "ok",
    "why": "M3: The page: Accept the plan."
   },
@@ -19610,16 +19610,16 @@
   {
    "id": "BL-AWAM-MMI-5",
    "file": "src/lib/plans.ts",
-   "must": "soonLine(\"ANEXOChat included \u2014 company chat for your whole team\"),",
+   "must": "  ].map(soonLine),",
    "status": "ok",
-   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word) Re-pointed 30 Dec 2026: every line of the one ANEXOChat list is a Coming soon line (his 12:14 word)."
   },
   {
    "id": "BL-AWAM-MMI-6",
    "file": "src/lib/plans.ts",
-   "must": "soonLine(\"ANEXOChat included \u2014 send files and videos up to 10GB in chat\"),",
+   "must": "...chatLines(\"business_max\"),",
    "status": "ok",
-   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word) Re-pointed 30 Dec 2026: Business Max carries the one ANEXOChat list (his 12:14 word)."
   },
   {
    "id": "BL-AWAM-MMI-7",
@@ -20716,14 +20716,14 @@
   {
    "id": "BL-AWAM-AUTH-168",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) \u00b7 Merkle logs (RFC 9162)\" },",
+   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)\" },",
    "status": "ok",
    "why": "his order 22 Dec 08:14: the footer says RFC 9162, as the code does (since his 25 Dec 2026 07:37 word it stands in the Cryptographic proofs line)"
   },
   {
    "id": "BL-AWAM-AUTH-169",
    "file": "src/components/site/AuthCinema.tsx",
-   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) \u00b7 Merkle logs (RFC 9162)\",",
+   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)\",",
    "status": "ok",
    "why": "his order 22 Dec 08:14: the sign-in panel says RFC 9162 (since his 25 Dec 2026 07:37 word inside the Cryptographic proofs words)"
   },
@@ -21171,7 +21171,7 @@
   {
    "id": "BL-AWAM-AUTH-233",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "Managed Migration to Anexomail \u00b7 Coming soon",
+   "must": "Managed Migration to Anexomail · Coming soon",
    "status": "ok",
    "why": "His 22 Dec 20:49 word: the product is shown as Managed Migration to Anexomail (footer)"
   },
@@ -22116,7 +22116,7 @@
   {
    "id": "BL-AWAM-AUTH-368",
    "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-COLOURS-DEMO-23DEC.html",
-   "must": "C \u00b7 Proposal: original colours, cinematic",
+   "must": "C · Proposal: original colours, cinematic",
    "status": "ok",
    "why": "Max cinematic demo with original colours"
   },
@@ -23859,7 +23859,7 @@
   {
    "id": "BL-AWAMTR-P6-16",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine \u00b7 WebTransport primary, HTTP/3 fallback\" },",
+   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback\" },",
    "status": "ok",
    "why": "P6-16 footer Backend Engine line (his 20:47 word)"
   },
@@ -27751,102 +27751,102 @@
    "why": "F1-BL-AWAMFIRST line F1-17"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-1",
-     "file": "docs/cursor-work/server/sql-one-statement.py",
-     "must": "perform cron.schedule(ax_job",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-1"
+   "id": "BL-AWAMSQLRUN-R1-1",
+   "file": "docs/cursor-work/server/sql-one-statement.py",
+   "must": "perform cron.schedule(ax_job",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-1"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-2",
-     "file": "docs/cursor-work/server/sql-one-statement.py",
-     "must": "execute (select src from public.sql_install_jobs",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-2"
+   "id": "BL-AWAMSQLRUN-R1-2",
+   "file": "docs/cursor-work/server/sql-one-statement.py",
+   "must": "execute (select src from public.sql_install_jobs",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-2"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-3",
-     "file": "docs/cursor-work/server/sql-one-statement.py",
-     "must": "ONE AFTER THE OTHER",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-3"
+   "id": "BL-AWAMSQLRUN-R1-3",
+   "file": "docs/cursor-work/server/sql-one-statement.py",
+   "must": "ONE AFTER THE OTHER",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-3"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-4",
-     "file": "docs/cursor-work/server/sql-one-statement.py",
-     "must": "ax_done >= ax_total then ax_done := 0",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-4"
+   "id": "BL-AWAMSQLRUN-R1-4",
+   "file": "docs/cursor-work/server/sql-one-statement.py",
+   "must": "ax_done >= ax_total then ax_done := 0",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-4"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-5",
-     "file": "docs/cursor-work/server/sql-one-statement.py",
-     "must": "note = 'STOPPED: ",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-5"
+   "id": "BL-AWAMSQLRUN-R1-5",
+   "file": "docs/cursor-work/server/sql-one-statement.py",
+   "must": "note = 'STOPPED: ",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-5"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-6",
-     "file": "docs/cursor-work/server/sql-one-statement.py",
-     "must": "'55P03', '40P01', '40001'",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-6"
+   "id": "BL-AWAMSQLRUN-R1-6",
+   "file": "docs/cursor-work/server/sql-one-statement.py",
+   "must": "'55P03', '40P01', '40001'",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-6"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-7",
-     "file": "docs/cursor-work/sql/E290_package_truth.sql",
-     "must": "ax_budget := interval '45 seconds'",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-7"
+   "id": "BL-AWAMSQLRUN-R1-7",
+   "file": "docs/cursor-work/sql/E290_package_truth.sql",
+   "must": "ax_budget := interval '45 seconds'",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-7"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-8",
-     "file": "docs/cursor-work/sql/E291_crm_sales_engine.sql",
-     "must": "set client_min_messages = %L",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-8"
+   "id": "BL-AWAMSQLRUN-R1-8",
+   "file": "docs/cursor-work/sql/E291_crm_sales_engine.sql",
+   "must": "set client_min_messages = %L",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-8"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-9",
-     "file": "docs/cursor-work/sql/E292_company_tools.sql",
-     "must": "perform cron.unschedule(ax_job)",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-9"
+   "id": "BL-AWAMSQLRUN-R1-9",
+   "file": "docs/cursor-work/sql/E292_company_tools.sql",
+   "must": "perform cron.unschedule(ax_job)",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-9"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-10",
-     "file": "docs/cursor-work/sql/E290_package_truth.sql",
-     "must": "src = case when ax_stop then src end",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-10"
+   "id": "BL-AWAMSQLRUN-R1-10",
+   "file": "docs/cursor-work/sql/E290_package_truth.sql",
+   "must": "src = case when ax_stop then src end",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-10"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-11",
-     "file": "docs/cursor-work/sql/E291_crm_sales_engine.sql",
-     "must": "the scheduler could not be switched on",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-11"
+   "id": "BL-AWAMSQLRUN-R1-11",
+   "file": "docs/cursor-work/sql/E291_crm_sales_engine.sql",
+   "must": "the scheduler could not be switched on",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-11"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-12",
-     "file": "docs/cursor-work/sql/E292_company_tools.sql",
-     "must": "revoke all on public.sql_install_jobs from public",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-12"
+   "id": "BL-AWAMSQLRUN-R1-12",
+   "file": "docs/cursor-work/sql/E292_company_tools.sql",
+   "must": "revoke all on public.sql_install_jobs from public",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-12"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-13",
-     "file": "docs/cursor-work/sql/E291_crm_sales_engine.sql",
-     "must": "select j.name, s.step, s.total, j.note from public.sql_install_jobs j",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-13"
+   "id": "BL-AWAMSQLRUN-R1-13",
+   "file": "docs/cursor-work/sql/E291_crm_sales_engine.sql",
+   "must": "select j.name, s.step, s.total, j.note from public.sql_install_jobs j",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-13"
   },
   {
-     "id": "BL-AWAMSQLRUN-R1-14",
-     "file": "docs/cursor-work/sql/E290_package_truth.sql",
-     "must": "STARTED: waiting for its turn",
-     "status": "ok",
-     "why": "R1-BL-AWAMSQLRUN line R1-14"
+   "id": "BL-AWAMSQLRUN-R1-14",
+   "file": "docs/cursor-work/sql/E290_package_truth.sql",
+   "must": "STARTED: waiting for its turn",
+   "status": "ok",
+   "why": "R1-BL-AWAMSQLRUN line R1-14"
   }
  ]
 }

@@ -1,9 +1,153 @@
 {
  "lines": 132,
- "on_card_and_sql": 101,
+ "on_card_and_sql": 87,
  "in_demo": 96,
- "left_out_by_his_word": 4,
+ "left_out_by_his_word": 6,
  "missing": [],
- "half": [],
+ "half": [
+  {
+   "list": "0536",
+   "package": "business",
+   "no": 22,
+   "words": "Email open tracking on CRM-sent messages",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business",
+   "no": 23,
+   "words": "Click tracking on links in your emails",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business_premium",
+   "no": 3,
+   "words": "Payment collection — clients pay online, payment auto-syncs to the deal",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 2,
+   "words": "Single Sign-On — SAML / OIDC with your identity provider",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": "his 30 Dec 11:33 word: single sign-on never"
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 4,
+   "words": "Dedicated account manager for your company",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 5,
+   "words": "Dedicated server resources — isolated performance for your account",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": "his 30 Dec 11:33 word: no dedicated server"
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 6,
+   "words": "99.99% uptime SLA with service credits",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 7,
+   "words": "On-premise or private cloud deployment option",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": "his 06:23 word: the own-server line is removed"
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 12,
+   "words": "Custom security review and compliance documentation pack",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 13,
+   "words": "White-glove migration — we import your existing CRM and mail history for you",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 14,
+   "words": "Custom training sessions for your team",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 17,
+   "words": "Quarterly business review with our team",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  },
+  {
+   "list": "0536",
+   "package": "business_max",
+   "no": 20,
+   "words": "Direct engineering support line",
+   "where": [
+    "sql",
+    "demo"
+   ],
+   "left_out_by": null
+  }
+ ],
  "sha256_lists": "7fc318a4dcc7816164eb5d6c2c17447547d209afe594847a848ceb3c8f716270"
 }

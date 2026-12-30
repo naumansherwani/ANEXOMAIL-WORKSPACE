@@ -106,3 +106,7 @@ Phase P11. Read from the package table in the database (E290, stage 0). All Comi
 | 16 | business_pro | Tamper-evident conversation record | planned |
 | 17 | business_premium | ANEXOChat included — send files and videos up to 4GB in chat | planned |
 | 18 | business_max | ANEXOChat included — send files and videos up to 10GB in chat | planned |
+
+
+## THE CARD LIST SINCE 30 Dec 2026 12:14 PKT (his word: the cards were not equal)
+One list in src/lib/plans.ts chatLines(), same lines and order on Business, Business Pro, Business Premium and Business Max; files 500MB, 1.5GB, 4GB, 10GB; video calls 8, 40, 40, 40 people. Premium and Max carry the Business Pro number, because they contain Business Pro; a higher number is his decision. SQL E290 keeps the older 18 lines until SQL E293.

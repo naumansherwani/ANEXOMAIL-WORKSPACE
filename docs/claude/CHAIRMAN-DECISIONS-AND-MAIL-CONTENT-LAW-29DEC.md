@@ -92,3 +92,14 @@ While he is still giving his answers, no code is written: "TU SIRF MERE JAWAB GA
 21. "SEMINAR CANCEL AB SEMINAR KAA NAAM NAHI AYE". There is no seminar date any more and no plan leans on it.
 22. The 18 ANEXOChat card lines stand in the ANEXOChat blueprint.
 23. The remaining list (E293, the page that keeps what it showed, the promise reminder, the company's bank words, SA-7, SA-11 to SA-15, the demos' look, co-editing): "SAB PE HAAN HAI".
+
+## HIS DECISIONS, 30 Dec 2026 12:11 to 12:16 PKT (the newest word; word for word in docs/claude/CHAIRMAN-FAISLE-30DEC-1211.md)
+1. Training sessions and the quarterly meeting (Business Max): "NEVER DELETE KERO", "HATA DO. HATA DO". Off the card for ever. Answers item 11 of the 11:33 list.
+2. The lock on the mail body (SA-14): "ABHI WALI BAAT HAI LAUNCH TAB HOGA JAB MAIN BOLUN GA". It is built now, in its turn; the launch day is his alone. "JO KERNA HAI WEBSEARCH SE ADD KERO PHIR BANAO": the web search comes first, then the code.
+3. The virus check of attachments: "LIFETIME RAHY GA YEH LEKIN DISTUB NAHI". It stays for ever and no feature may disturb it.
+4. The approved demo looks come in their turn (3c.4). "BUSINESS PRO KE COLOURS SE MAIN MUTMIN NAHI HOON": Business Pro gets new colours that Claude proposes in its turn, a little below Premium and far above Business. The other packages stay as they are: "BAKI PACKAGES SE BHUT HAPPY HOON".
+5. Currency: "CURRENCY DUNIYA KI TOP KI HOGI SARI". All the top currencies of the world; the customer picks his own; what he does with it is his matter; no conversion by us.
+6. Cards: "CARDS PACKAGE KE UPDATE KERO", now, before SQL E293. The database follows with E293, which must carry every changed line (gate CARD CHANGES 30DEC).
+7. The card swung like a hanger under the cursor: "STABLE LAGAY".
+8. ANEXOChat: "KOI BHI CHEEZE EQUAL NAHI HAI". One list, the same lines in the same order on all four company cards.
+9. SA-7: "NO CODES" for now. It starts on his word.

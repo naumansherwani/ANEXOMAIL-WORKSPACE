@@ -1,7 +1,7 @@
 /* His 29 Dec 2026 07:19 and 07:39 PKT words: every company package demo is matched with its package card word by word before a commit. */
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { ALL_PLAN_CARDS, type PlanCard } from "./plans";
+import { BEFORE, changes, written } from "../../docs/cursor-work/server/card-changes";
 
 const read = (f: string) => readFileSync(new URL(`../../docs/claude/awam-demo/${f}`, import.meta.url), "utf8");
 const BUSINESS = read("AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V2-29DEC.html");
@@ -9,11 +9,8 @@ const PREMIUM = read("AWAM-BUSINESS-PREMIUM-LIVING-PAGES-DEMO-V1-29DEC.html");
 const MAX = read("AWAM-BUSINESS-MAX-GROUP-DEMO-V5-29DEC.html");
 type List = [string, [string, string][]][];
 const listOf = (demo: string) => JSON.parse(/^const LIST=(\[.*\]);$/m.exec(demo)![1]!) as List;
-const card = (id: string): string[] =>
-  (ALL_PLAN_CARDS as readonly PlanCard[])
-    .find((c) => c.id === id)!
-    .features.filter((f) => !f.startsWith("#"))
-    .map((f) => f.replace(/^~ /, ""));
+/** The demos stay as he approved them: they equal the cards of 29 Dec word for word. */
+const card = (id: string): string[] => BEFORE.cards[id]!.filter((f) => !f.startsWith("#")).map((f) => f.replace(/^~ /, ""));
 /** screen "area/part" -> packages that open it ("bp" both, "p" Business Pro only) */
 const screensOf = (demo: string) => {
   const out = new Map<string, string>();
@@ -27,6 +24,13 @@ const screensOf = (demo: string) => {
 };
 const list = listOf(BUSINESS);
 const screens = screensOf(BUSINESS);
+
+describe("the cards of today are the approved demo cards plus his 30 Dec 2026 words, and nothing else", () => {
+  it("every line that left or came is written in CARD-CHANGES-30DEC.json", () => {
+    const { cards, price } = written();
+    expect(changes()).toEqual({ cards, price });
+  });
+});
 
 describe("Business and Business Pro demo equals the package cards", () => {
   it.each([

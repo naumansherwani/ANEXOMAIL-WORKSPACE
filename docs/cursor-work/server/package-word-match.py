@@ -20,7 +20,7 @@ ncards, nsql = norm(cards.replace("\\'", "'").replace('\\"', '"')), norm(sql.rep
 MAP = json.loads(rd('docs/claude/state/PACKAGE-WORD-MAP.json'))
 price_raw = rd('src/routes/plans.tsx')
 # his 06:23 decisions: lines that never go on a card (the law file names them)
-NEVER = [(r'two-factor|2fa', 'his 10 Nov and 06:23 word: no second factor in awam'), (r'whatsapp|\bsms\b', 'his 06:23 word: WhatsApp and SMS never'),
+NEVER = [(r'\bsso\b|saml', 'his 30 Dec 11:33 word: single sign-on never'), (r'dedicated server', 'his 30 Dec 11:33 word: no dedicated server'), (r'two-factor|2fa', 'his 10 Nov and 06:23 word: no second factor in awam'), (r'whatsapp|\bsms\b', 'his 06:23 word: WhatsApp and SMS never'),
          (r'stripe|linkedin', 'his 06:23 word: Stripe and LinkedIn data never'), (r'\bai\b|artificial', 'AI is a separate product, never in awam'),
          (r'on-premise|own server', 'his 06:23 word: the own-server line is removed'), (r'unlimited (?:storage|everything)', 'his 06:23 word: the Max unlimited lines are removed')]
 out = []

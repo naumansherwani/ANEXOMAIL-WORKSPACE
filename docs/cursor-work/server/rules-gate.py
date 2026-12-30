@@ -1669,11 +1669,37 @@ for _f33 in [_x for _x in os.listdir("docs/cursor-work/sql") if _x.startswith("E
     _bad33 = [_w for _w in ("single sign-on", "99.99%", "dedicated account manager", "dedicated server", "on-premise", "direct engineering", "security review and compliance", "white-glove", "open tracking on", "click tracking on", "clients pay online") if _w in _cards33]
     if _bad33:
         fail("HIS ANSWERS 30DEC", "with E293 in the repo the cards still carry what he deleted on 30 Dec 11:33: " + ", ".join(_bad33))
+_v12 = open("docs/claude/CHAIRMAN-FAISLE-30DEC-1211.md", errors="ignore").read() if os.path.exists("docs/claude/CHAIRMAN-FAISLE-30DEC-1211.md") else ""
+if _h33.sha256(_v12.split("---BEGIN HIS MESSAGE---\n", 1)[-1].split("\n---END HIS MESSAGE---", 1)[0].encode()).hexdigest() != "cfeb4b5f2c46b91cfccaf851652a7ad4499b2a1fea397159f8eae57896956f37":
+    fail("HIS ANSWERS 30DEC", "docs/claude/CHAIRMAN-FAISLE-30DEC-1211.md is missing or one letter of his 12:11 to 12:16 messages was changed")
+if any(_q not in _law40 for _q in ("ABHI WALI BAAT HAI LAUNCH TAB HOGA JAB MAIN BOLUN GA", "LIFETIME RAHY GA YEH", "BUSINESS PRO KE COLOURS SE MAIN MUTMIN NAHI HOON", "CURRENCY DUNIYA KI TOP KI HOGI SARI", "HATA DO. HATA DO")):
+    fail("HIS ANSWERS 30DEC", "his 30 Dec 2026 12:11 decisions left the law file")
+# CARD CHANGES 30DEC (his 30 Dec 2026 11:33, 12:11 and 12:14 words): E290 and the approved demos equal the cards of 29 Dec; every card or price line that left or came since is written in one list,
+# in its order, and nothing else may differ; what he deleted never comes back; SQL E293 must carry every changed line, so card and database say one thing again.
+try:
+    if _h33.sha256(open("docs/claude/state/CARDS-E290.json", "rb").read()).hexdigest() != "c0675eb97f0ef3b01a7a48f5481bc7504600515513d2cdeebe212be4de00668e":
+        fail("CARD CHANGES 30DEC", "docs/claude/state/CARDS-E290.json changed; it is the cards as E290 and the demos hold them")
+    _cc30 = subprocess.run(["bun", "docs/cursor-work/server/card-changes.ts"], capture_output=True, text=True, timeout=60)
+    if _cc30.returncode != 0:
+        fail("CARD CHANGES 30DEC", "a card or the price table differs from the written list: " + " ".join((_cc30.stdout + _cc30.stderr)[-200:].split()))
+    _cl30 = json.load(open("docs/claude/state/CARD-CHANGES-30DEC.json"))
+    if any(_q not in " ".join(_cl30["his_words"]) for _q in ("CARDS PACKAGE KE UPDATE KERO", "HATA DO. HATA DO", "KOI BHI CHEEZE EQUAL NAHI HAI")):
+        fail("CARD CHANGES 30DEC", "his words left the card change list")
+    _back = [_w for _w in ("single sign-on", "saml", "99.99", "account manager", "dedicated server", "on-premise", "private cloud", "direct engineering", "white-glove", "training sessions", "quarterly business review", "clients pay online", "open tracking on", "click tracking on") if _w in _cards33]
+    if _back:
+        fail("CARD CHANGES 30DEC", "a card or the price table carries what he deleted: " + ", ".join(_back))
+    for _f33 in [_x for _x in os.listdir("docs/cursor-work/sql") if _x.startswith("E293_")]:
+        _s33 = open("docs/cursor-work/sql/" + _f33, errors="ignore").read().replace("''", "'")
+        _lost = [_l for _c in _cl30["cards"].values() for _l in _c["left"] + _c["came"] if _l not in _s33]
+        if _lost:
+            fail("CARD CHANGES 30DEC", "%s does not carry %d changed card line(s): %s" % (_f33, len(_lost), "; ".join(_lost[:3])))
+except Exception as _e:
+    fail("CARD CHANGES 30DEC", f"the card change check could not run: {_e}")
 # AWAM REMAINING 29DEC (his 29 Dec 2026 14:36 word): what is left after the commits stays written, line by line
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):
     fail("AWAM REMAINING 29DEC", "docs/claude/AWAM-REMAINING-29DEC.md lost his words or one of the lines REM-1..REM-14")
-_forever = ["HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

@@ -41,7 +41,7 @@ describe("monthly transfer pool equals his table", () => {
   test("the ANEXOChat file size on the cards is his table (Business 500MB, Business Pro 1.5GB)", () => {
     const b = WORKSPACE_PLANS.find((p) => p.id === "business")!.features.map(soonText); // Coming soon lines, words unchanged (his 21 Dec 2026 22:42 word)
     const bp = WORKSPACE_PLANS.find((p) => p.id === "business_pro")!.features.map(soonText);
-    expect(b).toContain("Send files up to 500MB in chat");
+    expect(b).toContain("Send files and videos up to 500MB in chat");
     expect(bp).toContain("Send files and videos up to 1.5GB in chat");
   });
 });

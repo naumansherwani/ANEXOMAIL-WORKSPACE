@@ -157,4 +157,4 @@ The matrix of rows 5 to 8 is data in public.mail_trust_packages273 (E273), chang
 | Business Pro | - | - |
 | Business Premium | Clients pay online | Two people write one quote together (Coming soon) |
 | Business Max | Single sign-on, 99.99% uptime, dedicated server, private cloud, account manager, engineer line, security papers, move-in by our team | Two people write one quote together (Coming soon) |
-Asked of him: training sessions, quarterly review (Business Max).
+Training sessions and quarterly review (Business Max): deleted by his 30 Dec 2026 12:11 word. The cards and the price table carry all of this since 30 Dec 12:2x; the database follows with SQL E293. ANEXOChat stands as one equal list on Business (500MB, 8 people), Business Pro (1.5GB, 40), Business Premium (4GB, 40) and Business Max (10GB, 40).

@@ -1,0 +1,1127 @@
+{
+ "what": "The six package cards and the price table exactly as SQL E290 and the approved demos hold them (29 Dec 2026). Never edited; the change after it is CARD-CHANGES-30DEC.json.",
+ "cards": {
+  "basic": [
+   "Up to 5 users — no per-user fees",
+   "Every app below is included — no charges for any app, nothing extra to buy",
+   "Bring your own company domain (1 domain)",
+   "5 mailboxes, 15GB shared storage",
+   "250GB monthly transfer for the whole company",
+   "Free aliases — no extra seat",
+   "Email attachments up to 25MB, undo send (30s)",
+   "Every attachment is checked for viruses before it is stored",
+   "Contacts and thread ownership",
+   "Cmd+K workspace search",
+   "Passkey sign-in and 2 trusted devices",
+   "One-click data export",
+   "Human support — 72h response",
+   "# Calendar",
+   "Month, week, day and agenda views",
+   "New meetings with time, guests, place and repeat",
+   "Find a time for everyone",
+   "1 public booking link",
+   "Live clock, world clocks, globe and 12h / 24h",
+   "Import and export, and see your Google and Outlook calendars",
+   "Guest replies and resend an invite",
+   "Every guest's own local time",
+   "Reminders and travel time"
+  ],
+  "pro": [
+   "Everything in Basic",
+   "Up to 20 users — no per-user fees",
+   "Every app below is included — no charges for any app, nothing extra to buy",
+   "3 company domains",
+   "20 mailboxes, 300GB shared storage",
+   "1TB monthly transfer for the whole company",
+   "Shared inbox with collision guard",
+   "Snooze & schedule send",
+   "Email templates",
+   "Boards & notes",
+   "Tasks & thread analytics",
+   "CRM: accounts, leads and pipeline",
+   "CRM setup: your own pipeline stages, 5 custom fields, duplicate merge",
+   "Web form that turns visitors into leads",
+   "Pre-send scan, follow-up reminders and snippets",
+   "Email attachments up to 35MB",
+   "Every attachment is checked for viruses before it is stored",
+   "4 trusted devices",
+   "Human support — 48h response",
+   "# Calendar",
+   "Everything in the Basic calendar",
+   "2 public booking links",
+   "Availability and focus time",
+   "Meeting load for your team",
+   "Meeting cost",
+   "Overlap Matrix for team time zones",
+   "Files and an aim on every meeting"
+  ],
+  "business": [
+   "Everything in Basic + Pro",
+   "Up to 60 users — no per-user fees",
+   "1.5TB shared storage for the whole company",
+   "Email attachments up to 45MB",
+   "Every attachment is checked for viruses before it is stored",
+   "3TB monthly transfer for the whole company",
+   "Sign in with your company address too, once your domain is verified",
+   "Your team signs in with name@yourcompany.com or name@anexomail.com — same account",
+   "Roles & departments",
+   "Policies & audit ledger",
+   "One-click access revocation",
+   "One-click data export",
+   "Native integrations",
+   "Promise reminders — move a deadline only with a written reason",
+   "Up to 200 open tasks, promises and decisions",
+   "Every file checked for viruses on our own servers",
+   "Trusted devices with one-click remove",
+   "Human support — 24h response",
+   "# Calendar",
+   "Everything in the Pro calendar",
+   "20 public booking links and up to 10 meeting rooms",
+   "Meeting rooms and resources, booked with the meeting",
+   "Priority Support included — resolved@anexomail.com",
+   "#~ CRM",
+   "~ Full CRM with unlimited contacts and companies",
+   "~ 360° contact timeline — every email, note and call in one place",
+   "~ Visual kanban sales pipeline — drag deals between stages",
+   "~ Up to 5 custom deal stages, one pipeline",
+   "~ Email-to-lead conversion — every inbound email becomes a trackable lead",
+   "~ Lead capture web forms — drag-and-drop builder, embed anywhere",
+   "~ Up to 3 live web forms at a time",
+   "~ Contact tags and custom fields",
+   "~ Smart segments — auto-updating contact lists by tag or field",
+   "~ Deal values and weighted pipeline total",
+   "~ Follow-up reminders per contact and per deal",
+   "~ Notes and attachments on any contact or deal",
+   "~ Call logging with outcome tracking",
+   "~ Team activity feed — who did what, when",
+   "~ Basic dashboard — open deals, won deals, pipeline value",
+   "~ User roles — admin, manager, team member",
+   "~ Search across contacts, deals, emails and notes",
+   "~ Bulk contact import — CSV upload in seconds",
+   "~ Duplicate detection on import",
+   "~ Email open tracking on CRM-sent messages",
+   "~ Click tracking on links in your emails",
+   "~ Calendar view of follow-ups and reminders",
+   "~ Mobile-friendly — full CRM in the browser on any phone",
+   "~ Daily email digest of your pipeline and tasks",
+   "#~ ANEXOChat",
+   "~ ANEXOChat included — company chat for your whole team",
+   "~ Send files up to 500MB in chat",
+   "~ Voice notes, photos, video and documents in chat",
+   "~ Reply, forward, edit, star and pin messages",
+   "~ Delete for me or for everyone",
+   "~ Report a message, person, file or conversation",
+   "~ Turn a message into a task, promise or decision",
+   "~ Video calls with screen share, up to 8 people"
+  ],
+  "business_pro": [
+   "Everything in Basic + Pro + Business",
+   "Up to 570 users — no per-user fees",
+   "10TB shared storage for the whole company",
+   "Email attachments up to 60MB",
+   "Every attachment is checked for viruses before it is stored",
+   "28.5TB monthly transfer for the whole company",
+   "Sign in with your company address too, once your domain is verified",
+   "Your team signs in with name@yourcompany.com or name@anexomail.com — same account",
+   "Work dependencies — nothing closes out of order",
+   "A task closes only with proof it was done",
+   "Hand over a promise to a new owner with a written reason",
+   "Warning when two commitments clash",
+   "Up to 5,000 open tasks, promises and decisions",
+   "Device block appeals",
+   "Export anytime — no lock-in",
+   "Priority human support — 12h response",
+   "# Calendar",
+   "Everything in the Business calendar",
+   "50 public booking links and up to 50 meeting rooms",
+   "Priority Support included — resolved@anexomail.com",
+   "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
+   "#~ CRM and sales",
+   "~ Unlimited deal stages and up to 3 pipelines",
+   "~ Email sequences — automated drip campaigns on a schedule",
+   "~ IF/THEN automation builder — \"if deal idle 7 days → alert manager\"",
+   "~ Up to 50 automation rules",
+   "~ Shared team inbox — assign incoming emails like tickets",
+   "~ Round-robin email assignment to team members",
+   "~ Quote and proposal builder — branded, linked to the deal",
+   "~ Built-in e-signature — clients sign quotes with one click",
+   "~ Quote status tracking — sent, viewed, signed, expired",
+   "~ Quote templates library",
+   "~ Internal notes and @mentions on any deal",
+   "~ Comments thread per deal — team discussion without leaving the CRM",
+   "~ Sales leaderboard — calls, emails, deals won per rep",
+   "~ Advanced filters and saved views on the pipeline",
+   "~ Deal activity timeline with full history",
+   "~ Email templates with merge fields — {{name}}, {{company}}",
+   "~ Template library shared across the team",
+   "~ Bulk email send to segments",
+   "~ Web form analytics — views, submissions, conversion rate",
+   "~ Form auto-responder emails",
+   "~ Meeting scheduler link — clients book straight into your calendar",
+   "~ Post-call note form with structured fields",
+   "~ Pipeline conversion report — where deals stall",
+   "~ Export contacts, deals and reports to CSV",
+   "~ Custom pipeline fields per pipeline",
+   "~ Deal assignment rules by territory or source",
+   "~ Notifications inbox — alerts, mentions, rule triggers in one place",
+   "#~ ANEXOChat",
+   "~ ANEXOChat included — company chat for your whole company",
+   "~ Send files and videos up to 1.5GB in chat",
+   "~ Large uploads carry on after a dropped connection",
+   "~ Company-wide delete for everyone, with an audit record",
+   "~ Tamper-evident conversation record",
+   "~ Safety review of reports",
+   "~ 8K video calls, up to 40 people",
+   "~ Email and chat in one thread"
+  ],
+  "business_premium": [
+   "Everything in Basic + Pro + Business + Business Pro",
+   "Up to 7,000 users — no per-user fees",
+   "Mailboxes on your company's own domain",
+   "70TB shared storage for the whole company",
+   "Email attachments up to 100MB",
+   "Every attachment is checked for viruses before it is stored",
+   "350TB monthly transfer for the whole company",
+   "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
+   "A revoked mail key stops being handed out within 2 minutes",
+   "Every mail key you upload has both of its own signatures checked before it is accepted",
+   "Sign in with your company address too, once your domain is verified",
+   "Your team signs in with name@yourcompany.com or name@anexomail.com — same account",
+   "Priority human support — 12h response",
+   "# Calendar",
+   "Everything in the Business Pro calendar",
+   "Unlimited public booking links and meeting rooms",
+   "Meeting record: a signed receipt for every change of a meeting, checked on your own device",
+   "Meeting cost for the whole company, by department, with CSV export",
+   "Priority Support included — resolved@anexomail.com",
+   "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
+   "#~ CRM, billing and customer portal",
+   "~ Unlimited pipelines, stages and automation rules",
+   "~ Invoicing — create and send invoices straight from a deal",
+   "~ Payment collection — clients pay online, payment auto-syncs to the deal",
+   "~ Payment status tracking — paid, pending, overdue",
+   "~ Recurring invoices for retainers and subscriptions",
+   "~ Client portal — clients sign in to see their quotes, invoices and tickets",
+   "~ Portal branding with your company logo and colours",
+   "~ Support ticketing built into the same contact record",
+   "~ Manual lead scoring — assign points by industry, size, behaviour",
+   "~ Rotating lead assignment across sales teams",
+   "~ SLA timers on deals and tickets — breach alerts before it's too late",
+   "~ Escalation rules — auto-escalate idle deals to management",
+   "~ Custom report builder — drag the fields you want, save the report",
+   "~ Scheduled reports — management gets numbers by email every Monday",
+   "~ Revenue dashboard — MRR, win rate, average deal size",
+   "~ Forecast view — expected revenue by month, per team",
+   "~ API access — connect anexomail to any tool you use",
+   "~ Events — fire events to your systems on deal stage changes",
+   "~ Multi-team management with separate pipelines per team",
+   "~ Field-level permissions — hide sensitive fields by role",
+   "~ Custom objects — track anything beyond contacts and deals",
+   "~ Full contact, deal and activity export API",
+   "#~ ANEXOChat",
+   "~ ANEXOChat included — send files and videos up to 4GB in chat"
+  ],
+  "business_max": [
+   "Everything in Basic + Pro + Business + Business Pro + Business Premium",
+   "Unlimited users — no per-user fees",
+   "Mailboxes on your company's own domain",
+   "250TB shared storage for the whole company",
+   "Email attachments up to 250MB",
+   "Every attachment is checked for viruses before it is stored",
+   "500TB monthly transfer for the whole company",
+   "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
+   "A revoked mail key stops being handed out within 30 seconds",
+   "Every mail key you upload has both of its own signatures checked before it is accepted",
+   "Sign in with your company address too, once your domain is verified",
+   "Your team signs in with name@yourcompany.com or name@anexomail.com — same account",
+   "Priority human support — 12h response",
+   "# Calendar",
+   "Everything in the Business Pro calendar",
+   "Unlimited public booking links and meeting rooms",
+   "Meeting record: a signed receipt for every change of a meeting, checked on your own device",
+   "Meeting cost for the whole company, by department, with CSV export",
+   "Priority Support included — resolved@anexomail.com",
+   "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
+   "#~ Enterprise",
+   "~ Single Sign-On — SAML / OIDC with your identity provider",
+   "~ Multi-domain management — one account, many companies and domains",
+   "~ Dedicated account manager for your company",
+   "~ Dedicated server resources — isolated performance for your account",
+   "~ 99.99% uptime SLA with service credits",
+   "~ On-premise or private cloud deployment option",
+   "~ Full audit log export to your SIEM",
+   "~ IP allowlisting — access only from your office networks",
+   "~ Custom data retention policies per folder and per mailbox",
+   "~ Legal hold — lock records from deletion during disputes",
+   "~ Custom security review and compliance documentation pack",
+   "~ White-glove migration — we import your existing CRM and mail history for you",
+   "~ Custom training sessions for your team",
+   "~ Early access to every new feature before public release",
+   "~ Feature request priority — your roadmap votes count first",
+   "~ Quarterly business review with our team",
+   "~ Direct engineering support line",
+   "#~ ANEXOChat",
+   "~ ANEXOChat included — send files and videos up to 10GB in chat"
+  ]
+ },
+ "matrix": [
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 1,
+   "label": "Price per month",
+   "cells": [
+    "£40 / month (up to 5 users)",
+    "£105 / month (up to 20 users)",
+    "£360 / month (up to 60 users)",
+    "£2,850 / month (up to 570 users)",
+    "£21,000 / month (up to 7,000 users)",
+    "£125,000 / month (unlimited users)"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 2,
+   "label": "Users included",
+   "cells": [
+    "Up to 5",
+    "Up to 20",
+    "Up to 60",
+    "Up to 570",
+    "Up to 7,000",
+    "Unlimited"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 3,
+   "label": "Mailboxes included",
+   "cells": [
+    "5",
+    "20",
+    "60",
+    "570",
+    "No limit, on your own domain",
+    "No limit, on your own domain"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 4,
+   "label": "Storage",
+   "cells": [
+    "15GB shared",
+    "300GB shared",
+    "1.5TB shared",
+    "10TB shared",
+    "70TB shared",
+    "250TB shared"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 5,
+   "label": "Monthly transfer for the whole company",
+   "cells": [
+    "250GB",
+    "1TB",
+    "3TB",
+    "28.5TB",
+    "350TB",
+    "500TB"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 6,
+   "label": "Company domains you can host",
+   "cells": [
+    "1",
+    "3",
+    "Unlimited",
+    "Unlimited",
+    "Unlimited",
+    "Unlimited"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 7,
+   "label": "ANEXOChat files up to",
+   "cells": [
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 8,
+   "label": "Public booking links",
+   "cells": [
+    "1",
+    "2",
+    "20",
+    "50",
+    "Unlimited",
+    "Unlimited"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 9,
+   "label": "Meeting rooms",
+   "cells": [
+    "—",
+    "—",
+    "Up to 10",
+    "Up to 50",
+    "Unlimited",
+    "Unlimited"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 10,
+   "label": "Trusted devices",
+   "cells": [
+    "2",
+    "4",
+    "10",
+    "50",
+    "No limit",
+    "No limit"
+   ]
+  },
+  {
+   "grp": "Mailboxes and storage",
+   "pos": 11,
+   "label": "Free aliases",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Email and attachments",
+   "pos": 12,
+   "label": "Email attachment size",
+   "cells": [
+    "25MB",
+    "35MB",
+    "45MB",
+    "60MB",
+    "100MB",
+    "250MB"
+   ]
+  },
+  {
+   "grp": "Email and attachments",
+   "pos": 13,
+   "label": "Every attachment checked for viruses before it is stored",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Workspace",
+   "pos": 14,
+   "label": "Contacts, calendar and threads",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Workspace",
+   "pos": 15,
+   "label": "Cmd+K across the workspace",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Workspace",
+   "pos": 16,
+   "label": "Shared inbox with collision guard",
+   "cells": [
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Workspace",
+   "pos": 17,
+   "label": "Tasks and notes on a thread",
+   "cells": [
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Workspace",
+   "pos": 18,
+   "label": "Thread analytics",
+   "cells": [
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Workspace",
+   "pos": 19,
+   "label": "ANEXOChat company chat",
+   "cells": [
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "Workspace",
+   "pos": 20,
+   "label": "Native integrations",
+   "cells": [
+    "—",
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 21,
+   "label": "CRM today: accounts, leads and pipeline",
+   "cells": [
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 22,
+   "label": "Sales pipelines and stages",
+   "cells": [
+    "—",
+    "—",
+    "Coming soon · 1 pipeline, 5 stages",
+    "Coming soon · 3 pipelines, unlimited stages",
+    "Coming soon · unlimited",
+    "Coming soon · unlimited"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 23,
+   "label": "Drag and drop web forms",
+   "cells": [
+    "—",
+    "—",
+    "Coming soon · 3 forms",
+    "Coming soon · unlimited",
+    "Coming soon · unlimited",
+    "Coming soon · unlimited"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 24,
+   "label": "Every email becomes a trackable lead",
+   "cells": [
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 25,
+   "label": "Shared team inbox: mails assigned like tickets",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 26,
+   "label": "Every email, call note, invoice and case of a customer on one timeline",
+   "cells": [
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 27,
+   "label": "Email sequences that stop when the customer answers",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 28,
+   "label": "If this, then that: your own rules",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "Coming soon · up to 50 rules",
+    "Coming soon · unlimited rules",
+    "Coming soon · unlimited rules"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 29,
+   "label": "Quote and proposal builder",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 30,
+   "label": "Customer signs the quote with a click",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 31,
+   "label": "Invoices and payments on the customer record",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 32,
+   "label": "Customer portal: quotes, invoices, cases, documents",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 33,
+   "label": "Your own logo on the portal and quotes",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 34,
+   "label": "Forecast against target, per person",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 35,
+   "label": "Build your own reports",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 36,
+   "label": "Reports mailed to management on a schedule",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 37,
+   "label": "Lead scoring by your own rules",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 38,
+   "label": "New leads shared out in turn",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 39,
+   "label": "Response timers and escalation",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 40,
+   "label": "API and events to your own systems",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 41,
+   "label": "Single sign-on (SAML)",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 42,
+   "label": "Audit record export",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 43,
+   "label": "One account for many companies and domains",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 44,
+   "label": "Dedicated account manager",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 45,
+   "label": "Dedicated server resources",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 46,
+   "label": "On your own servers or a private cloud",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "CRM and sales",
+   "pos": 47,
+   "label": "Uptime guarantee (99.99%)",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "Ownership and control",
+   "pos": 48,
+   "label": "DKIM / SPF / DMARC checks",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Ownership and control",
+   "pos": 49,
+   "label": "One-click export of everything",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Ownership and control",
+   "pos": 50,
+   "label": "Roles and permissions",
+   "cells": [
+    "Owner and member",
+    "Owner, admin, member",
+    "Owner, admin, member",
+    "Owner, admin, member",
+    "Owner, admin, member",
+    "Owner, admin, member"
+   ]
+  },
+  {
+   "grp": "Ownership and control",
+   "pos": 51,
+   "label": "Audit ledger",
+   "cells": [
+    "—",
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Ownership and control",
+   "pos": 52,
+   "label": "One-click revoke of a device or person",
+   "cells": [
+    "—",
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 53,
+   "label": "Post-quantum connection, passkeys and hybrid signatures",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 54,
+   "label": "Signed answers your browser checks (RFC 9421)",
+   "cells": [
+    "—",
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 55,
+   "label": "Workload identity between our own programs (IETF WIMSE)",
+   "cells": [
+    "—",
+    "—",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 56,
+   "label": "Post-quantum mail key with a key record you check on your own device",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Included · a revoked key stops within 2 minutes",
+    "Included · a revoked key stops within 30 seconds"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 57,
+   "label": "Your mail key's own signatures checked before it is accepted (ML-DSA and EdDSA, both)",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 58,
+   "label": "Mail trust: MTA-STS, the policy that makes other mail servers send to you only over checked TLS",
+   "cells": [
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 59,
+   "label": "Sign-in bound to your device in Chrome (DBSC)",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 60,
+   "label": "Post-quantum mail (RFC 9980): mail locked with these keys",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 61,
+   "label": "Time Machine and dual-signed export receipts",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "Security technology",
+   "pos": 62,
+   "label": "Public key directory for other mail systems, copies on two sites, dedicated machines",
+   "cells": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "Coming soon"
+   ]
+  },
+  {
+   "grp": "Support",
+   "pos": 63,
+   "label": "Human support (no ticket portal)",
+   "cells": [
+    "Reply within 72h",
+    "Reply within 48h",
+    "Reply within 24h",
+    "Reply within 12h",
+    "Reply within 12h",
+    "Reply within 12h"
+   ]
+  },
+  {
+   "grp": "Support",
+   "pos": 64,
+   "label": "Answered by a person, not a portal",
+   "cells": [
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Support",
+   "pos": 65,
+   "label": "Priority Support",
+   "cells": [
+    "Add-on £790/mo",
+    "Add-on £790/mo",
+    "Included",
+    "Included",
+    "Included",
+    "Included"
+   ]
+  },
+  {
+   "grp": "Support",
+   "pos": 66,
+   "label": "Managed Migration to Anexomail from your old provider",
+   "cells": [
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon",
+    "Coming soon"
+   ]
+  }
+ ]
+}

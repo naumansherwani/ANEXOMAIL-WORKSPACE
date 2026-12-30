@@ -80,16 +80,16 @@ Monthly prices as on the cards: Basic 40, Pro 105, Business 360, Business Pro 2,
 |---|---|---|---|
 | 1 | All | DONE 30 Dec 2026: SQL E290, E291, E292 installed (his photos and his server paste of 09:53, every CHECK row OK), live Chrome look done | 3c.1, 3c.3 |
 | 2 | Pro | No open CRM line (3 of 3 in code) | - |
-| 3 | Business | The two tracking lines become "No open or click tracking" on the card, the price table and in the database (his haan 30 Dec 09:05 and 11:33), with SQL E293 | 3c.3 |
+| 3 | Business | The two tracking lines become "No open or click tracking" on the card, the price table and in the database (his haan 30 Dec 09:05 and 11:33): card done 30 Dec 12:2x, database with SQL E293 | 3c.3 |
 | 4 | Business Premium, Business Max | Quote: two people writing at the same time (CRM4-17); his haan 30 Dec 11:33, written on both cards | 3c.3 |
 | 5 | Business Premium | The company saves its own bank words once and they stand on its invoices; a payment is only written down; the online payment promise leaves the card | 3c.3 |
-| 6 | Business Max | Off the card for good: single sign-on, 99.99% uptime, dedicated server, private cloud, account manager, engineer line, security papers, move-in by our team; card, price table and database together, with SQL E293 | 3c.3 |
+| 6 | Business Max | Off the card for good: single sign-on, 99.99% uptime, dedicated server, private cloud, account manager, engineer line, security papers, move-in by our team, training, quarterly meeting; card and price table done 30 Dec 12:2x, database with SQL E293 | 3c.3 |
 | 7 | Business Pro, Premium, Max | SA-7 staff side in the Hub: only mail headers and account details | 3c.2 |
 | 8 | Business Pro, Premium, Max | SA-11 the admin sees what support will see; SA-13 more time is a new yes; SA-15 receipts an auditor can check | 3c.2 |
 | 9 | Premium, Max | SA-12 a second yes for the most sensitive cases | 3c.2 |
 | 10 | Business Pro, Premium, Max | SA-14 the lock on the mail body: now, in its turn (his 30 Dec 11:33 word) | 3c.2 |
 | 11 | Business | The approved demo look on the real screens | 3c.4 |
-| 12 | Business Pro | The approved demo look on the real screens | 3c.4 |
+| 12 | Business Pro | New colours first (his 30 Dec 12:11 word: not satisfied), a demo for his look, then the real screens | 3c.4 |
 | 13 | Business Premium | The approved demo look on the real screens | 3c.4 |
 | 14 | Business Max | The approved demo V5 on the real screens, the original front kept | 3c.4 |
 | 15 | Business | ANEXOChat, 8 card lines | 15 (P11) |

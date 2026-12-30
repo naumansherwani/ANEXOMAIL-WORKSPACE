@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import { soonLine } from "./coming-soon-pure";
-import { ALL_PLAN_CARDS, CRM_SOON } from "./plans";
+import { ALL_PLAN_CARDS, chatLines, CRM_SOON } from "./plans";
 
 const page = readFileSync("src/routes/plans.tsx", "utf8");
 const group = page.slice(page.indexOf('group: "CRM and sales"'), page.indexOf('group: "Ownership and control"'));
@@ -27,13 +27,8 @@ const ROWS = [
   "New leads shared out in turn",
   "Response timers and escalation",
   "API and events to your own systems",
-  "Single sign-on (SAML)",
   "Audit record export",
   "One account for many companies and domains",
-  "Dedicated account manager",
-  "Dedicated server resources",
-  "On your own servers or a private cloud",
-  "Uptime guarantee (99.99%)"
 ];
 
 describe("CRM rows of the price matrix", () => {
@@ -44,7 +39,7 @@ describe("CRM rows of the price matrix", () => {
     expect(group.match(/"Included"/g)?.length).toBe(2);
   });
   it("the enterprise rows belong to Business Max alone", () => {
-    for (const r of ROWS.slice(ROWS.indexOf("Single sign-on (SAML)"))) {
+    for (const r of ROWS.slice(ROWS.indexOf("Audit record export"))) {
       const b = group.slice(group.indexOf(`label: "${r}"`)).split("},")[0];
       expect(b).toContain('business_premium: "—"');
       expect(b).toContain('business_max: "Coming soon"');
@@ -59,8 +54,8 @@ describe("his 29 Dec 2026 05:36 lists on the four company cards", () => {
       for (const l of lines) expect(card.features.filter((f) => f === soonLine(l)).length).toBe(1);
     }
   });
-  it("no line is lost: 24, 27, 22, 17", () => {
-    expect(Object.values(CRM_SOON).map((l) => l.length)).toEqual([24, 27, 22, 17]);
+  it("no line is lost after his 30 Dec 2026 words: 22, 27, 22, 8", () => {
+    expect(Object.values(CRM_SOON).map((l) => l.length)).toEqual([22, 27, 22, 8]);
   });
   it("no second factor is promised (his 10 Nov 2026 law)", () => {
     expect(ALL_PLAN_CARDS.flatMap((c) => c.features).join(" ")).not.toMatch(/two-factor|2FA/i);
@@ -70,4 +65,26 @@ describe("his 29 Dec 2026 05:36 lists on the four company cards", () => {
 it("his 29 Dec 06:23 final word: these lines stand on no card and in no matrix row", () => {
   const t = (readFileSync("src/lib/plans.ts", "utf8") + readFileSync("src/routes/plans.tsx", "utf8")).toLowerCase();
   for (const w of ["two-factor authentication", "data stays on your own server", "unlimited everything", "unlimited storage", "whatsapp", "stripe"]) expect(t.includes(w)).toBe(false);
+});
+
+it("his 30 Dec 2026 11:33 and 12:11 words: what he deleted stands on no card and in no matrix row", () => {
+  const t = (readFileSync("src/lib/plans.ts", "utf8") + readFileSync("src/routes/plans.tsx", "utf8")).toLowerCase();
+  for (const w of ["single sign-on", "saml", "99.99", "account manager", "dedicated server", "on-premise", "private cloud", "white-glove", "training sessions", "quarterly business review", "direct engineering", "security review and compliance", "open tracking on", "click tracking on", "clients pay online"])
+    expect([w, t.includes(w)]).toEqual([w, false]);
+});
+
+it("two people on one quote: only Business Premium and Business Max", () => {
+  const has = ALL_PLAN_CARDS.filter((c) => c.features.some((f) => f.includes("Two people write one quote together"))).map((c) => c.id as string);
+  expect(has).toEqual(["business_premium", "business_max"]);
+});
+
+it("ANEXOChat is equal on every company card: same lines, same order, only the numbers differ (his 30 Dec 2026 12:14 word)", () => {
+  const plain = (id: Parameters<typeof chatLines>[0]) => chatLines(id).map((l) => l.replace(/[\d.]+(MB|GB)/, "N").replace(/^(~ )(8K v|V)ideo calls, up to \d+/, "$1Video calls, up to N"));
+  for (const id of ["business", "business_pro", "business_premium", "business_max"] as const) {
+    const f = ALL_PLAN_CARDS.find((c) => c.id === id)!.features;
+    expect(f.slice(-chatLines(id).length)).toEqual(chatLines(id));
+  }
+  expect(plain("business_premium")).toEqual(plain("business_pro"));
+  expect(plain("business_max")).toEqual(plain("business_pro"));
+  expect(plain("business_pro").slice(0, plain("business").length)).toEqual(plain("business"));
 });

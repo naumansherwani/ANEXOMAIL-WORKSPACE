@@ -125,6 +125,41 @@ export const CALENDAR_COUNT_LINES: Record<"business" | "business_pro" | "busines
 };
 
 
+/** His 30 Dec 2026 11:33 word: only Business Premium and Business Max, written plainly on both cards. */
+const QUOTE_TOGETHER_LINE = "Two people write one quote together, each sees the other's words at once";
+
+/** ANEXOChat on the company cards (his 30 Dec 2026 12:14 word: the cards were not equal): the same list, in the same order and the same words, on every card. Only the numbers change, and Business Pro and above add their five lines. */
+const CHAT_NUMBERS = {
+  business: ["500MB", "Video calls, up to 8 people"],
+  business_pro: ["1.5GB", "8K video calls, up to 40 people"],
+  business_premium: ["4GB", "8K video calls, up to 40 people"],
+  business_max: ["10GB", "8K video calls, up to 40 people"],
+} as const;
+export const chatLines = (id: keyof typeof CHAT_NUMBERS): string[] => [
+  // ANEXOChat is parked until after the awam launch (his 21 Dec 2026 22:42 word): shown as Coming soon
+  soonHeading("ANEXOChat"),
+  ...[
+    "ANEXOChat included — company chat for your whole company",
+    `Send files and videos up to ${CHAT_NUMBERS[id][0]} in chat`,
+    "Voice notes, photos, video and documents in chat",
+    "Reply, forward, edit, star and pin messages",
+    "Delete for me or for everyone",
+    "Report a message, person, file or conversation",
+    "Turn a message into a task, promise or decision",
+    CHAT_NUMBERS[id][1],
+    "Screen share in every video call",
+    ...(id === "business"
+      ? []
+      : [
+          "Large uploads carry on after a dropped connection",
+          "Company-wide delete for everyone, with an audit record",
+          "Tamper-evident conversation record",
+          "Safety review of reports",
+          "Email and chat in one thread",
+        ]),
+  ].map(soonLine),
+];
+
 /**
  * His 29 Dec 2026 05:36 PKT lists (docs/claude/CRM-HIS-PLAN-CARDS-29DEC-0536.md), in his words and his order, on the four company cards.
  * None of it is built yet, so every line is a Coming soon line (his word). A line that the card already carries is not repeated.
@@ -151,8 +186,6 @@ export const CRM_SOON: Record<"business" | "business_pro" | "business_premium" |
     "Search across contacts, deals, emails and notes",
     "Bulk contact import — CSV upload in seconds",
     "Duplicate detection on import",
-    "Email open tracking on CRM-sent messages",
-    "Click tracking on links in your emails",
     "Calendar view of follow-ups and reminders",
     "Mobile-friendly — full CRM in the browser on any phone",
     "Daily email digest of your pipeline and tasks",
@@ -189,7 +222,7 @@ export const CRM_SOON: Record<"business" | "business_pro" | "business_premium" |
   business_premium: [
     "Unlimited pipelines, stages and automation rules",
     "Invoicing — create and send invoices straight from a deal",
-    "Payment collection — clients pay online, payment auto-syncs to the deal",
+    QUOTE_TOGETHER_LINE,
     "Payment status tracking — paid, pending, overdue",
     "Recurring invoices for retainers and subscriptions",
     "Client portal — clients sign in to see their quotes, invoices and tickets",
@@ -211,23 +244,14 @@ export const CRM_SOON: Record<"business" | "business_pro" | "business_premium" |
     "Full contact, deal and activity export API",
   ],
   business_max: [
-    "Single Sign-On — SAML / OIDC with your identity provider",
+    QUOTE_TOGETHER_LINE,
     "Multi-domain management — one account, many companies and domains",
-    "Dedicated account manager for your company",
-    "Dedicated server resources — isolated performance for your account",
-    "99.99% uptime SLA with service credits",
-    "On-premise or private cloud deployment option",
     "Full audit log export to your SIEM",
     "IP allowlisting — access only from your office networks",
     "Custom data retention policies per folder and per mailbox",
     "Legal hold — lock records from deletion during disputes",
-    "Custom security review and compliance documentation pack",
-    "White-glove migration — we import your existing CRM and mail history for you",
-    "Custom training sessions for your team",
     "Early access to every new feature before public release",
     "Feature request priority — your roadmap votes count first",
-    "Quarterly business review with our team",
-    "Direct engineering support line",
   ],
 };
 const crmSoon = (id: keyof typeof CRM_SOON, heading: string): string[] => [soonHeading(heading), ...CRM_SOON[id].map(soonLine)];
@@ -322,6 +346,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "One-click access revocation",
       "One-click data export",
       "Native integrations",
+      "No open or click tracking — your mail never reports on the people who read it",
       "Promise reminders — move a deadline only with a written reason",
       "Up to 200 open tasks, promises and decisions",
       "Every file checked for viruses on our own servers",
@@ -333,16 +358,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       ...BUSINESS_CALENDAR_LINES.slice(1),
       "Priority Support included — resolved@anexomail.com",
       ...crmSoon("business", "CRM"),
-      // ANEXOChat is parked until after the awam launch (his 21 Dec 2026 22:42 word): every word kept, shown as Coming soon
-      soonHeading("ANEXOChat"),
-      soonLine("ANEXOChat included — company chat for your whole team"),
-      soonLine("Send files up to 500MB in chat"),
-      soonLine("Voice notes, photos, video and documents in chat"),
-      soonLine("Reply, forward, edit, star and pin messages"),
-      soonLine("Delete for me or for everyone"),
-      soonLine("Report a message, person, file or conversation"),
-      soonLine("Turn a message into a task, promise or decision"),
-      soonLine("Video calls with screen share, up to 8 people"),
+      ...chatLines("business"),
     ],
   },
   {
@@ -377,16 +393,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "Priority Support included — resolved@anexomail.com",
       "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_pro", "CRM and sales"),
-      // ANEXOChat is parked until after the awam launch (his 21 Dec 2026 22:42 word): every word kept, shown as Coming soon
-      soonHeading("ANEXOChat"),
-      soonLine("ANEXOChat included — company chat for your whole company"),
-      soonLine("Send files and videos up to 1.5GB in chat"),
-      soonLine("Large uploads carry on after a dropped connection"),
-      soonLine("Company-wide delete for everyone, with an audit record"),
-      soonLine("Tamper-evident conversation record"),
-      soonLine("Safety review of reports"),
-      soonLine("8K video calls, up to 40 people"),
-      soonLine("Email and chat in one thread"),
+      ...chatLines("business_pro"),
     ],
   },
 ];
@@ -432,8 +439,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "Priority Support included — resolved@anexomail.com",
       "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_premium", "CRM, billing and customer portal"),
-      soonHeading("ANEXOChat"),
-      soonLine("ANEXOChat included — send files and videos up to 4GB in chat"),
+      ...chatLines("business_premium"),
     ],
   },
   {
@@ -468,8 +474,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "Priority Support included — resolved@anexomail.com",
       "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_max", "Enterprise"),
-      soonHeading("ANEXOChat"),
-      soonLine("ANEXOChat included — send files and videos up to 10GB in chat"),
+      ...chatLines("business_max"),
     ],
   },
 ];

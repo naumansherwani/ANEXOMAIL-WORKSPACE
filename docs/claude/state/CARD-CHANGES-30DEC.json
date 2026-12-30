@@ -1,0 +1,112 @@
+{
+ "his_words": [
+  "VAADA HATAO CARD SE (30 Dec 11:33)",
+  "CARDS PACKAGE PE SAAF LIKH DO (30 Dec 11:33)",
+  "CARDS PACKAGE KE UPDATE KERO (30 Dec 12:11)",
+  "HATA DO. HATA DO (30 Dec 12:11)",
+  "ANEXOCHAT KA DEKHO KOI BHI CHEEZE EQUAL NAHI HAI (30 Dec 12:14)"
+ ],
+ "cards": {
+  "business": {
+   "left": [
+    "~ Email open tracking on CRM-sent messages",
+    "~ Click tracking on links in your emails",
+    "~ ANEXOChat included — company chat for your whole team",
+    "~ Send files up to 500MB in chat",
+    "~ Video calls with screen share, up to 8 people"
+   ],
+   "came": [
+    "No open or click tracking — your mail never reports on the people who read it",
+    "~ ANEXOChat included — company chat for your whole company",
+    "~ Send files and videos up to 500MB in chat",
+    "~ Video calls, up to 8 people",
+    "~ Screen share in every video call"
+   ],
+   "order_sha256": "3199415730c6ed4482bc54ea762616b7755daa99074d8d829a2c35f8e9eff06b"
+  },
+  "business_pro": {
+   "left": [],
+   "came": [
+    "~ Voice notes, photos, video and documents in chat",
+    "~ Reply, forward, edit, star and pin messages",
+    "~ Delete for me or for everyone",
+    "~ Report a message, person, file or conversation",
+    "~ Turn a message into a task, promise or decision",
+    "~ Screen share in every video call"
+   ],
+   "order_sha256": "2763fdd55f7bbe406a535fd362e5f859ff41ffc98b7b23a7da1bee817cca3571"
+  },
+  "business_premium": {
+   "left": [
+    "~ Payment collection — clients pay online, payment auto-syncs to the deal",
+    "~ ANEXOChat included — send files and videos up to 4GB in chat"
+   ],
+   "came": [
+    "~ Two people write one quote together, each sees the other's words at once",
+    "~ ANEXOChat included — company chat for your whole company",
+    "~ Send files and videos up to 4GB in chat",
+    "~ Voice notes, photos, video and documents in chat",
+    "~ Reply, forward, edit, star and pin messages",
+    "~ Delete for me or for everyone",
+    "~ Report a message, person, file or conversation",
+    "~ Turn a message into a task, promise or decision",
+    "~ 8K video calls, up to 40 people",
+    "~ Screen share in every video call",
+    "~ Large uploads carry on after a dropped connection",
+    "~ Company-wide delete for everyone, with an audit record",
+    "~ Tamper-evident conversation record",
+    "~ Safety review of reports",
+    "~ Email and chat in one thread"
+   ],
+   "order_sha256": "f9bfcfb66c3e25710d7040427d6d2fddfe232faa3735554c28794bf2d9959849"
+  },
+  "business_max": {
+   "left": [
+    "~ Single Sign-On — SAML / OIDC with your identity provider",
+    "~ Dedicated account manager for your company",
+    "~ Dedicated server resources — isolated performance for your account",
+    "~ 99.99% uptime SLA with service credits",
+    "~ On-premise or private cloud deployment option",
+    "~ Custom security review and compliance documentation pack",
+    "~ White-glove migration — we import your existing CRM and mail history for you",
+    "~ Custom training sessions for your team",
+    "~ Quarterly business review with our team",
+    "~ Direct engineering support line",
+    "~ ANEXOChat included — send files and videos up to 10GB in chat"
+   ],
+   "came": [
+    "~ Two people write one quote together, each sees the other's words at once",
+    "~ ANEXOChat included — company chat for your whole company",
+    "~ Send files and videos up to 10GB in chat",
+    "~ Voice notes, photos, video and documents in chat",
+    "~ Reply, forward, edit, star and pin messages",
+    "~ Delete for me or for everyone",
+    "~ Report a message, person, file or conversation",
+    "~ Turn a message into a task, promise or decision",
+    "~ 8K video calls, up to 40 people",
+    "~ Screen share in every video call",
+    "~ Large uploads carry on after a dropped connection",
+    "~ Company-wide delete for everyone, with an audit record",
+    "~ Tamper-evident conversation record",
+    "~ Safety review of reports",
+    "~ Email and chat in one thread"
+   ],
+   "order_sha256": "d8fc18e0aa8c21ccba1f8edd13ac26b3116494c35df999067a8a622b69adba41"
+  }
+ },
+ "price": {
+  "left": [
+   "Mailboxes and storage | ANEXOChat files up to | — | — | Coming soon | Coming soon | Coming soon | Coming soon",
+   "CRM and sales | Single sign-on (SAML) | — | — | — | — | — | Coming soon",
+   "CRM and sales | Dedicated account manager | — | — | — | — | — | Coming soon",
+   "CRM and sales | Dedicated server resources | — | — | — | — | — | Coming soon",
+   "CRM and sales | On your own servers or a private cloud | — | — | — | — | — | Coming soon",
+   "CRM and sales | Uptime guarantee (99.99%) | — | — | — | — | — | Coming soon"
+  ],
+  "came": [
+   "Mailboxes and storage | ANEXOChat files up to | — | — | Coming soon · 500MB | Coming soon · 1.5GB | Coming soon · 4GB | Coming soon · 10GB",
+   "Mailboxes and storage | ANEXOChat video calls | — | — | Coming soon · up to 8 people | Coming soon · up to 40 people, 8K | Coming soon · up to 40 people, 8K | Coming soon · up to 40 people, 8K",
+   "CRM and sales | Two people write one quote together | — | — | — | — | Coming soon | Coming soon"
+  ]
+ }
+}

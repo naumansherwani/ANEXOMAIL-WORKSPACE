@@ -83,8 +83,8 @@ His words: "YEH LIST KO STRICTLY FOLLOW KERO ... YEH PLAN CARDS MAIN ADD KERO AB
 | CB-19 | Business | Search across contacts, deals, emails and notes | Upar ki search | Coming soon | planned |
 | CB-20 | Business | Bulk contact import — CSV upload in seconds | Setup, Bring in and take out | Coming soon | planned |
 | CB-21 | Business | Duplicate detection on import | Setup, Duplicates | Coming soon | planned |
-| CB-22 | Business | Email open tracking on CRM-sent messages | Timeline, Mail | Coming soon | planned |
-| CB-23 | Business | Click tracking on links in your emails | Timeline, Mail | Coming soon | planned |
+| CB-22 | Business | Email open tracking on CRM-sent messages | Timeline, Mail | Left the card | never, his word 30 Dec 11:33 and 12:11 |
+| CB-23 | Business | Click tracking on links in your emails | Timeline, Mail | Left the card | never, his word 30 Dec 11:33 and 12:11 |
 | CB-24 | Business | Calendar view of follow-ups and reminders | Calendar | Coming soon | planned |
 | CB-25 | Business | Mobile-friendly — full CRM in the browser on any phone | Phone par demo | Coming soon | planned |
 | CB-26 | Business | Daily email digest of your pipeline and tasks | Setup, Daily email | Coming soon | planned |
@@ -124,7 +124,7 @@ His words: "YEH LIST KO STRICTLY FOLLOW KERO ... YEH PLAN CARDS MAIN ADD KERO AB
 | CP-30 | Business Pro | Email attachments up to 60MB, virus-checked before storage | Mail | already on the card | planned |
 | CR-1 | Business Premium | Unlimited pipelines, stages and automation rules | Setup, Pipelines | Coming soon | planned |
 | CR-2 | Business Premium | Invoicing — create and send invoices straight from a deal | Quotes, Invoices | Coming soon | planned |
-| CR-3 | Business Premium | Payment collection — clients pay online, payment auto-syncs to the deal | Quotes, Invoices | Coming soon | planned |
+| CR-3 | Business Premium | Payment collection — clients pay online, payment auto-syncs to the deal | Quotes, Invoices | Left the card | never, his word 30 Dec 11:33 and 12:11 |
 | CR-4 | Business Premium | Payment status tracking — paid, pending, overdue | Quotes, Invoices | Coming soon | planned |
 | CR-5 | Business Premium | Recurring invoices for retainers and subscriptions | Quotes, Invoices | Coming soon | planned |
 | CR-6 | Business Premium | Client portal — clients sign in to see their quotes, invoices and tickets | Quotes, Their room | Coming soon | planned |
@@ -152,25 +152,25 @@ His words: "YEH LIST KO STRICTLY FOLLOW KERO ... YEH PLAN CARDS MAIN ADD KERO AB
 | CR-28 | Business Premium | 350TB monthly transfer for the whole company | Mail | already on the card | planned |
 | CR-29 | Business Premium | Email attachments up to 100MB, virus-checked before storage | Mail | already on the card | planned |
 | CM-1 | Business Max | Unlimited users, unlimited everything | Org, Seats | Removed | never, his final word 29 Dec 06:23 |
-| CM-2 | Business Max | Single Sign-On — SAML / OIDC with your identity provider | Setup, Single sign-on | Coming soon | planned |
+| CM-2 | Business Max | Single Sign-On — SAML / OIDC with your identity provider | Setup, Single sign-on | Left the card | never, his word 30 Dec 11:33 and 12:11 |
 | CM-3 | Business Max | Multi-domain management — one account, many companies and domains | Setup, Many companies | Coming soon | planned |
-| CM-4 | Business Max | Dedicated account manager for your company | Setup, Your account manager | Coming soon | planned |
-| CM-5 | Business Max | Dedicated server resources — isolated performance for your account | Setup, Your own machines | Coming soon | planned |
-| CM-6 | Business Max | 99.99% uptime SLA with service credits | Setup, Uptime guarantee | Coming soon | planned |
-| CM-7 | Business Max | On-premise or private cloud deployment option | Setup, Your own place | Coming soon | planned |
+| CM-4 | Business Max | Dedicated account manager for your company | Setup, Your account manager | Left the card | never, his word 30 Dec 11:33 and 12:11 |
+| CM-5 | Business Max | Dedicated server resources — isolated performance for your account | Setup, Your own machines | Left the card | never, his word 30 Dec 11:33 and 12:11 |
+| CM-6 | Business Max | 99.99% uptime SLA with service credits | Setup, Uptime guarantee | Left the card | never, his word 30 Dec 11:33 and 12:11 |
+| CM-7 | Business Max | On-premise or private cloud deployment option | Setup, Your own place | Left the card | never, his word 30 Dec 11:33 and 12:11 |
 | CM-8 | Business Max | Full audit log export to your SIEM | Setup, Record export | Coming soon | planned |
 | CM-9 | Business Max | IP allowlisting — access only from your office networks | Setup, Allowed networks | Coming soon | planned |
 | CM-10 | Business Max | Custom data retention policies per folder and per mailbox | Setup, How long to keep | Coming soon | planned |
 | CM-11 | Business Max | Legal hold — lock records from deletion during disputes | Setup, Legal hold | Coming soon | planned |
-| CM-12 | Business Max | Custom security review and compliance documentation pack | Setup, Security papers | Coming soon | planned |
-| CM-13 | Business Max | White-glove migration — we import your existing CRM and mail history for you | Setup, We move you in | Coming soon | planned |
-| CM-14 | Business Max | Custom training sessions for your team | Setup, Training | Coming soon | planned |
+| CM-12 | Business Max | Custom security review and compliance documentation pack | Setup, Security papers | Left the card | never, his word 30 Dec 11:33 and 12:11 |
+| CM-13 | Business Max | White-glove migration — we import your existing CRM and mail history for you | Setup, We move you in | Left the card | never, his word 30 Dec 11:33 and 12:11 |
+| CM-14 | Business Max | Custom training sessions for your team | Setup, Training | Left the card | never, his word 30 Dec 11:33 and 12:11 |
 | CM-15 | Business Max | Early access to every new feature before public release | Setup, New things first | Coming soon | planned |
 | CM-16 | Business Max | Feature request priority — your roadmap votes count first | Setup, New things first | Coming soon | planned |
-| CM-17 | Business Max | Quarterly business review with our team | Setup, Meeting every three months | Coming soon | planned |
+| CM-17 | Business Max | Quarterly business review with our team | Setup, Meeting every three months | Left the card | never, his word 30 Dec 11:33 and 12:11 |
 | CM-18 | Business Max | Everything in Business Premium, for unlimited users | Org, Seats | already on the card | planned |
 | CM-19 | Business Max | Unlimited storage and transfer fair-use policy | Mail | Removed | never, his final word 29 Dec 06:23 |
-| CM-20 | Business Max | Direct engineering support line | Setup, Direct line to engineers | Coming soon | planned |
+| CM-20 | Business Max | Direct engineering support line | Setup, Direct line to engineers | Left the card | never, his word 30 Dec 11:33 and 12:11 |
 
 ## His final decisions, 29 Dec 2026 06:23 PKT
 1. Second factor (CB-17): banned. His words: "YEH BAANED HAI CROSS X". Passkey stands in its place.

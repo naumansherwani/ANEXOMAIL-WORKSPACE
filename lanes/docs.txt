@@ -259,6 +259,7 @@ docs/claude/CEO-DECISIONS-AND-FIX-PHASES-26OCT.md
 docs/claude/CF-FOUNDER-CLEAN-MAILBOX-FEATURE-CHECKLIST-27DEC.md
 docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md
 docs/claude/CHAIRMAN-FAISLE-30DEC-1133.md
+docs/claude/CHAIRMAN-FAISLE-30DEC-1211.md
 docs/claude/CINEMATIC-FRONTEND-STACK-27OCT.md
 docs/claude/CLAUDE-ARCHIVE-10DEC-2026.md
 docs/claude/CLEAN-PUSH-LAW-21NOV.md
@@ -1355,6 +1356,8 @@ docs/claude/proofs/Q1D-GMAIL-AUTH-RESULTS-16NOV.txt
 docs/claude/state/00-FOUNDER-TECH-RULE.md
 docs/claude/state/AI-MOVED-PATHS.json
 docs/claude/state/CADDY-REAL-VALIDATE.json
+docs/claude/state/CARD-CHANGES-30DEC.json
+docs/claude/state/CARDS-E290.json
 docs/claude/state/CHECKLIST-GREEN.json
 docs/claude/state/CRM-CODE-MATCH.json
 docs/claude/state/CRM-HIS-CODE-LIST.json

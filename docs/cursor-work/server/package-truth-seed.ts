@@ -6,7 +6,8 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { ALL_PLAN_CARDS } from "../../../src/lib/plans";
+// E290 is installed: its data is the cards as they were on 29 Dec 2026. What his 30 Dec words changed is held by card-changes.ts and goes to the database with SQL E293.
+import { BEFORE } from "./card-changes";
 
 const ROOT = new URL("../../../", import.meta.url).pathname;
 export const SRC = `${ROOT}docs/cursor-work/sql-src/E290_package_truth.sql`;
@@ -88,7 +89,7 @@ export function build(): { features: Feature[]; lines: Line[]; matrix: { grp: st
   const names = new Set<string>();
   const lines: Line[] = [];
   for (const plan of PLANS) {
-    const card = ALL_PLAN_CARDS.find((c) => c.id === plan)!;
+    const card = { features: BEFORE.cards[plan]! };
     let heading = "";
     card.features.forEach((shown, i) => {
       if (/^#~? /.test(shown)) {
@@ -116,19 +117,7 @@ export function build(): { features: Feature[]; lines: Line[]; matrix: { grp: st
       lines.push({ plan, pos: i + 1, kind: "feature", feat: x.feat, shown, screen });
     });
   }
-  const s = readFileSync(`${ROOT}src/routes/plans.tsx`, "utf8");
-  const i = s.indexOf("const compare: { group"), j = s.indexOf("\n];", i);
-  // the table is plain data (strings only); it is read, never run with anything else in reach
-  const groups = new Function(`"use strict";return (${s.slice(s.indexOf("= [", i) + 2, j + 2)})`)() as { group: string; rows: Record<string, string>[] }[];
-  let pos = 0;
-  const matrix = groups.flatMap((g) =>
-    g.rows.map((r) => {
-      const bp = r.business_pro ?? r.business, prem = r.business_premium ?? bp;
-      const cells = [r.basic, r.pro, r.business, bp, prem, r.business_max ?? prem];
-      if (cells.some((c) => typeof c !== "string" || !c)) throw new Error(`an empty cell in the price table: ${r.label}`);
-      return { grp: g.group, pos: ++pos, label: r.label!, cells: cells as string[] };
-    }),
-  );
+  const matrix = BEFORE.matrix;
   return { features: [...byWords.values()], lines, matrix };
 }
 
