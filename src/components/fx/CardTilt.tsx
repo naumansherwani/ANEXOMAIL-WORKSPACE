@@ -1,7 +1,7 @@
 /** The one engine that lets the cards of the public pages lean under the cursor (his 30 Dec 2026 12:54 word). Mounted once; no page needs its own code. */
 import { useEffect } from "react";
 
-import { TILT_CARD, TILT_STILL, tiltFor, tiltsOn } from "@/lib/card-tilt";
+import { TILT_CARD, TILT_STILL, tiltFor, tiltsOn, tiltView } from "@/lib/card-tilt";
 import { useFxTier } from "@/lib/fx";
 
 /** The outermost card under the pointer. */
@@ -17,7 +17,7 @@ export function CardTilt({ path }: { path: string }) {
   useEffect(() => {
     if (!on) return;
     const strength = tier === "full" ? 1 : 0.7;
-    type Lean = { rx: number; ry: number; tx: number; ty: number };
+    type Lean = { rx: number; ry: number; tx: number; ty: number; far: number };
     const cards = new Map<HTMLElement, Lean>();
     let now: HTMLElement | null = null;
     let frame = 0;
@@ -29,7 +29,7 @@ export function CardTilt({ path }: { path: string }) {
         if (!el.isConnected || (el !== now && Math.abs(l.rx) + Math.abs(l.ry) < 0.02)) {
           el.style.transform = "";
           cards.delete(el);
-        } else el.style.transform = `perspective(1200px) rotateX(${l.rx.toFixed(3)}deg) rotateY(${l.ry.toFixed(3)}deg)`;
+        } else el.style.transform = `perspective(${l.far}px) rotateX(${l.rx.toFixed(3)}deg) rotateY(${l.ry.toFixed(3)}deg)`;
       }
       const moving = [...cards.values()].some((l) => Math.abs(l.tx - l.rx) + Math.abs(l.ty - l.ry) > 0.01);
       if (moving || [...cards.keys()].some((el) => el !== now)) frame = requestAnimationFrame(step);
@@ -48,7 +48,7 @@ export function CardTilt({ path }: { path: string }) {
       if (el !== now) leave();
       if (!el) return;
       now = el;
-      const l = cards.get(el) ?? { rx: 0, ry: 0, tx: 0, ty: 0 };
+      const l = cards.get(el) ?? { rx: 0, ry: 0, tx: 0, ty: 0, far: tiltView(el.offsetWidth, el.offsetHeight) };
       const r = el.getBoundingClientRect();
       const t = tiltFor(e.clientX - r.left, e.clientY - r.top, r.width, r.height, strength);
       l.tx = t.rx;

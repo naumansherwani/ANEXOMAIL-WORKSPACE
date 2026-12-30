@@ -512,6 +512,7 @@
   "290": "E290_package_truth.sql (AWAM, every package, AW-PACKAGE-TRUTH 3c.1). No new name on the site: the package cards and price table already name every line; the footer lines Data and Cryptographic proofs already say how it is kept.",
   "291": "E291_crm_sales_engine.sql (AWAM, Business and above by the package table, AW-CRM-SALES 3c.3). No new technology: Rust + Tokio + Axum engine, WebTransport primary, HTTP/3 fallback, the existing footer lines Data, Signatures and Cryptographic proofs.",
   "292": "E292_company_tools.sql (AWAM, Business Pro and above by the package table, AW-COMPANY-TOOLS 3c.3). No new technology: the existing footer lines Data, Sessions, Signatures and Cryptographic proofs.",
-  "SIXTY-EIGHTH": "AW-SQL-ONE-RUN (AWAM, install road of E290, E291 and E292). No new name on the site: pg_cron only runs an install file inside the database, no visitor sees it; no footer or card line changes."
+  "SIXTY-EIGHTH": "AW-SQL-ONE-RUN (AWAM, install road of E290, E291 and E292). No new name on the site: pg_cron only runs an install file inside the database, no visitor sees it; no footer or card line changes.",
+  "SIXTY-NINTH": "TW-11 reminder of coming technology (AWAM engine) and the self healing Hub mail door. No new name on the site: a visitor sees neither; a coming technology comes to the footer and the matrix only when it is live."
  }
 }

@@ -1,50 +1,63 @@
 {
- "plan": "The Hub mail door takes a living database connection for every question, so mail for security@ and every Hub address is never refused because an old line broke.",
+ "plan": "His 21:06 laws become gate checks, the engine reminds of coming technology three times a month, and every public card leans the same 2.4 degrees.",
  "checklist": [
-  "docs/claude/WORK-RECEIPT-LAW-30DEC.md"
+  "docs/claude/WORK-RECEIPT-LAW-30DEC.md",
+  "docs/claude/CARD-LIVE-AND-CORE-RULES-LAW-30DEC.md"
  ],
  "web_search": {
   "pages": [
+   "https://letsencrypt.org/2026/06/03/pq-certs",
+   "https://webcode.tools/news/lets-encrypt-targets-february-2027-for-post-quantum-tls-certificates-rollout/",
    "https://github.com/sfackler/rust-postgres/issues/592"
   ]
  },
  "technology": [
   {
-   "name": "self healing PostgreSQL line on Tokio",
-   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs",
-   "code": "async fn ask(&self, q: &str)"
+   "name": "signed technology reminder in the Rust engine",
+   "file": "server/rust/techwatch_core.rs",
+   "code": "pub fn reminder(f: &Facts, now: i64)"
   },
   {
-   "name": "TCP keepalive on the TLS database line",
-   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/door.rs",
-   "code": "keepalives_idle(Duration::from_secs(30))"
+   "name": "one card angle with a view distance that fits each card",
+   "file": "src/lib/card-tilt.ts",
+   "code": "tiltView"
+  },
+  {
+   "name": "commit receipt bound to the SHA-256 of the code",
+   "file": "docs/cursor-work/server/commit-receipt.py",
+   "code": "r[\"files\"] = {f: sha(f) for f in fs}"
   }
  ],
  "demo": {
-  "none_because": "no screen changes, only the mail door of the engine"
+  "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-CLEAN-PRICE-PAGE-DEMO-V2-30DEC.html"
  },
  "attacks": [
   {
-   "tried": "the database server killed the door's connection three times while it worked",
-   "result": "each time the next question was answered on a fresh connection"
+   "tried": "one letter of his law changed, a core rule renamed, a technology falsely called live, demo V1 changed",
+   "result": "the gate refused each of the four"
   },
   {
-   "tried": "the database was gone, nobody listened on its port",
-   "result": "plain refusal, the mail stays in Postfix, the door healed when it was back"
+   "tried": "ten false receipts (no plan, comment as proof, old attacks again, code changed afterwards and others)",
+   "result": "all ten refused, the true one passes"
   },
   {
-   "tried": "a false database took the line and never spoke",
-   "result": "found a hang that held the whole Hub; closed, now refused after 15 seconds"
+   "tried": "a month of clock steps every six hours, an unread certificate and a certificate of another name",
+   "result": "exactly three reminders a month; no false proof ends a reminder"
   },
   {
-   "tried": "a question the database refuses (unknown column), to make the door ask again and again",
-   "result": "asked once only, never repeated"
+   "tried": "the pointer run over the cards of five public pages at 1536 and 390 to push a page sideways or break it",
+   "result": "no page error and no sideways scroll"
   }
  ],
  "files": {
-  "admin-desk/server/src/door.rs": "c319fe1296070b2c6ef04a1a15212cca26f31eaedf87452ae35da7b7829910fa",
-  "admin-desk/server/src/lmtp.rs": "593efadf31b96f2c7ab1e341e31f01794526b090cb227f8ea6d1af84ec4357f8",
-  "docs/claude/anexomail-command-center/admin-desk/server/src/door.rs": "c319fe1296070b2c6ef04a1a15212cca26f31eaedf87452ae35da7b7829910fa",
-  "docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs": "593efadf31b96f2c7ab1e341e31f01794526b090cb227f8ea6d1af84ec4357f8"
+  "docs/cursor-work/server/autoref.sh": "823dfd2b8aab817f029dae62fe75a366f477b7fd483d671595db5a450bcefe08",
+  "docs/cursor-work/server/commit-receipt.py": "8915453d43238231f6fab6533545a6f9d9b11c7b9b99d221986562ebf56d4a18",
+  "docs/cursor-work/server/commit_receipt_test.py": "99db5c936134cc5aede4737a61b27270436d45135efafeaa3481d97b86951c33",
+  "docs/cursor-work/server/rules-gate.py": "40a3a1560b2bf38d95f9782716fd4fb0e42f2fa8835077dc706a9395169abf63",
+  "server/rust/techwatch_core.rs": "9528c97d11e94634a450f24fe99b8bbcfd213e53a84f950737fe3224cc20bbbd",
+  "server/rust/techwatch_glue.rs": "0cae0426f82f0ac99d401f8986784bc5f5ae853e24e3c192332c799ca326d9ce",
+  "src/components/fx/CardTilt.tsx": "d92a9ecfd32a9721e4c3d31b182c4ce6e726ae612a6d02030f91c65eda369e75",
+  "src/lib/card-tilt.test.ts": "adc37e9fae46c0e58fa6a8cb229e56688708dc76f4d9a219892b3e24a6cb9b94",
+  "src/lib/card-tilt.ts": "afb884f97c6dcb62712936dcd815c436ccfaf0cb9218857f7f5af7270e4f98ea"
  }
 }

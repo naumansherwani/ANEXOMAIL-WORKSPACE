@@ -309,6 +309,16 @@ async fn round(st: &mut Value) {
         queue.push(json!({ "n": n, "level": cnd.level, "key": cnd.key, "words": cnd.words, "facts256": f256 }));
         n += 1;
     }
+    // TW-11: one reminder for each third of the month, until every coming technology is applied. A late reminder replaces an older one still waiting.
+    let slot = c::remind_slot(now);
+    if st.get("remind_slot").and_then(|x| x.as_str()) != Some(slot.as_str()) {
+        queue.retain(|q| !q.get("key").and_then(|k| k.as_str()).unwrap_or("").starts_with("remind:"));
+        if let Some(r) = c::reminder(&facts, now) {
+            queue.push(json!({ "n": n, "level": r.level, "key": r.key, "words": r.words, "facts256": f256 }));
+            n += 1;
+        }
+        st["remind_slot"] = json!(slot);
+    }
     st["queue"] = Value::Array(queue);
     st["next_n"] = json!(n);
     st["open"] = json!(c::next_open(&open, &conds, &facts));

@@ -1,0 +1,31 @@
+{
+ "law": "his 30 Dec 2026 21:06 word: a reminder to security@anexomail.com three times a month until the technology is live",
+ "coming": [
+  {
+   "key": "mtc",
+   "live": false,
+   "gate_id": "BL-AWAM-K112-18",
+   "source": "https://webcode.tools/news/lets-encrypt-targets-february-2027-for-post-quantum-tls-certificates-rollout/"
+  },
+  {
+   "key": "p384",
+   "live": false,
+   "gate_id": "BL-AWAM-K112-19",
+   "source": "docs/claude/AWAM-WAITING-ON-OUTSIDE-REMINDERS-27DEC.md",
+   "note": "the engine also reads the served key; the reminder ends by itself"
+  },
+  {
+   "key": "caa-account",
+   "live": false,
+   "gate_id": "BL-AWAM-K112-22",
+   "source": "docs/claude/AWAM-WAITING-ON-OUTSIDE-REMINDERS-27DEC.md",
+   "note": "the engine also reads the CAA record; the reminder ends by itself"
+  },
+  {
+   "key": "moq",
+   "live": false,
+   "gate_id": "M-moq",
+   "source": "docs/claude/ANEXOCHAT-STANDALONE-PACKAGES-PLAN-13DEC.md"
+  }
+ ]
+}

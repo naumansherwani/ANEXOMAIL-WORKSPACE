@@ -1722,8 +1722,8 @@ if _h33.sha256(open("docs/claude/state/CARD-LIVE-BASE.json", "rb").read()).hexdi
 try:
     _cr20 = json.load(open("docs/claude/CORE-RULES.json"))["rules"]
     _me20 = open(__file__, errors="ignore").read()
-    if [_r["id"] for _r in _cr20][:15] != ["C%d" % _i for _i in range(1, 16)]:
-        fail("CORE RULES", "one of the core rules C1 to C15 left docs/claude/CORE-RULES.json")
+    if [_r["id"] for _r in _cr20][:20] != ["C%d" % _i for _i in range(1, 21)]:
+        fail("CORE RULES", "one of the core rules C1 to C20 left docs/claude/CORE-RULES.json")
     for _r in _cr20:
         _gone = [_g for _g in _r["gates"] if 'fail("' + _g + '"' not in _me20]
         if _gone or not _r["gates"]:
@@ -1741,11 +1741,36 @@ if not _lcf or any(not os.path.exists(_f) for _f in _lcf):
     fail("LAST CODE POINT", "the LAST CODE line must name real files in backquotes")
 if any(re.search(r"\.(rs|sql|ts|tsx|css|sh|py)$", _f) and not _f.startswith("lovable-gold/") for _f in staged) and _lcp not in staged:
     fail("LAST CODE POINT", "code changed but " + _lcp + " (last code, next code) is not in this commit, so a new session would not know where to go on")
+# WORK RECEIPT, TECH REMINDER (his 30 Dec 2026 21:06 words, docs/claude/WORK-RECEIPT-LAW-30DEC.md)
+_wr = open("docs/claude/WORK-RECEIPT-LAW-30DEC.md", encoding="utf-8").read() if os.path.exists("docs/claude/WORK-RECEIPT-LAW-30DEC.md") else ""
+if _h33.sha256(_wr.split("---BEGIN HIS MESSAGE---\n", 1)[-1].split("\n---END HIS MESSAGE---", 1)[0].encode()).hexdigest() != "7afd741f2dcd664572a4301ee1461ac6c23e932c324faddff64e1d6b7b989576" or any("| WR-%d |" % _i not in _wr for _i in range(1, 11)):
+    fail("WORK RECEIPT", "docs/claude/WORK-RECEIPT-LAW-30DEC.md is missing, lost a line WR-1..WR-10, or one letter of his 21:06 message was changed")
+try:
+    _rc = subprocess.run([sys.executable, "docs/cursor-work/server/commit-receipt.py", "--check"], capture_output=True, text=True, timeout=120)
+    if _rc.returncode != 0:
+        for _l in (_rc.stdout.strip() or _rc.stderr[-300:]).splitlines()[:8]:
+            fail("WORK RECEIPT", _l)
+except Exception as _e:
+    fail("WORK RECEIPT", f"the receipt could not be checked: {_e}")
+try:
+    _tc = json.load(open("docs/claude/state/TECH-COMING.json"))["coming"]
+    _tw = open("server/rust/techwatch_core.rs", encoding="utf-8").read()
+    _in = {_k: _v == "true" for _k, _v in re.findall(r'Coming \{ key: "([a-z0-9-]+)", words: "[^"]+", live: (true|false) \}', _tw)}
+    if {_c["key"]: _c["live"] for _c in _tc} != _in or len(_in) < 4 or "REMIND_DAYS: [u32; 3] = [1, 11, 21]" not in _tw or "c::reminder(&facts, now)" not in open("server/rust/techwatch_glue.rs").read():
+        fail("TECH REMINDER", "TECH-COMING.json and the list COMING in techwatch_core.rs differ, a line left, or the reminder no longer runs three times a month")
+    _tg = json.load(open("docs/claude/TECH-LAW-GATE.json")); _tg = _tg if isinstance(_tg, list) else next(_v for _v in _tg.values() if isinstance(_v, list))
+    for _c in _tc:
+        if _c["live"] and not any(_x.get("id") == _c["gate_id"] and _x.get("status") == "ok" for _x in _tg):
+            fail("TECH REMINDER", _c["key"] + " is called live but " + _c["gate_id"] + " is not proven in code")
+except Exception as _e:
+    fail("TECH REMINDER", f"the reminder list could not be read: {_e}")
+if _h33.sha256(open("docs/claude/anexomail-command-center/admin-desk/demo/AWAM-CLEAN-PRICE-PAGE-DEMO-V1-30DEC.html", "rb").read()).hexdigest() != "f19aeb8c6a6b0b0bcc182b9d5ac8b6d1569fc40969df9afa438d0118399c82a7":
+    fail("PACKAGE DEMO DECISIONS", "the price page demo V1 changed; his 30 Dec 21:06 word: DEMO CODES KO SAVE KERO")
 # AWAM REMAINING 29DEC (his 29 Dec 2026 14:36 word): what is left after the commits stays written, line by line
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):
     fail("AWAM REMAINING 29DEC", "docs/claude/AWAM-REMAINING-29DEC.md lost his words or one of the lines REM-1..REM-14")
-_forever = ["CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

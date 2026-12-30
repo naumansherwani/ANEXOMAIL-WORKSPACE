@@ -1,10 +1,14 @@
 import { expect, test } from "bun:test";
-import { TILT_MAX_DEG, tiltFor, tiltLimit, tiltsOn } from "./card-tilt";
+import { TILT_MAX_DEG, tiltFor, tiltLimit, tiltsOn, tiltView } from "./card-tilt";
 
-test("a small card leans up to 2.4 degrees, a tall price card far less from top to bottom", () => {
-  expect(tiltLimit(390)).toBe(TILT_MAX_DEG);
-  expect(tiltLimit(2200)).toBeLessThan(0.5);
-  for (const s of [200, 400, 900, 2500]) expect((s / 2) * Math.sin((tiltLimit(s) * Math.PI) / 180)).toBeLessThanOrEqual(9.001);
+test("every card leans the same 2.4 degrees, and a tall one never swells at its edge", () => {
+  for (const x of [200, 390, 900, 2500]) expect(tiltLimit(x)).toBe(TILT_MAX_DEG);
+  expect(tiltLimit(390, 0.5)).toBe(1.2);
+  expect(tiltLimit(0)).toBe(0);
+  for (const h of [300, 900, 2500]) {
+    const forward = (h / 2) * Math.sin((TILT_MAX_DEG * Math.PI) / 180);
+    expect(tiltView(390, h) / (tiltView(390, h) - forward)).toBeLessThan(1.02);
+  }
 });
 test("the middle is still, the edges lean opposite ways, nothing passes the limit", () => {
   const m = tiltFor(200, 150, 400, 300);

@@ -481,6 +481,50 @@ pub fn next_open(prev: &[String], now: &[Cond], f: &Facts) -> Vec<String> {
     v
 }
 
+// ── TW-11: technology that is a draft or about to arrive: a reminder three times a month until it is applied (his 30 Dec 2026 21:06 law) ───────────
+
+/// One technology Anexomail will take first. `live` turns true in the same commit that applies it (the gate TECH REMINDER wants its proof);
+/// two of them are also read from the outside facts, so their reminder stops by itself. The same list stands in docs/claude/state/TECH-COMING.json.
+pub struct Coming {
+    pub key: &'static str,
+    pub words: &'static str,
+    pub live: bool,
+}
+pub const COMING: [Coming; 4] = [
+    Coming { key: "mtc", words: "Post-quantum website certificates (Merkle Tree Certificates, ML-DSA). Let's Encrypt aims at early February 2027, a goal and not a promise. Needs Caddy with ML-DSA and certificate profiles.", live: false },
+    Coming { key: "p384", words: "The website key as ECDSA P-384. The setting is applied; it shows when Caddy renews the certificate.", live: false },
+    Coming { key: "caa-account", words: "The CAA record tied to our own certificate account (RFC 8657). Certificate authorities must honour it from March 2027.", live: false },
+    Coming { key: "moq", words: "Media over QUIC for ANEXOChat calls. Still an IETF draft.", live: false },
+];
+/// The first day of each of the three reminders of a month.
+pub const REMIND_DAYS: [u32; 3] = [1, 11, 21];
+
+/// The reminder slot of a moment, as 2027-01-11: one mail for each slot.
+pub fn remind_slot(now: i64) -> String {
+    let d = utc(now);
+    let day: u32 = d[8..10].parse().unwrap_or(1);
+    let from = REMIND_DAYS.iter().rev().find(|x| **x <= day).copied().unwrap_or(1);
+    format!("{}{from:02}", &d[..8])
+}
+
+/// True when the outside world already shows it. An unread fact is no proof, so the reminder stays.
+pub fn seen_live(key: &str, f: &Facts) -> bool {
+    match key {
+        "p384" => f.chains.iter().any(|(n, r)| n == APEX && r.as_ref().map(|c| c.leaf == "P-384").unwrap_or(false)),
+        "caa-account" => f.caa.as_ref().map(|v| v.iter().any(|c| c.tag == "issue" && c.value.contains("accounturi="))).unwrap_or(false),
+        _ => false,
+    }
+}
+
+/// What still waits, as one notice; None = everything is applied, so no mail goes out any more.
+pub fn reminder(f: &Facts, now: i64) -> Option<Cond> {
+    let left: Vec<String> = COMING.iter().filter(|c| !c.live && !seen_live(c.key, f)).map(|c| format!("- {}", c.words)).collect();
+    if left.is_empty() {
+        return None;
+    }
+    Some(Cond { key: format!("remind:{}", remind_slot(now)), level: "info", words: format!("New technology still to be applied: {}.\n{}\nEach line leaves this reminder when it is live.", left.len(), left.join("\n")), base: false })
+}
+
 // ── TW-7: the root only state file, written by rename ───────────────────────────────────────────────────────────────────────────────────────
 
 /// Writes the bytes to `<path>.tmp` with mode 0600, syncs, then renames over the path: a crash never leaves half a file.
@@ -729,6 +773,28 @@ mod tests {
         assert_eq!(conditions(&f, 0).iter().map(|x| x.key.as_str()).collect::<Vec<_>>(), vec!["wimserfc"]);
         f.wimse = None;
         assert_eq!(next_open(&["wimsedraft:10".to_string()], &[], &f), vec!["wimsedraft:10".to_string()]);
+    }
+
+    #[test]
+    fn the_reminder_comes_three_times_a_month_and_stops_when_applied() {
+        let day = |d: i64| 1_798_761_600 + (d - 1) * 86_400; // 1 January 2027
+        assert_eq!(utc(day(1)), "2027-01-01T00:00:00Z");
+        let mut slots: Vec<String> = (0..31 * 4).map(|q| remind_slot(day(1) + q * 21_600)).collect();
+        slots.dedup();
+        assert_eq!(slots, vec!["2027-01-01", "2027-01-11", "2027-01-21"]);
+        assert_eq!(remind_slot(day(1) - 1), "2026-12-21");
+        assert_eq!(remind_slot(day(60)), "2027-03-01");
+        let mut f = Facts::default();
+        let all = reminder(&f, day(5)).unwrap();
+        assert!(all.key == "remind:2027-01-01" && all.words.contains("P-384") && all.words.contains("RFC 8657"));
+        assert!(alert_text(&all, 1, &"a".repeat(64), "2027-01-05T00:00:00Z").is_some());
+        // an unread chain is no proof; a served P-384 leaf and a bound CAA end their own lines
+        f.chains = vec![(APEX.into(), Err("timeout".into())), ("mail.anexomail.com".into(), Ok(Chain { name: "mail.anexomail.com".into(), leaf: "P-384".into(), cas: vec![] }))];
+        assert!(reminder(&f, 0).unwrap().words.contains("P-384"));
+        f.chains = vec![(APEX.into(), Ok(Chain { name: APEX.into(), leaf: "P-384".into(), cas: vec![] }))];
+        f.caa = Some(vec![Caa { flags: 0, tag: "issue".into(), value: "letsencrypt.org; accounturi=https://x/1".into() }]);
+        let left = reminder(&f, 0).unwrap().words;
+        assert!(!left.contains("P-384") && !left.contains("RFC 8657") && left.contains("Media over QUIC"));
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # LAST CODE POINT (his 30 Dec 2026 20:11 law: after a compaction go straight to the point of the last code). Printed FIRST by tech-first.sh. Written again with every code commit.
-WRITTEN: 30 Dec 2026, 21:5x PKT. SIDE: RESOLUTION HUB. Never write again what is named here; go on from NEXT CODE.
-LAST CODE: the Hub mail door heals its database line, `docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs` and `docs/claude/anexomail-command-center/admin-desk/server/src/door.rs` (same files in admin-desk). Before it: the key copy road `server/rust/attvault_pg.rs`, installed by his 20:4x paste.
+WRITTEN: 30 Dec 2026, 22:1x PKT. SIDE: AWAM. Never write again what is named here; go on from NEXT CODE.
+LAST CODE: the technology reminder `server/rust/techwatch_core.rs` and `server/rust/techwatch_glue.rs`, the one card angle `src/lib/card-tilt.ts`, the commit receipt `docs/cursor-work/server/commit-receipt.py`. Just before, SIDE Hub: the mail door `docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs` (a7d66bc37). His awam WEB line and Hub WEB line install them.
 NEXT CODE: every Coming soon row of the matrix and the cards (`src/routes/plans.tsx`, `src/lib/plans.ts`): open it on the live site in its own package, press it, write the proof into `docs/claude/state/LIVE-FEATURE-PROOF.json`, then it says Included; what does not work is repaired first. Then the clean price page, demo first.
-WAITS FOR HIM: his sign-in with the test accounts (Business Max first) in his Chrome for that live look; his words "shuru karo" for SA-7 (order row 3c.2); his look at the price page demo.
+WAITS FOR HIM: his sign-in with the test accounts (Business Max first) in his Chrome for that live look; his words "shuru karo" for SA-7 (order row 3c.2); his yes on price page demo V2, the number of its heading, and the scene for the other pages.
 THEN IN ORDER: SA-7, SA-11 to SA-15, SQL E293 (docs/claude/E293-PLAN-30DEC.md), then 3c.4 demos, 3c.5 promises, P7.3.

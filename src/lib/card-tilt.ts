@@ -1,17 +1,17 @@
 /**
  * CARD TILT (his 30 Dec 2026 12:54 word: "I LIKE IT", the cards of every public page move under the cursor, but seven degrees was too much).
- * One rule for every card: the edge of a card comes forward by the same small distance, whatever its size. The old rule used the same angle for
- * every card, so a price card of 2,000 pixels swung like a hanger while a small one hardly moved.
+ * His 21:06 word of the same day: every card leans the same, 2.4 degrees at its edge, the tall Business card too. ("BUSINESS KE CARD KO BHI 2.4 DEGREE BANO. SAB EK JAISA RAKHO")
+ * A tall card is looked at from further away (tiltView), so its far edge does not blow up the way it did when it swung like a hanger.
  */
 export const TILT_MAX_DEG = 2.4;
-export const TILT_DEPTH_PX = 9;
 
-/** The largest angle for one side of a card: 2.4 degrees for a small card, less for a wide or tall one. */
+/** The largest angle of a card: the same for every size. */
 export function tiltLimit(sizePx: number, strength = 1): number {
-  if (!(sizePx > 0)) return 0;
-  const deg = (Math.asin(Math.min(1, TILT_DEPTH_PX / (sizePx / 2))) * 180) / Math.PI;
-  return Math.min(TILT_MAX_DEG, deg) * strength;
+  return sizePx > 0 ? TILT_MAX_DEG * strength : 0;
 }
+
+/** The viewing distance in pixels: at least 1100, for a large card more than its own size, so no edge grows by more than a few percent. */
+export const tiltView = (w: number, h: number) => Math.max(1100, Math.round(Math.max(w, h) * 1.6));
 
 /** Where the card should lean for a cursor at x, y inside a card of w by h. */
 export function tiltFor(x: number, y: number, w: number, h: number, strength = 1): { rx: number; ry: number } {

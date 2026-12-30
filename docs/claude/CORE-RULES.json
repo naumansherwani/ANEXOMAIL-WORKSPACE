@@ -117,6 +117,45 @@
     "RESUME POINT",
     "LAST CODE POINT"
    ]
+  },
+  {
+   "id": "C16",
+   "rule": "No code without its plan, checklist, web search, technology in code, demo word and three attacks: one receipt for each commit",
+   "gates": [
+    "WORK RECEIPT"
+   ]
+  },
+  {
+   "id": "C17",
+   "rule": "The code is matched with its approved demo",
+   "gates": [
+    "BUSINESS DEMO MATCH",
+    "WORK RECEIPT"
+   ]
+  },
+  {
+   "id": "C18",
+   "rule": "A technology found goes into Rule 52 and into live code on all three sides",
+   "gates": [
+    "RULE 52 APPLY AT ONCE",
+    "ONE TECHNOLOGY THREE SIDES"
+   ]
+  },
+  {
+   "id": "C19",
+   "rule": "A coming technology is reminded at security@anexomail.com three times a month until it is live",
+   "gates": [
+    "TECH REMINDER",
+    "MTC WATCH"
+   ]
+  },
+  {
+   "id": "C20",
+   "rule": "P series, work in hand and work that waits stand in every reply; Rule 75 and 75B",
+   "gates": [
+    "P SERIES FORMAT",
+    "REPLY DETAIL SUMMARY"
+   ]
   }
  ]
 }
