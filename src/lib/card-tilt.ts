@@ -26,5 +26,5 @@ export const tiltsOn = (path: string) => PUBLIC.has(path.replace(/\/+$/, "") || 
 
 /** A card, or a joined group of small tiles, which leans as one piece. */
 export const TILT_CARD = "main article, main .ax-plane:not(.rounded-none), main .rounded-2xl.border:is(.p-5, .p-6), main .grid.gap-px.border";
-/** A card with a form or a live scene inside stays still. */
-export const TILT_STILL = "input, textarea, select, canvas, iframe";
+/** A card with a form or a live scene inside stays still. The picture on a price card does not move by itself, so that card leans. */
+export const TILT_STILL = "input, textarea, select, canvas:not([data-still-scene]), iframe";

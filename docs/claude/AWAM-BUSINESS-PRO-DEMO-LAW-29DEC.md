@@ -153,3 +153,25 @@ LD4-6 Messages go in at the foot of the A and leave through its top.
 LD4-7 New Year: from the visitor's own midnight and for the whole of 1 January, fireworks out of the top of the A in the colours of the A, HAPPY NEW YEAR 2027, one line that names the country that has just reached the year and the next one; the visitor can stop and start it; a person who asked for less motion sees only the words.
 LD4-8 On the site the owner's own switch for the New Year comes with the real code; the demo has it in its lower bar.
 
+## The approved look on the real site, his words of 31 Dec 2026 03:25, copied as given
+
+- "Anexomail landing V4 31 Dec 2026 ALL APROVED SAVE KERO GATES KO BATAO" = landing V4 is approved and kept byte for byte by the gate.
+- "SIRF YEH LANDING PAGE PE TEXT CHANGE KERO.": "Communication Without Blind Trust." / "A workspace built on cryptographic certainty." / "Private business email, people, calendar and collaboration — unified in one powerful, browser-native environment." / "Post-Quantum Ready" / "Device-Verified" / "Cryptographically Verified" / "YOUR BUSINESS. YOUR IDENTITY. YOUR CONTROL."; "3 SECONDS MAN HOOK JAYE USER JO SAMJH AYE KE KYA BANA HAI."
+- "PEHLE PACKAGE CARDS LANDING PAGE IS KO APPLY KERTE HAIN SIRF UI UX CHANGE HOA BAKI SAB TARTEEB SE WASIYE HI BACKEND SE CONNECT HOGA", "PEHLE LANDING PAGES AUR JO BAKI PAGES HAI UN KO APPLY KERNA HAI", "GATES KO CHECK LIST DO AUR WAPIS AAO."
+- "LAST 6HOURS SE YEH STUCK HAI COMMAND" = the Hub WEB line; noted, looked at with docs/cursor-work/server/hub-install-look.sh first.
+
+Checklist (IN CODE = written, tested in the full site build and looked at in pictures; LIVE only after his install and a live look):
+
+LD5-1 IN CODE: the living world (A tower, mountains, lake, lights) behind the landing page: src/components/site/world/world-engine.ts, AlpineWorld.tsx, scenes.ts.
+LD5-2 IN CODE: his hero words, drawn at once, before any picture: src/routes/index.tsx.
+LD5-3 IN CODE: the clock with the visitor's own time, city and country: VisitorClock.tsx.
+LD5-4 IN CODE: the light of the scene follows the visitor's own hour (night, morning, noon, evening).
+LD5-5 IN CODE: menu order About, Workspace, Security, Ownership, Pricing: SiteNav.tsx.
+LD5-6 IN CODE: About, Security, Ownership and Migration over the same world; their words unchanged; the Migration page has the road into the A.
+LD5-7 IN CODE: the signed line is a REAL answer of the engine; change one letter and the visitor's own browser refuses it: src/lib/signed-line.ts, SignedLineCheck.tsx. The page never signs for itself.
+LD5-8 IN CODE: price cards V3 on the landing page and on the price page; checkout, Max billing period and policy link are the same parts as before: src/components/site/price/.
+LD5-9 IN CODE: a card line or a matrix row that waits for its live look is not drawn: src/lib/plan-moat.ts (waits), rowIsLive.
+LD5-10 IN CODE: the price page has his three lines, what sets us apart, the same 60 people side by side, and the matrix in folds.
+LD5-11 IN CODE: New Year from the visitor's own midnight, the whole of 1 January, with Stop and Start; the owner's switch is NEW_YEAR_LAYER in new-year.ts.
+LD5-12 IN CODE: with graphics off or reduced motion one still picture; without WebGL or without JavaScript the words and buttons are complete.
+LD5-13 PLANNED: the sign-in page and the Move in page keep their present look; their own step.

@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 
-import { ConvergenceCanvas } from "@/components/site/ConvergenceCanvas";
 import { LeadForm } from "@/components/site/LeadForm";
 import { ComingSoonBanner, ComingSoonButton } from "@/components/site/ComingSoon";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
+import { AlpineWorld } from "@/components/site/world/AlpineWorld";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { quoteMigration, type MigrationInput } from "@/lib/revenue";
@@ -118,10 +118,11 @@ function MigrationPage() {
   const quote = useMemo(() => quoteMigration(input), [input]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="aw min-h-screen bg-background">
+      <AlpineWorld scene="migration" />
       <SiteNav />
-      <main>
-        <section className="ax-container grid items-center gap-8 pt-16 pb-12 md:pt-24 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+      <main className="aw-pg">
+        <section className="ax-container pt-16 pb-24 md:pt-24">
           <div>
             <p className="ax-eyebrow">Switch to ANEXOMAIL</p>
             <h1 className="mt-4 max-w-2xl text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">
@@ -154,10 +155,6 @@ function MigrationPage() {
               ))}
             </ul>
           </div>
-          <ConvergenceCanvas
-            sources={["Google Workspace", "Microsoft 365", "Zoho Mail"]}
-            className="ax-plane h-[300px] rounded-3xl sm:h-[360px] lg:h-[430px]"
-          />
         </section>
 
         <section className="ax-container pb-14">
@@ -198,7 +195,7 @@ function MigrationPage() {
           </div>
         </section>
 
-        <section id="price" className="ax-container grid scroll-mt-20 gap-6 pb-16 lg:grid-cols-[1.1fr_1fr]">
+        <section id="price" className="aw-one ax-container grid scroll-mt-20 gap-6 pb-16">
           <div className="ax-plane rounded-3xl p-7">
             <h2 className="ax-heading text-foreground">Price your move</h2>
 

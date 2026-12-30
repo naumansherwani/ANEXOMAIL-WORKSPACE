@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Download, KeyRound, ScrollText, Trash2 } from "lucide-react";
 
 import { SiteNav } from "@/components/site/SiteNav";
+import { AlpineWorld } from "@/components/site/world/AlpineWorld";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
 export const Route = createFileRoute("/ownership")({
@@ -88,9 +89,10 @@ const exportBundle = [
 
 function OwnershipPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="aw min-h-screen bg-background">
+      <AlpineWorld scene="ownership" />
       <SiteNav />
-      <main>
+      <main className="aw-pg">
         <section className="ax-container pt-20 pb-6 md:pt-24">
           <p className="ax-eyebrow">The keys</p>
           <h1 className="mt-4 max-w-2xl text-4xl text-foreground md:text-5xl">
@@ -136,7 +138,7 @@ function OwnershipPage() {
           </div>
         </section>
 
-        <section className="ax-container grid gap-10 pb-24 lg:grid-cols-2">
+        <section className="aw-one ax-container grid gap-10 pb-24 lg:grid-cols-2">
           <div>
             <h2 className="text-2xl text-foreground md:text-3xl">What the audit log records</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">

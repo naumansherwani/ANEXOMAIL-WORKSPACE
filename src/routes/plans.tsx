@@ -8,7 +8,10 @@ import { BillingToggle } from "@/components/site/BillingToggle";
 import { useAuth } from "@/lib/auth";
 import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
 import { CheckoutButton, PlanCheckoutButton } from "@/components/site/PlanCheckoutButton";
-import { PlanFeatureList } from "@/components/site/PlanFeatureList";
+import { PlanMark } from "@/components/site/price/PlanMark";
+import { PriceCard } from "@/components/site/price/PriceCard";
+import { MatrixFold, SamePeople, WhatSetsUsApart } from "@/components/site/price/PriceProof";
+import { rowIsLive } from "@/lib/plan-moat";
 import { ALL_PLAN_CARDS, ANNUAL_NOTE, priceFor, money, type BillingCycle } from "@/lib/plans";
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
 import { MaxRhythmCheckout, MaxRhythmSelect, maxRhythmPrice, useMaxRhythmChoice } from "@/components/site/MaxRhythm";
@@ -630,15 +633,15 @@ const ALL3 = ["Included", "Included", "Included"];
 /** One comparison table for every plan kind (same markup the Business table always used). */
 function CompareTable({
   heads,
-  groups,
+  rows,
   minWidth,
 }: {
   heads: string[];
-  groups: CompareGroup[];
+  rows: CompareGroup["rows"];
   minWidth: string;
 }) {
   return (
-    <div className="mt-7 overflow-x-auto rounded-3xl border border-border">
+    <div className="overflow-x-auto">
       <table className={`w-full ${minWidth} border-collapse text-left text-sm`}>
         <thead>
           <tr className="bg-secondary/50">
@@ -656,19 +659,8 @@ function CompareTable({
             ))}
           </tr>
         </thead>
-        {groups.map((g) => (
-          <tbody key={g.group}>
-            <tr>
-              <th
-                scope="colgroup"
-                colSpan={heads.length + 1}
-                className="ax-eyebrow border-t border-border px-5 py-3 text-left"
-              >
-                {/* The cell spans the whole table, so only the inner label can stick while the table scrolls. */}
-                <span className="sticky left-5 inline-block">{g.group}</span>
-              </th>
-            </tr>
-            {g.rows.map((r) => (
+          <tbody>
+            {rows.map((r) => (
               <tr key={r.label} className="border-t border-border/60">
                 <th
                   scope="row"
@@ -689,7 +681,6 @@ function CompareTable({
               </tr>
             ))}
           </tbody>
-        ))}
       </table>
     </div>
   );
@@ -762,16 +753,19 @@ function PlansPage() {
     <div className="min-h-screen bg-background">
       <SiteNav />
       <main>
-        <section className="ax-container pt-20 pb-8 text-center md:pt-24">
-          <p className="ax-eyebrow">Plans</p>
-          <h1 className="mx-auto mt-4 max-w-2xl text-4xl text-foreground md:text-5xl">
-            Business plans.
+        {/* His three lines (30 Dec 2026 22:03 word) over the approved price cards V3 */}
+        <section className="ax-price-head ax-container pt-16 pb-8 md:pt-20">
+          <PlanMark />
+          <p className="ax-cap">Plans</p>
+          <h1>
+            <span>RUN YOUR ENTIRE COMPANY INSIDE.</span> <span>NEVER PAY PER SEAT.</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Company email with governance, shared inboxes and your own domain.
+          <p className="sub">
+            Your mail, customers, and built-in CRM—all verified records in one sovereign workspace, backed by
+            Post-Quantum security and instant, zero-hostage data exit.
           </p>
 
-          <div className="mt-4 flex justify-center">
+          <div className="mt-7 flex justify-center">
             <BillingToggle value={cycle} onChange={setCycle} yearlyNote="Save with yearly" />
           </div>
           <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-muted-foreground">
@@ -786,56 +780,34 @@ function PlansPage() {
         )}
 
         {/* ── Business plans (existing, no-touch) ────────────── */}
-        <section
-          data-ax-pricing="plans"
-          className="ax-container grid gap-5 pb-24 md:grid-cols-2 xl:grid-cols-3"
-        >
-          {ALL_PLAN_CARDS.map((p) => {
-            const maxRhythm = p.id === "business_max" && cycle === "yearly";
-            const price = maxRhythm ? maxRhythmPrice(rhythm) : priceFor(p, cycle);
-            return (
-              <div key={p.id} className="flex">
-              <article
-                className="ax-plane group flex w-full flex-col rounded-3xl p-7 transition-colors duration-300 hover:border-primary/55"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-sm font-bold tracking-tight text-foreground">{p.name}</h2>
-                  {p.badge && (
-                    <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                      {p.badge}
-                    </span>
+        <section data-ax-pricing="plans" className="ax-container pb-20">
+          <div className="ax-pcs">
+            {ALL_PLAN_CARDS.map((p) => {
+              const maxRhythm = p.id === "business_max" && cycle === "yearly";
+              const price = maxRhythm ? maxRhythmPrice(rhythm) : priceFor(p, cycle);
+              return (
+                <PriceCard
+                  key={p.id}
+                  plan={p.id}
+                  name={p.name}
+                  price={price}
+                  note={(cycle === "yearly" ? price.note : `${ANNUAL_NOTE[p.annual]} on yearly billing`) ?? ""}
+                >
+                  {maxRhythm && <MaxRhythmSelect value={rhythm} onChange={setRhythm} answer={rhythmAnswer} className="mb-3" />}
+                  {maxRhythm ? (
+                    <MaxRhythmCheckout rhythm={rhythm} answer={rhythmAnswer} source="plans" />
+                  ) : (
+                    <PlanCheckoutButton planId={p.id} cycle={cycle} source="plans" />
                   )}
-                </div>
-                <p className="mt-4 text-4xl font-extrabold tracking-tight text-foreground">
-                  {price.big}
-                  <span className="text-sm font-medium text-muted-foreground"> {price.suffix}</span>
-                </p>
-                <p className="mt-1 text-xs font-semibold text-primary">
-                  {cycle === "yearly" ? price.note : ANNUAL_NOTE[p.annual] + " on yearly billing"}
-                </p>
-                {maxRhythm && <MaxRhythmSelect value={rhythm} onChange={setRhythm} answer={rhythmAnswer} className="mt-4" />}
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.tagline}</p>
-                <PlanFeatureList
-                  features={p.features}
-                  className="mt-6 flex-1 space-y-2.5"
-                  renderItem={(f, hidden) => (
-                    <li key={f} hidden={hidden} className="flex gap-2 text-sm text-muted-foreground">
-                      <Check className="mt-0.5 size-4 shrink-0 text-success" />
-                      {f}
-                    </li>
-                  )}
-                />
-                {maxRhythm ? (
-                  <MaxRhythmCheckout rhythm={rhythm} answer={rhythmAnswer} source="plans" className="mt-5" />
-                ) : (
-                  <PlanCheckoutButton planId={p.id} cycle={cycle} source="plans" className="mt-5" />
-                )}
-                <PolicyGuidanceLink from="/plans" className="mt-3" />
-              </article>
-              </div>
-            );
-          })}
+                  <PolicyGuidanceLink from="/plans" className="mt-3" />
+                </PriceCard>
+              );
+            })}
+          </div>
         </section>
+
+        <WhatSetsUsApart />
+        <SamePeople />
 
         <section className="ax-container pb-20">
           <h2 className="text-2xl text-foreground md:text-3xl">Done-for-you services</h2>
@@ -906,21 +878,23 @@ function PlansPage() {
         <section className="ax-container pb-20">
           <h2 className="text-2xl text-foreground md:text-3xl">Feature Matrix by Plan</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Exactly what is in each plan, and what is not. A dash means it is not included on that plan.
+            Exactly what is in each plan, and what is not. Press a heading to open it. A dash means it is not included on that plan.
           </p>
 
-            <CompareTable
-              heads={[
-                "Basic · £40",
-                "Pro · £105",
-                "Business · £360",
-                "Business Pro · £2,850",
-                "Business Premium · £21,000",
-                "Business Max · £125,000",
-              ]}
-              groups={businessCompare}
-              minWidth="min-w-[64rem]"
-            />
+          <div className="mt-6">
+            {businessCompare
+              .map((g) => ({ ...g, rows: g.rows.filter((r) => rowIsLive(r.cells)) }))
+              .filter((g) => g.rows.length > 0)
+              .map((g, i) => (
+                <MatrixFold key={g.group} title={g.group} count={g.rows.length} open={i === 0}>
+                  <CompareTable
+                    heads={["Basic · £40", "Pro · £105", "Business · £360", "Business Pro · £2,850", "Business Premium · £21,000", "Business Max · £125,000"]}
+                    rows={g.rows}
+                    minWidth="min-w-[64rem]"
+                  />
+                </MatrixFold>
+              ))}
+          </div>
         </section>
 
         <section className="ax-container pb-24">

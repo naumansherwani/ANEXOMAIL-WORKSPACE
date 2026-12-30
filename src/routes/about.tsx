@@ -3,6 +3,7 @@ import { Download, Gauge, KeyRound, Layers, MailCheck, Trash2, Zap } from "lucid
 
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
+import { AlpineWorld } from "@/components/site/world/AlpineWorld";
 import { ComingSoonButton } from "@/components/site/ComingSoon";
 
 export const Route = createFileRoute("/about")({
@@ -150,9 +151,10 @@ const differences = [
 
 function AboutPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="aw min-h-screen bg-background">
+      <AlpineWorld scene="about" />
       <SiteNav />
-      <main>
+      <main className="aw-pg">
         {/* His 26 Dec 2026 08:56 PKT order, word for word ("ABOUT KE TOP PE YEH AYE GA EK WORD BHI KAAM NAHI HOGA GATES CHAIRMAN KA ORDER HAI"). */}
         <section className="ax-container pt-20 pb-10 md:pt-24">
           <p className="ax-eyebrow">About</p>

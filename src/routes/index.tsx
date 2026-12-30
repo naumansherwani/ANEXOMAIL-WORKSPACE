@@ -4,8 +4,8 @@ import { useState } from "react";
 import {
   BadgeCheck,
   CalendarDays,
-  Check,
   Contact,
+  Fingerprint,
   History,
   Inbox,
   KeyRound,
@@ -21,18 +21,24 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Reveal, EASE } from "@/components/site/Reveal";
 import { Stage } from "@/components/site/Stage";
-import { HeroComposition } from "@/components/site/HeroComposition";
 import { SlaProof } from "@/components/site/SlaProof";
 import { BillingToggle } from "@/components/site/BillingToggle";
 import { PlanCheckoutButton } from "@/components/site/PlanCheckoutButton";
-import { PlanFeatureList } from "@/components/site/PlanFeatureList";
+import { PriceCard } from "@/components/site/price/PriceCard";
 import { ComingSoonButton, ComingSoonChip } from "@/components/site/ComingSoon";
 import { ALL_PLAN_CARDS, priceFor, ANNUAL_NOTE, type BillingCycle } from "@/lib/plans";
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
+import { AlpineWorld } from "@/components/site/world/AlpineWorld";
+import { SignedLineCheck } from "@/components/site/world/SignedLineCheck";
+import { VisitorClock } from "@/components/site/world/VisitorClock";
 import { MaxRhythmCheckout, MaxRhythmSelect, maxRhythmPrice, useMaxRhythmChoice } from "@/components/site/MaxRhythm";
 
-/* Hero trust badges — every claim verifiable, nothing invented. */
-const badges = ["DKIM verified", "DMARC protected", "TLS 1.3", "Post-quantum key exchange", "Passkey sign-in"];
+/* The three words under the first line (his 31 Dec 2026 03:25 word): green, blue and violet. */
+const pills = [
+  { label: "Post-Quantum Ready", colour: "#5BE0A0", icon: ShieldCheck },
+  { label: "Device-Verified", colour: "#7DB7FF", icon: Fingerprint },
+  { label: "Cryptographically Verified", colour: "#BDA4FF", icon: BadgeCheck },
+];
 
 /* Section 8 — compliance strip. Verifiable facts instead of placeholder logos. */
 const compliance = [
@@ -177,53 +183,45 @@ function Index() {
   // His 22 Dec 2026 03:46 word (R1): the Business Max yearly area is one dropdown, 3 months first, 6 months second.
   const [rhythm, setRhythm, rhythmAnswer] = useMaxRhythmChoice();
   return (
-    <div id="top" className="min-h-screen bg-background">
+    <div id="top" className="aw min-h-screen bg-background">
+      <AlpineWorld scene="home" />
       <LaunchBanner />
       <SiteNav />
 
       <main>
         {/* ── 1 · HERO — giant type, one light source ───────────────── */}
-        <section className="ax-grain ax-vignette relative overflow-hidden">
-          <div aria-hidden className="ax-keylight" />
-
-          <div className="ax-container relative grid items-center gap-12 pt-16 pb-20 md:pt-24 md:pb-28 lg:grid-cols-[55fr_45fr]">
+        <section id="hero" className="relative">
+          <div className="ax-container relative w-full">
             <div>
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.9, ease: EASE }}
-                className="ax-eyebrow"
-              >
-                ANEXOMAIL Workspace
-              </motion.p>
+              <p className="ax-eyebrow">ANEXOMAIL Workspace</p>
 
-              <motion.h1
-                initial={{ clipPath: "inset(0 0 100% 0)", opacity: 0 }}
-                animate={{ clipPath: "inset(0 0 0% 0)", opacity: 1 }}
-                transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
-                className="mt-8 max-w-3xl pb-[0.08em] text-[2.6rem] sm:text-5xl md:text-6xl lg:text-[4.2rem]"
-              >
-                <span className="ax-platinum-text">The Workspace</span>
-                <br />
-                <span className="ax-platinum-text">Built Around</span>{" "}
-                <span className="text-steel">Email.</span>
-              </motion.h1>
+              {/* His 31 Dec 2026 03:25 words, word for word. The first words are drawn at once: nothing waits for the picture. */}
+              <h1 className="mt-5">
+                <span className="ax-platinum-text">Communication</span>{" "}
+                <span className="aw-h2">Without Blind Trust.</span>
+              </h1>
+              <p className="aw-sub">A workspace built on cryptographic certainty.</p>
+              <p className="aw-lead">
+                Private business email, people, calendar and collaboration — unified in one powerful, browser-native
+                environment.
+              </p>
 
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.35, ease: EASE }}
-                className="mt-8 max-w-lg text-[17px] leading-relaxed text-muted-foreground"
-              >
-                Private business email for your company — mail, people, calendar and shared work on
-                one fast surface.
-              </motion.p>
+              <ul className="aw-pills">
+                {pills.map((b) => (
+                  <li key={b.label} style={{ ["--p" as string]: b.colour }}>
+                    <b.icon aria-hidden="true" strokeWidth={2.4} />
+                    {b.label}
+                  </li>
+                ))}
+              </ul>
+
+              <p className="aw-own">YOUR BUSINESS. YOUR IDENTITY. YOUR CONTROL.</p>
 
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.45, ease: EASE }}
-                className="mt-10 flex flex-wrap items-center gap-4"
+                transition={{ duration: 0.7, delay: 0.4, ease: EASE }}
+                className="mt-8 flex flex-wrap items-center gap-4"
               >
                 {/* Managed Move-In parked until after the launch (his 21 Dec 2026 22:42 word): Coming soon, blocked cursor */}
                 <ComingSoonButton label="Get your company moved in" className="py-3.5" />
@@ -234,31 +232,12 @@ function Index() {
                   Explore workspace
                 </Link>
               </motion.div>
-
-              <motion.ul
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.7, delay: 0.6, ease: EASE }}
-                className="mt-10 flex flex-wrap gap-x-7 gap-y-3"
-              >
-                {badges.map((b) => (
-                  <li
-                    key={b}
-                    className="inline-flex items-center gap-2 text-[13px] text-muted-foreground"
-                  >
-                    <Check className="size-3.5 shrink-0 text-success" strokeWidth={2.8} />
-                    {b}
-                  </li>
-                ))}
-              </motion.ul>
             </div>
-
-            <HeroComposition />
           </div>
         </section>
 
         {/* ── 1.5 · POSITIONING — the promise in one breath ─────────── */}
-        <Stage volume="hush">
+        <Stage id="pos" volume="hush">
           <Reveal className="text-center">
             <h2 className="text-[1.8rem] leading-[1.1] tracking-[-0.02em] sm:text-4xl md:text-5xl lg:text-[3.6rem]">
               <span className="ax-platinum-text">Private Email.</span>{" "}
@@ -268,6 +247,7 @@ function Index() {
               </span>
             </h2>
           </Reveal>
+          <VisitorClock />
         </Stage>
 
         {/* ── 1.6 · SLA PROOF — measured, never invented ─────────────── */}
@@ -411,67 +391,26 @@ function Index() {
             </div>
           </Reveal>
 
-          <div data-ax-pricing="landing" className="mt-14 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div data-ax-pricing="landing" className="ax-pcs mt-14">
             {ALL_PLAN_CARDS.map((p, i) => {
               const maxRhythm = p.id === "business_max" && cycle === "yearly";
               const price = maxRhythm ? maxRhythmPrice(rhythm) : priceFor(p, cycle);
               return (
                 <Reveal key={p.id} delay={i * 0.08} className="h-full">
-                  <article className="ax-plane flex h-full flex-col rounded-xl p-8 transition-colors duration-300 hover:border-primary/55">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="ax-eyebrow">{p.name}</span>
-                      {p.badge && (
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] text-platinum uppercase">
-                          <BadgeCheck className="size-3.5" />
-                          {p.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-8 flex items-end gap-2">
-                      <span className="text-4xl font-extrabold tracking-[-0.05em] text-foreground">
-                        {price.big}
-                      </span>
-                      <span className="pb-1.5 text-xs text-muted-foreground">{price.suffix}</span>
-                    </p>
-                    <p className="mt-2 text-[12px] font-semibold text-primary">
-                      {cycle === "yearly"
-                        ? price.note
-                        : `${ANNUAL_NOTE[p.annual]} on yearly billing`}
-                    </p>
-                    {maxRhythm && <MaxRhythmSelect value={rhythm} onChange={setRhythm} answer={rhythmAnswer} className="mt-4" />}
-                    <p className="mt-4 text-[13px] text-muted-foreground">{p.tagline}</p>
-
-                    <div aria-hidden className="ax-hairline my-8 h-px" />
-
-                    <PlanFeatureList
-                      features={p.features}
-                      className="flex-1 space-y-3.5"
-                      renderItem={(f, hidden) => (
-                        <li key={f} hidden={hidden} className="flex gap-3">
-                          <Check
-                            className="mt-0.5 size-3.5 shrink-0 text-steel"
-                            strokeWidth={2.6}
-                          />
-                          <span className="text-[13px] leading-relaxed text-muted-foreground">
-                            {f}
-                          </span>
-                        </li>
-                      )}
-                    />
-
+                  <PriceCard
+                    plan={p.id}
+                    name={p.name}
+                    price={price}
+                    note={(cycle === "yearly" ? price.note : `${ANNUAL_NOTE[p.annual]} on yearly billing`) ?? ""}
+                  >
+                    {maxRhythm && <MaxRhythmSelect value={rhythm} onChange={setRhythm} answer={rhythmAnswer} className="mb-3" />}
                     {maxRhythm ? (
-                      <MaxRhythmCheckout rhythm={rhythm} answer={rhythmAnswer} source="home" className="mt-3" />
+                      <MaxRhythmCheckout rhythm={rhythm} answer={rhythmAnswer} source="home" />
                     ) : (
-                      <PlanCheckoutButton
-                        planId={p.id}
-                        cycle={cycle}
-                        source="home"
-                        className="mt-3"
-                      />
+                      <PlanCheckoutButton planId={p.id} cycle={cycle} source="home" />
                     )}
                     <PolicyGuidanceLink from="/" className="mt-2" />
-                  </article>
+                  </PriceCard>
                 </Reveal>
               );
             })}
@@ -549,7 +488,7 @@ function Index() {
         </Stage>
 
         {/* ── 8 · CLOSING — one line, one button, empty frame ──────── */}
-        <Stage volume="hush">
+        <Stage id="check" volume="hush">
           <Reveal className="max-w-xl">
             <Eyebrow>Verifiable, not decorative</Eyebrow>
             <h2 className="mt-6 text-2xl md:text-3xl">What we claim, you can check.</h2>
@@ -564,10 +503,11 @@ function Index() {
               </Reveal>
             ))}
           </div>
+          <SignedLineCheck />
         </Stage>
 
         {/* ── 9 · CLOSING — one line, one button, empty frame ──────── */}
-        <section className="ax-grain relative overflow-hidden">
+        <section id="end" className="relative">
           <div aria-hidden className="ax-hairline absolute inset-x-0 top-0 h-px" />
           <div className="ax-container relative flex min-h-[70vh] flex-col items-center justify-center py-32 text-center">
             <Reveal>

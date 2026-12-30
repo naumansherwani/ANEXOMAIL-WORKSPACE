@@ -1,22 +1,30 @@
 {
- "plan": "His words of 31 Dec 00:44 to 02:44: landing demo V4 with the road into the A, one joined line, a closed tip, the New Year; the Nexatect logo approved and saved by a server line; the Security page says EU only.",
+ "plan": "His words of 31 Dec 03:25: the approved landing V4, the other public pages and the approved price cards V3 on the real site, UI only, checkout and engine unchanged; his new hero words; the Hub line that stood 6 hours is noted and looked at read-only.",
  "checklist": [
-  "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md",
-  "docs/claude/NEXATECT-SEPARATE-SERVER1-LAW-27DEC.md"
+  "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md"
  ],
  "web_search": {
-  "none_because": "the same 3D way as demo V2 and V3 and a plain copy script; nothing new had to be looked up"
+  "pages": [
+   "https://web.dev/articles/top-cwv",
+   "https://hackernoon.com (how to ship a webgl hero without hurting page load)"
+  ],
+  "applied": "words are drawn first, the scene is loaded in a free moment, the canvas fades in after its first frame, pictures come only when near, quality has a cap"
  },
  "technology": [
   {
-   "name": "a server line that takes the logo files from the repo and checks every fingerprint first",
-   "file": "docs/cursor-work/server/nexatect-logo-save.sh",
-   "code": "sha256sum"
+   "name": "WebGL world that gives up quietly without graphics",
+   "file": "src/components/site/world/world-engine.ts",
+   "code": "cv.getContext(\"webgl\""
   },
   {
-   "name": "one joined line and a closed tip in the 3D scene of the A",
-   "file": "docs/claude/awam-demo/landing-world-src/scm.py",
-   "code": "E.slab(0,AH,sg*xo(0)"
+   "name": "scene loaded only in a free moment",
+   "file": "src/components/site/world/AlpineWorld.tsx",
+   "code": "window.requestIdleCallback(begin"
+  },
+  {
+   "name": "a real engine answer checked Ed25519 AND ML-DSA-65 in the visitor's browser",
+   "file": "src/lib/signed-line.ts",
+   "code": "rpcPublicVerifiedWith("
   }
  ],
  "demo": {
@@ -24,29 +32,53 @@
  },
  "attacks": [
   {
-   "tried": "one logo file changed after its fingerprint was written, then the server line run",
-   "result": "it refused and wrote nothing"
+   "tried": "the page opened with a clock faked to 1 January 2027 while the server still counted 2026",
+   "result": "the page, the fireworks and the stop button worked at 1440 and 390; the year in the footer makes the browser draw the page once again, the page stays whole"
   },
   {
-   "tried": "the New Year started and stopped at 390, 820, 1024 and 1440 wide, in day and at night",
-   "result": "the words of the page stay free, no page error, no sideways scroll"
+   "tried": "the page opened with JavaScript off, with reduced motion and with no WebGL",
+   "result": "the words and buttons are complete, one still picture is drawn, no page error"
   },
   {
-   "tried": "the A enlarged at its tip and both joints of the line",
-   "result": "the edges meet in one point and the line ends on both edges"
+   "tried": "the engine made to refuse the checkout and the signed answer",
+   "result": "plain words on the card and in the signed box, nothing invented, the button asked the same door with the same product as before"
+  },
+  {
+   "tried": "a price card line that waits for its live look was asked from the card",
+   "result": "it is refused by the test and not drawn"
+  },
+  {
+   "tried": "a slow computer: the picture lowered its own quality twice while it was watched",
+   "result": "it went black for a moment at first; repaired, it is drawn again in the same moment"
   }
  ],
  "files": {
-  "docs/claude/awam-demo/landing-world-src/build4.py": "0f834998757713d6d77d0543538a947ff0738ad56e122e7b3555968b121c5d65",
-  "docs/claude/awam-demo/landing-world-src/mig.sh": "f7c949a1d282092ef1b7462f2ffd918a9f569d660a2d54ece62e0def68d5094e",
-  "docs/claude/awam-demo/landing-world-src/scm.py": "c0234065a962377d91aa24762815cd9cc4c10494c89b34ad1a1f070f93536a8b",
-  "docs/claude/awam-demo/landing-world-src/spo.sh": "12315170021f4072c1d346423119c31226bf9b574cc5a07f20f2da4973e015c6",
-  "docs/claude/awam-demo/landing-world-src/spr.py": "720246dfdcbba1cecd60e6a5082c85450b593b6ab93c95a8d4b435574a8e33c5",
-  "docs/claude/awam-demo/landing-world-src/v4.css": "bde4bdf7191e58b5b0c7370e3f350baf537560fe88811c973fd2aa299cc9582b",
-  "docs/claude/nexatect-brand/build.py": "30276cfaba85fb818ec9246fed10a638f60bc85aff6aefcc1d9808b3f947db5e",
-  "docs/cursor-work/server/nexatect-logo-save.sh": "090917f93e5997ca9d0c94699552726070b3cd4da74f681b27fc083316d0c4af",
-  "docs/cursor-work/server/rules-gate.py": "aee524f28818696a5cd714b588e73903e86fabe7029fb574ef31ea54d43d929b",
-  "src/lib/about-words.test.ts": "855e1b9b55fc7f5c7a8cf5bb8a1536ee3e517e4c3548b27804b53a58611efc29",
-  "src/routes/security.tsx": "2212cde8979660dc4c7034207f7ab7e6c99bc6fd40219e9acd75831d40edddb2"
+  "docs/cursor-work/server/hub-install-look.sh": "dfbf96d0515328bc423a93f57b5fd1b838d09e314d1d0ded94d755f848805953",
+  "docs/cursor-work/server/rules-gate.py": "e541e6c57a6573ffd0f35a852cd9856a529a8e451d7c2b0a5c6a7a24a830288a",
+  "src/components/site/SiteNav.tsx": "ec521fd37b6d7b1b3fe44cdb467ab3089da5551298dd3f8f37d93a98c70eeeff",
+  "src/components/site/price/PlanMark.tsx": "885613ead2f91835d0934ea47f542342838f8ef48d64ba05433efe0776cc6968",
+  "src/components/site/price/PriceCard.tsx": "16391fd02f517993f04c93442034336b13e2f69b2d93d6ece13c6986f92d070a",
+  "src/components/site/price/PriceProof.tsx": "db592dd76e748d0c1f47a0e4bb3c3aa957b33fb6afd0f638b04e3a88192b35e9",
+  "src/components/site/price/plan-scene.ts": "0975cb5e83a4828d0bf620bb6a5fe82ff4a8f528dab7986416d2a73b439754a8",
+  "src/components/site/price/price-cards.css": "2fc52082008d26995c9e0aaa5920fdaf00aa32f75fcba2f640074a6930fb5046",
+  "src/components/site/world/AlpineWorld.tsx": "0a41c50e1e03ad27185b37b93b01c2d5131a97e85c2c4e2d74cf5659c63ce543",
+  "src/components/site/world/SignedLineCheck.tsx": "8ffa3c92709737f286c9e4bff45e9e808a3d60458ffd0ccb7ca8dcfa39364f83",
+  "src/components/site/world/VisitorClock.tsx": "d81f783bbf65acff6541fb4b5a09952cd7169f457d1978406c5c5951cc2d3123",
+  "src/components/site/world/new-year.ts": "c7cece1b001ab2132a98ad53042a137cc8012348395d85409ce42172ba0fd622",
+  "src/components/site/world/road-sprites.ts": "b707164da2c1a5a7fa152270a5f6225d4397a7bb2fc7ed7e59a0eb6d145a0254",
+  "src/components/site/world/scenes.ts": "41ce561356e3dee1428b6328578b0867eac7aa2baf6b6cfdd1a475553dce76f6",
+  "src/components/site/world/world-engine.ts": "8eaa1af47a1a788117a79c5bfb16732f534116a1fd426e59541d96b029572d56",
+  "src/components/site/world/world-pictures.ts": "0caaa2ced380371e5f75966069be6d487ffd1826abdabdce3d46c29db5168b05",
+  "src/components/site/world/world.css": "aafcbed6599587f1aefdada5dcb185dfd1c4fa78cc42b4091f7eca025725a275",
+  "src/lib/card-tilt.ts": "ca25e6b5ae2f3e8399c5d3821617cb7eec990c7ab3eac1c18bd6c0464586b829",
+  "src/lib/landing-world.test.ts": "b498d6d3242e4299ea4b4f8b62cdd69894fb9ffa204b40a921f263f6033e9435",
+  "src/lib/plan-moat.ts": "071051a2297aaba5cc42ca3f358b1bfafda9b238d79a30c0ccc1bd32416a8e43",
+  "src/lib/signed-line.ts": "0ed1d46cb996aefd599a93f2e4dce0d39e0f4a143844a2342f4515befbaebb38",
+  "src/routes/about.tsx": "d27ce93fcba176d6cabb3aa30f146638cb4290abdbc40b45ad489e88a99a50d4",
+  "src/routes/index.tsx": "cd119b6747ee4a30d4f23ed6b9867135982b844bee294e103bb8592d6894000d",
+  "src/routes/migration.tsx": "bc7bb741c3c70dc669edc0cf2ee760c5e782179bef6a08d1799582cd609225fa",
+  "src/routes/ownership.tsx": "099175e3999e2b0d88275bb0c02b20216c369af508c9f62c81380397e11e1052",
+  "src/routes/plans.tsx": "2d80511ff9aff78415138a1412d4e456b776361753dc09871a0b1fea5367b40a",
+  "src/routes/security.tsx": "50881c19eff2471d20b17e5b3058c52b78b55d95f0a5c06ac116c627d85fda9e"
  }
 }

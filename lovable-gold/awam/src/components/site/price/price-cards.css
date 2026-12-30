@@ -1,0 +1,328 @@
+/* The price cards (approved V3, his 30 Dec 2026 22:03 word): each package in its own colours. Every rule begins with .ax-pc, .ax-pcs or .ax-cap. */
+.ax-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    600 14px/1.3 Montserrat,
+    Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--c, #e6ebf1);
+  white-space: nowrap;
+  margin: 0;
+}
+.ax-cap::before,
+.ax-cap::after {
+  content: "";
+  flex: none;
+  width: var(--w, 34px);
+  height: 4px;
+  background:
+    linear-gradient(var(--l1, #e6ebf1), var(--l1, #e6ebf1)) top/100% 1px no-repeat,
+    linear-gradient(var(--l2, #3a5f9a), var(--l2, #3a5f9a)) bottom/100% 1px no-repeat;
+}
+.ax-cap::before {
+  -webkit-mask: linear-gradient(90deg, transparent, #000);
+  mask: linear-gradient(90deg, transparent, #000);
+}
+.ax-cap::after {
+  margin-left: -0.3em;
+  -webkit-mask: linear-gradient(90deg, #000, transparent);
+  mask: linear-gradient(90deg, #000, transparent);
+}
+.ax-pcs {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 10px;
+}
+.ax-pc {
+  --ink: #e8eef9;
+  --dim: #9fb3d6;
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--g);
+  box-shadow:
+    0 0 0 1px var(--e),
+    0 30px 60px -34px #000;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.ax-pc::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--line1);
+  z-index: 2;
+}
+.ax-pc canvas {
+  display: block;
+  width: 100%;
+  height: 176px;
+}
+.ax-pc .in {
+  padding: 4px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.ax-pc .nm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-top: -6px;
+  text-align: center;
+}
+.ax-pc .nm svg {
+  width: 34px;
+  height: 34px;
+}
+.ax-pc .nm .ppl {
+  font-size: 13px;
+  color: var(--dim);
+}
+.ax-pc .price {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin: 18px 0 0;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #fff;
+}
+.ax-pc .price small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dim);
+  letter-spacing: 0;
+}
+.ax-pc .note {
+  font-size: 12.5px;
+  color: var(--hi);
+  font-weight: 600;
+  margin: 7px 0 0;
+  text-align: center;
+}
+.ax-pc .tag {
+  color: var(--dim);
+  font-size: 14px;
+  margin: 12px 0 4px;
+  min-height: 44px;
+  text-align: center;
+  text-wrap: balance;
+}
+.ax-pc .grp {
+  border-top: 1px solid var(--e);
+  padding-top: 13px;
+  margin-top: 14px;
+}
+.ax-pc .grp h4 {
+  margin: 0 0 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--hi);
+}
+.ax-pc .grp ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.ax-pc .grp li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ax-pc .tick {
+  color: var(--hi);
+  font-weight: 700;
+}
+.ax-pc[data-plan="basic"] {
+  --g: linear-gradient(180deg, #0e1014, #14171d 46%, #1c2130);
+  --e: rgba(165, 180, 252, 0.2);
+  --hi: #a5b4fc;
+  --dim: #a3a9b8;
+  --ink: #eceef3;
+  --b: #5558e3;
+  --line1: linear-gradient(90deg, transparent, #6366f1 20%, #a5b4fc 50%, #e0e7ff 80%, transparent);
+  --c: #e0e7ff;
+  --l1: #e0e7ff;
+  --l2: #6366f1;
+}
+.ax-pc[data-plan="pro"] {
+  --g: linear-gradient(180deg, #060b19, #0a1a3e 48%, #10386e);
+  --e: rgba(143, 184, 255, 0.24);
+  --hi: #8fb8ff;
+  --b: #2c66e4;
+  --line1: linear-gradient(90deg, transparent, #3e7bfa 20%, #8fb8ff 50%, #e6eeff 80%, transparent);
+  --c: #e6eeff;
+  --l1: #e6eeff;
+  --l2: #3e7bfa;
+}
+.ax-pc[data-plan="business"] {
+  --g: radial-gradient(70% 34% at 100% 0, rgba(255, 170, 70, 0.2), transparent), linear-gradient(180deg, #060b19, #0a1730 48%, #123862);
+  --e: rgba(160, 200, 255, 0.2);
+  --hi: #a9c8ff;
+  --b: #3f69b5;
+  --line1: linear-gradient(90deg, transparent, #4a76c4 20%, #8fb8ff 50%, #ffaa46 80%, transparent);
+  --c: #ffd6a3;
+  --l1: #ffaa46;
+  --l2: #4a76c4;
+}
+.ax-pc[data-plan="business_pro"] {
+  --g:
+    radial-gradient(80% 26% at 100% 0, rgba(255, 190, 120, 0.75), transparent), radial-gradient(90% 24% at 60% 100%, rgba(255, 178, 94, 0.55), transparent),
+    linear-gradient(180deg, #eaf3fd, #ffffff 40%, #f2f8ff 74%, #ffefdd);
+  --e: rgba(255, 190, 130, 0.7);
+  --hi: #1d5bc0;
+  --dim: #4a5d75;
+  --ink: #14263c;
+  --b: linear-gradient(180deg, #ffc98a, #f59e4b);
+  --bt: #201204;
+  --line1: linear-gradient(90deg, transparent, #7fb2ea 18%, #ffffff 42%, #ffb67a 68%, #f08a3e 86%, transparent);
+  --c: #14263c;
+  --l1: #f08a3e;
+  --l2: #7fb2ea;
+}
+.ax-pc[data-plan="business_pro"] .price {
+  color: #14263c;
+}
+.ax-pc[data-plan="business_pro"] .grp {
+  border-top-color: #d9e5f2;
+}
+.ax-pc[data-plan="business_premium"] {
+  --g: linear-gradient(180deg, #0b0c0d, #141618 46%, #2a1f1a);
+  --e: rgba(207, 122, 69, 0.32);
+  --hi: #f2c2a0;
+  --dim: #b3aaa2;
+  --ink: #eeeae6;
+  --b: #b9653a;
+  --line1: linear-gradient(90deg, transparent, #7e4022 12%, #cf7a45 40%, #f2c2a0 50%, #cf7a45 60%, #7e4022 88%, transparent);
+  --c: #f2c2a0;
+  --l1: #f2c2a0;
+  --l2: #b9653a;
+}
+.ax-pc[data-plan="business_max"] {
+  --g: linear-gradient(180deg, #03060f, #0a1530 50%, #123a78);
+  --e: rgba(156, 203, 255, 0.34);
+  --hi: #9ccbff;
+  --dim: #a9bad6;
+  --b: linear-gradient(90deg, #1e4e9e, #2f6fd0 55%, #5fa8ff);
+  --line1: linear-gradient(90deg, transparent, #1e3557 10%, #3a5f9a 34%, #c3ccd8 62%, #f5f8fb 80%, transparent);
+  --c: #9ccbff;
+  --l1: #e6ebf1;
+  --l2: #3a5f9a;
+  --w: 22px;
+}
+.ax-pc[data-plan="business_max"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffaa46 30%, #ffe0b0 50%, #ffaa46 70%, transparent);
+}
+@media (max-width: 1100px) {
+  .ax-pc .ax-cap {
+    --w: 22px;
+    font-size: 13px;
+    letter-spacing: 0.24em;
+  }
+  .ax-pc .ax-cap::after {
+    margin-left: -0.24em;
+  }
+}
+
+/* the button and the small words keep their own code; only their colours follow the card */
+.ax-pc .buy {
+  margin-top: auto;
+  padding-top: 22px;
+}
+.ax-pc .buy button:not([aria-disabled="true"], :disabled) {
+  background: var(--b);
+  color: var(--bt, #fff);
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.ax-pc .buy button:not([aria-disabled="true"], :disabled):hover {
+  filter: brightness(1.12);
+}
+.ax-pc .buy .text-muted-foreground {
+  color: var(--dim);
+}
+.ax-pc .buy .text-foreground,
+.ax-pc .buy a {
+  color: var(--ink);
+}
+.ax-pc :is(p, li, h3, h4, span) {
+  text-shadow: none !important;
+}
+.ax-pc[data-plan="business_pro"] .ax-cap {
+  color: #14263c;
+}
+
+/* the head of the price page */
+.ax-price-head {
+  text-align: center;
+}
+.ax-price-head > svg {
+  width: 74px;
+  height: 74px;
+  display: block;
+  margin: 0 auto 22px;
+  filter: drop-shadow(0 0 34px oklch(0.6 0.12 258 / 0.55));
+}
+.ax-price-head h1 {
+  margin: 18px auto 0;
+  font-size: clamp(30px, 5.6vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  background: linear-gradient(180deg, #fff 20%, #a9bedf);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+.ax-price-head h1 span {
+  display: block;
+}
+.ax-price-head .sub {
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 54ch;
+  margin: 16px auto 0;
+  color: #b7c2d4;
+  text-wrap: balance;
+}
+@media (max-width: 980px) {
+  .ax-pcs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ax-pcs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ax-pc .tag {
+    min-height: 0;
+  }
+}
+@media (min-width: 1000px) and (min-aspect-ratio: 95/100) {
+  .ax-pcs[data-ax-pricing="landing"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

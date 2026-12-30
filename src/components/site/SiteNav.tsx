@@ -15,8 +15,9 @@ const links: {
   /** Managed Move-In and ANEXOChat are parked until after the launch (his 21 Dec 2026 22:42 word). */
   soon?: boolean;
 }[] = [
-  { key: "workspace", to: "/app" },
+  // His order, 31 Dec 2026 00:19: About, Workspace, Security, Ownership, Pricing.
   { key: "about", to: "/about" },
+  { key: "workspace", to: "/app" },
   { key: "security", to: "/security" },
   { key: "ownership", to: "/ownership" },
   { key: "pricing", to: "/plans" },
