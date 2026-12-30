@@ -17,7 +17,7 @@ Packages: Business Pro, Business Premium, Business Max only. State today: SA-1 a
 | SA-11 | Lens: the admin sees exactly what support will see before the yes | after his yes on demo V4 | BL-AWAM-SA-11 | planned |
 | SA-12 | Second yes for the most sensitive cases (Business Premium and Max) | after his yes on demo V4 | BL-AWAM-SA-12 | planned |
 | SA-13 | 15 more minutes is a new yes; support is cut off the same second when ended | after his yes on demo V4 | BL-AWAM-SA-13 | planned |
-| SA-14 | Mail body sealed at rest so nobody on our server can read it (big separate work: search and virus check change; discussed with him first) | after his yes on demo V4 | BL-AWAM-SA-14 | planned |
+| SA-14 | Mail body sealed at rest so nobody on our server can read it (his 30 Dec 11:33 word: built now, in its turn; footer technology, the user sees the lock, rules in SQL, guidelines on the page in professional language) | engine that receives the mail, browser kernel, new E-file for the rules | BL-AWAM-SA-14 | planned |
 | SA-15 | Receipts an auditor can check without us, and a board statement | after his yes on demo V4 | BL-AWAM-SA-15 | planned |
 
 ## Technology per line (his 29 Dec 04:53 word: FOOTER TECHNOLOGY KAUN SI LAGAY GI AUR RULE 52 KAUN SI LAGAY GI)

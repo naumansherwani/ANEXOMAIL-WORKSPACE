@@ -211,3 +211,11 @@ The same rules hold for the real CRM and every Max page when they are built. Rea
 | HB-9 | Heavier letters and lighter grey on dark blue | BL-AWAM-CRMV4-59 | in demo V4, real code planned |
 | HB-10 | Live graph can stay off, kept on the device | BL-AWAM-CRMV4-60 | in demo V4, real code planned |
 | HB-11 | Money by month no longer takes the calendar's boxes | BL-AWAM-CRMV4-61 | in demo V4, real code planned |
+
+## HIS DECISIONS ON THIS LIST, 30 Dec 2026 11:33 PKT (word for word: docs/claude/CHAIRMAN-FAISLE-30DEC-1133.md)
+The rows above keep his older text as the record; the card, the price table, this list and the database change together with SQL E293.
+- Never: CM-2 and CRM4-44 (single sign-on), CM-4 (account manager), CM-5 (dedicated server), CM-6 and CRM4-49 (99.99% uptime), the private cloud line, the engineer line, and the two tracking lines of Business.
+- Off the card, kept inside: the security review papers (Hub blueprint), CM-13 (move-in by our team, repo only).
+- Off the Premium card with nothing in its place: "Payment collection — clients pay online, payment auto-syncs to the deal". The older plan of reading bank statements is dropped too.
+- Yes: CRM4-17 quote co-editing, Business Premium and Business Max only, written on both cards. Early access and the roadmap vote.
+- Not answered: CM-14 (training sessions) and the quarterly review.

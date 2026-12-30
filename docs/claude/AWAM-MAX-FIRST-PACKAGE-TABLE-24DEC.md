@@ -149,3 +149,12 @@ The four questions: "SAB PE HAAN HAI REPO MAIN LIKH DO".
 | 8 | DBSC enforce (07:39) | D | D | D | D | D | D | E239 + E273 4j, dbscx enforce |
 
 The matrix of rows 5 to 8 is data in public.mail_trust_packages273 (E273), changed only through its one door with a ledger line; CHECK_E273 proves it equals his word.
+
+## HIS CARD DECISIONS, 30 Dec 2026 11:33 PKT (card, price table and database change together with SQL E293)
+| Package | Leaves the card | Comes on the card |
+|---|---|---|
+| Business | Email open tracking, click tracking | No open or click tracking |
+| Business Pro | - | - |
+| Business Premium | Clients pay online | Two people write one quote together (Coming soon) |
+| Business Max | Single sign-on, 99.99% uptime, dedicated server, private cloud, account manager, engineer line, security papers, move-in by our team | Two people write one quote together (Coming soon) |
+Asked of him: training sessions, quarterly review (Business Max).

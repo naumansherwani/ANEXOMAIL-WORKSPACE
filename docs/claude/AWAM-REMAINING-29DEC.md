@@ -8,20 +8,25 @@ A line leaves this list only with its proof. Nothing here is called done.
 | REM-1 | Install: SQL E290, E291, E292, awam WEB, Hub WEB, the repo = server match line | DONE 30 Dec 2026: awam WEB and Hub WEB by his pastes, SQL E290, E291, E292 by his photos, live Chrome look | the server SQL line ended 30 Dec 09:53 PKT with DONE sab theek, 57 CHECK rows OK (23, 18, 16); only the repo = server match line is still to be seen |
 | REM-2 | SA-7 the staff side of Support access in the Resolution Hub (demo approved) | not in code | Claude, its own Hub commit |
 | REM-3 | SA-11 to SA-13 and SA-15 (see before yes, second yes, more time, auditor receipts) | not in code | Claude |
-| REM-4 | SA-14 mail body sealed at rest | not in code | discuss with him first |
+| REM-4 | SA-14 the lock on the mail body | not in code | DECIDED 30 Dec 11:33: built now, in its turn inside 3c.2, footer technology, rules in SQL, guidelines on the page |
 | REM-5 | WAITS for the whole backend, 3c.2 then 3c.3, live (his 30 Dec 10:19 law). 3c.4: the full new look of the four approved demos joined to the screens | CRM and Org tool pages joined; the four full looks not | Claude |
-| REM-6 | Single sign-on (SAML / OIDC) | STAYS Coming soon on Business Max by his 30 Dec 10:19 word (replaces the 29 Dec 15:50 word) | nothing to change on the card |
+| REM-6 | Single sign-on (SAML / OIDC) | NEVER by his 30 Dec 11:33 word ("SSO BHI NAHI KABHI HOGA"), replaces 10:19 | the line leaves card, price table and database with SQL E293 |
 | REM-7 | Email open and click tracking on CRM mails | NEVER by his 15:50 word; the card says "No open or click tracking" by his 30 Dec 09:05 haan | with SQL E293, card and database together |
-| REM-8 | Payment of a company's own invoices (Business Premium) | not in code; DECIDED 30 Dec 2026 01:23 by his word (below): the money goes straight into the customer company's own bank, Anexomail never holds or moves it | Claude, order row 3c.3: the company's own bank details and a payment reference on the invoice and the client page; a bank statement file matched to the invoice and the deal |
-| REM-9 | Card lines that are services or hardware (99.99% credits, dedicated server, private cloud, training, reviews, account manager, migration help) | stay Coming soon | his people, not code |
+| REM-8 | The company's own bank on its invoices | the bank words are typed on each invoice today and payments are written down; saving them once per company is not in code | SQL E293. Anexomail never touches the money; no bank statement reading, no online payment; the Premium card line about online payment is deleted |
+| REM-9 | Business Max card lines that were services | DECIDED 30 Dec 11:33: 99.99% uptime, dedicated server, private cloud, account manager, engineer line, security papers (Hub, inside) and the move-in by our team leave the card. Early access and the vote stay, as our way of working | training sessions and the quarterly review: his word is asked; the card changes with SQL E293 |
 | REM-10 | ANEXOChat lines of the cards | P11 | its turn |
-| REM-11 | Integrations and App Marketplace (his 11:18 text saved) | text only | discussion, after the current work |
+| REM-11 | Google and Microsoft files, App Marketplace (his 11:18 text saved) | text only | his to raise, in the sign-in (AUTH) phase; Claude does not ask |
 | REM-12 | His own golden path walk with a real passkey, inbox and phone | not done | his hands after install |
 | REM-13 | The company website read for enrichment on the live server (sandbox could not reach a real site) | unit and database test only | live check after install |
-| REM-14 | Quote co-editing: two people typing in one quote at the same moment (today a version number stops one from wiping the other's work) | not in code | Claude, after his yes |
+| REM-14 | Quote co-editing: two people typing in one quote at the same moment | not in code | DECIDED 30 Dec 11:33: yes, only Business Premium and Business Max, written on both cards; Coming soon until live |
+| REM-17 | Every currency of the world in the CRM, no fixed pound | the money display knows every currency, but a missing one falls back to GBP, one field says "Value (£)" and quotes offer 12 | SQL E293 and the CRM pages |
+| REM-18 | Promises phase with playbooks (AW-PROMISE) | old features listed, new ones not | his list and his package table |
+| REM-19 | hello@anexomail.com mailbox | not made | the Hub's turn |
+| REM-20 | REPO ONLY, not on a card, not in the tables of a reply: our team moves a client's old CRM and mail in | an idea, no priority | remind him when the routine order is back |
+| REM-21 | A page keeps what it showed when one database reading fails | not in code | with SQL E293 |
 
 ## HIS DECISIONS 29 Dec 2026 15:48 (word for word, final)
-- "SSO KHATHAM KERO NO COMING SOON." REPLACED 30 Dec 10:19: "Coming soon rakho, Max ke feature list mein waise hi likha hai".
+- "SSO KHATHAM KERO NO COMING SOON." REPLACED 30 Dec 10:19 and STANDS AGAIN since 30 Dec 11:33: "SSO BHI NAHI KABHI HOGA".
 - "NA LAGAO" (email open and click tracking). REM-7 closed: never; the two card lines are removed in the next code step.
 - "HAAN YEH MERE ACCOUNT MAIN AYE GA" (online card payment). REM-8: client payments go into the company's own bank account; no outside payment company.
 - "HATA DO" (New email button on the live dashboard): removed when the approved demos are joined (REM-5). REPLACED 30 Dec 01:40: the button stays in the product, demos do not show it.

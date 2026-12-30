@@ -67,3 +67,28 @@ The order, never skipped and never run ahead of:
 4. 3c.4: the four package demos built together and joined to their backend.
 5. Then this law ends and the routine order comes back.
 While he is still giving his answers, no code is written: "TU SIRF MERE JAWAB GATES KO DAI AUR REPO MAIN TAB TAK TUNE CODES NAHI LIKHNA HAI".
+
+## HIS DECISIONS, 30 Dec 2026 11:33 PKT (the newest word; it stands over every older line above; his full message: docs/claude/CHAIRMAN-FAISLE-30DEC-1133.md)
+1. Single sign-on: "SSO SAB JAGA SE DELETE KERO", "SSO BHI NAHI KABHI HOGA". Never, on no package, no Coming soon. The same message first says Coming soon; his later two sentences in it decide. Replaces the 10:19 word. The line leaves the Business Max card, the price table and the database together with SQL E293.
+2. Tracking: never. The Business card says "No open or click tracking" ("Haan HAI MERI"), with SQL E293.
+3. Money: "MAIN SIRF SUBSCRITION DAITA HOON ANEXOMAIL WORKSPACE BUS". "MERE PASS KISI KA PAISA NAHI AYE." A company's client pays into that company's own bank; Anexomail never touches, holds or passes it on. The invoice carries only the company's own bank words; a payment is only written down: how much, when, which reference. The company saves its bank words in the database with SQL E293 ("HAAN YEH DATABASE MAIN DALO", "USER KO COMPANY KO KHUSH RAHAY"). No reading of bank statements, no online payment. Subscription billing and its mails are Polar's.
+4. Stripe: "STRIPE SE NAFRAT HAI KABHI NAHI AYE GA". Never. What comes in its place is his to name later.
+5. Premium card line "clients pay online": deleted, with nothing in its place ("YEH VAADA DELETE HOGA").
+6. Quote co-editing: yes, only Business Premium and Business Max, and it is written clearly on those two cards ("YEH HAAN AUR SIRF PREMIUM AUR MAX MAIN MILE GA CARDS PACKAGE PE SAAF LIKH DO"). Coming soon until it is live.
+7. Business Max card, deleted for good: 99.99% uptime ("NAHI HOGA FEATURE X MAIN NAHI DUN GA DELETE"), dedicated server ("BIG FUCKING NO"), on-premise or private cloud ("LIFETIME MAIN BHI OFFER NAHI KERUN GA"), account manager ("PACKAGE MAIN NO HAI"), direct engineer line ("PACKAGE CARD PE KISI KO NAHI DUN GA").
+8. Security review papers: off the card, an inside matter of the Resolution Hub, written in the Hub blueprint.
+9. Moving a client's old CRM and mail by our team: off the card, written in the repo only, no priority, he is reminded of it; it is not printed in the blueprint tables of a reply.
+10. New features first for Max, and Max's vote on the next feature: "YEH DONO KOI FEATURE NAHI HAI YEH KAAM KA PATTERN HAI YEH HAAN HAI MERI". Yes, as the way of working.
+11. NOT ANSWERED BY HIM, asked again: the two Max lines "Custom training sessions for your team" and "Quarterly business review with our team". They stay as they are until his word.
+12. SA-14, the lock on mail: "YEH BANAYE GA SAB ABHI KE ABHI TARTEEB SE BANYE GA", "haan HAI MERI". Built now, inside 3c.2, in its turn. The lock uses the footer technology, the user sees it himself, the page carries guidelines in professional language ("HUM SIRF GUIDLINES LIKH DAI GAY PAGE KE ANDAR PROFFESSIONAL LANGUAGE MAIN"). The rules are held by SQL; no long separate work. The same message also says "after launch"; his later words in it decide.
+13. Until SA-14 is live: WRITE "Support access mein mail ka matan sirf aap ke device pe, aap ki ijazat se khulta hai — hamare server par kabhi nahi." NEVER WRITE "Hum aap ki mail nahi parh sakte."
+14. Hub staff: SA-7, then SA-11, SA-12, SA-13, SA-14, SA-15 ("YEH HAAN HAI MERI"). Staff see only headers and account details of that one case.
+15. SQL E293: 1200 lines or more, a plain file as E289 and the files before it. What it holds: docs/claude/E293-PLAN-30DEC.md.
+16. Currency: "POUND CURRENCY KO HARDCODED NAHI KERO DUNIYA KI HER CURRENCY KO ADD KERO TAKAY USER KO US KI CURRENCY MAIN PAISE DEKHAY". In E293.
+17. Changing a role, the company name, receipts: the company does it itself, we build the system.
+18. Promises: a phase of its own, with playbooks inside it; he gives the list and the package table himself: docs/claude/AW-PROMISE-PHASE-30DEC.md.
+19. Google and Microsoft files: his to raise, in the sign-in (AUTH) phase. Claude does not ask about it.
+20. hello@anexomail.com: "YEH BANAYE GA HUB KI BARI MAIN". The mailbox is made in the Hub's turn. Replaces item 6 of the 10:19 list.
+21. "SEMINAR CANCEL AB SEMINAR KAA NAAM NAHI AYE". There is no seminar date any more and no plan leans on it.
+22. The 18 ANEXOChat card lines stand in the ANEXOChat blueprint.
+23. The remaining list (E293, the page that keeps what it showed, the promise reminder, the company's bank words, SA-7, SA-11 to SA-15, the demos' look, co-editing): "SAB PE HAAN HAI".

@@ -82,3 +82,27 @@ Aaj WIMSE par hain: awam engine, witness a, witness b, aur checkout engine. P11 
 | P11-W3 | ANEXOChat ke background workers (files, voice, search) bhi isi mesh par, koi mushtarka token nahi | Har worker apna workload, auto audit unhein bhi dekhe |
 | P11-W4 | Storage Box: box khud koi program nahi chala sakta, is liye WIMSE box par nahi lag sakta (sach). Jo program box par likhte hain (witness mirror, chabi copy, attachments) un ki pehchaan WIMSE se, box tak SSH chabi hi rahegi | Box par likhne wala har naya program pehle apna workload le |
 | P11-W5 | ANEXOChat ke 34 jaisay hamle (chori, replay, downgrade, sailab) us ke asli program par, raseed ke saath | docs/cursor-work/server/wimse-attack/run.sh mein naye tests |
+
+## THE 18 ANEXOCHAT LINES OF THE PACKAGE CARDS (his 30 Dec 2026 11:33 word: "ANEXOCHAT WALAY ANEXOHAT KE BLUEPRINT KE PHASE MAIN ADD KERO")
+Phase P11. Read from the package table in the database (E290, stage 0). All Coming soon, none built.
+
+| No. | Smallest package | Card line | State |
+|---|---|---|---|
+| 1 | business | ANEXOChat included — company chat for your whole team | planned |
+| 2 | business | Delete for me or for everyone | planned |
+| 3 | business | Reply, forward, edit, star and pin messages | planned |
+| 4 | business | Report a message, person, file or conversation | planned |
+| 5 | business | Send files up to 500MB in chat | planned |
+| 6 | business | Turn a message into a task, promise or decision | planned |
+| 7 | business | Video calls with screen share, up to 8 people | planned |
+| 8 | business | Voice notes, photos, video and documents in chat | planned |
+| 9 | business_pro | 8K video calls, up to 40 people | planned |
+| 10 | business_pro | ANEXOChat included — company chat for your whole company | planned |
+| 11 | business_pro | Company-wide delete for everyone, with an audit record | planned |
+| 12 | business_pro | Email and chat in one thread | planned |
+| 13 | business_pro | Large uploads carry on after a dropped connection | planned |
+| 14 | business_pro | Safety review of reports | planned |
+| 15 | business_pro | Send files and videos up to 1.5GB in chat | planned |
+| 16 | business_pro | Tamper-evident conversation record | planned |
+| 17 | business_premium | ANEXOChat included — send files and videos up to 4GB in chat | planned |
+| 18 | business_max | ANEXOChat included — send files and videos up to 10GB in chat | planned |

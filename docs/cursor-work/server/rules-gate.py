@@ -1649,11 +1649,31 @@ if _bopen or not _b293:
     _nrec = next((_l for _l in open("CLAUDE.md", errors="ignore") if re.match(r"\d{1,2} [A-Z][a-z]{2} 20\d\d ", _l)), "")
     if re.search(r"\(SIDE:[^)]*?phases?[^;)]*3c\.4", _nrec):
         fail("BACKEND FIRST LAW", "this commit names order row 3c.4 as its phase while the backend is open (SA lines %s); his order is 3c.2, 3c.3, then 3c.4" % _bopen)
+# HIS ANSWERS 30 Dec 2026 11:33: his message stays word for word; what he took off the cards never comes back once SQL E293 is in; E293 is at least 1200 lines
+_v33 = open("docs/claude/CHAIRMAN-FAISLE-30DEC-1133.md", errors="ignore").read() if os.path.exists("docs/claude/CHAIRMAN-FAISLE-30DEC-1133.md") else ""
+_m33 = _v33.split("---BEGIN HIS MESSAGE---\n", 1)[-1].split("\n---END HIS MESSAGE---", 1)[0]
+import hashlib as _h33
+if _h33.sha256(_m33.encode()).hexdigest() != "aa72e624d021716f4a8bf4e6d11d617dbcf05c3a35bf3b893fd9c59679d16d56":
+    fail("HIS ANSWERS 30DEC", "docs/claude/CHAIRMAN-FAISLE-30DEC-1133.md is missing or one letter of his 11:33 message was changed")
+if any(_q not in _law40 for _q in ("SSO BHI NAHI KABHI HOGA", "STRIPE SE NAFRAT HAI KABHI NAHI AYE GA", "MERE PASS KISI KA PAISA NAHI AYE", "YEH BANAYE GA HUB KI BARI MAIN", "SEMINAR CANCEL", "Hum aap ki mail nahi parh sakte")):
+    fail("HIS ANSWERS 30DEC", "his 30 Dec 2026 11:33 decisions left the law file")
+for _f33 in ("docs/claude/E293-PLAN-30DEC.md", "docs/claude/AW-PROMISE-PHASE-30DEC.md"):
+    if not os.path.exists(_f33):
+        fail("HIS ANSWERS 30DEC", _f33 + " is missing (his 30 Dec 11:33 word)")
+_cards33 = (open("src/lib/plans.ts", errors="ignore").read() + open("src/routes/plans.tsx", errors="ignore").read()).lower()
+if any(_w in _cards33 for _w in ("we cannot read your mail", "we can't read your mail", "we can not read your mail")) and _sa_st.get("BL-AWAM-SA-14") != "ok":
+    fail("HIS ANSWERS 30DEC", "a card says we cannot read the mail while SA-14 is not live (his word: MAT LIKHO)")
+for _f33 in [_x for _x in os.listdir("docs/cursor-work/sql") if _x.startswith("E293_")]:
+    if open("docs/cursor-work/sql/" + _f33, errors="ignore").read().count("\n") < 1200:
+        fail("HIS ANSWERS 30DEC", _f33 + " is shorter than 1200 lines (his 30 Dec 11:33 word)")
+    _bad33 = [_w for _w in ("single sign-on", "99.99%", "dedicated account manager", "dedicated server", "on-premise", "direct engineering", "security review and compliance", "white-glove", "open tracking on", "click tracking on", "clients pay online") if _w in _cards33]
+    if _bad33:
+        fail("HIS ANSWERS 30DEC", "with E293 in the repo the cards still carry what he deleted on 30 Dec 11:33: " + ", ".join(_bad33))
 # AWAM REMAINING 29DEC (his 29 Dec 2026 14:36 word): what is left after the commits stays written, line by line
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):
     fail("AWAM REMAINING 29DEC", "docs/claude/AWAM-REMAINING-29DEC.md lost his words or one of the lines REM-1..REM-14")
-_forever = ["BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
