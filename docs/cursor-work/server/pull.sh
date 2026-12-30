@@ -39,11 +39,18 @@ short_summary(){  # $1 = OK or FAIL; written to the log AND to the screen
   cat "$PULL_LOG.summary"; cat "$PULL_LOG.summary" >&3
 }
 short_body(){
-  echo "================ SHORT SUMMARY ($1) — full log: $PULL_LOG"
+  # INSTALL SCREEN (his 30 Dec 2026 12:43 word): WEB INSTALL SUCCESS, or WEB INSTALL FAILED with the reason. Only three named side matters that do not
+  # touch the website (key copy road, test accounts, an old witness copy line) are kept off the screen as errors; they are named in one calm line and
+  # stay in the log. Every other !! or FAIL line, also one nobody knows yet, still makes the install FAILED, so nothing real is ever hidden.
+  local problems side
+  problems="$(awk '/^== /{sec=$0} /^================ /{next} /!!|FAIL/{ if (sec ~ /^== (KEY COPY DIRECT ROAD|TEST ACCOUNTS)/ || /witness b journal records/ || /!! TEST ACCOUNTS/) next; if (!seen[$0]++) print }' "$PULL_LOG" 2>/dev/null | cut -c1-300 | tail -8)"
+  side="$(awk '/^== /{sec=$0} /!!|FAIL/{ if (/witness b journal records/) s["witness copy"]=1; else if (/!! TEST ACCOUNTS/ || sec ~ /^== TEST ACCOUNTS/) s["test accounts"]=1; else if (sec ~ /^== KEY COPY DIRECT ROAD/) s["key copy road"]=1 } END{ for (k in s) printf "%s%s", (n++ ? ", " : ""), k }' "$PULL_LOG" 2>/dev/null)"
+  if [ "$1" = OK ] && [ -z "$problems" ]; then echo "================ WEB INSTALL SUCCESS (SHORT SUMMARY, full log: $PULL_LOG)"
+  else echo "================ WEB INSTALL FAILED (SHORT SUMMARY, full log: $PULL_LOG)"; echo "WAJAH (reason):"; printf '%s\n' "${problems:-the build or the health check did not pass; see the lines below}"; fi
   grep -E '^(build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -3
   grep -E '^== BRAIN (MATCH|SYNC):|^   PROOF brain:|^   !! BRAIN (DIFF|SYNC)' "$PULL_LOG" 2>/dev/null | awk '!seen[$0]++' | tail -6 | cut -c1-600
   grep -E '^   PROOF (rust|witness|kernel|answers|pin|road|direct road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | awk '!seen[$0]++' | cut -c1-200 | head -16
-  grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | grep -v 'BRAIN' | awk '!seen[$0]++' | cut -c1-300 | tail -8
+  [ -z "$side" ] || echo "Side notes for Claude (website theek hai): $side"
   # 28 Dec 2026 (his word: WEB INTALLL BHUT TIME LETA HAI): every timed step on one line, so the slow step is a fact, never a guess
   printf 'time        : %s\n' "$(grep -oE 'TIME [a-z -]*\(seconds\): [^ ]+( [a-z-]+=[0-9]+)*|TIME tests \(seconds\): [0-9]+' "$PULL_LOG" 2>/dev/null | sed -E 's/TIME //; s/ ?\(seconds\)//; s/^: /web: /' | tr '\n' ';' | sed 's/;$//')"
 }
@@ -499,7 +506,8 @@ except Exception: print("")' 2>/dev/null)"
     echo "== BRAIN MATCH: the live old server folder $BSRC is not on this machine"
   fi
   short_summary OK
-  m="OK - memory taza, server taza. Browser mein Ctrl+Shift+R."; echo "$m"; echo "$m" >&3
+  m="OK - memory taza, server taza. Browser mein Ctrl+Shift+R."
+  grep -q "WEB INSTALL FAILED" "$PULL_LOG.summary" && m="Upar ki WAJAH Claude ko bhejein."; echo "$m"; echo "$m" >&3
 else
   short_summary FAIL
   m="KUCH GALAT - yeh SHORT SUMMARY Claude ko paste karo (poora log: $PULL_LOG)."; echo "$m"; echo "$m" >&3

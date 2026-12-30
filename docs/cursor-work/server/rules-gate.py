@@ -1674,6 +1674,13 @@ if _h33.sha256(_v12.split("---BEGIN HIS MESSAGE---\n", 1)[-1].split("\n---END HI
     fail("HIS ANSWERS 30DEC", "docs/claude/CHAIRMAN-FAISLE-30DEC-1211.md is missing or one letter of his 12:11 to 12:16 messages was changed")
 if any(_q not in _law40 for _q in ("ABHI WALI BAAT HAI LAUNCH TAB HOGA JAB MAIN BOLUN GA", "LIFETIME RAHY GA YEH", "BUSINESS PRO KE COLOURS SE MAIN MUTMIN NAHI HOON", "CURRENCY DUNIYA KI TOP KI HOGI SARI", "HATA DO. HATA DO")):
     fail("HIS ANSWERS 30DEC", "his 30 Dec 2026 12:11 decisions left the law file")
+_v43 = open("docs/claude/CHAIRMAN-FAISLE-30DEC-1243.md", errors="ignore").read() if os.path.exists("docs/claude/CHAIRMAN-FAISLE-30DEC-1243.md") else ""
+if _h33.sha256(_v43.split("---BEGIN HIS MESSAGE---\n", 1)[-1].split("\n---END HIS MESSAGE---", 1)[0].encode()).hexdigest() != "463f6d01f4f81089d99c4463546d43093f36be8c5802bdb731ccd6ec1d42cdf2":
+    fail("HIS ANSWERS 30DEC", "docs/claude/CHAIRMAN-FAISLE-30DEC-1243.md is missing or one letter of his 12:43 message was changed")
+if any(_q not in _law40 for _q in ("PRIMARY TARTEEKA INTACT RAHY GA", "SETTINGS MAIN CURRENCY KA OPTION HOGA", "PHASE 3c.5 RAKH LO", "FUTURE KA HAI LAUNCH KE BAAD", "WEB INSTALL SUCESS AYE GA")):
+    fail("HIS ANSWERS 30DEC", "his 30 Dec 2026 12:43 decisions left the law file")
+if any(_q not in open("docs/cursor-work/server/pull.sh", errors="ignore").read() for _q in ("WEB INSTALL SUCCESS", "WEB INSTALL FAILED", "Side notes for Claude")):
+    fail("HIS ANSWERS 30DEC", "the install screen must say WEB INSTALL SUCCESS, or WEB INSTALL FAILED with the reason (his 30 Dec 12:43 word)")
 # CARD CHANGES 30DEC (his 30 Dec 2026 11:33, 12:11 and 12:14 words): E290 and the approved demos equal the cards of 29 Dec; every card or price line that left or came since is written in one list,
 # in its order, and nothing else may differ; what he deleted never comes back; SQL E293 must carry every changed line, so card and database say one thing again.
 try:

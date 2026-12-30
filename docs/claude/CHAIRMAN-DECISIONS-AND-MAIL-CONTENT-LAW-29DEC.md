@@ -106,3 +106,17 @@ While he is still giving his answers, no code is written: "TU SIRF MERE JAWAB GA
 
 ## HIS DECISION, 30 Dec 2026 12:20 PKT (with a photo of the setup card over the Max dashboard)
 "YEH BADA FEATURE HAI ZARUR LEKIN YEH WRONG APPROARCH HAI, MAX KA BAKI SAB PACKAGES KA OPEN HOTA HAI YEH CARD EK DUM SAMNE ATA HAI YEH NAHI ANA CHAIYE HAIN YEH FEATURE JIS SE REALTED HAI WAHAN AYE GA". No card ever opens by itself over a person's work, on any package. Every feature stands on the page it belongs to.
+
+## HIS DECISIONS, 30 Dec 2026 12:43 PKT (the newest word; word for word in docs/claude/CHAIRMAN-FAISLE-30DEC-1243.md)
+1. His income: only the subscription, "User ke zariye AUR POLAR MERA PAYMENT KE MAMALA DEKHTA HAI". Polar handles his payments.
+2. SQL E293: "DUNIYA KI ADVANCE SQL LIKHI JAYE GI". The primary way is the plain file as before E290: "PRIMARY TARTEEKA INTACT RAHY GA E290 SE PEHLE JAISE SQL LIKHI JATI THI ROUTINE MAIN". The E290 form only when a file really does not run.
+3. Two people writing one quote together, Premium and Max: "MERI HAAN HAI".
+4. Move-in by our team: "FUTURE KA HAI LAUNCH KE BAAD KI BAAT HAI". He decides after he sees how the product is received.
+5. The virus check stays for ever, on the same road: kernel in the browser, both signatures, WebTransport, Rust, Tokio.
+6. Currency: "SETTINGS MAIN CURRENCY KA OPTION HOGA WOH OPT KARAY GA CRM PE WOH SHOW HOGA". The company picks its currency in Settings and the CRM shows it.
+7. Role, company name, receipts done by the company itself: "LEKIN DUNIYA KA ADVANCE SYSTEM WORKING".
+8. Promises and playbooks: "PHASE 3c.5 RAKH LO AGAR YEH AVAILABLE HAI". The number was free; the phase is 3c.5.
+9. Google and Microsoft files: "AUTH WALAY PHASE MAIN BHUT KUCH ANA HAI". He raises it himself.
+10. hello@: "JAB HUB KA MAILBOX BANAYE GA".
+11. The install screen: "YEH AJJ KE BAAD MUJHE FAILED AUR ERROR WALI LINES NAHI DEKHAY ... AGAR WEB PULL FAILED HAI TOH WOHI AYE GA FAILED WAJA AYE GI AGAR WEB INSTALL SAHI HUWA HAI TOH WEB INSTALL SUCESS AYE GA". The screen says WEB INSTALL SUCCESS, or WEB INSTALL FAILED with the reason. A side matter that does not touch the website is named calmly and Claude reports it to him in words; it is never hidden from him.
+12. "NO CODES KAAM HOGA SHAAM KO TARTEEB SE": after this record no code until the evening, then in the order, on his start word.

@@ -11,7 +11,7 @@ Form: one plain file, 1200 lines or more, pasted once into the Supabase editor o
 | E293-5 | Business Premium: the online payment line leaves, nothing in its place | 11:33 |
 | E293-6 | Quote co-editing written for Business Premium and Business Max, Coming soon | 11:33 |
 | E293-7 | The company saves its own bank words once; they stand on its invoices; a payment is only written down (how much, when, which reference); Anexomail never touches the money | 11:33 |
-| E293-8 | All the top currencies of the world as data, the company picks its own; no fixed pound in the CRM | 11:33 |
+| E293-8 | All the top currencies of the world as data, the company picks its own in Settings (a Currency option) and the CRM shows it; no fixed pound in the CRM, no conversion | 11:33, 12:43 |
 | E293-10 | ANEXOChat: the one equal list on the four company cards (same lines, same order) | 12:14 |
 | E293-9 | The 11 missing indexes of E290 to E292 | loophole fix |
 With it, outside SQL: a page keeps what it showed when one reading fails.

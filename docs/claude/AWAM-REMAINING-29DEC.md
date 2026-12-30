@@ -42,3 +42,8 @@ A line leaves this list only with its proof. Nothing here is called done.
 
 ## EVERY OPEN LINE IN ITS PHASE, BY PACKAGE
 docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md, section OPEN WORK BY PACKAGE INSIDE THE ORIGINAL ORDER (his 30 Dec 2026 01:17 word).
+
+## FOUND IN HIS 30 Dec 2026 12:43 PASTE (first small work of the evening, before SA-7; no code before his start word)
+- KEY COPY DIRECT ROAD: his output says the engine's own database road did not answer and its login was taken back, twice. In the code: when the saved road does not answer once, attvault-db-login.sh changes the password and, when the new test fails too, takes the login away, so a short database hiccup ends a road that worked. The website, mail and files do not need it; the daily check and the monthly test of the key copy do. Why the direct host did not answer is not known yet: the read-only look (attach-vault-look.sh) shows the last good hello. Fix planned: try the saved road several times and never take a working login away.
+- SQL E290, E291, E292 show NOT YET RUN in the match line although they are complete on his database (his 09:53 paste): eight lines were added to each file after his run, so the file's fingerprint in the server's list is old. The server SQL line sees them complete, writes the new fingerprint and does not run them again.
+- /plans, Priority Support (£790, for Basic and Pro) and /enterprise still say "Quarterly service and security review". He deleted the quarterly meeting of Business Max; this one is another product, so it is asked, not touched.

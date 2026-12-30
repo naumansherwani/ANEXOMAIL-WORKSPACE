@@ -1,5 +1,5 @@
 # AW-PROMISE: PROMISES AND PLAYBOOKS (his 30 Dec 2026 11:33 PKT word, a phase of its own)
-SIDE: AWAM. STATE: opened, no code. It does not start before 3c.4 (his backend first law), and not before his list.
+SIDE: AWAM. ORDER NUMBER: 3c.5 (his 30 Dec 12:43 word). STATE: opened, no code. It does not start before 3c.4 (his backend first law), and not before his list.
 
 His words: "IS KA EK PHASE BANAO USE MAIN DUINYA KA HIRAN KERNE WALAY FEATURES ADD HOGAY MAIN KHUD LIST DUN GA PHIR TABLE DUN GA KE KIS KO KAUN SA MILE GA FEARURES NAYA WALAY KI BAAT KER RAHA HOON OLD WALAY MAIN SE REPO SE TALASH KER KE MUJHE TUM BATAO GAY IS KI PHASE MAIN". On playbooks: "YEH HUM RAKHAY GAY PROMISE WALAY PHASE MAIN IS KO BHI JODO".
 

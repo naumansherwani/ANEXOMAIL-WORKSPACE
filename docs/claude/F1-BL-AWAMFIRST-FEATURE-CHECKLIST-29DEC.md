@@ -47,3 +47,5 @@ F1-14 One way of writing money, and This month, Next month, then the month
 F1-15 TASK 1 and TASK 2 through the real engine: 33 checks
 F1-16 TASK 2, 3 and 5 on the real screens at laptop and phone size: 31 checks
 F1-17 Each package draws its own tools only: 19 checks
+
+LIVE PROOF 30 Dec 2026 12:5x PKT: installed by his paste; on the Max test account no card opens on the dashboard or in the CRM, the five links of the first steps stand in the CRM, the colour box and the file button are drawn on the client page (WIRED: YES / REAL: YES).
