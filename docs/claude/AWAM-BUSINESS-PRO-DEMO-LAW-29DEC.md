@@ -81,3 +81,9 @@ His 07:30 word: "BUSINESS MAX KA DEMO APPROVED THA MUJHE SAB KE LINKS SEND KERO"
 - M5-6 The words follow the hour: Do these first, Left for today, Before you go, First thing in the morning; after 17:00 the calendar card shows tomorrow.
 - M5-7 The numbers are those of that hour; after midnight they are the whole of yesterday.
 - M5-8 A person who asked for less motion sees every light without any movement.
+
+## 30 Dec 2026 22:39 and 22:44, Business Pro day and night demo V5 APPROVED
+- "BUSINESS PRO JO HAI APPRVED HAI USE KO MAT TOUCH KERO" = V5 is approved and kept byte for byte by the gate; it reaches the real screens in order row 3c.4, backend first.
+- "BUSINESS PRO KA JO MAINAY APPROVED KIYA THA DINA DOPHAR WALA I LOVE IT" (22:44).
+- Landing page clock: "LANDING PAGE KI CLOCK JO HAI WOH REAL TIME DEKHAY JIS BHI COUNTRY KA HOGA USE KA TIME DETECT KER LE. WOH MUJHE PASAND HAI" = the tower clock shows the real time of the visitor, with city and country.
+- The landing city scene V1 of 22:18: "NAHI ACHA LAGA HAI" (22:44) = not approved, a new landing scene is needed.

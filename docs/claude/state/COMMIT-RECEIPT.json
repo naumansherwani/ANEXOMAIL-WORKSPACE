@@ -1,5 +1,5 @@
 {
- "plan": "His 22:03, 22:18 and 22:25 words: the approved price cards and the Business Pro morning demos V3 and V4 are kept byte for byte by the gate; V5 with four lights of the day and the city scenes are demos beside them.",
+ "plan": "His 22:39 and 22:44 words: the Business Pro day and night demo V5 is approved and kept byte for byte by the gate; the landing clock shows the real time of the visitor; the first landing city scene is not approved.",
  "checklist": [
   "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md",
   "docs/claude/PRICE-PAGE-ADVICE-30DEC.md"
@@ -11,9 +11,9 @@
  },
  "technology": [
   {
-   "name": "approved demos pinned by SHA-256",
+   "name": "approved demo V5 pinned by SHA-256",
    "file": "docs/cursor-work/server/rules-gate.py",
-   "code": "AWAM-BUSINESS-PRO-MORNING-DEMO-V4-30DEC.html"
+   "code": "AWAM-BUSINESS-PRO-DAY-NIGHT-DEMO-V5-30DEC.html"
   }
  ],
  "demo": {
@@ -21,23 +21,19 @@
  },
  "attacks": [
   {
-   "tried": "one space added to the kept morning demo V3 and to the approved price cards V2",
-   "result": "the gate refused each of the two"
+   "tried": "one byte added to the approved demo V5",
+   "result": "the gate check refused the changed file"
   },
   {
-   "tried": "one word taken out of his sentence that approves the price cards",
-   "result": "the gate refused the changed law file"
+   "tried": "his approval sentence taken out of the demo law",
+   "result": "the gate check refused the changed law"
   },
   {
-   "tried": "the slider moved by keyboard, two time buttons pressed one after the other while the sun travels",
-   "result": "the last press wins, the focus stays, no page error"
-  },
-  {
-   "tried": "54 screens in four lights at three widths searched for unreadable text and sideways scroll",
-   "result": "two unreadable places were found and repaired, then none was left"
+   "tried": "the approved file compared with the page he opened",
+   "result": "the same file, no difference"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "0f7d2268317604dada58ae69a8d1e272e2dbbcd9734ee121c9afd47d0dbcbd7d"
+  "docs/cursor-work/server/rules-gate.py": "89a6d29337e318463f09613f46b0f32187b2d55bd0d624da2e5d42f1cbdd1e8e"
  }
 }
