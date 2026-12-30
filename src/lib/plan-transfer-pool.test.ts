@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { soonText } from "./coming-soon-pure";
 import { readFileSync } from "node:fs";
-import { PLAN_TRANSFER_POOL, transferPoolLine, WORKSPACE_PLANS } from "./plans";
+import { chatLines, PLAN_TRANSFER_POOL, transferPoolLine, WORKSPACE_PLANS } from "./plans";
 
 /**
  * His package table (13 Dec 2026) is the source of truth: monthly transfer pool of the whole company.
@@ -38,9 +38,9 @@ describe("monthly transfer pool equals his table", () => {
       expect(card.features.join(" ")).not.toContain("150GB");
     }
   });
-  test("the ANEXOChat file size on the cards is his table (Business 500MB, Business Pro 1.5GB)", () => {
-    const b = WORKSPACE_PLANS.find((p) => p.id === "business")!.features.map(soonText); // Coming soon lines, words unchanged (his 21 Dec 2026 22:42 word)
-    const bp = WORKSPACE_PLANS.find((p) => p.id === "business_pro")!.features.map(soonText);
+  test("the ANEXOChat file size in its waiting list is his table (Business 500MB, Business Pro 1.5GB)", () => {
+    const b = chatLines("business").map(soonText);
+    const bp = chatLines("business_pro").map(soonText);
     expect(b).toContain("Send files and videos up to 500MB in chat");
     expect(bp).toContain("Send files and videos up to 1.5GB in chat");
   });

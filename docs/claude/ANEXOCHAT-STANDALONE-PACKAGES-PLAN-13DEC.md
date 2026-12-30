@@ -53,3 +53,25 @@ Rules for this (standing until the ANEXOChat phase starts):
 2. The aim he set: more features than every competitor in the comparison, and a price a little lower.
 3. The result is ONE ANEXOChat package table in the same shape as the Anexomail package plan (docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md): personal packages (PERSONAL, PRIME) and the company chat-only packages (working names Core and Ultra, my price proposal £195 and £950 above, also not locked).
 4. 8K is promised nowhere until it is seen working live.
+
+## THE FULL ANEXOCHAT LIST TAKEN OFF THE PRICE CARDS (his 30 Dec 2026 13:20 word: "ANEXOHAT KE FEATURES REPO MAIN LIKHE HAIN WAHAN YEH LIKHO PRICE CARDS PE SE HATAO")
+Phase P11. No price card and no price table row names ANEXOChat until it is ready and he says so. The words stay here and in src/lib/plans.ts chatLines().
+
+| No. | Business | Business Pro | Business Premium | Business Max |
+|---|---|---|---|---|
+| 1 | ANEXOChat included — company chat for your whole company | ANEXOChat included — company chat for your whole company | ANEXOChat included — company chat for your whole company | ANEXOChat included — company chat for your whole company |
+| 2 | Send files and videos up to 500MB in chat | Send files and videos up to 1.5GB in chat | Send files and videos up to 4GB in chat | Send files and videos up to 10GB in chat |
+| 3 | Voice notes, photos, video and documents in chat | Voice notes, photos, video and documents in chat | Voice notes, photos, video and documents in chat | Voice notes, photos, video and documents in chat |
+| 4 | Reply, forward, edit, star and pin messages | Reply, forward, edit, star and pin messages | Reply, forward, edit, star and pin messages | Reply, forward, edit, star and pin messages |
+| 5 | Delete for me or for everyone | Delete for me or for everyone | Delete for me or for everyone | Delete for me or for everyone |
+| 6 | Report a message, person, file or conversation | Report a message, person, file or conversation | Report a message, person, file or conversation | Report a message, person, file or conversation |
+| 7 | Turn a message into a task, promise or decision | Turn a message into a task, promise or decision | Turn a message into a task, promise or decision | Turn a message into a task, promise or decision |
+| 8 | Video calls, up to 8 people | 8K video calls, up to 40 people | 8K video calls, up to 40 people | 8K video calls, up to 40 people |
+| 9 | Screen share in every video call | Screen share in every video call | Screen share in every video call | Screen share in every video call |
+| 10 | not in this package | Large uploads carry on after a dropped connection | Large uploads carry on after a dropped connection | Large uploads carry on after a dropped connection |
+| 11 | not in this package | Company-wide delete for everyone, with an audit record | Company-wide delete for everyone, with an audit record | Company-wide delete for everyone, with an audit record |
+| 12 | not in this package | Tamper-evident conversation record | Tamper-evident conversation record | Tamper-evident conversation record |
+| 13 | not in this package | Safety review of reports | Safety review of reports | Safety review of reports |
+| 14 | not in this package | Email and chat in one thread | Email and chat in one thread | Email and chat in one thread |
+
+Price table rows taken off the same day: "ANEXOChat files up to" (500MB, 1.5GB, 4GB, 10GB), "ANEXOChat video calls" (8, 40, 40, 40 people), "ANEXOChat company chat".

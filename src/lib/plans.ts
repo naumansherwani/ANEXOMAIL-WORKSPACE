@@ -128,7 +128,8 @@ export const CALENDAR_COUNT_LINES: Record<"business" | "business_pro" | "busines
 /** His 30 Dec 2026 11:33 word: only Business Premium and Business Max, written plainly on both cards. */
 const QUOTE_TOGETHER_LINE = "Two people write one quote together, each sees the other's words at once";
 
-/** ANEXOChat on the company cards (his 30 Dec 2026 12:14 word: the cards were not equal): the same list, in the same order and the same words, on every card. Only the numbers change, and Business Pro and above add their five lines. */
+/** ANEXOChat stands on NO card and in NO price row (his 30 Dec 2026 13:20 word: "PRICE CARDS PE SE HATAO"); this one list waits here and in its blueprint (docs/claude/ANEXOCHAT-STANDALONE-PACKAGES-PLAN-13DEC.md) for P11.
+ *  When it comes back it is equal on the four company cards (his 12:14 word): the same list, in the same order and the same words, on every card. Only the numbers change, and Business Pro and above add their five lines. */
 const CHAT_NUMBERS = {
   business: ["500MB", "Video calls, up to 8 people"],
   business_pro: ["1.5GB", "8K video calls, up to 40 people"],
@@ -358,7 +359,6 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       ...BUSINESS_CALENDAR_LINES.slice(1),
       "Priority Support included — resolved@anexomail.com",
       ...crmSoon("business", "CRM"),
-      ...chatLines("business"),
     ],
   },
   {
@@ -393,7 +393,6 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "Priority Support included — resolved@anexomail.com",
       "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_pro", "CRM and sales"),
-      ...chatLines("business_pro"),
     ],
   },
 ];
@@ -439,7 +438,6 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "Priority Support included — resolved@anexomail.com",
       "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_premium", "CRM, billing and customer portal"),
-      ...chatLines("business_premium"),
     ],
   },
   {
@@ -474,7 +472,6 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "Priority Support included — resolved@anexomail.com",
       "Support access only with your approval: support can only look at one case, for a short time, and every choice asks for your passkey",
       ...crmSoon("business_max", "Enterprise"),
-      ...chatLines("business_max"),
     ],
   },
 ];

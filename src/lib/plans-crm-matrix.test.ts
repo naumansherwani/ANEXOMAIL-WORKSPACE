@@ -78,12 +78,12 @@ it("two people on one quote: only Business Premium and Business Max", () => {
   expect(has).toEqual(["business_premium", "business_max"]);
 });
 
-it("ANEXOChat is equal on every company card: same lines, same order, only the numbers differ (his 30 Dec 2026 12:14 word)", () => {
+it("ANEXOChat stands on no card and in no price row (his 30 Dec 2026 13:20 word); its waiting list is equal for every company package (his 12:14 word)", () => {
   const plain = (id: Parameters<typeof chatLines>[0]) => chatLines(id).map((l) => l.replace(/[\d.]+(MB|GB)/, "N").replace(/^(~ )(8K v|V)ideo calls, up to \d+/, "$1Video calls, up to N"));
   for (const id of ["business", "business_pro", "business_premium", "business_max"] as const) {
-    const f = ALL_PLAN_CARDS.find((c) => c.id === id)!.features;
-    expect(f.slice(-chatLines(id).length)).toEqual(chatLines(id));
+    expect(ALL_PLAN_CARDS.find((c) => c.id === id)!.features.some((f) => chatLines(id).includes(f))).toBe(false);
   }
+  expect(readFileSync("src/routes/plans.tsx", "utf8")).not.toMatch(/label: "[^"]*ANEXOChat/);
   expect(plain("business_premium")).toEqual(plain("business_pro"));
   expect(plain("business_max")).toEqual(plain("business_pro"));
   expect(plain("business_pro").slice(0, plain("business").length)).toEqual(plain("business"));

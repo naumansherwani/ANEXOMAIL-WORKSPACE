@@ -45,7 +45,7 @@ export const written = () => JSON.parse(readFileSync(FILE, "utf8")) as { his_wor
 if (import.meta.main) {
   const now = changes();
   if (process.argv.includes("--write")) {
-    const his_words = ["VAADA HATAO CARD SE (30 Dec 11:33)", "CARDS PACKAGE PE SAAF LIKH DO (30 Dec 11:33)", "CARDS PACKAGE KE UPDATE KERO (30 Dec 12:11)", "HATA DO. HATA DO (30 Dec 12:11)", "ANEXOCHAT KA DEKHO KOI BHI CHEEZE EQUAL NAHI HAI (30 Dec 12:14)"];
+    const his_words = ["VAADA HATAO CARD SE (30 Dec 11:33)", "CARDS PACKAGE PE SAAF LIKH DO (30 Dec 11:33)", "CARDS PACKAGE KE UPDATE KERO (30 Dec 12:11)", "HATA DO. HATA DO (30 Dec 12:11)", "ANEXOCHAT KA DEKHO KOI BHI CHEEZE EQUAL NAHI HAI (30 Dec 12:14)", "ANEXOHAT KE FEATURES REPO MAIN LIKHE HAIN WAHAN YEH LIKHO PRICE CARDS PE SE HATAO (30 Dec 13:20)"];
     writeFileSync(FILE, `${JSON.stringify({ his_words, ...now }, null, 1)}\n`);
   }
   const { cards, price } = written();

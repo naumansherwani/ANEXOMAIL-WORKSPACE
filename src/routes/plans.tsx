@@ -100,25 +100,6 @@ const compare: { group: string; rows: Row[] }[] = [
       },
       { label: "Company domains you can host", basic: "1", pro: "3", business: "Unlimited" },
       {
-        // ANEXOChat parked (his 21 Dec 2026 22:42 word): Coming soon in every package
-        label: "ANEXOChat files up to",
-        basic: "—",
-        pro: "—",
-        business: "Coming soon · 500MB",
-        business_pro: "Coming soon · 1.5GB",
-        business_premium: "Coming soon · 4GB",
-        business_max: "Coming soon · 10GB",
-      },
-      {
-        label: "ANEXOChat video calls",
-        basic: "—",
-        pro: "—",
-        business: "Coming soon · up to 8 people",
-        business_pro: "Coming soon · up to 40 people, 8K",
-        business_premium: "Coming soon · up to 40 people, 8K",
-        business_max: "Coming soon · up to 40 people, 8K",
-      },
-      {
         label: "Public booking links",
         basic: "1",
         pro: "2",
@@ -197,7 +178,6 @@ const compare: { group: string; rows: Row[] }[] = [
       },
       { label: "Tasks and notes on a thread", basic: "—", pro: "Included", business: "Included" },
       { label: "Thread analytics", basic: "—", pro: "Included", business: "Included" },
-      { label: "ANEXOChat company chat", basic: "—", pro: "—", business: "Coming soon" },
       { label: "Native integrations", basic: "—", pro: "—", business: "Included" },
     ],
   },
@@ -602,7 +582,7 @@ const faqs = [
   },
   {
     q: "What is Business Max?",
-    a: "Business Max is £125,000 a month for the whole company, for very large organisations, with unlimited people. It has 250TB of shared storage, 250MB attachments, 500TB of monthly transfer, ANEXOChat files up to 10GB and a support reply within 12 hours. Both plans keep your own company domain and all the workspace features of the plans below them.",
+    a: "Business Max is £125,000 a month for the whole company, for very large organisations, with unlimited people. It has 250TB of shared storage, 250MB attachments, 500TB of monthly transfer and a support reply within 12 hours. Both plans keep your own company domain and all the workspace features of the plans below them.",
   },
   {
     q: "Which plan should a large company choose?",

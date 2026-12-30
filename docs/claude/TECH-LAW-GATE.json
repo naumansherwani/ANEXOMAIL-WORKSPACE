@@ -19617,9 +19617,9 @@
   {
    "id": "BL-AWAM-MMI-6",
    "file": "src/lib/plans.ts",
-   "must": "...chatLines(\"business_max\"),",
+   "must": "stands on NO card and in NO price row",
    "status": "ok",
-   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word) Re-pointed 30 Dec 2026: Business Max carries the one ANEXOChat list (his 12:14 word)."
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word) Re-pointed 30 Dec 2026: Business Max carries the one ANEXOChat list (his 12:14 word). Re-pointed 30 Dec 2026 13:20: his newest word took ANEXOChat off every price card and price row; the list waits for P11."
   },
   {
    "id": "BL-AWAM-MMI-7",

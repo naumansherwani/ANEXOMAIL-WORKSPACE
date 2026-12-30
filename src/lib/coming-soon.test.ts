@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { ALL_PLAN_CARDS } from "./plans";
+import { ALL_PLAN_CARDS, chatLines } from "./plans";
 import { isParked, isSoonHeading, isSoonLine, parkedFor, soonText } from "./coming-soon-pure";
 import { isPlanHeading } from "./calendar-plan-pure";
 
@@ -17,20 +17,12 @@ describe("Coming soon: Managed Move-In and ANEXOChat parked (his 21 Dec 2026 22:
     expect(parkedFor("/plans")).toBeNull();
   });
 
-  test("every ANEXOChat line on every card is a Coming soon line, never a tick", () => {
-    for (const p of ALL_PLAN_CARDS) {
-      for (const f of p.features) {
-        if (/ANEXOChat|in chat|video calls/i.test(f)) {
-          expect(isSoonLine(f) || isSoonHeading(f)).toBe(true);
-        }
-      }
-    }
-  });
-
-  test("the four business cards carry an ANEXOChat Coming soon heading; the soon marks never clash with a heading", () => {
-    for (const id of ["business", "business_pro", "business_premium", "business_max"]) {
-      const p = ALL_PLAN_CARDS.find((x) => x.id === id);
-      expect(p?.features.some((f) => isSoonHeading(f) && soonText(f) === "ANEXOChat")).toBe(true);
+  test("ANEXOChat stands on no card (his 30 Dec 2026 13:20 word: PRICE CARDS PE SE HATAO); its list waits as Coming soon lines", () => {
+    expect(ALL_PLAN_CARDS.flatMap((p) => p.features).filter((f) => /ANEXOChat|in chat|video call/i.test(f))).toEqual([]);
+    for (const id of ["business", "business_pro", "business_premium", "business_max"] as const) {
+      const l = chatLines(id);
+      expect(isSoonHeading(l[0]!) && soonText(l[0]!) === "ANEXOChat").toBe(true);
+      expect(l.slice(1).every(isSoonLine)).toBe(true);
     }
     expect(isPlanHeading("#~ ANEXOChat")).toBe(false);
   });

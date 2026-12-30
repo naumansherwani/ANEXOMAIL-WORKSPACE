@@ -123,3 +123,6 @@ While he is still giving his answers, no code is written: "TU SIRF MERE JAWAB GA
 
 ## HIS DECISION, 30 Dec 2026 12:54 PKT (the movement of the cards; replaces item 7 of the 12:11 list)
 "MUJHE LIKE KERTA HOON CARD KA HLNA LEKIN 7 DEEGREE ZEDIA THA IS KO MUNASIB KERO CARD HILAY LEKIN MUNASIB MAZA AYE. SIRF FIX KERO AUR HER PAGE PE JAHAN PE CARDS HAIN LANDING PAGE PE BHI". The cards of every public page move gently under the cursor, by one rule (src/lib/card-tilt.ts). The rest of the work waits for the evening.
+
+## HIS DECISION, 30 Dec 2026 13:20 PKT (the price cards)
+"MUJHE SAAF SUTHRA PRICE CARD CHAIYE HAIN ANEXOHAT KE FEATURES REPO MAIN LIKHE HAIN WAHAN YEH LIKHO PRICE CARDS PE SE HATAO". ANEXOChat stands on no price card and in no price table row until P11; its full list is in docs/claude/ANEXOCHAT-STANDALONE-PACKAGES-PLAN-13DEC.md. For the rest of the price page he asked for advice; nothing of it is decided or in code until his yes (docs/claude/PRICE-PAGE-ADVICE-30DEC.md).

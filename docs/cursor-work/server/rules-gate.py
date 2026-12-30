@@ -1682,7 +1682,7 @@ if any(_q not in _law40 for _q in ("PRIMARY TARTEEKA INTACT RAHY GA", "SETTINGS 
 if any(_q not in open("docs/cursor-work/server/pull.sh", errors="ignore").read() for _q in ("WEB INSTALL SUCCESS", "WEB INSTALL FAILED", "Side notes for Claude")):
     fail("HIS ANSWERS 30DEC", "the install screen must say WEB INSTALL SUCCESS, or WEB INSTALL FAILED with the reason (his 30 Dec 12:43 word)")
 # CARD CHANGES 30DEC (his 30 Dec 2026 11:33, 12:11 and 12:14 words): E290 and the approved demos equal the cards of 29 Dec; every card or price line that left or came since is written in one list,
-# in its order, and nothing else may differ; what he deleted never comes back; SQL E293 must carry every changed line, so card and database say one thing again.
+# in its order, and nothing else may differ; what he deleted never comes back; ANEXOChat stands on no card until P11 (his 13:20 word); SQL E293 must carry every changed line, so card and database say one thing again.
 try:
     if _h33.sha256(open("docs/claude/state/CARDS-E290.json", "rb").read()).hexdigest() != "c0675eb97f0ef3b01a7a48f5481bc7504600515513d2cdeebe212be4de00668e":
         fail("CARD CHANGES 30DEC", "docs/claude/state/CARDS-E290.json changed; it is the cards as E290 and the demos hold them")
@@ -1692,6 +1692,8 @@ try:
     _cl30 = json.load(open("docs/claude/state/CARD-CHANGES-30DEC.json"))
     if any(_q not in " ".join(_cl30["his_words"]) for _q in ("CARDS PACKAGE KE UPDATE KERO", "HATA DO. HATA DO", "KOI BHI CHEEZE EQUAL NAHI HAI")):
         fail("CARD CHANGES 30DEC", "his words left the card change list")
+    if any("ANEXOChat" in _l for _c in _cl30["cards"].values() for _l in _c["came"]) or "PRICE CARDS PE SE HATAO" not in " ".join(_cl30["his_words"]) or 'label: "ANEXOChat' in open("src/routes/plans.tsx", encoding="utf-8").read():
+        fail("CARD CHANGES 30DEC", "ANEXOChat stands on a price card or in a price row (his 30 Dec 13:20 word: PRICE CARDS PE SE HATAO)")
     _back = [_w for _w in ("single sign-on", "saml", "99.99", "account manager", "dedicated server", "on-premise", "private cloud", "direct engineering", "white-glove", "training sessions", "quarterly business review", "clients pay online", "open tracking on", "click tracking on") if _w in _cards33]
     if _back:
         fail("CARD CHANGES 30DEC", "a card or the price table carries what he deleted: " + ", ".join(_back))
