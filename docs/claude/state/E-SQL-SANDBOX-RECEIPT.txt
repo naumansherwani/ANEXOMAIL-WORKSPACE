@@ -1,4 +1,4 @@
 E289 f56dc70acd42f5c50db2ed9c8805b29b0213ee01913035d59cd818b9262c5fb0 server=2x editor=1x check=OK templates=e288base,e287lov at=2026-12-28T07:40:04Z
 E290 616b293fc9084bb366b09d925dc8912d3cfcb330dc71b5fa96fec5c7bdba3f05 server=2x editor=1x check=OK templates=e288base,e287lov at=2026-12-30T00:13:40Z
-E291 7a0b270a6733a8b5b80037c510ff5adccb2e52ecd9df63fe708cb3f655d0fe28 server=2x editor=1x check=OK templates=crmbase,e292co at=2026-12-30T00:15:30Z
-E292 9157d048ff3c6cec2f45e0d6ace3839ea7d1830b202348f6f709765f961119ce server=2x editor=1x check=OK templates=e291co,e292co at=2026-12-30T00:16:46Z
+E291 5f11d5b11cd7751c842f5a65c934c3184a8e6aaa2801117e3813f327d572b7a2 server=2x editor=1x check=OK shape=live templates=live290,live290b at=2026-12-30T02:20:44Z
+E292 a3d5547ee83847ca89207c1bc5b3c64e5f7e439ef8703fabee75fc6b3da98d25 server=2x editor=1x check=OK shape=live templates=live291,live291b at=2026-12-30T02:22:20Z

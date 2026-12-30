@@ -378,10 +378,11 @@ end $$;
 -- 9) THE PEOPLE OF A COMPANY AS ONE LIST: used by segments, campaigns, scoring and tidiness -------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_people291(p_org uuid) returns table (email text, name text, company text, source text, score numeric, stage text, value numeric, last_days int, owner text, tags text[], custom jsonb) language sql stable security definer set search_path = pg_catalog, public as $$
   with a as (select lower(primary_address) em from public.contacts where org_id = p_org union select lower(l.email) from public.crm_leads l where org_id = p_org union select lower(contact_email) from public.crm_deals where org_id = p_org and coalesce(contact_email, '') <> '')
-  select a.em, coalesce(ct.display_name, l.display_name), coalesce(l.company, d.company, ct.company_domain), l.source, l.score, d.stage, d.value,
-    (extract(epoch from now() - greatest(ct.last_contact_at, l.last_touch_at, l.created_at, d.updated_at)) / 86400)::int, coalesce(d.owner, l.owner),
-    coalesce((select array_agg(lower(g.name) order by g.name) from public.contact_tag_map mp join public.contact_tags g on g.id = mp.tag_id where mp.org_id = p_org and mp.contact_id = ct.id), '{}'), coalesce(l.custom, '{}') || coalesce(d.custom, '{}')
+  select a.em, coalesce(ct.display_name, l.display_name), coalesce(l.company, d.company, ct.company_domain), l.source, l.score, d.stage::text, d.value,
+    (extract(epoch from now() - greatest(cs.last_contact_at, l.last_touch_at, l.created_at, d.updated_at)) / 86400)::int, coalesce(d.owner, l.owner),
+    coalesce((select array_agg(lower(g.name) order by g.name) from public.contact_tag_map mp join public.contact_tags g on g.id = mp.tag_id where g.org_id = p_org and mp.contact_id = ct.id), '{}'), coalesce(l.custom, '{}') || coalesce(d.custom, '{}')
   from a left join lateral (select * from public.contacts x where x.org_id = p_org and lower(x.primary_address) = a.em limit 1) ct on true
+         left join public.contact_stats cs on cs.contact_id = ct.id
          left join lateral (select * from public.crm_leads x where x.org_id = p_org and lower(x.email) = a.em order by x.created_at limit 1) l on true
          left join lateral (select * from public.crm_deals x where x.org_id = p_org and lower(x.contact_email) = a.em order by x.updated_at desc limit 1) d on true
   where public.crm_mail291(a.em) is not null $$;
@@ -566,8 +567,8 @@ begin
   insert into public.crm_sla_rules291 values (org, p_kind, p_hours, coalesce(p_warn, 0)) on conflict (org_id, kind) do update set hours = excluded.hours, warn_hours = excluded.warn_hours; return '{"ok":true}';
 end $$;
 create or replace function public.crm_open_deals291(p_org uuid) returns table (id uuid, title text, owner text, stage text, value numeric, currency text, source text, email text, updated_at timestamptz, chance numeric) language sql stable security definer set search_path = pg_catalog, public as $$
-  select d.id, d.title, d.owner, d.stage, d.value, d.currency, (select l.source from public.crm_leads l where l.org_id = p_org and lower(l.email) = lower(d.contact_email) limit 1), lower(d.contact_email), d.updated_at, coalesce(d.probability, s.probability, 0)
-    from public.crm_deals d left join public.crm_pipeline_stages s on s.pipeline_id = d.pipeline_id and s.key = d.stage where d.org_id = p_org and coalesce(s.kind, case when d.stage in ('won', 'lost') then d.stage else 'open' end) = 'open' $$;
+  select d.id, d.title, d.owner, d.stage::text, d.value, d.currency, (select l.source from public.crm_leads l where l.org_id = p_org and lower(l.email) = lower(d.contact_email) limit 1), lower(d.contact_email), d.updated_at, coalesce(d.probability, s.probability, 0)
+    from public.crm_deals d left join public.crm_pipeline_stages s on s.pipeline_id = d.pipeline_id and s.key = d.stage::text where d.org_id = p_org and coalesce(s.kind, case when d.stage::text in ('won', 'lost') then d.stage::text else 'open' end) = 'open' $$;
 create or replace function public.crm_sla_state291(p_org uuid) returns table (kind text, ref uuid, title text, owner text, due_at timestamptz, late boolean, soon boolean) language sql stable security definer set search_path = pg_catalog, public as $$
   select 'deal', d.id, d.title, d.owner, d.updated_at + make_interval(hours => r.hours), now() > d.updated_at + make_interval(hours => r.hours), now() > d.updated_at + make_interval(hours => r.hours - r.warn_hours) from public.crm_sla_rules291 r, public.crm_open_deals291(p_org) d where r.org_id = p_org and r.kind = 'deal'
   union all select 'ticket', t.id, t.subject, t.owner, t.due_at, now() > t.due_at, now() > t.due_at - make_interval(hours => r.warn_hours) from public.crm_sla_rules291 r join public.crm_tickets291 t on t.org_id = r.org_id where r.org_id = p_org and r.kind = 'ticket' and t.state = 'open' and t.first_answer_at is null and t.due_at is not null $$;
@@ -1055,8 +1056,8 @@ end $$;
 -- what a rule looks at. bucket = one happening: the same happening never fires a rule twice, a new one does
 create or replace function public.crm_rule_hits291(r public.crm_rules291) returns table (ref text, bucket text, title text, email text, owner text, deal_id uuid, lead_id uuid) language sql stable security definer set search_path = pg_catalog, public as $$
   select d.id::text, 'idle:' || extract(epoch from d.updated_at)::bigint, d.title, d.email, d.owner, d.id, null::uuid from public.crm_open_deals291(r.org_id) d where r.whenx ->> 'kind' = 'deal_idle' and d.updated_at < now() - make_interval(days => (r.whenx ->> 'days')::int)
-  union all select d.id::text, 'stage:' || d.stage || ':' || extract(epoch from d.updated_at)::bigint, d.title, lower(d.contact_email), d.owner, d.id, null from public.crm_deals d where r.whenx ->> 'kind' = 'stage' and d.org_id = r.org_id and d.stage = r.whenx ->> 'stage' and d.updated_at > r.created_at
-     and not exists (select 1 from public.crm_rule_runs291 q where q.rule_id = r.id and q.ref = d.id::text and q.bucket like 'stage:' || d.stage || ':%' and q.at > now() - interval '30 days')
+  union all select d.id::text, 'stage:' || d.stage::text || ':' || extract(epoch from d.updated_at)::bigint, d.title, lower(d.contact_email), d.owner, d.id, null from public.crm_deals d where r.whenx ->> 'kind' = 'stage' and d.org_id = r.org_id and d.stage::text = r.whenx ->> 'stage' and d.updated_at > r.created_at
+     and not exists (select 1 from public.crm_rule_runs291 q where q.rule_id = r.id and q.ref = d.id::text and q.bucket like 'stage:' || d.stage::text || ':%' and q.at > now() - interval '30 days')
   union all select l.id::text, 'new', coalesce(l.display_name, l.email), lower(l.email), l.owner, null, l.id from public.crm_leads l where r.whenx ->> 'kind' = 'lead_new' and l.org_id = r.org_id and l.created_at > r.created_at
   union all select q.id::text, 'viewed:' || q.version, q.title, q.email, q.owner, q.deal_id, null from public.crm_quotes291 q where r.whenx ->> 'kind' = 'quote_viewed' and q.org_id = r.org_id and q.viewed_at > r.created_at
   union all select q.id::text, 'signed', q.title, q.email, q.owner, q.deal_id, null from public.crm_quotes291 q where r.whenx ->> 'kind' = 'quote_signed' and q.org_id = r.org_id and q.signed_at > r.created_at
@@ -1070,7 +1071,7 @@ begin
   for r in select * from public.crm_rules291 where org_id = p_org and is_on order by created_at loop
     for h in select z.* from public.crm_rule_hits291(r) z where not exists (select 1 from public.crm_rule_runs291 q where q.rule_id = r.id and q.ref = z.ref and q.bucket = z.bucket) limit p_limit - n loop
       select to_jsonb(p) into per from public.crm_people291(p_org) p where p.email = h.email;
-      if h.deal_id is not null then select coalesce(per, '{}') || jsonb_build_object('stage', d.stage, 'value', d.value, 'owner', d.owner) into per from public.crm_deals d where d.id = h.deal_id; end if;
+      if h.deal_id is not null then select coalesce(per, '{}') || jsonb_build_object('stage', d.stage::text, 'value', d.value, 'owner', d.owner) into per from public.crm_deals d where d.id = h.deal_id; end if;
       did := '[]';
       if (select coalesce(bool_and(public.crm_test291(coalesce(per, '{}'), t)), true) from jsonb_array_elements(r.ifx) t) then
         w := r.name || ': ' || h.title; own := coalesce(h.owner, r.owner);
@@ -1079,7 +1080,7 @@ begin
             when 'tell_manager' then for m in select public.crm_managers291(p_org) loop perform public.crm_tell291(p_org, m, 'rule', w, h.ref, 'rule:' || r.id || ':' || h.ref || ':' || h.bucket); end loop;
             when 'tell_owner' then perform public.crm_tell291(p_org, own, 'rule', w, h.ref, 'rule:' || r.id || ':' || h.ref || ':' || h.bucket);
             when 'mail_manager' then for m in select public.crm_managers291(p_org) loop perform public.crm_out291(p_org, 'rule', r.owner, m, w, w || E'\nOwner: ' || own, 'rule:' || r.id || ':' || h.ref || ':' || h.bucket || ':' || m, r.id); end loop;
-            when 'task' then insert into public.work_tasks (org_id, title, status, owner, due_at, source, source_deal_id) values (p_org, left((x ->> 'title') || ': ' || h.title, 300), 'open', own, now() + interval '1 day', 'crm_rule', h.deal_id);
+            when 'task' then insert into public.work_tasks (org_id, title, status, owner, due_at, source, source_deal_id) values (p_org, left((x ->> 'title') || ': ' || h.title, 300), 'todo', own, now() + interval '1 day', 'manual', h.deal_id);
             when 'mail' then if h.email is not null and public.crm_mail_allowed291(p_org, h.email) and not public.crm_member291(p_org, h.email) and public.crm_member291(p_org, own) then
                 perform public.crm_out291(p_org, 'rule', own, h.email, public.crm_fill291(p_org, x ->> 'subject', h.email, own), public.crm_fill291(p_org, x ->> 'body', h.email, own), 'rulemail:' || r.id || ':' || h.ref || ':' || h.bucket, r.id, null, public.crm_stop_token291(p_org, h.email)); end if;
             when 'sequence' then if h.email is not null then perform public.crm_enroll291(p_org, (x ->> 'id')::uuid, h.email, own, h.deal_id); end if;
@@ -1100,8 +1101,8 @@ end $$;
 
 -- 24) ROWS 22 AND 23: THE NUMBERS, THE FORECAST, THE LEADERBOARD, OWN REPORTS, THE MONDAY MAIL -------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_deal_kind291(p_org uuid) returns table (id uuid, kind text, stage text, label text, pos int, value numeric, currency text, owner text, chance numeric, created_at timestamptz, updated_at timestamptz, due timestamptz, source text) language sql stable security definer set search_path = pg_catalog, public as $$
-  select d.id, coalesce(s.kind, case when d.stage in ('won', 'lost') then d.stage else 'open' end), d.stage, coalesce(s.label, d.stage), coalesce(s.position, 0), d.value, d.currency, coalesce(d.owner, 'nobody'), coalesce(d.probability, s.probability, 0), d.created_at, d.updated_at, d.next_step_due,
-    coalesce((select l.source from public.crm_leads l where l.org_id = p_org and lower(l.email) = lower(d.contact_email) limit 1), 'not known') from public.crm_deals d left join public.crm_pipeline_stages s on s.pipeline_id = d.pipeline_id and s.key = d.stage where d.org_id = p_org $$;
+  select d.id, coalesce(s.kind, case when d.stage::text in ('won', 'lost') then d.stage::text else 'open' end), d.stage::text, coalesce(s.label, d.stage::text), coalesce(s.position, 0), d.value, d.currency, coalesce(d.owner, 'nobody'), coalesce(d.probability, s.probability, 0), d.created_at, d.updated_at, d.next_step_due,
+    coalesce((select l.source from public.crm_leads l where l.org_id = p_org and lower(l.email) = lower(d.contact_email) limit 1), 'not known') from public.crm_deals d left join public.crm_pipeline_stages s on s.pipeline_id = d.pipeline_id and s.key = d.stage::text where d.org_id = p_org $$;
 create or replace function public.crm_sales291(p_user uuid, p_days int) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare c jsonb := public.crm_in291(p_user, 'crm.basic_dashboard_open_deals_won_deals_pipeline'); org uuid; f timestamptz := now() - make_interval(days => least(greatest(coalesce(p_days, 90), 1), 1095));
 begin
@@ -1330,13 +1331,19 @@ begin
       update public.org_members set role = 'owner', email = me, status = 'active' where org_id = o and user_id = u;
     exception when others then raise exception 'E291 selftest: its own company could not be made (%)', sqlerrm; end;
     perform pg_temp.e291_ok(public.crm_may291(o, 'crm.support_ticketing_built_into_the_same_contact') and not public.crm_may291(o, 'enterprise.single_sign_on_saml_oidc_with_your'), 'the company has what its package has, and a line without a backend stays closed'); n := n + 1;
-    insert into public.org_members (org_id, user_id, email, role, status) values (o, u2, 'seller291@example.test', 'member', 'active'), (o, mv, 'viewer291@example.test', 'viewer', 'active');
+    insert into auth.users (id, email) values (u2, 'seller291@example.test'), (mv, 'viewer291@example.test');
+    insert into public.org_members (org_id, user_id, email, role, status) values (o, u2, 'seller291@example.test', 'member', 'active');
+    -- a read-only role exists only where the role list of the database has it (the live list is owner, admin, member)
+    if exists (select 1 from pg_attribute a join pg_type t on t.oid = a.atttypid where a.attrelid = 'public.org_members'::regclass and a.attname = 'role' and (t.typtype <> 'e' or exists (select 1 from pg_enum v where v.enumtypid = t.oid and v.enumlabel = 'viewer'))) then
+      insert into public.org_members (org_id, user_id, email, role, status) values (o, mv, 'viewer291@example.test', 'viewer', 'active'); end if;
     insert into public.crm_deals (org_id, title, contact_email, stage, value, currency, owner, probability, updated_at) values (o, 'Deal 291', e, 'new', 5000, 'GBP', me, 40, now() - interval '9 days') returning id into d;
     -- notes, calls, viewer, repeated notes
     r := public.crm_notes_sync291(u, jsonb_build_array(jsonb_build_object('client_id', 'offline-0001', 'email', e, 'body', 'Spoke today @seller291@example.test', 'written_at', now() - interval '2 hours'), jsonb_build_object('client_id', 'offline-0001', 'email', e, 'body', 'Spoke today')));
     perform pg_temp.e291_ok((r -> 'notes' -> 0 ->> 'ok')::boolean and (r -> 'notes' -> 1 ->> 'already')::boolean and (select count(*) from public.crm_notes291 where org_id = o and client_id = 'offline-0001') = 1, 'a note written offline and sent twice is kept once'); n := n + 1;
     perform pg_temp.e291_ok(exists (select 1 from public.crm_alerts291 where org_id = o and person = 'seller291@example.test' and kind = 'mention'), 'the mentioned person is told'); n := n + 1;
-    perform pg_temp.e291_is(public.crm_note_add291(mv, jsonb_build_object('client_id', 'viewer-0001', 'email', e, 'body', 'x')), 'viewer_only_reads', 'a viewer writes nothing'); n := n + 1;
+    if exists (select 1 from public.org_members where org_id = o and user_id = mv) then
+      perform pg_temp.e291_is(public.crm_note_add291(mv, jsonb_build_object('client_id', 'viewer-0001', 'email', e, 'body', 'x')), 'viewer_only_reads', 'a viewer writes nothing'); n := n + 1;
+    end if;
     perform pg_temp.e291_is(public.crm_note_add291(gen_random_uuid(), '{}'), 'no_workspace', 'a stranger gets nothing'); n := n + 1;
     r := public.crm_call_log291(u, jsonb_build_object('client_id', 'call-00001', 'email', e, 'deal_id', d, 'outcome', 'answered', 'minutes', '12', 'next_step', 'Send the quote')); perform pg_temp.e291_ok((r ->> 'ok')::boolean and (select next_step from public.crm_deals where id = d) = 'Send the quote', 'a call is kept and moves the next step'); n := n + 1;
     -- quote: two people, sending, changed text, signing, finished
@@ -1375,7 +1382,7 @@ begin
     r := public.crm_rule_save291(u, jsonb_build_object('name', 'Idle 291', 'when', '{"kind":"deal_idle","days":"7"}'::jsonb, 'if', '[{"field":"value","op":"at_least","value":"1000"}]'::jsonb, 'then', '[{"do":"tell_manager"},{"do":"task","title":"Call"},{"do":"mail_manager"}]'::jsonb)); perform pg_temp.e291_ok((r ->> 'ok')::boolean, 'a rule is kept: ' || r::text); n := n + 1;
     perform pg_temp.e291_is(public.crm_rule_save291(u, '{"name":"Bad","when":{"kind":"deal_idle","days":"0"},"then":[{"do":"tell_manager"}]}'), 'rule_not_understood', 'a rule nobody understands'); perform pg_temp.e291_is(public.crm_rule_save291(u, '{"name":"Bad","when":{"kind":"lead_new"},"then":[{"do":"drop table"}]}'), 'rule_not_understood', 'an unknown action'); n := n + 2;
     perform public.crm_sla_save291(u, 'ticket', 4, 1); r := public.crm_tick291(); perform pg_temp.e291_ok((r ->> 'rules')::int >= 1 and (r ->> 'mails')::int >= 1 and (r ->> 'invoices')::int >= 1 and (r ->> 'skipped')::int = 0, 'the clock runs rules, sequences and invoices: ' || r::text); n := n + 1;
-    perform pg_temp.e291_ok(exists (select 1 from public.crm_alerts291 where org_id = o and person = me and kind = 'rule') and exists (select 1 from public.work_tasks where org_id = o and source = 'crm_rule'), 'the manager is told and a task stands'); r := public.crm_tick291(); perform pg_temp.e291_ok((r ->> 'rules')::int = 0 and (r ->> 'invoices')::int = 0, 'the same happening fires once: ' || r::text); n := n + 2;
+    perform pg_temp.e291_ok(exists (select 1 from public.crm_alerts291 where org_id = o and person = me and kind = 'rule') and exists (select 1 from public.work_tasks where org_id = o and source_deal_id = d and status = 'todo'), 'the manager is told and a task stands'); r := public.crm_tick291(); perform pg_temp.e291_ok((r ->> 'rules')::int = 0 and (r ->> 'invoices')::int = 0, 'the same happening fires once: ' || r::text); n := n + 2;
     -- stop, permission, visits
     select stop_token into tk from public.crm_outbox291 where org_id = o and kind = 'sequence' and rcpt = e limit 1; perform public.crm_stop291(tk); perform pg_temp.e291_ok((select state from public.crm_sequence_people291 where sequence_id = sq and email = e) = 'stopped' and (select state from public.crm_outbox291 where org_id = o and kind = 'sequence' and rcpt = e limit 1) = 'dropped', 'one click ends everything'); n := n + 1;
     perform pg_temp.e291_is(public.crm_consent_set291(u, e, 'marketing', true, 'he said yes'), 'the_person_said_no', 'nobody turns a no into a yes'); n := n + 1;

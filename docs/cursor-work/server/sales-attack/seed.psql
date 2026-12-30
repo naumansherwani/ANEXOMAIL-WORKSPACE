@@ -1,4 +1,6 @@
 -- SANDBOX ONLY: two made-up companies in a scratch copy
+-- The live role list is owner, admin, member. 'viewer' is added in THIS scratch copy only, so the read-only guard stays attacked.
+alter type public.org_role add value if not exists 'viewer';
 do $$ declare a uuid := 'a0000000-0000-4000-8000-0000000000a1'; b uuid := 'b0000000-0000-4000-8000-0000000000b1'; x record;
 begin
   for x in select * from (values (a, 'a1111111-1111-4111-8111-111111111111'::uuid, 'owner@alpha.test', 'business_max', 'Alpha <b>'), (b, 'b1111111-1111-4111-8111-111111111111'::uuid, 'owner@beta.test', 'business', 'Beta')) v(o, u, m, p, n) loop
@@ -9,6 +11,7 @@ begin
     update public.org_members set role = 'owner', email = x.m, status = 'active' where org_id = x.o and user_id = x.u;
     insert into public.mail_accounts (id, org_id, address) values (gen_random_uuid(), x.o, x.m);
   end loop;
+  insert into auth.users (id, email) values ('a2222222-2222-4222-8222-222222222222', 'seller@alpha.test'), ('a3333333-3333-4333-8333-333333333333', 'viewer@alpha.test');
   insert into public.org_members (org_id, user_id, email, role, status) values (a, 'a2222222-2222-4222-8222-222222222222', 'seller@alpha.test', 'member', 'active'), (a, 'a3333333-3333-4333-8333-333333333333', 'viewer@alpha.test', 'viewer', 'active');
   insert into public.crm_deals (id, org_id, title, contact_email, stage, value, currency, owner, probability) values ('d0000000-0000-4000-8000-0000000000d1', a, 'Deal A', 'client@shop.test', 'new', 5000, 'GBP', 'owner@alpha.test', 40), ('d0000000-0000-4000-8000-0000000000d2', b, 'Deal B', 'client@shop.test', 'new', 7000, 'GBP', 'owner@beta.test', 40);
 end $$;

@@ -23,7 +23,7 @@ do $one_e292$
 -- E292 INSTALL RUN: this line stays inside the block, so a run that is working can be recognised by its text.
 declare
   ax_name text := 'E292';
-  ax_body text := '6a34ab0e728d4a96';
+  ax_body text := '33265ba1279a61d6';
   ax_total int := 93;
   ax_done int := 0;
   ax_t0 timestamptz := clock_timestamp();
@@ -621,7 +621,7 @@ $s0045$;
 declare r jsonb; l int := least(greatest(coalesce(p_limit, 100), 1), 500); a uuid := public.crm_uuid291(p_after); hd text[] := public.ent_hidden292(p_org, p_role, 'deal'); hl text[] := public.ent_hidden292(p_org, p_role, 'lead');
 begin
   case p_what
-    when 'contacts' then select jsonb_agg(z.j) into r from (select jsonb_build_object('id', id, 'name', display_name, 'email', primary_address, 'title', title, 'company', company_domain, 'tags', (select coalesce(jsonb_agg(g.name order by g.name), '[]') from public.contact_tag_map m join public.contact_tags g on g.id = m.tag_id where m.contact_id = x.id and m.org_id = p_org), 'last_contact_at', last_contact_at, 'created_at', created_at) j from public.contacts x where org_id = p_org and (a is null or id > a) order by id limit l) z;
+    when 'contacts' then select jsonb_agg(z.j) into r from (select jsonb_build_object('id', id, 'name', display_name, 'email', primary_address, 'title', title, 'company', company_domain, 'tags', (select coalesce(jsonb_agg(g.name order by g.name), '[]') from public.contact_tag_map m join public.contact_tags g on g.id = m.tag_id where m.contact_id = x.id and g.org_id = p_org), 'last_contact_at', (select s.last_contact_at from public.contact_stats s where s.contact_id = x.id), 'created_at', created_at) j from public.contacts x where org_id = p_org and (a is null or id > a) order by id limit l) z;
     when 'deals' then select jsonb_agg(z.j) into r from (select public.ent_strip292(jsonb_build_object('id', id, 'title', title, 'company', company, 'email', contact_email, 'stage', stage, 'value', value, 'currency', currency, 'probability', probability, 'owner', owner, 'next_step', next_step, 'next_step_due', next_step_due, 'custom', custom, 'pipeline_id', pipeline_id, 'created_at', created_at, 'updated_at', updated_at), hd) j from public.crm_deals where org_id = p_org and (a is null or id > a) order by id limit l) z;
     when 'leads' then select jsonb_agg(z.j) into r from (select public.ent_strip292(jsonb_build_object('id', id, 'email', email, 'name', display_name, 'company', company, 'source', source, 'score', score, 'owner', owner, 'state', state, 'custom', custom, 'created_at', created_at), hl) j from public.crm_leads where org_id = p_org and (a is null or id > a) order by id limit l) z;
     when 'activity' then select jsonb_agg(z.j) into r from (select jsonb_build_object('id', id, 'kind', kind, 'who', actor, 'subject', subject, 'email', contact_email, 'deal_id', deal_id, 'at', created_at) j from public.crm_activities where org_id = p_org and (a is null or id > a) order by id limit l) z;
@@ -976,8 +976,8 @@ begin
       if (select count(*) from public.crm_views292 where org_id = org and who = c ->> 'email') >= 100 then return public.crm_no291('too_many_keys'); end if;
       insert into public.crm_views292 (org_id, who, name, tests, sort, shared) values (org, c ->> 'email', btrim(p ->> 'name'), ts, srt, coalesce((p ->> 'shared')::boolean, false)) on conflict (org_id, who, name) do update set tests = excluded.tests, sort = excluded.sort, shared = excluded.shared;
     end if;
-    return jsonb_build_object('ok', true, 'deals', (select coalesce(jsonb_agg(z.j), '[]') from (select public.ent_strip292(jsonb_build_object('id', d.id, 'title', d.title, 'company', d.company, 'email', d.contact_email, 'stage', d.stage, 'value', d.value, 'currency', d.currency, 'owner', d.owner, 'next_step_due', d.next_step_due, 'custom', d.custom, 'updated_at', d.updated_at), hd) j from public.crm_deals d
-      cross join lateral (select jsonb_build_object('name', d.title, 'company', d.company, 'stage', d.stage, 'owner', d.owner, 'value', d.value, 'custom', d.custom, 'email', d.contact_email, 'last_days', (extract(epoch from now() - d.updated_at) / 86400)::int, 'tags', '[]'::jsonb) r) q
+    return jsonb_build_object('ok', true, 'deals', (select coalesce(jsonb_agg(z.j), '[]') from (select public.ent_strip292(jsonb_build_object('id', d.id, 'title', d.title, 'company', d.company, 'email', d.contact_email, 'stage', d.stage::text, 'value', d.value, 'currency', d.currency, 'owner', d.owner, 'next_step_due', d.next_step_due, 'custom', d.custom, 'updated_at', d.updated_at), hd) j from public.crm_deals d
+      cross join lateral (select jsonb_build_object('name', d.title, 'company', d.company, 'stage', d.stage::text, 'owner', d.owner, 'value', d.value, 'custom', d.custom, 'email', d.contact_email, 'last_days', (extract(epoch from now() - d.updated_at) / 86400)::int, 'tags', '[]'::jsonb) r) q
       where d.org_id = org and (d.pipeline_id is null or d.pipeline_id <> all (public.ent_hidden_pipes292(org, c ->> 'email', c ->> 'role'))) and not exists (select 1 from jsonb_array_elements(ts) x where not coalesce(public.crm_test291(q.r, x), false))
       order by case when srt = 'value' then d.value end desc nulls last, case when srt = 'title' then lower(d.title) end, case when srt = 'next' then d.next_step_due end nulls last, d.updated_at desc limit 500) z));
   end if;
@@ -1041,7 +1041,7 @@ begin
   if length(q) not between 2 and 100 then return public.crm_no291('write_two_letters'); end if;
   k := '%' || replace(replace(replace(q, '\', '\\'), '%', '\%'), '_', '\_') || '%';
   return jsonb_build_object('ok', true,
-    'contacts', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', display_name, 'email', primary_address)), '[]') from (select * from public.contacts where org_id = org and (display_name ilike k or primary_address ilike k or company_domain ilike k) order by last_contact_at desc nulls last limit 20) x),
+    'contacts', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', display_name, 'email', primary_address)), '[]') from (select * from public.contacts where org_id = org and (display_name ilike k or primary_address ilike k or company_domain ilike k) order by (select s.last_contact_at from public.contact_stats s where s.contact_id = contacts.id) desc nulls last limit 20) x),
     'deals', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'title', title, 'company', company, 'stage', stage)), '[]') from (select * from public.crm_deals where org_id = org and (title ilike k or company ilike k or contact_email ilike k) and (pipeline_id is null or pipeline_id <> all (public.ent_hidden_pipes292(org, me, c ->> 'role'))) order by updated_at desc limit 20) x),
     'notes', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'email', email, 'deal_id', deal_id, 'words', left(body, 160), 'by', author)), '[]') from (select * from public.crm_notes291 where org_id = org and body ilike k order by created_at desc limit 20) x),
     -- the subject line only, and only of the person's own mailboxes and the shared ones
@@ -1404,6 +1404,7 @@ begin
     if not exists (select 1 from public.org_members where org_id = o and user_id = u) then insert into public.org_members (org_id, user_id, email, role, status) values (o, u, me, 'owner', 'active'); end if;
     if not exists (select 1 from public.org_members where org_id = o2 and user_id = u2) then insert into public.org_members (org_id, user_id, email, role, status) values (o2, u2, 'other292@example.test', 'owner', 'active'); end if;
     update public.org_members set role = 'owner', status = 'active', email = case when user_id = u then me else 'other292@example.test' end where org_id in (o, o2);
+    insert into auth.users (id, email) values (v, 'seller292@example.test');
     insert into public.org_members (org_id, user_id, email, role, status) values (o, v, 'seller292@example.test', 'member', 'active');
     insert into public.mail_accounts (id, org_id, address) values (gen_random_uuid(), o, me);
     insert into public.crm_deals (org_id, title, contact_email, stage, value, currency, owner, probability, custom, next_step, next_step_due) values (o, 'Deal 292', 'client292@shop.test', 'new', 900, 'GBP', me, 40, '{"margin":"33"}', 'Call', now()) returning id into d;
