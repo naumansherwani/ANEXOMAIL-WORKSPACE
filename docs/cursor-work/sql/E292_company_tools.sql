@@ -20,6 +20,7 @@ set idle_in_transaction_session_timeout = '120s';
 -- RESUMABLE (30 Dec 2026): the Supabase SQL editor waits one minute for a query. Run from there, this file works for 40 seconds, keeps what
 -- is done and stops; run the SAME file again and it goes on from that step, until the result line says COMPLETE. The server line runs it whole.
 do $one_e292$
+-- E292 INSTALL RUN: this line stays inside the block, so a run that is working can be recognised by its text.
 declare
   ax_name text := 'E292';
   ax_body text := '6a34ab0e728d4a96';

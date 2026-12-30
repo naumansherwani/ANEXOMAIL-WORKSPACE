@@ -76,8 +76,12 @@ for n in "$@"; do
       # no longer stops with an error. It WAITS for that run to finish and then runs the same file by itself (every E-file is idempotent),
       # at most 40 minutes, and says so every minute on the terminal even behind "| tail".
       waited=0
-      while [ $prc -ne 0 ] && echo "$out" | grep -q 'an earlier SQL run is still' && [ $waited -lt 2400 ]; do
-        msg="   ($n waits: another SQL run is still working ($(echo "$out" | grep -o 'session [0-9]*, [a-z ]*, [0-9]* minutes' | head -1)). Do nothing; it starts by itself. Waited ${waited}s)"
+      # 30 Dec 2026 05:0x (his paste: "SSL error: unexpected eof" while waiting): a connection the pooler refused or cut is waited out the same way;
+      # an SQL error is never taken for that (it starts with "psql:<file>:" and names ERROR).
+      NOCONN='connection to server .*failed|server closed the connection unexpectedly|SSL SYSCALL error|connection to the server was lost'
+      while [ $prc -ne 0 ] && echo "$out" | grep -qE "an earlier SQL run is still|$NOCONN" && [ $waited -lt 2400 ]; do
+        if echo "$out" | grep -q 'an earlier SQL run is still'; then why="another SQL run is still working ($(echo "$out" | grep -o 'session [0-9]*, [a-z ]*, [0-9]* minutes' | head -1))"; else why="the database connection dropped"; fi
+        msg="   ($n waits: $why. Do nothing; it starts by itself. Waited ${waited}s)"
         if [ $((waited % 60)) -eq 0 ]; then echo "$msg"; { echo "$msg" >/dev/tty; } 2>/dev/null || true; fi
         sleep 20; waited=$((waited+20))
         out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
@@ -85,7 +89,7 @@ for n in "$@"; do
           if [ $prc -ne 0 ] && echo "$out" | grep -qE 'tuple concurrently updated|deadlock detected|lock timeout'; then sleep 3; out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?; fi
         done
       done
-      [ $waited -gt 0 ] && [ $prc -eq 0 ] && echo "   ($n: the other run finished after ${waited}s, this file then ran)"
+      [ $waited -gt 0 ] && [ $prc -eq 0 ] && echo "   ($n: ran after waiting ${waited}s)"
       echo "$out" | grep -v '^NOTICE\|^psql:.*NOTICE' | tail -12
       if [ $prc -ne 0 ]; then
         # 28 Dec 2026: the real cause sat above the last 12 lines (a long CONTEXT) and was cut off; it is now repeated at the very end,

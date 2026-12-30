@@ -177,7 +177,8 @@ def main():
              '  end if;\n')
     text += ('-- RESUMABLE (30 Dec 2026): the Supabase SQL editor waits one minute for a query. Run from there, this file works for 40 seconds, keeps what\n'
              '-- is done and stops; run the SAME file again and it goes on from that step, until the result line says COMPLETE. The server line runs it whole.\n')
-    decl = ('declare\n'
+    decl = ('-- ' + name.split('_')[0] + ' INSTALL RUN: this line stays inside the block, so a run that is working can be recognised by its text.\n'
+            'declare\n'
             "  ax_name text := '" + name + "';\n"
             "  ax_body text := '" + bodysha + "';\n"
             '  ax_total int := %d;\n' % total +
