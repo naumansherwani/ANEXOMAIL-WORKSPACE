@@ -7,6 +7,7 @@
 -- SCHEMA-FIRST: read before writing: org_members, organisations, org_domains, org_audit_chain, account_profiles, crm_deals, crm_leads, crm_forms, crm_pipelines, crm_field_defs, contacts, contact_tags, mail_threads (subject only), work_tasks.
 -- E-SERIES-READ: E92 (pipelines, fields, forms), E224 (org_audit_chain), E225 (install line), E236 (company context), E238 (package), E271 (keeping time moves to Trash, never deletes), E290 (packages as data), E291 (sales tables, tests, mail queue, alerts).
 -- ADVANCE-RESEARCH: [AW-COMPANY-TOOLS] applied from Rule 52 reading: API keys kept only as a hash with an end date (OWASP), event calls signed with HMAC over time and body so an old call can not be sent again, sealed values bound to company, person and field (AES-256-GCM associated data).
+-- RUN-RESEARCH 30 Dec 2026 [AW-SQL-ONE-RUN] web search applied: Supabase KB (pg_cron: NOTICE lines can stall the scheduler, so a scheduled run is silent); Supabase docs Timeouts (the dashboard waits one minute, so the database runs the file itself with pg_cron); Supabase docs Row Level Security checked on E290 to E292 (functions, tables, policies, views).
 -- NOT IN THIS FILE, HIS WORD NEEDED: sign-in with a company's own identity provider (against the passkey rule E269), open and click tracking in mails, online payment (against his bank decision).
 -- MAIL CONTENT: no door here reads the text of a mail. Search looks at the subject line only.
 -- Idempotent: safe to run twice.

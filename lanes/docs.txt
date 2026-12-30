@@ -489,6 +489,7 @@ docs/claude/QCONNECT-PLAN-20NOV.md
 docs/claude/QLIVE-PLAN-18NOV.md
 docs/claude/QPERF-PLAN-15NOV.md
 docs/claude/QUI-H4-PLAN-15NOV.md
+docs/claude/R1-BL-AWAMSQLRUN-FEATURE-CHECKLIST-30DEC.md
 docs/claude/R86-BL-HUB-RESCALE-FEATURE-CHECKLIST-26DEC.md
 docs/claude/READ-FIRST-FOUNDER-LAW.md
 docs/claude/README.md

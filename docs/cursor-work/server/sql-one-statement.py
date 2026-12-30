@@ -166,11 +166,11 @@ def main():
              '  end;\n'
              '  -- ONE RUN AT A TIME: a run that is really still working keeps going; this run stops at once and names it.\n'
              '  if not pg_try_advisory_xact_lock(hashtextextended(\'one_awam_sql\', 0))\n'
-             '     or exists (select 1 from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()\n'
+             '     or (not ax_cron and (exists (select 1 from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()\n'
              '                and state in (\'active\', \'idle in transaction\') and query like \'%-- E\' || \'___ %\')\n'
              '     or exists (select 1 from pg_locks l join pg_stat_activity a on a.pid = l.pid where l.pid <> pg_backend_pid() and l.granted\n'
              '                and l.locktype = \'relation\' and l.mode = \'AccessExclusiveLock\' and l.database = (select oid from pg_database where datname = current_database())\n'
-             '                ) then\n'
+             '                ))) then\n'
              '    raise exception \'%\', \'' + name + ' was not started: an earlier SQL run is still working in the database (\' || coalesce((select format(\'session %s, %s, %s minutes\', a.pid, a.state, (extract(epoch from now() - coalesce(a.xact_start, a.query_start)) / 60)::int)\n'
              '      from pg_stat_activity a where a.datname = current_database() and a.pid <> pg_backend_pid() and (a.query like \'%-- E\' || \'___ %\' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = \'relation\' and l.mode = \'AccessExclusiveLock\')) order by a.xact_start limit 1), \'another run holds the install lock\')\n'
              '      || \'). It ends by itself (a run from the Supabase editor within two minutes); then run the same file again; nothing was changed\';\n'
@@ -190,8 +190,11 @@ def main():
             '  ax_fns oid[];\n'
             '  ax_r record;\n'
             '  ax_l text;\n'
-            '  ax_who text;\n')
-    start = ('  -- RESUMABLE: where did the last run of this very file stop\n'
+            '  ax_who text;\n'
+            "  ax_job text := 'anexo_" + name.split('_')[0].lower() + "';\n"
+            '  ax_cron boolean := false;\n'
+            '  ax_cmd text;\n')
+    table = ('  -- the list of finished steps (no customer data, closed to every client role)\n'
              "  if to_regclass('public.sql_install_steps') is null then\n"
              '    create table public.sql_install_steps (name text primary key, body text not null, step int not null check (step >= 0), total int not null check (total > 0), runs int not null default 0, at timestamptz not null default now());\n'
              '    alter table public.sql_install_steps enable row level security;\n'
@@ -202,6 +205,51 @@ def main():
              '    end loop;\n'
              "    comment on table public.sql_install_steps is 'Which step of an SQL install file is finished, so the same file run again goes on from there (30 Dec 2026). No customer data.';\n"
              '  end if;\n'
+             # its own table: the steps row is held by a run that is still working, and a second press must never wait on it
+             "  if to_regclass('public.sql_install_jobs') is null then\n"
+             '    create table public.sql_install_jobs (name text primary key, note text, src text, at timestamptz not null default now());\n'
+             '    alter table public.sql_install_jobs enable row level security, force row level security;\n'
+             "    select coalesce(string_agg(format(', %I', rolname), ''), '') into ax_who from pg_roles where rolname in ('anon', 'authenticated', 'service_role');\n"
+             "    execute 'revoke all on public.sql_install_jobs from public' || ax_who;\n"
+             '  end if;\n')
+    # 30 Dec 2026 07:44 his word "FIX IT ... EDITOR KE LIYE": one press of Run. The editor waits one minute, his database needs longer, so a run
+    # from the editor hands the whole text to the database's own scheduler (pg_cron), which runs it in 45 second parts until it is done.
+    handover = ('  -- ONE PRESS OF RUN (Supabase SQL editor): the database takes this whole text and runs it by itself, in parts, until it is done\n'
+                "  ax_cron := coalesce(current_setting('anexo.sql_job', true), '') = ax_job;\n"
+                "  if not ax_cron and coalesce(current_setting('application_name', true), '') like 'supabase/dashboard%'\n"
+                "     and coalesce(current_setting('anexo.sql_budget_ms', true), '') = '' then\n"
+                "    if not exists (select 1 from pg_extension where extname = 'pg_cron') then\n"
+                '      begin create extension pg_cron;\n'
+                "      exception when others then raise notice '%: the scheduler could not be switched on (%), running part by part', ax_name, sqlerrm; end;\n"
+                '    end if;\n'
+                "    if exists (select 1 from pg_extension where extname = 'pg_cron') then\n"
+                '      if not exists (select 1 from cron.job where jobname = ax_job) then\n'
+                "        -- the scheduler gets a SHORT line: a command of over 200 KB never arrives whole over its connection (measured 30 Dec 2026), so the text\n"
+                "        -- waits in the closed jobs table; no NOTICE lines, which Supabase names as a cause of a stalled scheduler\n"
+                "        insert into public.sql_install_jobs (name, note, src) values (ax_name, 'STARTED', current_query()) on conflict (name) do update set note = 'STARTED', src = excluded.src, at = now();\n"
+                "        ax_cmd := format('-- %s INSTALL RUN' || chr(10) || 'set client_min_messages = %L; set statement_timeout = 0; set anexo.sql_job = %L; do $run$ begin execute (select src from public.sql_install_jobs where name = %L); end $run$', ax_name, 'error', ax_job, ax_name);\n"
+                "        begin perform cron.schedule(ax_job, '10 seconds', ax_cmd);\n"
+                "        exception when others then perform cron.schedule(ax_job, '* * * * *', ax_cmd); end;\n"
+                '      end if;\n'
+                '      return;\n'
+                '    end if;\n'
+                '  end if;\n')
+    cron_pre = ('  if ax_cron then\n'
+                '    -- a tick that was already on its way when the job ended does nothing\n'
+                '    if not exists (select 1 from cron.job where jobname = ax_job) then return; end if;\n'
+                "    if exists (select 1 from public.sql_install_steps s where s.name = ax_name and s.body = ax_body and s.step >= s.total)\n"
+                "       and exists (select 1 from public.sql_install_jobs j where j.name = ax_name and j.note = 'COMPLETE') then\n"
+                '      perform cron.unschedule(ax_job); return;\n'
+                '    end if;\n'
+                '  end if;\n'
+                '  -- ONE AFTER THE OTHER: while the job of an earlier file is still there, this one waits (order E290, E291, E292)\n'
+                '  if ax_cron then\n'
+                "  if exists (select 1 from cron.job where jobname ~ '^anexo_e[0-9]+$' and jobname < ax_job) then\n"
+                "    update public.sql_install_jobs set note = 'STARTED: waiting for the file before it', at = now() where name = ax_name;\n"
+                '    return;\n'
+                '  end if;\n'
+                '  end if;\n')
+    start = ('  -- RESUMABLE: where did the last run of this very file stop\n'
              '  select s.step into ax_done from public.sql_install_steps s where s.name = ax_name and s.body = ax_body and s.total = ax_total;\n'
              '  if not found or ax_done >= ax_total then ax_done := 0; end if;\n'
              '  insert into public.sql_install_steps (name, body, step, total, runs) values (ax_name, ax_body, ax_done, ax_total, 1)\n'
@@ -209,9 +257,11 @@ def main():
              "  if coalesce(current_setting('anexo.sql_budget_ms', true), '') ~ '^[0-9]+$' then ax_budget := (current_setting('anexo.sql_budget_ms', true) || ' milliseconds')::interval;\n"
              "  elsif coalesce(current_setting('application_name', true), '') like 'supabase/dashboard%' then ax_budget := interval '40 seconds';\n"
              '  end if;\n'
+             "  if ax_cron and ax_budget is null then ax_budget := interval '45 seconds'; end if;\n"
              "  select coalesce(array_agg(c.oid), '{}') into ax_tabs from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');\n"
              "  select coalesce(array_agg(p.oid), '{}') into ax_fns from pg_proc p where p.pronamespace = 'public'::regnamespace;\n")
     finish = ('  update public.sql_install_steps set step = ax_done, at = now() where name = ax_name;\n'
+              "  update public.sql_install_jobs set src = case when ax_stop then src end, note = case when not ax_stop then 'COMPLETE' when ax_cron then 'running' end, at = now() where name = ax_name;\n"
               '  if ax_stop then\n'
               '    -- stopped inside the time of the editor: nothing half open is left behind until the next run\n'
               "    select coalesce(string_agg(format(', %I', rolname), ''), '') into ax_who from pg_roles where rolname in ('anon', 'authenticated');\n"
@@ -232,10 +282,25 @@ def main():
               + '\n'.join(closing) + ('\n' if closing else '') +
               "    raise notice '%: step % of % is done; run the same file again', ax_name, ax_done, ax_total;\n"
               '  end if;\n')
-    text += 'do ' + outer + '\n' + decl + 'begin\n' + guard + start + '\n'.join(body) + '\n' + finish + 'end\n' + outer + ';\n'
-    text += ("select case when s.step >= s.total then '" + name + " COMPLETE: all ' || s.total || ' steps are installed'\n"
-             "            else '" + name + " NOT FINISHED YET: step ' || s.step || ' of ' || s.total || ' is done. Run this same file again, as often as needed, until it says COMPLETE' end as result\n"
-             "  from public.sql_install_steps s where s.name = '" + name + "';\n")
+    cron_post = '  if ax_cron and not ax_stop then perform cron.unschedule(ax_job); end if;\n'
+    errors = ('  exception when others then\n'
+              '    if not ax_cron then raise; end if;\n'
+              '    -- inside the scheduler: wait for its turn, or stop for good and keep the error where he can read it\n'
+              "    if sqlstate in ('55P03', '40P01', '40001') or sqlerrm like '%run the older SQL first%' or sqlerrm like '% comes after %' or sqlerrm like '% comes last%' or sqlerrm like '% was not started:%' then\n"
+              "      update public.sql_install_jobs set note = case when sqlerrm like '%older SQL first%' or sqlerrm like '% comes %' then 'STARTED: waiting for the file before it (order E290, E291, E292)' else 'STARTED: waiting for its turn' end, at = now() where name = ax_name;\n"
+              '    else\n'
+              "      update public.sql_install_jobs set note = 'STOPPED: ' || sqlstate || ' ' || left(sqlerrm, 600), at = now() where name = ax_name;\n"
+              '      perform cron.unschedule(ax_job);\n'
+              '    end if;\n'
+              '  end;\n')
+    text += ('do ' + outer + '\n' + decl + 'begin\n' + table + handover + '  begin\n' + cron_pre + guard + start + '\n'.join(body) + '\n'
+             + finish + cron_post + errors + 'end\n' + outer + ';\n')
+    short = name.split('_')[0]
+    text += ("select case when j.note like 'STARTED%' or j.note = 'running' then '" + short + " STARTED: the database is now running it by itself (step ' || coalesce(s.step, 0) || ' of " + str(total) + "). Do not press Run again. To see it: select j.name, s.step, s.total, j.note from public.sql_install_jobs j left join public.sql_install_steps s using (name);'\n"
+             "            when j.note like 'STOPPED%' then '" + short + " ' || j.note\n"
+             "            when s.step >= s.total then '" + name + " COMPLETE: all ' || s.total || ' steps are installed'\n"
+             "            else '" + name + " NOT FINISHED YET: step ' || coalesce(s.step, 0) || ' of " + str(total) + " is done. Run this same file again, as often as needed, until it says COMPLETE' end as result\n"
+             "  from (select '" + name + "'::text as name) n left join public.sql_install_steps s using (name) left join public.sql_install_jobs j using (name);\n")
     open(dst, 'w', encoding='utf-8').write(text)
     print(name, 'statements wrapped:', len(body))
 

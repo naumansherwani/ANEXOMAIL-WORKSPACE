@@ -13,6 +13,7 @@
 -- SCHEMA-FIRST: public.organisations, public.org_members, public.package_fact, public.package_seat_cap, public.package_support_hours230; cp.consent_inbox and cp.consent_ledger of AD25 (consent_id, org_id, case_ref,
 --   scope, reason, status, requested_at, access_window). The Hub's own functions are not edited: this file only stands at the door of the customer's table in the customer's database.
 -- ADVANCE-RESEARCH: [AW-PACKAGE-TRUTH] entitlement schema practice (stable feature names and never a plan name in a check; ONE function answers "may they"; every grant keeps its source; a combine rule per
+-- RUN-RESEARCH 30 Dec 2026 [AW-SQL-ONE-RUN] web search applied: Supabase KB (pg_cron: NOTICE lines can stall the scheduler, so a scheduled run is silent); Supabase docs Timeouts (the dashboard waits one minute, so the database runs the file itself with pg_cron); Supabase docs Row Level Security checked on E290 to E292 (functions, tables, policies, views).
 --   value), feature kinds (yes or no, configured value, metered) and fail-safe behaviour, RFC 9162 inclusion proofs over a configuration record. Rule 52: applied at once in sections 2, 4, 6, 7 and 8.
 -- DECISION-READ: docs/claude/anexomail-command-center/admin-desk/TENANT-IDENTITY-CONSENT-DECISION-24NOV.md read line by line: this file resolves no company itself;
 --   rule 2 and 8 are kept at the support wall: a request with no resolved company or no case is refused, and the grant is checked against the company on the request, never an address.

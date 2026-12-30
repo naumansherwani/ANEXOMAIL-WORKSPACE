@@ -9,6 +9,7 @@
 -- E-SERIES-READ: E92 (pipelines, stages with their chance, forms, merge), E236 (company context, four eyes, double hash ledger), E224 (org_role224), E225 (install line), E238 (package of a company), E272 (idempotent by request id),
 --   E283 (evidence ledgers), E289 (rights step that names its refusal, retry on a catalog race), E290 (packages as data, one step at a time).
 -- ADVANCE-RESEARCH: [AW-CRM-SALES] applied from earlier reading (Rule 52): RFC 8058 one-click unsubscribe for sequences and campaigns, SKIP LOCKED leases for a mail queue, optimistic version check for two people editing one quote,
+-- RUN-RESEARCH 30 Dec 2026 [AW-SQL-ONE-RUN] web search applied: Supabase KB (pg_cron: NOTICE lines can stall the scheduler, so a scheduled run is silent); Supabase docs Timeouts (the dashboard waits one minute, so the database runs the file itself with pg_cron); Supabase docs Row Level Security checked on E290 to E292 (functions, tables, policies, views).
 --   a signature over the exact text the customer saw (SHA-256 AND SHA-512), capability links kept only as a hash.
 -- MONEY: Anexomail never holds money (his 06:23 word). An invoice carries the company's own bank words; a payment is only written down.
 -- MAIL CONTENT: no door here reads the text of a mail. The timeline and the shared inbox show the subject line, never the text.

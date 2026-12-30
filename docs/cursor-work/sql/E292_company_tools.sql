@@ -8,6 +8,7 @@
 -- SCHEMA-FIRST: read before writing: org_members, organisations, org_domains, org_audit_chain, account_profiles, crm_deals, crm_leads, crm_forms, crm_pipelines, crm_field_defs, contacts, contact_tags, mail_threads (subject only), work_tasks.
 -- E-SERIES-READ: E92 (pipelines, fields, forms), E224 (org_audit_chain), E225 (install line), E236 (company context), E238 (package), E271 (keeping time moves to Trash, never deletes), E290 (packages as data), E291 (sales tables, tests, mail queue, alerts).
 -- ADVANCE-RESEARCH: [AW-COMPANY-TOOLS] applied from Rule 52 reading: API keys kept only as a hash with an end date (OWASP), event calls signed with HMAC over time and body so an old call can not be sent again, sealed values bound to company, person and field (AES-256-GCM associated data).
+-- RUN-RESEARCH 30 Dec 2026 [AW-SQL-ONE-RUN] web search applied: Supabase KB (pg_cron: NOTICE lines can stall the scheduler, so a scheduled run is silent); Supabase docs Timeouts (the dashboard waits one minute, so the database runs the file itself with pg_cron); Supabase docs Row Level Security checked on E290 to E292 (functions, tables, policies, views).
 -- NOT IN THIS FILE, HIS WORD NEEDED: sign-in with a company's own identity provider (against the passkey rule E269), open and click tracking in mails, online payment (against his bank decision).
 -- MAIL CONTENT: no door here reads the text of a mail. Search looks at the subject line only.
 -- Idempotent: safe to run twice.
@@ -34,7 +35,63 @@ declare
   ax_r record;
   ax_l text;
   ax_who text;
+  ax_job text := 'anexo_e292';
+  ax_cron boolean := false;
+  ax_cmd text;
 begin
+  -- the list of finished steps (no customer data, closed to every client role)
+  if to_regclass('public.sql_install_steps') is null then
+    create table public.sql_install_steps (name text primary key, body text not null, step int not null check (step >= 0), total int not null check (total > 0), runs int not null default 0, at timestamptz not null default now());
+    alter table public.sql_install_steps enable row level security;
+    alter table public.sql_install_steps force row level security;
+    revoke all on public.sql_install_steps from public;
+    for ax_r in select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role') loop
+      execute format('revoke all on public.sql_install_steps from %I', ax_r.rolname);
+    end loop;
+    comment on table public.sql_install_steps is 'Which step of an SQL install file is finished, so the same file run again goes on from there (30 Dec 2026). No customer data.';
+  end if;
+  if to_regclass('public.sql_install_jobs') is null then
+    create table public.sql_install_jobs (name text primary key, note text, src text, at timestamptz not null default now());
+    alter table public.sql_install_jobs enable row level security, force row level security;
+    select coalesce(string_agg(format(', %I', rolname), ''), '') into ax_who from pg_roles where rolname in ('anon', 'authenticated', 'service_role');
+    execute 'revoke all on public.sql_install_jobs from public' || ax_who;
+  end if;
+  -- ONE PRESS OF RUN (Supabase SQL editor): the database takes this whole text and runs it by itself, in parts, until it is done
+  ax_cron := coalesce(current_setting('anexo.sql_job', true), '') = ax_job;
+  if not ax_cron and coalesce(current_setting('application_name', true), '') like 'supabase/dashboard%'
+     and coalesce(current_setting('anexo.sql_budget_ms', true), '') = '' then
+    if not exists (select 1 from pg_extension where extname = 'pg_cron') then
+      begin create extension pg_cron;
+      exception when others then raise notice '%: the scheduler could not be switched on (%), running part by part', ax_name, sqlerrm; end;
+    end if;
+    if exists (select 1 from pg_extension where extname = 'pg_cron') then
+      if not exists (select 1 from cron.job where jobname = ax_job) then
+        -- the scheduler gets a SHORT line: a command of over 200 KB never arrives whole over its connection (measured 30 Dec 2026), so the text
+        -- waits in the closed jobs table; no NOTICE lines, which Supabase names as a cause of a stalled scheduler
+        insert into public.sql_install_jobs (name, note, src) values (ax_name, 'STARTED', current_query()) on conflict (name) do update set note = 'STARTED', src = excluded.src, at = now();
+        ax_cmd := format('-- %s INSTALL RUN' || chr(10) || 'set client_min_messages = %L; set statement_timeout = 0; set anexo.sql_job = %L; do $run$ begin execute (select src from public.sql_install_jobs where name = %L); end $run$', ax_name, 'error', ax_job, ax_name);
+        begin perform cron.schedule(ax_job, '10 seconds', ax_cmd);
+        exception when others then perform cron.schedule(ax_job, '* * * * *', ax_cmd); end;
+      end if;
+      return;
+    end if;
+  end if;
+  begin
+  if ax_cron then
+    -- a tick that was already on its way when the job ended does nothing
+    if not exists (select 1 from cron.job where jobname = ax_job) then return; end if;
+    if exists (select 1 from public.sql_install_steps s where s.name = ax_name and s.body = ax_body and s.step >= s.total)
+       and exists (select 1 from public.sql_install_jobs j where j.name = ax_name and j.note = 'COMPLETE') then
+      perform cron.unschedule(ax_job); return;
+    end if;
+  end if;
+  -- ONE AFTER THE OTHER: while the job of an earlier file is still there, this one waits (order E290, E291, E292)
+  if ax_cron then
+  if exists (select 1 from cron.job where jobname ~ '^anexo_e[0-9]+$' and jobname < ax_job) then
+    update public.sql_install_jobs set note = 'STARTED: waiting for the file before it', at = now() where name = ax_name;
+    return;
+  end if;
+  end if;
   -- LOST RUN: an earlier run that a closed screen left open is ended here first (idle in a transaction for over 2 minutes,
   -- or an E-file run still going after 45 minutes, which no E-file needs); a run younger than that is never touched.
   declare
@@ -58,26 +115,16 @@ begin
   end;
   -- ONE RUN AT A TIME: a run that is really still working keeps going; this run stops at once and names it.
   if not pg_try_advisory_xact_lock(hashtextextended('one_awam_sql', 0))
-     or exists (select 1 from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()
+     or (not ax_cron and (exists (select 1 from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()
                 and state in ('active', 'idle in transaction') and query like '%-- E' || '___ %')
      or exists (select 1 from pg_locks l join pg_stat_activity a on a.pid = l.pid where l.pid <> pg_backend_pid() and l.granted
                 and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock' and l.database = (select oid from pg_database where datname = current_database())
-                ) then
+                ))) then
     raise exception '%', 'E292 was not started: an earlier SQL run is still working in the database (' || coalesce((select format('session %s, %s, %s minutes', a.pid, a.state, (extract(epoch from now() - coalesce(a.xact_start, a.query_start)) / 60)::int)
       from pg_stat_activity a where a.datname = current_database() and a.pid <> pg_backend_pid() and (a.query like '%-- E' || '___ %' or exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock')) order by a.xact_start limit 1), 'another run holds the install lock')
       || '). It ends by itself (a run from the Supabase editor within two minutes); then run the same file again; nothing was changed';
   end if;
   -- RESUMABLE: where did the last run of this very file stop
-  if to_regclass('public.sql_install_steps') is null then
-    create table public.sql_install_steps (name text primary key, body text not null, step int not null check (step >= 0), total int not null check (total > 0), runs int not null default 0, at timestamptz not null default now());
-    alter table public.sql_install_steps enable row level security;
-    alter table public.sql_install_steps force row level security;
-    revoke all on public.sql_install_steps from public;
-    for ax_r in select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role') loop
-      execute format('revoke all on public.sql_install_steps from %I', ax_r.rolname);
-    end loop;
-    comment on table public.sql_install_steps is 'Which step of an SQL install file is finished, so the same file run again goes on from there (30 Dec 2026). No customer data.';
-  end if;
   select s.step into ax_done from public.sql_install_steps s where s.name = ax_name and s.body = ax_body and s.total = ax_total;
   if not found or ax_done >= ax_total then ax_done := 0; end if;
   insert into public.sql_install_steps (name, body, step, total, runs) values (ax_name, ax_body, ax_done, ax_total, 1)
@@ -85,6 +132,7 @@ begin
   if coalesce(current_setting('anexo.sql_budget_ms', true), '') ~ '^[0-9]+$' then ax_budget := (current_setting('anexo.sql_budget_ms', true) || ' milliseconds')::interval;
   elsif coalesce(current_setting('application_name', true), '') like 'supabase/dashboard%' then ax_budget := interval '40 seconds';
   end if;
+  if ax_cron and ax_budget is null then ax_budget := interval '45 seconds'; end if;
   select coalesce(array_agg(c.oid), '{}') into ax_tabs from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');
   select coalesce(array_agg(p.oid), '{}') into ax_fns from pg_proc p where p.pronamespace = 'public'::regnamespace;
   -- step 1 of 93 (session step, runs in every run)
@@ -1495,6 +1543,7 @@ $s0093$;
     end if;
   end if;
   update public.sql_install_steps set step = ax_done, at = now() where name = ax_name;
+  update public.sql_install_jobs set src = case when ax_stop then src end, note = case when not ax_stop then 'COMPLETE' when ax_cron then 'running' end, at = now() where name = ax_name;
   if ax_stop then
     -- stopped inside the time of the editor: nothing half open is left behind until the next run
     select coalesce(string_agg(format(', %I', rolname), ''), '') into ax_who from pg_roles where rolname in ('anon', 'authenticated');
@@ -1516,8 +1565,21 @@ $s0093$;
 $t0093$;
     raise notice '%: step % of % is done; run the same file again', ax_name, ax_done, ax_total;
   end if;
+  if ax_cron and not ax_stop then perform cron.unschedule(ax_job); end if;
+  exception when others then
+    if not ax_cron then raise; end if;
+    -- inside the scheduler: wait for its turn, or stop for good and keep the error where he can read it
+    if sqlstate in ('55P03', '40P01', '40001') or sqlerrm like '%run the older SQL first%' or sqlerrm like '% comes after %' or sqlerrm like '% comes last%' or sqlerrm like '% was not started:%' then
+      update public.sql_install_jobs set note = case when sqlerrm like '%older SQL first%' or sqlerrm like '% comes %' then 'STARTED: waiting for the file before it (order E290, E291, E292)' else 'STARTED: waiting for its turn' end, at = now() where name = ax_name;
+    else
+      update public.sql_install_jobs set note = 'STOPPED: ' || sqlstate || ' ' || left(sqlerrm, 600), at = now() where name = ax_name;
+      perform cron.unschedule(ax_job);
+    end if;
+  end;
 end
 $one_e292$;
-select case when s.step >= s.total then 'E292 COMPLETE: all ' || s.total || ' steps are installed'
-            else 'E292 NOT FINISHED YET: step ' || s.step || ' of ' || s.total || ' is done. Run this same file again, as often as needed, until it says COMPLETE' end as result
-  from public.sql_install_steps s where s.name = 'E292';
+select case when j.note like 'STARTED%' or j.note = 'running' then 'E292 STARTED: the database is now running it by itself (step ' || coalesce(s.step, 0) || ' of 93). Do not press Run again. To see it: select j.name, s.step, s.total, j.note from public.sql_install_jobs j left join public.sql_install_steps s using (name);'
+            when j.note like 'STOPPED%' then 'E292 ' || j.note
+            when s.step >= s.total then 'E292 COMPLETE: all ' || s.total || ' steps are installed'
+            else 'E292 NOT FINISHED YET: step ' || coalesce(s.step, 0) || ' of 93 is done. Run this same file again, as often as needed, until it says COMPLETE' end as result
+  from (select 'E292'::text as name) n left join public.sql_install_steps s using (name) left join public.sql_install_jobs j using (name);
