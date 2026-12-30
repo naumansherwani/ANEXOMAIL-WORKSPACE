@@ -1,63 +1,43 @@
 {
- "plan": "His 21:06 laws become gate checks, the engine reminds of coming technology three times a month, and every public card leans the same 2.4 degrees.",
+ "plan": "His 22:03, 22:18 and 22:25 words: the approved price cards and the Business Pro morning demos V3 and V4 are kept byte for byte by the gate; V5 with four lights of the day and the city scenes are demos beside them.",
  "checklist": [
-  "docs/claude/WORK-RECEIPT-LAW-30DEC.md",
-  "docs/claude/CARD-LIVE-AND-CORE-RULES-LAW-30DEC.md"
+  "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md",
+  "docs/claude/PRICE-PAGE-ADVICE-30DEC.md"
  ],
  "web_search": {
   "pages": [
-   "https://letsencrypt.org/2026/06/03/pq-certs",
-   "https://webcode.tools/news/lets-encrypt-targets-february-2027-for-post-quantum-tls-certificates-rollout/",
-   "https://github.com/sfackler/rust-postgres/issues/592"
+   "https://styles.refero.design/style/e869e214-f672-4ac3-bfc2-bd25de7b003b"
   ]
  },
  "technology": [
   {
-   "name": "signed technology reminder in the Rust engine",
-   "file": "server/rust/techwatch_core.rs",
-   "code": "pub fn reminder(f: &Facts, now: i64)"
-  },
-  {
-   "name": "one card angle with a view distance that fits each card",
-   "file": "src/lib/card-tilt.ts",
-   "code": "tiltView"
-  },
-  {
-   "name": "commit receipt bound to the SHA-256 of the code",
-   "file": "docs/cursor-work/server/commit-receipt.py",
-   "code": "r[\"files\"] = {f: sha(f) for f in fs}"
+   "name": "approved demos pinned by SHA-256",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "code": "AWAM-BUSINESS-PRO-MORNING-DEMO-V4-30DEC.html"
   }
  ],
  "demo": {
-  "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-CLEAN-PRICE-PAGE-DEMO-V2-30DEC.html"
+  "file": "docs/claude/awam-demo/AWAM-BUSINESS-PRO-DAY-NIGHT-DEMO-V5-30DEC.html"
  },
  "attacks": [
   {
-   "tried": "one letter of his law changed, a core rule renamed, a technology falsely called live, demo V1 changed",
-   "result": "the gate refused each of the four"
+   "tried": "one space added to the kept morning demo V3 and to the approved price cards V2",
+   "result": "the gate refused each of the two"
   },
   {
-   "tried": "ten false receipts (no plan, comment as proof, old attacks again, code changed afterwards and others)",
-   "result": "all ten refused, the true one passes"
+   "tried": "one word taken out of his sentence that approves the price cards",
+   "result": "the gate refused the changed law file"
   },
   {
-   "tried": "a month of clock steps every six hours, an unread certificate and a certificate of another name",
-   "result": "exactly three reminders a month; no false proof ends a reminder"
+   "tried": "the slider moved by keyboard, two time buttons pressed one after the other while the sun travels",
+   "result": "the last press wins, the focus stays, no page error"
   },
   {
-   "tried": "the pointer run over the cards of five public pages at 1536 and 390 to push a page sideways or break it",
-   "result": "no page error and no sideways scroll"
+   "tried": "54 screens in four lights at three widths searched for unreadable text and sideways scroll",
+   "result": "two unreadable places were found and repaired, then none was left"
   }
  ],
  "files": {
-  "docs/cursor-work/server/autoref.sh": "823dfd2b8aab817f029dae62fe75a366f477b7fd483d671595db5a450bcefe08",
-  "docs/cursor-work/server/commit-receipt.py": "8915453d43238231f6fab6533545a6f9d9b11c7b9b99d221986562ebf56d4a18",
-  "docs/cursor-work/server/commit_receipt_test.py": "99db5c936134cc5aede4737a61b27270436d45135efafeaa3481d97b86951c33",
-  "docs/cursor-work/server/rules-gate.py": "40a3a1560b2bf38d95f9782716fd4fb0e42f2fa8835077dc706a9395169abf63",
-  "server/rust/techwatch_core.rs": "9528c97d11e94634a450f24fe99b8bbcfd213e53a84f950737fe3224cc20bbbd",
-  "server/rust/techwatch_glue.rs": "0cae0426f82f0ac99d401f8986784bc5f5ae853e24e3c192332c799ca326d9ce",
-  "src/components/fx/CardTilt.tsx": "d92a9ecfd32a9721e4c3d31b182c4ce6e726ae612a6d02030f91c65eda369e75",
-  "src/lib/card-tilt.test.ts": "adc37e9fae46c0e58fa6a8cb229e56688708dc76f4d9a219892b3e24a6cb9b94",
-  "src/lib/card-tilt.ts": "afb884f97c6dcb62712936dcd815c436ccfaf0cb9218857f7f5af7270e4f98ea"
+  "docs/cursor-work/server/rules-gate.py": "0f7d2268317604dada58ae69a8d1e272e2dbbcd9734ee121c9afd47d0dbcbd7d"
  }
 }

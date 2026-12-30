@@ -1,0 +1,155 @@
+<title>Anexomail city scenes</title><meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--fg:#EDF2FB;--mu:#A9B8D3;--ln:rgba(160,190,235,.2);--am:#FFB45E;--ic:#8FC4FF;--bg:#060A16}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:400 15px/1.6 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid var(--ic);outline-offset:3px;border-radius:6px}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;margin:0;text-wrap:balance;letter-spacing:-.022em;line-height:1.08}p{margin:0}
+canvas{position:fixed;inset:0;z-index:-1;width:100%;height:100%;display:block}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(6,10,22,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav b{font:700 15px "Space Grotesk",Inter,sans-serif;letter-spacing:.06em;margin-right:14px}.nav button{min-height:52px;padding:0 12px;white-space:nowrap;color:var(--mu);font-weight:500;font-size:14px;border-bottom:2px solid transparent}.nav button:hover{color:var(--fg)}.nav button.on{color:var(--fg);border-color:var(--am)}.nav span{color:#7386a8;font-size:12px;white-space:nowrap;padding:0 6px 0 14px}
+section{min-height:96vh;display:flex;align-items:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:60px}
+section>div{max-width:470px;margin-left:clamp(0px,5vw,92px);min-width:0;position:relative}body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(5,8,19,.86) 0%,rgba(5,8,19,.7) 26%,transparent 58%)}
+h1{font-size:clamp(34px,4.7vw,62px)}h2{font-size:clamp(27px,3vw,42px)}.tag{display:inline-block;color:var(--am);font-weight:700;letter-spacing:.09em;font-size:14px;margin-bottom:16px}
+.bd{color:var(--mu);margin-top:18px;font-size:16.5px;max-width:44ch}ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:9px}li{display:grid;grid-template-columns:auto 1fr;gap:11px;align-items:baseline}li::before{content:"";width:9px;height:12px;border-radius:2px;background:var(--am);box-shadow:0 0 12px rgba(255,180,94,.7)}li.o::before{background:#3a4866;box-shadow:none}
+.nt{margin-top:26px;padding-top:14px;border-top:1px solid var(--ln);color:#C6D5EE;font-size:14px;max-width:46ch}.nt b{color:var(--ic)}
+body.nonote .nt{display:none}.act{margin-top:20px;min-height:46px;padding:0 20px;border-radius:12px;background:var(--am);color:#1a0f02;font-weight:700}.act:hover{background:#ffc684}
+.lk{display:inline-block;margin-top:20px;color:var(--ic);text-underline-offset:4px}
+.six{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.six button{min-height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;background:rgba(10,18,38,.66)}.six button:hover,.six button.on{border-color:var(--am);color:var(--am)}
+.pin{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--ln);background:rgba(8,14,30,.88);font-weight:600;font-size:14px}
+@media(max-width:760px){section{align-items:flex-end;min-height:104vh;padding-block:46vh 84px}section>div{margin:0;max-width:none}body::after{background:linear-gradient(transparent 30%,rgba(5,8,19,.9) 58%)}.bd{font-size:15.5px}}
+</style>
+<canvas id="c" aria-hidden="true"></canvas>
+<nav class="nav" id="nav" aria-label="Pages"></nav><main id="m"></main><button class="pin" id="nb">Manzar ki tafseel chhupayein</button>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+/* One city. Every page is a place in it, every section is a stop of the camera. */
+const SKY={dawn:[0x0d1d45,0x4b5d95,0xffb27c,0xffd9a8,0xb98a80],day:[0x2a62ad,0x6fa6dc,0xe4eef5,0xfff4df,0xa9c6de],dusk:[0x080f28,0x2b2f6b,0xd07b74,0xffa06a,0x4c3f69],night:[0x03060f,0x081430,0x1d3f78,0x2b5796,0x122650]};
+const P=[
+['Landing',0,[
+ {k:'dawn',c:[0,46,150],l:[0,8,0],h:'The Workspace Built Around Email.',b:'Private business email for your company: mail, people, calendar and shared work on one fast surface.',li:['DKIM verified','DMARC protected','TLS 1.3','Post-quantum key exchange','Passkey sign-in'],n:'Poora shehar, suraj nikalne se zara pehle. Yeh Anexomail hai, aur baqi har page isi shehar ki ek jaga hai.'},
+ {k:'dawn',c:[14,27,38],l:[0,20,0],f:'clock',h:'Private Email. Intelligent Workspace. One Platform.',b:'Speed and delivery are measured here, and you can read the numbers.',n:'Shehar ke beech ka ghanta ghar. Naap wala hissa: waqt sab ke saamne chalta hai.'},
+ {k:'dusk',c:[0,13,88],l:[0,8,58],f:'gate',h:'Four proofs travel with every message.',b:'Records are generated per domain and checked continuously.',li:['DKIM. Signed','SPF. Authorised','DMARC. Enforced','TLS 1.3. Sealed'],n:'Shehar ka darwaza, chaar roshan halqe. Har khat in chaaron se guzar kar hi bahar jata hai.'},
+ {k:'dusk',c:[50,12,56],l:[31,8,29],f:'wing',h:'Your company\u2019s mail. Your company\u2019s wing.',b:'One quiet room for everything the day throws at you.',li:['Focused inbox','Shared addresses','Contacts','Calendar','Tasks and notes'],n:'Aap ka daftar, aage se khula. Paanch manzilein, paanch cheezein.'},
+ {k:'night',c:[-26,9,66],l:[-29,7.4,30],f:'key',h:'Mail that belongs to your company, not to a platform.',li:['Every key is yours','Roles and policy','Audit trail','Revoke in one move'],n:'Aap ka apna darwaza aur us ke saamne aap ki chabi.'},
+ {k:'dawn',c:[96,17,38],l:[88,2,0],f:'truck',h:'You do nothing. We move the whole company.',b:'Both providers run side by side until you give the word.',li:['We plan the move','We do the work','Every message comes with','Switch when you say so'],lo:1,n:'Darya ka pul. Gaariyan purane kinare se saman la rahi hain. Yeh hissa abhi Coming soon hai, launch ke baad khulega.'},
+ {k:'day',c:[152,60,96],l:[150,4,0],h:'Pick the size of your company.',b:'From five people to seven thousand and beyond. One price for the whole company.',n:'Chhe basti, chhe packages. Yahan wahi cards aayenge jo aap manzoor kar chuke hain.'},
+ {k:'day',c:[0,64,176],l:[0,6,0],h:'What we claim, you can check.',b:'Move your company across when you are ready.',n:'Safar khatam, suraj nikal aaya. Wahi shehar, ab din mein.'}]],
+['Workspace',0,[
+ {k:'night',c:[62,15,66],l:[31,8,29],f:'wing',h:'Come in. The lights are on.',b:'Sign in with your passkey and the whole day is in one place.',n:'Raat, aur sirf aap ka daftar roshan. Yeh manzar sign-in se pehle ka hai. Andar aa kar kaam ke safhon par koi manzar nahi, taake kaam mein rukawat na ho.'},
+ {k:'night',c:[41,4,42],l:[31,3,29],f:'f0',h:'Mail',b:'The inbox, shared addresses and everything waiting for an answer.',n:'Pehli manzil: daak.'},
+ {k:'night',c:[43,7.4,42],l:[31,6.4,29],f:'f1',h:'People',b:'One record per person, with the whole conversation.',n:'Doosri manzil: log.'},
+ {k:'night',c:[43,10.6,42],l:[31,9.6,29],f:'f2',h:'Calendar',b:'Meetings that live beside the mail they came from.',n:'Teesri manzil: waqt.'},
+ {k:'night',c:[43,14,42],l:[31,12.8,29],f:'f3',h:'Work',b:'A message becomes a task, a promise or a decision.',n:'Chauthi manzil: kaam.'},
+ {k:'night',c:[43,18,43],l:[31,16,29],f:'f4',h:'Customers',b:'Deals, quotes and clients, joined to the same mail.',n:'Paanchvi manzil: customers.'}]],
+['About',0,[
+ {k:'dusk',c:[15,8,158],l:[0,3,134],h:'You don\u2019t rent your vault. Why are you renting your communication?',b:'They didn\u2019t build a communication system; they built a tollbooth.',f:'toll',n:'Shehar se bahar ek chhota ghar, aur us ki sadak par toll ka phatak. Aap ki likhi hui line, tasveer mein.'},
+ {k:'dusk',c:[19,12,130],l:[0,3,98],f:'walls',h:'Every growing organization hits the same three walls.',li:['Latency scales with importance','Zero state tracking','Hostage exits'],n:'Sadak par sach mein teen deewarein khari hain, isi tarteeb se.'},
+ {k:'dawn',c:[15,8,124],l:[0,4,84],f:'fall',h:'One rule. Written in code.',b:'A conversation is a piece of work, and work should end.',n:'Teeno deewarein zameen mein baith jati hain aur shehar tak rasta khul jata hai. Poori website ka sab se bada lamha yahi hai.'},
+ {k:'dawn',c:[17,7,154],l:[-1,3,131],f:'lamps',h:'What we promise you',li:['Your data is yours','No lock-in, ever','Delete means deleted','Every message carries your name'],n:'Ghar ke bahar chaar chiragh. Har waada ek chiragh hai.'},
+ {k:'day',c:[21,26,34],l:[0,19,0],f:'clock',h:'Speed is measured here, not marketed.',b:'Anything over budget is a bug to fix. That record is public.',n:'Wahi ghanta ghar jo landing par tha.'},
+ {k:'night',c:[5,4.6,150],l:[-6,3,133],f:'one',h:'Who is behind it',b:'Muhammad Nauman Sherwani, Founder and Chairman, ANEXOMAIL.',n:'Raat, poore ilaqe mein ek khirki roshan. Koi jaag raha hai aur banane mein laga hai. Aap ka paigham yahin aayega, lafz ba lafz.'}]],
+['Security',0,[
+ {k:'night',c:[-66,20,88],l:[-93,13,42],f:'beam',h:'Every message leaves with your name on it.',b:'Records are checked continuously and their state is visible inside your admin centre.',n:'Samundar ke kinare light house. Us ki roshni ghoomti rehti hai: yeh nigrani hai.'},
+ {k:'night',c:[0,16,92],l:[0,8,58],f:'gate',h:'Four seals at the gate',li:['DKIM','SPF','DMARC','TLS 1.3'],n:'Shehar ka darwaza, chaar halqe.'},
+ {k:'night',c:[-52,18,74],l:[-36,6,47],f:'watch',h:'What gets checked, and what it costs you when it breaks',b:'Six records decide whether your company\u2019s mail is trusted.',a:['bad','Break one record'],n:'Shehar ki deewar par chhe chowkiyan. Button dabayein: ek laal hoti hai, dekhi jati hai, phir theek ho jati hai.'},
+ {k:'dusk',c:[-30,9,64],l:[-29,7.4,30],f:'key',h:'How we handle your mail',li:['Where your mail actually lives','Who can read it','Sessions and devices','Backups and retention','When something breaks','How you leave'],n:'Mehfooz kamra. Chhe sawal, chhe seedhe jawab.'}]],
+['Ownership',0,[
+ {k:'dawn',c:[-24,8,55],l:[-31,7,30],f:'open',h:'Your company\u2019s mail. Your company\u2019s wing.',b:'Control is only real when you can see it and use it without asking anyone.',n:'Security mein yahi darwaza band tha. Yahan aap ki chabi se khulta hai aur andar se roshni aati hai.'},
+ {k:'dusk',c:[52,14,52],l:[31,8,29],f:'wing',h:'Who can do what',b:'Roles that stay explainable, and access that ends the moment you say so.',a:['revoke','Take one key back'],n:'Aap ka daftar. Button dabayein: ek manzil ki batti usi lamhe bujh jati hai.'},
+ {k:'night',c:[-52,8,30],l:[-46,2,10],f:'chain',h:'What the audit log records',b:'Access changes, exports and ended sessions, on a chain nobody can edit.',n:'Kariyan ek doosre se jurti jati hain. Beech ki kari koi nahi nikal sakta.'},
+ {k:'day',c:[86,13,34],l:[78,2,0],f:'leave',h:'What an export contains',b:'Mail, contacts and calendar in open formats.',n:'Pul khula hai aur gaari aap ka saman le kar bahar ja rahi hai. Koi rokne wala nahi.'}]],
+['Pricing',0,[
+ {k:'dusk',c:[150,58,112],l:[150,3,0],t:'NEVER PAY PER SEAT.',h:'RUN YOUR ENTIRE COMPANY INSIDE.',b:'Your mail, customers, and built-in CRM\u2014all verified records in one sovereign workspace, backed by Post-Quantum security and instant, zero-hostage data exit.',six:1,n:'Aap ki teeno lines. Chhe basti neeche: button dabayein to camera wahan jata hai.'},
+ {k:'dusk',c:[150,34,86],l:[150,3,0],h:'Six packages',b:'The cards you approved stand here.',link:1,n:'Yahan demo V2 ke manzoor shuda cards aayenge, wahi rang, wahi jhukao.'},
+ {k:'night',c:[150,90,150],l:[150,0,0],h:'Feature Matrix by Plan',b:'Every line, folded, easy to read.',n:'Table ke waqt manzar door aur khamosh ho jata hai, taake parhna asaan ho.'}]],
+['ANEXOChat',1,[{k:'night',c:[0,30,92],l:[0,40,0],f:'moon',h:'Talk where the work is.',b:'Coming soon.',lo:1,n:'Shehar ke upar chaand. Aap ka mehfooz kiya hua Sky Clock yahin aayega: subah, din, shaam aur raat, asli waqt ke saath.'}]],
+['Managed Move-In',1,[{k:'dawn',c:[118,20,46],l:[92,2,0],f:'truck',h:'We map it. We carry it. You switch.',b:'Coming soon.',lo:1,n:'Pul par saman aa raha hai. Launch ke baad.'}]],
+['Priority Support',1,[{k:'dusk',c:[-74,18,64],l:[-93,17,42],f:'beam',h:'Someone is always watching.',b:'Priority support, included from Business upwards.',n:'Light house, qareeb se. Oopar ki batti jal rahi hai.'}]],
+['Status',1,[{k:'day',c:[8,25,29],l:[0,22,0],f:'clock',h:'The numbers, live.',b:'What is working now, and what was not.',n:'Ghanta ghar, bilkul qareeb. Neeche asli status page.'}]],
+['Partners',1,[{k:'dawn',c:[-78,13,2],l:[-106,1,-40],f:'ships',h:'Bring your own customers across.',b:'Coming soon.',lo:1,n:'Bandargah. Har kashti ek partner hai.'}]],
+['Docs, Privacy',1,[{k:'night',c:[0,30,230],l:[0,16,0],h:'Quiet pages stay quiet.',b:'Documentation, privacy and billing policy.',n:'Yahan sirf door se shehar ki lakeer. Parhne wale safhe par manzar rukawat nahi banta. Billing aur checkout par koi harkat nahi.'}]]
+];
+const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+0&&Object.entries(SKY).map(([k,s])=>`<i data-k="${k}" style="background:linear-gradient(180deg,${s[0]} 0%,${s[1]} 30%,${s[2]} 52%,${s[3]} 66%)"></i>`).join('');
+let pg=0,cur=null,fx='',act='',actT=-9;const NM=['Basic','Pro','Business','Business Pro','Business Premium','Business Max'],NX=[118,128,140,154,170,192];
+const show=i=>{pg=i;act='';$('#nav').innerHTML='<b>ANEXOMAIL</b>'+P.map((p,j)=>(p[1]&&!P[j-1][1]?'<span>Baqi pages</span>':'')+`<button data-p="${j}" ${j===i?'class="on" aria-current="page"':''}>${p[0]}</button>`).join('');
+$('#m').innerHTML=P[i][2].map((s,j)=>`<section data-s="${j}"><div>${s.t?`<span class="tag">${s.t}</span>`:''}<${j?'h2':'h1'}>${s.h}</${j?'h2':'h1'}>${s.b?`<p class="bd">${s.b}</p>`:''}${s.li?`<ul>${s.li.map(x=>`<li${s.lo?' class="o"':''}>${x}</li>`).join('')}</ul>`:''}${s.six?`<div class="six">${NM.map((n,k)=>`<button data-n="${k}">${n}</button>`).join('')}</div>`:''}${s.a?`<button class="act" data-act="${s.a[0]}">${s.a[1]}</button>`:''}${s.link?'<p><a class="lk" href="https://claude.ai/artifact/9sXK2cK2YhRcRpGcgvJTY9" target="_blank" rel="noopener">Open the approved cards</a></p>':''}<p class="nt"><b>Manzar:</b> ${s.n}</p></div></section>`).join('');
+$('#nav .on').scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);pick(P[i][2][0]);document.querySelectorAll('section').forEach(e=>io.observe(e))};
+const pick=s=>{cur=s;fx=s.f||'';0};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&P[pg][2][e.target.dataset.s])pick(P[pg][2][e.target.dataset.s])}),{rootMargin:'-50% 0px -49% 0px'});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)show(+b.dataset.p);else if(b.dataset.act){act=b.dataset.act;actT=performance.now()/1000}else if(b.dataset.n){const k=+b.dataset.n;document.querySelectorAll('.six button').forEach(x=>x.classList.toggle('on',x===b));cur={...P[pg][2][0],k:'dusk',c:[NX[k]-2,8+k*4,20+k*7],l:[NX[k],2+k,0]}}else if(b.id==='nb'){const h=document.body.classList.toggle('nonote');b.textContent=h?'Manzar ki tafseel dikhayein':'Manzar ki tafseel chhupayein'}});
+if(window.THREE)try{city()}catch(e){console.error(e.message)}
+show(0);
+function city(){
+const T=THREE,R=new T.WebGLRenderer({canvas:$('#c'),alpha:true,antialias:true}),S=new T.Scene(),C=new T.PerspectiveCamera(42,1,.1,700);R.setPixelRatio(Math.min(devicePixelRatio,1.6));R.outputEncoding=T.sRGBEncoding;
+S.fog=new T.Fog(0x0d1d3c,110,400);const hemi=new T.HemisphereLight(0xa9c4ff,0x1a1420,.5),sun=new T.DirectionalLight(0xffc28a,.6);sun.position.set(-60,40,-90);S.add(hemi,sun);
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const M=(c,e,i=1,o={})=>new T.MeshStandardMaterial({color:c,roughness:.82,metalness:.08,emissive:e||0,emissiveIntensity:i,...o});
+const stone=M(0x24355c),dark=M(0x131d38),pale=M(0x6d80a8),amber=()=>M(0x3a2410,0xffa64d,1.5),ice=()=>M(0x14284d,0x7fbcff,1.1);
+const add=(g,m,x,y,z,p=S)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o},box=(w,h,d,m,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,p),cyl=(a,b,h,m,x,y,z,p,n=20)=>add(new T.CylinderGeometry(a,b,h,n),m,x,y,z,p);
+/* the sky is part of the scene, so the ground melts into it */
+const su={a:{value:new T.Color()},b:{value:new T.Color()},c:{value:new T.Color()},g:{value:new T.Color()},f:{value:S.fog.color}};
+const dome=add(new T.SphereGeometry(600,40,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:su,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;uniform vec3 a,b,c,g,f;void main(){float h=normalize(d).y;vec3 F=pow(f,vec3(2.2));vec3 k=mix(F,c,smoothstep(-.01,.05,h));k=mix(k,b,smoothstep(.04,.24,h));k=mix(k,a,smoothstep(.2,.7,h));float s=pow(max(0.,1.-distance(normalize(d),normalize(vec3(.12,.035,-1.)))*1.15),3.);k+=g*s*.42;gl_FragColor=vec4(pow(k,vec3(1./2.2)),1.);}'}),0,0,0);dome.renderOrder=-1;
+/* ground, sea, river, roads */
+const gr=add(new T.PlaneGeometry(1400,1400),M(0x0c1530),0,-.05,0);gr.rotation.x=-Math.PI/2;
+const wt=M(0x0a2447,0x0a2d5c,.35,{roughness:.62,metalness:.15}),sea=add(new T.PlaneGeometry(400,900),wt,-298,.02,0);sea.rotation.x=-Math.PI/2;const riv=add(new T.PlaneGeometry(30,900),wt,89,.02,0);riv.rotation.x=-Math.PI/2;
+const rd=M(0x1c2947),ln=new T.MeshBasicMaterial({color:0xffb45e,transparent:true,opacity:.5});
+const road=(x,z,w,d)=>{box(w,.08,d,rd,x,.04,z);const v=d>w,n=Math.floor((v?d:w)/6);const im=new T.InstancedMesh(new T.BoxGeometry(v?.16:2,.05,v?2:.16),ln,n),m=new T.Matrix4();for(let i=0;i<n;i++){m.setPosition(v?x:x-w/2+3+i*6,.11,v?z-d/2+3+i*6:z);im.setMatrixAt(i,m)}S.add(im)};
+road(0,83,5,114);road(20,0,115,4);road(155,0,100,4);
+/* the city: buildings by height, windows drawn once per kind */
+const tex=(c,r,p)=>{const k=document.createElement('canvas');k.width=c*8;k.height=r*10;const g=k.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,k.width,k.height);for(let y=0;y<r;y++)for(let x=0;x<c;x++)if(rnd()<p){g.fillStyle=rnd()<.8?`rgba(255,${165+rnd()*40|0},${88+rnd()*50|0},${.55+rnd()*.45})`:'rgba(150,200,255,.8)';g.fillRect(x*8+2,y*10+2,4,6)}const t=new T.CanvasTexture(k);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
+const CL=[0x22335c,0x2a3c66,0x1b2a4f],wins=[];
+const towers=(L,p=.5)=>{const B={};L.forEach(b=>{const h=b[3]<5?3:b[3]<9?6:b[3]<15?11:18;(B[h]=B[h]||[]).push(b)});Object.entries(B).forEach(([h,l])=>{const m=new T.MeshStandardMaterial({color:CL[h%3],roughness:.75,emissive:0xffffff,emissiveMap:tex(6,Math.max(3,Math.round(h*1.05)),p),emissiveIntensity:1});wins.push(m);const top=M(0x2d4070),im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),[m,m,top,top,m,m],l.length),q=new T.Object3D();l.forEach((b,i)=>{q.position.set(b[0],b[3]/2,b[1]);q.scale.set(b[2],b[3],b[4]||b[2]);q.updateMatrix();im.setMatrixAt(i,q.matrix)});S.add(im)})};
+const free=(x,z)=>Math.abs(x)>4.2&&Math.abs(z)>3.6&&Math.hypot(x,z)>10&&!(x>12&&x<52&&z>14)&&!(x>-58&&x<-14&&z>-2);
+const L=[];for(let x=-54;x<=54;x+=5.2)for(let z=-54;z<=50;z+=5.2){const r=Math.hypot(x,z);if(r>55||!free(x,z)||rnd()<.1)continue;L.push([x+rnd()-.5,z+rnd()-.5,2.9+rnd()*1.3,Math.max(2.5,(20-r*.27)*(.45+rnd()*.8)),2.9+rnd()*1.2])}towers(L);
+/* wall, gate, watch posts */
+for(let i=0;i<72;i++){const a=i/72*Math.PI*2,x=Math.sin(a)*62,z=Math.cos(a)*62;if(Math.abs(x)<6&&z>0||Math.abs(z)<4&&x>0)continue;const w=box(5.6,4,1.4,stone,x,2,z);w.rotation.y=a}
+const rings=[];[-6.5,6.5].forEach(x=>{cyl(2.1,2.5,15,stone,x,7.5,62);cyl(0,2.9,4,pale,x,17,62)});for(let i=0;i<4;i++){const m=ice(),t=add(new T.TorusGeometry(4.2,.17,10,60),m,0,5.2,56+i*4);rings.push(m)}
+const posts=[],pm=[];for(let i=0;i<6;i++){const a=-(.36+i*.21),x=Math.sin(a)*62,z=Math.cos(a)*62;pm.push(cyl(1.4,1.7,8,stone,x,4,z));const m=amber();pm.push(add(new T.SphereGeometry(.8,16,12),m,x,9.1,z));posts.push(m)}
+/* clock tower */
+box(5,22,5,stone,0,11,0);box(6,6,6,pale,0,22,0);const roof=cyl(0,4.6,6,dark,0,28,0,S,4);roof.rotation.y=Math.PI/4;const face=add(new T.CircleGeometry(2.4,40),M(0xfff0d8,0xffdca8,.85),0,22,3.03);const hand=(w,l)=>{const g=new T.Group();box(w,l,.06,new T.MeshBasicMaterial({color:0x141d36}),0,l/2-.1,0,g);g.position.set(0,22,3.1);S.add(g);return g},hH=hand(.26,1.3),hM=hand(.17,2);
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;box(.14,.34,.05,new T.MeshBasicMaterial({color:0x141d36}),Math.sin(a)*2.05,22+Math.cos(a)*2.05,3.07).rotation.z=-a}
+/* the wing: an office open at the front */
+const wg=new T.Group();wg.position.set(31,0,29);wg.rotation.y=.5;S.add(wg);const fl=[],FC=[0xffb45e,0x8fc4ff,0xffc98a,0x9fe0c4,0xd3b8ff];for(let i=0;i<5;i++){const y=i*3.2;box(15,.3,8,pale,0,y+.15,0,wg);box(15,3,.2,dark,0,y+1.7,-3.9,wg);const m=M(0x20160c,FC[i],.9);box(14.2,2.3,.08,m,0,y+1.75,-3.72,wg);fl.push(m);for(let k=0;k<5;k++){const x=-5.6+k*2.8;box(1.7,.12,.95,pale,x,y+1.05,-.4,wg);box(.8,.5,.06,M(0x10182c,FC[i],1.2),x,y+1.45,-.6,wg);if((k+i)%5){cyl(.24,.34,.95,M([0x7d9ccf,0xb9805e,0x6b8f86,0x8c7bb0][(k+i)%4]),x,y+.85,.7,wg,10);add(new T.SphereGeometry(.24,12,10),M(0xd9b498),x,y+1.55,.7,wg)}}}box(15.6,.4,8.4,stone,0,16.2,0,wg);const wL=new T.PointLight(0xffc48c,.9,30,1.6);wL.position.set(0,8,9);wg.add(wL);[-7.6,7.6].forEach(x=>box(.25,16,8,stone,x,8,0,wg));
+/* the door and its key */
+const dg=new T.Group();dg.position.set(-31,0,30);S.add(dg);box(20,16,1.6,stone,0,8,-1.6,dg);const inL=M(0x2a1a08,0xffb45e,1.3);add(new T.CircleGeometry(5.6,56),inL,0,7.4,-.74,dg);add(new T.TorusGeometry(5.9,.55,14,60),pale,0,7.4,-.6,dg);const dr=new T.Group();dr.position.set(-5.7,7.4,-.2);dg.add(dr);const dd=cyl(5.6,5.6,.9,M(0x32466f,0,1,{metalness:.55,roughness:.4}),5.7,0,0,dr,56);dd.rotation.x=Math.PI/2;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;add(new T.SphereGeometry(.3,12,10),pale,5.7+Math.cos(a)*4.7,Math.sin(a)*4.7,.5,dr)}add(new T.CircleGeometry(.75,30),new T.MeshBasicMaterial({color:0x050914}),5.7,.35,.47,dr);box(.55,1.7,.02,new T.MeshBasicMaterial({color:0x050914}),5.7,-.6,.47,dr);
+const ky=new T.Group(),gm=M(0xffb45e,0xff9a3a,.42,{metalness:.7,roughness:.3});add(new T.TorusGeometry(1.1,.3,12,40),gm,0,1.6,0,ky);box(.42,3.6,.42,gm,0,-1.4,0,ky);box(1.1,.38,.4,gm,.6,-2.9,0,ky);box(.8,.38,.4,gm,.5,-2.2,0,ky);ky.position.set(7.4,7,4.5);dg.add(ky);
+/* the record: a chain */
+const ch=[];for(let i=0;i<9;i++){const m=ice(),t=add(new T.TorusGeometry(1.5,.38,12,34),m,-56+i*2.35,2.4,10);t.rotation.x=i%2?Math.PI/2:0;ch.push(m)}
+/* road to the city: home, toll, three walls, four lamps */
+const hm=new T.Group();hm.position.set(-7,0,132);S.add(hm);box(6.4,4,5.4,M(0x3a4a72),0,2,0,hm);const rf=cyl(0,5.2,3,M(0x202c4d),0,5.5,0,hm,4);rf.rotation.y=Math.PI/4;const hw=[];[[-1.6,2.71],[1.6,2.71]].forEach(p=>{const m=amber();hw.push(m);box(1.2,1.3,.08,m,p[0],2.2,p[1],hm)});const hs=amber();hw.push(hs);box(.08,1.3,1.4,hs,3.24,2.2,0,hm);
+const lp=[];for(let i=0;i<4;i++){const z=124+i*5;cyl(.1,.13,3.2,pale,-1.6-.0,1.6,z+1,S,8);const m=amber();lp.push(m);add(new T.SphereGeometry(.42,14,10),m,-1.6,3.5,z+1)}
+box(1.6,3.4,2,pale,4.2,1.7,120);box(1.9,.4,2.3,M(0x7a2f22),4.2,3.6,120);const arm=new T.Group();arm.position.set(3.4,2.1,121.2);S.add(arm);for(let i=0;i<6;i++)box(1.2,.24,.2,M(i%2?0xffffff:0xd2452f,i%2?0x222222:0x5a1008),-.7-i*1.2,0,0,arm);
+const wl=[];[78,92,106].forEach((z,i)=>wl.push(box(17,7.5-i*.7,1.6,M(0x46382f),0,3.6,z)));
+/* lighthouse on its rock */
+const rk=add(new T.DodecahedronGeometry(11,0),M(0x182544),-93,-4,42);rk.scale.y=.7;cyl(1.9,3.3,19,M(0xc9d3e6),-93,12.5,42);[8,14].forEach(y=>cyl(2.62-(y-8)*.075,2.9-(y-8)*.075,2.6,M(0xb4532f),-93,y,42));cyl(2.5,2.5,.5,dark,-93,22.2,42);const lm=M(0xfff0c8,0xffdc9a,2);cyl(1.4,1.4,2.4,lm,-93,23.7,42);cyl(0,2.1,1.9,dark,-93,25.9,42);const bm=new T.Group();bm.position.set(-93,23.7,42);S.add(bm);const bk=document.createElement('canvas');bk.width=4;bk.height=128;{const x=bk.getContext('2d'),q=x.createLinearGradient(0,0,0,128);q.addColorStop(0,'#fff');q.addColorStop(.5,'#444');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,4,128)}const bmm=new T.MeshBasicMaterial({alphaMap:new T.CanvasTexture(bk),color:0xffe0a6,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false,fog:false,blending:T.AdditiveBlending});[1,-1].forEach(s=>{const g=new T.ConeGeometry(6,95,32,1,true);g.translate(0,-47.5,0);const c=new T.Mesh(g,bmm);c.rotation.z=s*Math.PI/2;bm.add(c)});
+/* harbour */
+const sh=[];for(let i=0;i<5;i++){const g=new T.Group();box(6,1.4,2.2,M(i%2?0x8b4a32:0x2f4a80),0,.8,0,g);box(1.6,1.8,1.6,pale,-1.6,2.3,0,g);for(let k=0;k<2;k++)box(1.3,1,1.4,M([0xb8693a,0x4a76c4][k]),.6+k*1.5,2,0,g);const m=amber();add(new T.SphereGeometry(.25,10,8),m,-1.6,3.6,0,g);g.position.set(-112+i*3-(i%2)*8,0,-20-i*12);g.rotation.y=.5;S.add(g);sh.push(g)}box(26,.8,3,pale,-88,.5,-34);box(3,.8,40,pale,-77,.5,-34);
+/* bridge and the moving trucks */
+box(34,.7,6,pale,89,.7,0);[-3,3].forEach(z=>[78,100].forEach(x=>{box(.9,13,.9,stone,x,6.5,z);for(let k=1;k<5;k++)[-1,1].forEach(s=>{const o=box(.09,Math.hypot(k*2.6,12-k*1.2),.09,pale,x+s*k*1.3,6.6,z);o.rotation.z=s*Math.atan2(k*2.6,12)})}));
+const tr=[];for(let i=0;i<4;i++){const g=new T.Group();box(3.4,2,1.8,M([0xffb45e,0x4a76c4,0xe9eef8,0xffb45e][i]),-.5,1.5,0,g);box(1.2,1.4,1.7,dark,1.9,1.2,0,g);const m=amber();box(.1,.3,1.3,m,2.55,.9,0,g);[-1.3,1.6].forEach(x=>[-.8,.8].forEach(z=>{const w=cyl(.42,.42,.25,M(0x05070f),x,.45,z,g,14);w.rotation.x=Math.PI/2}));g.position.z=i%2?-1.1:1.1;S.add(g);tr.push(g)}
+/* six packages, six neighbourhoods */
+const Q=[];const nb=(x,n,sp,h)=>{for(let i=0;i<n;i++){const a=i*2.4,r=sp*Math.sqrt(i/n+.03),bx=x+Math.cos(a)*r,bz=(Math.sin(a)*r*1.5)+(Math.abs(Math.sin(a)*r)<2.6?(Math.sin(a)>0?4:-4):0);Q.push([bx,bz,1.7+rnd()*.9,h*(.5+rnd()*.8)])}};Q.push([118,5,3,3.2]);nb(128,5,3,3.4);Q.push([140,6,4.2,11]);nb(140,4,4,3);nb(154,16,6,7);nb(170,44,9,11);nb(196,130,18,17);towers(Q,.68);
+/* far lights, moon */
+const n=900,pt=new Float32Array(n*3);for(let i=0;i<n;i++){const a=rnd()*6.283,r=120+rnd()*150;pt[i*3]=Math.cos(a)*r;pt[i*3+1]=.6+rnd();pt[i*3+2]=Math.sin(a)*r-10}const pg_=new T.BufferGeometry();const keep=[];for(let i=0;i<n;i++){const x=pt[i*3],z=pt[i*3+2];if(x>-70&&!(x>72&&x<106)&&!(Math.abs(x)<26&&z>0))keep.push(x,pt[i*3+1],z)}pg_.setAttribute('position',new T.Float32BufferAttribute(keep,3));const far=new T.PointsMaterial({color:0xffc27a,size:1.1,transparent:true,opacity:.8});S.add(new T.Points(pg_,far));
+const moon=add(new T.SphereGeometry(9,40,30),new T.MeshBasicMaterial({color:0xf2ead8,fog:false,transparent:true,opacity:0}),26,58,-120);
+const LV={dawn:[.75,1.15,.9,0xffb27c,-50,34,-60],day:[1.05,1.25,.25,0xfff0da,50,80,90],dusk:[.6,.6,1.2,0xff9a78,-60,30,40],night:[.42,.3,1.4,0x9fc0ff,40,60,70]};
+const cp=new T.Vector3(0,70,210),cl=new T.Vector3(0,8,0),tp=new T.Vector3(),tl=new T.Vector3(),fc=new T.Color(),sc=new T.Color();let last=0,wf=0,op=0,rv=1,W=0,H=0;
+const fit=()=>{W=innerWidth;H=innerHeight;R.setSize(W,H,false);C.aspect=W/H;const ph=W<760;C.fov=ph?58:42;if(ph)C.setViewOffset(W,H,0,H*.2,W,H);else C.setViewOffset(W,H,-W*.17,0,W,H);C.updateProjectionMatrix()};addEventListener('resize',fit);fit();
+const near=(o,v,k)=>{o.emissiveIntensity+=(v-o.emissiveIntensity)*k};
+const frame=ms=>{const t=ms/1000,dt=Math.min(.05,t-last);last=t;const k=still?1:1-Math.exp(-dt*1.9),q=still?1:1-Math.exp(-dt*3.4),s=cur,at=t-actT,v=LV[s.k];
+const dx=still?0:Math.sin(t*.16)*1.1;tp.set(s.c[0]+dx,s.c[1]+(still?0:Math.sin(t*.21)*.4),s.c[2]);tl.set(...s.l);cp.lerp(tp,k);cl.lerp(tl,k);C.position.copy(cp);C.lookAt(cl);
+S.fog.color.lerp(fc.set(SKY[s.k][4]),k);hemi.intensity+=(v[0]-hemi.intensity)*k;sun.intensity+=(v[1]-sun.intensity)*k;sun.color.lerp(sc.set(v[3]),k);sun.position.lerp(tl.set(v[4],v[5],v[6]),k);const Y=SKY[s.k];su.a.value.lerp(sc.set(Y[0]).convertSRGBToLinear(),k);su.b.value.lerp(sc.set(Y[1]).convertSRGBToLinear(),k);su.c.value.lerp(sc.set(Y[2]).convertSRGBToLinear(),k);su.g.value.lerp(sc.set(s.k==='dawn'||s.k==='dusk'?Y[3]:0).convertSRGBToLinear(),k);dome.position.copy(cp);wins.forEach(m=>near(m,fx==='one'?.05:v[2],k));far.opacity+=((fx==='one'?.06:v[2]*.7)-far.opacity)*k;
+const tm=still?0:t;rings.forEach((m,i)=>near(m,fx==='gate'?.7+1.5*Math.max(0,Math.sin(tm*2.2-i*1.1)):.6,q));
+const F=fx[0]==='f'&&+fx[1]>=0?+fx[1]:-1;rv+=((act==='revoke'?0:1)-rv)*q;fl.forEach((m,i)=>near(m,F>=0?(i===F?.95:.12):(i===2?.9*rv+.01:.9),q));
+op+=((fx==='open'?1:0)-op)*(still?1:1-Math.exp(-dt*1.5));dr.rotation.y=-op*1.75;ky.position.set(7.4-op*1.2,7+(still?0:Math.sin(t*1.2)*.3),4.5);ky.rotation.y=still?.4:t*.7;near(inL,.3+op*1.4,q);
+ch.forEach((m,i)=>near(m,fx==='chain'?.35+1.5*Math.max(0,1-Math.abs((tm*3%13)-i)):.5,q));
+wf+=((fx==='walls'||fx==='toll'?0:1)-wf)*(still?1:1-Math.exp(-dt*1.1));wl.forEach((w,i)=>w.position.y=3.6-Math.max(0,Math.min(1,wf*1.6-i*.25))*8.4);arm.rotation.z=(wf>.5?-1.25:0)+(still?0:Math.sin(t*.8)*.012);lp.forEach((m,i)=>near(m,fx==='lamps'?1.9:fx==='one'?0:.7,q));hw.forEach((m,i)=>near(m,fx==='one'?(i===1?2:0):1.3,q));
+pm.forEach(o=>o.visible=!(fx==='key'||fx==='open'));posts.forEach((m,i)=>{const bad=act==='bad'&&i===3&&at<4.2,c=bad?0xff3a24:act==='bad'&&i===3&&at<7?0x6fe0a0:0xffa64d;m.emissive.lerp(sc.set(c),q);near(m,bad?1.6+Math.sin(tm*8)*.6:1.5,q)});
+bm.rotation.y=tm*.55;bmm.opacity+=((s.k==='day'?.03:s.k==='dawn'?.14:.4)-bmm.opacity)*k;
+const d=new Date(),mi=d.getMinutes()+d.getSeconds()/60;hM.rotation.z=-mi/60*Math.PI*2;hH.rotation.z=-((d.getHours()%12)+mi/60)/12*Math.PI*2;
+tr.forEach((g,i)=>{const u=((tm*.05+i*.25)%1),out=fx==='leave';g.position.x=out?66+u*52:118-u*52;g.rotation.y=out?0:Math.PI;g.position.y=g.position.x>72&&g.position.x<106?1.05:.1});
+sh.forEach((g,i)=>{g.position.y=still?0:Math.sin(t*.9+i)*.16;g.rotation.z=still?0:Math.sin(t*.7+i)*.02});moon.material.opacity+=((fx==='moon'?1:0)-moon.material.opacity)*k;R.render(S,C);if(!document.hidden)requestAnimationFrame(frame);else document.addEventListener('visibilitychange',()=>requestAnimationFrame(x=>{last=x/1000;frame(x)}),{once:true})};
+cur=P[0][2][0];requestAnimationFrame(frame)}
+</script>

@@ -52,3 +52,32 @@ His 07:30 word: "BUSINESS MAX KA DEMO APPROVED THA MUJHE SAB KE LINKS SEND KERO"
 - V5-11 Every one of the card lines of Business Max is listed word for word and opens its screen.
 - V5-13 The original lights of the live site stand in the demo, rule by rule.
 - V5-12 New mail stands only in the mailbox. The live dashboard still has a New email button under Quick actions; it leaves when the real screen is joined.
+
+## 30 Dec 2026, his words on the price cards, the page scenes and the Business Pro morning demo
+- 22:03: "CARDS KA DEMO APPROVED HAI" = the price page demo V2 (six cards) is approved and kept byte for byte by the gate.
+- 22:03: "LANDING PAGE Workspace About Security Ownership Pricing AUR FUTURE PAGES JITNE BHI HAI TUMNE YEH MANZAR AESA NAHI BANYA HAI ORIGINAL KE CODES DEKHO KE HER SECTION MAIN KYA HAI" = one scene for each section of each public page; demo AWAM-CITY-SCENES-ALL-PAGES-DEMO-V1-30DEC.html, waits for his yes.
+- 22:03, the heading of the price page, letter by letter: "RUN YOUR ENTIRE COMPANY INSIDE." / "NEVER PAY PER SEAT." / "Your mail, customers, and built-in CRM—all verified records in one sovereign workspace, backed by Post-Quantum security and instant, zero-hostage data exit."
+- 22:11: "THORA SA COLOURS KO LIGHT KERO WHITE KE SAATH HALKA BLUE BHI ADD KERO", "YEH COPY NAHI KERO BASE44 KA" = white, soft blue, first light.
+- 22:18: "YEH BHUT ALA HAI LEKIN ORANGE WALAY KO RIGHT TOP PE AUR BOTTOM PE MIX KER KE DEKHAO LEKIN YEH WALA CODES SAVE KER KE" = V3 kept byte for byte by the gate, V4 made apart. "AUR DASHBOARD KO LIVE REPORTS MILE".
+
+## Business Pro morning demo V4, line by line (M4-1 to M4-6), waits for his yes; the real screens only in order row 3c.4
+- M4-1 The first light stands in the right top corner and along the bottom, mixed into the soft blue.
+- M4-2 The day line stands under the heading; its hours never touch the words above.
+- M4-3 One word everywhere: Work in the sidebar, "Work due today" on the card, one number in both; it opens promises and tasks together.
+- M4-4 Live reports: mails answered, new leads, money moved forward, calls made; each with the usual number for this hour.
+- M4-5 A number changes only when the work moves (an answer, a lead, a deal, a call), never by a clock; no heartbeat; on the site only real events move it.
+- M4-6 The day slider shows the reports as they stood at that hour; nothing is shown for hours that have not come yet.
+
+## 30 Dec 2026 22:25, his words on the four lights of the day
+- "MORNING I LOVE IT AB YEH MANZAR BANAO DEMO V4 SAVE KER KE US KE ANDAR YEH MERA MANZAR BANAO BAKI TUM BHI MANZAR SOCHO" = V4 kept byte for byte by the gate; his four lights stand in V5.
+- His table: 06:00 to 11:59 morning, warm peach to sky; 12:00 to 16:59 afternoon, crisp daylight (#E6F0FA to #F4F8FC), windows bright cobalt #3B82F6; 17:00 to 20:59 evening, deep amber sunset to indigo (#2A1E35, #4A2C40, #D97757), windows warm gold #F59E0B and soft violet #A78BFA; 21:00 to 05:59 night, obsidian and midnight navy (#0B0F19 to #131B2E), glowing amber windows #FBBF24 and cyan #38BDF8.
+
+## Business Pro day and night demo V5, line by line (M5-1 to M5-8), waits for his yes; the real screens only in order row 3c.4
+- M5-1 The morning is V4 unchanged in its look; the afternoon, the evening and the night have their own colours on every screen of the package.
+- M5-2 The page follows the clock of the person by itself; one slider runs through the whole day and night, one button brings it back to now.
+- M5-3 The sky changes with every quarter of an hour, never with a jump inside a light; the sun sets, the moon crosses the sky.
+- M5-4 Evening: people go home and their windows grow dim, the lamps on the shore light up, birds fly home.
+- M5-5 Night: only the people who are awake shine bright, the others leave a soft light; the lighthouse is Safety and keeps watch.
+- M5-6 The words follow the hour: Do these first, Left for today, Before you go, First thing in the morning; after 17:00 the calendar card shows tomorrow.
+- M5-7 The numbers are those of that hour; after midnight they are the whole of yesterday.
+- M5-8 A person who asked for less motion sees every light without any movement.
