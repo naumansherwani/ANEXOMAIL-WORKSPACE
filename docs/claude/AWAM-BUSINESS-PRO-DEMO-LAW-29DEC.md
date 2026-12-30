@@ -87,3 +87,9 @@ His 07:30 word: "BUSINESS MAX KA DEMO APPROVED THA MUJHE SAB KE LINKS SEND KERO"
 - "BUSINESS PRO KA JO MAINAY APPROVED KIYA THA DINA DOPHAR WALA I LOVE IT" (22:44).
 - Landing page clock: "LANDING PAGE KI CLOCK JO HAI WOH REAL TIME DEKHAY JIS BHI COUNTRY KA HOGA USE KA TIME DETECT KER LE. WOH MUJHE PASAND HAI" = the tower clock shows the real time of the visitor, with city and country.
 - The landing city scene V1 of 22:18: "NAHI ACHA LAGA HAI" (22:44) = not approved, a new landing scene is needed.
+
+## Landing alpine scene demo V1 (30 Dec 2026 22:4x), waits for his yes, the site is unchanged
+- His 22:34 words: "ANEXOMAIL KA MUJHE LANDING PAGE PE BUILDINGS BANAO SWITZERLAND KA MANZAR BANAO WATCHING YOU WALAY KA MANZAR SOCHO, DEMOO KO DEKHO EK BAR CODES SAVE KER KE KYA BETTER HO SAKTA HAI. LINKS SEND KERO"
+- Lake, snow mountains and Anexomail's buildings; the tower clock and the sky show the visitor's own hour with city and country from the time zone of the device, nothing is sent.
+- The lamp on the summit follows the cursor: we watch the door, not you.
+- The Swiss look is only a picture. The page never says that data or servers stand in Switzerland, and carries no Swiss flag.

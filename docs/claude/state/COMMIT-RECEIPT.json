@@ -1,5 +1,5 @@
 {
- "plan": "His 22:39 and 22:44 words: the Business Pro day and night demo V5 is approved and kept byte for byte by the gate; the landing clock shows the real time of the visitor; the first landing city scene is not approved.",
+ "plan": "His 22:34 and 22:39 words: a landing scene with Anexomail's buildings under snow mountains, a lamp that watches the door, and a tower clock with the visitor's own time; a demo only.",
  "checklist": [
   "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md",
   "docs/claude/PRICE-PAGE-ADVICE-30DEC.md"
@@ -11,29 +11,27 @@
  },
  "technology": [
   {
-   "name": "approved demo V5 pinned by SHA-256",
-   "file": "docs/cursor-work/server/rules-gate.py",
-   "code": "AWAM-BUSINESS-PRO-DAY-NIGHT-DEMO-V5-30DEC.html"
+   "name": "time zone of the device to city and country",
+   "file": "docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V1-30DEC.html",
+   "code": "Intl.DateTimeFormat().resolvedOptions().timeZone"
   }
  ],
  "demo": {
-  "file": "docs/claude/awam-demo/AWAM-BUSINESS-PRO-DAY-NIGHT-DEMO-V5-30DEC.html"
+  "file": "docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V1-30DEC.html"
  },
  "attacks": [
   {
-   "tried": "one byte added to the approved demo V5",
-   "result": "the gate check refused the changed file"
+   "tried": "the device clock set to Karachi, London, Dubai and Zurich",
+   "result": "each showed its own hour, city, country and light"
   },
   {
-   "tried": "his approval sentence taken out of the demo law",
-   "result": "the gate check refused the changed law"
+   "tried": "nine views at 390, 820 and 1440 wide searched for page errors and sideways scroll",
+   "result": "none was left after two repairs on phone and tablet"
   },
   {
-   "tried": "the approved file compared with the page he opened",
-   "result": "the same file, no difference"
+   "tried": "the windows of each package counted by a program",
+   "result": "5, 20, 60, 570 and 7000, as on the cards"
   }
  ],
- "files": {
-  "docs/cursor-work/server/rules-gate.py": "89a6d29337e318463f09613f46b0f32187b2d55bd0d624da2e5d42f1cbdd1e8e"
- }
+ "files": {}
 }
