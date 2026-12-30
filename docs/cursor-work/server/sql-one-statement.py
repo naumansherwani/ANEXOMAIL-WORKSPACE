@@ -84,6 +84,10 @@ def is_session_step(s, temps):
 def main():
     src, dst, name = sys.argv[1], sys.argv[2], sys.argv[3]
     sql = open(src, encoding='utf-8').read()
+    # his 30 Dec 2026 09:05 word: this way is ONLY for a file that is stuck with no other road; every other file stays plain, as before E290
+    m = re.match(r'E(\d+)', name)
+    if m and int(m.group(1)) >= 293 and not re.search(r'^-- EXCEPTION-HIS-WORD: \S.{20,}', sql, re.M):
+        raise SystemExit('PLAIN SQL LAW: ' + name + ' is a plain file (docs/claude/SQL-PLAIN-FILE-LAW-30DEC.md); steps and the scheduler only with a line -- EXCEPTION-HIS-WORD: <his words>')
     if re.search(r'^\\', sql, re.M):
         raise SystemExit('psql meta command found; cannot wrap')
     stmts = split(sql)
@@ -214,7 +218,17 @@ def main():
              '  end if;\n')
     # 30 Dec 2026 07:44 his word "FIX IT ... EDITOR KE LIYE": one press of Run. The editor waits one minute, his database needs longer, so a run
     # from the editor hands the whole text to the database's own scheduler (pg_cron), which runs it in 45 second parts until it is done.
-    handover = ('  -- ONE PRESS OF RUN (Supabase SQL editor): the database takes this whole text and runs it by itself, in parts, until it is done\n'
+    # 30 Dec 2026 09:2x (seen live): a press of Run on a file that was already complete ran the whole file again, and every part of 45 seconds held the
+    # lock of the live package tables, so the CRM pages answered "could not be read". A complete file is now never run again from a screen.
+    handover = ('  -- ALREADY COMPLETE: the very same file with every step done is not run a second time (it would lock live tables for nothing)\n'
+                "  if coalesce(current_setting('anexo.sql_force', true), '') <> 'on' and exists (select 1 from public.sql_install_steps s where s.name = ax_name and s.body = ax_body and s.total = ax_total and s.step >= s.total) then\n"
+                "    if to_regclass('cron.job') is not null then\n"
+                "      execute 'select cron.unschedule(jobname) from cron.job where jobname = $1' using ax_job;\n"
+                '    end if;\n'
+                "    update public.sql_install_jobs set note = 'COMPLETE', src = null, at = now() where name = ax_name and note is distinct from 'COMPLETE';\n"
+                '    return;\n'
+                '  end if;\n'
+                '  -- ONE PRESS OF RUN (Supabase SQL editor): the database takes this whole text and runs it by itself, in parts, until it is done\n'
                 "  ax_cron := coalesce(current_setting('anexo.sql_job', true), '') = ax_job;\n"
                 "  if not ax_cron and coalesce(current_setting('application_name', true), '') like 'supabase/dashboard%'\n"
                 "     and coalesce(current_setting('anexo.sql_budget_ms', true), '') = '' then\n"

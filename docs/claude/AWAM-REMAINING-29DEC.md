@@ -5,13 +5,13 @@ A line leaves this list only with its proof. Nothing here is called done.
 
 | No. | What | State | Needs |
 |---|---|---|---|
-| REM-1 | Install: SQL E290, E291, E292, awam WEB, Hub WEB, the repo = server match line | not installed | his paste, then live Chrome |
+| REM-1 | Install: SQL E290, E291, E292, awam WEB, Hub WEB, the repo = server match line | DONE 30 Dec 2026: awam WEB and Hub WEB by his pastes, SQL E290, E291, E292 by his photos, live Chrome look | the server SQL line ran beside it on his word; its last lines and the match line are still to be seen |
 | REM-2 | SA-7 the staff side of Support access in the Resolution Hub (demo approved) | not in code | Claude, its own Hub commit |
 | REM-3 | SA-11 to SA-13 and SA-15 (see before yes, second yes, more time, auditor receipts) | not in code | Claude |
 | REM-4 | SA-14 mail body sealed at rest | not in code | discuss with him first |
 | REM-5 | 3c.4: the full new look of the four approved demos joined to the screens | CRM and Org tool pages joined; the four full looks not | Claude |
 | REM-6 | Single sign-on (SAML / OIDC) | REMOVED for ever by his 15:50 word, no Coming soon | card line and matrix row out in the next code commit |
-| REM-7 | Email open and click tracking on CRM mails | NEVER by his 15:50 word | the two card lines and matrix rows out in the next code commit |
+| REM-7 | Email open and click tracking on CRM mails | NEVER by his 15:50 word; the card says "No open or click tracking" by his 30 Dec 09:05 haan | with SQL E293, card and database together |
 | REM-8 | Payment of a company's own invoices (Business Premium) | not in code; DECIDED 30 Dec 2026 01:23 by his word (below): the money goes straight into the customer company's own bank, Anexomail never holds or moves it | Claude, order row 3c.3: the company's own bank details and a payment reference on the invoice and the client page; a bank statement file matched to the invoice and the deal |
 | REM-9 | Card lines that are services or hardware (99.99% credits, dedicated server, private cloud, training, reviews, account manager, migration help) | stay Coming soon | his people, not code |
 | REM-10 | ANEXOChat lines of the cards | P11 | its turn |

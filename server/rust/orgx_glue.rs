@@ -532,6 +532,15 @@ async fn proof(c: &Ctx) -> Resp {
     crate::ok(json!({ "tiles": tiles, "domain": coalesce(&o, &["primary_domain", "domain"]), "pdf_url": Value::Null })).into_response()
 }
 
+/// The true places, the same as SQL E292 org_data_place292 shows on Data and uptime. The old column defaults "EU (Helsinki)" and "EU (Germany)" were true at most for the
+/// programs and the files only: the database is in Singapore (seen live 30 Dec 2026, two pages of the same company said two things).
+fn region_words(saved: Option<String>) -> String {
+    match saved {
+        Some(s) if !s.trim().is_empty() && s.trim() != "EU (Helsinki)" && s.trim() != "EU (Germany)" => s,
+        _ => "Programs and files in Helsinki, Finland. Database in Singapore.".to_string(),
+    }
+}
+
 async fn compliance(c: &Ctx) -> Resp {
     let row = sel(&format!("{}&limit=1", org_q("org_compliance", "*", &c.org)))
         .await
@@ -542,7 +551,7 @@ async fn compliance(c: &Ctx) -> Resp {
         "retention_days": jv(&row, "retention_days"),
         "export_enabled": row.get("export_enabled").and_then(|x| x.as_bool()).unwrap_or(true),
         "delete_is_real": row.get("delete_is_real").and_then(|x| x.as_bool()).unwrap_or(true),
-        "data_region": so(&row, "data_region").unwrap_or_else(|| "EU (Helsinki)".to_string()),
+        "data_region": region_words(so(&row, "data_region")),
         "dpa_url": jv(&row, "dpa_url"),
         "subprocessors": match row.get("subprocessors") { Some(Value::Array(a)) => Value::Array(a.clone()), _ => json!([]) },
         "evidence_pack_ready": row.get("evidence_pack_ready").and_then(|x| x.as_bool()).unwrap_or(false)

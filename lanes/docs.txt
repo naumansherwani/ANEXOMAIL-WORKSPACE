@@ -361,6 +361,7 @@ docs/claude/FOUNDER-WORKSPACE-ORDER-01NOV.md
 docs/claude/FOUNDER-WORKSPACE-PLAN.md
 docs/claude/FRONTEND-CADDY-BACKEND-HETZNER-LAW-21NOV.md
 docs/claude/FRONTEND-TECHNOLOGY-PLAN-27OCT.md
+docs/claude/FULL-SITE-BUILD-LAW-30DEC.md
 docs/claude/FUTURE-PROOF-LAW-23NOV.md
 docs/claude/FV-14-RECOVERY-RESEARCH-AND-PLAN-01DEC.md
 docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
@@ -510,6 +511,7 @@ docs/claude/SIDEBAR-LIGHT-PRESERVE-08DEC.md
 docs/claude/SIGNUP-SECURITY-MILITARY-GRADE-02NOV.md
 docs/claude/SMOOTH-BL-29CC1-FEATURE-CHECKLIST-04DEC.md
 docs/claude/SQL-ORDER-E1-E160.md
+docs/claude/SQL-PLAIN-FILE-LAW-30DEC.md
 docs/claude/SQL-SANDBOX-TWICE-LAW-28DEC.md
 docs/claude/SQL-SCHEMA-FIRST-LAW-20NOV.md
 docs/claude/SQL-SUPER-ADVANCE-LAW-12DEC.md
@@ -1354,6 +1356,7 @@ docs/claude/state/CHECKLIST-GREEN.json
 docs/claude/state/CRM-CODE-MATCH.json
 docs/claude/state/CRM-HIS-CODE-LIST.json
 docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt
+docs/claude/state/FULL-SITE-BUILD-RECEIPT.txt
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/HUB-DASHBOARD-CARDS.json
 docs/claude/state/K11-1-ATT-IDS.json

@@ -31,6 +31,9 @@ for _ in range(40):
     time.sleep(1)
 M = mails(); d = M[0]["data"] if M else ""; tk = (re.findall(r"/c/([0-9a-f]{64})", d) or [""])[0]
 t(len(M) == 1 and M[0]["env"] == ["MAIL FROM:<owner@alpha.test>", f"RCPT TO:<{C}>"] and tk, "one mail reached the mail server with the customer's own link", M[:1])
+for _ in range(10):  # the mail server answers first, the engine clears the link right after; at most ten seconds, then it is a fault
+    if sql("select count(*) from public.crm_outbox291 where link is not null") == "0": break
+    time.sleep(1)
 t(sql("select count(*) from public.crm_outbox291 where link is not null") == "0", "after sending the link stands nowhere in the database")
 t(tk and sql(f"select count(*) from public.crm_portal291 p where p::text like '%{tk}%'") == "0", "the page table holds only a hash of the link")
 s, p, r = rpc("crm.portal.open", {"token": tk}); pq = (p.get("quotes") or [{}])[0]; t(s == 200 and pq.get("total") is not None, "the customer opens his page", r)

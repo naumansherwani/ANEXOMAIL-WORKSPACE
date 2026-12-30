@@ -46,3 +46,6 @@ Subscriptions of the package cards go to him, as today. Money a customer company
 2. "Paisa seedha company ke bank — MANZOOR". "Online card payment → Seedha company ke bank (decided)."
 3. New email button: "Button product mein rehne do — woh real feature hai, hatao ge toh user ko mail ka rasta nahi milega." "Faisla: product = button hai, demos = button nahi dikhta." This replaces the 15:50 word "HATA DO" (item 4 of that list).
 4. "Hub staff sirf headers + tafseel, matan kabhi nahi — MANZOOR (yeh architecture ka dil hai)". "staff ko kabhi bhi, kisi bhi haalat mein mail ka content nahi milna chahiye, sirf admin-approved viewer customer ke device pe khulta hai. Headers (from/to/date/subject) aur account tafseel itni hai ke staff case solve kare." "Faisla: yeh qanoon kabhi mat todna".
+
+## His decision, 30 Dec 2026 09:05 PKT
+On the question whether the two tracking lines of the Business card become "No open or click tracking": "YEH MERI HAAN HAI GATES KO BATAO". The two old lines leave the Business card and the price matrix, and the new line stands in their place, together with the same change in the package table of the database (SQL E293), so card and database never say two things.

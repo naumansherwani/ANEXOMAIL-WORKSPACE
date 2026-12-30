@@ -1627,7 +1627,7 @@ except FileNotFoundError as _we:
     fail("WIMSE MESH LAW", f"a mesh file or its attack receipt is missing: {_we.filename}")
 # HIS DECISIONS 30 Dec 2026 01:40: no open or click tracking ever; a company's money goes to its own bank; the New email button stays in the product; Hub staff never get mail content
 _law40 = open("docs/claude/CHAIRMAN-DECISIONS-AND-MAIL-CONTENT-LAW-29DEC.md", errors="ignore").read()
-if any(_q not in _law40 for _q in ("Open/click tracking: NAHI lagana", "Paisa seedha company ke bank", "product = button hai, demos = button nahi dikhta", "matan kabhi nahi", "Faisla: yeh qanoon kabhi mat todna")):
+if any(_q not in _law40 for _q in ("No open or click tracking", "YEH MERI HAAN HAI GATES KO BATAO", "Open/click tracking: NAHI lagana", "Paisa seedha company ke bank", "product = button hai, demos = button nahi dikhta", "matan kabhi nahi", "Faisla: yeh qanoon kabhi mat todna")):
     fail("CHAIRMAN DECISIONS", "his 30 Dec 2026 01:40 decisions left the law file")
 _trk = [os.path.join(_r, _n) for _root in ("server/rust", "src") for _r, _, _ns in os.walk(_root) if "target" not in _r for _n in _ns
         if _n.endswith((".rs", ".ts", ".tsx")) and re.search(r"open_track|click_track|track_open|track_click|trackopens|trackclicks", open(os.path.join(_r, _n), errors="ignore").read(), re.I)]
@@ -1640,7 +1640,7 @@ if sum(_old3.count(_w) for _w in ("open tracking", "click tracking", "single sig
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):
     fail("AWAM REMAINING 29DEC", "docs/claude/AWAM-REMAINING-29DEC.md lost his words or one of the lines REM-1..REM-14")
-_forever = ["AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -1903,6 +1903,34 @@ for _ef in [f for f in sh("git", "diff", "--cached", "--name-only", "--diff-filt
         fail("SQL SANDBOX TWICE", f"{_ef}: no sandbox receipt for THIS content. Run: bash docs/cursor-work/server/sql-sandbox-twice.sh E{_en}  (server way twice + Supabase editor way + every CHECK row OK; a later edit makes it stale)")
     if not os.path.exists(f"docs/cursor-work/sql/CHECK_E{_en}.sql"):
         fail("SQL SANDBOX TWICE", f"{_ef}: no CHECK_E{_en}.sql, so the sandbox could not prove it")
+
+# PLAIN SQL LAW (his 30 Dec 2026 09:05 word): from E293 on an E-file is a plain file as before E290; steps and the scheduler only with his words in the file
+_pl = "docs/claude/SQL-PLAIN-FILE-LAW-30DEC.md"
+_plt = open(_pl, errors="ignore").read() if os.path.exists(_pl) else ""
+if "SIRF AUR SIRF ECEPTIONAL CASES MAIN HOGA" not in _plt or "WOH NAHI CHANGE HOGA" not in _plt or "docs/cursor-work/server/sql-run.sh)" not in _plt:
+    fail("PLAIN SQL LAW", "docs/claude/SQL-PLAIN-FILE-LAW-30DEC.md with his 09:05 words and his server SQL line must stay")
+for _ef in sorted(os.listdir("docs/cursor-work/sql")):
+    _m = re.match(r"E(\d+)_.*\.sql$", _ef)
+    if _m and int(_m.group(1)) >= 293:
+        _t = open("docs/cursor-work/sql/" + _ef, errors="ignore").read()
+        if re.search(r"sql_install_(steps|jobs)|cron\.schedule|\$s0001\$|NOT FINISHED YET", _t) and not re.search(r"^-- EXCEPTION-HIS-WORD: \S.{20,}", _t, re.M):
+            fail("PLAIN SQL LAW", f"{_ef} is cut into steps or uses the scheduler; his word: only for a stuck file with no other road, with a line -- EXCEPTION-HIS-WORD: <his words>")
+        _lt = re.findall(r"lock_timeout'?\s*(?:=|to|,)\s*'?(\d+)\s*(ms|s|min)?", _t, re.I)
+        if not _lt or any(int(_n) * {"ms": 1, "s": 1000, "min": 60000, "": 1}[_u.lower()] not in range(1, 2001) for _n, _u in _lt):
+            fail("PLAIN SQL LAW", f"{_ef} must set a lock_timeout of at most 2 seconds (his 30 Dec 09:34 word: the live site never stops for a SQL file)")
+for _ef in ("E290_package_truth", "E291_crm_sales_engine", "E292_company_tools"):
+    if "ALREADY COMPLETE: the very same file" not in open(f"docs/cursor-work/sql/{_ef}.sql", errors="ignore").read():
+        fail("PLAIN SQL LAW", f"{_ef}.sql lost the check that stops a complete file from running again")
+
+# FULL SITE BUILD (his 30 Dec 2026 09:05 word): the whole website is built from the staged files before a commit that changes them
+_fb = "docs/cursor-work/server/full-site-build.sh"
+if not os.path.exists(_fb) or "BURIED KERO" not in (open("docs/claude/FULL-SITE-BUILD-LAW-30DEC.md", errors="ignore").read() if os.path.exists("docs/claude/FULL-SITE-BUILD-LAW-30DEC.md") else ""):
+    fail("FULL SITE BUILD", "docs/cursor-work/server/full-site-build.sh and docs/claude/FULL-SITE-BUILD-LAW-30DEC.md with his words must stay")
+elif sh("git", "diff", "--cached", "--name-only", "--", "src", "public", "scripts", "web-wasm", "package.json", "bun.lock", "vite.config.ts", "tsconfig.json", "components.json").strip():
+    _key = sh("bash", _fb, "--key").strip()
+    _rb = open("docs/claude/state/FULL-SITE-BUILD-RECEIPT.txt", errors="ignore").read() if os.path.exists("docs/claude/state/FULL-SITE-BUILD-RECEIPT.txt") else ""
+    if not _key or f"build:bun OK inputs={_key} page=200 " not in _rb:
+        fail("FULL SITE BUILD", "the website files changed and there is no full build receipt for exactly these files. Run: bash docs/cursor-work/server/full-site-build.sh (after git add)")
 
 # LOVABLE GOLD CONVERTED (his 28 Dec 2026 12:11 word): beside the frozen gold copies, one register says which of them already run on the footer technology.
 # It is measured from the code, never written by hand; a stale register (a file called converted while its old road is back) stops the commit.

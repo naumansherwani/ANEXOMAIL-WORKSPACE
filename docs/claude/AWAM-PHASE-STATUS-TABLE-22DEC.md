@@ -49,9 +49,9 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | 3b.5a | GREEN 27 Dec 22:3x (his paste, invite door 410 live). Loophole review 27 Dec 22:0x: purana invite darwaza band (role aur seat ki jaanch nahi thi), resend ki rok aur seat inkaar, org policy device rule passkey par | CODE MEIN; install baqi | - | - | - | - |
 | 3b.7 | Server = repo milan: har WEB line purane server ko khud repo jaisa banati hai (brain sync); 2FA darwaze, purana Org export, purani settings live band honge | GREEN 27 Dec 23:5x (his WEB paste: BRAIN SYNC 20 files, BRAIN MATCH same=65 diff=0 missing=0; live Chrome: 2FA 404, Org export 410, settings 410); billing-sync: Aap ki haan 27 Dec 23:54, K11.3 ke andar theek hoga | - | - | - | - |
 | 3b.6 | K11.6 (S5, S6, S8) | Frozen aur live | S8 outbox ka jumla saada lafzon mein (IN CODE 27 Dec 22:0x, refrozen); S5 100% slow-down INSTALL HO GAYA 28 Dec 00:17 (engine a5d2def6fa54), live saboot 100% wali company par; S6 lock wali mail = reminder (pehli asli company mailbox par) | S8 IN CODE; S5 agla; S6 reminder | Unfreeze haan 21:53 | docs/claude/AWAM-WAITING-ON-OUTSIDE-REMINDERS-27DEC.md |
-| 3c.1 | P10 (E290) | Backend pehle: packages ka table database mein | Har package ka har feature aur had data ke taur par, naya feature khud apne packages ko mile; SQL E290 | NOT GREEN: engine and screens installed (his 30 Dec paste), SQL not yet run. Code mein; 29 Dec install waqt ki had par ruka (sab wapis), 30 Dec fix; SQL install dobara baqi | E290, 48 hamle nakaam | - |
-| 3c.2 | AW-SUPPORT-ACCESS | SA-2 se SA-15, ek hi baar mein | Support access Business Pro, Premium, Max | NOT GREEN: SQL not yet run. SA-2..SA-6, SA-8 code mein; SA-7, SA-11..15 baqi | Committed; install baqi | - |
-| 3c.3 | BL-AWAM-CRMV4 | Charon packages ke naye features ka backend (CRM4-1..61 aur card ki lines) | SQL, Rust darwaze, signed jawab | NOT GREEN: SQL not yet run. Code mein, committed (E291 74965b6e6, E292 beb5929c7); install baqi | 61 aur 77 hamle nakaam | - |
+| 3c.1 | P10 (E290) | Backend pehle: packages ka table database mein | Har package ka har feature aur had data ke taur par, naya feature khud apne packages ko mile; SQL E290 | SQL GREEN 30 Dec 2026 (his photos: E290 97, E291 173, E292 93 steps; live: 23 CRM and 6 Org tool pages open, 36 doors answer, a template written, read back and removed; WIRED: YES / REAL: YES).  | E290, 48 hamle nakaam | - |
+| 3c.2 | AW-SUPPORT-ACCESS | SA-2 se SA-15, ek hi baar mein | Support access Business Pro, Premium, Max | SQL GREEN 30 Dec 2026 (his photos: E290 97, E291 173, E292 93 steps; live: 23 CRM and 6 Org tool pages open, 36 doors answer, a template written, read back and removed; WIRED: YES / REAL: YES). SA-2..SA-6, SA-8 code mein; SA-7, SA-11..15 baqi | Installed | - |
+| 3c.3 | BL-AWAM-CRMV4 | Charon packages ke naye features ka backend (CRM4-1..61 aur card ki lines) | SQL, Rust darwaze, signed jawab | SQL GREEN 30 Dec 2026 (his photos: E290 97, E291 173, E292 93 steps; live: 23 CRM and 6 Org tool pages open, 36 doors answer, a template written, read back and removed; WIRED: YES / REAL: YES). Code mein, committed (E291 74965b6e6, E292 beb5929c7) | 61 aur 77 hamle nakaam | - |
 | 3c.4 | P1 | Manzoor demos ko backend se jorna, kahin lock ka nishan nahi | Business, Business Pro, Premium, Max ki asli screens | CRM aur Org ke safhe jure; charon demos ka poora look baqi | Baqi: docs/claude/AWAM-REMAINING-29DEC.md | - |
 | 4 | P7.3 | ORG-S3 role button | Darwaza aur screen par button | Aadha bana; demo v2 tayyar (25 Dec 03:5x) | Demo v2 par aap ki haan; nayi SQL agla khali number | K4 (K6..K10 GREEN) |
 | 5 | P7.4 | ORG-S3 P-lines ORG-138..146 | Signed head screen par, receipt viewer, since your last visit, key fingerprints, evidence pack, auditor view, public checker | Code mein nahi | ORG-S3 demo v4 (abhi manzoor nahi) | - |
@@ -68,7 +68,7 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 | 16 | Trial | Trial zero se dobara | Bilkul aakhir | Code mein nahi | - | - |
 | Aap ka lafz | AWL-9 | SWISS program | Legal aur technical records | Aap ka faisla | - | L: AWL-9 |
 
-PEHLA KAAM AB (30 Dec): rows 3c.1 to 3c.4, then tarteeb 4 (P7.3 ORG-S3 role button, demo pehle). K1, K2 GREEN 25 Dec 02:4x; P7.2 GREEN 25 Dec 02:1x.
+PEHLA KAAM AB (30 Dec 09:3x): 3c.1 GREEN and the SQL of 3c.2 and 3c.3 GREEN; the order of the rest is discussed with him first (his 09:05 word). Then tarteeb 4 (P7.3 ORG-S3 role button, demo pehle). K1, K2 GREEN 25 Dec 02:4x; P7.2 GREEN 25 Dec 02:1x.
 
 ## OPEN WORK BY PACKAGE INSIDE THE ORIGINAL ORDER (his 30 Dec 2026 01:17 PKT word: "JO KAAM TUNE NAHI KIYE USE KO TARTEEB SE PHASE MAIN DALO ... ORIGINAL WALAY KE ANDAR")
 
@@ -77,9 +77,9 @@ Monthly prices as on the cards: Basic 40, Pro 105, Business 360, Business Pro 2,
 
 | Step | Package | Open line | Original phase (order row) |
 |---|---|---|---|
-| 1 | All | Install SQL E290, E291, E292 (E290 stopped 29 Dec on the time limit, fixed 30 Dec), then the live Chrome look | 3c.1, 3c.3 |
+| 1 | All | DONE 30 Dec 2026: SQL E290, E291, E292 installed (his photos), live Chrome look done | 3c.1, 3c.3 |
 | 2 | Pro | No open CRM line (3 of 3 in code) | - |
-| 3 | Business | The two tracking lines leave the card and the price table (never, his word) | 3c.3 |
+| 3 | Business | The two tracking lines become "No open or click tracking" on the card, the price table and in the database (his haan 30 Dec 09:05), with SQL E293 | 3c.3 |
 | 4 | Business Pro | Quote: two people writing at the same time | 3c.3 |
 | 5 | Business Premium | The company's own bank details on the invoice, a bank statement matched to invoice and deal | 3c.3 |
 | 6 | Business Max | The single sign-on line leaves the card and the price table (his word) | 3c.3 |

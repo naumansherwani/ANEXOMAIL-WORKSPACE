@@ -62,6 +62,14 @@ for n in "$@"; do
     *)
       alt=""; [ -z "$(head -n1 "$T")" ] && alt="$(tail -n +2 "$T" | sha256sum | cut -c1-16)"   # pehli khali line Rule 42 ne jodi — purani sha bhi pehchano
       if [ "${FORCE:-0}" != 1 ] && { grep -q "^$n	$sha	" "$LEDGER" || { [ -n "$alt" ] && grep -q "^$n	$alt	" "$LEDGER"; }; }; then echo "== $n: pehle se chali hui (sha $sha) — skip (FORCE=1 se dobara)"; continue; fi
+      # 30 Dec 2026 09:05 (his word: "MAINAY SERVER PE NAHI RUN KIYA KAHIN COMPLICATIONS NAHI AA JAYE"): a file that already finished in the Supabase
+      # editor is not run a second time. The database itself says so: same file text (body mark) and every step done. Read only.
+      if [ "${FORCE:-0}" != 1 ] && grep -q 'sql_install_steps' "$T"; then
+        bm="$(sed -n "s/^  ax_body text := '\([0-9a-f]\{16\}\)';$/\1/p" "$T" | head -1)"; tt="$(sed -n 's/^  ax_total int := \([0-9]*\);$/\1/p' "$T" | head -1)"
+        if [ -n "$bm" ] && [ -n "$tt" ] && [ "$(psql "$WORKING_URL" -X -At -c "select 1 from public.sql_install_steps where name = '${n%%_*}' and body = '$bm' and total = $tt and step >= total" 2>/dev/null)" = 1 ]; then
+          printf '%s\t%s\t%s\n' "$n" "$sha" "$(date -u +%FT%TZ)" >>"$LEDGER"; echo "== $n: Supabase editor mein pehle se poori lagi hui hai ($tt of $tt); dobara nahi chali, ledger mein likh diya"; continue
+        fi
+      fi
       echo "== $n chal rahi hai (sha $sha)"
       # 30 Dec 2026 06:1x (his paste: one run "active, 25 minutes" and nothing on the screen): a resumable E-file runs in SHORT PARTS. Each part is
       # its own transaction, so finished steps stay, a cut connection loses one part only, and every part prints how far it is.

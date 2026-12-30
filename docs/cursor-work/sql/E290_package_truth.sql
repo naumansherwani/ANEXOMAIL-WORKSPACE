@@ -65,6 +65,14 @@ begin
     select coalesce(string_agg(format(', %I', rolname), ''), '') into ax_who from pg_roles where rolname in ('anon', 'authenticated', 'service_role');
     execute 'revoke all on public.sql_install_jobs from public' || ax_who;
   end if;
+  -- ALREADY COMPLETE: the very same file with every step done is not run a second time (it would lock live tables for nothing)
+  if coalesce(current_setting('anexo.sql_force', true), '') <> 'on' and exists (select 1 from public.sql_install_steps s where s.name = ax_name and s.body = ax_body and s.total = ax_total and s.step >= s.total) then
+    if to_regclass('cron.job') is not null then
+      execute 'select cron.unschedule(jobname) from cron.job where jobname = $1' using ax_job;
+    end if;
+    update public.sql_install_jobs set note = 'COMPLETE', src = null, at = now() where name = ax_name and note is distinct from 'COMPLETE';
+    return;
+  end if;
   -- ONE PRESS OF RUN (Supabase SQL editor): the database takes this whole text and runs it by itself, in parts, until it is done
   ax_cron := coalesce(current_setting('anexo.sql_job', true), '') = ax_job;
   if not ax_cron and coalesce(current_setting('application_name', true), '') like 'supabase/dashboard%'
