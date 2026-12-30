@@ -1,50 +1,38 @@
 {
- "plan": "His 23:16 to 23:55 words: the real landing page over a living 3D world with the A tower and the mountains always free, a clock and the company name on the company dashboards, the A of each package on the price cards; demos only.",
+ "plan": "His 00:19 words: the menu order About, Workspace, Security, Ownership, Pricing and the four missing pages inside the landing demo, over the same 3D world; demo only, the site is unchanged.",
  "checklist": [
   "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md",
   "docs/claude/PRICE-PAGE-ADVICE-30DEC.md"
  ],
  "web_search": {
-  "pages": [
-   "https://developer.chrome.com/docs/modern-web-guidance/guides/security/digital-signatures"
-  ]
+  "none_because": "the pages carry the real words of the site and the technique of demo V2; nothing new had to be looked up"
  },
  "technology": [
   {
-   "name": "offline 3D world rendered in Blender Cycles for the landing scene",
-   "file": "docs/claude/awam-demo/landing-world-src/sc.py",
-   "code": "sc.render.engine='CYCLES'"
-  },
-  {
-   "name": "approved demos kept by SHA-256 in the gate",
-   "file": "docs/cursor-work/server/rules-gate.py",
-   "code": "his 31 Dec 00:04 word: SAB ARTIFACT LOVE IT SAVE KERO"
+   "name": "one stop list of the 3D camera for each page of the demo",
+   "file": "docs/claude/awam-demo/landing-world-src/build3.py",
+   "code": "const HOME=ST,sec=(p,a)=>"
   }
  ],
  "demo": {
-  "file": "docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V2-30DEC.html"
+  "file": "docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V3-31DEC.html"
  },
  "attacks": [
   {
-   "tried": "the signed line changed by one digit and by one space at its end",
-   "result": "both were refused by the browser and the tower turned red"
+   "tried": "every menu item pressed by a program at 1280, 1024 and 820 wide",
+   "result": "each opened its own page at its top and the logo led home"
   },
   {
-   "tried": "Yearly, Monthly and Show all features pressed on the landing demo by a program",
-   "result": "six yearly and six monthly prices equal the plan list, 23 lines opened"
+   "tried": "each page opened straight by its address and loaded again half way down",
+   "result": "it first kept the old place; now it starts at its top, Pricing at the plans"
   },
   {
-   "tried": "the landing demo opened in its parts at 390, 820 and 1440 wide in four lights, the other five demos at 390 and 1440",
-   "result": "no page error; a broken evening sky, a covered tower and a sideways scroll were found and repaired"
+   "tried": "the sign-in buttons of the demo pressed",
+   "result": "nothing is sent; the page says to sign in only on anexomail.com and has no field for a password"
   }
  ],
  "files": {
-  "docs/claude/awam-demo/landing-world-src/all.sh": "09b3b2ccdc247cbfe37f89cb8bbc917b03927a0dcb474dda91c24b91672972ef",
-  "docs/claude/awam-demo/landing-world-src/build.py": "b5c6557f4d9a7fdb38ac0456454e85790839359c6c791a719b9f01f005cec70a",
-  "docs/claude/awam-demo/landing-world-src/extra.css": "dd2f853bcf792d1e55f15469afe0fab060705e8ae14eea76a60b9044db8eaa66",
-  "docs/claude/awam-demo/landing-world-src/post.py": "a109edae6ded586e51576945cca2686439f7ac264f5c948d2be84913c7f427bf",
-  "docs/claude/awam-demo/landing-world-src/sc.py": "2e2d30c70540066e470b450f6a4034911120f3b1a48f609db64a7e42edebbcd6",
-  "docs/claude/awam-demo/landing-world-src/terr.py": "e06d4441c5e3678445aa6b02bae3b0dff84b7b67bbaaad7e2bb3f20ebfc5c301",
-  "docs/cursor-work/server/rules-gate.py": "daec7184c7b581f6f7e84e1c05f0c12ebe6c63f2985893410bef589e2ff02a2f"
+  "docs/claude/awam-demo/landing-world-src/build3.py": "224844d7ec79a807dbf0e55e89d17815ce1bc6e608ffe53fdaae05abcf2012ef",
+  "docs/claude/awam-demo/landing-world-src/pages.css": "e906b9babc4295b264824a05a2a6a3230689c820dbf95796825ef312cade7828"
  }
 }

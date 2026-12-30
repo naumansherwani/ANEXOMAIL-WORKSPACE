@@ -12,4 +12,4 @@ polish it and migrate it to the latest technology (Rust). The live files stay wh
 * `MANIFEST.sha256` = sha256 of every file here. READ-ONLY: the rules-gate fails if a file here differs from the manifest or is missing.
 * `python3 lanes/lane-sync.py` only adds a copy of a NEW Lovable-side file; it never rewrites an existing copy. Cutover T may delete a LIVE file only on the founder's word; the copy here stays.
 * The migration plan and counts: `docs/claude/LOVABLE-BUN-MIGRATION-PLAN-03NOV.md`. Lane lists: `lanes/{founder,awam,shared,docs}.txt` (every tracked file in exactly one), `lanes/lovable-awam.txt`, `lanes/lovable-founder.txt`.
-Counts at generation: {'founder': 1297, 'awam': 2367, 'shared': 1263, 'docs': 1634}.
+Counts at generation: {'founder': 1297, 'awam': 2367, 'shared': 1263, 'docs': 1639}.

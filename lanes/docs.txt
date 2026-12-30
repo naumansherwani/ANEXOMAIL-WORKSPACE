@@ -1321,12 +1321,17 @@ docs/claude/awam-demo/AWAM-BUSINESS-PRO-MORNING-DEMO-V4-30DEC.html
 docs/claude/awam-demo/AWAM-COMPANY-NAME-PLATES-DEMO-V1-30DEC.html
 docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V1-30DEC.html
 docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V2-30DEC.html
+docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V3-31DEC.html
 docs/claude/awam-demo/landing-world-src/00-FOUNDER-TECH-RULE.md
 docs/claude/awam-demo/landing-world-src/README.md
 docs/claude/awam-demo/landing-world-src/all.sh
 docs/claude/awam-demo/landing-world-src/build.py
+docs/claude/awam-demo/landing-world-src/build3.py
+docs/claude/awam-demo/landing-world-src/cap-pages.cjs
 docs/claude/awam-demo/landing-world-src/cap.json
+docs/claude/awam-demo/landing-world-src/cap3.json
 docs/claude/awam-demo/landing-world-src/extra.css
+docs/claude/awam-demo/landing-world-src/pages.css
 docs/claude/awam-demo/landing-world-src/post.py
 docs/claude/awam-demo/landing-world-src/sc.py
 docs/claude/awam-demo/landing-world-src/terr.py

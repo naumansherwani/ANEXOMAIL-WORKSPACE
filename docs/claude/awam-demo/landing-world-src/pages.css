@@ -1,0 +1,21 @@
+/* ---- demo V3: the menu in his order and the pages About, Workspace, Security, Ownership over the same world ---- */
+.pg{position:relative;min-height:100svh}.pg>section:first-of-type{min-height:0!important;display:block!important}.pg h1{text-wrap:balance;text-shadow:0 2px 40px rgba(4,9,20,.5)}
+.pg p,.pg li,.pg h2,.pg h3{text-shadow:0 1px 14px rgba(4,10,24,.75)}.pg .ax-plane *{text-shadow:none!important}
+.pg .ax-plane,.pg .rounded-3xl.border,.pg table{color:#EAF1FC}
+#top nav a[aria-current=page]:not(.shrink-0){color:#fff!important}#top nav a[aria-current=page]:not(.shrink-0)::after{transform:scaleX(1);opacity:1}
+@media(min-width:1000px){#top header nav>.mx-auto{display:flex!important;gap:clamp(14px,1.8vw,30px)!important}
+.pg>section{padding-inline:max(24px,calc((100vw - 1280px)/2 + 24px))!important;max-width:none!important}
+.pg>section>*{max-width:min(720px,52vw)!important}.pg>section.grid{grid-template-columns:repeat(2,minmax(0,min(350px,25.4vw)))!important}.pg>section.grid>*{max-width:none!important}
+.pg .lg\:grid-cols-3,.pg .md\:grid-cols-3,.pg .lg\:grid-cols-4,.pg .sm\:grid-cols-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#p-ownership>section.grid:last-of-type{grid-template-columns:minmax(0,min(720px,52vw))!important}}
+@media(max-width:999px){.pg{padding-top:46svh}.pg>section:first-of-type{padding-top:24px!important}
+}
+#top nav .mnu{display:block;position:absolute;left:0;right:0;top:100%;padding:8px 20px 16px;background:rgba(5,10,22,.96);border-bottom:1px solid rgba(190,215,255,.16)}#top nav .mnu[hidden]{display:none!important}#top nav{position:relative}
+.mnu a{display:flex;align-items:center;min-height:50px;font-size:17px;font-weight:600;color:#E6EEFA;text-decoration:none;border-bottom:1px solid rgba(190,215,255,.1)}.mnu a[aria-current=page]{color:#A9CBFA}
+@media(min-width:1000px){#top nav .mnu{left:auto;right:24px;width:300px;border:1px solid rgba(190,215,255,.2);border-radius:0 0 18px 18px}}
+.gate{max-width:440px!important;padding:30px;border-radius:22px;border:1px solid rgba(180,208,250,.24);background:linear-gradient(160deg,rgba(22,38,70,.72),rgba(7,13,28,.84));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);margin-top:34px}
+.gate span.f{display:flex;align-items:center;justify-content:space-between;min-height:50px;border-radius:11px;border:1px solid rgba(180,208,250,.32);background:rgba(4,8,18,.6);padding:0 15px;color:#9FB2D2;font-size:15.5px;margin:7px 0 16px}.gate span.f b{color:#DCE8FA;font-weight:600}.gate small{font-size:13.5px;color:#C9D5E8}
+.gate button{display:block;width:100%;min-height:50px;margin-top:11px;border-radius:12px;border:1px solid rgba(180,208,250,.38);background:transparent;color:#fff;font:600 15.5px Inter,sans-serif;cursor:pointer}.gate button.k{background:#3E76CC;border-color:#5B8FDF}.gate button:focus-visible,#top nav a:focus-visible{outline:2px solid #9CCBFF;outline-offset:3px}.gate output{display:block;min-height:22px;margin-top:13px;font-size:14px;color:#FFD39B}
+#p-workspace>section:first-of-type{min-height:calc(100svh - 118px)!important}
+#top header{background:rgba(5,10,22,.86)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}html{scroll-behavior:auto!important}#dm b{flex:none;white-space:nowrap}.pg table{background:rgba(8,15,31,.86)!important}.pg .overflow-hidden.rounded-3xl,.pg .overflow-x-auto{background:rgba(8,15,31,.86)!important}
+@media(min-width:1000px) and (max-width:1240px){#top header nav>.mx-auto [data-coming-soon],#top header nav>.mx-auto [aria-disabled]{display:none!important}}
