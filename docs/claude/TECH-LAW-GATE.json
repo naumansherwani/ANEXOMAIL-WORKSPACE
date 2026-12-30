@@ -27647,8 +27647,8 @@
   },
   {
    "id": "BL-AWAMFIRST-F1-3",
-   "file": "src/components/app/FirstRun.tsx",
-   "must": "org.brand.set",
+   "file": "src/routes/app.crm.index.tsx",
+   "must": "data-first-steps",
    "status": "ok",
    "why": "F1-BL-AWAMFIRST line F1-3"
   },

@@ -103,3 +103,6 @@ While he is still giving his answers, no code is written: "TU SIRF MERE JAWAB GA
 7. The card swung like a hanger under the cursor: "STABLE LAGAY".
 8. ANEXOChat: "KOI BHI CHEEZE EQUAL NAHI HAI". One list, the same lines in the same order on all four company cards.
 9. SA-7: "NO CODES" for now. It starts on his word.
+
+## HIS DECISION, 30 Dec 2026 12:20 PKT (with a photo of the setup card over the Max dashboard)
+"YEH BADA FEATURE HAI ZARUR LEKIN YEH WRONG APPROARCH HAI, MAX KA BAKI SAB PACKAGES KA OPEN HOTA HAI YEH CARD EK DUM SAMNE ATA HAI YEH NAHI ANA CHAIYE HAIN YEH FEATURE JIS SE REALTED HAI WAHAN AYE GA". No card ever opens by itself over a person's work, on any package. Every feature stands on the page it belongs to.

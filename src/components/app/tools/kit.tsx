@@ -35,11 +35,11 @@ export function Btn({ children, onClick, strong, disabled, type = "button" }: { 
 }
 export function Text({ label, value, set, area, type = "text", hint, options, max = 300 }: { label: string; value: string; set: (v: string) => void; area?: boolean; type?: string; hint?: string; options?: readonly (readonly [string, string])[]; max?: number }) {
   return (
-    <label className="grid min-w-0 gap-1 text-[13px] font-semibold text-foreground">
+    <label className="grid min-w-0 content-start gap-1 text-[13px] font-semibold text-foreground">
       {label}
       {options ? <select className={FIELD} value={value} onChange={(e) => set(e.target.value)}>{options.map(([v, w]) => <option key={v} value={v}>{w}</option>)}</select>
         : area ? <textarea className={cn(FIELD, "min-h-24")} value={value} maxLength={max} onChange={(e) => set(e.target.value)} />
-          : <input className={FIELD} type={type} value={value} maxLength={max} onChange={(e) => set(e.target.value)} />}
+          : <input className={cn(FIELD, type === "color" && "h-11 w-20 cursor-pointer p-1")} type={type} value={value} maxLength={max} onChange={(e) => set(e.target.value)} />}
       {hint ? <span className="ax-caption font-normal text-muted-foreground">{hint}</span> : null}
     </label>
   );

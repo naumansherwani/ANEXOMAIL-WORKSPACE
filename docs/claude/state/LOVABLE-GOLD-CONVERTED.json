@@ -1,10 +1,11 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 645,
-  "NOT A DOOR": 427,
+  "CONVERTED": 643,
+  "NOT A DOOR": 428,
   "OWN SIDE": 77,
-  "PART": 5
+  "PART": 5,
+  "RETIRED": 2
  },
  "rows": [
   {
@@ -1194,8 +1195,8 @@
   },
   {
    "gold": "lovable-gold/awam/src/components/app/FirstRun.tsx",
-   "state": "CONVERTED",
-   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+   "state": "RETIRED",
+   "why": "the live file is gone; this copy is the record"
   },
   {
    "gold": "lovable-gold/awam/src/components/app/FirstState.tsx",
@@ -3739,8 +3740,13 @@
   },
   {
    "gold": "lovable-gold/awam/src/lib/first-run.ts",
-   "state": "CONVERTED",
-   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+   "state": "RETIRED",
+   "why": "the live file is gone; this copy is the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/first-steps.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
   },
   {
    "gold": "lovable-gold/awam/src/lib/founder-admin-center.ts",

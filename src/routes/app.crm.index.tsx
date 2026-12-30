@@ -9,6 +9,7 @@ import { useLocale } from "@/lib/i18n";
 import { relativeTime } from "@/lib/mail";
 import { money, STAGE_LABEL, useCrmLive, useCrmOverview } from "@/lib/crm";
 import { useAuth } from "@/lib/auth";
+import { usePack } from "@/lib/tool-doors";
 import { isTopPlan, showCrm, showCrmGraph, showCrmRisk, surfaceFromSession } from "@/lib/plan-surface";
 
 export const Route = createFileRoute("/app/crm/")({
@@ -21,10 +22,13 @@ export const Route = createFileRoute("/app/crm/")({
   component: CrmDashboard,
 });
 
-const FIRST_STEPS: { to: "/app/crm/leads" | "/app/crm/pipeline"; title: string; hint: string }[] = [
+/** What a new company does first. Every step opens the page where it belongs; nothing ever opens by itself over the person's work (his 30 Dec 2026 12:20 word). */
+const FIRST_STEPS: { to: "/app/crm/leads" | "/app/crm/pipeline" | "/app/crm/tool/$tool" | "/app/admin/members"; tool?: string; title: string; hint: string; only?: "brand" | "manager" }[] = [
   { to: "/app/crm/leads", title: "Capture a lead", hint: "Someone who wrote to you, or you just met." },
   { to: "/app/crm/pipeline", title: "Open a deal", hint: "A named opportunity with a value and a stage." },
   { to: "/app/crm/leads", title: "Turn your mail into leads", hint: "We list senders from your real inbox — you decide who counts." },
+  { to: "/app/crm/tool/$tool", tool: "client-page", title: "Add your logo and colour", hint: "Your clients see them on their own page.", only: "brand" },
+  { to: "/app/admin/members", title: "Invite your team", hint: "The people who will work with you.", only: "manager" },
 ];
 
 function CrmDashboard() {
@@ -34,6 +38,9 @@ function CrmDashboard() {
   const riskOk = showCrmRisk(billed, null, kind);
   const graphOk = showCrmGraph(billed, null, kind);
   const healthOk = showCrm(billed, null, kind);
+  const pack = usePack();
+  const manager = organisation?.role === "owner" || organisation?.role === "admin";
+  const steps = FIRST_STEPS.filter((s) => !s.only || (manager && (s.only === "manager" || pack.has("crm.portal_branding_with_your_company_logo_and"))));
   const overview = useCrmOverview();
   const live = useCrmLive();
   const o = overview.data;
@@ -200,13 +207,14 @@ function CrmDashboard() {
                   firstRun ? (
                     <div className="space-y-2">
                       <p className="ax-caption text-muted-foreground">
-                        {t("Your book is empty. Three ways to start — each takes under a minute.")}
+                        {t("Your book is empty. Start with any of these — each takes under a minute.")}
                       </p>
-                      <ul className="space-y-2">
-                        {FIRST_STEPS.map((step) => (
+                      <ul className="space-y-2" data-first-steps="">
+                        {steps.map((step) => (
                           <li key={step.title}>
                             <Link
                               to={step.to}
+                              params={step.tool ? { tool: step.tool } : undefined}
                               className="ax-tap ax-focus ax-press ax-row flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 px-3 py-2.5"
                             >
                               <span className="min-w-0">

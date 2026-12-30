@@ -38,26 +38,12 @@ const body = p => p.innerText('body');
   }
   if (ONLY.includes('onboarding')) {
     console.log('== onboarding'); sql(`delete from public.awam_ui_pref where user_id='c1111111-1111-4111-8111-111111111111'`); errs = [];
-    let { c, p } = await open(b); const wiz = () => p.locator('[data-first-run]');
-    const step = async () => (await wiz().count()) ? (await wiz().innerText()).split('\n').slice(0, 2).join(' · ') : 'no wizard';
-    const press = async n => { await wiz().getByRole('button', { name: n, exact: true }).first().click(); await p.waitForTimeout(1500); };
-    const state = () => sql(`select extra->>'onboarding' from public.awam_ui_pref where user_id='c1111111-1111-4111-8111-111111111111'`);
-    await go(p, '/app', '[data-first-run]'); check('wizard: a new owner sees step 1 of 4', (await step()).includes('Step 1 of 4'), await main(p));
-    await wiz().getByLabel('Company name on your client page').fill('Gamma Works'); await press('Save and continue');
-    check('wizard: logo step saved the company name', sql(`select name from public.org_brand292 where org_id='${ORG}'`) === 'Gamma Works', await step());
-    await go(p, '/app', '[data-first-run]'); check('wizard: a reload resumes at step 2', (await step()).includes('Step 2 of 4'), await step());
-    await wiz().getByLabel('Lead email').fill('first@client.test'); await wiz().getByLabel('Lead name').fill('First Client'); await press('Capture lead');
-    check('wizard: the first contact is stored', sql(`select count(*) from public.crm_leads where org_id='${ORG}' and email='first@client.test'`) === '1', await main(p));
-    await press('Continue'); await wiz().getByLabel('Deal title').fill('First deal'); await press('Open deal');
-    check('wizard: the first deal is stored', sql(`select count(*) from public.crm_deals where org_id='${ORG}' and title='First deal'`) === '1', await main(p));
-    check('wizard: step 4 is the team', (await step()).includes('Step 4 of 4'), await step());
-    await press('Skip and finish'); check('wizard: it closes', (await wiz().count()) === 0, await step()); check('wizard: done is stored', /"done":\s*true/.test(state()), state());
-    await c.close(); ({ c, p } = await open(b)); await go(p, '/app'); check('wizard: after a new sign-in it does not come back', (await p.locator('[data-first-run]').count()) === 0, await main(p));
-    await p.evaluate(() => fetch('/rpc/locale.uipref.set', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer gamma-owner' }, body: JSON.stringify({ input: { extra: { onboarding: { step: 0, done: false } } } }) })); await p.waitForTimeout(800);
-    check('wizard: a later write can not open it again', /"done":\s*true/.test(state()), state());
-    sql(`delete from public.awam_ui_pref where user_id='c1111111-1111-4111-8111-111111111111'; delete from public.crm_deals where org_id='${ORG}'; delete from public.crm_activities where org_id='${ORG}'; delete from public.crm_leads where org_id='${ORG}'`);
-    await go(p, '/app', '[data-first-run]'); await press('Skip setup'); check('wizard: skipping everything closes it', (await p.locator('[data-first-run]').count()) === 0); check('wizard: skip stores done', /"done":\s*true/.test(state()), state());
-    await go(p, '/app'); check('wizard: after skip and reload it stays away', (await p.locator('[data-first-run]').count()) === 0);
+    const { c, p } = await open(b);
+    // his 30 Dec 2026 12:20 word: no card opens by itself; each first step opens the page where it belongs
+    for (const u of ['/app', '/app/mail', '/app/crm']) { await go(p, u, 'main h1, main h2'); await p.waitForTimeout(2500); check(`${u}: nothing opens by itself`, (await p.locator('[role="dialog"]').count()) === 0, await main(p)); }
+    await p.locator('[data-first-steps]').waitFor({ timeout: 9000 }).catch(() => {});
+    const to = await p.locator('[data-first-steps] a').evaluateAll(a => a.map(x => new URL(x.href).pathname)); check('the empty CRM page lists the first steps', to.includes('/app/crm/leads') && to.includes('/app/crm/pipeline') && to.includes('/app/admin/members'), to.join(' '));
+    for (const u of [...new Set(to)]) { await go(p, '/app/crm', '[data-first-steps]'); await p.locator(`[data-first-steps] a[href="${u}"]`).first().click(); await p.waitForTimeout(2000); check(`the step opens ${u}`, new URL(p.url()).pathname === u && !/no page with this name/i.test(await main(p)), p.url()); }
     check('no script error', errs.length === 0, errs.join(' | ')); await c.close();
   }
   if (ONLY.includes('first-day-words')) {
@@ -91,7 +77,7 @@ const body = p => p.innerText('body');
     const { c, p } = await open(b); const T = 'Harbour contract 7391';
     const pages = ['/app/crm', '/app/crm/pipeline', '/app/crm/tool/numbers', '/app/crm/tool/timeline'];
     for (const u of pages) { await go(p, u, 'main h1, main h2, [data-tool]'); await p.waitForTimeout(1500); check(`before any work ${u} has no deal`, !(await main(p)).includes(T)); }
-    await go(p, '/app', '[data-first-run]'); const w = p.locator('[data-first-run]'); await w.getByLabel('Deal title').fill(T); await w.getByRole('button', { name: 'Open deal', exact: true }).click(); await p.waitForTimeout(1500);
+    await go(p, '/app/crm/pipeline', 'main h1, main h2'); const w = p; await w.getByRole('button', { name: 'Create your first deal' }).click().catch(() => {}); await w.getByLabel('Deal title').fill(T); await w.getByRole('button', { name: 'Open deal', exact: true }).click(); await p.waitForTimeout(1500);
     const n = () => sql(`select count(*) from public.crm_deals where org_id='${ORG}'`); check('one press made one deal in the database', n() === '1', n());
     await go(p, '/app/crm/pipeline', 'main h1, main h2'); await p.getByText(T).first().waitFor({ timeout: 9000 }).catch(() => {}); check('the board shows exactly that deal', (await p.getByText(T).count()) >= 1, await main(p));
     await go(p, '/app/crm/tool/timeline', '[data-tool]'); await p.waitForTimeout(1500);

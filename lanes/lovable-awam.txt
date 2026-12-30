@@ -233,7 +233,6 @@ src/components/app/ComposeOverlay.tsx
 src/components/app/ConfirmButton.tsx
 src/components/app/CrossPlatformBar.tsx
 src/components/app/FeatureGate.tsx
-src/components/app/FirstRun.tsx
 src/components/app/FirstState.tsx
 src/components/app/HScroll.tsx
 src/components/app/MaxMailAlerts.tsx
@@ -741,8 +740,7 @@ src/lib/error-retry.ts
 src/lib/experience.ts
 src/lib/expiry.ts
 src/lib/find-time.ts
-src/lib/first-run.test.ts
-src/lib/first-run.ts
+src/lib/first-steps.test.ts
 src/lib/founder-admin-center.ts
 src/lib/founder-analytics.ts
 src/lib/founder-billing.test.ts

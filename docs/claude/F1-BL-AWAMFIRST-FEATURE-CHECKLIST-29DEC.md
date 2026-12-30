@@ -13,7 +13,7 @@ STILL OPEN, written for the gate: the golden path with a real passkey, a real Gm
 |---|---|---|---|
 | F1-1 | A new company starts empty: no sample row is ever made for it | docs/cursor-work/server/screens-e2e/up.sh | BL-AWAMFIRST-F1-1 |
 | F1-2 | An empty part says what will appear there and offers the first step | src/components/app/FirstState.tsx | BL-AWAMFIRST-F1-2 |
-| F1-3 | Four first steps after joining, saved in the account | src/components/app/FirstRun.tsx | BL-AWAMFIRST-F1-3 |
+| F1-3 | The first steps stand inside the empty CRM page and each opens the page where it belongs; no card ever opens by itself (his 30 Dec 2026 12:20 word: "YEH WRONG APPROARCH HAI ... JIS SE REALTED HAI WAHAN AYE GA") | src/routes/app.crm.index.tsx | BL-AWAMFIRST-F1-3 |
 | F1-4 | No graph that moves by itself and no endless loading on a new company: 96 page checks | docs/cursor-work/server/screens-e2e/press.cjs | BL-AWAMFIRST-F1-4 |
 | F1-5 | One press makes one real row, and only the own company sees it | docs/cursor-work/server/screens-e2e/press.cjs | BL-AWAMFIRST-F1-5 |
 | F1-6 | At the end of a package an offer with one button, never an error and never a lock sign | src/components/app/UpgradeOffer.tsx | BL-AWAMFIRST-F1-6 |
@@ -32,7 +32,7 @@ STILL OPEN, written for the gate: the golden path with a real passkey, a real Gm
 The same lines as a plain list:
 F1-1 A new company starts empty: no sample row is ever made for it
 F1-2 An empty part says what will appear there and offers the first step
-F1-3 Four first steps after joining, saved in the account
+F1-3 The first steps stand inside the empty CRM page, no card opens by itself
 F1-4 No graph that moves by itself and no endless loading on a new company: 96 page checks
 F1-5 One press makes one real row, and only the own company sees it
 F1-6 At the end of a package an offer with one button, never an error and never a lock sign
