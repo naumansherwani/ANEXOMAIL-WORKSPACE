@@ -1,0 +1,85 @@
+<title>Nexatect logo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#14171b;--panel:#1c2026;--fg:#eee8dc;--mut:#a5a9b0;--gold:#d2b88c;--line:#333941;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:Montserrat,system-ui,sans-serif;line-height:1.55}
+#wall{position:relative;height:min(86vh,820px);min-height:460px;overflow:hidden;background:#24272b}
+#wall canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#fall{position:absolute;inset:0;display:grid;place-items:center}#fall svg{width:min(64vw,620px)}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:600 14px Montserrat,system-ui,sans-serif;color:var(--fg);background:rgba(20,23,27,.82);border:1px solid #596069;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{max-width:1120px;margin:auto;padding-block:44px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:26px;margin:0 0 6px;text-wrap:balance}p{color:var(--mut);margin:0 0 26px;max-width:62ch}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.c{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);min-width:0}
+.c>div{height:210px;display:grid;place-items:center;padding:22px}.c svg{height:166px;max-width:100%}
+.c footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.sw span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-right:14px}.sw i{width:26px;height:26px;border-radius:6px;border:1px solid #ffffff30}
+textarea{position:fixed;left:-9999px}
+</style>
+<section id="wall" aria-label="Nexatect logo on a slate wall"><div id="fall"><!--FALL--></div>
+<div class="bar"><button id="again">Dobara banao</button><button id="day" aria-pressed="false">Roshni kam</button></div></section>
+<main><h1>Nexatect logo, code ke saath</h1><p>Har shakal asli SVG hai, is liye chhoti ho ya diwar jitni bari, kabhi phatti nahi. Jo chahiye us ka code copy kar lein.</p><div class="g" id="g"></div>
+<div class="sw"><span><i style="background:#1F3E6E"></i>Neela #1F3E6E</span><span><i style="background:#17315A"></i>Gehra neela #17315A</span><span><i style="background:#D9C39A"></i>Halka sona #D9C39A</span><span><i style="background:#B2966B"></i>Sona #B2966B</span></div></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+const P=/*P*/,W=/*W*/,V=/*V*/;
+const names={full:['Asli rang','#F6F3EC'],dark:['Gehri zameen ke liye','#1B1F25'],icon:['Sirf nishan','#F6F3EC'],mono:['Ek rang, kala','#FFFFFF'],white:['Ek rang, safed','#1F3E6E']};
+for(const n in names){const d=document.createElement('div');d.className='c';d.innerHTML=`<div style="background:${names[n][1]}">${V[n]}</div><footer>${names[n][0]}<button>Code copy</button></footer>`;
+ const b=d.querySelector('button');b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(V[n])}catch(e){const t=document.createElement('textarea');t.value=V[n];document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){ok=false}t.remove()}b.textContent=ok?'Copy ho gaya':'Copy nahi hua';setTimeout(()=>b.textContent='Code copy',1800)};g.append(d)}
+(function(){
+if(!window.THREE)return;const el=document.getElementById('wall');let R;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){return}
+const T=THREE,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const S=new T.Scene(),C=new T.PerspectiveCamera(28,1,.1,100);
+// studio reflections for the brushed metal
+const E=new T.Scene();const box=(c,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);E.add(m)};
+E.background=new T.Color(0x15181c);box(new T.Color(5,4.8,4.4),0,8,5,14,3);box(new T.Color(1.6,1.8,2.2),-9,1,5,3,9);box(new T.Color(1.3,1.1,.8),9,-1,6,3,7);box(new T.Color(.5,.5,.55),0,-7,7,14,3);
+S.environment=new T.PMREMGenerator(R).fromScene(E,.05).texture;
+const tint=(g,f)=>{const p=g.attributes.position,a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)a.fill(f(p.getX(i),p.getY(i)),i*3,i*3+3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
+// slate wall
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+function slate(){const c=document.createElement('canvas');c.width=2048;c.height=1280;const x=c.getContext('2d');const tw=768,th=640;
+ for(let j=0;j<2;j++)for(let i=0;i<3;i++){const X=i*tw-128,Y=j*th,v=52+rnd()*9;x.save();x.beginPath();x.rect(X,Y,tw,th);x.clip();x.fillStyle=`rgb(${v-4},${v-3},${v-4})`;x.fillRect(X,Y,tw,th);
+  for(let q=0;q<130;q++){const a=X+rnd()*tw,b=Y+rnd()*th,r=60+rnd()*210,gr=x.createRadialGradient(a,b,0,a,b,r),l=rnd()>.5?'120,126,136':'14,16,20';gr.addColorStop(0,`rgba(${l},.075)`);gr.addColorStop(1,`rgba(${l},0)`);x.fillStyle=gr;x.fillRect(a-r,b-r,2*r,2*r)}
+  for(let q=0;q<8;q++){let a=X+rnd()*tw,b=Y+rnd()*th,an=(rnd()>.5?.7:2.3)+rnd()*.5,al=.1;for(let s=0;s<46;s++){x.strokeStyle=`rgba(206,211,220,${al=Math.max(.02,Math.min(.4,al+(rnd()-.5)*.09))})`;x.lineWidth=.5+rnd()*1.3;x.beginPath();x.moveTo(a,b);an+=(rnd()-.5)*.55;a+=Math.cos(an)*11;b+=Math.sin(an)*11;x.lineTo(a,b);x.stroke()}}
+  x.restore();x.fillStyle='rgba(8,9,11,.85)';x.fillRect(X,Y,2.5,th);x.fillRect(X,Y,tw,2.5);x.fillStyle='rgba(170,176,186,.16)';x.fillRect(X+2.5,Y,1.2,th);x.fillRect(X,Y+2.5,tw,1.2)}
+ const d=x.getImageData(0,0,2048,1280);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-.5)*9;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}x.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(2,2);t.offset.set(-.5,-.5);t.anisotropy=8;return t}
+const wt=slate();const wall=new T.Mesh(tint(new T.PlaneGeometry(26,16.25,90,60),(x,y)=>{const u=Math.max(0,Math.min(1,(y+.4)/3.2)),k=.8+1.0*u*u,v=Math.max(0,Math.min(1,(y-1)/1.6)),c=Math.exp(-((Math.abs(x)-2.9)**2)/2.2)*v*v*1.7;return k+c}),new T.MeshStandardMaterial({map:wt,color:0xfff6ea,vertexColors:true,roughness:.62,metalness:.12,envMapIntensity:.45,bumpMap:wt,bumpScale:.012}));wall.receiveShadow=true;S.add(wall);
+// brushed grain
+const bc=document.createElement('canvas');bc.width=bc.height=512;const bx=bc.getContext('2d');bx.fillStyle='#9a9a9a';bx.fillRect(0,0,512,512);for(let i=0;i<1500;i++){const v=110+rnd()*100;bx.fillStyle=`rgba(${v},${v},${v},.35)`;bx.fillRect(rnd()*512-120,rnd()*512,120+rnd()*380,1)}
+const br=new T.CanvasTexture(bc);br.wrapS=br.wrapT=T.RepeatWrapping;br.repeat.set(.45,.45);
+const mat=(c,r=.62)=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),metalness:.82,roughness:r,vertexColors:true,roughnessMap:br,bumpMap:br,bumpScale:.0022,envMapIntensity:.95});
+// small reader for M L H V Q C Z paths
+const K=1/520,X0=675,Y0=760;function shapes(d){const sp=new T.ShapePath(),f=(x,y)=>[(x-X0)*K,(Y0-y)*K];let x=0,y=0,c='';const re=/([MLHVQCZ])|(-?[\d.]+)/g,tk=d.match(re);let i=0;const n=()=>+tk[i++];
+ while(i<tk.length){if(/[A-Z]/.test(tk[i]))c=tk[i++];if(c=='Z'){sp.currentPath.closePath();continue}
+ if(c=='M'){x=n();y=n();sp.moveTo(...f(x,y));c='L'}else if(c=='L'){x=n();y=n();sp.lineTo(...f(x,y))}else if(c=='H'){x=n();sp.lineTo(...f(x,y))}else if(c=='V'){y=n();sp.lineTo(...f(x,y))}else if(c=='Q'){const a=f(n(),n());x=n();y=n();sp.quadraticCurveTo(...a,...f(x,y))}else{const a=f(n(),n()),b=f(n(),n());x=n();y=n();sp.bezierCurveTo(...a,...b,...f(x,y))}}
+ return sp}
+const G=new T.Group();S.add(G);const parts=[];
+function add(d,m,z,dep,from,delay){const sh=[];if(d.length<120&&!/[QC]/.test(d))sh.push(...shapes(d).toShapes(true));else{sh.push(...shapes(d).toShapes(true))}
+ const q=new T.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:true,bevelThickness:.008,bevelSize:.007,bevelOffset:-.007,bevelSegments:3,curveSegments:14});const o=new T.Mesh(tint(q,(x,y)=>m===wd?1.05:Math.max(.42,Math.min(1.12,.72+y*.33))),m);o.castShadow=o.receiveShadow=true;o.position.z=z;G.add(o);parts.push({o,z,from,delay})}
+const blue=mat('#43536A'),navy=mat('#3E4C61'),g1=mat('#B08C62',.66),g2=mat('#E9C797',.6),g3=mat('#DDB484',.64),wd=mat('#C79F70',.64);
+add(P.leg,navy,.03,.07,[1.6,-1.2,1.2],.25);add(P.blue,blue,.03,.11,[0,0,3.4],0);add(P.goldL,g1,.03,.09,[-1.3,1.5,1.4],.75);add(P.goldR,g2,.03,.1,[1.3,1.5,1.7],.9);add(P.goldS,g3,.03,.09,[-1.6,-1,1.3],1.05);
+W.forEach((d,i)=>add(d,wd,.03,.07,[0,-.5,1.5],1.35+i*.08));
+// lights
+S.add(new T.HemisphereLight(0xcfd8e6,0x16181c,.2));const sun=new T.SpotLight(0xfff0d8,1.5,30,.62,.75,1);sun.position.set(-1.5,7.4,5.2);sun.target.position.set(0,-.2,0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.radius=9;S.add(sun,sun.target);
+const dl=[-4.3,4.3].map(x=>{const l=new T.SpotLight(0xffe6c0,1.1,14,.5,1,1.2);l.position.set(x,5.2,1.5);l.target.position.set(x*.9,-1.5,0);S.add(l,l.target);return l});
+const pt=new T.PointLight(0xffe3b5,.5,9,1.6);pt.position.set(1,1,2.4);S.add(pt);
+let W2,H2,dist;function size(){W2=el.clientWidth;H2=el.clientHeight;R.setSize(W2,H2,false);C.aspect=W2/H2;C.updateProjectionMatrix();const v=Math.tan(C.fov*Math.PI/360);dist=Math.max(5.3/(2*v),5.3/(2*v*C.aspect))}
+size();el.insertBefore(R.domElement,el.firstChild);document.getElementById('fall').remove();new ResizeObserver(()=>{size();R.render(S,C);kick()}).observe(el);
+let mx=0,my=0,cx=0,cy=0,t0=performance.now(),dim=0,want=0,vis=true,run=false;
+el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*2-1;my=1-(e.clientY-r.top)/r.height*2;kick()});el.addEventListener('pointerleave',()=>{mx=my=0;kick()});
+const ease=t=>1-Math.pow(1-t,4);
+function frame(now){if(!vis){run=false;return}const t=still?99:(now-t0)/1000;let busy=t<4;
+ for(const p of parts){const k=ease(Math.min(1,Math.max(0,(t-p.delay)/1.25))),r=1-k;p.o.position.set(p.from[0]*r,p.from[1]*r,p.z+p.from[2]*r);p.o.visible=t>=p.delay}
+ cx+=(mx-cx)*.07;cy+=(my-cy)*.07;dim+=(want-dim)*.06;if(Math.abs(mx-cx)+Math.abs(my-cy)+Math.abs(want-dim)>.004)busy=true;
+ C.position.set(cx*.95,cy*.5+.3,dist);C.lookAt(0,.22,.1);pt.position.set(cx*3,cy*2,2.3);
+ sun.intensity=1.35*(1-dim*.86);dl.forEach(l=>l.intensity=1.1+dim*1.1);pt.intensity=.1+dim*.4+Math.min(.35,Math.hypot(cx,cy)*.5);R.toneMappingExposure=1.12-dim*.18;
+ R.render(S,C);if(busy)requestAnimationFrame(frame);else run=false}
+function kick(){if(!run){run=true;requestAnimationFrame(frame)}}kick();
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)kick()}).observe(el);
+again.onclick=()=>{t0=performance.now();kick()};day.onclick=()=>{want=want?0:1;day.setAttribute('aria-pressed',!!want);day.textContent=want?'Roshni poori':'Roshni kam';kick()};
+})();
+</script>

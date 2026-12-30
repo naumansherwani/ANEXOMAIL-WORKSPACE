@@ -87,7 +87,7 @@ const checks = [
 const practices = [
   {
     title: "Where your mail actually lives",
-    body: "On our own servers in the UK and EU, on encrypted disks, in racks we pay for. Your mail is not resold storage from a hyperscaler with our logo on the invoice.",
+    body: "On our own servers in the EU, on encrypted disks, in racks we pay for. Your mail is not resold storage from a hyperscaler with our logo on the invoice.",
   },
   {
     title: "Who can read it",

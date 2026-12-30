@@ -318,6 +318,7 @@ docs/cursor-work/server/mig-live-test.sh
 docs/cursor-work/server/money-write-look.sh
 docs/cursor-work/server/movein-paid-look.sh
 docs/cursor-work/server/nexatect-keep.sh
+docs/cursor-work/server/nexatect-logo-save.sh
 docs/cursor-work/server/nexatect-look.sh
 docs/cursor-work/server/ops-ufw-passkey.sh
 docs/cursor-work/server/org-authz-check.sh

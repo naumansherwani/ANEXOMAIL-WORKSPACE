@@ -1,38 +1,52 @@
 {
- "plan": "His 00:19 words: the menu order About, Workspace, Security, Ownership, Pricing and the four missing pages inside the landing demo, over the same 3D world; demo only, the site is unchanged.",
+ "plan": "His words of 31 Dec 00:44 to 02:44: landing demo V4 with the road into the A, one joined line, a closed tip, the New Year; the Nexatect logo approved and saved by a server line; the Security page says EU only.",
  "checklist": [
   "docs/claude/AWAM-BUSINESS-PRO-DEMO-LAW-29DEC.md",
-  "docs/claude/PRICE-PAGE-ADVICE-30DEC.md"
+  "docs/claude/NEXATECT-SEPARATE-SERVER1-LAW-27DEC.md"
  ],
  "web_search": {
-  "none_because": "the pages carry the real words of the site and the technique of demo V2; nothing new had to be looked up"
+  "none_because": "the same 3D way as demo V2 and V3 and a plain copy script; nothing new had to be looked up"
  },
  "technology": [
   {
-   "name": "one stop list of the 3D camera for each page of the demo",
-   "file": "docs/claude/awam-demo/landing-world-src/build3.py",
-   "code": "const HOME=ST,sec=(p,a)=>"
+   "name": "a server line that takes the logo files from the repo and checks every fingerprint first",
+   "file": "docs/cursor-work/server/nexatect-logo-save.sh",
+   "code": "sha256sum"
+  },
+  {
+   "name": "one joined line and a closed tip in the 3D scene of the A",
+   "file": "docs/claude/awam-demo/landing-world-src/scm.py",
+   "code": "E.slab(0,AH,sg*xo(0)"
   }
  ],
  "demo": {
-  "file": "docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V3-31DEC.html"
+  "file": "docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V4-31DEC.html"
  },
  "attacks": [
   {
-   "tried": "every menu item pressed by a program at 1280, 1024 and 820 wide",
-   "result": "each opened its own page at its top and the logo led home"
+   "tried": "one logo file changed after its fingerprint was written, then the server line run",
+   "result": "it refused and wrote nothing"
   },
   {
-   "tried": "each page opened straight by its address and loaded again half way down",
-   "result": "it first kept the old place; now it starts at its top, Pricing at the plans"
+   "tried": "the New Year started and stopped at 390, 820, 1024 and 1440 wide, in day and at night",
+   "result": "the words of the page stay free, no page error, no sideways scroll"
   },
   {
-   "tried": "the sign-in buttons of the demo pressed",
-   "result": "nothing is sent; the page says to sign in only on anexomail.com and has no field for a password"
+   "tried": "the A enlarged at its tip and both joints of the line",
+   "result": "the edges meet in one point and the line ends on both edges"
   }
  ],
  "files": {
-  "docs/claude/awam-demo/landing-world-src/build3.py": "224844d7ec79a807dbf0e55e89d17815ce1bc6e608ffe53fdaae05abcf2012ef",
-  "docs/claude/awam-demo/landing-world-src/pages.css": "e906b9babc4295b264824a05a2a6a3230689c820dbf95796825ef312cade7828"
+  "docs/claude/awam-demo/landing-world-src/build4.py": "0f834998757713d6d77d0543538a947ff0738ad56e122e7b3555968b121c5d65",
+  "docs/claude/awam-demo/landing-world-src/mig.sh": "f7c949a1d282092ef1b7462f2ffd918a9f569d660a2d54ece62e0def68d5094e",
+  "docs/claude/awam-demo/landing-world-src/scm.py": "c0234065a962377d91aa24762815cd9cc4c10494c89b34ad1a1f070f93536a8b",
+  "docs/claude/awam-demo/landing-world-src/spo.sh": "12315170021f4072c1d346423119c31226bf9b574cc5a07f20f2da4973e015c6",
+  "docs/claude/awam-demo/landing-world-src/spr.py": "720246dfdcbba1cecd60e6a5082c85450b593b6ab93c95a8d4b435574a8e33c5",
+  "docs/claude/awam-demo/landing-world-src/v4.css": "bde4bdf7191e58b5b0c7370e3f350baf537560fe88811c973fd2aa299cc9582b",
+  "docs/claude/nexatect-brand/build.py": "30276cfaba85fb818ec9246fed10a638f60bc85aff6aefcc1d9808b3f947db5e",
+  "docs/cursor-work/server/nexatect-logo-save.sh": "090917f93e5997ca9d0c94699552726070b3cd4da74f681b27fc083316d0c4af",
+  "docs/cursor-work/server/rules-gate.py": "aee524f28818696a5cd714b588e73903e86fabe7029fb574ef31ea54d43d929b",
+  "src/lib/about-words.test.ts": "855e1b9b55fc7f5c7a8cf5bb8a1536ee3e517e4c3548b27804b53a58611efc29",
+  "src/routes/security.tsx": "2212cde8979660dc4c7034207f7ab7e6c99bc6fd40219e9acd75831d40edddb2"
  }
 }

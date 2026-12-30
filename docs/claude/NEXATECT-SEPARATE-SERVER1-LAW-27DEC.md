@@ -41,3 +41,11 @@ HIS DECISION, 27 Dec 2026 03:56 PKT, copied as given (it settles step 4 and repl
 DONE BY HIS PASTES (27 Dec 2026 03:56): step 1 bundle /root/nexatect-keep/nexatect-server2-20261226-224730.tar.gz, 12 entries, SHA-256 83c87b1a1685584f..., SHA-512 f302a225f783b6c9...; step 2 plan: no nexatect site block, real validate OK, every name moves from the nexatect email to the Anexomail email and nothing else changes (the Hub block has no email of its own on his live file, so it also moves to the Anexomail company account; its policy is otherwise unchanged).
 
 Status: bundle MADE; email APPLIED 27 Dec 2026 04:09 by his paste (backup /etc/caddy/Caddyfile.bak.anexoemail-20261226-230547, all 26 names email now Anexomail, every name answers as before); mail stays by his word; revival parked until Anexomail is complete.
+
+HIS WORD, 31 Dec 2026 00:44 PKT, copied as given:
+
+> NEXATECT KE CODES REPO MAIN SAVE KERO AUR MERE SERVER PE PULL KERWAO
+
+11. THE LOGO FILES ONLY. The Nexatect logo in code stands in docs/claude/nexatect-brand/ and goes to /root/nexatect-keep/logo on server 2 with docs/cursor-work/server/nexatect-logo-save.sh. No Anexomail code reads that folder; rule 1 (never mixed) and rule 9 (revival after Anexomail) stay as they are.
+12. THE A OF THE LOGO. His words of 31 Dec 2026: 02:01 "ORIGINAL NEXATECT KE A KA CUT SIXE DEKHO ... NATRAL NAHI HAI YEH BANO"; 02:17 "YANI BUS CHU RAHA HO NATURAL LAGAY YEH HALKA SA NEECHAY SE A KA DANDA CHOTA KERNA HAI"; 02:24 "DONO SIDE PE A KA DANDA MATCH KERO DEKHO ZOOM KER KE". So: the foot of the A has the same slanted cut at both ends, touches the N at one point and the ground line at one point, keeps the same space to the N as the top; the two arms of the top mirror each other.
+13. THE LOGO IS APPROVED. His word, 31 Dec 2026 02:34 PKT: "YEH SAVE KERO AUR YEH APPROVED HAI IS KO REPO MAIN SAVE KERO MUHE PULL COMMAND DAINA MERE SERVER KE FOLDER MAIN SAVE HO JAYE IS KE CODES." The full logo is kept by the gate and changes only on his new word.

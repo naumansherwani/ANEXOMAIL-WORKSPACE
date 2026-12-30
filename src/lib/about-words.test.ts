@@ -54,3 +54,9 @@ describe("About top, his words", () => {
     for (const old of ["We are here to end rented communication.", "We do not ask for blind trust.", "A note from the founder", "our status page should say so plainly", "We are not building just another inbox."]) expect(src.includes(old)).toBe(false);
   });
 });
+
+// his 31 Dec 2026 00:44 word on the Security page: "IS MAIN EU AYE GA SIRF"
+describe("Security page, where the mail lives", () => {
+  const sec = readFileSync(new URL("../routes/security.tsx", import.meta.url), "utf8");
+  test("it says EU and never UK", () => { expect(sec.includes("On our own servers in the EU, on encrypted disks")).toBe(true); expect(/\bUK\b/.test(sec)).toBe(false); });
+});

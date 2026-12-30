@@ -123,3 +123,33 @@ His 07:30 word: "BUSINESS MAX KA DEMO APPROVED THA MUJHE SAB KE LINKS SEND KERO"
 - 23:55: "LOGO A PACKAGE CARD PE RAKHNA THA TUMEN DASHBOARD PE DALA HAI YEH HATAO. SAB SE ACHA LOGO BUSINESS KA HAI USE KI SIDE ORIGIAL COLORS A WALI HAI ANDAR SE US KA PACKAGE WALA COLOURS HAI YEH CONCEPT BHUT ACHA HAI AUR PREMIUM KA SUIT KERTA HAI USE KE LOGO KE MUTABIQ WOH INTACT RAKHO BAKI KO TRY KERO. DEMO SAVE KERO"
 - 31 Dec 2026 00:04: "SAB ARTIFACT LOVE IT SAVE KERO" = the six demos of the night are approved and kept byte for byte by the gate: landing V2, price cards V3, Business Pro V6, Business V3, Business Premium V2, name plates V1.
 - 31 Dec 2026 00:19, the menu of the public site in this order: About, Workspace, Security, Ownership, Pricing (today Workspace stands first). "AUR YEH PAGES TUMNE NAHI BANYA HAI DEMO KE ANDAR. SIRF PRICING BANYA HAI WOH SAHI HAI. SAB DEMO SAVE KERO": the landing demo gets the pages About, Workspace, Security and Ownership too, as demo V3; Pricing stays as it is.
+
+## Landing demo V4, the way in, his words of 31 Dec 2026, copied as given
+- 00:44: "YAR YEH APPROVED HAI" = landing V3 is approved and kept byte for byte by the gate. "BAKI MIGRATION WALA CONCEPT TRUCK MAIN LOG SAAMAN DAL KE ANEXOMAIL KE OFFICE MAIN ENTER HO RHAY HAIN YEH TUMNE BNAYA THA YEH WALA CONCEPT INTACT RAKHO", "IS MAIN EU AYE GA SIRF" (the Security page), "YEH FIREWORKS A PE JO HAI WOH UPER HONA CHAIYE KE A KI BUILDING MAIN SE HO RAHI HAI", "NEWYEAR KE LIYE JIN JIN COUNTRIES MAIN NEW YEAR AYE YEH SYSTEM EK DIN TAK FIRE WORKS KARAY HAPPY NEW YEAR 2027 A KE LOGO COLOURS MAIN", "YEH FIREWORKS MARZI CHALA BHI SAKTAY HAIN BANDH BHI KER SAKTAY HAIN"
+- 00:49: "WELCOME TO ANEXOMAIL LIKHA AYE JAHAN TRUCK ANADAR JA RAHAY HAIN"
+- 00:51: "TRUCK KE AGAY OWNERS KI CARS KA MANZAR BANAO"
+- 00:55: "ORIGINAL ANEXOMAIL WORKSPACE LIKHO YEH THEERA SA HAI DEKHO KHUDI KYA BETTER HOGA, IMAGE KE A KE CENTER MAIN KUCH ACHA SA BANAO"
+- 01:07: "LETTER BURA LAGA RAHA HAI BAKI SAB THEEK HAI"
+- 01:14: "DEKHO KE YEH CONNECT NAHI HO RAHA HAI YEH SAB JAGA PE MASLA HAI", "TRUCK ONWER KI GAR KI SAATH JATE DIKHAY MANZAR BANAO BAKI SOCHO AUR KYA BETTER HO SAKTA HAI"
+- 01:30: "IS KA KUCH MANZAR SOCHO KE BACK PE MOUTANINS NAZAR AYE", "YEH BRIDGE BANA KE DEKHO JAISE EK TWIN TOWER LAGTA HO YA TUM SOCHO"
+- 01:40, on the A drawn as two towers with a level bridge: "GHOOMNE WALA KAHA HAI", "AAM SA A LAGH RAHA HAI", "PEHLE WALA INTACT RAKHO ISRF BRIDGE WALAY KO KERO KUCH" = the two towers are refused; the A keeps its shape on every page, only the picture of the bridge changes.
+- 02:01: "YEH SINGLE LINE GHOONE WALA ACHA HAI", "YEH DOUBLE LINE GHOONE WALI BURI HAI PEHLE SINGLE WALI ACHI THI", "AUR JO LINE HAI WOH A KE UPER SE JRAHI HAI CONNECTING LINE DEKHO MAINAY NISHAN LAGYA HAI GHOR SE DEKHO", "HER IMAGE KO GHOR SE DEKHO KYA MISTAKES HAI"
+- 02:07, on the three points below: "YEH GATES KO BATAO TAKAY YAAD RAHY TUMHAY"
+- 02:24: "ANEXOMAIL KA PEHLE WALA DEMO JO SAVE HAI USE KO INTACT RAKHO BUS USE KE CODE KO MIGRATION WALAY PE APPLY KERO AUR JO BANYA THA WOH A BEACH MAIN GAP WALA WOH SAHI HAI" = the A with the open middle is right for the Migration picture; the saved V3 stays as it is.
+- 02:40: "Mobile View Mein Fireworks Text Overlap", "Bottom Demo Bar Mobile par Cut Raha Hai", "SAB SAHI TRUCKS KE PEECHAY A NAHI LIKHO"
+- 02:44, on the rings of the four proofs: "YEH TEXT BURA LAGH RAHA HAI SIRF JO A BANA HUWA HAI USE KE AGAY CIRCLE BHI OVERLAP LAGH RAHA HAI", "TEXT KO KAHIN AUR LEKE JAO BAKI SAB INTACT RAKHO"
+
+A-RULE-1 One line goes round the A and it is joined to both edges. Never two lines, never a loose end.
+A-RULE-2 The tip of the A is closed: the edge lines meet in one point and no sky shows between the last floor and the tip.
+A-RULE-3 Every picture is enlarged and looked at (tip, corners, joints) before it is shown to him.
+A-RULE-4 No word and no ring is drawn over the A. The four proofs are four gates of light inside its door; their names stand only in the cards beside it. The trucks carry no letter.
+
+LD4-1 The Migration page and the Move in part show a road over the lake into the open door of the A; people load a truck at the side.
+LD4-2 A straight welcome sign carries WELCOME TO and the original ANEXOMAIL WORKSPACE logo.
+LD4-3 Every truck drives with its owner's car beside it, a little ahead, and all go under the sign into the A.
+LD4-4 The light around the A is one line that goes round it, joined to both edges, in every picture of the page (before: two loose lines).
+LD4-5 Only in the picture of the bridge the heart of the A stands open, so the mountains are seen through it. No letter stands on the A. On every other page the A keeps its shape.
+LD4-6 Messages go in at the foot of the A and leave through its top.
+LD4-7 New Year: from the visitor's own midnight and for the whole of 1 January, fireworks out of the top of the A in the colours of the A, HAPPY NEW YEAR 2027, one line that names the country that has just reached the year and the next one; the visitor can stop and start it; a person who asked for less motion sees only the words.
+LD4-8 On the site the owner's own switch for the New Year comes with the real code; the demo has it in its lower bar.
+
