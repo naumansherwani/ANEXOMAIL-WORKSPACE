@@ -6,7 +6,8 @@
   "CARDS PACKAGE KE UPDATE KERO (30 Dec 12:11)",
   "HATA DO. HATA DO (30 Dec 12:11)",
   "ANEXOCHAT KA DEKHO KOI BHI CHEEZE EQUAL NAHI HAI (30 Dec 12:14)",
-  "ANEXOHAT KE FEATURES REPO MAIN LIKHE HAIN WAHAN YEH LIKHO PRICE CARDS PE SE HATAO (30 Dec 13:20)"
+  "ANEXOHAT KE FEATURES REPO MAIN LIKHE HAIN WAHAN YEH LIKHO PRICE CARDS PE SE HATAO (30 Dec 13:20)",
+  "YEH SUPPORT KI JAGA LIKHO Resolution Hub (SUPPORT) (31 Dec 06:01)"
  ],
  "cards": {
   "business": {
@@ -98,7 +99,11 @@
    "CRM and sales | Dedicated server resources | — | — | — | — | — | Coming soon",
    "CRM and sales | On your own servers or a private cloud | — | — | — | — | — | Coming soon",
    "CRM and sales | Uptime guarantee (99.99%) | — | — | — | — | — | Coming soon",
-   "Security technology | Time Machine and dual-signed export receipts | — | — | — | — | Coming soon | Coming soon"
+   "Security technology | Time Machine and dual-signed export receipts | — | — | — | — | Coming soon | Coming soon",
+   "Support | Human support (no ticket portal) | Reply within 72h | Reply within 48h | Reply within 24h | Reply within 12h | Reply within 12h | Reply within 12h",
+   "Support | Answered by a person, not a portal | Included | Included | Included | Included | Included | Included",
+   "Support | Priority Support | Add-on £790/mo | Add-on £790/mo | Included | Included | Included | Included",
+   "Support | Managed Migration to Anexomail from your old provider | Coming soon | Coming soon | Coming soon | Coming soon | Coming soon | Coming soon"
   ],
   "came": [
    "CRM and sales | Sales pipelines and stages | — | — | Coming soon · 1 pipeline, 5 stages | Coming soon · 3 pipelines, unlimited stages | Coming soon · unlimited | Unlimited",
@@ -116,7 +121,11 @@
    "CRM and sales | New leads shared out in turn | — | — | — | — | Coming soon | Included",
    "CRM and sales | Response timers and escalation | — | — | — | — | Coming soon | Included",
    "CRM and sales | Audit record export | — | — | — | — | — | Included",
-   "Security technology | Time Machine and dual-signed export receipts | — | — | — | — | Coming soon | Included"
+   "Security technology | Time Machine and dual-signed export receipts | — | — | — | — | Coming soon | Included",
+   "Resolution Hub (Support) | Human support (no ticket portal) | Reply within 72h | Reply within 48h | Reply within 24h | Reply within 12h | Reply within 12h | Reply within 12h",
+   "Resolution Hub (Support) | Answered by a person, not a portal | Included | Included | Included | Included | Included | Included",
+   "Resolution Hub (Support) | Priority Support | Add-on £790/mo | Add-on £790/mo | Included | Included | Included | Included",
+   "Resolution Hub (Support) | Managed Migration to Anexomail from your old provider | Coming soon | Coming soon | Coming soon | Coming soon | Coming soon | Coming soon"
   ]
  }
 }

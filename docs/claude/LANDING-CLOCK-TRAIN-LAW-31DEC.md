@@ -29,6 +29,7 @@ Read with LANDING-LIVING-ALPINE-LAW-31DEC.md. Never changed or shortened; the ga
 | LC-21 | Weather "Live": the city comes from the time zone of the device, our own engine asks the open data of the Norwegian Meteorological Institute (public institute, CC BY 4.0, no account, no key), at most once in 30 minutes for a city, answer signed Ed25519 AND ML-DSA-65; no visitor address goes out; LIVE_WEATHER=off stops it | in site and engine code, the source itself seen only after his install |
 | LC-22 | The picture acts on it: clear, clouds with grey light, fog, rain threads with grey light, snow; every one can also be chosen by hand; without an answer the old round goes on and nothing is made up | in site code |
 | LC-23 | City from the internet address: NOT in code. Researched 31 Dec: the free list named in the 05:48 plan needs an account with a licence key, says of itself that it is not recommended for commercial use, and the free weather service named there forbids commercial sites | waits for his word |
+| LC-24 | The clock panel names no source of the weather, only "Anexomail Clock"; the price matrix group Support reads "Resolution Hub (Support)" (his 06:01 word) | in site code |
 
 No SQL: a visitor of the landing page has no account, his choice stays in his own browser. A signed-in person has the time settings of E270.
 
@@ -196,3 +197,7 @@ Interaction ko 100% Production-Perfect Banane ke 2 Micro-Polish Tips
 ## MESSAGE 05:48 (the plan he sent with it, in its own words where the work follows it)
 
 Browser Timezone (Intl.DateTimeFormat) + Server Geo-IP (MaxMind GeoLite2). Live Weather Sync (Open-Meteo API + Rust Cache). Smart Caching (15 Minutes per City). Clear Sky: saaf neela aasman. Fog / Mist / Haze: drifting fog automatic. Snow: Snowfall + Buttons par Snow Melt effect. Rain / Drizzle: halki si rain-streak aur moody overcast lighting. Manual Override (Dropdown): Live (Auto) ko hata kar manual Subah, Shaam, Raat, ya Snow. WEBSEARCH KO DUNIYA KA ADVANCE LEVEL PE LEKE JAO.
+
+## MESSAGE 06:01
+
+WEATHER DATA NORWAY YEH BACKNED KA NAHI LIKHO ANEXOMAIL CLOCK AYE GA. BAKI SAVE KERO CODES SAB THEEK HAI. AUR MANAY JO HUKAAM DIYA HAI EK EK LINE MATCH KERO.  CLAUDE JO CODES LIKHE HAIN USE KO INTACT RAKHO CODES CONTINOUE KERO RULES READ KERO. YEH SUPPORT KI JAGA LIKHO Resolution Hub (SUPPORT)

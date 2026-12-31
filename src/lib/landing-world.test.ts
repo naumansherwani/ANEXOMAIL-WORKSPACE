@@ -200,7 +200,9 @@ describe("live weather and the melting snow (his 31 Dec 2026 05:45 word)", () =>
     const c = read("components/site/sky/live-weather.ts");
     expect(c).toContain('rpc("sky.weather", { zone: place.iana })');
     expect(c).not.toMatch(/fetch\(|geolocation|https?:/);
-    expect(read("components/site/sky/SkyClock.tsx")).toContain("CC BY 4.0");
+    // his 31 Dec 06:01 word: the screen names no source of the weather, only "Anexomail Clock"
+    expect(read("components/site/sky/SkyClock.tsx")).toContain("Anexomail Clock");
+    expect(read("components/site/sky/SkyClock.tsx")).not.toMatch(/MET Norway|CC BY|api\.met/);
   });
   test("the snow waits fifteen seconds after the last touch, then comes back, and the page sleeps in between", () => {
     const g = globalThis as Record<string, unknown>;

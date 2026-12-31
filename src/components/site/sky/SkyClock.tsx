@@ -214,15 +214,7 @@ export function SkyClock() {
           <div className="sk-foot">
             <p>
               {scene ? "Now follows your own hour, city and country." : "Your own time, city and country."}
-              {auto && live ? (
-                <>
-                  {" Weather data: "}
-                  <a href="https://api.met.no/" target="_blank" rel="noreferrer">
-                    MET Norway
-                  </a>
-                  {" (CC BY 4.0)."}
-                </>
-              ) : null}
+              {auto && live ? " Anexomail Clock." : null}
             </p>
             <button type="button" onClick={() => change({ ...AUTO_VIEW })}>
               Back to auto

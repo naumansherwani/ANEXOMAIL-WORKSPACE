@@ -513,7 +513,7 @@ const compare: { group: string; rows: Row[] }[] = [
     ],
   },
   {
-    group: "Support",
+    group: "Resolution Hub (Support)",
     rows: [
       {
         label: "Human support (no ticket portal)",
