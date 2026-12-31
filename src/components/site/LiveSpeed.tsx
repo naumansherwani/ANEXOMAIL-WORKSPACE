@@ -175,10 +175,10 @@ export function LiveSpeed() {
   const wait = away ? "No answer" : "Asking";
   // his 23:27 word: this list was right, only the hashes had to go; none stands here and none is worked out
   const steps: [string, string, string][] = [
-    ["Built into your browser", "A Rust WebAssembly kernel checks Ed25519 and ML-DSA-65", m ? `Both genuine, ${plainMs(m.checkMs)}` : wait],
+    ["Built into your browser", "A Rust WebAssembly kernel checks every answer", m ? `Both genuine, ${plainMs(m.checkMs)}` : wait],
     ["The road", "WebTransport first, HTTP/3 beside it", line === undefined ? wait : line === null ? "HTTP/3 answers you here" : `Connected in ${plainMs(line)}`],
     ["Our engine", "Rust, Tokio and Axum on our own server", m ? "Signed this answer" : wait],
-    ["Database", "PostgreSQL 17, asked by the engine", workMs == null ? (work ? "No answer" : wait) : workMs < 1 ? "Under 1 ms" : `${workMs} ms`],
+    ["Database", "", workMs == null ? (work ? "No answer" : wait) : workMs < 1 ? "Under 1 ms" : `${workMs} ms`],
     ["Virus check", "ClamAV looks at every attachment first", m ? (virus && virus.state !== "down" ? "On guard" : "No answer") : wait],
   ];
   return (
@@ -222,7 +222,7 @@ export function LiveSpeed() {
               <i aria-hidden="true" />
               <p>
                 <b>{name}</b>
-                <span>{tech}</span>
+                {tech && <span>{tech}</span>}
               </p>
               <strong>{live}</strong>
             </li>

@@ -1,21 +1,21 @@
 {
- "plan": "The live monitor asks again by itself every ten seconds and shows the list of what works for the visitor under the unchanged speed meter, without hashes or storage.",
+ "plan": "Two pieces of text leave the list of the live monitor by his 23:40 word, everything else stays; the live look of thirteen public pages is written down.",
  "checklist": [
   "docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md"
  ],
  "web_search": {
-  "none_because": "no page was needed: his words choose the names and the refresh, and the road is the one the workspace already opens"
+  "none_because": "no page was needed: his words name exactly the two texts that leave"
  },
  "technology": [
   {
-   "name": "WebTransport really tried and timed",
-   "file": "src/lib/live-speed.ts",
-   "code": "new Road(`${url}/wt/rpc`)"
+   "name": "The list of the monitor",
+   "file": "src/components/site/LiveSpeed.tsx",
+   "code": "{tech && <span>{tech}</span>}"
   },
   {
-   "name": "No waiting for ever",
+   "name": "WebTransport time shown",
    "file": "src/components/site/LiveSpeed.tsx",
-   "code": "Promise.race([measure()"
+   "code": "Connected in ${plainMs(line)}"
   }
  ],
  "demo": {
@@ -23,24 +23,21 @@
  },
  "attacks": [
   {
-   "tried": "a network that never answers the WebTransport call",
-   "result": "after five seconds the row says the second road is in use, no invented time"
+   "tried": "a signature name put back in the list",
+   "result": "the test fails"
   },
   {
-   "tried": "an answer that never comes",
-   "result": "given up after eight seconds and asked again, before it stopped for ever"
+   "tried": "the line under Database put back",
+   "result": "the test fails and the gate line LM-15 is not found"
   },
   {
-   "tried": "a hash or storage put back on the monitor",
-   "result": "the test fails and the gate refuses"
+   "tried": "the live page left open for twelve seconds",
+   "result": "it asked again by itself after eleven seconds"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "2a55a718d59a5f5bb3523fc3d86cd1045ad6bddc8b71d4c44bb0e54662b52932",
-  "src/components/site/LiveSpeed.tsx": "cbae8fce1bad7d474c50b8fa3005d47ae18e9bf0206c3b0e59dc2baf623cc20d",
-  "src/components/site/world/world.css": "1b65c5acecf0c7150d3f95cc78d569f8794275b41c16d30c903a9a53c3bfc512",
-  "src/lib/live-speed.test.ts": "3a609ead12f595333d69fa23594f0ca944f7c1663951ce86c6faf358ce2c31e7",
-  "src/lib/live-speed.ts": "d889810aeb56bd180bbe4997de98232769c084cd1b20a173041fbadbd5568ab8",
-  "src/routes/index.tsx": "213c87aa418347fdedf8a7ead507b3e241704f2c85eb331d876fe1d6f8955d7b"
+  "docs/cursor-work/server/rules-gate.py": "070e63006b1043dfee9fd6607665c566843dfbd2c64f5f06c89ddd74c1ccb3f6",
+  "src/components/site/LiveSpeed.tsx": "0f4bd81eba500b6a2f0a196502ada5364dc9e0c756d677c4e05691b9c00c980f",
+  "src/lib/live-speed.test.ts": "c411922a20da9f018e869a50261244862a101b9a68d4cd33326c287862b1a48f"
  }
 }

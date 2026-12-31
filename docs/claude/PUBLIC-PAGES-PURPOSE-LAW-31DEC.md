@@ -48,6 +48,7 @@ Road: WebTransport primary, HTTP/3 fallback. The gate check PUBLIC PAGES PURPOSE
 | LM-12 | The browser's own check with its real time | src/components/site/LiveSpeed.tsx | `["Built into your browser", ` |
 | LM-13 | The live connection is really opened and timed, never claimed; a network that keeps it shut is told so | src/lib/live-speed.ts | `export async function openLiveLine` |
 | LM-14 | The virus check is asked for real before it is called on guard | src/components/site/LiveSpeed.tsx | `["Virus check", "ClamAV looks at every attachment first"` |
+| LM-15 | The list names no signature and has no line under Database (his 23:40 word) | src/components/site/LiveSpeed.tsx | `["Database", "", ` |
 | BP-1 | One name, Billing & Seats Policy, with all its information in one footer section | src/components/site/SiteFooter.tsx | `title: "Billing & Seats Policy",` |
 | BP-2 | The same name on every price card, its line and place unchanged | src/components/site/PolicyGuidanceLink.tsx | `Billing &amp; Seats Policy` |
 
@@ -57,24 +58,25 @@ Road: WebTransport primary, HTTP/3 fallback. The gate check PUBLIC PAGES PURPOSE
 - 23:21: "NAAM DO SIRF IN KA AUR YEHAUTO REFRESH KAAM NAHI KERTA HAI YEH AUTO REFRESH KERO"
 - 23:23: "STORGE HATAO IS LIVE MAIN SE AUR JO PEHLE WALA THA USE MAIN SIRF SHA KE SCRETS HATANE KO BOLA THA."
 - 23:27: "PEHLE WALA SAHI THA TUNE USE MAIN SHA DALA HUWA THA JIS KI CODES THAY WOH DANGEROUS HAI, ABHI WALA BHI SAHI JO SPEED METER HAI USE MAIN KUCH ADD NAHI KERO."
+- 23:40: "A Rust WebAssembly kernel checks Ed25519 and ML-DSA-65 IS MAIN SE SIRF YEH HATA DO Ed25519 and ML-DSA-65 AUR PostgreSQL 17, asked by the engine DATA KE BASE KE NEECHAY WALI LINE HATA DO YEH WALI BAKI SAB INTACT RAHAY GA."
 
-## Pages looked at (built site, 1440 and 390; the live look comes after the install)
+## Pages looked at (built site, 1440 and 390; live in the own Chrome tab of Claude at 1536 on 31 Dec 2026, 23:41 to 23:43)
 
 | Page | Looked at | Live |
 |---|---|---|
-| / | 82 presses at two widths, monitor and signed line with a real engine | after the install |
-| /explore | five steps, the record changed and put back | after the install |
-| /security | four proofs and three questions | after the install |
-| /ownership | three questions | after the install |
-| /partners | three questions; the console and the proof pack say Coming soon | after the install |
-| /enterprise | three questions; passkey in place of multi-factor | after the install |
-| /privacy | three questions | after the install |
-| /status | two questions, way back, outage shown when the mail server is off | after the install |
-| /docs | all jumps; true hours from the plan cards | after the install |
-| /about | read whole; the speed part moved to the front page | after the install |
-| /plans | read whole | after the install |
-| /billing-policy | read whole, all jumps | after the install |
-| /auth | opened only, nobody signed in | after the install |
+| / | 82 presses at two widths, monitor and signed line with a real engine | 31 Dec 23:41, live: WebTransport connected in 699 ms, asked again by itself at 23:41:14 and 23:41:25 |
+| /explore | five steps, the record changed and put back | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /security | four proofs and three questions | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /ownership | three questions | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /partners | three questions; the console and the proof pack say Coming soon | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /enterprise | three questions; passkey in place of multi-factor | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /privacy | three questions | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /status | two questions, way back, outage shown when the mail server is off | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /docs | all jumps; true hours from the plan cards | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /about | read whole; the speed part moved to the front page | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /plans | read whole | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /billing-policy | read whole, all jumps | 31 Dec 23:42, live, no fault, no sideways scroll |
+| /auth | opened only, nobody signed in | 31 Dec 23:42, live, no fault, no sideways scroll |
 
 ## Web pages read
 

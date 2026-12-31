@@ -40,6 +40,10 @@ test("his 31 Dec 23:07 to 23:27 words: the list of what works stands on the moni
     const no = f.includes("LiveSpeed") ? /sha-?\d|digest|hash|fingerprint|processor|memory|storage/i : words;
     expect(shown.match(no)?.[0] ?? null).toBeNull();
   }
+  // his 23:40 word: the two signature names and the line under Database left the list, everything else stays
+  const list = readFileSync(join(import.meta.dir, "..", "components/site/LiveSpeed.tsx"), "utf8");
+  expect(list).not.toMatch(/ed25519|ml-dsa|postgres|asked by the engine/i);
+  expect(list).toContain('["Database", "", ');
   const engine = readFileSync(join(import.meta.dir, "../../server/rust/b5_glue.rs"), "utf8");
   const door = engine.slice(engine.indexOf("async fn status_public"), engine.indexOf("login procs"));
   for (const w of ['"Storage"', "loadavg", "meminfo", '"power"', '"database"']) expect(door).not.toContain(w);

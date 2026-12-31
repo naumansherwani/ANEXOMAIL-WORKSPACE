@@ -166,3 +166,5 @@ Training sessions and quarterly review (Business Max): deleted by his 30 Dec 202
 30 Dec 2026 21:2x PKT: no package line changed. Every public card leans the same 2.4 degrees in every package; price page demo V2 waits for his yes.
 
 31 Dec 2026 23:3x PKT: the public status and live monitor belong to every visitor and every package, no package restriction. CRM parts by package (E293): Business today and next step; Business Pro adds deal room, lost reason, stalled, command bar, meeting clock, restore; Business Premium adds health, role views, 3D pipeline, proof; Business Max adds the group view.
+
+31 Dec 2026 23:4x PKT: live monitor and status GREEN for every visitor and every package.
