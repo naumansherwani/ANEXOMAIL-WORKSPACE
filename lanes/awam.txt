@@ -1347,6 +1347,8 @@ server/rust/setx_core.rs
 server/rust/setx_glue.rs
 server/rust/signx_core.rs
 server/rust/signx_glue.rs
+server/rust/skyx_core.rs
+server/rust/skyx_glue.rs
 server/rust/sshwatch_core.rs
 server/rust/sshwatch_glue.rs
 server/rust/team_core.rs
@@ -1768,6 +1770,7 @@ src/components/site/price/price-cards.css
 src/components/site/sky/00-FOUNDER-TECH-RULE.md
 src/components/site/sky/SkyClock.tsx
 src/components/site/sky/dial.ts
+src/components/site/sky/live-weather.ts
 src/components/site/sky/read-now.ts
 src/components/site/sky/sky-clock.css
 src/components/site/sky/snow.ts

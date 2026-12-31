@@ -1827,14 +1827,14 @@ for _p, _ws in (("src/components/site/world/weather.ts", ("clear: 30, come: 10, 
             fail("LANDING LIVE", f"{_p} lost a line of the living valley: {_w}")
 # his 31 Dec 2026 05:00 to 05:23 words ("GATES KO LIST DO MERI"): mountains in view, the train, the clock with snow
 _lc = open("docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md", encoding="utf-8").read() if os.path.exists("docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md") else ""
-if "## MESSAGE 05:00" not in _lc or hashlib.sha256(_lc[_lc.find("## MESSAGE 05:00"):].encode()).hexdigest() != "941cae120f1a11a92c4198499f2a7db8a6003287a282c0f02000d3fb9ef17c43":
+if "## MESSAGE 05:00" not in _lc or hashlib.sha256(_lc[_lc.find("## MESSAGE 05:00"):].encode()).hexdigest() != "7a65c5c6004f266e1ca88bc2e73159ef2f396c193b9cb3bb50e33470fd221fb8":
     fail("LANDING CLOCK AND TRAIN", "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md: his messages changed or are gone")
 _ld = "docs/claude/awam-demo/AWAM-LANDING-CLOCK-SNOW-DEMO-V1-31DEC.html"
 if not os.path.exists(_ld) or hashlib.sha256(open(_ld, "rb").read()).hexdigest() != "a615d4a01473c081d2155c19da6371d242f0c23f6b75d372b84c03fa45dc4fb9":
     fail("LANDING CLOCK AND TRAIN", "the approved clock demo (his 31 Dec 05:33 word) changed or is gone")
-if any(f"| LC-{_i} |" not in _lc for _i in range(1, 19)):
-    fail("LANDING CLOCK AND TRAIN", "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md lost one of the lines LC-1..LC-18")
-for _p, _ws in (("src/components/site/world/world-engine.ts", ("function rail(", "function fall(", "Math.sin(T * 0.45)")), ("src/components/site/world/place.ts", ("export function placeAt", "export const PLACE_JS")), ("src/components/site/world/AlpineWorld.tsx", ("aw-still", "SHOW_MS")), ("src/components/site/sky/SkyClock.tsx", ("startSnow(", "document.hidden", "prefers-reduced-motion: reduce", "aria-pressed")), ("src/components/site/sky/snow.ts", ('clip("evenodd")',)), ("src/components/site/sky/view-choice.ts", ("remember", "Anexomail blue", "A of light")), ("src/components/site/world/world-engine.ts", ("FADE_S = 0.9",)), ("src/components/site/SiteNav.tsx", ("<SkyClock />",))):
+if any(f"| LC-{_i} |" not in _lc for _i in range(1, 24)):
+    fail("LANDING CLOCK AND TRAIN", "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md lost one of the lines LC-1..LC-23")
+for _p, _ws in (("src/components/site/sky/snow.ts", ("REST_MS = 15000", "wet: Float32Array", "l !== b.from")), ("src/components/site/sky/live-weather.ts", ('rpc("sky.weather", { zone: place.iana })', "cleanLive")), ("server/rust/skyx_glue.rs", ("LIVE_WEATHER", "if-modified-since", "c::PAUSE")), ("server/rust/ansign_core.rs", ('"/rpc/sky.weather"',)), ("src/components/site/world/world-engine.ts", ("function rail(", "function fall(", "Math.sin(T * 0.45)")), ("src/components/site/world/place.ts", ("export function placeAt", "export const PLACE_JS")), ("src/components/site/world/AlpineWorld.tsx", ("aw-still", "SHOW_MS")), ("src/components/site/sky/SkyClock.tsx", ("startSnow(", "document.hidden", "prefers-reduced-motion: reduce", "aria-pressed")), ("src/components/site/sky/snow.ts", ('clip("evenodd")',)), ("src/components/site/sky/view-choice.ts", ("remember", "Anexomail blue", "A of light")), ("src/components/site/world/world-engine.ts", ("FADE_S = 0.9",)), ("src/components/site/SiteNav.tsx", ("<SkyClock />",))):
     _x = open(_p, encoding="utf-8").read() if os.path.exists(_p) else ""
     for _w in _ws:
         if _w not in _x:

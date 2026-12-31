@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { SIX, dial } from "./dial";
+import { FRESH_S, LIVE_WORDS, askLiveWeather, liveNow } from "./live-weather";
 import { readNow } from "./read-now";
 import { startSnow } from "./snow";
-import { AUTO_VIEW, VIEW_ROWS, type ViewChoice, readView, saveView } from "./view-choice";
+import { AUTO_VIEW, VIEW_EVENT, VIEW_ROWS, type ViewChoice, readView, saveView } from "./view-choice";
 import "./sky-clock.css";
 
 /** The time in the way the visitor chose; "auto" keeps the way of his own device. */
@@ -27,6 +28,7 @@ export function SkyClock() {
   const [open, setOpen] = useState(false);
   const [scene, setScene] = useState(false);
   const [words, setWords] = useState<ReturnType<typeof clockWords> | null>(null);
+  const [live, setLive] = useState<ReturnType<typeof liveNow>>(null);
   const openNow = useRef(false);
   const snow = useRef<{ measure(): void; stop(): void } | null>(null);
 
@@ -72,6 +74,26 @@ export function SkyClock() {
       document.removeEventListener("visibilitychange", wake);
     };
   }, [view]);
+
+  // the live weather of the visitor's city: asked in a free moment, again every half hour, never in a hidden tab
+  const auto = view?.weather === "auto";
+  useEffect(() => {
+    if (!auto) return;
+    const show = () => setLive(liveNow());
+    const ask = () => {
+      if (!document.hidden) void askLiveWeather();
+    };
+    window.addEventListener(VIEW_EVENT, show);
+    document.addEventListener("visibilitychange", ask);
+    const first = window.setTimeout(ask, 900);
+    const id = window.setInterval(ask, FRESH_S * 1000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+      window.removeEventListener(VIEW_EVENT, show);
+      document.removeEventListener("visibilitychange", ask);
+    };
+  }, [auto]);
 
   // the snow has its own sheet over the page: the header is a frame of its own, so the sheet cannot live inside it
   useEffect(() => {
@@ -162,6 +184,7 @@ export function SkyClock() {
             <b>{time}</b>
             <p>{words?.date}</p>
             <p>{words ? [words.place, words.offset].filter(Boolean).join(", ") : ""}</p>
+            {auto && live ? <p>{`${live.city} now: ${LIVE_WORDS[live.kind]}, ${live.degrees}°C`}</p> : null}
           </div>
           {VIEW_ROWS.filter((r) => scene || !r.scene).map((r) => (
             <div className="sk-row" role="group" aria-label={r.name} key={r.key}>
@@ -189,7 +212,18 @@ export function SkyClock() {
             </div>
           ))}
           <div className="sk-foot">
-            <p>{scene ? "Now follows your own hour, city and country." : "Your own time, city and country."}</p>
+            <p>
+              {scene ? "Now follows your own hour, city and country." : "Your own time, city and country."}
+              {auto && live ? (
+                <>
+                  {" Weather data: "}
+                  <a href="https://api.met.no/" target="_blank" rel="noreferrer">
+                    MET Norway
+                  </a>
+                  {" (CC BY 4.0)."}
+                </>
+              ) : null}
+            </p>
             <button type="button" onClick={() => change({ ...AUTO_VIEW })}>
               Back to auto
             </button>

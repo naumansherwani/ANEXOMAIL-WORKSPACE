@@ -546,6 +546,7 @@ src/components/site/price/price-cards.css
 src/components/site/sky/00-FOUNDER-TECH-RULE.md
 src/components/site/sky/SkyClock.tsx
 src/components/site/sky/dial.ts
+src/components/site/sky/live-weather.ts
 src/components/site/sky/read-now.ts
 src/components/site/sky/sky-clock.css
 src/components/site/sky/snow.ts

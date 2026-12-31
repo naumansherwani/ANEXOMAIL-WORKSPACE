@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useFxTier } from "@/lib/fx";
 
+import { liveNow } from "../sky/live-weather";
 import { VIEW_EVENT, readView } from "../sky/view-choice";
 import { isNewYearDay, keepNewYearStopped, newYearStopped, whereTheYearIs } from "./new-year";
 import { placeAt, stillScript, type View } from "./place";
@@ -88,7 +89,7 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
             stops: SCENES[scene],
             still: tier === "off",
             quality: tier === "full" ? 1.5 : 1,
-            sky: readView(),
+            sky: { ...readView(), live: liveNow()?.kind },
             year: isNewYearDay(new Date()) && !newYearStopped(),
             onReady: () => setReady(true),
           });
@@ -100,7 +101,7 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
     const idle = "requestIdleCallback" in window ? window.requestIdleCallback(begin, { timeout: 1200 }) : 0;
     if (!idle) begin();
     const onRefuse = (e: Event) => world.current?.refuse((e as CustomEvent<boolean>).detail === true);
-    const onView = () => world.current?.sky(readView());
+    const onView = () => world.current?.sky({ ...readView(), live: liveNow()?.kind });
     window.addEventListener(WORLD_REFUSE, onRefuse);
     window.addEventListener(VIEW_EVENT, onView);
     return () => {

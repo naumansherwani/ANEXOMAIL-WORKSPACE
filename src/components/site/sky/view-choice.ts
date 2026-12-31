@@ -1,11 +1,11 @@
 /**
  * What a visitor chose for the look of the public pages (his 31 Dec 2026 05:20 and 05:33 words). A visitor has no account, so the choice stays in this
- * browser; with "Remember" off it lasts for this visit only. "auto" follows the hour of the visitor. A damaged value falls back to automatic.
+ * browser; with "Remember" off it lasts for this visit only. "auto" follows the hour and the live weather of the visitor. A damaged value falls back to automatic.
  */
 export type ViewChoice = {
   look: "rings" | "day" | "a" | "simple";
   light: "auto" | "morn" | "noon" | "eve" | "night";
-  weather: "auto" | "clear" | "mist" | "snow";
+  weather: "auto" | "clear" | "cloud" | "mist" | "rain" | "snow";
   train: "red" | "blue" | "none";
   time: "auto" | "12" | "24";
   snow: boolean;
@@ -18,7 +18,7 @@ type Row = { key: "look" | "light" | "weather" | "train" | "time"; name: string;
 export const VIEW_ROWS: Row[] = [
   { key: "look", name: "Clock", options: [["rings", "Six rings"], ["day", "Day line"], ["a", "A of light"], ["simple", "Simple"]] },
   { key: "light", name: "Light", scene: true, options: [["auto", "Now"], ["morn", "Morning"], ["noon", "Noon"], ["eve", "Evening"], ["night", "Night"]] },
-  { key: "weather", name: "Weather", scene: true, options: [["auto", "Auto"], ["clear", "Clear"], ["mist", "Mist"], ["snow", "Snow"]] },
+  { key: "weather", name: "Weather", scene: true, options: [["auto", "Live"], ["clear", "Clear"], ["cloud", "Clouds"], ["mist", "Mist"], ["rain", "Rain"], ["snow", "Snow"]] },
   { key: "train", name: "Train", scene: true, options: [["red", "Red"], ["blue", "Anexomail blue"], ["none", "None"]] },
   { key: "time", name: "Time", options: [["auto", "Auto"], ["12", "12 hour"], ["24", "24 hour"]] },
 ];

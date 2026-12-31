@@ -21,8 +21,9 @@ export type Stop = [
   side: "l",
   rings?: "g",
 ];
-/** What the visitor chose in the clock: "auto" follows the hour of the visitor and the round of the weather. */
-export type Sky = { light: "auto" | "morn" | "noon" | "eve" | "night"; weather: "auto" | "clear" | "mist" | "snow"; train?: "red" | "blue" | "none" };
+type Wx = "clear" | "cloud" | "mist" | "rain" | "snow";
+/** What the visitor chose in the clock: "auto" follows the hour of the visitor and the live weather of his city; without it, the round of the weather. */
+export type Sky = { light: "auto" | "morn" | "noon" | "eve" | "night"; weather: "auto" | Wx; train?: "red" | "blue" | "none"; live?: Wx };
 export type World = { sky(v: Sky): void; stop(): void; year(on: boolean): void; refuse(on: boolean): void };
 export type WorldOptions = {
   root: HTMLElement;
@@ -61,7 +62,10 @@ export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onRe
     headerBottom = () => (head ? head.getBoundingClientRect().bottom : 0);
   let sky: Sky = firstSky ?? { light: "auto", weather: "auto" },
     wf = -1,
-    sw = 0;
+    sw = 0,
+    damp = 0,
+    grey = 0,
+    kNow = -1;
   const own = () => {
     const d = new Date();
     return lightOfHour(d.getHours() + d.getMinutes() / 60);
@@ -352,12 +356,18 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     g.uniform1f(U.al, al);
     if (T0 < 0) T0 = T;
     /* the visitor may choose the weather; left alone it follows its own round */
-    const wt = sky.weather === "clear" || sky.weather === "snow" ? 0 : sky.weather === "mist" ? 1 : weatherAmount(T - T0);
+    const wx = sky.weather === "auto" ? (sky.live ?? "auto") : sky.weather;
+    const kind = wx === "mist" ? 0 : wx === "cloud" || wx === "rain" ? 1 : WK;
+    if (kNow < 0 || wf < 0.03) kNow = kind;
+    // one weather leaves before another one comes, so mist never jumps into clouds
+    const wt = wx === "clear" || wx === "snow" || kNow !== kind ? 0 : wx !== "auto" ? 1 : weatherAmount(T - T0);
     wf = shown && wf >= 0 ? wf + (wt - wf) * ease : wt;
-    sw += ((sky.weather === "snow" ? 1 : 0) - sw) * ease;
+    sw += ((wx === "snow" ? 1 : 0) - sw) * ease;
+    damp += ((wx === "rain" ? 1 : 0) - damp) * ease;
+    grey += ((wx === "rain" ? 1 : wx === "cloud" ? 0.7 : 0) - grey) * ease;
     g.uniform1f(U.F, RM ? 0 : wf);
-    g.uniform1f(U.V, sky.weather === "clear" ? 0 : 1);
-    g.uniform1f(U.K, sky.weather === "mist" ? 0 : WK);
+    g.uniform1f(U.V, wx === "auto" || wx === "snow" || sw > 0.01 || nIn > 0 ? 1 : 0);
+    g.uniform1f(U.K, kNow);
     g.uniform1f(U.N, RM ? 0 : Math.max(nIn, sw));
     g.drawArrays(g.TRIANGLES, 0, 3);
     c.clearRect(0, 0, W, H);
@@ -370,11 +380,41 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     if (A !== B) rail(T, B, Z[1], G.t, kb);
     lines(T, A, Z[0], A === B ? 1 : 1 - G.t, kn);
     if (A !== B) lines(T, B, Z[1], G.t, kb);
+    rain(T);
     ny(T, G.t < 0.5 ? A : B, Z[G.t < 0.5 ? 0 : 1], Math.abs(1 - 2 * G.t), G.t < 0.5 ? ka : kb);
+  }
+  /* ---------- rain of the live weather: the light goes grey and thin threads of rain fall in the distance, half as strong where the words stand */
+  function rain(T) {
+    if (grey < 0.02) return;
+    c.save();
+    c.fillStyle = `rgba(38,54,84,${0.26 * grey})`;
+    c.fillRect(0, 0, W, H);
+    if (RM || damp < 0.02) return void c.restore();
+    const n = Math.round(cl((W * H) / 9000, 50, 170)),
+      po = W < H * 0.95;
+    c.lineCap = "round";
+    for (let i = 0; i < n; i++) {
+      const a = Math.sin(i * 127.1 + 3.7) * 43758.5,
+        b = Math.sin(i * 311.7 + 1.3) * 24634.6,
+        u = a - Math.floor(a),
+        v = b - Math.floor(b),
+        near = 0.55 + v * 0.75,
+        y = ((u + T * near * 0.95) % 1.15) * H - H * 0.08,
+        x = v * W * 1.1 - y * 0.07,
+        l = H * 0.028 * near,
+        word = po ? (y > H * 0.4 ? 0.2 : 1) : x < W * 0.46 ? 0.45 : 1;
+      c.strokeStyle = `rgba(214,230,250,${(0.34 * near * word * damp).toFixed(3)})`;
+      c.lineWidth = 0.7 * near;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x - l * 0.07, y + l);
+      c.stroke();
+    }
+    c.restore();
   }
   /* ---------- now and then a falling star, only in the night sky and only on the side without words */
   function fall(T, s, a, key) {
-    if (RM || s[1] !== "W" || !/night/.test(key) || a < 0.5) return;
+    if (RM || s[1] !== "W" || !/night/.test(key) || a < 0.5 || damp > 0.05 || (wf > 0.5 && kNow === 1)) return;
     const R = 27,
       k = Math.floor((T - T0) / R),
       t = ((T - T0) % R) - 9;

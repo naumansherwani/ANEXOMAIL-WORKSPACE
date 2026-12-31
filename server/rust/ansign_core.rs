@@ -124,8 +124,8 @@ pub const SIGNED_EXACT_K2P: &[&str] = &["/rpc/booking.public.book", "/rpc/bookin
 /// K11.3.D (28 Dec 2026): the last awam doors that left the old Bun server (platx: system health, proof pack, storage, incidents, delivery, logs, reports, speed;
 /// the account-integrity owner doors; the device appeal). Session doors, the four proofs. Equal to K3_VERIFIED in src/lib/answer-verify.ts (a test keeps them equal).
 pub const SIGNED_EXACT_K3: &[&str] = &["/rpc/admin.health", "/rpc/admin.heal", "/rpc/admin.storage", "/rpc/admin.incidents", "/rpc/admin.monitoring", "/rpc/admin.logs", "/rpc/admin.reports", "/rpc/admin.generateReport", "/rpc/admin.diagnostics", "/rpc/admin.runDiagnostics", "/rpc/perf.dashboard", "/rpc/perf.budgets", "/rpc/perf.prefetch", "/rpc/perf.search", "/rpc/perf.devices", "/rpc/perf.regressions", "/rpc/account.integrity.state", "/rpc/account.integrity.queue", "/rpc/account.integrity.evaluate", "/rpc/account.integrity.warn", "/rpc/account.integrity.block", "/rpc/account.integrity.release", "/rpc/account.integrity.export", "/rpc/account.integrity.identity", "/rpc/account.integrity.identity.decide", "/rpc/account.integrity.identity.hold", "/rpc/account.integrity.identity.gate", "/rpc/account.integrity.identity.evasion", "/rpc/account.integrity.identity.domain", "/rpc/appeal.device.open", "/rpc/consent.inbox", "/rpc/consent.issue", "/rpc/consent.decide", "/rpc/consent.revoke", "/rpc/consent.receipts"];
-/// K11.3.D: the page fault reports (faultx). Public, both signatures over the browser nonce. Equal to K3P_VERIFIED in src/lib/answer-verify.ts.
-pub const SIGNED_EXACT_K3P: &[&str] = &["/rpc/fault.report", "/rpc/fault.trigger", "/rpc/billing.checkoutStatus"];
+/// K11.3.D: the page fault reports (faultx); 31 Dec 2026: the live weather of the public pages (skyx). Public, both signatures over the browser nonce. Equal to K3P_VERIFIED in src/lib/answer-verify.ts.
+pub const SIGNED_EXACT_K3P: &[&str] = &["/rpc/fault.report", "/rpc/fault.trigger", "/rpc/billing.checkoutStatus", "/rpc/sky.weather"];
 pub fn is_signed_path(path: &str) -> bool {
     SIGNED_EXACT_K3.contains(&path) || SIGNED_EXACT_K3P.contains(&path) || SIGNED_EXACT_K2.contains(&path) || SIGNED_EXACT_K2P.contains(&path) || SIGNED_EXACT_MOVEIN.contains(&path) || SIGNED_EXACT_PRICE.contains(&path) || SIGNED_EXACT.contains(&path) || SIGNED_EXACT_S2.contains(&path) || SIGNED_EXACT_S4.contains(&path) || SIGNED_EXACT_AFTER.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).chain(SIGNED_AREAS_B.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
 }
@@ -388,7 +388,7 @@ mod tests {
         // K11.3.D: every K3 door is signed exactly, a look-alike is not
         for p in SIGNED_EXACT_K3.iter().chain(SIGNED_EXACT_K3P.iter()) { assert!(is_signed_path(p), "{p}"); }
         assert!(!is_signed_path("/rpc/admin.healthx") && !is_signed_path("/rpc/fault.reportx") && !is_signed_path("/rpc/perf.runQueryx"));
-        assert_eq!((SIGNED_EXACT_K3.len(), SIGNED_EXACT_K3P.len()), (35, 3));
+        assert_eq!((SIGNED_EXACT_K3.len(), SIGNED_EXACT_K3P.len()), (35, 4));
         assert!(is_signed_path("/rpc/movein.deal") && is_signed_path("/rpc/movein.answers.set") && is_signed_path("/rpc/movein.plan.reply"), "M3: the customer's Move-In doors are signed");
         assert!(is_signed_path("/rpc/movein.receipts") && is_signed_path("/rpc/movein.receipt") && !is_signed_path("/rpc/movein.receipt.x"), "M4: the receipt doors are signed, exact names only");
         assert!(is_signed_path("/rpc/billing.receipts") && is_signed_path("/rpc/billing.receipt") && !is_signed_path("/rpc/billing.receiptx") && is_signed_path("/rpc/billing.state") && !is_signed_path("/rpc/billing.statex"), "payment receipts: signed, exact names only (billing.state joined in K11.2)");

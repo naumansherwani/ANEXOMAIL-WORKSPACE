@@ -1,11 +1,14 @@
 // @ts-nocheck
-/** Snow lies on the edges of the page. The cursor (or a finger) knocks it off: round balls of snow fall down, land on the next edge or break into powder. Then it slowly snows full again. */
-type Ledge = { el: Element; max: number; h: Float32Array; x: number; y: number; w: number; r: number };
-type Ball = { x: number; y: number; vx: number; vy: number; r: number; a: number; s: number; life: number };
+/** Snow lies on the edges of the page. The cursor (or a finger) knocks it off: round balls of snow fall down, land on the next edge or break into powder. The bare edge shines wet
+ * with a soft curved rim, and fifteen seconds after the last touch light flakes come down on it until it is full again (his 31 Dec 2026 05:45 word). */
+export const REST_MS = 15000;
+type Ledge = { el: Element; max: number; wet: Float32Array; at: number; h: Float32Array; x: number; y: number; w: number; r: number };
+type Ball = { x: number; y: number; vx: number; vy: number; r: number; a: number; s: number; life: number; from?: Ledge };
 export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], still = false, top: () => number = () => 0, covered: () => boolean = () => false) {
   const c = cv.getContext("2d")!;
   let W = 0, H = 0, raf = 0, last = 0, px = -1, py = -1, pvx = 0;
-  const N = 96, L: Ledge[] = list.map(([el, max]) => ({ el, max, h: new Float32Array(N), x: 0, y: 0, w: 0, r: 0 })), B: Ball[] = [], P: Ball[] = [];
+  const N = 96, L: Ledge[] = list.map(([el, max]) => ({ el, max, wet: new Float32Array(N), at: -REST_MS, h: new Float32Array(N), x: 0, y: 0, w: 0, r: 0 })), B: Ball[] = [], P: Ball[] = [], F: Ball[] = [];
+  let nap = 0;
   const full = (l: Ledge, i: number) => {
     const t = i / (N - 1), e = Math.min(1, (Math.min(t, 1 - t) * l.w) / (l.r * 0.9 + 6)), n = Math.sin(t * 9.1 + l.max) * 0.16 + Math.sin(t * 23 + 2) * 0.09 + Math.sin(t * 51) * 0.05;
     return l.max * Math.sqrt(Math.max(0, e * (2 - e))) * (0.78 + n);
@@ -18,17 +21,20 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
     for (const l of L) {
       if (x < l.x - R || x > l.x + l.w + R || y < l.y - l.max - 16 || y > l.y + 13) continue;
       let vol = 0, mx = 0;
+      const wide = R * 1.45; // a wide soft bell, so no step is left where the cursor passed
       for (let i = 0; i < N; i++) {
         const X = l.x + (i / (N - 1)) * l.w, d = Math.abs(X - x);
-        if (d > R) continue;
-        const t = l.h[i]! * (1 - (d / R) ** 2) * 0.92;
+        if (d > wide) continue;
+        const s = Math.cos((d / wide) * 1.5708) ** 2, t = l.h[i]! * s * 0.94;
+        l.wet[i] = Math.max(l.wet[i]!, s);
         vol += (t * l.w) / N; mx += X * t; l.h[i]! -= t;
       }
+      if (vol > 1) l.at = performance.now();
       if (vol < 14) continue;
       const cx = mx / ((vol * N) / l.w);
       for (let k = 0; vol > 10 && k < 7; k++) {
         const r = Math.min(6.4, 2.6 + Math.random() * 3.6), v = Math.PI * r * r * 0.62; vol -= v;
-        B.push({ x: cx + (Math.random() - 0.5) * R * 1.3, y: l.y - 4 - Math.random() * 5, vx: vx * (0.18 + Math.random() * 0.2) + (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 90, r, a: Math.random() * 6, s: (Math.random() - 0.5) * 9, life: 1 });
+        B.push({ x: cx + (Math.random() - 0.5) * R * 1.3, y: l.y - 4 - Math.random() * 5, vx: vx * (0.18 + Math.random() * 0.2) + (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 90, r, a: Math.random() * 6, s: (Math.random() - 0.5) * 9, life: 1, from: l });
       }
       puff(cx, l.y - 3, 8, vx);
     }
@@ -49,7 +55,16 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
       c.closePath(); c.fill();
       c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 0.8; c.beginPath();
       for (let i = 1; i < N - 1; i++) { const X = l.x + (i / (N - 1)) * l.w, Y = l.y + edge(l, i) - l.h[i]!; if (l.h[i]! > 0.8) c.lineTo(X, Y); else c.moveTo(X, Y); }
-      c.stroke(); c.restore();
+      c.stroke();
+      /* the bare edge is wet glass: a cool film with one bright line, strongest where the snow is gone, fading as it dries */
+      for (let i = 1; i < N; i++) {
+        const a = l.wet[i]! * (1 - Math.min(1, l.h[i]! / (l.max * 0.6)));
+        if (a < 0.02) continue;
+        const X0 = l.x + ((i - 1) / (N - 1)) * l.w, X1 = l.x + (i / (N - 1)) * l.w, Y0 = l.y + edge(l, i - 1), Y1 = l.y + edge(l, i);
+        c.lineCap = "butt"; c.lineWidth = 2.6; c.strokeStyle = `rgba(150,196,245,${(a * 0.42).toFixed(3)})`; c.beginPath(); c.moveTo(X0, Y0 + 1.2); c.lineTo(X1, Y1 + 1.2); c.stroke();
+        c.lineWidth = 0.9; c.strokeStyle = `rgba(255,255,255,${(a * (0.62 + 0.3 * Math.sin(i * 0.5))).toFixed(3)})`; c.beginPath(); c.moveTo(X0, Y0 + 0.4); c.lineTo(X1, Y1 + 0.4); c.stroke();
+      }
+      c.restore();
     }
     /* falling snow passes behind the clock: its digits are never covered */
     c.save(); c.beginPath(); c.rect(0, 0, W, H); for (const l of L) if (l.y < line) { const b = l.el.getBoundingClientRect(); c.rect(b.left, b.top + 1, b.width, b.height); } c.clip("evenodd");
@@ -62,16 +77,38 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
     }
     c.fillStyle = "#f4f9ff";
     for (const p of P) { c.globalAlpha = Math.max(0, p.life) * 0.85; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.3); c.fill(); }
+    c.globalAlpha = 0.92; for (const f of F) { c.beginPath(); c.arc(f.x, f.y, f.r, 0, 6.3); c.fill(); }
     c.globalAlpha = 1; c.restore();
   };
   const loop = (t: number) => {
     const dt = Math.min(0.04, (t - last) / 1000 || 0.016); last = t; let grow = false;
-    for (const l of L) for (let i = 0; i < N; i++) { const f = full(l, i), a = l.h[Math.max(0, i - 1)]!, b = l.h[Math.min(N - 1, i + 1)]!; if (l.h[i]! < f) { l.h[i] = Math.min(f, l.h[i]! + dt * l.max * 0.055); grow = true; } l.h[i]! += ((a + b) / 2 - l.h[i]!) * 0.02; }
+    let rest = 0;
+    for (const l of L) {
+      const due = l.at + REST_MS - t, snowing = due <= 0;
+      let low = 0, damp = false;
+      for (let i = 0; i < N; i++) {
+        const f = full(l, i), a = l.h[Math.max(0, i - 1)]!, b = l.h[Math.min(N - 1, i + 1)]!, gap = f - l.h[i]!;
+        if (gap > 0.05 && snowing) l.h[i] = Math.min(f, l.h[i]! + dt * l.max * 0.11);
+        if (gap > 0.05) low += gap;
+        if (snowing || Math.abs(a + b - 2 * l.h[i]!) > 0.05) l.h[i]! += ((a + b) / 2 - l.h[i]!) * 0.02;
+        if (l.wet[i]! > 0) { l.wet[i] = Math.max(0, l.wet[i]! - dt * (snowing ? 0.35 : 0.055)); damp = true; }
+      }
+      if (damp) grow = true;
+      if (low < 0.5) continue;
+      if (!snowing) { rest = rest ? Math.min(rest, due) : due; continue; }
+      grow = true;
+      /* the flakes come down only where snow is missing */
+      if (F.length < 40 && Math.random() < dt * 16 && l.y > -20 && l.y < H) {
+        const i = Math.floor(Math.random() * N);
+        if (full(l, i) - l.h[i]! > l.max * 0.12) F.push({ x: l.x + (i / (N - 1)) * l.w, y: Math.max(-4, l.y - 46 - Math.random() * 40), vx: (Math.random() - 0.5) * 9, vy: 26 + Math.random() * 16, r: 0.8 + Math.random() * 1.1, a: Math.random() * 6, s: l.y, life: 1 });
+      }
+    }
+    for (let i = F.length - 1; i >= 0; i--) { const f = F[i]!; f.a += dt * 2.4; f.x += (f.vx + Math.sin(f.a) * 8) * dt; f.y += f.vy * dt; if (f.y > f.s - 2) F.splice(i, 1); }
     for (let i = B.length - 1; i >= 0; i--) {
       const b = B[i]!, y0 = b.y; b.vy += 620 * dt; b.vx *= 0.995; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.s * dt;
       if (Math.random() < 0.12) P.push({ x: b.x, y: b.y, vx: b.vx * 0.2, vy: b.vy * 0.25, r: 0.7, a: 0, s: 0, life: 0.6 });
       let end = b.y > H + 20;
-      if (!end && b.vy > 0) for (const l of L) if (b.x > l.x && b.x < l.x + l.w && y0 + b.r <= l.y && b.y + b.r > l.y) {
+      if (!end && b.vy > 0) for (const l of L) if (l !== b.from && b.x > l.x && b.x < l.x + l.w && y0 + b.r <= l.y && b.y + b.r > l.y) {
         const k = ((b.x - l.x) / l.w) * (N - 1), q = (b.r / l.w) * N * 1.6;
         for (let j = 0; j < N; j++) l.h[j]! = Math.min(l.max * (l.y < top() ? 1.05 : 1.4), l.h[j]! + b.r * 0.55 * Math.exp(-(((j - k) / q) ** 2)));
         puff(b.x, l.y - 3, 7); end = true; break;
@@ -79,7 +116,9 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
       if (end) B.splice(i, 1);
     }
     for (let i = P.length - 1; i >= 0; i--) { const p = P[i]!; p.vy += 190 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 1.3; if (p.life <= 0) P.splice(i, 1); }
-    draw(); raf = B.length || P.length || grow ? requestAnimationFrame(loop) : 0;
+    draw(); raf = B.length || P.length || F.length || grow ? requestAnimationFrame(loop) : 0;
+    /* nothing moves until the snow is due again: the page sleeps, one timer wakes it */
+    clearTimeout(nap); if (!raf && rest) nap = window.setTimeout(wake, rest + 30);
   };
   const wake = () => { if (!raf && !still) { last = performance.now(); raf = requestAnimationFrame(loop); } };
   const move = (e: PointerEvent) => { if (px >= 0) pvx = (e.clientX - px) * 22; if (px < 0 || Math.hypot(e.clientX - px, e.clientY - py) > 2) { knock(e.clientX, e.clientY, Math.max(-420, Math.min(420, pvx)), 15); px = e.clientX; py = e.clientY; wake(); } };
@@ -87,5 +126,5 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
   size(); for (const l of L) for (let i = 0; i < N; i++) l.h[i] = full(l, i); draw();
   if (!still) { addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", move, { passive: true }); }
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onSize);
-  return { measure: onScroll, stop() { cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); removeEventListener("scroll", onScroll); removeEventListener("resize", onSize); } };
+  return { measure: onScroll, stop() { cancelAnimationFrame(raf); clearTimeout(nap); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); removeEventListener("scroll", onScroll); removeEventListener("resize", onSize); } };
 }

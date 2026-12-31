@@ -565,6 +565,7 @@ db592dd76e748d0c1f47a0e4bb3c3aa957b33fb6afd0f638b04e3a88192b35e9  awam/src/compo
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/site/sky/00-FOUNDER-TECH-RULE.md
 95e58733e266e8172b01fd9450a2efd493da1ab4a40a867839803042f5f51201  awam/src/components/site/sky/SkyClock.tsx
 8ff84c0cab40e87c8ff40e9b8f7148f99e3c8eb763cd310967e5693f87a2e83a  awam/src/components/site/sky/dial.ts
+66d9783b31bdc49a90b5abc4b0b3832d2aeca8ff30ab2ec747140a125707392f  awam/src/components/site/sky/live-weather.ts
 6d953f5034e0ff20e33deb77b0e295b1a2d0d419a83cefb67e854e3eadfb679b  awam/src/components/site/sky/read-now.ts
 938c9a2090d9292ba00a2538442e8b989058ca260d049e6f7937b0bd5fc18f9a  awam/src/components/site/sky/sky-clock.css
 6f534d3df9e5138c519540ba010f5aa316dba049641f1ff4ba8e87e26a2d7249  awam/src/components/site/sky/snow.ts

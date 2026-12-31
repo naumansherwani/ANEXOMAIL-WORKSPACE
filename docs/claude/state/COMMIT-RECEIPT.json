@@ -1,25 +1,33 @@
 {
- "plan": "His 05:00 to 05:33 words: mountain tops in view, a real train, a clock at the top right in the package colours with snow and view settings, a soft change of light, compact price cards. Approved demo first, then the same look in the site code. No SQL: a visitor has no account, the choice stays in his browser.",
+ "plan": "His 05:45 and 05:48 words: the clock knows the visitor's city by itself and the valley shows the live weather of that city; the snow melts softly under the cursor and comes back fifteen seconds later. The engine asks an open public weather service, never the visitor's browser. No SQL.",
  "checklist": [
   "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md"
  ],
  "web_search": {
   "pages": [
-   "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API",
-   "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"
+   "https://docs.api.met.no/doc/TermsOfService",
+   "https://docs.api.met.no/doc/ForecastJSON",
+   "https://api.met.no/doc/locationforecast/HowTO",
+   "https://open-meteo.com/en/terms",
+   "https://dev.maxmind.com/geoip/geolite2-free-geolocation-data"
   ],
-  "applied": "the clock stops its timer in a hidden tab and wakes with the page; with reduced motion the snow lies still and the light changes at once"
+  "applied": "a named caller, answers kept until Expires, If-Modified-Since, at most four decimals, the credit line on the panel; Open-Meteo refused because its free service forbids commercial sites, GeoLite2 left out because it needs an account"
  },
  "technology": [
   {
-   "name": "Page Visibility: the clock sleeps in a hidden tab",
-   "file": "src/components/site/sky/SkyClock.tsx",
-   "code": "visibilitychange"
+   "name": "Rust engine cache with one question for a city",
+   "file": "server/rust/skyx_glue.rs",
+   "code": "if-modified-since"
   },
   {
-   "name": "WebGL cross fade of two lights",
-   "file": "src/components/site/world/world-engine.ts",
-   "code": "FADE_S = 0.9"
+   "name": "Public door signed Ed25519 AND ML-DSA-65",
+   "file": "server/rust/ansign_core.rs",
+   "code": "/rpc/sky.weather"
+  },
+  {
+   "name": "Snow that sleeps and returns",
+   "file": "src/components/site/sky/snow.ts",
+   "code": "REST_MS = 15000"
   }
  ],
  "demo": {
@@ -27,37 +35,32 @@
  },
  "attacks": [
   {
-   "tried": "a broken and a hostile stored choice (cut JSON, a tag as light, a number as train)",
-   "result": "the automatic view, no error; a test holds it"
+   "tried": "foreign places, coordinates, numbers and a made-up time zone sent to sky.weather",
+   "result": "place_unknown, the engine asks nobody; a test holds it"
   },
   {
-   "tried": "sixty fast strokes of the cursor over the clock, then a minute of new snow",
-   "result": "the digits stayed readable the whole time, falling snow passes behind the clock"
+   "tried": "hostile and impossible weather answers: a tag as kind, 900 degrees, an old and a future time, a stranger's forecast without rows",
+   "result": "no weather, the old round goes on; tests in the engine and in the browser hold it"
   },
   {
-   "tried": "every light, train and clock pressed at seven screen sizes, with reduced motion and with Remember off",
-   "result": "found a missing train colour that stopped the picture, repaired; no sideways scroll; Remember off removes the stored choice"
+   "tried": "sixty questions from one network, and snow thrown again and again on the same edge",
+   "result": "twenty pass in a minute, the rest are refused; found that thrown snow landed back on its own edge, repaired"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "07e0b40e8335639e6f444e790f684927a125e3b7c6dc3cd3df3fbe003e503a45",
-  "src/components/site/SiteNav.tsx": "cfd1945b5894f8a888292987010e86af1edcef47081a25349bdad7afacfc12d2",
-  "src/components/site/price/plan-scene.ts": "f2303bf869c6f05494b024af12c1b875fd3cce163b9d538627ad29ff29b66a77",
-  "src/components/site/price/price-cards.css": "902c497479d70304acd73351ef5f5fec7f86d1648539543a2b2a2917af8b7ff0",
-  "src/components/site/sky/SkyClock.tsx": "95e58733e266e8172b01fd9450a2efd493da1ab4a40a867839803042f5f51201",
-  "src/components/site/sky/dial.ts": "8ff84c0cab40e87c8ff40e9b8f7148f99e3c8eb763cd310967e5693f87a2e83a",
-  "src/components/site/sky/read-now.ts": "6d953f5034e0ff20e33deb77b0e295b1a2d0d419a83cefb67e854e3eadfb679b",
-  "src/components/site/sky/sky-clock.css": "938c9a2090d9292ba00a2538442e8b989058ca260d049e6f7937b0bd5fc18f9a",
-  "src/components/site/sky/snow.ts": "6f534d3df9e5138c519540ba010f5aa316dba049641f1ff4ba8e87e26a2d7249",
-  "src/components/site/sky/view-choice.ts": "5726a39323ed8e7eaf0fa8abc814a60cad7415951eaef62d7a87f7cb91ff437a",
-  "src/components/site/world/AlpineWorld.tsx": "ad8366b9e31df0843a1d4f787bb2c6700393a6e0eabbf31e9bbca4ca939762c1",
-  "src/components/site/world/place.ts": "97dc84acfc2262ee32d170a5766c2e285ed17aa339b8c7473b251332b410d3ec",
-  "src/components/site/world/world-engine.ts": "814e98e3dad616865a78b7f53373d56cf7e3630e96106a9ca3112b2b4ce1e318",
-  "src/components/site/world/world-pictures.ts": "0b469361e64f80b1154a0982d790b93d09a94834f94112206e496768b34a36a4",
-  "src/components/site/world/world.css": "253b7e446b1002c2210c06acda2bf081b49a01ffdaa6e66cbd0d661058b211da",
-  "src/lib/landing-world.test.ts": "0930550eb21ac3d3ec56d97adb32a741edea28adceec127befba29a331a62181",
-  "src/lib/max-settings-look.test.ts": "5e41b04c6edf81f8138c5595cfbbfcfd000f173321fa02cb3c00b57eba92890d",
-  "src/routes/index.tsx": "efaa663ed746bfacaaaad8576dab63737e8b9a5f4ba97ad0e55651160a8380ad",
-  "src/routes/plans.tsx": "e36e0ad75a8842ca1d74a4acd83e7879ca1a6a3d0efd6d977ec44d893cac0f85"
+  "docs/cursor-work/server/rules-gate.py": "67b7e884a005da6baf26f36ff6a308057b29c3d472e1f95458f5f272fdeb79d9",
+  "docs/cursor-work/server/rust-engine-install.sh": "43cce10341913e206d93f37c979e98581b6a11ddca43279f4b51e04c377782ff",
+  "server/rust/ansign_core.rs": "4e0d7a3929cfbc09092ad9aeeefcf13872c38d029d9df11f340df56dbd134d42",
+  "server/rust/skyx_core.rs": "3f1b8321536eda49fb83717a6aba8ffcbf03340a638a6c9b784f29a011c9d234",
+  "server/rust/skyx_glue.rs": "e6af1c83654f2ea15b4d427feaee5ecb024c2e609a3c8753ab9c73d28d00a354",
+  "src/components/site/sky/SkyClock.tsx": "f0c3e41a751b662ca543bda56c9987bd2f4b74a1f624d8286f436f16a418a46e",
+  "src/components/site/sky/live-weather.ts": "66d9783b31bdc49a90b5abc4b0b3832d2aeca8ff30ab2ec747140a125707392f",
+  "src/components/site/sky/snow.ts": "d868a810df267dd6c58f96280533b5502fef72a3370b467abbde90cab61da6e5",
+  "src/components/site/sky/view-choice.ts": "d8bab5383f08c59ef79d98b4b2df6a4afd7071214c3bc260345e49d7fae72994",
+  "src/components/site/world/AlpineWorld.tsx": "13eee39dc7513ccd9c3c9965ca3d7cd4c91ab53c3c7d8f8e1b4948d15a4c9bca",
+  "src/components/site/world/world-engine.ts": "c6abc5f14f8b598394e77b84fb7f2430abb1881e9770f951beb1ae50b3e1bf86",
+  "src/lib/answer-verify.ts": "93742a69df1166a7e82d9f3eef8f3eee5a99e0a141c2284922321ad30113cc53",
+  "src/lib/k3-verified.test.ts": "72ce7855a139f13975a271d078388b1b4ea798758ef455c8e19ba33302f1d7ff",
+  "src/lib/landing-world.test.ts": "fcf0db5655976825521a10d141a60dfa9aae19bf8c215c84a516c4f27b547dc0"
  }
 }

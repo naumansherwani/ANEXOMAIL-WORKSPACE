@@ -1,7 +1,7 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 664,
+  "CONVERTED": 665,
   "NOT A DOOR": 460,
   "OWN SIDE": 77,
   "PART": 5,
@@ -2765,6 +2765,11 @@
   },
   {
    "gold": "lovable-gold/awam/src/components/site/sky/dial.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/sky/live-weather.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },

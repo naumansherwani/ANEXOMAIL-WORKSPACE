@@ -1,3 +1,6 @@
+import { LIVE_WORDS, cleanLive } from "../components/site/sky/live-weather";
+import { REST_MS, startSnow } from "../components/site/sky/snow";
+import { PLACES } from "./places";
 import { AUTO_VIEW, VIEW_ROWS, cleanView } from "../components/site/sky/view-choice";
 import { clockWords } from "../components/site/sky/SkyClock";
 /** The approved landing look on the real site (his 31 Dec 2026 03:25 word): his words, the price cards with only live lines, the New Year, the signed line. */
@@ -175,5 +178,69 @@ describe("the clock and the view a visitor chooses (approved by his 31 Dec 2026 
     expect(c).toContain("if (!document.hidden) tick()");
     expect(read("components/site/sky/snow.ts")).toContain('clip("evenodd")');
     expect(read("components/site/world/world-engine.ts")).toContain("FADE_S = 0.9");
+  });
+});
+
+describe("live weather and the melting snow (his 31 Dec 2026 05:45 word)", () => {
+  test("only a whole, fresh and possible answer becomes weather", () => {
+    const now = 1_800_000_000;
+    const ok = { kind: "rain", degrees: 14, at: now - 60 };
+    expect(cleanLive(ok, "Asia/Karachi", "Karachi", now)).toEqual({ ...ok, zone: "Asia/Karachi", city: "Karachi" } as never);
+    for (const v of [null, 5, "rain", { ...ok, kind: null }, { ...ok, kind: "constructor" }, { ...ok, kind: "<b>" }, { ...ok, degrees: "14" }, { ...ok, degrees: 900 }, { ...ok, degrees: 1.5 }, { ...ok, at: now - 5 * 3600 }, { ...ok, at: now + 9999 }, { ...ok, at: NaN }])
+      expect(cleanLive(v, "Asia/Karachi", "Karachi", now)).toBeNull();
+    expect(Object.keys(LIVE_WORDS).sort()).toEqual(VIEW_ROWS.find((r) => r.key === "weather")!.options.map((o) => o[0]).filter((o) => o !== "auto").sort());
+  });
+  test("the engine knows exactly the places of the site, one for each time zone", () => {
+    const seen = new Set<string>();
+    const want = PLACES.filter((p) => !seen.has(p.iana) && seen.add(p.iana)).map((p) => [p.iana, p.lat, p.lon]);
+    const rust = read("../server/rust/skyx_core.rs").matchAll(/^ {4}\("([^"]+)", (-?[\d.]+), (-?[\d.]+)\),$/gm);
+    expect([...rust].map((m) => [m[1], Number(m[2]), Number(m[3])])).toEqual(want as never);
+  });
+  test("the browser never asks the weather service itself and sends only its time zone", () => {
+    const c = read("components/site/sky/live-weather.ts");
+    expect(c).toContain('rpc("sky.weather", { zone: place.iana })');
+    expect(c).not.toMatch(/fetch\(|geolocation|https?:/);
+    expect(read("components/site/sky/SkyClock.tsx")).toContain("CC BY 4.0");
+  });
+  test("the snow waits fifteen seconds after the last touch, then comes back, and the page sleeps in between", () => {
+    const g = globalThis as Record<string, unknown>;
+    const keep = Object.fromEntries(["addEventListener", "removeEventListener", "requestAnimationFrame", "cancelAnimationFrame", "innerWidth", "innerHeight", "window", "devicePixelRatio"].map((k) => [k, g[k]]));
+    const realNow = performance.now.bind(performance);
+    let clock = 0;
+    let frame: ((t: number) => void) | null = null;
+    let timer: [() => void, number] | null = null;
+    const on: Record<string, (e: unknown) => void> = {};
+    const low: number[] = [];
+    let path: number[] = [];
+    const pen = new Proxy({}, { get: (_, k) => (k === "lineTo" ? (_x: number, y: number) => path.push(y) : k === "beginPath" ? () => (path = []) : k === "fill" ? () => { if (path.length === 192) low.push(100 - Math.min(...path.slice(44, 52))); } : () => ({ addColorStop() {} })), set: () => true });
+    Object.assign(g, {
+      innerWidth: 800, innerHeight: 600, devicePixelRatio: 1,
+      window: { setTimeout: (f: () => void, ms: number) => ((timer = [f, ms]), 1) },
+      addEventListener: (n: string, f: (e: unknown) => void) => (on[n] = f), removeEventListener() {},
+      requestAnimationFrame: (f: (t: number) => void) => ((frame = f), 1), cancelAnimationFrame() {},
+    });
+    performance.now = () => clock;
+    try {
+      const el = { getBoundingClientRect: () => ({ left: 100, top: 100, width: 300, height: 44 }) } as unknown as Element;
+      const s = startSnow({ getContext: () => pen } as unknown as HTMLCanvasElement, [[el, 7]]);
+      const run = (ms: number) => { const end = clock + ms; while (frame && clock < end) { const f = frame; frame = null; clock += 16; f(clock); } };
+      const before = low.at(-1)!;
+      for (let x = 230; x <= 270; x += 5) on.pointermove!({ clientX: x, clientY: 98 });
+      run(1500);
+      const bare = low.at(-1)!;
+      expect(bare).toBeLessThan(before * 0.5);
+      run(12000);
+      expect(low.at(-1)!).toBeLessThan(before * 0.6);
+      run(9000);
+      if (timer) { clock = Math.max(clock, REST_MS + 60); (timer as [() => void, number])[0](); }
+      run(20000);
+      expect(low.at(-1)!).toBeGreaterThan(before * 0.9);
+      run(20000);
+      expect(frame).toBeNull();
+      s.stop();
+    } finally {
+      performance.now = realNow;
+      Object.assign(g, keep);
+    }
   });
 });
