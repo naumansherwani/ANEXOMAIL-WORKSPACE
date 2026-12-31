@@ -1,8 +1,8 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 675,
-  "NOT A DOOR": 466,
+  "CONVERTED": 679,
+  "NOT A DOOR": 467,
   "OWN SIDE": 77,
   "PART": 5,
   "RETIRED": 4
@@ -2684,6 +2684,16 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/components/site/PaidStartJoin.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/PaidStartNote.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/components/site/PlanCheckoutButton.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
@@ -5099,6 +5109,16 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/lib/signup-flow.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/signup-flow.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/lib/signx.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
@@ -5970,6 +5990,11 @@
   },
   {
    "gold": "lovable-gold/awam/src/routes/claim.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/routes/create-workspace.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },

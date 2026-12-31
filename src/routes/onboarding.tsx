@@ -12,6 +12,7 @@ import { rpc } from "@/lib/rpc";
 import { ApiError } from "@/lib/api";
 import { CountryPicker } from "@/components/auth/CountryPicker";
 import { countryList, filterBlocked, LOCAL_BLOCKED } from "@/lib/countries";
+import { forgetDetails, takeDetails } from "@/lib/signup-flow";
 import { setCountry } from "@/lib/signx";
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
@@ -56,6 +57,12 @@ function OnboardingPage() {
   const [country, setCountryIso] = useState("");
   const countries = filterBlocked(countryList("en"), LOCAL_BLOCKED);
   const autoKind = useRef(false);
+  // AW-SIGNUP-FLOW: the company he wrote before the payment stands in the box already
+  useEffect(() => {
+    const d = takeDetails();
+    if (d.company) setOrg((o) => o || d.company || "");
+    if (d.country) setCountryIso((c) => c || d.country || "");
+  }, []);
 
   useEffect(() => {
     if (status !== "signed-in" || !session) return;
@@ -121,6 +128,7 @@ function OnboardingPage() {
       }
       await rpc("workspace.organisations", { name: org, domain: orgDomain });
       await completeOnboarding();
+      forgetDetails();
       await refresh();
       window.sessionStorage.removeItem("anexo.pending.workspace_kind");
       window.location.replace("/dashboard");

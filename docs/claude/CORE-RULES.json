@@ -212,6 +212,14 @@
     "RULE BOOK",
     "WORK RECEIPT"
    ]
+  },
+  {
+   "id": "C28",
+   "rule": "Each whole piece of work is sent to him at once, in the middle of the work: commit, plain words and its one install line; before it an audit and an attack",
+   "gates": [
+    "SEND AT ONCE",
+    "WORK RECEIPT"
+   ]
   }
  ],
  "his_words_31dec_0657": "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD KERO GATES KO HARD KERO"

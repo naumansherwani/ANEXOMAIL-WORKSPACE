@@ -28197,6 +28197,41 @@
    "must": "function public.signup_sweep295",
    "status": "ok",
    "why": "AW-SIGNUP-FLOW, his 31 Dec 2026 06:57 flow: a visitor who never paid is forgotten after thirty days"
+  },
+  {
+   "id": "BL-AWAM-SUF-5",
+   "file": "server/rust/startx_glue.rs",
+   "must": "\"signup.checkout\"",
+   "status": "ok",
+   "why": "AW-SIGNUP-FLOW, his 31 Dec 2026 06:57 flow: the payment page opens for one visitor, one at a time"
+  },
+  {
+   "id": "BL-AWAM-SUF-6",
+   "file": "src/routes/create-workspace.tsx",
+   "must": "to=\"/signup\"",
+   "status": "ok",
+   "why": "AW-SIGNUP-FLOW, his 31 Dec 2026 06:57 flow: the page Create your workspace leads on to the sign up"
+  },
+  {
+   "id": "BL-AWAM-SUF-7",
+   "file": "src/components/site/PaidStartJoin.tsx",
+   "must": "joinPaidStart()",
+   "status": "ok",
+   "why": "AW-SIGNUP-FLOW, his 31 Dec 2026 06:57 flow: the paid plan is switched on after any sign-in"
+  },
+  {
+   "id": "BL-AWAM-SUF-8",
+   "file": "src/routes/checkout.done.tsx",
+   "must": "visitor ? \"/signup\"",
+   "status": "ok",
+   "why": "AW-SIGNUP-FLOW, his 31 Dec 2026 06:57 flow: a visitor who paid is sent to the sign up"
+  },
+  {
+   "id": "BL-AWAM-SUF-9",
+   "file": "server/rust/startx_glue.rs",
+   "must": "signup_welcome_due295",
+   "status": "ok",
+   "why": "AW-SIGNUP-FLOW, his 31 Dec 2026 06:57 flow: the welcome waits for hello@"
   }
  ]
 }

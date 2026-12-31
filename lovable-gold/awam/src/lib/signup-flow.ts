@@ -1,0 +1,172 @@
+/**
+ * AW-SIGNUP-FLOW (his 31 Dec 2026 06:57 words): a price card goes to Create your workspace, then the checkout, then the sign up page, then a welcome mail.
+ * The visitor is known only by a key of 32 random bytes that his own browser makes; the server keeps two hashes of it. The money, the products and the
+ * prices are the database's and the payment engine's; this file only carries the steps.
+ */
+import { ApiError, sessionToken } from "@/lib/api";
+import { rpc } from "@/lib/rpc";
+
+const KEY = "anexo.start.key";
+const OLD_KEYS = "anexo.start.checkouts"; // keys of checkouts opened in this browser; one of them may be paid in another tab
+const DETAILS = "anexo.start.details";
+
+export const START_PATH = "/create-workspace";
+export type StartStep = "details" | "checkout" | "paid" | "payment_being_checked" | "joined" | "over";
+export type StartState = { step: StartStep; plan: string; label?: string; cycle: string; person?: string; company?: string; email?: string; country?: string; zone?: string };
+export type StartDetails = { person?: string; company?: string; country?: string };
+export type StartPlan = { plan: string; label: string; cycles: { cycle: string; pence: number; currency: string }[] };
+
+const CYCLE: Record<string, string> = { MONTHLY: "monthly", YEARLY: "yearly", "3MONTH": "quarterly", "6MONTH": "six_monthly" };
+export const CYCLE_WORDS: Record<string, { name: string; per: string }> = {
+  monthly: { name: "Every month", per: "/ month" },
+  quarterly: { name: "Every 3 months", per: "/ 3 months" },
+  six_monthly: { name: "Every 6 months", per: "/ 6 months" },
+  yearly: { name: "Every year", per: "/ year" },
+};
+
+/** The page a visitor's plan button opens. null = this product is no plan, it keeps its own way. */
+export function startAddress(productKey: string): string | null {
+  const m = /^POLAR_PRODUCT_PLAN_([A-Z_]+)_(MONTHLY|YEARLY|3MONTH|6MONTH)$/.exec(productKey);
+  return m ? `${START_PATH}?plan=${m[1]!.toLowerCase()}&cycle=${CYCLE[m[2]!]}` : null;
+}
+export const keyOk = (k: unknown): k is string => typeof k === "string" && /^[0-9a-f]{64}$/.test(k) && new Set(k).size > 1;
+export function newKey(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+/** The price out of the price book, whole pounds without pence. */
+export function pounds(pence: number): string {
+  const p = pence / 100;
+  return `£${p.toLocaleString("en-GB", { minimumFractionDigits: Number.isInteger(p) ? 0 : 2, maximumFractionDigits: 2 })}`;
+}
+
+function read(name: string): string | null {
+  try {
+    return window.localStorage.getItem(name);
+  } catch {
+    return null;
+  }
+}
+function write(name: string, v: string | null): void {
+  try {
+    if (v === null) window.localStorage.removeItem(name);
+    else window.localStorage.setItem(name, v);
+  } catch {
+    /* a private window: the visit lives as long as this page */
+  }
+}
+let held: string | null = null; // the key of a window that may not write
+export function startKey(): string | null {
+  const k = typeof window === "undefined" ? null : (read(KEY) ?? held);
+  return keyOk(k) ? k : null;
+}
+export function keepKey(k: string): void {
+  held = k;
+  write(KEY, k);
+}
+export function dropKey(): void {
+  held = null;
+  write(KEY, null);
+}
+/** The link for another device: the key stands behind #, a part of an address that is never sent to a server. */
+export const carryLink = (origin: string, k: string): string => `${origin}${START_PATH}#key=${k}`;
+export function keyFromHash(hash: string): string | null {
+  const k = /^#key=([0-9a-f]{64})$/.exec(hash)?.[1];
+  return keyOk(k) ? k : null;
+}
+
+export function oldCheckouts(): { t: string; at: number }[] {
+  try {
+    const a: unknown = JSON.parse(read(OLD_KEYS) ?? "[]");
+    const from = Date.now() - 7 * 86_400_000; // a week later nobody pays that page any more
+    return Array.isArray(a) ? (a as { t?: unknown; at?: unknown }[]).filter((x) => typeof x?.t === "string" && x.t.length >= 32 && x.t.length <= 200 && Number(x.at) > from).map((x) => ({ t: x.t as string, at: Number(x.at) })).slice(-6) : [];
+  } catch {
+    return [];
+  }
+}
+export function keepCheckout(token: string): void {
+  write(OLD_KEYS, JSON.stringify([...oldCheckouts().filter((x) => x.t !== token), { t: token, at: Date.now() }].slice(-6)));
+}
+
+/** What the visitor wrote, once more for the page that makes his company. */
+export function takeDetails(): StartDetails {
+  try {
+    const d = JSON.parse(read(DETAILS) ?? "{}") as Record<string, unknown>;
+    const s = (v: unknown) => (typeof v === "string" && v.length <= 80 ? v : undefined);
+    const out: StartDetails = {};
+    if (s(d.person)) out.person = s(d.person)!;
+    if (s(d.company)) out.company = s(d.company)!;
+    if (typeof d.country === "string" && /^[A-Z]{2}$/.test(d.country)) out.country = d.country;
+    return out;
+  } catch {
+    return {};
+  }
+}
+export const forgetDetails = () => write(DETAILS, null);
+
+export const startPlans = () => rpc<{ plans: StartPlan[] }>("signup.plans", {}).then((r) => r.plans);
+export const startState = (key: string) => rpc<StartState>("signup.state", { key });
+
+/** Create your workspace, then the checkout. The page moves to the payment company's own page and nowhere else. */
+export async function openStart(f: { plan: string; cycle: string; person: string; company: string; email: string; country: string; zone: string }): Promise<void> {
+  let key = startKey() ?? newKey();
+  try {
+    await rpc("signup.open", { key, ...f });
+  } catch (e) {
+    // an older visit that is over: a fresh key, once. A payment that has arrived is never pushed aside.
+    const over = e instanceof ApiError && e.code === "this_step_is_over" && ["joined", "over"].includes((await startState(key)).step);
+    if (!over && !(e instanceof ApiError && e.code === "bad_key")) throw e;
+    key = newKey();
+    await rpc("signup.open", { key, ...f });
+  }
+  keepKey(key);
+  const r = await rpc<{ url: string; token: string }>("signup.checkout", { key });
+  if (!/^https:\/\/([a-z0-9-]+\.)*polar\.sh\//.test(r.url)) throw new Error("The payment page could not be opened. Nothing was charged.");
+  keepCheckout(r.token);
+  try {
+    window.sessionStorage.setItem("anexo.pending.return_to", "/signup");
+  } catch {
+    /* the payment page brings its own way back */
+  }
+  window.location.assign(r.url);
+}
+
+export type Joined = { joined: boolean; plan?: string; problem?: string };
+let running: Promise<Joined> | null = null;
+async function joinNow(): Promise<Joined> {
+  const key = startKey();
+  let out: Joined = { joined: false };
+  if (key) {
+    try {
+      const r = await rpc<{ plan: string; person?: string; company?: string; country?: string }>("signup.join", { key });
+      write(DETAILS, JSON.stringify({ person: r.person, company: r.company, country: r.country }));
+      dropKey();
+      out = { joined: true, plan: r.plan };
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : "";
+      if (code === "not_found" || code === "bad_key" || code === "this_checkout_belongs_to_another_account") dropKey();
+      else if (code === "this_account_has_a_plan_already") out = { joined: false, problem: (e as ApiError).message };
+      // anything else (the payment is not here yet, the engine rests): the key stays and the next page asks again
+    }
+  }
+  // a checkout of this browser that was paid in another tab still finds its account; the server joins it once and only to one account
+  if (!out.problem) {
+    const left: { t: string; at: number }[] = [];
+    for (const x of oldCheckouts()) {
+      try {
+        await rpc("billing.claimGuest", { guest_token: x.t });
+      } catch {
+        left.push(x);
+      }
+    }
+    write(OLD_KEYS, left.length ? JSON.stringify(left) : null);
+  }
+  return out;
+}
+/** After every sign-in: a payment made before the account becomes the plan of this account. One question at a time. */
+export function joinPaidStart(): Promise<Joined> {
+  if (typeof window === "undefined" || !sessionToken.get() || (!startKey() && oldCheckouts().length === 0)) return Promise.resolve({ joined: false });
+  running ??= joinNow().finally(() => {
+    running = null;
+  });
+  return running;
+}

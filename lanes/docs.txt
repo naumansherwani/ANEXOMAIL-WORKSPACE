@@ -119,6 +119,7 @@ docs/claude/AUDIT-EVERY-3-PHASES.md
 docs/claude/AUDIT-Q1D-17NOV.md
 docs/claude/AURORA-RING-PRESERVE-04DEC.md
 docs/claude/AUTOFIX-LAW-21NOV.md
+docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md
 docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md
 docs/claude/AW-FIRST-RUN-HIS-WORDS-29DEC-1222.md
 docs/claude/AW-HARD-TEST-HIS-WORDS-29DEC-1339.md
@@ -517,6 +518,7 @@ docs/claude/RULE-52-HMAC-LOCK-09DEC.md
 docs/claude/RULE-52-TECHNOLOGY-FIT-REPORT-08DEC.md
 docs/claude/RULE-75B-PULL-COMMAND-08DEC.md
 docs/claude/RULE-BOOK-31DEC.md
+docs/claude/SEND-AT-ONCE-LAW-01JAN.md
 docs/claude/SERVER-COMMANDS-FOR-CLAUDE.md
 docs/claude/SERVER-PORTS-RED-LINE-08NOV.md
 docs/claude/SERVER-REPO-MATCH-LAW-27DEC.md
@@ -1467,13 +1469,16 @@ docs/claude/state/PORTS-LIVE.md
 docs/claude/state/PRICE-REVIEW.json
 docs/claude/state/Q-STATE.jsonl
 docs/claude/state/SALES-ATTACK-RECEIPT.txt
+docs/claude/state/SENT-TO-HIM.json
 docs/claude/state/SERVER-FIRST.jsonl
+docs/claude/state/SIGNUP-ATTACK-RECEIPT.txt
 docs/claude/state/TECH-COMING.json
 docs/claude/state/TOOLS-ATTACK-RECEIPT.txt
 docs/claude/state/WIMSE-ATTACK.json
 docs/claude/state/WORKING-NOW.md
 docs/claude/state/price-sixty-his-words-31dec.txt
 docs/claude/state/rule-book-his-words-31dec.txt
+docs/claude/state/send-at-once-his-words-01jan.txt
 docs/claude/tech-contracts/00-FOUNDER-TECH-RULE.md
 docs/claude/tech-contracts/CURRENT.md
 docs/cursor-work/00-FOUNDER-TECH-RULE.md

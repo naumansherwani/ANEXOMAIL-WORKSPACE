@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx pkgx salesx toolx skyx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx pkgx salesx toolx skyx startx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs wimse2_core.rs wimse2_glue.rs wimse2_http.rs";; wimse2) echo "merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_http.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -401,6 +401,12 @@ CFG={
  # faultx (K11.3.D): the page fault reporter, PUBLIC with a brake per address; before it called the old server past the census.
  "faultx": {"public": True, "label": "faultx", "procs": ['"fault.report"','"fault.trigger"'], "need_mods": ["signx_core"], "public_call": "public(&proc, &input, &headers)"},
  # skyx (31 Dec 2026 05:45 word): the live weather of the visitor city for the public pages, PUBLIC, signed, one question for a city.
+ "startx": {"public": True, "label": "startx", "procs": ['"signup.plans"','"signup.join"'], "need_mods": ["signx_core", "billx_core", "billx_glue", "mail_core"], "public_call": "public(&proc, &input, &headers)",
+           "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // AW-SIGNUP-FLOW: the welcome mails that wait and the daily cleaning (SIGNUP_LOOP=off stops it)\n    tokio::spawn(startx_glue::clock_loop());\n',
+              'main: sign-up welcome loop', 'startx_glue::clock_loop')
+           ]},
  "skyx": {"public": True, "label": "skyx", "procs": ['"sky.weather"'], "need_mods": ["signx_core"], "public_call": "public(&proc, &input, &headers)"},
  # maxday (SQL E267, his 24 Dec 2026 00:17 word): the top of the Business Max dashboard: the company's own name and the real "Your day" line. dashboard.* = signed, kernel-verified.
  "maxday": {"public": False, "label": "maxday", "procs": ['"dashboard.max.day"'], "need_mods": ["cal_core"]},
@@ -1126,6 +1132,15 @@ for m in $MODS; do
         *'"bad_report"'*) echo "   -> faultx: Rust ne fault.report pakda (galat shakal 400 = theek, kuch nahi likha).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> faultx: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
         *) echo "   -> faultx: jawab upar dekhein";;
+      esac
+      ;;
+    startx)
+      r="$(probe signup.state '{"input":{"key":"x"}}')"
+      echo "   signup.state (galat chabi): $r"
+      case "$r" in
+        *'"bad_key"'*) echo "   -> startx: Rust ne signup.* pakda (galat chabi 410 = theek, kuch nahi likha).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> startx: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> startx: jawab upar dekhein";;
       esac
       ;;
     skyx)

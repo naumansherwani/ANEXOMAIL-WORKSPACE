@@ -1,10 +1,12 @@
 # SANDBOX ONLY: a stand-in for the database front and a small mail server. The doors of E290 to E293 and the rows of the CRM tables run for real in a scratch PostgreSQL as service_role.
-import json, subprocess, sys, re, socketserver, threading
+import json, os, subprocess, sys, re, socketserver, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 DB, PORT, SMTP, LOG, BOX = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
 WHO = {"alpha-owner": ("a1111111-1111-4111-8111-111111111111", "owner@alpha.test", "a"), "alpha-seller": ("a2222222-2222-4222-8222-222222222222", "seller@alpha.test", "a"), "alpha-viewer": ("a3333333-3333-4333-8333-333333333333", "viewer@alpha.test", "a"), "beta-owner": ("b1111111-1111-4111-8111-111111111111", "owner@beta.test", "b")}
 ORG = {"a": "a0000000-0000-4000-8000-0000000000a1", "b": "b0000000-0000-4000-8000-0000000000b1"}
 OK = re.compile(r"^([a-z_]+(290|291|292|293)|crm_[a-z_0-9]+|crm_form_(public|submit)|resolve_plan)$")
+if os.environ.get("STANDIN_DOORS"): OK = re.compile(os.environ["STANDIN_DOORS"])  # another attack run names its own doors and people
+WHO.update({k: tuple(v) for k, v in json.loads(os.environ.get("STANDIN_WHO", "{}")).items()})
 KIND = {}
 def kinds(fn):
     if fn not in KIND:
@@ -68,7 +70,7 @@ class H(BaseHTTPRequestHandler):
             for x in (b if isinstance(b, list) else [b]): c, o = run(f"with x as (insert into public.{fn} ({', '.join(x)}) select {', '.join(x)} from jsonb_populate_record(null::public.{fn}, {lit(x)}::jsonb) returning *) select 'R:' || jsonb_agg(to_jsonb(x))::text from x;")
             return self.reply(201 if c == 200 else c, o)
         if not OK.match(fn): return self.reply(404, json.dumps({"code": "PGRST202", "message": "no function " + fn}))
-        sql = "\\set VERBOSITY verbose\nset role service_role; select 'R:' || coalesce(to_jsonb(public.%s(%s)),'null'::jsonb)::text;" % (fn, ", ".join(f"{k} => {lit(v, kinds(fn).get(k, ''))}" for k, v in b.items()))
+        sql = "\\set VERBOSITY verbose\nset role service_role; select 'R:' || coalesce(to_jsonb(z),'null'::jsonb)::text from (select 1) q left join lateral public.%s(%s) z on true;" % (fn, ", ".join(f"{k} => {lit(v, kinds(fn).get(k, ''))}" for k, v in b.items()))
         r = subprocess.run(["runuser", "-u", "postgres", "--", "psql", "-X", "-At", "-v", "ON_ERROR_STOP=1", "-d", DB], input=sql, capture_output=True, text=True)
         with open(LOG, "a") as f: f.write("RPC " + fn + " " + json.dumps(b)[:300] + (" ERR " + r.stderr[:300].replace("\n", " ") if r.returncode else "") + "\n")
         if r.returncode: return self.reply(400, json.dumps({"code": (re.findall(r"ERROR:  ([0-9A-Z]{5}):", r.stderr) or ["XX"])[0], "message": r.stderr.strip()[:300]}))

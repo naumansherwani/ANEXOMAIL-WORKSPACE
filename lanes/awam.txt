@@ -429,6 +429,9 @@ docs/cursor-work/server/security-mailbox-on.sh
 docs/cursor-work/server/server-git-sync.sh
 docs/cursor-work/server/serverfirst.py
 docs/cursor-work/server/signin-try.sh
+docs/cursor-work/server/signup-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/signup-attack/hack.py
+docs/cursor-work/server/signup-attack/run.sh
 docs/cursor-work/server/site-imports-check.py
 docs/cursor-work/server/sql-editor-adds.py
 docs/cursor-work/server/sql-one-statement.py
@@ -1364,6 +1367,8 @@ server/rust/skyx_core.rs
 server/rust/skyx_glue.rs
 server/rust/sshwatch_core.rs
 server/rust/sshwatch_glue.rs
+server/rust/startx_core.rs
+server/rust/startx_glue.rs
 server/rust/team_core.rs
 server/rust/team_glue.rs
 server/rust/techwatch_core.rs
@@ -1766,6 +1771,8 @@ src/components/site/LaunchBanner.tsx
 src/components/site/LeadForm.tsx
 src/components/site/LiveSpeed.tsx
 src/components/site/MaxRhythm.tsx
+src/components/site/PaidStartJoin.tsx
+src/components/site/PaidStartNote.tsx
 src/components/site/PlanCheckoutButton.tsx
 src/components/site/PlanFeatureList.tsx
 src/components/site/PolicyGuidanceLink.tsx
@@ -2240,6 +2247,8 @@ src/lib/signin-names-pure.test.ts
 src/lib/signin-names-pure.ts
 src/lib/signin.test.ts
 src/lib/signin.ts
+src/lib/signup-flow.test.ts
+src/lib/signup-flow.ts
 src/lib/signx.ts
 src/lib/site-i18n-rest.ts
 src/lib/site-lock.ts
@@ -2415,6 +2424,7 @@ src/routes/calendar.tsx
 src/routes/chat.tsx
 src/routes/checkout.done.tsx
 src/routes/claim.tsx
+src/routes/create-workspace.tsx
 src/routes/crm.tsx
 src/routes/dashboard.tsx
 src/routes/devices.tsx

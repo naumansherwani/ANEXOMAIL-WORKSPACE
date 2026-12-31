@@ -6,8 +6,10 @@ import { BrandMark } from "@/components/site/BrandMark";
 import { reportGlitch } from "@/lib/telemetry";
 import { ApiError } from "@/lib/api";
 import { rpc } from "@/lib/rpc";
-import { isLate, LATE_BODY, LATE_HEADING, LATE_MAILTO, POLL_MS, pollStep, type SettleAnswer } from "@/lib/checkout-late"; // G11
+import { isLate, LATE_MINUTES, LATE_BODY, LATE_HEADING, LATE_MAILTO, SUPPORT_ADDRESS, POLL_MS, pollStep, type SettleAnswer } from "@/lib/checkout-late"; // G11
 import { useAuth } from "@/lib/auth";
+import { sessionToken } from "@/lib/api";
+import { startKey, startState } from "@/lib/signup-flow";
 import { useLocale } from "@/lib/i18n";
 import { PlanSetup } from "@/components/app/PlanSetup"; // G4
 import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
@@ -28,6 +30,17 @@ export const Route = createFileRoute("/checkout/done")({
   }),
 });
 
+/**
+ * Is the plan on? An account asks its own payment (billing.settle). A visitor of Create your workspace has no account yet: for him the payment has to
+ * have arrived and wait for his sign-up (before 1 Jan 2027 this page asked for an account he did not have, so it stood still after he had paid).
+ */
+async function askSettled(checkoutId: string): Promise<SettleAnswer & { settled: boolean; visitor?: boolean }> {
+  const visitor = sessionToken.get() ? null : startKey();
+  if (!visitor) return rpc<SettleAnswer & { settled: boolean }>("billing.settle", { checkout_id: checkoutId });
+  const { step } = await startState(visitor);
+  return { settled: step === "paid" || step === "joined", visitor: true, ...(step === "payment_being_checked" ? { late: true, waiting_minutes: LATE_MINUTES } : {}) };
+}
+
 function CheckoutDonePage() {
   const { session, status: authStatus } = useAuth();
   const { t } = useLocale();
@@ -38,13 +51,15 @@ function CheckoutDonePage() {
   const checkoutId = search.checkout_id;
   // F3 loophole closed (17 Dec 2026): "/\\host" passed the old check and a browser reads it as another website;
   // both the stored and the query address now pass the one internal-path rule (policy-return.ts safeReturn).
-  let storedRaw: string | null = null;
-  try {
-    storedRaw = typeof window !== "undefined" ? window.sessionStorage.getItem("anexo.pending.return_to") : null;
-  } catch {
-    storedRaw = null;
-  }
-  const stored = checkoutReturnOk(storedRaw);
+  // Read once: this page clears it when the plan is on, and a way back read again after that would be gone (a visitor landed on the sign-in page).
+  const [stored] = useState(() => {
+    try {
+      return checkoutReturnOk(window.sessionStorage.getItem("anexo.pending.return_to"));
+    } catch {
+      return checkoutReturnOk(null);
+    }
+  });
+  const [visitor] = useState(() => !sessionToken.get() && !!startKey()); // he paid before he has an account: his next page is the sign up
   const fromQuery = checkoutReturnOk(search.return_to);
   const fromKind =
     authStatus === "loading"
@@ -54,7 +69,7 @@ function CheckoutDonePage() {
           ? "/onboarding"
           : "/dashboard"
         : "/auth";
-  const returnTo = fromQuery || stored || fromKind;
+  const returnTo = visitor ? "/signup" : fromQuery || stored || fromKind;
   const [status, setStatus] = useState<"loading" | "success" | "failed" | "missing">("loading");
   const [detail, setDetail] = useState<string>("");
   // E23: Polar's "confirmed" is not enough — our own intent must be settled so the
@@ -90,7 +105,7 @@ function CheckoutDonePage() {
             try {
               // E23: Rust /rpc/billing.settle PRIMARY; Bun /api/billing/settle only
               // when Rust is down or the checkout is still "open" (Polar pull is Bun).
-              const r = await rpc<SettleAnswer & { settled: boolean }>("billing.settle", { checkout_id: checkoutId });
+              const r = await askSettled(checkoutId);
               ok = r.settled;
               if (!cancelled) setLate(isLate(r));
             } catch (e: unknown) {
@@ -170,7 +185,7 @@ function CheckoutDonePage() {
       }
       if (step === "skip") return;
       try {
-        const r = await rpc<SettleAnswer & { settled: boolean }>("billing.settle", { checkout_id: checkoutId });
+        const r = await askSettled(checkoutId);
         if (stop) return;
         if (r.settled) setSettled(true);
         setLate(isLate(r));
@@ -224,8 +239,8 @@ function CheckoutDonePage() {
             <p className="text-lg font-medium text-destructive">{t("Confirmation failed")}</p>
             <p className="text-sm text-muted-foreground">
               {t("If the payment was taken, wait 2–3 minutes and refresh. If it is still wrong, write to")}{" "}
-              <a href="mailto:hello@anexomail.com" className="underline">
-                hello@anexomail.com
+              <a href={LATE_MAILTO} className="underline">
+                {SUPPORT_ADDRESS}
               </a>
               .
             </p>

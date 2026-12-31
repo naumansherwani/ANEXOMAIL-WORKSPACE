@@ -37,6 +37,7 @@ month by the engine watch (techwatch, docs/claude/state/TECH-COMING.json) and st
 | C25 | Before a commit Claude attacks the work like a hacker and gives the gate a receipt; the advance technology turned into advance code is shown to the gate | WORK RECEIPT, LOOPHOLE ZERO |
 | C26 | The law constitution: the detailed technology that is in the code stands in the repo, and nothing is committed without it | TECH STACK REGISTRY, TECH LAW |
 | C27 | The checklist, the plan and the web search he gives in the chat reach the gate before any code; the rule book stands everywhere in the repo | RULE BOOK, WORK RECEIPT |
+| C28 | Each whole piece of work is sent to him at once, in the middle of the work: commit, plain words and its one install line; before it an audit and an attack (docs/claude/SEND-AT-ONCE-LAW-01JAN.md) | SEND AT ONCE, WORK RECEIPT |
 
 ## The work in hand, given to the gate (his 31 Dec 2026 06:57 word: "TUMNE HUB KA KAAM, YEH TWEAKS JO BOLE HAIN YEH KERNA HAI YEH CHECK LIST GATES KO DO")
 
@@ -50,4 +51,5 @@ Each line names the file and the text the gate must find in it.
 - CW-6 | src/routes/app.billing.tsx | <PriceCard | Billing shows the same card, small, with the same colours and moat lines
 - CW-7 | src/components/site/sky/sky-clock.css | @media (min-width: 1536px) and (max-width: 1720px) | the clock no longer pushes the page sideways at 1536
 - CW-8 | src/assets/world/w-noon.webp | RIFF | the approved Swiss mountains (choice A) in the four lights
+- CW-10 | docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md | CEN-12 | the plan and the checklist of the CRM engine and screens, his 1 Jan 2027 words
 - CW-9 | docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md | AW-SIGNUP-FLOW | his flow: card, Create your workspace, Polar checkout, sign up, a welcome mail from hello@ (written, waits its turn)

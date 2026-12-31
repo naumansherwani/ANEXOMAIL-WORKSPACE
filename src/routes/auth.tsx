@@ -30,6 +30,8 @@ import { SignupReview } from "@/components/auth/SignupReview";
 import { useLocale } from "@/lib/i18n";
 import { isFounderHost } from "@/lib/host";
 import { notify } from "@/lib/notify";
+import { joinPaidStart, startKey, startState, type StartState } from "@/lib/signup-flow";
+import { PaidStartNote } from "@/components/site/PaidStartNote";
 import { enrolPasskey as createPasskey, passkeyLoginOptions, passkeyLoginVerify, recoveryCodeLogin } from "@/lib/passkey";
 import { RecoveryCodesPanel } from "@/components/app/security/RecoveryCodesPanel";
 import { cn } from "@/lib/utils";
@@ -195,6 +197,27 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     setSavePassword(readSavePasswordPref());
   }, []);
 
+  // AW-SIGNUP-FLOW: he paid on Create your workspace; what he wrote there is not asked twice (he can still change every box)
+  const [paid, setPaid] = useState<StartState | null>(null);
+  useEffect(() => {
+    const key = founderLogin ? null : startKey();
+    if (!key || mode !== "signup") return;
+    let live = true;
+    void startState(key)
+      .then((f) => {
+        if (!live || (f.step !== "paid" && f.step !== "payment_being_checked")) return;
+        setPaid(f);
+        setName((n) => n || f.person || "");
+        setDisplayName((n) => n || lastNameFromLegal(f.person ?? ""));
+        setRecoveryEmail((r) => r || f.email || "");
+        setContact((c) => (c.country_iso2 || !f.country ? c : { ...c, country_iso2: f.country }));
+      })
+      .catch(() => undefined); // the sign-up works without it
+    return () => {
+      live = false;
+    };
+  }, [mode, founderLogin]);
+
   // Pehle se logged-in banda /auth par aaye (back button, purana tab) to login form nahi — seedha workspace.
   useEffect(() => {
     if (authStatus === "signed-in" && !loginStarted.current && !showSplash && mode === "login") {
@@ -235,7 +258,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     // BL-AWAM-BPS-21 (16 Dec 2026): only the kind STORED in the profile decides; account_kind is a guess from the
     // plan and sent every new Basic and Pro buyer down the personal way (no Domains page, plan change refused).
     const kind = signInRouteKind(session.user);
-    const createdNow = fromSignup.current;
+    const paidStart = await joinPaidStart(); // AW-SIGNUP-FLOW: a plan paid before this account existed is switched on now
+    const createdNow = fromSignup.current && !paidStart.joined; // his plan is chosen and paid, the price page is not shown again
     fromSignup.current = false;
     let target = "/onboarding";
     // An invitation link was opened before signing in (team invite): go back to it first — joining an
@@ -630,7 +654,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                   ) : mode === "signup" ? (
                     <Header
                       title="Create your account"
-                      sub="Your workspace — then choose your plan."
+                      sub={paid ? "Your plan is waiting for you." : "Your workspace — then choose your plan."}
                     />
                   ) : mode === "recovery" ? (
                     <Header title="Use a recovery code" sub="Lost your phone and your passkeys? Enter one of the 10 codes you saved. Each works once." />
@@ -713,6 +737,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                       <>
                         {mode === "signup" && (
                           <>
+                            {paid && <PaidStartNote paid={paid} />}
                             <Field
                               id="signup-legal-name"
                               label="Full legal name"
@@ -981,7 +1006,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                     </>
                   ) : null}
 
-                  {mode === "signup" ? (
+                  {mode === "signup" && !paid ? (
                     <p className="ax-caption mt-ax-3 text-center">
                       Next you choose a plan on{" "}
                       <span className="font-semibold text-foreground">anexomail.com/plans</span>.

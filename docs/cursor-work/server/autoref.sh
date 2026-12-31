@@ -38,4 +38,5 @@ case "${1:-}" in
 esac
 echo "WORK RECEIPT (his 30 Dec 2026 21:06 law): BEFORE code: plan, checklist, web search. AFTER code: attack it like a hacker, at least 3 tries, fix, then docs/claude/state/COMMIT-RECEIPT.json. No receipt, no commit."
 echo "REPO = SERVER MATCH LINE (his 28 Dec 12:39 law): every install list ends with the read-only line: bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/repo-server-match.sh)"
+echo "SEND AT ONCE (his 1 Jan 2027 00:44 lock): a whole piece committed on main is sent in the chat at once with its ONE install line, then docs/claude/state/SENT-TO-HIM.json; before it audit and attack."
 echo "DEMO LINK (his 29 Dec 2026 06:30 law): every reply about a demo carries its link. TABLE = SOURCE OF TRUTH: the package cards in src/lib/plans.ts; the Business demo is matched with them word for word by the gate."

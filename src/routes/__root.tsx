@@ -18,6 +18,7 @@ import { CrossPlatformBar } from "@/components/app/CrossPlatformBar";
 import { BootSplash, BOOT_CSS, BOOT_SCRIPT, useBootRelease } from "@/components/site/BootSplash";
 import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
 import { CardTilt } from "@/components/fx/CardTilt";
+import { PaidStartJoin } from "@/components/site/PaidStartJoin";
 import { SiteLock } from "@/components/site/SiteLock";
 import { FounderBar } from "@/components/site/FounderBar";
 import { VisitorBadge } from "@/components/site/VisitorBadge";
@@ -240,6 +241,7 @@ function RootComponent() {
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
           <CardTilt path={path} />
+          <PaidStartJoin />
           <CrossPlatformBar />
           <VisitorBadge />
           <Toaster />

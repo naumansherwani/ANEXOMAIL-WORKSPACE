@@ -1,21 +1,27 @@
 {
- "plan": "SQL E295 as one whole file: from the price card over Create your workspace and the checkout to the sign-up and the welcome mail, joined to the older billing files, with the cure of the visitor payment.",
+ "plan": "The engine doors and the page of the way from the price card to a working account over the installed SQL E295, his way of sending every commit at once as a gate check, and the checklist of the CRM engine and screens.",
  "checklist": [
-  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md"
+  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+  "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md"
  ],
  "web_search": {
-  "none_because": "the pages for this flow were read on 31 Dec 2026 and stand in the checklist; this step only joins the older billing files of the database"
+  "pages": [
+   "https://sendpulse.com/en/knowledge-base/crm/deals/closed-deals-reasons",
+   "https://help.zoho.com/portal/en/kb/crm/organisation-settings/company-settings/articles/multiple-currencies",
+   "https://help.gong.io/docs/enable-multiple-currencies"
+  ],
+  "applied": "CEN-3 to CEN-6 of docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md"
  },
  "technology": [
   {
-   "name": "Chained record of the sign-up steps",
-   "file": "docs/cursor-work/sql/E295_signup_flow.sql",
-   "code": "function public.signup_events_verify295"
+   "name": "Signed public doors over the nonce, one visitor at a time",
+   "file": "server/rust/startx_glue.rs",
+   "code": "let _turn = line(k).lock().await;"
   },
   {
-   "name": "A paid checkout joins one account",
-   "file": "docs/cursor-work/sql/E295_signup_flow.sql",
-   "code": "function public.signup_join_core295"
+   "name": "A 32 byte key made by the visitor's own browser",
+   "file": "src/lib/signup-flow.ts",
+   "code": "crypto.getRandomValues(new Uint8Array(32))"
   }
  ],
  "demo": {
@@ -23,20 +29,43 @@
  },
  "attacks": [
   {
-   "tried": "a stranger's account takes a paid checkout, with the new key and with the older key",
-   "result": "refused both times, he gets no plan"
+   "tried": "twelve presses of the payment button in the same moment",
+   "result": "twelve payment pages were opened; cured, now one"
   },
   {
-   "tried": "a penny less, a cheaper checkout for a bigger plan, a bigger plan after the payment",
-   "result": "refused, no plan is switched on"
+   "tried": "a stranger, a forged sign-in and a second account take a paid plan; two accounts at the same moment",
+   "result": "refused, one account gets it"
   },
   {
-   "tried": "walls, guard, deny rule and a door taken away on a copy and a door opened to everybody",
-   "result": "the drift list named each one and a second run repaired all"
+   "tried": "a wrong amount, a cheap page paid for a big plan, a price written into the call, a false payment page",
+   "result": "refused, no plan is switched on by any of them"
+  },
+  {
+   "tried": "guessing keys and a flood from one network",
+   "result": "slowed, everybody else goes on"
   }
  ],
  "files": {
-  "docs/cursor-work/sql/CHECK_E295.sql": "ebc98c5cf9189a3e98a2213a36cb415eeaeeb1ac79156a566b70df2e3fb1eff6",
-  "docs/cursor-work/sql/E295_signup_flow.sql": "1353c7a90e7085c8777bdc0fccec954803e49f0a6524c0e0010f2c2e323e2bf4"
+  "docs/cursor-work/server/autoref.sh": "f58bb58c622d21b7ec13287205a60c787e38dc59eacd0cb648551e29bc6fac6a",
+  "docs/cursor-work/server/deal-attack/standin.py": "ebb7cbeccf6894151c570e77f1e2b6f438bf06de2699083b9f988bc00fd957a8",
+  "docs/cursor-work/server/rules-gate.py": "f3360471aca7c9d1097969e7ede881fbed5131de7a1066282ee9bfe9806494c9",
+  "docs/cursor-work/server/rust-engine-install.sh": "cd5e5747e254eef180c188e8c5a983c43a4b6fbf28d0e6e16fc4432931c56dfc",
+  "docs/cursor-work/server/signup-attack/hack.py": "8ee7c67f4231c728d4a703c88cc91209a1d01750960e374dc134151513b34407",
+  "docs/cursor-work/server/signup-attack/run.sh": "5fcb453c3dca5400fcdaeb23190d01fac06a2c2700c46e9f2ec4f8f05857c887",
+  "server/rust/ansign_core.rs": "8696428d922657b4a898663a1a3bfd59fff0d72c900b015b9c4d8036a082b94e",
+  "server/rust/startx_core.rs": "c167382a0fad94a22be461090c7a8c58a66d9a3dc9659522b3701981ed4e1346",
+  "server/rust/startx_glue.rs": "93b17484cb0e9495009503b8e3c4cacd278f07885184bb1469e967d044c393ad",
+  "src/components/site/PaidStartJoin.tsx": "6ee69c8a727d43c46fb9a4effc7173ff95a6ed50ba5272423e23ff78d28dc304",
+  "src/components/site/PaidStartNote.tsx": "660d77c6b1924a04d9db296a1e9355eeb69fac25549b2f969a2dcf5211c4b022",
+  "src/components/site/PlanCheckoutButton.tsx": "1301e2f27c271d0e7ef2a868781e7fc7b36a32fe8c3150cf2c746edc80144af3",
+  "src/lib/answer-verify.ts": "00d507ea7edfc51bf940db35d15939fc2a17eff60cef1530febfffd166d25c8f",
+  "src/lib/k3-verified.test.ts": "1a217a8e937a2e66e95083d167ca4932f5b315608d0297e077c297f28fc6078c",
+  "src/lib/signup-flow.test.ts": "f9735387059e4e8107606e8e3ea3903f94dc463d263b2bb6417a2bda78ca6df2",
+  "src/lib/signup-flow.ts": "8e96cdecc90b6a4d2844dffb45bf1ae41b3086c42ac8dc35d66054ccbf1c925c",
+  "src/routes/__root.tsx": "e3e66a2dbfa79e655ede681fee6c925b627fd1d28cff485681d8356189e59c30",
+  "src/routes/auth.tsx": "455ca75aae9d13c9d282aab8cf91be9741e7ee98a497ffd0bdb634fb3b11335c",
+  "src/routes/checkout.done.tsx": "05b90bf3c0e463b8c0e0c2ecefff580dc65ed1682ac7dbe0fd3e6df36b44c708",
+  "src/routes/create-workspace.tsx": "4443bc1691e4fdd3daa5d0d4dadc07b552d6737e2817cb933003e6801909f0ad",
+  "src/routes/onboarding.tsx": "9179c50973f2fd78f877364bad1532c93e0e883727fdcbfd50065d8b99a86248"
  }
 }
