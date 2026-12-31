@@ -4,7 +4,7 @@ import { useFxTier } from "@/lib/fx";
 
 import { liveNow } from "../sky/live-weather";
 import { VIEW_EVENT, readView } from "../sky/view-choice";
-import { isNewYearDay, keepNewYearStopped, newYearStopped, whereTheYearIs, yearOnEarth } from "./new-year";
+import { isNewYearDay, keepNewYearStopped, newYearStopped, yearIsNear, yearOnEarth, type OnEarth } from "./new-year";
 import { placeAt, stillScript, type View } from "./place";
 import { SCENES, type SceneName } from "./scenes";
 import type { World } from "./world-engine";
@@ -13,8 +13,12 @@ import "./world.css";
 /** The page may ask the world to turn a light red when a changed answer is refused (the signed line on the landing page). */
 export const WORLD_REFUSE = "anx-world-refuse";
 
-/** The New Year show plays once for this long, then the page is calm again (his 31 Dec 2026 05:00 word: it must not disturb the words). */
+/**
+ * The show plays for this long, then the words have the page to themselves (his 31 Dec 2026 05:00 word), then it plays again: all through the day of the new year,
+ * from the first country of the earth to the last and for the whole of the visitor's own 1 January (his 21:08 word: one day, 24 hours).
+ */
 const SHOW_MS = 16000;
+const REST_MS = 34000;
 
 /**
  * The living world behind a public page. It stands behind the words, takes no click and is hidden from a screen reader.
@@ -29,14 +33,16 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
   const tier = useFxTier();
   const [day, setDay] = useState(false);
   const [stopped, setStopped] = useState(false);
-  const [line, setLine] = useState("");
-  const [earth, setEarth] = useState<ReturnType<typeof yearOnEarth>>(null);
+  const [mine, setMine] = useState("");
+  const [earth, setEarth] = useState<OnEarth | null>(null);
   const [playing, setPlaying] = useState(true);
   const still = useRef<HTMLDivElement>(null);
   const season = day || !!earth;
   const yearOn = season && !stopped && playing;
   // the show begins again for each country that reaches the year, and for the visitor's own midnight
-  const turn = day ? "own" : (earth?.at ?? 0);
+  const turn = `${day}${earth?.at ?? 0}`;
+  // on the visitor's own day his country is named, unless another one has just reached the year
+  const words = (day && (!earth || Date.now() - earth.at > 6e4) ? mine : (earth?.names ?? "")).toUpperCase();
   const first = SCENES[scene][0]!;
 
   // Opened from another page of the site there is no arriving page text, so the still picture is set here; a turned phone places it again.
@@ -55,8 +61,8 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
   }, [first]);
 
   useEffect(() => {
-    if (!season || stopped || !playing || !ready) return;
-    const id = window.setTimeout(() => setPlaying(false), SHOW_MS);
+    if (!season || stopped || !ready) return;
+    const id = window.setTimeout(() => setPlaying(!playing), playing ? SHOW_MS : REST_MS);
     return () => window.clearTimeout(id);
   }, [season, stopped, playing, ready, turn]);
 
@@ -65,16 +71,31 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
   useEffect(() => {
     setMounted(true);
     setStopped(newYearStopped());
-    const tick = () => {
+    let gone = false;
+    let id = 0;
+    let table: typeof import("./new-year-earth") | null = null;
+    const tick = async () => {
       const d = new Date();
+      const now = d.getTime();
       const on = isNewYearDay(d);
+      if (yearIsNear(now) || on) {
+        // without the table the visitor's own day is still celebrated
+        table ??= await import("./new-year-earth").catch(() => null);
+        if (gone) return;
+      }
+      const e = table && yearOnEarth(now, table);
       setDay(on);
-      setEarth(yearOnEarth(d.getTime()));
-      if (on) setLine(whereTheYearIs(d.getFullYear(), d.getTime()));
+      setEarth(e);
+      if (on && table) setMine(table.countryOf(Intl.DateTimeFormat().resolvedOptions().timeZone));
+      // the last minute before a country is counted by the second, and its midnight is met on the second
+      const left = e?.nextAt ? e.nextAt - now : 6e4;
+      id = window.setTimeout(tick, left <= 61e3 ? 1000 - (now % 1000) : 5000);
     };
-    tick();
-    const id = window.setInterval(tick, 5000);
-    return () => window.clearInterval(id);
+    void tick();
+    return () => {
+      gone = true;
+      window.clearTimeout(id);
+    };
   }, []);
 
   useEffect(() => {
@@ -123,8 +144,8 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
   }, [mounted, scene, tier]);
 
   useEffect(() => {
-    world.current?.year(yearOn, day ? "" : (earth?.short.toUpperCase() ?? ""));
-  }, [yearOn, ready, turn, day, earth?.short]);
+    world.current?.year(yearOn, words);
+  }, [yearOn, ready, turn, words]);
 
   return (
     <>
@@ -138,19 +159,19 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
       {season && (
         <div className="aw-year">
           <span>
-            {day ? `Happy New Year ${new Date().getFullYear()}. ` : `Happy New Year, ${earth?.names}. `}
-            <span className="aw-year-more">{day ? line : earth?.next}</span>
+            {day ? `Happy New Year ${new Date().getFullYear()}${mine ? `, ${mine}` : ""}. ` : `Happy New Year, ${earth?.names}. `}
+            {earth && <span className="aw-year-more">{day ? `Now: ${earth.names}. ` : ""}{`${earth.reached} of ${earth.total} countries and territories have reached ${earth.year}. ${earth.next}`}</span>}
           </span>
           <button
             type="button"
             onClick={() => {
-              const stop = yearOn;
+              const stop = !stopped;
               keepNewYearStopped(stop);
               setStopped(stop);
               setPlaying(!stop);
             }}
           >
-            {yearOn ? "Stop fireworks" : "Play fireworks"}
+            {stopped ? "Play fireworks" : "Stop fireworks"}
           </button>
         </div>
       )}

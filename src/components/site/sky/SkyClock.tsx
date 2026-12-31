@@ -98,14 +98,12 @@ export function SkyClock() {
 
   // what the clock and the buttons live with now: the visitor's choice, or the live weather of his city; without an answer nothing is made up
   const wx = !view ? null : view.weather === "auto" ? (live?.kind ?? null) : view.weather;
-  const icy = !!view?.snow && wx === "snow";
   const dark = words ? new Date().getHours() < 6 || new Date().getHours() >= 19 : false;
 
-  // snow lies on the buttons only while it snows, never on the clock (his 31 Dec 2026 20:58 word). The snow has its own sheet over the page: the header is a frame of its own, so the sheet cannot live inside it
+  // The snow of the clock and the buttons, in every weather, thrown down by the cursor (approved 05:33; taken away by a wrong reading at 20:58 and put back by his 31 Dec 2026 21:15 word).
+  // It has its own sheet over the page: the header is a frame of its own, so the sheet cannot live inside it
   useEffect(() => {
-    if (!icy || !face.current) return;
-    const list: [Element, number][] = [...document.querySelectorAll("[data-snow]")].map((e) => [e, 7]);
-    if (!list.length) return;
+    if (!view?.snow || !face.current) return;
     const cv = document.createElement("canvas");
     if (!cv.getContext("2d")) return;
     cv.className = "sk-snow";
@@ -113,6 +111,8 @@ export function SkyClock() {
     document.body.appendChild(cv);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const header = face.current.closest("header");
+    const list: [Element, number][] = [...document.querySelectorAll("[data-snow]")].map((e) => [e, 7]);
+    if (view.look !== "simple") list.unshift([face.current, 6.5]);
     const s = startSnow(cv, list, calm, () => header?.getBoundingClientRect().bottom ?? 0, () => openNow.current);
     snow.current = s;
     const late = window.setTimeout(() => s.measure(), 1200);
@@ -123,7 +123,7 @@ export function SkyClock() {
       cv.remove();
       snow.current = null;
     };
-  }, [icy]);
+  }, [view?.snow, view?.look]);
 
   useEffect(() => {
     openNow.current = open;
@@ -203,7 +203,7 @@ export function SkyClock() {
           ))}
           {(
             [
-              ["snow", "Snow on the buttons when it snows"],
+              ["snow", "Snow on the page"],
               ["remember", "Remember my choice"],
             ] as const
           ).map(([k, name]) => (

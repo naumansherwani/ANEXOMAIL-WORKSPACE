@@ -1787,6 +1787,7 @@ src/components/site/sky/view-choice.ts
 src/components/site/world/00-FOUNDER-TECH-RULE.md
 src/components/site/world/AlpineWorld.tsx
 src/components/site/world/SignedLineCheck.tsx
+src/components/site/world/new-year-earth.ts
 src/components/site/world/new-year.ts
 src/components/site/world/place.ts
 src/components/site/world/road-sprites.ts

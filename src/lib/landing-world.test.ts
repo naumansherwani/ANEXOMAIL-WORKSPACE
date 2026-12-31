@@ -9,7 +9,8 @@ import { FRAME, PLACE_JS, placeAt, stillScript } from "../components/site/world/
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { isNewYearDay, whereTheYearIs, yearOnEarth } from "../components/site/world/new-year";
+import { isNewYearDay, yearIsNear, yearOnEarth } from "../components/site/world/new-year";
+import * as earthTable from "../components/site/world/new-year-earth";
 import { SCENES } from "../components/site/world/scenes";
 import { lightOfHour, startWorld } from "../components/site/world/world-engine";
 import { ROUND, weatherAmount, weatherOfWeek } from "../components/site/world/weather";
@@ -68,22 +69,35 @@ describe("New Year", () => {
     expect(isNewYearDay(new Date(2027, 0, 1, 23, 59, 59))).toBe(true);
     expect(isNewYearDay(new Date(2027, 0, 2, 0, 0, 0))).toBe(false);
   });
-  test("names the country the year has reached", () => {
-    expect(whereTheYearIs(2027, Date.parse("2027-01-01T00:05:00+05:00"))).toContain("Pakistan");
-  });
-  test("walks round the earth from the first country to the last, for a visitor whose own year has not come (his 31 Dec 2026 20:58 word)", () => {
-    const at = (t: string) => yearOnEarth(Date.parse(t));
-    expect(at("2026-12-31T09:59:00Z")).toBeNull();
+  test("every country is found by itself, from the first to the last (his 31 Dec 2026 20:58 and 21:08 words)", () => {
+    const at = (t: string) => yearOnEarth(Date.parse(t), earthTable);
+    const { list, total } = earthTable.roundTheEarth(2027);
+    expect(total).toBeGreaterThan(235);
+    expect(list.length).toBeGreaterThan(35);
+    expect(list.at(-1)!.reached).toBe(total);
+    expect((list.at(-1)!.at - list[0]!.at) / 36e5).toBeGreaterThan(24);
+    expect(at("2026-12-31T09:59:59Z")).toBeNull();
     expect(at("2026-12-31T10:00:00Z")).toMatchObject({ year: 2027, names: "Kiribati" });
-    expect(at("2026-12-31T11:00:10Z")).toMatchObject({ names: "New Zealand" });
-    expect(at("2026-12-31T15:58:00Z")!.names).toBe("Japan and South Korea");
-    expect(at("2026-12-31T15:58:00Z")!.next).toBe("Next: China and Singapore in 2 min.");
-    expect(at("2026-12-31T19:00:05Z")!.names).toBe("Pakistan");
-    expect(at("2027-01-01T10:30:00Z")).toMatchObject({ names: "Hawaii", next: "" });
-    expect(at("2027-01-01T11:30:00Z")).toBeNull();
+    expect(at("2026-12-31T11:00:10Z")!.names).toContain("New Zealand");
+    expect(at("2026-12-31T13:00:10Z")!.names).toContain("Australia (Sydney)");
+    expect(at("2026-12-31T16:00:10Z")!.names).toContain("China");
+    expect(at("2026-12-31T16:59:20Z")!.next).toMatch(/^Next: Indonesia, Thailand and \d+ more in 40 seconds\.$/);
+    expect(at("2026-12-31T19:00:05Z")!.names).toMatch(/^Pakistan, /);
+    expect(at("2027-01-01T00:00:05Z")!.names).toContain("United Kingdom");
+    expect(at("2027-01-01T05:00:05Z")!.names).toContain("United States (New York)");
+    expect(at("2027-01-01T11:30:00Z")).toMatchObject({ next: "" });
+    expect(at("2027-01-01T13:00:00Z")).toBeNull();
     expect(at("2027-06-01T00:00:00Z")).toBeNull();
+    // the visitor's own 2 January: gone
+    const d = new Date(2027, 0, 2, 0, 0, 1).getTime();
+    expect(yearOnEarth(d, earthTable)).toBeNull();
+    expect(isNewYearDay(new Date(d))).toBe(false);
+    expect(yearIsNear(Date.parse("2027-12-31T10:00:00Z"))).toBe(true);
+    expect(at("2027-12-31T10:00:01Z")!.year).toBe(2028);
+    expect(earthTable.countryOf("Asia/Karachi")).toBe("Pakistan");
     const w = read("components/site/world/AlpineWorld.tsx");
     expect(w).toContain("setPlaying(true), [turn]");
+    expect(w).toContain("REST_MS");
   });
 });
 
@@ -170,7 +184,7 @@ describe("mountains in view, the first picture, the train (his 31 Dec 2026 05:00
   });
   test("the early script is quiet when something is missing, and fireworks end by themselves", () => {
     expect(stillScript("W", "own")).toContain("catch(x){}");
-    expect(read("components/site/world/AlpineWorld.tsx")).toContain("setPlaying(false), SHOW_MS");
+    expect(read("components/site/world/AlpineWorld.tsx")).toContain("playing ? SHOW_MS : REST_MS");
   });
 });
 
@@ -227,10 +241,9 @@ describe("live weather and the melting snow (his 31 Dec 2026 05:45 word)", () =>
     expect(c).toContain("new ResizeObserver(onScroll)");
     expect(c.match(/clip\("evenodd"\)/g)!.length).toBe(2);
   });
-  test("snow never lies on the clock, a touch on the time opens nothing, and the clock lives with every weather (his 31 Dec 2026 20:58 word)", () => {
+  test("the snow stays on the clock, a touch on the time opens nothing, and the clock lives with every weather (his 31 Dec 2026 20:58 and 21:15 words)", () => {
     const c = read("components/site/sky/SkyClock.tsx");
-    expect(c).not.toContain("face.current, 6.5");
-    expect(c).toContain('wx === "snow"');
+    expect(c).toContain("list.unshift([face.current, 6.5])");
     expect(c).toContain("<div ref={face}");
     expect(c.match(/setOpen\(\(v\) => !v\)/g)!.length).toBe(1);
     const css = read("components/site/sky/sky-clock.css");

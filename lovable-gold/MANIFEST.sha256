@@ -573,6 +573,7 @@ db592dd76e748d0c1f47a0e4bb3c3aa957b33fb6afd0f638b04e3a88192b35e9  awam/src/compo
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/site/world/00-FOUNDER-TECH-RULE.md
 0a41c50e1e03ad27185b37b93b01c2d5131a97e85c2c4e2d74cf5659c63ce543  awam/src/components/site/world/AlpineWorld.tsx
 8ffa3c92709737f286c9e4bff45e9e808a3d60458ffd0ccb7ca8dcfa39364f83  awam/src/components/site/world/SignedLineCheck.tsx
+469687b101601eb09a2a276fef56d5fb4abf21bfa628e4359c48042247c47801  awam/src/components/site/world/new-year-earth.ts
 c7cece1b001ab2132a98ad53042a137cc8012348395d85409ce42172ba0fd622  awam/src/components/site/world/new-year.ts
 97dc84acfc2262ee32d170a5766c2e285ed17aa339b8c7473b251332b410d3ec  awam/src/components/site/world/place.ts
 b707164da2c1a5a7fa152270a5f6225d4397a7bb2fc7ed7e59a0eb6d145a0254  awam/src/components/site/world/road-sprites.ts

@@ -27,91 +27,47 @@ export function keepNewYearStopped(off: boolean): void {
   }
 }
 
-const COUNTRIES: readonly (readonly [string, string])[] = [
-  ["Kiribati", "Pacific/Kiritimati"],
-  ["New Zealand", "Pacific/Auckland"],
-  ["Fiji", "Pacific/Fiji"],
-  ["Australia", "Australia/Sydney"],
-  ["Japan", "Asia/Tokyo"],
-  ["South Korea", "Asia/Seoul"],
-  ["China", "Asia/Shanghai"],
-  ["Singapore", "Asia/Singapore"],
-  ["Indonesia", "Asia/Jakarta"],
-  ["Thailand", "Asia/Bangkok"],
-  ["Bangladesh", "Asia/Dhaka"],
-  ["Nepal", "Asia/Kathmandu"],
-  ["India", "Asia/Kolkata"],
-  ["Pakistan", "Asia/Karachi"],
-  ["Afghanistan", "Asia/Kabul"],
-  ["UAE", "Asia/Dubai"],
-  ["Saudi Arabia", "Asia/Riyadh"],
-  ["Türkiye", "Europe/Istanbul"],
-  ["Finland", "Europe/Helsinki"],
-  ["Egypt", "Africa/Cairo"],
-  ["Germany", "Europe/Berlin"],
-  ["Switzerland", "Europe/Zurich"],
-  ["France", "Europe/Paris"],
-  ["Nigeria", "Africa/Lagos"],
-  ["United Kingdom", "Europe/London"],
-  ["Brazil", "America/Sao_Paulo"],
-  ["Argentina", "America/Argentina/Buenos_Aires"],
-  ["United States (New York)", "America/New_York"],
-  ["Mexico", "America/Mexico_City"],
-  ["United States (Los Angeles)", "America/Los_Angeles"],
-  ["Hawaii", "Pacific/Honolulu"],
-];
-
-/** Minutes a time zone is ahead of UTC at one moment, in milliseconds. */
-function offsetAt(zone: string, t: number): number {
-  const p: Record<string, number> = {};
-  for (const x of new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(t))
-    p[x.type] = Number(x.value);
-  return Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!) - Math.floor(t / 60000) * 60000;
+/** The hours around a turn of the year in which some country is celebrating or about to: only then is the table of the earth loaded. */
+export function yearIsNear(now: number): boolean {
+  if (!NEW_YEAR_LAYER) return false;
+  const y = new Date(now + 864e5).getUTCFullYear();
+  const from = Date.UTC(y, 0, 1) - 15 * 36e5;
+  return now >= from && now < from + 54 * 36e5;
 }
 
 function span(ms: number): string {
+  if (ms <= 6e4) return `${Math.max(1, Math.ceil(ms / 1000))} seconds`;
   const m = Math.ceil(ms / 60000);
   if (m < 60) return `${m} min`;
   return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
 }
+const listed = (n: string[]) => (n.length < 3 ? n.join(" and ") : `${n[0]}, ${n[1]} and ${n.length - 2} more`);
 
-/** Every country of the list with the moment its new year begins, those of one moment together, in the order of the earth. */
-function arrivals(year: number): { at: number; names: string[] }[] {
-  const by = new Map<number, string[]>();
-  for (const [name, zone] of COUNTRIES) {
-    const at = Date.UTC(year, 0, 1) - offsetAt(zone, Date.UTC(year, 0, 1));
-    by.set(at, [...(by.get(at) ?? []), name]);
-  }
-  return [...by].map(([at, names]) => ({ at, names })).sort((x, y) => x.at - y.at);
+export interface OnEarth {
+  year: number;
+  /** the moment the newest countries reached the year */
+  at: number;
+  names: string;
+  next: string;
+  nextAt: number;
+  reached: number;
+  total: number;
 }
-const listed = (n: string[]) => (n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);
 
 /**
- * The new year walks round the earth (his 31 Dec 2026 20:58 word: New Zealand had its new year and the page stood still). From the first country to the last
- * this names who has just reached it and who is next; before and after it is null.
+ * The new year walks round the earth (his 31 Dec 2026 20:58 and 21:08 words). From the first country to one hour after the last this names who has just reached it,
+ * how many have, and who is next; before and after it is null. The list is worked out by the browser, nobody writes it.
  */
-export function yearOnEarth(now: number): { year: number; at: number; names: string; short: string; next: string } | null {
-  if (!NEW_YEAR_LAYER) return null;
-  const year = new Date(now + 14 * 36e5).getUTCFullYear();
-  const a = arrivals(year);
-  const i = a.findLastIndex((x) => x.at <= now);
-  const last = a[i];
-  if (!last || now >= a[a.length - 1]!.at + 36e5) return null;
-  const n = a[i + 1];
-  return {
-    year,
-    at: last.at,
-    names: listed(last.names),
-    short: last.names.length > 2 ? `${last.names[0]}, ${last.names[1]} and more` : listed(last.names),
-    next: n ? `Next: ${listed(n.names)} in ${span(n.at - now)}.` : "",
-  };
-}
-
-/** One true line: which country has just reached the year, and which one is next. */
-export function whereTheYearIs(year: number, now: number): string {
-  const a = COUNTRIES.map(([name, zone]) => [name, Date.UTC(year, 0, 1) - offsetAt(zone, Date.UTC(year, 0, 1))] as const).sort((x, y) => x[1] - y[1]);
-  const i = a.findIndex((x) => x[1] > now);
-  if (i < 0) return `Happy New Year ${year} to every country.`;
-  if (i === 0) return `${year} arrives first in ${a[0]![0]}, in ${span(a[0]![1] - now)}.`;
-  return `${year} has reached ${a[i - 1]![0]}. Next: ${a[i]![0]} in ${span(a[i]![1] - now)}.`;
+export function yearOnEarth(now: number, earth: { roundTheEarth: (y: number) => { list: { at: number; names: string[]; reached: number }[]; total: number } }): OnEarth | null {
+  if (!yearIsNear(now)) return null;
+  // on the visitor's own 2 January everything is gone, also in the far east where the last countries of the earth are still waiting (his 21:15 word)
+  const d = new Date(now);
+  if (d.getMonth() === 0 && d.getDate() > 1) return null;
+  const year = new Date(now + 15 * 36e5).getUTCFullYear();
+  const { list, total } = earth.roundTheEarth(year);
+  const i = list.filter((x) => x.at <= now).length - 1;
+  const last = list[i];
+  if (!last || now >= list[list.length - 1]!.at + 36e5) return null;
+  const n = list[i + 1];
+  return { year, at: last.at, names: listed(last.names), next: n ? `Next: ${listed(n.names)} in ${span(n.at - now)}.` : "", nextAt: n?.at ?? 0, reached: last.reached, total };
 }

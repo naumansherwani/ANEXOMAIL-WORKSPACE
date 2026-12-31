@@ -182,7 +182,22 @@ if [ "${#changed[@]}" -gt 0 ]; then
   # a new dependency in package.json (QC1e: emojibase-data) must be installed BEFORE the build, else the build fails and the files are rolled back
   case " ${changed[*]} " in *" package.json "*) echo "--- package.json badli: bun install"; bun install > "$BK/install.log" 2>&1 </dev/null || { echo "bun install FAIL, aakhri 8 lines:"; tail -8 "$BK/install.log"; }; ;; esac
   T_START=$SECONDS
-  if bun run build:bun > "$BK/build.log" 2>&1 </dev/null; then
+  # THE SITE STAYS WHOLE WHILE IT IS BUILT (31 Dec 2026 21:09, seen live: a visitor who came during the install met "This page didn't load", because the build empties
+  # .output while the old program still answers from it). The new site is built in a folder beside this one and takes the place of the old one in one moment;
+  # the page files of the last three days stay beside the new ones, so a page that is open during the install still finds its own. A build that fails touches nothing.
+  NEXT="$(dirname "$PWD")/.$(basename "$PWD")-next"
+  site_build() {
+    local p; rm -rf "$NEXT"; mkdir -p "$NEXT" || return 1
+    for p in src public scripts web-wasm package.json bun.lock bunfig.toml vite.config.ts tsconfig.json components.json .gitignore .env .env.*; do [ -e "$p" ] && { cp -a "$p" "$NEXT/" || return 1; }; done
+    cp -al node_modules "$NEXT/node_modules" 2>/dev/null || cp -a node_modules "$NEXT/node_modules" || return 1
+    rm -rf "$NEXT/node_modules/.vite"
+    (cd "$NEXT" && bun run build:bun) </dev/null || return 1
+    [ -s "$NEXT/.output/server/index.mjs" ] && [ -d "$NEXT/.output/public/assets" ] || { echo "the build made no whole site"; return 1; }
+    if [ -d .output/public/assets ]; then (cd .output/public/assets && find . -maxdepth 1 -type f -mtime -3 -exec cp -aln -t "$NEXT/.output/public/assets/" {} +) 2>/dev/null || true; fi
+    rm -rf .output-old; if [ -e .output ]; then mv .output .output-old || return 1; fi
+    mv "$NEXT/.output" .output || { mv .output-old .output; return 1; }
+  }
+  if site_build > "$BK/build.log" 2>&1; then
     T_BUILD=$((SECONDS - T_START))
     build="OK"
   else
@@ -190,14 +205,15 @@ if [ "${#changed[@]}" -gt 0 ]; then
     for p in "${changed[@]}"; do
       if [ -f "$BK/$p" ]; then cp -p "$BK/$p" "$p"; else rm -f "$p"; fi
     done
-    bun run build:bun > "$BK/build-restore.log" 2>&1 </dev/null || true
-    build="FAIL - purani files wapas rakh di"; fail=1
+    build="FAIL - purani files wapas rakh di, site waisi hi chal rahi hai"; fail=1
   fi
+  rm -rf "$NEXT"
 fi
 
 # 3) pm2 restart HAMESHA (founder ka qaida)
 pm2 restart "$APP" --update-env >/dev/null 2>&1 </dev/null
 pm2 save >/dev/null 2>&1 </dev/null
+rm -rf .output-old   # the old program has ended
 sleep "${SETTLE:-4}"
 # WAIT FOR THE APP (his 11 Dec 2026 21:5x paste: health was 000 right after the restart, so the Rust, witness, proof and account steps were all skipped and the line said KUCH GALAT):
 # ask every 2 seconds, up to HEALTH_TRIES times (default 20 = 40 seconds), and go on as soon as it answers 200.
