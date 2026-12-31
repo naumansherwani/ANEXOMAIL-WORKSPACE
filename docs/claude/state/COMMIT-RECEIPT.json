@@ -1,42 +1,43 @@
 {
- "plan": "Cure the E293 timeout of his server at its root (the E284 guard no longer works out heads it throws away), add his 09:14 currency rules, and hold Business at two CRM parts in the database and the gate.",
+ "plan": "Cure what his 19:45 message names (database editor, phone clock, engine currency and rate line, rate decision) and what the attack run found (no new deal could be saved), and put his 20:03 text on the price page.",
  "checklist": [
-  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md"
+  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+  "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md"
  ],
  "web_search": {
-  "pages": [],
-  "none_because": "the cause was reproduced on a filled copy of his database and the currency rules are his own words; nothing new had to be read"
+  "pages": [
+   "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+   "https://www.ecb.europa.eu/stats/pdf/exchange/Frameworkfortheeuroforeignexchangereferencerates.en.pdf",
+   "https://knowledge.hubspot.com/account-management/automatic-exchange-rate-updates",
+   "https://github.com/supabase/supabase/issues/55861",
+   "https://github.com/supabase/supabase/pull/55863"
+  ]
  },
  "technology": [
   {
-   "name": "Ladder rule of the CRM parts kept by the database",
-   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "create or replace function public.crm_parts_ladder293"
+   "name": "A card and its hashed line in one step",
+   "file": "server/rust/crmx_glue.rs",
+   "code": "pub(crate) async fn record_move("
   },
   {
-   "name": "Statement wall that refuses a third Business part even during an install",
-   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "create trigger ladder293 after insert or update or delete on public.crm_parts293 for each statement"
+   "name": "Totals never mix currencies",
+   "file": "server/rust/workx_core.rs",
+   "code": "pub fn to_one_currency("
   },
   {
-   "name": "Guard that asks walls only, cost no longer grows with the data",
+   "name": "Row walls the database editor can read",
    "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "CREATE OR REPLACE FUNCTION public.trust_guard284()"
+   "code": "alter table public.crm_currencies293 enable row level security;"
   },
   {
-   "name": "Whole minor units, a new amount never rounded",
+   "name": "Rates of the own company only",
    "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "create or replace function public.crm_minor293"
+   "code": "create or replace function public.crm_rates293"
   },
   {
-   "name": "Rate and currency locked in the SHA-256 and SHA-512 line",
-   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "create or replace function public.crm_deal_money_words293"
-  },
-  {
-   "name": "Sandbox filled with live-sized data",
-   "file": "docs/cursor-work/server/sql-sandbox-load.sql",
-   "code": "insert into public.trust_heads284"
+   "name": "Snow sheet at its real size, digits cut out",
+   "file": "src/components/site/sky/snow.ts",
+   "code": "export const sheetSize"
   }
  ],
  "demo": {
@@ -44,27 +45,48 @@
  },
  "attacks": [
   {
-   "tried": "a client right on trust_heads284, its walls switched off and the table dropped, all after the cure",
-   "result": "three refusals by the E284 guard, as before"
+   "tried": "another company, a stranger, a forged sign-in and a reader moving a card on both roads of the real engine",
+   "result": "all refused, the card did not move"
   },
   {
-   "tried": "the new file run over the half installed state of his server on a copy with 3,000 answers and 300 heads",
-   "result": "13 seconds, CHECK 26 of 26; the old file needed 7 minutes 10 seconds"
+   "tried": "twenty calls moving one card at the same moment",
+   "result": "one move and one record line"
   },
   {
-   "tried": "a third part given to Business with the install switch on",
-   "result": "refused by the ladder wall"
+   "tried": "half a yen, a mad amount and made-up stages",
+   "result": "refused in plain words, no database words on the screen"
   },
   {
-   "tried": "an amount of 900.555 rupees, a rate below zero, a rate by a seller and a changed rate line",
-   "result": "all four refused"
+   "tried": "the lines the database editor adds, run at the end of the file, also over the state of his server",
+   "result": "nothing to add, the run ends well; the same line alone afterwards is refused by the guard"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "0d3a171d3c8e7ef6e18e8c150cd349ec9de88a450df1bbbf4f53e4579a0aeba4",
-  "docs/cursor-work/server/sql-sandbox-load.sql": "eda3fbc39d2373a8820b71e6d0aa36a9da87cd74b5c00546cfbf00a79a6b441b",
-  "docs/cursor-work/server/sql-sandbox-twice.sh": "0acc85c15badace66887d02fd74c6b4139c527131087e7e3fc7ed4f0c95b709f",
-  "docs/cursor-work/sql/CHECK_E293.sql": "82218fef2e44b9416440795eb35771e8cdbd6f05146ed5f0c385231164010b7f",
-  "docs/cursor-work/sql/E293_crm_company_words.sql": "ec97136635fdd891aefdaf2401bc66f5db7d7fff9f98903d094fb10737990de5"
+  "docs/cursor-work/server/deal-attack/hack.py": "17b13dbdf9a8f0ec062be7a88635394710d8bcc8a13559bf95fe263fa7a728b0",
+  "docs/cursor-work/server/deal-attack/run.sh": "4afca1540365653c270a1017f6d660e6e422c2e02cce23cdd26c4706792ffb12",
+  "docs/cursor-work/server/deal-attack/standin.py": "44cb90abac69524712a67a8ffe202d6e7aeb1c60ed7e7eb33dde5cacbede8816",
+  "docs/cursor-work/server/rules-gate.py": "e92c52de47aee20393bf33888961ddedf288e4a45183c4b41715281636372eca",
+  "docs/cursor-work/server/sql-editor-adds.py": "7ff13bf0b766a508f48d3a09dbd72291ada3d76a180338194e80cf16f73cf6c1",
+  "docs/cursor-work/server/sql-sandbox-load.sql": "7b9dbc7b636c82958a124342fd918545658bd2aee98b49cc2953666475c2397f",
+  "docs/cursor-work/server/sql-sandbox-twice.sh": "36216c317409f66e862123a9bc79a8d21299b7c5a799c9f3cf1ce77387ffc8fb",
+  "docs/cursor-work/sql/E293_crm_company_words.sql": "81cc4fdaa8f7f307f3a8f78fe246720275141fae1185f03c25e43bfd45ce9259",
+  "server/rust/crmd_glue.rs": "02e187833d0fd261e6a0b7749471e174ec7de696903e857a9d4803e70dd5172f",
+  "server/rust/crmx_core.rs": "6b042deaf283c92e7005657831c6db0f8362a7a1d7acc1c12637b3c1a94b2636",
+  "server/rust/crmx_glue.rs": "efea5f9e8b25f495db9f9d8c620000c88c8b061741bf33ce7b68baeb2027e1f2",
+  "server/rust/workx_core.rs": "7cd1b2e3fae7a7d032f3b1429f42e9d53cb95909bc2455e6190af61011593044",
+  "server/rust/workx_glue.rs": "68c8c49524f27a19c636c766aeb63e14f6cef1368fdebe99b8eae20281c134b7",
+  "src/components/app/crm/CrmCapture.tsx": "705df1f870cac8d47b16966171b650bd4ddea4e65dc842d545f95eb681839f69",
+  "src/components/app/crm/PipelineBoard.tsx": "19337eecb8fb5deec5bfb10a6e18fe695a871b3d6adc460539aa312e8b5eb721",
+  "src/components/app/tools/crm-money.tsx": "8acb3bc35385807a08fae9731551d27d40af991ef9f32fd2e664ab2497e36a9c",
+  "src/components/site/price/PriceProof.tsx": "236d9e4676d3a56b57341a96fce3c1de4d7319fe6d29fe6cea4d92c3f64cc927",
+  "src/components/site/sky/snow.ts": "9279010323084b884e06d5bb22c779695afebea8d6dc35aa4937f9940d4db9f4",
+  "src/lib/crm.ts": "8fa4dc7c382458f5054bb428c8e85931ce12b75009503463c12dc6831cfa0048",
+  "src/lib/landing-world.test.ts": "80db908f6a8ea39ba4f6b2e806663e10a1196f7365ef377784cd4f73932d77d1",
+  "src/lib/price-sixty.test.ts": "848426fc855657db94b8b3ce64bb1ddc94d70522d5ed7464cc92a0ea283dd391",
+  "src/routes/app.crm.collab.tsx": "a70ced48050b6b8dc960ce6c8bea0633e0d2fc6d57161d8343f8ecfd90cca727",
+  "src/routes/app.crm.index.tsx": "1cc9f3e1a3c2bb8bb945c66c2d1d4f2df8db4fe4689b057815e65d1b9e024db9",
+  "src/routes/app.crm.pipeline.tsx": "775a54c74368b29b18e9b8c8a196a077d5a607ef2f18156a4c315105991b94c4",
+  "src/routes/app.crm.relationships.tsx": "1d8b6ed1ae150a66074329ca38d4dd7b3ef4acb842b84fafb92ae91dd72ef6dd",
+  "src/routes/app.crm.reports.tsx": "6fea99875eb292681e1e521a1a0ca59386bb13814aac1d4644b3e7be310b4eca"
  }
 }

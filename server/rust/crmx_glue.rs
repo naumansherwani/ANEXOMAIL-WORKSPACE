@@ -601,7 +601,7 @@ async fn board(me: &crate::MailMe, plan: &str, scope: &str, input: &Value) -> Re
             let prob = d.get("probability").filter(|x| !x.is_null()).cloned().or_else(|| sdef.and_then(|s| s.get("probability").cloned())).unwrap_or(Value::Null);
             json!({
                 "id": d.get("id"), "title": d.get("title"), "company": d.get("company"), "contact_email": d.get("contact_email"),
-                "stage": stage, "value": d.get("value").and_then(|x| x.as_f64()).unwrap_or(0.0), "currency": d.get("currency").and_then(|x| x.as_str()).unwrap_or("GBP"),
+                "stage": stage, "value": d.get("value").and_then(|x| x.as_f64()).unwrap_or(0.0), "currency": d.get("currency").and_then(|x| x.as_str()).unwrap_or("USD"),
                 "probability": prob, "owner": d.get("owner"), "next_step": d.get("next_step"), "next_step_due": d.get("next_step_due"), "thread_id": d.get("thread_id"),
                 "stale_days": c::stale_days(open, d.get("updated_at").and_then(|x| x.as_str()).and_then(crate::cal_core::parse_ts), now),
                 "last_mail_at": mails.get(&st(d, "thread_id")), "updated_at": d.get("updated_at"), "custom": d.get("custom").cloned().unwrap_or_else(|| json!({})), "pipeline_id": sel_id,
@@ -631,6 +631,27 @@ async fn audit(me: &crate::MailMe, action: &str, target: &str) {
     let _ = crate::sb_insert("crm_audit", json!({ "actor": me.email, "action": action, "target": target })).await;
 }
 
+/// SQL E293: a card and its record line stand or fall together; the line carries the currency, the whole amount and the rate of that moment in SHA-256 and SHA-512.
+/// Some(line) = moved and written (0 = it already stood there). None = no company yet, or the file is not installed: the caller moves the card as before.
+pub(crate) async fn record_move(me: &crate::MailMe, id: &str, was: &str, now: &str, input: &Value) -> Result<Option<i64>, Resp> {
+    let own = st(input, "client_id");
+    let cid = if c::client_id_ok(&own) { own } else {
+        let n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+        format!("mv-{n:x}-{}", id.chars().take(8).collect::<String>())
+    };
+    // the screen of today has no field for the reason of a lost deal: the record says so plainly, it never invents one
+    let why = { let w = st(input, "why"); if w.trim().chars().count() >= 3 { w } else if now == "lost" { "No reason was written.".to_string() } else { String::new() } };
+    let p = json!({ "id": id, "field": "stage", "was": was, "now": now, "client_id": cid, "why": why });
+    match crate::sb_rpc("crm_deal_change293", json!({ "p_user": me.id, "p": p })).await {
+        Ok(v) if v["ok"] == json!(true) => Ok(Some(v["line"].as_i64().unwrap_or(0))),
+        // the engine has already checked that this person sees the deal: an old deal without a company name on it moves as before
+        Ok(v) if v["error"] == json!("no_workspace") || v["error"] == json!("not_found") => Ok(None),
+        Ok(v) => { let (s, code, m) = c::move_refusal(v["error"].as_str().unwrap_or("")); Err(fail(StatusCode::from_u16(s).unwrap_or(StatusCode::BAD_REQUEST), code, m)) }
+        Err(e) if e.contains("PGRST202") || e.contains("Could not find the function") => Ok(None),
+        Err(e) => { eprintln!("crmx deal move failed: {}", e.chars().take(300).collect::<String>()); Err(fail(StatusCode::BAD_GATEWAY, "db_unavailable", "The deal could not be moved.")) }
+    }
+}
+
 async fn deal_move(me: &crate::MailMe, plan: &str, scope: &str, input: &Value) -> Resp {
     let (id, stage) = (st(input, "id"), st(input, "stage"));
     let o = owners(me, plan).await;
@@ -649,6 +670,18 @@ async fn deal_move(me: &crate::MailMe, plan: &str, scope: &str, input: &Value) -
         return fail(StatusCode::BAD_REQUEST, "bad_stage", "That stage is not in this deal's pipeline.");
     };
     let prob = sdef.get("probability").and_then(|x| x.as_i64()).unwrap_or(0);
+    // an old deal that names no pipeline stands in the default one: say so on the deal first, because the database checks the stage against the deal's own pipeline
+    if st(&deal, "pipeline_id").is_empty() {
+        let _ = crate::sb_patch(&format!("crm_deals?id=eq.{}&pipeline_id=is.null&owner=in.({})", enc(&id), owner_list(&o)), json!({ "pipeline_id": st(pipe, "id") })).await;
+    }
+    match record_move(me, &id, &st(&deal, "stage"), &stage, input).await {
+        Err(r) => return r,
+        Ok(Some(line)) => {
+            audit(me, "deal.stage", &format!("{id}:{}->{stage}", st(&deal, "stage"))).await;
+            return crate::ok(json!({ "deal": { "id": id, "stage": stage, "probability": prob }, "line": (line > 0).then_some(line), "state": (line > 0).then_some("pending") })).into_response();
+        }
+        Ok(None) => {}
+    }
     let body = json!({ "stage": stage, "probability": prob, "updated_at": crate::cal_core::fmt_rfc3339(now_secs()) });
     match crate::sb_patch(&format!("crm_deals?id=eq.{}&owner=in.({})", enc(&id), owner_list(&o)), body).await {
         Ok(_) => {

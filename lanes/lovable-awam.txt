@@ -962,6 +962,7 @@ src/lib/premium-look.test.ts
 src/lib/premium-skin-pure.test.ts
 src/lib/premium-skin-pure.ts
 src/lib/price-card-features.test.ts
+src/lib/price-sixty.test.ts
 src/lib/profile-photo-pure.test.ts
 src/lib/profile-photo-pure.ts
 src/lib/profile-photo.ts

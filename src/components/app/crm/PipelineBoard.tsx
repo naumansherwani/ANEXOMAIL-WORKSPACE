@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { Chip } from "@/components/app/crm/CrmBits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { money, probabilityPercent, useAttachDealThread, useDealToWork } from "@/lib/crm";
+import { money, moneyTotal, probabilityPercent, useAttachDealThread, useDealToWork } from "@/lib/crm";
 import { Fresh } from "./Fresh";
 import { useCrmBoard, useMoveDealStage, useSetCustom, useSetDealPipeline, type Board, type BoardDeal, type FieldDef } from "@/lib/crm-setup";
 import { useLocale } from "@/lib/i18n";
@@ -79,12 +79,11 @@ function BoardView({ data, fresh, onPipeline, onNewDeal }: { data: Board; fresh:
       <div ref={boardRef} className="flex snap-x snap-mandatory gap-ax-3 overflow-x-auto pb-ax-4 md:snap-none">
         {pipeline.stages.map((s, si) => {
           const items = deals.filter((d) => d.stage === s.key);
-          const total = items.reduce((sum, d) => sum + d.value, 0);
           return (
             <section key={s.key} data-stage={s.key} className="ax-plane flex w-72 shrink-0 snap-start flex-col rounded-2xl p-ax-3">
               <header className="mb-ax-3">
                 <p className="text-[13px] font-bold text-foreground">{s.label}</p>
-                <p className="ax-caption text-muted-foreground">{items.length} · {money(total, items[0]?.currency ?? "GBP")}</p>
+                <p className="ax-caption text-muted-foreground">{items.length} · {moneyTotal(items)}</p>
               </header>
               <div className="space-y-ax-2">
                 {items.length === 0 ? (

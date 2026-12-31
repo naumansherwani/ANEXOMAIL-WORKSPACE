@@ -43,6 +43,8 @@ export type CrmOverview = {
   leads_unworked: number;
   stale_deals: number;
   avg_first_reply_minutes: number | null;
+  /** deals in a currency the company has no rate for: they are not in the totals */
+  no_rate_yet?: { currency: string; deals: number }[];
   stage_counts: { stage: DealStage; count: number; value: number }[];
 };
 
@@ -427,7 +429,20 @@ export function probabilityPercent(value: number | null | undefined): number | n
   return Math.max(0, Math.min(100, Math.round(n <= 1 ? n * 100 : n)));
 }
 
-export function money(value: number, currency = "GBP") {
+/** A total over deals: each currency apart, never two currencies added as one. */
+export function moneyTotal(items: { value: number | null; currency: string | null }[]) {
+  const by = new Map<string, number>();
+  for (const d of items) by.set(d.currency || "USD", (by.get(d.currency || "USD") ?? 0) + Number(d.value ?? 0));
+  return [...by].map(([c, v]) => money(v, c)).join(" + ") || "0";
+}
+
+/** The plain line under a total when some deals could not be counted. */
+export function noRateLine(o: Pick<CrmOverview, "no_rate_yet">) {
+  const l = o.no_rate_yet ?? [];
+  return l.length ? `Not in these totals: ${l.map((x) => `${x.deals} ${x.deals === 1 ? "deal" : "deals"} in ${x.currency}`).join(", ")}. No rate is written yet.` : null;
+}
+
+export function money(value: number, currency = "USD") {
   try {
     return new Intl.NumberFormat("en-GB", {
       style: "currency",

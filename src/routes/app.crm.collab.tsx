@@ -205,7 +205,7 @@ function ApprovalsList() {
                   <p className="min-w-0 flex-1 text-[13px] font-semibold text-foreground">
                     {a.subject}
                   </p>
-                  {a.amount !== null && <Chip>{money(a.amount, a.currency ?? "GBP")}</Chip>}
+                  {a.amount !== null && <Chip>{money(a.amount, a.currency ?? "USD")}</Chip>}
                   <Chip
                     tone={a.state === "approved" ? "good" : a.state === "rejected" ? "bad" : "warn"}
                   >

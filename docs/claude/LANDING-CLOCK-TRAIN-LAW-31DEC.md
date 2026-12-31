@@ -30,6 +30,7 @@ Read with LANDING-LIVING-ALPINE-LAW-31DEC.md. Never changed or shortened; the ga
 | LC-22 | The picture acts on it: clear, clouds with grey light, fog, rain threads with grey light, snow; every one can also be chosen by hand; without an answer the old round goes on and nothing is made up | in site code |
 | LC-23 | City from the internet address: NOT in code. Researched 31 Dec: the free list named in the 05:48 plan needs an account with a licence key, says of itself that it is not recommended for commercial use, and the free weather service named there forbids commercial sites | waits for his word |
 | LC-24 | The clock panel names no source of the weather, only "Anexomail Clock"; the price matrix group Support reads "Resolution Hub (Support)" (his 06:01 word) | in site code |
+| LC-25 | On a phone the snow stands on the rim of the clock, never on the digits: the sheet is drawn at its real size also while the address bar shows, the place of the digits is cut out, and it moves with the clock when a bar above comes or goes (his 31 Dec 19:45 photo) | in site code |
 
 No SQL: a visitor of the landing page has no account, his choice stays in his own browser. A signed-in person has the time settings of E270.
 

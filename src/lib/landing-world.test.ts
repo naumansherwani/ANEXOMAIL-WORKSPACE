@@ -1,5 +1,5 @@
 import { LIVE_WORDS, cleanLive } from "../components/site/sky/live-weather";
-import { REST_MS, startSnow } from "../components/site/sky/snow";
+import { REST_MS, sheetSize, startSnow } from "../components/site/sky/snow";
 import { PLACES } from "./places";
 import { AUTO_VIEW, VIEW_ROWS, cleanView } from "../components/site/sky/view-choice";
 import { clockWords } from "../components/site/sky/SkyClock";
@@ -203,6 +203,14 @@ describe("live weather and the melting snow (his 31 Dec 2026 05:45 word)", () =>
     // his 31 Dec 06:01 word: the screen names no source of the weather, only "Anexomail Clock"
     expect(read("components/site/sky/SkyClock.tsx")).toContain("Anexomail Clock");
     expect(read("components/site/sky/SkyClock.tsx")).not.toMatch(/MET Norway|CC BY|api\.met/);
+  });
+  test("on a phone with its address bar the snow keeps its place and the digits are cut out of it (his 31 Dec 2026 19:45 photo)", () => {
+    expect(sheetSize({ clientWidth: 360, clientHeight: 716 }, 360, 660)).toEqual({ W: 360, H: 716 });
+    expect(sheetSize({ clientWidth: 0, clientHeight: 0 }, 800, 600)).toEqual({ W: 800, H: 600 });
+    const c = read("components/site/sky/snow.ts");
+    expect(c).toContain('querySelector?.(".sk-time")');
+    expect(c).toContain("new ResizeObserver(onScroll)");
+    expect(c.match(/clip\("evenodd"\)/g)!.length).toBe(2);
   });
   test("the snow waits fifteen seconds after the last touch, then comes back, and the page sleeps in between", () => {
     const g = globalThis as Record<string, unknown>;

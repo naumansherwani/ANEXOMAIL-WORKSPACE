@@ -28106,6 +28106,34 @@
    "must": "create or replace function public.crm_currency_find293",
    "status": "ok",
    "why": "CRM screen, his 31 Dec 2026 09:14 words: search by country, code or name, visitor country only suggests"
+  },
+  {
+   "id": "BL-AWAM-CRS-37",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "must": "alter table public.crm_currencies293 enable row level security;",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 19:45 words: every new table shows its row wall in plain sight, so the database editor adds nothing"
+  },
+  {
+   "id": "BL-AWAM-CRS-38",
+   "file": "server/rust/crmx_glue.rs",
+   "must": "pub(crate) async fn record_move(",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 19:45 words: a card and its record line in one step from both card roads of the engine"
+  },
+  {
+   "id": "BL-AWAM-CRS-39",
+   "file": "server/rust/workx_core.rs",
+   "must": "pub fn to_one_currency(",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 19:45 words: a total never adds two currencies as one"
+  },
+  {
+   "id": "BL-AWAM-CRS-40",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "must": "create or replace function public.crm_rates293",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 19:45 words: the company's own rate comes first; the engine reads only its own company's rates"
   }
  ]
 }

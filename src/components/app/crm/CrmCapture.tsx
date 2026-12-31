@@ -129,7 +129,7 @@ export function OpenDealForm({ onDone }: { onDone?: () => void }) {
         step={1}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder={t("Value (£)")}
+        placeholder={t("Value")}
         aria-label={t("Deal value")}
       />
       <Input value={next} onChange={(e) => setNext(e.target.value)} placeholder={t("Next step")} aria-label={t("Next step")} />

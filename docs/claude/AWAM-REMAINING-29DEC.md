@@ -19,7 +19,7 @@ A line leaves this list only with its proof. Nothing here is called done.
 | REM-12 | His own golden path walk with a real passkey, inbox and phone | not done | his hands after install |
 | REM-13 | The company website read for enrichment on the live server (sandbox could not reach a real site) | unit and database test only | live check after install |
 | REM-14 | Quote co-editing: two people typing in one quote at the same moment | not in code | DECIDED 30 Dec 11:33: yes, only Business Premium and Business Max, written on both cards; Coming soon until live |
-| REM-17 | Every currency of the world in the CRM, no fixed pound | the money display knows every currency, but a missing one falls back to GBP, one field says "Value (£)" and quotes offer 12 | SQL E293 and the CRM pages |
+| REM-17 | Every currency of the world in the CRM, no fixed pound | the money display knows every currency, but a missing one falls back to GBP, one field says "Value (£)" and quotes offer 12 | SQL E293 and the CRM pages; 31 Dec 20:2x: engine and pages in code (USD first, own currency, no mixed totals), the currency and rate screen comes with E294 |
 | REM-18 | Promises phase with playbooks (AW-PROMISE) | old features listed, new ones not | his list and his package table |
 | REM-19 | hello@anexomail.com mailbox | not made | the Hub's turn |
 | REM-20 | REPO ONLY, not on a card, not in the tables of a reply: our team moves a client's old CRM and mail in | an idea, no priority | remind him when the routine order is back |

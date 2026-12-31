@@ -155,7 +155,7 @@ async fn crm_overview(me: &crate::MailMe, plan: &str, input: &Value) -> Resp {
     // Bun safe(): tableen na hon / error => khali (jhoota number nahi, sirf 0)
     let deals_v = deals_r.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default();
     let leads_v = leads_r.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default();
-    let deals: Vec<c::DealIn> = deals_v
+    let mut deals: Vec<c::DealIn> = deals_v
         .iter()
         .map(|d| c::DealIn {
             stage: st(d, "stage"),
@@ -168,9 +168,14 @@ async fn crm_overview(me: &crate::MailMe, plan: &str, input: &Value) -> Resp {
         .iter()
         .map(|l| c::LeadIn { state: st(l, "state"), touched: l.get("last_touch_at").map(|x| !x.is_null()).unwrap_or(false) })
         .collect();
+    // SQL E293: the company's report currency and its own rates; asked only when it is needed
+    let cur: Vec<String> = deals_v.iter().map(|d| { let x = st(d, "currency"); if x.is_empty() { "USD".to_string() } else { x } }).collect();
+    let rates = if cur.iter().all(|x| x == cur.first().unwrap_or(x)) && !cur.is_empty() { Value::Null } else { crate::sb_rpc("crm_rates293", json!({ "p_user": me.id })).await.unwrap_or(Value::Null) };
+    let report = rates.get("report_currency").and_then(|x| x.as_str()).unwrap_or("USD").to_string();
+    let (currency, no_rate) = c::to_one_currency(&mut deals, &cur, &report, &|k| if k == "USD" { Some(1.0) } else { rates["per_usd"].get(k).and_then(|x| x.as_f64()) });
     let o = c::overview(&deals, &leads, now_secs());
     crate::ok(json!({
-        "currency": deals_v.first().and_then(|d| d.get("currency")).and_then(|x| x.as_str()).unwrap_or("GBP"),
+        "currency": currency, "no_rate_yet": no_rate.iter().map(|(k, n)| json!({ "currency": k, "deals": n })).collect::<Vec<_>>(),
         "pipeline_value": o.pipeline_value, "weighted_value": o.weighted_value, "won_this_month": o.won_this_month,
         "open_deals": o.open_deals, "leads_new": o.leads_new, "leads_unworked": o.leads_unworked, "stale_deals": o.stale_deals,
         "avg_first_reply_minutes": Value::Null,

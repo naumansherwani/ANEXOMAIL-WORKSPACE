@@ -2,7 +2,7 @@
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
   "CONVERTED": 666,
-  "NOT A DOOR": 461,
+  "NOT A DOOR": 462,
   "OWN SIDE": 77,
   "PART": 5,
   "RETIRED": 4
@@ -4860,6 +4860,11 @@
   },
   {
    "gold": "lovable-gold/awam/src/lib/price-card-features.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/price-sixty.test.ts",
    "state": "NOT A DOOR",
    "why": "kept as the record"
   },

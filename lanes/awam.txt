@@ -167,6 +167,10 @@ docs/cursor-work/server/db-latency-check.sh
 docs/cursor-work/server/db-latency-probe.sh
 docs/cursor-work/server/dbsc-look.sh
 docs/cursor-work/server/dbsc-mode.sh
+docs/cursor-work/server/deal-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/deal-attack/hack.py
+docs/cursor-work/server/deal-attack/run.sh
+docs/cursor-work/server/deal-attack/standin.py
 docs/cursor-work/server/deploy-pro.sh
 docs/cursor-work/server/desk-copy-sync.py
 docs/cursor-work/server/desk-h3-443-check.sh
@@ -426,6 +430,7 @@ docs/cursor-work/server/server-git-sync.sh
 docs/cursor-work/server/serverfirst.py
 docs/cursor-work/server/signin-try.sh
 docs/cursor-work/server/site-imports-check.py
+docs/cursor-work/server/sql-editor-adds.py
 docs/cursor-work/server/sql-one-statement.py
 docs/cursor-work/server/sql-sandbox-load.sql
 docs/cursor-work/server/sql-sandbox-twice.sh
@@ -2184,6 +2189,7 @@ src/lib/premium-look.test.ts
 src/lib/premium-skin-pure.test.ts
 src/lib/premium-skin-pure.ts
 src/lib/price-card-features.test.ts
+src/lib/price-sixty.test.ts
 src/lib/profile-photo-pure.test.ts
 src/lib/profile-photo-pure.ts
 src/lib/profile-photo.ts

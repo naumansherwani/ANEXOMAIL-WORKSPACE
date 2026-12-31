@@ -1866,8 +1866,8 @@ if "## MESSAGE 05:00" not in _lc or hashlib.sha256(_lc[_lc.find("## MESSAGE 05:0
 _ld = "docs/claude/awam-demo/AWAM-LANDING-CLOCK-SNOW-DEMO-V1-31DEC.html"
 if not os.path.exists(_ld) or hashlib.sha256(open(_ld, "rb").read()).hexdigest() != "a615d4a01473c081d2155c19da6371d242f0c23f6b75d372b84c03fa45dc4fb9":
     fail("LANDING CLOCK AND TRAIN", "the approved clock demo (his 31 Dec 05:33 word) changed or is gone")
-if any(f"| LC-{_i} |" not in _lc for _i in range(1, 25)):
-    fail("LANDING CLOCK AND TRAIN", "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md lost one of the lines LC-1..LC-24")
+if any(f"| LC-{_i} |" not in _lc for _i in range(1, 26)):
+    fail("LANDING CLOCK AND TRAIN", "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md lost one of the lines LC-1..LC-25")
 for _p, _ws in (("src/components/site/sky/snow.ts", ("REST_MS = 15000", "wet: Float32Array", "l !== b.from")), ("src/components/site/sky/live-weather.ts", ('rpc("sky.weather", { zone: place.iana })', "cleanLive")), ("server/rust/skyx_glue.rs", ("LIVE_WEATHER", "if-modified-since", "c::PAUSE")), ("server/rust/ansign_core.rs", ('"/rpc/sky.weather"',)), ("src/components/site/world/world-engine.ts", ("function rail(", "function fall(", "Math.sin(T * 0.45)")), ("src/components/site/world/place.ts", ("export function placeAt", "export const PLACE_JS")), ("src/components/site/world/AlpineWorld.tsx", ("aw-still", "SHOW_MS")), ("src/components/site/sky/SkyClock.tsx", ("startSnow(", "document.hidden", "prefers-reduced-motion: reduce", "aria-pressed")), ("src/components/site/sky/snow.ts", ('clip("evenodd")',)), ("src/components/site/sky/view-choice.ts", ("remember", "Anexomail blue", "A of light")), ("src/components/site/world/world-engine.ts", ("FADE_S = 0.9",)), ("src/components/site/SiteNav.tsx", ("<SkyClock />",))):
     _x = open(_p, encoding="utf-8").read() if os.path.exists(_p) else ""
     for _w in _ws:
@@ -1903,7 +1903,7 @@ for _a in _own:
         if _a < _b and _own[_a] & _own[_b]:
             fail("CRM SCREEN 31DEC", f"{_a} and {_b} share a colour in the CRM: {sorted(_own[_a] & _own[_b])[:4]} (his 08:03 word)")
 # his 08:23 to 08:46 words: the three moments, the coming soon box and the package table are lines of the list AND code of E293 (CRS-29..33)
-if "## His words of 08:23" not in _cs or any(f"| CRS-{_i} |" not in _cs for _i in range(29, 37)) or "| Business (2) |" not in _cs:
+if "## His words of 08:23" not in _cs or any(f"| CRS-{_i} |" not in _cs for _i in range(29, 41)) or "| Business (2) |" not in _cs:
     fail("CRM SCREEN 31DEC", "the list lost his 08:23 to 08:46 words, one of CRS-29..CRS-33 or the package table with Business 2 parts")
 _e293f = [f for f in os.listdir("docs/cursor-work/sql") if f.startswith("E293_")]
 if _e293f:
@@ -1944,7 +1944,42 @@ for _n, _min in ((293, 1000), (294, 1200), (295, 400)):
             fail("CRM SCREEN 31DEC", f"E{_n} must name and use the older files it is joined to")
     elif "PLANNED" not in _l:
         fail("CRM SCREEN 31DEC", f"E{_n} is called done but its file does not exist")
-_forever = ["CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+# DATABASE EDITOR SAFE (his 31 Dec 2026 19:45 word "YEH EK EK LINE GATES KO DO"): the editor adds its own row wall line at the end of a file for a table that shows none in plain sight, and the guard refuses the run
+import subprocess as _sp0
+for _f in sorted(os.listdir("docs/cursor-work/sql")):
+    _m = re.match(r"E(\d+)_.*\.sql$", _f)
+    if _m and int(_m[1]) >= 293:
+        _a = _sp0.run([sys.executable, "docs/cursor-work/server/sql-editor-adds.py", "docs/cursor-work/sql/" + _f], capture_output=True, text=True)
+        if _a.returncode or _a.stdout.strip():
+            fail("DATABASE EDITOR SAFE", f"{_f}: the database editor would add its own line at the end ({_a.stdout.strip().splitlines()[:1]}); write 'alter table X enable row level security;' on one line right under each create table")
+_tw = open("docs/cursor-work/server/sql-sandbox-twice.sh", encoding="utf-8").read()
+if "sql-editor-adds.py" not in _tw or "added.sql" not in _tw.split("select pg_sleep(11)")[-1]:
+    fail("DATABASE EDITOR SAFE", "the sandbox no longer runs the lines the editor adds")
+# his 31 Dec 2026 19:45 words on the CRM: the rate decision, the company's own currency, a card with its line, attacked on the real engine
+for _w in ("RATE DECISION (Claude, on his order, 31 Dec 2026)", "a rate the company wrote itself always wins", "never for an invoice", "shown apart, never guessed"):
+    if _w not in _cs:
+        fail("CRM SCREEN 31DEC", f"the list lost the rate decision: {_w}")
+for _f in ("server/rust/crmd_glue.rs", "server/rust/crmx_glue.rs", "server/rust/workx_glue.rs"):
+    if '"GBP"' in open(_f, encoding="utf-8").read():
+        fail("CRM SCREEN 31DEC", f"{_f} writes GBP by itself again; the company's own currency is filled by SQL E293, USD first")
+_dr = open("docs/claude/state/DEAL-ATTACK-RECEIPT.txt", encoding="utf-8").read() if os.path.exists("docs/claude/state/DEAL-ATTACK-RECEIPT.txt") else ""
+for _f in ("server/rust/crmx_core.rs", "server/rust/crmx_glue.rs", "server/rust/crmd_glue.rs", "server/rust/workx_core.rs", "server/rust/workx_glue.rs", "docs/cursor-work/sql/E293_crm_company_words.sql", "docs/cursor-work/server/deal-attack/hack.py"):
+    if hashlib.sha256(open(_f, "rb").read()).hexdigest() + "  " + _f not in _dr:
+        fail("CRM SCREEN 31DEC", f"{_f} changed after the deal attack run; run docs/cursor-work/server/deal-attack/run.sh again (31 Dec 2026: only this run saw that no new deal could be saved)")
+# his 31 Dec 2026 20:03 text for the comparison of 60 people, word for word
+_sw = "docs/claude/state/price-sixty-his-words-31dec.txt"
+if not os.path.exists(_sw) or hashlib.sha256(open(_sw, "rb").read()).hexdigest() != "6415bce291d59217173fbe9aa2073084db2bfa9ccd97702420a8cb0d125f0bb2":
+    fail("PRICE SIXTY WORDS", _sw + " changed or is gone")
+else:
+    _pp = open("src/components/site/price/PriceProof.tsx", encoding="utf-8").read()
+    for _l in open(_sw, encoding="utf-8").read().strip().split("\n"):
+        for _w in _l.split("\t"):
+            if _w not in _pp:
+                fail("PRICE SIXTY WORDS", f"the price page lost his words: {_w[:70]}")
+_sn = open("src/components/site/sky/snow.ts", encoding="utf-8").read()
+if "sheetSize(cv, innerWidth, innerHeight)" not in _sn or '".sk-time"' not in _sn:
+    fail("LANDING CLOCK AND TRAIN", "LC-25: the snow can slide over the digits of the clock on a phone again")
+_forever = ["PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

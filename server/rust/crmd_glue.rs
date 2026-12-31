@@ -72,6 +72,7 @@ async fn rows(q: &str) -> Vec<Value> {
 async fn insert_best(table: &str, row: Value) -> Result<Value, String> {
     match crate::sb_insert(&format!("{table}?select=id"), row.clone()).await {
         Ok(v) => Ok(v),
+        Err(e) if e.contains("P0E93") => Err(e), // the database refused the words themselves; asking again without the company would only hide it
         Err(_) => {
             let mut slim = row;
             if let Some(o) = slim.as_object_mut() {
@@ -223,7 +224,7 @@ async fn deals(cx: &Ctx) -> Resp {
             let value = d.get("value").and_then(|x| x.as_f64().or_else(|| x.as_str().and_then(|s| s.parse().ok()))).unwrap_or(0.0);
             json!({
                 "id": d.get("id"), "title": d.get("title"), "company": nul(d, "company"), "contact_email": nul(d, "contact_email"),
-                "stage": stage, "value": value, "currency": d.get("currency").filter(|x| !x.is_null()).cloned().unwrap_or(json!("GBP")),
+                "stage": stage, "value": value, "currency": d.get("currency").filter(|x| !x.is_null()).cloned().unwrap_or(json!("USD")),
                 "probability": prob, "owner": nul(d, "owner"), "next_step": nul(d, "next_step"), "next_step_due": nul(d, "next_step_due"),
                 "thread_id": nul(d, "thread_id"), "stale_days": stale, "updated_at": d.get("updated_at"),
             })
@@ -250,6 +251,15 @@ async fn create_lead(cx: &Ctx, input: &Value) -> Resp {
     crate::ok(json!({ "ok": true, "id": id })).into_response()
 }
 
+/// The words of the database never reach the screen.
+fn deal_refused(code: &str, e: &str) -> Resp {
+    if e.contains("P0E93") {
+        return fail(StatusCode::BAD_REQUEST, "amount_does_not_fit_the_currency", "This amount has more digits after the point than its currency has.");
+    }
+    eprintln!("crmd {code}: {}", e.chars().take(300).collect::<String>());
+    fail(StatusCode::INTERNAL_SERVER_ERROR, code, "The deal could not be saved. Please try again.")
+}
+
 async fn create_deal(cx: &Ctx, input: &Value) -> Resp {
     let Some(title) = c::clean_title(&st(input, "title")) else {
         return fail(StatusCode::BAD_REQUEST, "title_required", "A title of at least 2 characters is required");
@@ -258,12 +268,12 @@ async fn create_deal(cx: &Ctx, input: &Value) -> Resp {
     let value = c::clean_value(input.get("value").and_then(|x| x.as_f64().or_else(|| x.as_str().and_then(|s| s.parse().ok()))));
     let row = json!({
         "title": title, "company": c::opt_text(&st(input, "company")), "contact_email": contact, "stage": "new", "value": value,
-        "currency": "GBP", "probability": c::stage_prob("new"), "owner": cx.me.email, "next_step": c::opt_text(&st(input, "next_step")),
+        "probability": c::stage_prob("new"), "owner": cx.me.email, "next_step": c::opt_text(&st(input, "next_step")),
         "org_id": cx.me.org_id, "updated_at": now_iso(),
     });
     let ins = match insert_best("crm_deals", row).await {
         Ok(v) => v,
-        Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "deal_create_failed", &e),
+        Err(e) => return deal_refused("deal_create_failed", &e),
     };
     let id = first_id(&ins);
     let tid = match &contact {
@@ -302,8 +312,15 @@ async fn move_deal(cx: &Ctx, input: &Value) -> Resp {
     let Some(deal) = owned_deal(cx, &id).await else {
         return fail(StatusCode::CONFLICT, "deal_not_found", "Deal not found");
     };
-    if let Err(e) = crate::sb_patch(&format!("crm_deals?id=eq.{}", enc(&id)), json!({ "stage": stage, "probability": prob, "updated_at": now_iso() })).await {
-        return fail(StatusCode::INTERNAL_SERVER_ERROR, "stage_failed", &e);
+    // SQL E293: the move and its record line in one step; without a company the card moves as before
+    let line = match crate::crmx_glue::record_move(&cx.me, &id, &st(&deal, "stage"), &stage, input).await {
+        Err(r) => return r,
+        Ok(l) => l,
+    };
+    if line.is_none() {
+        if let Err(e) = crate::sb_patch(&format!("crm_deals?id=eq.{}", enc(&id)), json!({ "stage": stage, "probability": prob, "updated_at": now_iso() })).await {
+            return fail(StatusCode::INTERNAL_SERVER_ERROR, "stage_failed", &e);
+        }
     }
     let _ = crate::sb_insert("crm_activities", json!({ "kind": "stage_change", "actor": cx.me.email, "subject": format!("Stage → {stage}"), "deal_id": id })).await;
     audit(cx, "deal.stage", &format!("{id}:{stage}")).await;
@@ -312,7 +329,7 @@ async fn move_deal(cx: &Ctx, input: &Value) -> Resp {
         if t.is_empty() { id.clone() } else { t }
     };
     evidence(cx, &format!("Stage → {stage}"), &why, "crm_deals", &id, "deal.stage", &stage).await;
-    crate::ok(json!({ "ok": true })).into_response()
+    crate::ok(json!({ "ok": true, "line": line.filter(|l| *l > 0), "state": line.filter(|l| *l > 0).map(|_| "pending") })).into_response()
 }
 
 async fn convert_lead(cx: &Ctx, input: &Value) -> Resp {
@@ -337,11 +354,11 @@ async fn convert_lead(cx: &Ctx, input: &Value) -> Resp {
     let owner = lead.get("owner").and_then(|x| x.as_str()).filter(|s| !s.is_empty()).unwrap_or(&cx.me.email).to_string();
     let row = json!({
         "title": c::convert_title(company.as_deref(), &email), "company": company, "contact_email": email, "stage": "qualified", "value": value,
-        "currency": "GBP", "probability": c::stage_prob("qualified"), "owner": owner, "org_id": cx.me.org_id, "updated_at": now_iso(),
+        "probability": c::stage_prob("qualified"), "owner": owner, "org_id": cx.me.org_id, "updated_at": now_iso(),
     });
     let ins = match insert_best("crm_deals", row).await {
         Ok(v) => v,
-        Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "convert_failed", &e),
+        Err(e) => return deal_refused("convert_failed", &e),
     };
     let deal_id = first_id(&ins);
     let tid = thread_for(&cx.me.org_id, &c::email_of(&email)).await;

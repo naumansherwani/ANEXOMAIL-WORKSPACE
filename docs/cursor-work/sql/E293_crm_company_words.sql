@@ -130,6 +130,8 @@ create table if not exists public.crm_currencies293 (
   decimals smallint not null check (decimals between 0 and 3),
   top smallint check (top between 1 and 99)
 );
+-- the editor of the database adds this very line at the END of a file for a table that has none in plain sight, after the install switch is off, and the guard then refuses the whole run (his 31 Dec 19:45 word)
+alter table public.crm_currencies293 enable row level security;
 -- what a company says once about its money: its currency and the words a client reads on an invoice. Anexomail never holds, moves or asks for money.
 create table if not exists public.crm_money293 (
   org_id uuid primary key,
@@ -138,6 +140,7 @@ create table if not exists public.crm_money293 (
   by_who text not null,
   at timestamptz not null default now()
 );
+alter table public.crm_money293 enable row level security;
 -- his 09:14 word: USD first, the report currency of a company (section 16c)
 alter table public.crm_money293 alter column currency set default 'USD';
 alter table public.crm_money293 add column if not exists report_currency text not null default 'USD' references public.crm_currencies293 (code);
@@ -152,6 +155,7 @@ create table if not exists public.crm_targets293 (
   at timestamptz not null default now(),
   primary key (org_id, person, month, currency)
 );
+alter table public.crm_targets293 enable row level security;
 -- the moment a deal was won or lost. Before this, the last change of any kind counted as the day it was won
 create table if not exists public.crm_deal_ends293 (
   deal_id uuid primary key references public.crm_deals (id) on delete cascade,
@@ -160,6 +164,7 @@ create table if not exists public.crm_deal_ends293 (
   at timestamptz not null,
   measured boolean not null default true
 );
+alter table public.crm_deal_ends293 enable row level security;
 -- the text of a company policy, every version kept word for word with both hashes
 create table if not exists public.org_policy_texts293 (
   policy_id uuid not null references public.org_policies (id) on delete cascade,
@@ -172,6 +177,7 @@ create table if not exists public.org_policy_texts293 (
   at timestamptz not null default now(),
   primary key (policy_id, version)
 );
+alter table public.org_policy_texts293 enable row level security;
 -- who read which version, and when
 create table if not exists public.org_policy_reads293 (
   policy_id uuid not null,
@@ -182,6 +188,7 @@ create table if not exists public.org_policy_reads293 (
   primary key (policy_id, version, person),
   foreign key (policy_id, version) references public.org_policy_texts293 (policy_id, version) on delete cascade
 );
+alter table public.org_policy_reads293 enable row level security;
 -- two people in one quote: every change of one part, in order
 create table if not exists public.crm_quote_edits293 (
   quote_id uuid not null references public.crm_quotes291 (id) on delete cascade,
@@ -197,6 +204,7 @@ create table if not exists public.crm_quote_edits293 (
   primary key (quote_id, seq),
   unique (quote_id, client_id)
 );
+alter table public.crm_quote_edits293 enable row level security;
 -- who has the quote open now, and in which part his cursor stands
 create table if not exists public.crm_quote_here293 (
   quote_id uuid not null references public.crm_quotes291 (id) on delete cascade,
@@ -206,6 +214,7 @@ create table if not exists public.crm_quote_here293 (
   at timestamptz not null default now(),
   primary key (quote_id, who)
 );
+alter table public.crm_quote_here293 enable row level security;
 -- a line that left a package: kept word for word with his reason, never deleted
 create table if not exists public.package_left293 (
   feat text primary key,
@@ -217,6 +226,7 @@ create table if not exists public.package_left293 (
   word text not null check (length(btrim(word)) between 10 and 400),
   at timestamptz not null default now()
 );
+alter table public.package_left293 enable row level security;
 
 create or replace function public.crm_tables293() returns text[] language sql immutable set search_path = pg_catalog as $$
   select array['crm_currencies293', 'crm_money293', 'crm_targets293', 'crm_deal_ends293', 'org_policy_texts293', 'org_policy_reads293', 'crm_quote_edits293', 'crm_quote_here293', 'package_left293']
@@ -871,6 +881,7 @@ create table if not exists public.crm_parts293 (
   days jsonb not null default '{}',   -- only where the package decides a length of time
   state text not null default 'ready' check (state in ('ready', 'soon'))   -- soon = not built: it is named as coming soon, never as a part a package has and never as an offer (his word 08:33)
 );
+alter table public.crm_parts293 enable row level security;
 create or replace function public.crm_parts_wall293() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin
   if coalesce(current_setting('anexo.e293_install', true), '') = 'on' and pg_has_role(current_user, (select c.relowner from pg_class c where c.oid = tg_relid), 'MEMBER') then return case when tg_op = 'DELETE' then old else new end; end if;
@@ -952,6 +963,7 @@ create table if not exists public.crm_moves293 (
   deal_id uuid not null, line bigint not null check (line >= 1), at timestamptz not null default now(),
   primary key (org_id, client_id)
 );
+alter table public.crm_moves293 enable row level security;
 create table if not exists public.crm_bin293 (
   id bigint generated always as identity primary key,
   org_id uuid not null references public.organisations (id) on delete cascade,
@@ -962,11 +974,13 @@ create table if not exists public.crm_bin293 (
   who text, at timestamptz not null default clock_timestamp(),
   back_at timestamptz, back_by text, check ((back_at is null) = (back_by is null))
 );
+alter table public.crm_bin293 enable row level security;
 create index if not exists ix293_bin_org on public.crm_bin293 (org_id, at desc) where back_at is null;
 create table if not exists public.crm_view293 (
   person text primary key check (person = lower(person) and length(person) between 3 and 320),
   focus boolean not null default false, flat boolean not null default false, at timestamptz not null default now()
 );
+alter table public.crm_view293 enable row level security;
 create or replace function public.crm_tables293() returns text[] language sql immutable set search_path = pg_catalog as $$
   select array['crm_currencies293', 'crm_money293', 'crm_targets293', 'crm_deal_ends293', 'org_policy_texts293', 'org_policy_reads293', 'crm_quote_edits293', 'crm_quote_here293', 'package_left293', 'crm_parts293',
                'crm_moves293', 'crm_bin293', 'crm_view293']
@@ -998,6 +1012,7 @@ create table if not exists public.crm_deal_money293 (
   exact boolean not null,   -- false only for an older amount that had more digits than its currency, kept rounded and marked
   at timestamptz not null default now()
 );
+alter table public.crm_deal_money293 enable row level security;
 create table if not exists public.crm_fx293 (
   id bigint generated always as identity primary key,
   org_id uuid not null references public.organisations (id) on delete cascade,
@@ -1007,11 +1022,13 @@ create table if not exists public.crm_fx293 (
   at timestamptz not null default clock_timestamp(),
   line bigint not null   -- the record line (crm_log291) that carries this rate in its hashes
 );
+alter table public.crm_fx293 enable row level security;
 create table if not exists public.crm_country_currency293 (
   country text primary key check (country ~ '^[A-Z]{2}$'),
   name text not null check (length(name) between 2 and 60),
   currency text not null references public.crm_currencies293 (code)
 );
+alter table public.crm_country_currency293 enable row level security;
 create or replace function public.crm_fx_wall293() returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin
   if tg_op = 'DELETE' and not exists (select 1 from public.organisations g where g.id = old.org_id) then return old; end if;
@@ -1308,7 +1325,8 @@ create or replace function public.crm_minor293(p_amount numeric, p_currency text
   from (select 1) o left join public.crm_currencies293 c on c.code = p_currency
 $$;
 -- a new or changed amount must fit; the whole minor amount is then kept beside the deal with its own currency
-create or replace function public.crm_deal_minor_check293() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+-- it runs with the rights of its owner: the engine role may save a deal but may not call the inner functions (31 Dec 2026: without this line no new deal could be saved)
+create or replace function public.crm_deal_minor_check293() returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
 begin
   if new.value is not null and (tg_op = 'INSERT' or new.value is distinct from old.value or new.currency is distinct from old.currency)
      and coalesce(current_setting('anexo.back293', true), '') = '' and public.crm_minor293(new.value, new.currency) is null then
@@ -1342,6 +1360,15 @@ select d.id, d.org_id, d.currency, coalesce(public.crm_minor293(d.value, d.curre
   from public.crm_deals d join public.crm_currencies293 c on c.code = d.currency
  where d.org_id is not null and d.value is not null and d.value >= 0 and d.value * (10::numeric ^ c.decimals) < 1000000000000000000
 on conflict (deal_id) do nothing;
+
+-- a company whose deals were all written in one other currency before this file keeps that currency as its own; a new company starts with USD
+do $k$ declare x record; begin
+  for x in select d.org_id, min(d.currency) cur from public.crm_deals d where d.org_id is not null and d.currency is not null and not exists (select 1 from public.crm_money293 m where m.org_id = d.org_id)
+            group by d.org_id having count(distinct d.currency) = 1 and min(d.currency) <> 'USD' loop
+    continue when not exists (select 1 from public.crm_currencies293 c where c.code = x.cur);
+    insert into public.crm_money293 (org_id, currency, report_currency, by_who) values (x.org_id, x.cur, x.cur, 'its own deals');
+  end loop;
+end $k$;
 
 -- the rate of one currency at one moment: USD is always 1; a currency without a written rate has none (never a guess)
 create or replace function public.crm_fx_at293(p_org uuid, p_currency text, p_at timestamptz default clock_timestamp()) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
@@ -1401,6 +1428,14 @@ begin
     left join public.crm_deal_ends293 e on e.deal_id = d.id
     where m.org_id = org);
 end $$;
+-- the rates a company's own deals need right now, for the totals of the engine: how many of each currency make one US dollar; a currency without a rate is not in the list
+create or replace function public.crm_rates293(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+declare c jsonb := public.crm_ctx236(p_user); org uuid;
+begin
+  if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid;
+  return jsonb_build_object('ok', true, 'report_currency', public.crm_report_currency293(org), 'per_usd', (select coalesce(jsonb_object_agg(z.cur, (public.crm_fx_at293(org, z.cur) ->> 'per_usd')::numeric), '{}')
+    from (select distinct m.currency cur from public.crm_deal_money293 m where m.org_id = org union select public.crm_report_currency293(org) union select 'USD') z where public.crm_fx_at293(org, z.cur) is not null));
+end $$;
 -- search the currencies by code, name or country; the visitor's country only puts its currency first, the company's own choice always wins
 create or replace function public.crm_currency_find293(p_q text, p_country text default null) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   with q as (select lower(btrim(coalesce(p_q, ''))) w, upper(btrim(coalesce(p_country, ''))) cc),
@@ -1448,7 +1483,8 @@ begin
   if not found then return public.crm_no291('not_found'); end if;
   select * into m from public.crm_moves293 where org_id = org and client_id = p ->> 'client_id';
   if found then return case when m.deal_id = d.id then jsonb_build_object('ok', true, 'already', true, 'state', 'pending', 'line', m.line) else public.crm_no291('client_id_needed') end; end if;
-  if lower(coalesce(d.owner, '')) <> me and c ->> 'role' not in ('owner', 'admin') then return public.crm_no291('deal_of_another_person'); end if;
+  -- a card on the shared board may be moved by every colleague who may write, as it is today; the line names him
+  if f <> 'stage' and lower(coalesce(d.owner, '')) <> me and c ->> 'role' not in ('owner', 'admin') then return public.crm_no291('deal_of_another_person'); end if;
   seen := case f when 'stage' then d.stage::text when 'title' then d.title when 'value' then trim_scale(d.value)::text when 'owner' then lower(d.owner) when 'next_step' then d.next_step else d.next_step_due::text end;
   if f = 'value' and coalesce(w, '') ~ '^\d{1,13}(\.\d{1,3})?$' then w := trim_scale(w::numeric)::text; end if;
   if coalesce(seen, '') <> coalesce(w, '') then return public.crm_no291('someone_changed_it') || jsonb_build_object('field', f, 'now', seen); end if;
@@ -1740,7 +1776,7 @@ end $i$;
 create or replace function public.crm_doors293() returns text[] language sql immutable set search_path = pg_catalog as $$
   select array['crm_money293', 'crm_currency_list293', 'crm_invoice_save293', 'crm_quote_save293', 'crm_invoice_paid293', 'crm_sla_save293', 'crm_target_save293', 'crm_forecast293', 'org_policy_save293',
                'org_policy_read293', 'org_policy_list293', 'crm_quote_write293', 'crm_quote_live293', 'crm_may_write293', 'crm_sweep293', 'crm_screen293', 'crm_census293', 'crm_deal_change293',
-               'crm_line_proof293', 'crm_deal_delete293', 'crm_bin_list293', 'crm_restore293', 'crm_bin_forget293', 'crm_focus293', 'package_card_changes293', 'package_card_drift293', 'crm_fx_set293', 'crm_money_stands293', 'crm_currency_find293']
+               'crm_line_proof293', 'crm_deal_delete293', 'crm_bin_list293', 'crm_restore293', 'crm_bin_forget293', 'crm_focus293', 'package_card_changes293', 'package_card_drift293', 'crm_fx_set293', 'crm_money_stands293', 'crm_currency_find293', 'crm_rates293']
 $$;
 create or replace function public.crm_drift293() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
   select t || ': the table is missing' from unnest(public.crm_tables293()) t where to_regclass('public.' || t) is null
@@ -1753,6 +1789,8 @@ create or replace function public.crm_drift293() returns table (what text) langu
               where not exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.' || t) and g.tgname = 'once293' and g.tgenabled = 'A')
   union all select g.table_name || ': ' || g.grantee || ' has ' || g.privilege_type from information_schema.role_table_grants g where g.table_schema = 'public' and g.table_name = any (public.crm_tables293()) and g.grantee in ('PUBLIC', 'anon', 'authenticated', 'service_role')
   union all select p.proname || ': ' || r.rolname || ' may run it' from pg_proc p cross join pg_roles r where p.pronamespace = 'public'::regnamespace and p.proname ~ '^(crm|org|package)_[a-z_]*293$' and r.rolname in ('anon', 'authenticated') and has_function_privilege(r.oid, p.oid, 'EXECUTE')
+  union all select p.proname || ': a rule of the deals table that would stop the engine (it needs the rights of its owner)' from pg_trigger t join pg_proc p on p.oid = t.tgfoid
+    where not t.tgisinternal and t.tgrelid in (to_regclass('public.crm_deals'), to_regclass('public.crm_sales_log291')) and p.proname ~ '293$' and not p.prosecdef
   union all select p.proname || ': service_role may run it' from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^(crm|org|package)_[a-z_]*293$' and not (p.proname = any (public.crm_doors293())) and exists (select 1 from pg_roles where rolname = 'service_role') and has_function_privilege('service_role', p.oid, 'EXECUTE')
   union all select p.proname || ': the search path is open' from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^(crm|org|package)_[a-z_]*293$' and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) x where x like 'search_path=%')
   union all select d || ': the door is missing' from unnest(public.crm_doors293()) d where not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = d)
@@ -1924,6 +1962,14 @@ begin
     perform pg_temp.e293_ok((public.crm_fx_set293(u, '{"currency":"PKR","per_usd":"280"}') ->> 'ok')::boolean and (public.crm_fx_set293(u, '{"currency":"PKR","per_usd":"280"}') ->> 'same')::boolean, 'a rate is written once and the same rate again writes nothing');
     perform pg_temp.e293_ok(public.crm_convert293(o, 'PKR', 90000, 'USD') = 321 and (public.crm_money_stands293(v) ->> 'no_rate_yet') = '[]', '900 PKR at 280 a dollar is 3.21 USD, now counted');
     perform pg_temp.e293_no(format('update public.crm_fx293 set per_usd = 1 where org_id = %L', o), 'changing a written rate (refused)');
+    perform pg_temp.e293_ok(public.crm_rates293(v) -> 'per_usd' = '{"PKR":280,"USD":1}' and public.crm_rates293(v) ->> 'report_currency' = 'USD', 'the engine reads the rates of its own company only: ' || public.crm_rates293(v)::text);
+    -- the shared board: a colleague moves the card of another person and the line names him; the amount stays with the owner and the managers
+    begin
+      update public.crm_deals set owner = me where id = d;
+      perform pg_temp.e293_is(public.crm_deal_change293(v, jsonb_build_object('id', d, 'field', 'value', 'was', '900', 'now', '1', 'client_id', 'share293-1')), 'deal_of_another_person', 'a colleague changing the amount (refused)');
+      perform pg_temp.e293_ok((public.crm_deal_change293(v, jsonb_build_object('id', d, 'was', 'site_visit', 'now', 'first_call', 'client_id', 'share293-2')) ->> 'ok')::boolean
+                              and (select actor = se from public.crm_sales_log291 where org_id = o and kind = 'deal.move' order by seq desc limit 1), 'a colleague moves a card of the shared board and the line names him'); raise exception 'back' using errcode = 'P0R95';
+    exception when sqlstate 'P0R95' then null; end;
     perform pg_temp.e293_ok(public.crm_currency_find293('pakistan', 'AE') ->> 'suggested' = 'AED' and public.crm_currency_find293('pakistan', 'AE') -> 'currencies' @> '[{"code":"PKR"}]'
                             and public.crm_currency_find293('', null) #>> '{currencies,0,code}' = 'USD', 'search by country or code; the visitor country only suggests; USD first');
     begin

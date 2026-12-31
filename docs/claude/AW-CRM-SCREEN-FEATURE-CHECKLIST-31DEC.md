@@ -48,6 +48,10 @@ Order: demo first (his look), then Rust doors, then SQL E294 at the advanced lev
 | CRS-34 | Every deal keeps its amount as a whole number of the smallest unit (paisa, cents, fils) with its own currency; the report currency is USD first; a rate change never touches a deal | E293 crm_deal_money293, crm_minor293, crm_money_stands293 | IN CODE, sandbox tested, NOT INSTALLED |
 | CRS-35 | A move or change of a deal writes the currency code, the whole amount, the rate and the time of the rate into its record line (SHA-256 AND SHA-512) | E293 crm_deal_money_words293, crm_fx293 | IN CODE, sandbox tested, NOT INSTALLED |
 | CRS-36 | Currencies are found by country, code or name; the country of a visitor only suggests; the choice of the company wins | E293 crm_currency_find293, crm_country_currency293 | IN CODE, sandbox tested, NOT INSTALLED |
+| CRS-37 | The SQL runs in the database editor as it runs on the server: every new table shows its row wall on one line | E293, sql-editor-adds.py, gate DATABASE EDITOR SAFE |
+| CRS-38 | A new deal takes the company's own currency (USD first); a moved card and its record line stand or fall together, on both card roads | crmd_glue.rs, crmx_glue.rs record_move, E293 crm_deal_change293 |
+| CRS-39 | A total never adds two currencies as one; deals without a rate are named under it | workx_core.rs to_one_currency, crm.ts moneyTotal and noRateLine |
+| CRS-40 | The company's own rate comes first; the daily central bank rate is only for totals and comes with E294; never a guess | E293 crm_rates293; RATE DECISION below |
 
 ## Web search (31 Dec 2026 07:3x, his word: at least 20 sites)
 10 searches, 22 pages opened, 21 with usable content, 1 empty (attio.com all-records index page).
@@ -137,6 +141,10 @@ In code (E293 section 16): crm_parts_ladder293 and the trigger ladder293 (ENABLE
 His word 31 Dec 2026 09:14, sent again 09:22, verbatim: "Original Currency + Base Reporting Currency (Zero Rounding Loss) ... integer minor units (paisa/cents) mein original currency ke saath save rakhein", "Cryptographic Audit Hash Mein Currency & FX Rate Lock (`CRS-5, CRS-14`)", "quick search-by-country/code ... aur auto-detect visitor currency rule bhi YEH ADD KERO SAB DATABASE MAIN. USD PRIMARY HOTA HAI USE KE HISAB SE CHALO", "EK EK LINE READ KERO GATES KO DO".
 Rates are written by the owner or an admin of the company; no outside rate company is asked (his vendor law). A currency without a rate is shown apart and never guessed.
 
+His word 31 Dec 2026 19:45, verbatim: "JO USER HAPPY HO AUR ANEXOMAIL KE LIYE BEST HO AUR JO TAREEKA SAB SE BEST HO WEB SEARCJ SE TALASH KER KE TUM WOH FAISLA LENA HAI AUR FASILA GATES KO BATNA HAI AUR MUJHE BATNA HAI.", "YEH BHI FIX KERO" (the engine wrote GBP, the rate line was not written), "YEH HISA GREEN HAI SIRF DO TWEAK HAI SQL EDITOR WALA AUR YEH MOBILE WALA AUR YEH EK EK LINE GATES KO DO."
+RATE DECISION (Claude, on his order, 31 Dec 2026): (1) a rate the company wrote itself always wins; (2) where it wrote none, the daily reference rate of the European Central Bank (public, free, no contract, about 30 currencies, published each working day about 16:00 CET), read once a day by our own Rust engine, only for totals and reports, never for an invoice, because the bank says it is for information only; built with SQL E294, NOT in code yet; (3) a currency with neither (PKR and AED are not in that list) is shown apart, never guessed, until the company writes its rate; (4) the rate is frozen in the record line when a card moves.
+In code: CRS-37 every table of a new SQL file shows its row wall on one line under its create table (gate DATABASE EDITOR SAFE); CRS-38 both card roads of the engine go through crm_deal_change293 (attack run docs/cursor-work/server/deal-attack, receipt docs/claude/state/DEAL-ATTACK-RECEIPT.txt); CRS-39 totals never add two currencies as one, deals without a rate are named under the total; CRS-40 crm_rates293. A lost deal moved from the board of today is written with "No reason was written." because that board has no field for it; the field comes with the E294 screens.
+
 ## End of his words of 08:23
 
 ## Code files of SQ-293
@@ -145,6 +153,6 @@ docs/cursor-work/sql/E293_crm_company_words.sql and docs/cursor-work/sql/CHECK_E
 ## SQL to write (each needs its CHECK file and a sandbox receipt)
 | Id | File | What | Lines at least | Joined to | State |
 |---|---|---|---|---|---|
-| SQ-293 | E293 | every line of docs/claude/E293-PLAN-30DEC.md that belongs to the database | 1000 | E290, E291, E292 | WRITTEN AND SANDBOX TESTED (receipt in docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt), NOT INSTALLED; also CRS-29 to CRS-33 |
+| SQ-293 | E293 | every line of docs/claude/E293-PLAN-30DEC.md that belongs to the database | 1000 | E290, E291, E292 | WRITTEN AND SANDBOX TESTED (receipt in docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt), INSTALLED ON HIS SERVER 31 Dec 2026 19:45 (his paste: every CHECK row OK), the 20:1x change waits for his next SQL line; also CRS-29 to CRS-40 |
 | SQ-294 | E294 | this CRM screen: health, stage days, stalled, today, restore, tiles, views, package table | 1200 | E290, E291, E292, E293 | PLANNED |
 | SQ-295 | E295 | the 06:57 flow: card, workspace, checkout, sign up, welcome mail | 400 | the older billing files, E290 | PLANNED |

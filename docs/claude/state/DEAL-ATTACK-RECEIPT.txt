@@ -1,0 +1,9 @@
+run_utc 2026-12-31T15:14:17Z
+ATTACKS 27 run, 0 fail
+6b042deaf283c92e7005657831c6db0f8362a7a1d7acc1c12637b3c1a94b2636  server/rust/crmx_core.rs
+efea5f9e8b25f495db9f9d8c620000c88c8b061741bf33ce7b68baeb2027e1f2  server/rust/crmx_glue.rs
+02e187833d0fd261e6a0b7749471e174ec7de696903e857a9d4803e70dd5172f  server/rust/crmd_glue.rs
+7cd1b2e3fae7a7d032f3b1429f42e9d53cb95909bc2455e6190af61011593044  server/rust/workx_core.rs
+68c8c49524f27a19c636c766aeb63e14f6cef1368fdebe99b8eae20281c134b7  server/rust/workx_glue.rs
+81cc4fdaa8f7f307f3a8f78fe246720275141fae1185f03c25e43bfd45ce9259  docs/cursor-work/sql/E293_crm_company_words.sql
+17b13dbdf9a8f0ec062be7a88635394710d8bcc8a13559bf95fe263fa7a728b0  docs/cursor-work/server/deal-attack/hack.py

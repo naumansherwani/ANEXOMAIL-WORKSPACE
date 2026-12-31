@@ -5,6 +5,8 @@
 -- SANDBOX ONLY (never run by sql-run.sh, never on his server): fills a throwaway copy with as many signed answers and heads as a live company has.
 -- WHY (31 Dec 2026, E293 on his server: "canceling statement due to statement timeout" inside trust_guard284): the sandbox tables were empty, so a guard that
 -- worked out every signed head again on each change cost nothing here and minutes there. An install test on empty tables proves nothing about a live database.
+-- the limit counts from the start of a statement, so it is lifted before the block; the E-file after it keeps the 20 second limit of the database
+set statement_timeout = 0;
 do $l$ declare o uuid := gen_random_uuid(); t text; b2 text; b5 text; c text; x text; l2 text; l5 text; p2 text := repeat('0', 64); p5 text := repeat('0', 128);
   sg text := 'v1.' || repeat('a', 16) || '.1798000000.' || repeat('A', 86) || '.' || repeat('A', 4412);
   i text := 'sig1=("@status" "content-digest");created=1798000000;keyid="load";alg="ed25519+ml-dsa-65"';

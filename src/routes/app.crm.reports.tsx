@@ -4,7 +4,7 @@ import { SectionTitle } from "@/components/app/crm/CrmBits";
 import { Fresh } from "@/components/app/crm/Fresh";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { useLocale } from "@/lib/i18n";
-import { money, STAGE_LABEL, useCrmOverview } from "@/lib/crm";
+import { money, noRateLine, STAGE_LABEL, useCrmOverview } from "@/lib/crm";
 
 export const Route = createFileRoute("/app/crm/reports")({
   head: () => ({
@@ -82,6 +82,7 @@ function ReportsPage() {
                   </p>
                 </div>
               </div>
+              {noRateLine(data) ? <p className="ax-caption text-muted-foreground">{noRateLine(data)}</p> : null}
 
               <div className="ax-plane rounded-2xl p-ax-5">
                 <p className="ax-caption font-semibold uppercase tracking-wider text-steel">

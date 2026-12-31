@@ -7,7 +7,7 @@ import { Chip, SectionTitle } from "@/components/app/crm/CrmBits";
 import { CrmGraph } from "@/components/app/crm/CrmGraph";
 import { useLocale } from "@/lib/i18n";
 import { relativeTime } from "@/lib/mail";
-import { money, STAGE_LABEL, useCrmLive, useCrmOverview } from "@/lib/crm";
+import { money, noRateLine, STAGE_LABEL, useCrmLive, useCrmOverview } from "@/lib/crm";
 import { useAuth } from "@/lib/auth";
 import { usePack } from "@/lib/tool-doors";
 import { isTopPlan, showCrm, showCrmGraph, showCrmRisk, surfaceFromSession } from "@/lib/plan-surface";
@@ -138,6 +138,7 @@ function CrmDashboard() {
             </div>
           ) : null}
         </div>
+        {o && noRateLine(o) ? <p className="ax-caption mt-2 text-muted-foreground">{noRateLine(o)}</p> : null}
 
         {/* Main cinematic area — 65 / 35 */}
         <div className={healthOk ? "mt-6 grid gap-6 lg:grid-cols-[65fr_35fr]" : "mt-6"}>

@@ -24,6 +24,7 @@ import {
   probabilityPercent,
   useCrmDeals,
   useDealToWork,
+  moneyTotal,
   useMoveDeal,
   useAttachDealThread,
   type Deal,
@@ -192,14 +193,12 @@ function ClassicPipeline() {
           >
             {STAGE_ORDER.map((stage) => {
               const items = data.deals.filter((d) => d.stage === stage);
-              const total = items.reduce((s, d) => s + d.value, 0);
-              const currency = items[0]?.currency ?? "GBP";
               return (
                 <Column
                   key={stage}
                   stage={stage}
                   count={items.length}
-                  total={money(total, currency)}
+                  total={moneyTotal(items)}
                 >
                   {items.length === 0 ? (
                     stage === "new" ? (

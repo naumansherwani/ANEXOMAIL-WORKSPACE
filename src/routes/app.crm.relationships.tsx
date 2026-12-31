@@ -8,7 +8,7 @@ import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard
 import { Input } from "@/components/ui/input";
 import { useLocale } from "@/lib/i18n";
 import { relativeTime } from "@/lib/mail";
-import { money, STAGE_LABEL, useCrmLive, useCrmMemory, type DealStage } from "@/lib/crm";
+import { money, moneyTotal, STAGE_LABEL, useCrmLive, useCrmMemory, type DealStage } from "@/lib/crm";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/crm/relationships")({
@@ -244,8 +244,6 @@ function RelationshipsPage() {
                 skeleton={<StatSkeleton rows={8} />}
               >
                 {(data) => {
-                  const dealValue = data.deals.reduce((s, d) => s + Number(d.value ?? 0), 0);
-                  const currency = data.deals[0]?.currency ?? "GBP";
                   const openDeals = data.deals.filter(
                     (d) => !["won", "lost"].includes(d.stage),
                   );
@@ -280,7 +278,7 @@ function RelationshipsPage() {
                           <div>
                             <p className="ax-caption text-steel">{t("Deal value")}</p>
                             <p className="mt-0.5 text-[15px] font-bold tabular-nums text-foreground">
-                              {data.deals.length > 0 ? money(dealValue, currency) : "—"}
+                              {data.deals.length > 0 ? moneyTotal(data.deals) : "—"}
                             </p>
                           </div>
                           <div>

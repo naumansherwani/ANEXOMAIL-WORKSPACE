@@ -92,9 +92,9 @@ pub fn overview(deals: &[DealIn], leads: &[LeadIn], now: i64) -> Overview {
     let ms = month_start(now);
     let weighted: f64 = open.iter().map(|d| d.value * (d.prob.unwrap_or_else(|| stage_prob(&d.stage)) / 100.0)).sum::<f64>() + 0.0; // an empty sum of f64 is -0.0 in Rust; a new company must read 0, not "-0"
     Overview {
-        pipeline_value: open.iter().map(|d| d.value).sum(),
+        pipeline_value: open.iter().map(|d| d.value).sum::<f64>() + 0.0,
         weighted_value: weighted.round(),
-        won_this_month: deals.iter().filter(|d| d.stage == "won" && d.updated.unwrap_or(0) >= ms).map(|d| d.value).sum(),
+        won_this_month: deals.iter().filter(|d| d.stage == "won" && d.updated.unwrap_or(0) >= ms).map(|d| d.value).sum::<f64>() + 0.0,
         open_deals: open.len(),
         leads_new: leads.iter().filter(|l| l.state == "new").count(),
         leads_unworked: leads.iter().filter(|l| l.state == "new" && !l.touched).count(),
@@ -104,10 +104,35 @@ pub fn overview(deals: &[DealIn], leads: &[LeadIn], now: i64) -> Overview {
             .map(|s| StageCount {
                 stage: s,
                 count: deals.iter().filter(|d| d.stage == *s).count(),
-                value: deals.iter().filter(|d| d.stage == *s).map(|d| d.value).sum(),
+                value: deals.iter().filter(|d| d.stage == *s).map(|d| d.value).sum::<f64>() + 0.0,
             })
             .collect(),
     }
+}
+
+/// Totals never add two currencies as if they were one (his 31 Dec 09:14 word). One currency = its own total. More than one = every amount through the company's own rates
+/// into the report currency; a currency without a rate counts nothing and is named. Returns the currency of the totals and the deals left out.
+pub fn to_one_currency(deals: &mut [DealIn], cur: &[String], report: &str, rate: &dyn Fn(&str) -> Option<f64>) -> (String, Vec<(String, usize)>) {
+    let mut kinds: Vec<&String> = cur.iter().collect();
+    kinds.sort();
+    kinds.dedup();
+    match kinds.len() {
+        0 => return (report.to_string(), vec![]),
+        1 => return (kinds[0].clone(), vec![]),
+        _ => {}
+    }
+    let mut out: Vec<(String, usize)> = vec![];
+    for (d, c) in deals.iter_mut().zip(cur) {
+        if c == report { continue; }
+        match (rate(c).filter(|r| *r > 0.0), rate(report).filter(|r| *r > 0.0)) {
+            (Some(a), Some(b)) => d.value = (d.value / a * b * 100.0).round() / 100.0,
+            _ => {
+                d.value = 0.0;
+                match out.iter_mut().find(|x| &x.0 == c) { Some(x) => x.1 += 1, None => out.push((c.clone(), 1)) }
+            }
+        }
+    }
+    (report.to_string(), out)
 }
 
 // ── Pro 7 endpoints (27 Oct): tasks create/update, follow-through, notes, meeting outcome — Bun calendar.ts ka Rust twin ──
@@ -287,5 +312,19 @@ mod tests {
         assert_eq!(ft_score(&b), Some(63)); // (2+0.5)/4 = 62.5 -> 63
         ft_add(&mut b, 3);
         assert_eq!(b.made, 5);
+    }
+
+    #[test]
+    fn two_currencies_are_never_added_as_one() {
+        let d = |v: f64| DealIn { stage: "new".into(), value: v, prob: None, updated: None };
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        let r = |c: &str| match c { "USD" => Some(1.0), "PKR" => Some(280.0), "GBP" => Some(0.8), _ => None };
+        let mut one = vec![d(5.0), d(6.0)];
+        assert_eq!(to_one_currency(&mut one, &s(&["GBP", "GBP"]), "USD", &r), ("GBP".into(), vec![]));
+        assert_eq!(one[0].value, 5.0);
+        let mut mix = vec![d(100.0), d(2800.0), d(9.0), d(8.0)];
+        assert_eq!(to_one_currency(&mut mix, &s(&["USD", "PKR", "XAF", "GBP"]), "USD", &r), ("USD".into(), vec![("XAF".into(), 1)]));
+        assert_eq!(mix.iter().map(|x| x.value).collect::<Vec<_>>(), vec![100.0, 10.0, 0.0, 10.0]);
+        assert_eq!(to_one_currency(&mut [], &[], "USD", &r), ("USD".into(), vec![]));
     }
 }

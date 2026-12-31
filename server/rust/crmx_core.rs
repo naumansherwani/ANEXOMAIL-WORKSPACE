@@ -277,6 +277,24 @@ pub fn stale_days(open: bool, updated: Option<i64>, now: i64) -> Option<i64> {
     updated.map(|u| ((now - u).max(0)) / 86_400)
 }
 
+/// The one-time name of a move (SQL E293 asks the same shape), so a move sent twice is one line.
+pub fn client_id_ok(s: &str) -> bool {
+    (8..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
+/// What a person reads when the database refuses a move (E293).
+pub fn move_refusal(e: &str) -> (u16, &'static str, &'static str) {
+    match e {
+        "viewer_only_reads" => (403, "viewer_only_reads", "Your role can only read."),
+        "someone_changed_it" => (409, "someone_changed_it", "Someone else moved this deal. Please open the board again."),
+        "stage_not_in_this_pipeline" => (400, "bad_stage", "That stage is not in this deal's pipeline."),
+        "a_reason_is_needed" => (400, "a_reason_is_needed", "Please write why this deal was lost."),
+        "deal_of_another_person" => (403, "deal_of_another_person", "Only the owner of this deal or an admin can change this."),
+        "not_found" => (404, "not_found", "Deal not found."),
+        _ => (400, "refused", "The deal could not be moved."),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -411,5 +429,12 @@ mod tests {
         assert!(person_key("Al", "Shop").is_empty() && person_key("Al Client", " ").is_empty());
         let e = |a: &str, b: &str| vec![a.to_string(), b.to_string()];
         assert_eq!((dup_score(true, &[]), dup_score(false, &e("a@x.com", "b@X.com")), dup_score(false, &e("a@x.com", "a@y.com")), dup_score(false, &e("", ""))), (100, 90, 80, 80));
+    }
+
+    #[test]
+    fn a_move_has_a_one_time_name_and_plain_refusals() {
+        assert!(client_id_ok("mv-18f2ab-0a1b2c3d") && !client_id_ok("short") && !client_id_ok("has space 12") && !client_id_ok(&"x".repeat(65)));
+        assert_eq!(move_refusal("someone_changed_it").0, 409);
+        assert_eq!(move_refusal("db words"), (400, "refused", "The deal could not be moved."));
     }
 }

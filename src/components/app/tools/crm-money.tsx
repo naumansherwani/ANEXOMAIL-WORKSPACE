@@ -5,7 +5,7 @@ import { cash, day, dayForServer, list, onceId, plain, str, useAct, useDoor, use
 import { Box, Btn, Grid, Line, Page, Read, Said, Sure, Text } from "./kit";
 import { FirstState } from "../FirstState";
 
-export const CURRENCIES = ["GBP", "USD", "EUR", "PKR", "AED", "SAR", "CAD", "AUD", "CHF", "JPY", "INR", "SGD"].map((c) => [c, c] as const);
+export const CURRENCIES = ["USD", "GBP", "EUR", "PKR", "AED", "SAR", "CAD", "AUD", "CHF", "JPY", "INR", "SGD"].map((c) => [c, c] as const);
 type L = { what: string; qty: string; price: string };
 const none: L = { what: "", qty: "1", price: "" };
 function Lines({ lines, set }: { lines: L[]; set: (l: L[]) => void }) {
@@ -31,7 +31,7 @@ export function Quotes() {
   const q = useDoor<Row>("crm.quotes.list"), r = useDoor<Row>("crm.renewals", { days: 90 }), t = useDoor<Row>("crm.templates.list", { kind: "quote" }, has("crm.quote_templates_library"));
   const [f, set] = useState<Row | null>(null), [lines, setLines] = useState<L[]>([{ ...none }]);
   const put = (k: string) => (v: string) => set({ ...f, [k]: v });
-  const open = (x: Row) => { set({ currency: "GBP", tax_percent: "0", ...x }); setLines(toLines(x.lines)); };
+  const open = (x: Row) => { set({ currency: "USD", tax_percent: "0", ...x }); setLines(toLines(x.lines)); };
   const save = async () => { const x = await act("crm.quotes.save", { ...(f?.id ? { id: f.id, version: f.version } : {}), title: str(f?.title), email: str(f?.email), intro: str(f?.intro), currency: str(f?.currency), tax_percent: str(f?.tax_percent) || "0", valid_until: str(f?.valid_until) || null, renews_on: str(f?.renews_on) || null, deal_id: f?.deal_id ?? null, lines }, "The quote is saved. It has not been sent yet."); if (x) set(null); };
   return (
     <Page title="Quotes and signing" hint="Write a quote, send it, and see when the client opens and signs it. The client signs on a page of your company, with no account." action={<Btn strong onClick={() => open({})}>New quote</Btn>}>

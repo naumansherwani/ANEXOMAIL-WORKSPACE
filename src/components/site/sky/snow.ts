@@ -2,19 +2,22 @@
 /** Snow lies on the edges of the page. The cursor (or a finger) knocks it off: round balls of snow fall down, land on the next edge or break into powder. The bare edge shines wet
  * with a soft curved rim, and fifteen seconds after the last touch light flakes come down on it until it is full again (his 31 Dec 2026 05:45 word). */
 export const REST_MS = 15000;
-type Ledge = { el: Element; max: number; wet: Float32Array; at: number; h: Float32Array; x: number; y: number; w: number; r: number };
+/** The sheet is drawn at the size it really has on the screen. A phone hides and shows its address bar: innerHeight is then smaller than the sheet, and a picture made for
+ * innerHeight was stretched downwards, so the snow of the clock slid over its digits (his phone, 31 Dec 2026 19:45). */
+export const sheetSize = (cv: { clientWidth: number; clientHeight: number }, w: number, h: number) => ({ W: cv.clientWidth || w, H: cv.clientHeight || h });
+type Ledge = { el: Element; words: Element | null; max: number; wet: Float32Array; at: number; h: Float32Array; x: number; y: number; w: number; r: number };
 type Ball = { x: number; y: number; vx: number; vy: number; r: number; a: number; s: number; life: number; from?: Ledge };
 export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], still = false, top: () => number = () => 0, covered: () => boolean = () => false) {
   const c = cv.getContext("2d")!;
   let W = 0, H = 0, raf = 0, last = 0, px = -1, py = -1, pvx = 0;
-  const N = 96, L: Ledge[] = list.map(([el, max]) => ({ el, max, wet: new Float32Array(N), at: -REST_MS, h: new Float32Array(N), x: 0, y: 0, w: 0, r: 0 })), B: Ball[] = [], P: Ball[] = [], F: Ball[] = [];
+  const N = 96, L: Ledge[] = list.map(([el, max]) => ({ el, max, words: el.querySelector?.(".sk-time") ?? null, wet: new Float32Array(N), at: -REST_MS, h: new Float32Array(N), x: 0, y: 0, w: 0, r: 0 })), B: Ball[] = [], P: Ball[] = [], F: Ball[] = [];
   let nap = 0;
   const full = (l: Ledge, i: number) => {
     const t = i / (N - 1), e = Math.min(1, (Math.min(t, 1 - t) * l.w) / (l.r * 0.9 + 6)), n = Math.sin(t * 9.1 + l.max) * 0.16 + Math.sin(t * 23 + 2) * 0.09 + Math.sin(t * 51) * 0.05;
     return l.max * Math.sqrt(Math.max(0, e * (2 - e))) * (0.78 + n);
   };
   const measure = () => { for (const l of L) { const b = l.el.getBoundingClientRect(); l.x = b.left; l.y = b.top; l.w = b.width; l.r = Math.min(b.height / 2, 22); } };
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); measure(); };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); ({ W, H } = sheetSize(cv, innerWidth, innerHeight)); cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); measure(); };
   /* the top edge of a rounded box: lower at both ends */
   const edge = (l: Ledge, i: number) => { const x = (i / (N - 1)) * l.w, q = Math.min(x, l.w - x); return q < l.r ? l.r - Math.sqrt(Math.max(0, l.r * l.r - (l.r - q) ** 2)) : 0; };
   const knock = (x: number, y: number, vx: number, R: number) => {
@@ -41,6 +44,8 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
   };
   const puff = (x: number, y: number, n: number, vx = 0) => { for (let i = 0; i < n; i++) P.push({ x: x + (Math.random() - 0.5) * 14, y, vx: vx * 0.06 + (Math.random() - 0.5) * 90, vy: -Math.random() * 70, r: 0.6 + Math.random() * 1.5, a: 0, s: 0, life: 1 }); };
   const draw = () => {
+    if (cv.clientHeight && cv.clientHeight !== H) return size(), draw();
+    measure();
     c.clearRect(0, 0, W, H);
     const line = top(), cover = covered();
     for (const l of L) {
@@ -48,6 +53,8 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
       if (!inBar && cover) continue; // an open drop-down lies over the page, so the snow of the page stays under it
       if (l.y > H + 20 || l.y + 60 < 0 || !l.w) continue;
       c.save(); if (!inBar) { c.beginPath(); c.rect(0, line, W, H); c.clip(); }
+      /* the snow never lies on the digits, whatever the page does: their place is cut out of the sheet */
+      if (l.words) { const b = l.words.getBoundingClientRect(); c.beginPath(); c.rect(0, 0, W, H); c.rect(b.left - 2, b.top, b.width + 4, b.height); c.clip("evenodd"); }
       const tone = c.createLinearGradient(0, l.y - l.max, 0, l.y + 5); tone.addColorStop(0, "#ffffff"); tone.addColorStop(0.55, "#eaf2fd"); tone.addColorStop(1, "#a9c1e2");
       c.fillStyle = tone; c.beginPath(); c.moveTo(l.x + 2, l.y + edge(l, 0) + 1);
       for (let i = 0; i < N; i++) c.lineTo(l.x + (i / (N - 1)) * l.w, l.y + edge(l, i) - l.h[i]!);
@@ -126,5 +133,8 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
   size(); for (const l of L) for (let i = 0; i < N; i++) l.h[i] = full(l, i); draw();
   if (!still) { addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", move, { passive: true }); }
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onSize);
-  return { measure: onScroll, stop() { cancelAnimationFrame(raf); clearTimeout(nap); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); removeEventListener("scroll", onScroll); removeEventListener("resize", onSize); } };
+  /* a bar that comes or goes above the header moves the clock without a scroll or a resize of the window */
+  const seen = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onScroll);
+  seen?.observe(document.body); for (const l of L) seen?.observe(l.el); const head = list[0]?.[0].closest?.("header"); if (head?.previousElementSibling) seen?.observe(head.previousElementSibling);
+  return { measure: onScroll, stop() { seen?.disconnect(); cancelAnimationFrame(raf); clearTimeout(nap); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); removeEventListener("scroll", onScroll); removeEventListener("resize", onSize); } };
 }

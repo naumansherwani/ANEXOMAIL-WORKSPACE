@@ -1435,6 +1435,7 @@ docs/claude/state/CHECKLIST-GREEN.json
 docs/claude/state/COMMIT-RECEIPT.json
 docs/claude/state/CRM-CODE-MATCH.json
 docs/claude/state/CRM-HIS-CODE-LIST.json
+docs/claude/state/DEAL-ATTACK-RECEIPT.txt
 docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt
 docs/claude/state/FULL-SITE-BUILD-RECEIPT.txt
 docs/claude/state/HEARTBEAT.json
@@ -1469,6 +1470,7 @@ docs/claude/state/TECH-COMING.json
 docs/claude/state/TOOLS-ATTACK-RECEIPT.txt
 docs/claude/state/WIMSE-ATTACK.json
 docs/claude/state/WORKING-NOW.md
+docs/claude/state/price-sixty-his-words-31dec.txt
 docs/claude/state/rule-book-his-words-31dec.txt
 docs/claude/tech-contracts/00-FOUNDER-TECH-RULE.md
 docs/claude/tech-contracts/CURRENT.md

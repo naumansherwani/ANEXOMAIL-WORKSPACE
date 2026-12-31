@@ -984,6 +984,7 @@ ea3ffe10061338640e201e78fd8ed19105a5c617b6e292504808e4eea64d0ff3  awam/src/lib/p
 18570a5731d499c02827cf344f3524a695255aad85a1f8f1df686f3782bf0c25  awam/src/lib/premium-skin-pure.test.ts
 fa26e1c2ea78feafdbd86197b2cd0a867356037b6f8665acf4d3a1e131726738  awam/src/lib/premium-skin-pure.ts
 d91a93ac61f13a4ff248d5ae1a0ba2d20729cd9f21da8224d53d13579a4e2953  awam/src/lib/price-card-features.test.ts
+848426fc855657db94b8b3ce64bb1ddc94d70522d5ed7464cc92a0ea283dd391  awam/src/lib/price-sixty.test.ts
 ba240ab45a8c32a1a92aa3d454233b2e14e51119ba1ed30add65503f92a9626c  awam/src/lib/profile-photo-pure.test.ts
 fc70ed5512c833f63918e8369d45068d0e39f10a75a0464065687a52f414bcb2  awam/src/lib/profile-photo-pure.ts
 c7c36e8a1b8fc97ba3c363948a91c97090c261fa73bb38434a40529cf6a08f1d  awam/src/lib/profile-photo.ts
