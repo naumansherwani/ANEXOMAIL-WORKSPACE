@@ -161,7 +161,7 @@ describe("the weather of the valley (his 31 Dec 2026 04:15 and 04:23 words)", ()
     expect(e).toContain("max(step(.9,nt),N)");
     expect(e).toContain(": weatherAmount(T - T0)");
     expect(e).toContain("U.F, RM ? 0 : wf");
-    expect(e).toContain("U.N, RM ? 0 : Math.max(nIn, sw)");
+    expect(e).toContain("U.N, RM ? 0 : wx === \"auto\" ? Math.max(nIn, sw) : 1");
     expect(e).toContain("smoothstep(.24,.60,e.x)");
   });
 });
@@ -191,6 +191,9 @@ describe("mountains in view, the first picture, the train (his 31 Dec 2026 05:00
 describe("the clock and the view a visitor chooses (approved by his 31 Dec 2026 05:33 word)", () => {
   test("a damaged or strange stored value is the automatic one, never an error", () => {
     for (const v of [null, 7, "x", [], { light: "<b>", train: 9, snow: "yes", look: "constructor" }]) expect(cleanView(v)).toEqual(AUTO_VIEW);
+    expect(AUTO_VIEW.flakes).toBe(false);
+    expect(cleanView({ flakes: true }).flakes).toBe(true);
+    expect(read("components/site/world/world-engine.ts")).toContain("sky.flakes ? 1 : 0");
     expect(cleanView({ light: "night", train: "blue", snow: false, other: 1 })).toEqual({ ...AUTO_VIEW, light: "night", train: "blue", snow: false });
   });
   test("every option he named is there", () => {
@@ -244,6 +247,10 @@ describe("live weather and the melting snow (his 31 Dec 2026 05:45 word)", () =>
   test("the snow stays on the clock, a touch on the time opens nothing, and the clock lives with every weather (his 31 Dec 2026 20:58 and 21:15 words)", () => {
     const c = read("components/site/sky/SkyClock.tsx");
     expect(c).toContain("list.unshift([face.current, 6.5])");
+    // his 21:27 word: the logo, ANEXOMAIL and WORKSPACE carry snow, the logo itself is untouched; big and small flakes fall together
+    expect(c).toContain('max === 3.6 ? "word" : ""');
+    expect(read("components/site/BrandMark.tsx")).not.toContain("snow");
+    expect(read("components/site/world/world-engine.ts")).toContain("big soft flakes near the eye");
     expect(c).toContain("<div ref={face}");
     expect(c.match(/setOpen\(\(v\) => !v\)/g)!.length).toBe(1);
     const css = read("components/site/sky/sky-clock.css");

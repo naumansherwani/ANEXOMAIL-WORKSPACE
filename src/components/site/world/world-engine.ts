@@ -23,7 +23,7 @@ export type Stop = [
 ];
 type Wx = "clear" | "cloud" | "mist" | "rain" | "storm" | "snow";
 /** What the visitor chose in the clock: "auto" follows the hour of the visitor and the live weather of his city; without it, the round of the weather. */
-export type Sky = { light: "auto" | "morn" | "noon" | "eve" | "night"; weather: "auto" | Wx; train?: "red" | "blue" | "none"; live?: Wx };
+export type Sky = { light: "auto" | "morn" | "noon" | "eve" | "night"; weather: "auto" | Wx; train?: "red" | "blue" | "none"; live?: Wx; flakes?: boolean };
 export type World = { sky(v: Sky): void; stop(): void; year(on: boolean, words?: string): void; refuse(on: boolean): void };
 export type WorldOptions = {
   root: HTMLElement;
@@ -64,6 +64,7 @@ export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onRe
   let sky: Sky = firstSky ?? { light: "auto", weather: "auto" },
     wf = -1,
     sw = 0,
+    linger = false,
     damp = 0,
     bolt = 0,
     grey = 0,
@@ -114,7 +115,9 @@ vec3 wea(vec3 c,vec2 s,vec3 m,float hor,float nt,vec3 tc,float sz){
  return c+mix(tc,vec3(.45,.58,.92),nt)*ray*q*far*mix(.24,.13,nt);
 }
 /* slow snow, only at night and on New Year's Day */
-float sno(vec2 s){float v=0.;for(int i=0;i<3;i++){float k=float(i);vec2 p=vec2(s.x*(64.+k*40.)+sin(T*.30+k*2.+s.y*5.)*.7,s.y*(36.+k*22.)-T*(1.5-k*.3));vec2 q=floor(p),o=fract(p)-.5;float r=h(q+k*17.);o+=vec2(fract(r*7.)-.5,fract(r*13.)-.5)*.55;v+=step(.84,r)*(1.-smoothstep(.04,.17,length(o)))*(.8-k*.2);}return v;}
+float sno(vec2 s){float v=0.;for(int i=0;i<3;i++){float k=float(i);vec2 p=vec2(s.x*(64.+k*40.)+sin(T*.30+k*2.+s.y*5.)*.7,s.y*(36.+k*22.)-T*(1.5-k*.3));vec2 q=floor(p),o=fract(p)-.5;float r=h(q+k*17.);o+=vec2(fract(r*7.)-.5,fract(r*13.)-.5)*.55;float z=.08+.10*fract(r*31.);v+=step(.84,r)*(1.-smoothstep(z*.25,z,length(o)))*(.8-k*.2);}
+/* big soft flakes near the eye, each with its own uneven round shape, turning as it falls (his 31 Dec 2026 21:27 word: big and small mixed) */
+for(int i=0;i<2;i++){float k=float(i);vec2 p=vec2(s.x*(20.+k*12.)+sin(T*.42+k*3.+s.y*4.)*.35,s.y*(11.25+k*6.75)-T*(.8+k*.1));vec2 q=floor(p),o=fract(p)-.5;float r=h(q+k*31.+5.);o+=vec2(fract(r*7.)-.5,fract(r*13.)-.5)*.6;float a=atan(o.y,o.x)+T*(r-.5)*1.4,z=(.075+.075*fract(r*29.))*(1.+.15*sin(a*3.+r*40.)+.08*sin(a*5.+r*9.));v=max(v,step(.80,r)*(1.-smoothstep(z*.5,z,length(o)))*(.95-k*.15));}return v;}
 vec3 pic(sampler2D I,sampler2D D,vec4 f,float z,float hor,float dk,float side,float nt,vec3 tc){
  vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 q=(px-f.xy)/f.zw;/* 0..1 in the picture */
  vec2 foc=vec2(.62,hor-.06);vec2 s=q;float d=dm(D,q);
@@ -131,7 +134,7 @@ vec3 pic(sampler2D I,sampler2D D,vec4 f,float z,float hor,float dk,float side,fl
  vec3 mc=mix(vec3(.80,.78,.80),vec3(.22,.29,.46),nt);c=mix(c,mc,mi*.42);
  vec2 e=px/R;float sz=R.x<R.y*.95?1.-smoothstep(.30,.46,e.y):smoothstep(.24,.60,e.x);
  if(F>.002)c=wea(c,s,m,hor,nt,tc,sz);
- float sn=max(step(.9,nt),N)*V;if(sn>.01)c=mix(c,mix(vec3(1.),vec3(.76,.83,.96),nt),sno(s)*.55*sz*sn);
+ float sn=max(step(.9,nt),N)*V;if(sn>.01)c=mix(c,mix(vec3(1.),vec3(.76,.83,.96),nt),sno(s)*mix(.85,.6,nt)*sz*sn);
  /* the edges of the tower breathe once in six seconds, in the evening and at night */
  c*=1.+smoothstep(.3,.55,nt)*smoothstep(.40,.43,m.r)*(1.-smoothstep(.50,.56,m.r))*(1.-win)*(1.-w)*smoothstep(.38,.75,L)*(.14*sin(T*1.0472)+.05);
  c=mix(c,vec3(1.,.16,.10)*L*1.5,al*win);
@@ -364,14 +367,18 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     // one weather leaves before another one comes, so mist never jumps into clouds
     const wt = wx === "clear" || wx === "snow" || kNow !== kind ? 0 : wx !== "auto" ? 1 : weatherAmount(T - T0);
     wf = shown && wf >= 0 ? wf + (wt - wf) * ease : wt;
-    sw += ((wx === "snow" ? 1 : 0) - sw) * ease;
+    // it snows, or the visitor asked for flakes; when the snowfall ends its last flakes stay in the air for a while, as they do outside (his 31 Dec 2026 21:21 word)
+    if (wx === "snow") linger = true;
+    const sf = wx === "snow" ? 1 : sky.flakes ? 1 : 0;
+    if (sf >= sw || sw < 0.02) linger = wx === "snow";
+    sw += (sf - sw) * (linger && sf < sw ? ease * 0.012 : ease);
     damp += ((wx === "rain" ? 1 : wx === "storm" ? 1.5 : 0) - damp) * ease;
     bolt += ((wx === "storm" ? 1 : 0) - bolt) * ease;
     grey += ((wx === "storm" ? 1.7 : wx === "rain" ? 1 : wx === "cloud" ? 0.7 : 0) - grey) * ease;
     g.uniform1f(U.F, RM ? 0 : wf);
-    g.uniform1f(U.V, wx === "auto" || wx === "snow" || sw > 0.01 || nIn > 0 ? 1 : 0);
+    g.uniform1f(U.V, wx === "auto" ? 1 : Math.max(nIn, sw));
     g.uniform1f(U.K, kNow);
-    g.uniform1f(U.N, RM ? 0 : Math.max(nIn, sw));
+    g.uniform1f(U.N, RM ? 0 : wx === "auto" ? Math.max(nIn, sw) : 1);
     g.drawArrays(g.TRIANGLES, 0, 3);
     c.clearRect(0, 0, W, H);
     const kn = soft ? kb : ka;

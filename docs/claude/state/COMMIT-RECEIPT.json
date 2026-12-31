@@ -1,29 +1,31 @@
 {
- "plan": "Put the snow of the clock back, show the clock settings whole, let the new year find every country by itself for one day, and build the site beside the old one.",
+ "plan": "A second snow switch: light flakes in any weather, and flakes that outlive the snowfall.",
  "checklist": [
   "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md"
  ],
  "web_search": {
-  "pages": [
-   "https://www.iana.org/time-zones/tz-link.html",
-   "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
-  ]
+  "none_because": "no page was needed: his own words, the shader of the page and the snow sheet that already stood in the code"
  },
  "technology": [
   {
-   "name": "The table of the earth",
-   "file": "src/components/site/world/new-year-earth.ts",
-   "code": "export function roundTheEarth("
+   "name": "Flakes in the picture",
+   "file": "src/components/site/world/world-engine.ts",
+   "code": "sky.flakes ? 1 : 0"
   },
   {
-   "name": "Snow on the clock",
+   "name": "Snowflakes switch",
    "file": "src/components/site/sky/SkyClock.tsx",
-   "code": "list.unshift([face.current, 6.5])"
+   "code": "Snowflakes"
   },
   {
-   "name": "Site built beside the old one",
-   "file": "docs/cursor-work/server/pull.sh",
-   "code": "site_build() {"
+   "name": "Choice kept in the browser",
+   "file": "src/components/site/sky/view-choice.ts",
+   "code": "flakes: boolean"
+  },
+  {
+   "name": "Snow on letters",
+   "file": "src/components/site/sky/snow.ts",
+   "code": "export function inkTop("
   }
  ],
  "demo": {
@@ -31,26 +33,25 @@
  },
  "attacks": [
   {
-   "tried": "visitors asking for pages and files the whole time of an install",
-   "result": "0 of 5292 questions failed; the old way failed 1809 of 4860"
+   "tried": "a damaged stored choice",
+   "result": "falls back to off"
   },
   {
-   "tried": "2 January in Karachi and in Auckland",
-   "result": "no strip and no fireworks"
+   "tried": "the switch pressed while it snows",
+   "result": "it stands on and can not be pressed, the snow falls by itself"
   },
   {
-   "tried": "a zone the browser does not know, and the table not arriving",
-   "result": "that zone is left out; the visitor's own day is still celebrated"
+   "tried": "snow ended and flakes switched off",
+   "result": "the last flakes fade in about a minute, no jump"
   }
  ],
  "files": {
-  "docs/cursor-work/server/pull.sh": "14a85346bdfdfeb83742da486e7b60afa2f61c08c8db85cc65b66ddcd3b6ac07",
-  "docs/cursor-work/server/rules-gate.py": "c88b7b4e69d71c2fcc263f8302672f7d6f7669cfb240d361cd57ab3786feaa55",
-  "src/components/site/sky/SkyClock.tsx": "c6874ea12a517d82c90c1238271ca750b53f5a483a6e3b6b41da958f62d99229",
-  "src/components/site/sky/sky-clock.css": "6c03a96247297a88987b58c10bf6caf67a92d652549b185ca8393e19659f4373",
-  "src/components/site/world/AlpineWorld.tsx": "a8bd8caae65ebb98c8a8128cc0b5a1f6e0c60023b6989011bb2687007a63108b",
-  "src/components/site/world/new-year-earth.ts": "469687b101601eb09a2a276fef56d5fb4abf21bfa628e4359c48042247c47801",
-  "src/components/site/world/new-year.ts": "9d9ca84d8f55780395303e5f2ddc78a29ead8a1001f035b59912260e4ecdd1eb",
-  "src/lib/landing-world.test.ts": "315ece0d4fc86a8dce3cc5b600ef7c418e5fcfc8a3b8eb3d800532e93da6f0d7"
+  "docs/cursor-work/server/rules-gate.py": "25a41633aad761b44a3fc8cd3dd240245db3771d1175f80122af4fb6025f379d",
+  "src/components/site/sky/SkyClock.tsx": "60a969f067d4609c7d2e7e7105206815c7b5c0231db4e7c0fbdab80ad3b7405d",
+  "src/components/site/sky/sky-clock.css": "117d819f7e78c66c42b8ff0f0e40502f93755469130ef419106dfb521c0785ad",
+  "src/components/site/sky/snow.ts": "4dbd9ef7bef161ae8c3abf3377458f4f006e4b1741157b7832f8cd0d869df39f",
+  "src/components/site/sky/view-choice.ts": "46fa93b05009fd85b13841a2b8f97d4d57ced47977463f224519d110d0757e2d",
+  "src/components/site/world/world-engine.ts": "12dde9bdc1e1c5993a9436b01734b9f372da7dc86ab29f6693e679a2f5bb1104",
+  "src/lib/landing-world.test.ts": "bb037eb89490ba88c4ee5185dfbfdc2f93824c381f13ad63261a1112b405fc17"
  }
 }

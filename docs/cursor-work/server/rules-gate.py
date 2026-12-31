@@ -1866,8 +1866,8 @@ if "## MESSAGE 05:00" not in _lc or hashlib.sha256(_lc[_lc.find("## MESSAGE 05:0
 _ld = "docs/claude/awam-demo/AWAM-LANDING-CLOCK-SNOW-DEMO-V1-31DEC.html"
 if not os.path.exists(_ld) or hashlib.sha256(open(_ld, "rb").read()).hexdigest() != "a615d4a01473c081d2155c19da6371d242f0c23f6b75d372b84c03fa45dc4fb9":
     fail("LANDING CLOCK AND TRAIN", "the approved clock demo (his 31 Dec 05:33 word) changed or is gone")
-if any(f"| LC-{_i} |" not in _lc for _i in range(1, 33)):
-    fail("LANDING CLOCK AND TRAIN", "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md lost one of the lines LC-1..LC-32")
+if any(f"| LC-{_i} |" not in _lc for _i in range(1, 35)):
+    fail("LANDING CLOCK AND TRAIN", "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md lost one of the lines LC-1..LC-34")
 for _p, _ws in (("src/components/site/sky/snow.ts", ("REST_MS = 15000", "wet: Float32Array", "l !== b.from")), ("src/components/site/sky/live-weather.ts", ('rpc("sky.weather", { zone: place.iana })', "cleanLive")), ("server/rust/skyx_glue.rs", ("LIVE_WEATHER", "if-modified-since", "c::PAUSE")), ("server/rust/ansign_core.rs", ('"/rpc/sky.weather"',)), ("src/components/site/world/world-engine.ts", ("function rail(", "function fall(", "Math.sin(T * 0.45)")), ("src/components/site/world/place.ts", ("export function placeAt", "export const PLACE_JS")), ("src/components/site/world/AlpineWorld.tsx", ("aw-still", "SHOW_MS")), ("src/components/site/sky/SkyClock.tsx", ("startSnow(", "document.hidden", "prefers-reduced-motion: reduce", "aria-pressed")), ("src/components/site/sky/snow.ts", ('clip("evenodd")',)), ("src/components/site/sky/view-choice.ts", ("remember", "Anexomail blue", "A of light")), ("src/components/site/world/world-engine.ts", ("FADE_S = 0.9",)), ("src/components/site/SiteNav.tsx", ("<SkyClock />",))):
     _x = open(_p, encoding="utf-8").read() if os.path.exists(_p) else ""
     for _w in _ws:
@@ -1994,6 +1994,10 @@ except (KeyError, ValueError):
 _skc = open("src/components/site/sky/SkyClock.tsx", encoding="utf-8").read()
 if "list.unshift([face.current, 6.5])" not in _skc or "if (!view?.snow || !face.current) return;" not in _skc or "<div ref={face}" not in _skc:
     fail("LANDING CLOCK AND TRAIN", "LC-26 and LC-27: the snow of the clock was taken away (his 21:15 word: it stays), or a touch on the time opens the settings")
+if "data-ink" not in _skc or "big soft flakes" not in open("src/components/site/world/world-engine.ts", encoding="utf-8").read():
+    fail("LANDING CLOCK AND TRAIN", "LC-34: the snow of the logo or the big flakes are gone")
+if '["flakes", "Snowflakes"]' not in _skc or "sky.flakes ?" not in open("src/components/site/world/world-engine.ts", encoding="utf-8").read():
+    fail("LANDING CLOCK AND TRAIN", "LC-33: the Snowflakes switch is gone")
 if "overflow: hidden auto" not in open("src/components/site/sky/sky-clock.css", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-31: the settings of the clock can be cut at the side again")
 if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encoding="utf-8").read():

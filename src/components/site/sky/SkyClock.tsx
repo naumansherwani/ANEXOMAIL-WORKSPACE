@@ -112,6 +112,14 @@ export function SkyClock() {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const header = face.current.closest("header");
     const list: [Element, number][] = [...document.querySelectorAll("[data-snow]")].map((e) => [e, 7]);
+    // the logo of the header: its A, ANEXOMAIL and WORKSPACE each carry their own snow (his 31 Dec 2026 21:27 word); nothing of the logo is changed
+    const logo = face.current.closest("header")?.querySelector("svg[aria-label='ANEXOMAIL Workspace']");
+    const names = logo?.nextElementSibling?.children;
+    for (const [e, max] of [[logo, 9], [names?.[0], 3.6], [names?.[1], 1.1]] as [Element | undefined, number][])
+      if (e) {
+        e.setAttribute("data-ink", max === 3.6 ? "word" : "");
+        list.push([e, max]);
+      }
     if (view.look !== "simple") list.unshift([face.current, 6.5]);
     const s = startSnow(cv, list, calm, () => header?.getBoundingClientRect().bottom ?? 0, () => openNow.current);
     snow.current = s;
@@ -204,12 +212,15 @@ export function SkyClock() {
           {(
             [
               ["snow", "Snow on the page"],
+              ["flakes", "Snowflakes"],
               ["remember", "Remember my choice"],
             ] as const
-          ).map(([k, name]) => (
+          )
+            .filter(([k]) => scene || k !== "flakes")
+            .map(([k, name]) => (
             <div className="sk-row sk-flip" key={k}>
               <span>{name}</span>
-              <button type="button" role="switch" aria-checked={view[k]} aria-label={name} className="sk-switch" onClick={() => change({ ...view, [k]: !view[k] })}>
+              <button type="button" role="switch" aria-checked={view[k] || (k === "flakes" && wx === "snow")} disabled={k === "flakes" && wx === "snow"} aria-label={name} className="sk-switch" onClick={() => change({ ...view, [k]: !view[k] })}>
                 <i />
               </button>
             </div>

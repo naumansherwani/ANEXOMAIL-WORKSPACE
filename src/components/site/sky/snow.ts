@@ -5,24 +5,64 @@ export const REST_MS = 15000;
 /** The sheet is drawn at the size it really has on the screen. A phone hides and shows its address bar: innerHeight is then smaller than the sheet, and a picture made for
  * innerHeight was stretched downwards, so the snow of the clock slid over its digits (his phone, 31 Dec 2026 19:45). */
 export const sheetSize = (cv: { clientWidth: number; clientHeight: number }, w: number, h: number) => ({ W: cv.clientWidth || w, H: cv.clientHeight || h });
-type Ledge = { el: Element; words: Element | null; max: number; wet: Float32Array; at: number; h: Float32Array; x: number; y: number; w: number; r: number };
+type Ledge = { ink: Float32Array | null; deep: number; el: Element; words: Element | null; max: number; wet: Float32Array; at: number; h: Float32Array; x: number; y: number; w: number; r: number };
 type Ball = { x: number; y: number; vx: number; vy: number; r: number; a: number; s: number; life: number; from?: Ledge };
+/** The upper line of what is really drawn in an element, one number for each of n columns in pixels from its top, -1 where nothing is drawn. Words are drawn once with their own
+ * letters and places, the A of the logo with its own shape; the logo itself is never touched (his 31 Dec 2026 21:27 word: snow on the logo and on ANEXOMAIL WORKSPACE). */
+export function inkTop(el: Element, n: number): Float32Array | null {
+  const b = el.getBoundingClientRect(), S = 4, cv = document.createElement("canvas");
+  cv.width = Math.ceil(b.width * S); cv.height = Math.ceil(b.height * S);
+  const c = cv.getContext("2d", { willReadFrequently: true });
+  if (!c || !cv.width || !cv.height) return null;
+  c.scale(S, S);
+  const shape = el.querySelector("path");
+  if (shape) { const v = (el.getAttribute("viewBox") || "0 0 64 64").split(" ").map(Number); c.scale(b.width / v[2]!, b.height / v[3]!); c.fill(new Path2D(shape.getAttribute("d")!)); }
+  else {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange();
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+      const st = getComputedStyle(t.parentElement!); c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      for (let i = 0; i < t.data.length; i++) {
+        r.setStart(t, i); r.setEnd(t, i + 1);
+        const q = r.getBoundingClientRect(), m = c.measureText(t.data[i]);
+        c.fillText(t.data[i], q.left - b.left, q.top - b.top + (q.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent);
+      }
+    }
+  }
+  const d = c.getImageData(0, 0, cv.width, cv.height).data, out = new Float32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) {
+    const x = Math.min(cv.width - 1, Math.round((i / (n - 1)) * (cv.width - 1)));
+    for (let y = 0; y < cv.height; y++) if (d[(y * cv.width + x) * 4 + 3]! > 110) { out[i] = y / S; break; }
+  }
+  // a word in capitals carries one soft layer along its top, from its first letter to its last upright one, so the word stays as easy to read as before
+  if (el.getAttribute("data-ink") === "word") {
+    const on = [...out].map((y, i) => [y, i]).filter(([y]) => y! >= 0), up = Math.min(...on.map(([y]) => y!)), high = on.filter(([y]) => y! < up + 1.3).map(([, i]) => i!);
+    if (high.length) out.fill(-1).fill(up, Math.max(0, high[0]! - 2), Math.min(n, high[high.length - 1]! + 3));
+  }
+  return out;
+}
 export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], still = false, top: () => number = () => 0, covered: () => boolean = () => false) {
   const c = cv.getContext("2d")!;
   let W = 0, H = 0, raf = 0, last = 0, px = -1, py = -1, pvx = 0;
-  const N = 96, L: Ledge[] = list.map(([el, max]) => ({ el, max, words: el.querySelector?.(".sk-time") ?? null, wet: new Float32Array(N), at: -REST_MS, h: new Float32Array(N), x: 0, y: 0, w: 0, r: 0 })), B: Ball[] = [], P: Ball[] = [], F: Ball[] = [];
+  const N = 96, L: Ledge[] = list.map(([el, max]) => ({ el, max, ink: null, deep: 13, words: el.querySelector?.(".sk-time") ?? null, wet: new Float32Array(N), at: -REST_MS, h: new Float32Array(N), x: 0, y: 0, w: 0, r: 0 })), B: Ball[] = [], P: Ball[] = [], F: Ball[] = [];
   let nap = 0;
   const full = (l: Ledge, i: number) => {
+    if (l.ink) {
+      // on a letter or on the A of the logo the snow lies on what is flat and slides from what is steep
+      const y = l.ink[i]!;
+      if (y < 0) return 0;
+      const a = l.ink[Math.max(0, i - 1)]!, b = l.ink[Math.min(N - 1, i + 1)]!, step = (l.w / N) * 2, slope = a < 0 || b < 0 ? 0.6 : Math.abs(a - b) / step;
+      return (l.max * (0.8 + 0.13 * Math.sin(i * 0.23 + 1) + 0.09 * Math.sin(i * 0.61))) / (1 + slope * 0.75);
+    }
     const t = i / (N - 1), e = Math.min(1, (Math.min(t, 1 - t) * l.w) / (l.r * 0.9 + 6)), n = Math.sin(t * 9.1 + l.max) * 0.16 + Math.sin(t * 23 + 2) * 0.09 + Math.sin(t * 51) * 0.05;
     return l.max * Math.sqrt(Math.max(0, e * (2 - e))) * (0.78 + n);
   };
-  const measure = () => { for (const l of L) { const b = l.el.getBoundingClientRect(); l.x = b.left; l.y = b.top; l.w = b.width; l.r = Math.min(b.height / 2, 22); } };
+  const measure = () => { for (const l of L) { const b = l.el.getBoundingClientRect(); l.x = b.left; l.y = b.top; l.w = b.width; l.r = Math.min(b.height / 2, 22); if (l.ink) l.deep = b.height * 0.8; } };
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2); ({ W, H } = sheetSize(cv, innerWidth, innerHeight)); cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); measure(); };
   /* the top edge of a rounded box: lower at both ends */
-  const edge = (l: Ledge, i: number) => { const x = (i / (N - 1)) * l.w, q = Math.min(x, l.w - x); return q < l.r ? l.r - Math.sqrt(Math.max(0, l.r * l.r - (l.r - q) ** 2)) : 0; };
+  const edge = (l: Ledge, i: number) => { if (l.ink) return Math.max(0, l.ink[i]!); const x = (i / (N - 1)) * l.w, q = Math.min(x, l.w - x); return q < l.r ? l.r - Math.sqrt(Math.max(0, l.r * l.r - (l.r - q) ** 2)) : 0; };
   const knock = (x: number, y: number, vx: number, R: number) => {
     for (const l of L) {
-      if (x < l.x - R || x > l.x + l.w + R || y < l.y - l.max - 16 || y > l.y + 13) continue;
+      if (x < l.x - R || x > l.x + l.w + R || y < l.y - l.max - 16 || y > l.y + l.deep) continue;
       let vol = 0, mx = 0;
       const wide = R * 1.45; // a wide soft bell, so no step is left where the cursor passed
       for (let i = 0; i < N; i++) {
@@ -56,7 +96,27 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
       /* the snow never lies on the digits, whatever the page does: their place is cut out of the sheet */
       if (l.words) { const b = l.words.getBoundingClientRect(); c.beginPath(); c.rect(0, 0, W, H); c.rect(b.left - 2, b.top, b.width + 4, b.height); c.clip("evenodd"); }
       const tone = c.createLinearGradient(0, l.y - l.max, 0, l.y + 5); tone.addColorStop(0, "#ffffff"); tone.addColorStop(0.55, "#eaf2fd"); tone.addColorStop(1, "#a9c1e2");
-      c.fillStyle = tone; c.beginPath(); c.moveTo(l.x + 2, l.y + edge(l, 0) + 1);
+      c.fillStyle = tone;
+      if (l.ink) {
+        // every letter carries its own little load; between two letters there is air
+        for (let i = 0; i < N; i++) {
+          if (l.ink[i]! < 0) continue;
+          let j = i; while (j + 1 < N && l.ink[j + 1]! >= 0 && Math.abs(l.ink[j + 1]! - l.ink[j]!) < l.w * 0.06 + 1.5) j++;
+          if (j > i) {
+            c.beginPath();
+            for (let k = i; k <= j; k++) c.lineTo(l.x + (k / (N - 1)) * l.w, l.y + l.ink[k]! - l.h[k]! * Math.min(1, 0.45 + (Math.min(k - i, j - k) * l.w) / N / 2));
+            for (let k = j; k >= i; k--) c.lineTo(l.x + (k / (N - 1)) * l.w, l.y + l.ink[k]! + Math.min(0.9, l.h[k]! * 0.3));
+            c.closePath(); c.fill();
+            // a thin cool shade under the snow keeps white snow and white letters apart
+            c.strokeStyle = "rgba(28,52,98,.6)"; c.lineWidth = 0.6; c.beginPath();
+            for (let k = i; k <= j; k++) { const Y = l.y + l.ink[k]! + Math.min(0.9, l.h[k]! * 0.3) + 0.3; if (l.h[k]! > 0.5) c.lineTo(l.x + (k / (N - 1)) * l.w, Y); else c.moveTo(l.x + (k / (N - 1)) * l.w, Y); }
+            c.stroke();
+          }
+          i = j;
+        }
+        c.restore(); continue;
+      }
+      c.beginPath(); c.moveTo(l.x + 2, l.y + edge(l, 0) + 1);
       for (let i = 0; i < N; i++) c.lineTo(l.x + (i / (N - 1)) * l.w, l.y + edge(l, i) - l.h[i]!);
       for (let i = N - 1; i >= 0; i--) c.lineTo(l.x + (i / (N - 1)) * l.w, l.y + edge(l, i) + Math.min(1.8, l.h[i]! * (0.2 + 0.16 * Math.sin(i * 0.63))));
       c.closePath(); c.fill();
@@ -97,7 +157,7 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
         const f = full(l, i), a = l.h[Math.max(0, i - 1)]!, b = l.h[Math.min(N - 1, i + 1)]!, gap = f - l.h[i]!;
         if (gap > 0.05 && snowing) l.h[i] = Math.min(f, l.h[i]! + dt * l.max * 0.11);
         if (gap > 0.05) low += gap;
-        if (snowing || Math.abs(a + b - 2 * l.h[i]!) > 0.05) l.h[i]! += ((a + b) / 2 - l.h[i]!) * 0.02;
+        if (!l.ink && (snowing || Math.abs(a + b - 2 * l.h[i]!) > 0.05)) l.h[i]! += ((a + b) / 2 - l.h[i]!) * 0.02;
         if (l.wet[i]! > 0) { l.wet[i] = Math.max(0, l.wet[i]! - dt * (snowing ? 0.35 : 0.055)); damp = true; }
       }
       if (damp) grow = true;
@@ -130,11 +190,14 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
   const wake = () => { if (!raf && !still) { last = performance.now(); raf = requestAnimationFrame(loop); } };
   const move = (e: PointerEvent) => { if (px >= 0) pvx = (e.clientX - px) * 22; if (px < 0 || Math.hypot(e.clientX - px, e.clientY - py) > 2) { knock(e.clientX, e.clientY, Math.max(-420, Math.min(420, pvx)), 15); px = e.clientX; py = e.clientY; wake(); } };
   const onScroll = () => { measure(); if (!raf) draw(); }, onSize = () => { size(); draw(); };
-  size(); for (const l of L) for (let i = 0; i < N; i++) l.h[i] = full(l, i); draw();
+  /* the letters are read again when the font of the page has arrived */
+  const read = () => { for (const l of L) if (l.el.hasAttribute?.("data-ink")) { l.ink = inkTop(l.el, N); for (let i = 0; i < N; i++) l.h[i] = full(l, i); } measure(); };
+  size(); read(); for (const l of L) for (let i = 0; i < N; i++) l.h[i] = full(l, i); draw();
+  let gone = false; if (L.some((l) => l.ink)) void document.fonts?.ready.then(() => { if (!gone && L.some((l) => l.ink)) { read(); draw(); } });
   if (!still) { addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", move, { passive: true }); }
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onSize);
   /* a bar that comes or goes above the header moves the clock without a scroll or a resize of the window */
   const seen = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onScroll);
   seen?.observe(document.body); for (const l of L) seen?.observe(l.el); const head = list[0]?.[0].closest?.("header"); if (head?.previousElementSibling) seen?.observe(head.previousElementSibling);
-  return { measure: onScroll, stop() { seen?.disconnect(); cancelAnimationFrame(raf); clearTimeout(nap); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); removeEventListener("scroll", onScroll); removeEventListener("resize", onSize); } };
+  return { measure: onScroll, stop() { gone = true; seen?.disconnect(); cancelAnimationFrame(raf); clearTimeout(nap); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); removeEventListener("scroll", onScroll); removeEventListener("resize", onSize); } };
 }
