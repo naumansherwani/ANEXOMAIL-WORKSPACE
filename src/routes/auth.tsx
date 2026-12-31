@@ -10,7 +10,7 @@ import { AuthCinema } from "@/components/site/AuthCinema";
 import { CinematicSplash } from "@/components/site/CinematicSplash";
 import { AvailabilityHint, useHandleAvailability } from "@/components/auth/AvailabilityHint";
 import { ContactFields, contactToE164, type Contact } from "@/components/auth/ContactFields";
-import { flushContact, stashContact } from "@/lib/signx";
+import { browserTimeZone, flushContact, stashContact } from "@/lib/signx";
 import { anexomailAddress, signInName } from "@/lib/anexomail-address";
 import { Eye, EyeOff, KeyRound, Mail, ShieldCheck } from "lucide-react";
 
@@ -409,6 +409,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
             legal_name: name,
             display_name: displayName.trim() || lastNameFromLegal(name) || name.trim(),
             work_role: workRole || null,
+            country_iso2: contact.country_iso2,
+            zone: browserTimeZone(),
             avatar_url: avatarUrl || null,
             preferences: {
               locale: navigator.language,

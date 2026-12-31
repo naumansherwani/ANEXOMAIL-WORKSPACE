@@ -47,12 +47,17 @@ function CreateWorkspacePage() {
   const [error, setError] = useState<string | null>(null);
   const [down, setDown] = useState(false);
   const zone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone ?? "", []);
-  const countries = useMemo(() => filterBlocked(countryList("en"), LOCAL_BLOCKED), []);
+  const [closed, setClosed] = useState<readonly string[]>(LOCAL_BLOCKED); // the signed list of the server is laid over the page's own
+  const countries = useMemo(() => filterBlocked(countryList("en"), closed), [closed]);
 
   const load = () => {
     setDown(false);
     startPlans()
-      .then(setPlans)
+      .then((r) => {
+        setPlans(r.plans);
+        setClosed(r.closed);
+        setCountry((c) => (r.closed.includes(c) ? "" : c));
+      })
       .catch(() => setDown(true));
   };
   useEffect(load, []);

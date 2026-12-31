@@ -39,6 +39,7 @@ async fn ask(door: &str, body: Value) -> Result<Value, Resp> {
         Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => Ok(v),
         Ok(v) => { let code = st(&v, "error"); let (s, w) = c::words(code); Err(fail(s, if s == 500 { "not_ready" } else { code }, w)) }
         Err(e) => {
+            if crate::signx_glue::closed_word(&e) { let (s, w) = c::words("not_available_in_this_country"); return Err(fail(s, "not_available_in_this_country", w)); }
             eprintln!("[startx] {door}: {}", e.chars().take(160).collect::<String>());
             let (s, w) = c::words("");
             Err(fail(s, "not_ready", w))
@@ -82,6 +83,7 @@ async fn checkout(k: &str, net: &str) -> Result<Resp, Resp> {
             let v = crate::sb_rpc("billing_guest_intent_open", json!({ "p_kind": p.kind, "p_plan": p.plan, "p_band": p.band, "p_product_key": p.key, "p_product_id": p.product_id,
                 "p_seats": 1, "p_amount": p.amount_gbp, "p_currency": "GBP", "p_email": email })).await.map_err(|e| {
                 eprintln!("[startx] checkout: {}", e.chars().take(160).collect::<String>());
+                if crate::signx_glue::closed_word(&e) { let (s, w) = c::words("not_available_in_this_country"); return fail(s, "not_available_in_this_country", w); }
                 let (s, w) = c::words(if e.contains("price_book_mismatch") { "this_plan_cannot_be_chosen" } else { "" }); fail(s, "checkout_unavailable", w) })?;
             let row = v.as_array().and_then(|a| a.first()).cloned().unwrap_or(v);
             let (i, t) = (st(&row, "intent_id").to_string(), st(&row, "guest_token").to_string());
@@ -103,7 +105,13 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     let max = if proc == "signup.open" { c::OPEN_NET } else { c::READ_NET };
     if braked(&format!("{}:{net}", if proc == "signup.open" { "open" } else { "read" }), max) { return slow(); }
     if proc == "signup.plans" {
-        return match ask("signup_plans295", json!({})).await { Ok(v) => crate::ok(json!({ "plans": v["plans"] })).into_response(), Err(r) => r };
+        // the closed countries ride inside the same signed answer (Ed25519 AND ML-DSA-65, checked by the kernel of the browser): the engine's own list and the one of the database, whichever is longer
+        let (plans, wall) = tokio::join!(ask("signup_plans295", json!({})), crate::sb_rpc("closed_state296", json!({})));
+        let w = wall.unwrap_or(Value::Null);
+        let mut shut: Vec<String> = crate::signx_core::BLOCKED_COUNTRIES.iter().map(|c| c.to_string()).collect();
+        for c in w["countries"].as_array().into_iter().flatten().filter_map(|c| c["iso2"].as_str().or(c.as_str())) { if c.len() == 2 && !shut.iter().any(|x| x == c) { shut.push(c.to_string()); } }
+        shut.sort();
+        return match plans { Ok(v) => crate::ok(json!({ "plans": v["plans"], "closed": { "countries": shut, "sha256": w["head256"], "sha512": w["head512"] } })).into_response(), Err(r) => r };
     }
     let Some((k, k5)) = hashes(input) else { let (s, w) = c::words("bad_key"); return fail(s, "bad_key", w); };
     match proc {
@@ -111,7 +119,11 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
             let p: serde_json::Map<String, Value> = ["plan", "cycle", "person", "company", "email", "country", "zone"].iter()
                 .filter_map(|n| input.get(*n).and_then(|x| x.as_str()).map(|x| (n.to_string(), json!(x.chars().take(300).collect::<String>())))).collect();
             // the same countries as the sign up door: nobody pays first and is refused after it
-            if let Err(e) = c::country_ok(p.get("country").and_then(|x| x.as_str()).unwrap_or(""), &sc::BLOCKED_COUNTRIES) { let (s, w) = c::words(e); return fail(s, e, w); }
+            if let Err(e) = c::country_ok(p.get("country").and_then(|x| x.as_str()).unwrap_or(""), &sc::BLOCKED_COUNTRIES) {
+                if let Some(b) = sc::closed_visitor(p.get("country").and_then(|x| x.as_str()).unwrap_or(""), "", "") { crate::signx_glue::closed_note("open", b); }
+                let (s, w) = c::words(e); return fail(s, e, w); }
+            let of = |n: &str| p.get(n).and_then(|x| x.as_str()).unwrap_or("");
+            if let Some(b) = sc::closed_visitor(of("country"), of("zone"), of("email")) { crate::signx_glue::closed_note("open", b); let (s, w) = c::words("not_available_in_this_country"); return fail(s, "not_available_in_this_country", w); }
             match ask("signup_open295", json!({ "k256": k, "k512": k5, "p": p })).await { Ok(v) => crate::ok(json!({ "step": v["step"], "plan": v["plan"], "cycle": v["cycle"] })).into_response(), Err(r) => r }
         }
         "signup.state" => match ask("signup_state295", json!({ "k256": k })).await {
@@ -154,6 +166,8 @@ pub async fn clock_loop() {
         tokio::time::sleep(Duration::from_secs(if round == 0 { 60 } else { 300 })).await;
         if round % 288 == 0 { // once a day
             if let Err(e) = crate::sb_rpc("signup_sweep295", json!({ "p_dry": false })).await { if !told { eprintln!("[startx] the daily cleaning did not run (SQL E295 installed?): {}", e.chars().take(120).collect::<String>()); told = true; } }
+            // the closed countries: yesterday's refusals become one line of the system record (SQL E296; a database without it is no fault)
+            if let Err(e) = crate::sb_rpc("closed_day296", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] closed_day296: {}", e.chars().take(120).collect::<String>()); } }
         }
         round = round.wrapping_add(1);
         let Ok(v) = crate::sb_rpc("signup_welcome_due295", json!({ "p_limit": 20 })).await else { continue };

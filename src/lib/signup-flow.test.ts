@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { MAX_RHYTHMS } from "./billing-rhythm";
 import { K3P_VERIFIED, K3_VERIFIED } from "./answer-verify";
-import { carryLink, keyFromHash, keyOk, newKey, pounds, startAddress } from "./signup-flow";
+import { closedFrom, carryLink, keyFromHash, keyOk, newKey, pounds, startAddress } from "./signup-flow";
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
 describe("AW-SIGNUP-FLOW (his 31 Dec 2026 06:57 words)", () => {
@@ -51,4 +51,12 @@ it("the Monthly and Yearly button takes the place of the drop-down; the saving i
   const page = readFileSync("src/routes/create-workspace.tsx", "utf8");
   expect(page).toContain("<CycleToggle");
   expect(page).not.toContain("<select");
+});
+
+describe("closed countries", () => {
+  it("the closed countries of the signed answer can only add to the page's own four, never open one", () => {
+    expect(closedFrom(undefined)).toEqual(["AF", "IL", "KP", "SY"]);
+    expect(closedFrom([])).toEqual(["AF", "IL", "KP", "SY"]);
+    expect(closedFrom(["XX", "af", 7, null, "<b>", "SY"])).toEqual(["AF", "IL", "KP", "SY", "XX"]);
+  });
 });

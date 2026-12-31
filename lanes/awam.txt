@@ -152,12 +152,20 @@ docs/cursor-work/server/ckpt-loop.sh
 docs/cursor-work/server/ckpt.sh
 docs/cursor-work/server/clamd-tcp-fix.sh
 docs/cursor-work/server/class-wall-look.sh
+docs/cursor-work/server/closed-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/closed-attack/front.py
+docs/cursor-work/server/closed-attack/hack.py
+docs/cursor-work/server/closed-attack/run.sh
+docs/cursor-work/server/closed-attack/wall.sh
+docs/cursor-work/server/closed-attack/wall_hack.py
 docs/cursor-work/server/code-backup.py
 docs/cursor-work/server/commit-msg.hook
 docs/cursor-work/server/commit-receipt.py
 docs/cursor-work/server/commit_receipt_test.py
 docs/cursor-work/server/core-freeze.py
 docs/cursor-work/server/count-endpoints.py
+docs/cursor-work/server/country-wall.sh
+docs/cursor-work/server/country_wall.py
 docs/cursor-work/server/crm-code-match.py
 docs/cursor-work/server/crm-tenant-check.sh
 docs/cursor-work/server/cron-root-mail-fix.sh
@@ -702,6 +710,7 @@ docs/cursor-work/sql/CHECK_E292.sql
 docs/cursor-work/sql/CHECK_E293.sql
 docs/cursor-work/sql/CHECK_E294.sql
 docs/cursor-work/sql/CHECK_E295.sql
+docs/cursor-work/sql/CHECK_E296.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -865,6 +874,7 @@ docs/cursor-work/sql/E292_company_tools.sql
 docs/cursor-work/sql/E293_crm_company_words.sql
 docs/cursor-work/sql/E294_crm_screen_facts.sql
 docs/cursor-work/sql/E295_signup_flow.sql
+docs/cursor-work/sql/E296_closed_countries_wall.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
 docs/cursor-work/sql/E31_calendar_v2.sql
@@ -1387,6 +1397,8 @@ server/rust/vault_core.rs
 server/rust/vaultmove_core.rs
 server/rust/vaultwit_core.rs
 server/rust/vaultwit_glue.rs
+server/rust/wallx_core.rs
+server/rust/wallx_glue.rs
 server/rust/wimse2_core.rs
 server/rust/wimse2_glue.rs
 server/rust/wimse2_http.rs

@@ -28316,6 +28316,139 @@
    "must": "CEN-12 |",
    "status": "planned",
    "why": "CRM engine and screens, his 1 Jan 2027 00:40 words; ok only when the code is found"
+  },
+  {
+   "id": "BL-AWAM-CC-1",
+   "file": "server/rust/signx_core.rs",
+   "must": "pub const BLOCKED_COUNTRIES: [&str; 4] = [\"AF\", \"IL\", \"KP\", \"SY\"];",
+   "status": "ok",
+   "why": "The one list of the closed countries; every copy equals it and it can only grow (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-2",
+   "file": "server/rust/signx_core.rs",
+   "must": "pub fn closed_visitor(",
+   "status": "ok",
+   "why": "One rule for a visitor: country, clock of the device, ending of the address (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-3",
+   "file": "docs/cursor-work/sql/E296_closed_countries_wall.sql",
+   "must": "closed_countries296",
+   "status": "ok",
+   "why": "The database holds the same list, append-only, SHA-256 AND SHA-512 chained (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-4",
+   "file": "docs/cursor-work/sql/E296_closed_countries_wall.sql",
+   "must": "aa_closed296",
+   "status": "ok",
+   "why": "A wall on every table that carries a country: no road past the door (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-5",
+   "file": "server/rust/startx_glue.rs",
+   "must": "sc::closed_visitor(",
+   "status": "ok",
+   "why": "Create your workspace asks the rule before anything is kept (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-6",
+   "file": "server/rust/billpub_glue.rs",
+   "must": "closed_note(\"checkout\"",
+   "status": "ok",
+   "why": "The payment page is refused before it is opened (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-7",
+   "file": "server/rust/acctx_glue.rs",
+   "must": "closed_note(\"signup\"",
+   "status": "ok",
+   "why": "The sign-up asks the country and the clock; before this step it never did (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-8",
+   "file": "server/rust/loginx_glue.rs",
+   "must": "closed_account(&uid, \"signin\")",
+   "status": "ok",
+   "why": "Every sign-in road ends for an account of a closed country: password, link, social (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-9",
+   "file": "server/rust/passkey_glue.rs",
+   "must": "closed_account(&m.user_id, \"signin\")",
+   "status": "ok",
+   "why": "The passkey is no way around (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-10",
+   "file": "server/rust/loginx_glue.rs",
+   "must": "closed_account(uid, \"refresh\")",
+   "status": "ok",
+   "why": "A session that is already open ends at its next renewal (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-11",
+   "file": "docs/cursor-work/sql/E296_closed_countries_wall.sql",
+   "must": "closed_account296",
+   "status": "ok",
+   "why": "An account that came in before stays kept, is shut and can be opened again only through the door of the database (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-12",
+   "file": "docs/cursor-work/sql/E296_closed_countries_wall.sql",
+   "must": "closed_note296",
+   "status": "ok",
+   "why": "A line in the chained record for each refusal, without name or address (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-13",
+   "file": "server/rust/startx_glue.rs",
+   "must": "\"closed\": { \"countries\"",
+   "status": "ok",
+   "why": "The page gets the closed list inside the signed answer; the browser kernel checks both signatures (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-14",
+   "file": "docs/cursor-work/server/country_wall.py",
+   "must": "def build(",
+   "status": "ok",
+   "why": "The networks of the four countries from the public registers, checked and built again each day (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-15",
+   "file": "server/rust/wallx_glue.rs",
+   "must": "pub(crate) fn sign_round(",
+   "status": "ok",
+   "why": "The network list is signed with Ed25519 AND ML-DSA-65 by the engine (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-16",
+   "file": "docs/cursor-work/server/country_wall.py",
+   "must": "def check(",
+   "status": "ok",
+   "why": "The wall loads a list only when both hashes and both signatures are right, checked by a second program (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-17",
+   "file": "docs/cursor-work/server/country_wall.py",
+   "must": "def tick(",
+   "status": "ok",
+   "why": "The wall in the kernel of the server: plan first, own address never dropped, put back when somebody takes it away, one step back (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-18",
+   "file": "docs/cursor-work/sql/E296_closed_countries_wall.sql",
+   "must": "closed_seal296",
+   "status": "ok",
+   "why": "Each signed list is one line of a chained story in the database (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-19",
+   "file": "docs/cursor-work/server/closed-attack/hack.py",
+   "must": "ATTACKS",
+   "status": "ok",
+   "why": "Both attacks, on the doors and on the wall, with a receipt that seals the files (his 1 Jan 2027 words)"
   }
  ]
 }

@@ -492,6 +492,15 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
     if !ac::new_password_ok(password) {
         return fail(StatusCode::BAD_REQUEST, "bad_request", ac::PASSWORD_RULE);
     }
+    // the country is a part of the account from its first second (1 Jan 2027): before, it was only sent after the first sign-in, so a made-up browser had none
+    let (country, zone) = (s(input, "country_iso2").trim().to_ascii_uppercase(), s(input, "zone"));
+    if let Some(b) = crate::signx_core::closed_visitor(&country, zone, &email).or_else(|| crate::signx_core::closed_visitor("", "", s(input, "recovery_email"))) {
+        crate::signx_glue::closed_note("signup", b);
+        return fail(StatusCode::FORBIDDEN, "country_not_available", "ANEXOMAIL is not available in your country.");
+    }
+    if !crate::signx_core::country_shape_ok(&country) {
+        return fail(StatusCode::BAD_REQUEST, "bad_country", "Choose your country from the list.");
+    }
     let avatar = match input.get("avatar_url").and_then(|x| x.as_str()).map(str::trim).filter(|v| !v.is_empty()) {
         Some(v) if ac::avatar_ok(v) => Some(v.to_string()),
         Some(_) => return fail(StatusCode::BAD_REQUEST, "bad_request", "Use a https photo link or a small jpg/png (under 130 KB)."),
@@ -584,10 +593,11 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
     let profile = crate::sb_upsert(
         "account_profiles",
         "user_id",
-        json!({ "user_id": uid, "email": email, "legal_name": legal, "display_name": display, "avatar_url": avatar, "work_role": work_role, "preferences": preferences }),
+        json!({ "user_id": uid, "email": email, "legal_name": legal, "display_name": display, "avatar_url": avatar, "work_role": work_role, "preferences": preferences, "country_iso2": country }),
     )
     .await;
     if let Err(raw) = profile {
+        if crate::signx_glue::closed_word(&raw) { return fail(StatusCode::FORBIDDEN, "country_not_available", "ANEXOMAIL is not available in your country."); }
         log_db("profile save", &raw);
         return fail(StatusCode::INTERNAL_SERVER_ERROR, "profile_save_failed", "We could not save your profile. Try again.");
     }

@@ -1,0 +1,8 @@
+run_utc 2026-12-31T22:58:47Z
+ATTACKS on the wall of the kernel: 45 run, 0 fail
+b7e7978eaf2a9d0688df135b3eb6760b6c6d1e16dc0ee1a042e34eaee052c5e0  server/rust/wallx_core.rs
+04b6fdd9eddabbdf65538dd4f1f88a619166aeb0e036b6f8b138599cd41f1a1e  server/rust/wallx_glue.rs
+22f409badeefa9ec6330735afa694e08824bfbb23df509a901c69dedc436c75f  docs/cursor-work/sql/E296_closed_countries_wall.sql
+18314d3ee4ceaa73ebd68fbda248e7c50a13aed4293e53e780d7ef7f37c4c1f3  docs/cursor-work/server/country_wall.py
+d601b14b9a8c44b2ffd07b475acfb809bbf20dc5f1c72de0ae0860780a35eaea  docs/cursor-work/server/closed-attack/wall.sh
+0aa2a7cd940855549fb06c56b27917ceed4fd16022d231b4262ae0b0d8d794dc  docs/cursor-work/server/closed-attack/wall_hack.py

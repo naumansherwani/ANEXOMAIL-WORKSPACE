@@ -53,4 +53,5 @@ Each line names the file and the text the gate must find in it.
 - CW-8 | src/assets/world/w-noon.webp | RIFF | the approved Swiss mountains (choice A) in the four lights
 - CW-11 | docs/claude/GATE-LOCK-LAW-01JAN.md | GATE LOCK | the lock of three levels, his 1 Jan 2027 01:47 word
 - CW-10 | docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md | CEN-12 | the plan and the checklist of the CRM engine and screens, his 1 Jan 2027 words
+- CW-12 | docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md | CC-19 | the hard wall of the closed countries and its checklist, his 1 Jan 2027 02:24 and 02:56 words
 - CW-9 | docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md | AW-SIGNUP-FLOW | his flow: card, Create your workspace, Polar checkout, sign up, a welcome mail from hello@ (written, waits its turn)

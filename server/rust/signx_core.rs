@@ -24,6 +24,25 @@ pub const BLOCKED_DIALS: [&str; 4] = ["93", "972", "850", "963"];
 /// IANA time zones of those countries (best-effort signal for the VPN layer, never the only reason).
 pub const BLOCKED_TIMEZONES: [&str; 6] = ["Asia/Kabul", "Asia/Jerusalem", "Asia/Tel_Aviv", "Israel", "Asia/Pyongyang", "Asia/Damascus"];
 
+/// The last part of an internet name of those countries (same list as SQL E296 closed_countries296).
+pub const BLOCKED_ENDINGS: [(&str, &str); 6] = [("af", "AF"), ("il", "IL"), ("xn--4dbrk0ce", "IL"), ("kp", "KP"), ("sy", "SY"), ("xn--ogbpf8fl", "SY")];
+
+/// ONE rule for a visitor (his 1 Jan 2027 words): the country he chose, the clock of his device, his address. Some = the closed country.
+/// The clock of Jerusalem is shared with Palestine, which is open: with the country PS it says nothing.
+pub fn closed_visitor(country: &str, zone: &str, email: &str) -> Option<&'static str> {
+    let up = country.trim().to_ascii_uppercase();
+    if let Some(c) = BLOCKED_COUNTRIES.iter().find(|c| **c == up) { return Some(c); }
+    let end = email.trim().trim_end_matches('.').to_ascii_lowercase();
+    if let Some((_, c)) = end.rsplit_once('.').and_then(|(_, e)| BLOCKED_ENDINGS.iter().find(|(x, _)| *x == e)) { return Some(c); }
+    match zone.trim().to_ascii_lowercase().as_str() {
+        "asia/kabul" => Some("AF"),
+        "asia/jerusalem" | "asia/tel_aviv" | "israel" if up != "PS" => Some("IL"),
+        "asia/pyongyang" => Some("KP"),
+        "asia/damascus" => Some("SY"),
+        _ => None,
+    }
+}
+
 /// ISO alpha-2 shape: exactly two ASCII letters (the caller upper-cases first).
 pub fn country_shape_ok(iso2: &str) -> bool {
     let b = iso2.as_bytes();
@@ -247,6 +266,20 @@ pub fn client_ip_from_xff(xff: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_visitor_is_judged_by_country_clock_and_address() {
+        assert_eq!(closed_visitor(" il ", "", ""), Some("IL"));
+        assert_eq!(closed_visitor("GB", "Asia/Kabul", ""), Some("AF"));
+        assert_eq!(closed_visitor("GB", "Asia/Jerusalem", ""), Some("IL"));
+        assert_eq!(closed_visitor("PS", "Asia/Jerusalem", "a@firma.ps"), None);
+        assert_eq!(closed_visitor("PS", "Asia/Damascus", ""), Some("SY"));
+        assert_eq!(closed_visitor("GB", "", "a@firma.co.IL."), Some("IL"));
+        assert_eq!(closed_visitor("PK", "Asia/Karachi", "il@il.com"), None);
+        assert_eq!(closed_visitor("", "", "af"), None);
+        for z in BLOCKED_TIMEZONES { assert!(closed_visitor("", z, "").is_some(), "{z}"); }
+        for c in BLOCKED_COUNTRIES { assert_eq!(closed_visitor(c, "", ""), Some(c)); assert!(BLOCKED_ENDINGS.iter().any(|(_, x)| *x == c)); }
+    }
 
     #[test]
     fn four_countries_are_blocked_and_nobody_else() {

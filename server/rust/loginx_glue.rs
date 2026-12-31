@@ -333,6 +333,11 @@ pub(crate) async fn finish_road(j: &Value, email_hint: &str, h: &HeaderMap, road
         auth_logout(&token).await;
         return fail(StatusCode::FORBIDDEN, "two_step_retired", lc::TWO_STEP_MESSAGE);
     }
+    // his 1 Jan 2027 word: an account of a closed country does not come in, whatever road it takes (password, link, passkey, social)
+    if let Some(words) = crate::signx_glue::closed_account(&uid, "signin").await {
+        auth_logout(&token).await;
+        return fail(StatusCode::FORBIDDEN, "country_not_available", words);
+    }
     touch(&uid, &token, h).await;
     let mut recovery: Option<Value> = None;
     if let Road::Check(r) = road {
@@ -379,6 +384,10 @@ async fn refresh(input: &Value, h: &HeaderMap) -> Resp {
         return fail(StatusCode::SERVICE_UNAVAILABLE, "auth_temporarily_unavailable", "auth_temporarily_unavailable");
     };
     if let Some(uid) = j.get("user").and_then(|u| u.get("id")).and_then(|x| x.as_str()).filter(|u| sc::is_uuid(u)) {
+        if let Some(words) = crate::signx_glue::closed_account(uid, "refresh").await {
+            auth_logout(&token).await;
+            return fail(StatusCode::UNAUTHORIZED, "country_not_available", words);
+        }
         touch(uid, &token, h).await;
         // O-71 (his 17 Dec 2026 word): a device that is not one of the trusted devices of the plan stays signed in for at most 12 hours.
         // Sign-in itself is never refused; only an old untrusted session ends here (the real sign-in session is deleted, one ledger line).

@@ -1756,6 +1756,29 @@ try:
                 fail("RULE BOOK", f"{_pt[0]}: {_fp} does not carry '{_nd}'")
 except Exception as _e:
     fail("RULE BOOK", f"the rule book could not be read: {_e}")
+# CLOSED COUNTRIES (his 1 Jan 2027 01:47, 02:24 and 02:56 words: the hardest wall): every copy of the list is the one list, it can only grow, and both attack receipts are fresh
+try:
+    _cj = {c["iso2"] for c in json.load(open("banned-countries/banned.json"))["countries"]}
+    if not {"AF", "IL", "KP", "SY"} <= _cj or "PS" in _cj:
+        fail("CLOSED COUNTRIES", "banned-countries/banned.json lost a closed country, or Palestine was put on it")
+    _cw = ", ".join(f'"{c}"' for c in sorted(_cj))
+    for _cf, _cn in (("server/rust/signx_core.rs", "= [" + _cw + "];"), ("src/lib/countries.ts", "LOCAL_BLOCKED = [" + _cw + "]"), ("server/rust/wallx_core.rs", "countries " + ",".join(sorted(_cj))),
+                     ("docs/cursor-work/sql/E296_closed_countries_wall.sql", "array[" + ", ".join(f"'{c}'" for c in sorted(_cj)) + "]")):
+        if _cn not in open(_cf, errors="ignore").read():
+            fail("CLOSED COUNTRIES", f"{_cf} does not carry the one list {sorted(_cj)}")
+    for _cf in ("founder-web/src/banned.ts", "docs/cursor-work/server/country_wall.py"):
+        _ct = open(_cf, errors="ignore").read()
+        if any(not re.search(r"\b" + c + r"\b", _ct) for c in _cj):
+            fail("CLOSED COUNTRIES", f"{_cf} misses a closed country")
+    for _cf in ("CLOSED-ATTACK-RECEIPT.txt", "CLOSED-WALL-RECEIPT.txt"):
+        _cl = open("docs/claude/state/" + _cf).read().split("\n")
+        if not _cl[1].endswith(" 0 fail"):
+            fail("CLOSED COUNTRIES", f"{_cf}: an attack passed")
+        for _cx in _cl[2:]:
+            if "  " in _cx and _h33.sha256(open(_cx.split("  ", 1)[1], "rb").read()).hexdigest() != _cx.split("  ", 1)[0]:
+                fail("CLOSED COUNTRIES", f"{_cx.split('  ', 1)[1]} changed after its attack: run docs/cursor-work/server/closed-attack again")
+except Exception as _e:
+    fail("CLOSED COUNTRIES", f"the check could not run: {_e}")
 # SEND AT ONCE (his 1 Jan 2027 00:44 word: "LOCK KERO YEH TAREEKA ... YEH TAREEKA GATES MAIN LOCKED KERO. MERI HAAN HAI."): a finished commit is sent to him with
 # its install line before the next code commit is made; docs/claude/SEND-AT-ONCE-LAW-01JAN.md
 try:
@@ -2045,7 +2068,7 @@ if "overflow: hidden auto" not in open("src/components/site/sky/sky-clock.css", 
     fail("LANDING CLOCK AND TRAIN", "LC-31: the settings of the clock can be cut at the side again")
 if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-29: the new year no longer walks round the earth")
-_forever = ["GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

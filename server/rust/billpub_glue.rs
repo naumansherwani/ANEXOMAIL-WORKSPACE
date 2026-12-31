@@ -64,6 +64,11 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     if refused {
         return fail(429, "too_many_checkouts", "Too many checkouts were opened. Please wait a few minutes and try again.");
     }
+    let word = |n: &str| input.get(n).and_then(|x| x.as_str()).unwrap_or("");
+    if let Some(b) = crate::signx_core::closed_visitor(word("country"), word("zone"), word("email")) {
+        crate::signx_glue::closed_note("checkout", b);
+        return fail(403, "not_available_in_this_country", "ANEXOMAIL is not available in this country yet. Nothing was charged.");
+    }
     let email = input.get("email").and_then(|x| x.as_str()).map(str::trim).filter(|e| e.contains('@') && e.len() <= 254).map(str::to_string);
     let return_to = input.get("return_to").and_then(|x| x.as_str()).map(str::to_string);
     let opened = crate::sb_rpc("billing_guest_intent_open", json!({
@@ -73,6 +78,7 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     })).await;
     let row = match opened {
         Ok(v) => if v.is_array() { v.as_array().and_then(|a| a.first()).cloned().unwrap_or(Value::Null) } else { v },
+        Err(e) if crate::signx_glue::closed_word(&e) => return fail(403, "not_available_in_this_country", "ANEXOMAIL is not available in this country yet. Nothing was charged."),
         Err(e) if e.contains("price_book_mismatch") => return fail(422, "product_mismatch", "This plan cannot be bought right now. Please contact resolved@anexomail.com."),
         Err(_) => return fail(500, "checkout_unavailable", "Checkout is not available right now. Please try again later."),
     };

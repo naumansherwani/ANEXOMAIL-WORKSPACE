@@ -34,6 +34,7 @@ import { warmKernel } from "@/lib/kernel/boot";
  *  road); the kernel is woken when the plan button appears, so it is ready before the click. The old route stays only as the fallback. */
 export const CHECKOUT_VIA_RUST = true;
 import { useAuth } from "@/lib/auth";
+import { browserTimeZone } from "@/lib/signx";
 import { startAddress } from "@/lib/signup-flow";
 import type { BillingCycle } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -68,7 +69,7 @@ export async function openPolarCheckout({
   returnTo: string;
 }): Promise<void> {
   type CheckoutAnswer = { url?: string; guest_token?: string; ok?: boolean };
-  const body = { product_key: pk, seats: 1, return_to: returnTo };
+  const body = { product_key: pk, seats: 1, return_to: returnTo, zone: browserTimeZone() };
   // K11.3.D: Rust only, over WebTransport (his 20 Dec 2026 22:47 word "CHECKOUT KO WEBTRANSPORT PE LE JAO"). The old Bun checkout routes are retired;
   // the Polar engine, the products and the prices are untouched. A refusal of the engine is shown as it is, nothing is opened on another road.
   const result = await rpc<CheckoutAnswer>(door, body);

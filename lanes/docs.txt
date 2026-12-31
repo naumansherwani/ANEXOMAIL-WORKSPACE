@@ -119,6 +119,7 @@ docs/claude/AUDIT-EVERY-3-PHASES.md
 docs/claude/AUDIT-Q1D-17NOV.md
 docs/claude/AURORA-RING-PRESERVE-04DEC.md
 docs/claude/AUTOFIX-LAW-21NOV.md
+docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md
 docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md
 docs/claude/AW-FIRST-RUN-HIS-WORDS-29DEC-1222.md
@@ -1436,6 +1437,8 @@ docs/claude/state/CARD-CHANGES-30DEC.json
 docs/claude/state/CARD-LIVE-BASE.json
 docs/claude/state/CARDS-E290.json
 docs/claude/state/CHECKLIST-GREEN.json
+docs/claude/state/CLOSED-ATTACK-RECEIPT.txt
+docs/claude/state/CLOSED-WALL-RECEIPT.txt
 docs/claude/state/COMMIT-RECEIPT.json
 docs/claude/state/CRM-CODE-MATCH.json
 docs/claude/state/CRM-HIS-CODE-LIST.json

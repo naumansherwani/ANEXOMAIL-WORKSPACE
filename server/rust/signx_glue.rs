@@ -68,6 +68,26 @@ fn not_available() -> Resp {
     fail(StatusCode::FORBIDDEN, "country_not_available", "ANEXOMAIL is not available in your country.")
 }
 
+/// The database's word that this country is closed (SQL E296), whatever door it came from.
+pub(crate) fn closed_word(e: &str) -> bool { e.contains("not_available_in_this_country") }
+
+/// One refusal more in the numbers of the day. It never holds up an answer; a database without E296 is no fault.
+pub(crate) fn closed_note(door: &'static str, country: &'static str) {
+    tokio::spawn(async move { let _ = crate::sb_rpc("closed_note296", json!({ "p_door": door, "p_country": country })).await; });
+}
+
+/// Does this account stand on a closed country? Its own country, address, numbers, tax country and company decide (SQL E296 closed_account296).
+/// Some = the plain words. When the database can not answer, nobody is locked out: the walls in the database still stand.
+pub(crate) async fn closed_account(uid: &str, door: &'static str) -> Option<&'static str> {
+    let v = match crate::sb_rpc("closed_account296", json!({ "p_user": uid })).await {
+        Ok(v) => v,
+        Err(e) => { if !e.contains("PGRST202") { eprintln!("[signx] closed_account296: {}", e.chars().take(120).collect::<String>()); } return None; }
+    };
+    if v.get("open").and_then(|x| x.as_bool()) != Some(false) { return None; }
+    if let Some(c) = v.get("country").and_then(|x| x.as_str()).and_then(|c| sc::BLOCKED_COUNTRIES.iter().find(|b| **b == c)) { closed_note(door, c); }
+    Some("ANEXOMAIL is not available in your country, so this account cannot be used. Your data is kept. If this is a mistake, write to resolved@anexomail.com.")
+}
+
 pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     let ip = sc::client_ip_from_xff(headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).unwrap_or(""));
     let ip_key = sc::net_key(&ip);
@@ -101,8 +121,11 @@ async fn check(input: &Value, ip_key: &str) -> Resp {
     if too_many(&format!("chk:{ip_key}"), 60_000, 60) {
         return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_requests", "Too many requests. Try again in a minute.");
     }
-    // Best-effort VPN signal: a browser that says it is in one of the three time zones.
-    if sc::timezone_blocked(&st(input, "tz")) {
+    // the clock of the device beside the country he chose: a clock shared with Palestine does not speak against Palestine
+    // (no country chosen yet: the shared clock waits for the sign-up itself, which asks for the country)
+    let chosen = st(input, "country");
+    if let Some(c) = sc::closed_visitor(if chosen.is_empty() { "PS" } else { &chosen }, &st(input, "tz"), "") {
+        closed_note("signup", c);
         return not_available();
     }
     let kind = st(input, "kind");
@@ -193,11 +216,13 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             if !sc::country_shape_ok(&c) {
                 return fail(StatusCode::BAD_REQUEST, "bad_country", "Choose your country from the list.");
             }
-            if sc::country_blocked(&c) {
+            if let Some(b) = sc::closed_visitor(&c, "", "") {
+                closed_note("profile", b);
                 return not_available();
             }
             match crate::sb_patch(&format!("account_profiles?user_id=eq.{user_id}"), json!({ "country_iso2": c })).await {
                 Ok(_) => data(json!({ "ok": true, "country_iso2": c })),
+                Err(e) if closed_word(&e) => not_available(),
                 Err(_) => fail(StatusCode::INTERNAL_SERVER_ERROR, "country_failed", "Could not save your country."),
             }
         }
@@ -228,6 +253,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 None => return fail(StatusCode::BAD_REQUEST, "bad_number", "Enter the number with its country code, for example +92 300 1234567."),
             };
             if sc::country_blocked(&c) || sc::dial_blocked(&e164) {
+                if let Some(b) = sc::closed_visitor(&c, "", "").or_else(|| sc::BLOCKED_DIALS.iter().position(|d| e164.trim_start_matches('+').starts_with(d)).map(|i| sc::BLOCKED_COUNTRIES[i])) { closed_note("phone", b); }
                 return not_available();
             }
             let label = st(input, "label");
@@ -255,6 +281,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                     let id = v.as_array().and_then(|a| a.first()).and_then(|r| r.get("id")).cloned().unwrap_or(Value::Null);
                     data(json!({ "ok": true, "id": id }))
                 }
+                Err(e) if closed_word(&e) => not_available(),
                 Err(_) => fail(StatusCode::INTERNAL_SERVER_ERROR, "phones_failed", "Could not save the number."),
             }
         }

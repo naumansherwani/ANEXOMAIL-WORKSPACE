@@ -273,6 +273,7 @@ async fn open_checkout(uid: &str, email: &str, prod: &c::Product, return_to: Opt
         })).await;
         let intent_id = match opened {
             Ok(v) => v.as_str().map(str::to_string).or_else(|| v.as_array().and_then(|a| a.first()).and_then(|x| x.as_str()).map(str::to_string)).unwrap_or_default(),
+            Err(e) if crate::signx_glue::closed_word(&e) => return Err(fail(StatusCode::FORBIDDEN, "not_available_in_this_country", "ANEXOMAIL is not available in this country yet. Nothing was charged.")),
             Err(e) if e.contains("price_book_mismatch") => return Err(fail(StatusCode::UNPROCESSABLE_ENTITY, "product_mismatch", "This plan cannot be bought right now. Please contact resolved@anexomail.com.")),
             Err(e) if e.contains("rhythm_blocked") => {
                 let (st, code, msg) = c::rhythm_refusal(c::rhythm_next_in(&e));

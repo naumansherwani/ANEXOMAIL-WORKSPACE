@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx pkgx salesx crmset toolx skyx startx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx pkgx salesx crmset toolx skyx startx wallx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs wimse2_core.rs wimse2_glue.rs wimse2_http.rs";; wimse2) echo "merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_http.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -124,6 +124,9 @@ case " $MODS " in *" trustx "*) for need in ansign techwatch wtrpc; do case " $M
 case " $MODS " in *" consentx "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module consentx needs module ansign; install both"; exit 2;; esac;; esac
 # sshwatch (K11.2 ROOT-15, his 28 Dec 2026 04:32 and 04:36 words): the alerts are signed with the answer keys (ansign) and mailed through mail_core (dnsauth).
 case " $MODS " in *" sshwatch "*) for need in ansign dnsauth; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module sshwatch needs module $need; install both"; exit 2;; esac; done;; esac
+# AW-CLOSED-COUNTRIES (1 Jan 2027): the sign-in, sign-up, checkout and workspace doors ask the closed list (signx_core + signx_glue); the list of closed networks is signed with the answer keys.
+for m in acctx loginx billx billpub startx; do case " $MODS " in *" $m "*) case " $MODS " in *" signx "*) ;; *) echo "FAIL: module $m asks the list of closed countries (signx); install both"; exit 2;; esac;; esac; done
+case " $MODS " in *" wallx "*) for need in ansign billx; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module wallx needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" techwatch "*) for need in ansign dnsauth security attvault; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module techwatch needs module $need; install both"; exit 2;; esac; done;; esac
 # vaultwit V14-8 (his 26 Dec 2026 05:36 word, SQL E282): the witness doors use the witness login (orghead_glue) and the two-signature check (orghead_sig).
 case " $MODS " in *" vaultwit "*) for need in orghead attvault; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module vaultwit needs module $need; install both"; exit 2;; esac; done;; esac
@@ -401,6 +404,13 @@ CFG={
  # faultx (K11.3.D): the page fault reporter, PUBLIC with a brake per address; before it called the old server past the census.
  "faultx": {"public": True, "label": "faultx", "procs": ['"fault.report"','"fault.trigger"'], "need_mods": ["signx_core"], "public_call": "public(&proc, &input, &headers)"},
  # skyx (31 Dec 2026 05:45 word): the live weather of the visitor city for the public pages, PUBLIC, signed, one question for a city.
+ # wallx (AW-CLOSED-COUNTRIES, 1 Jan 2027): no browser door; one Tokio loop checks and signs the list of closed networks (COUNTRY_WALL=off stops it).
+ "wallx": {"public": False, "label": "wallx", "procs": [], "need_mods": ["billx_core", "ansign_core", "ansign_glue"],
+           "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // AW-CLOSED-COUNTRIES: the list of closed networks is checked and signed (COUNTRY_WALL=off stops it)\n    tokio::spawn(wallx_glue::wall_loop());\n',
+              'main: closed networks loop', 'wallx_glue::wall_loop')
+           ]},
  "startx": {"public": True, "label": "startx", "procs": ['"signup.plans"','"signup.join"'], "need_mods": ["signx_core", "billx_core", "billx_glue", "mail_core"], "public_call": "public(&proc, &input, &headers)",
            "late_replace": [
              ('    tokio::spawn(start_safety_worker());\n',

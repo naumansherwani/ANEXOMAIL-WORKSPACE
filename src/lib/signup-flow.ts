@@ -4,6 +4,7 @@
  * prices are the database's and the payment engine's; this file only carries the steps.
  */
 import { ApiError, sessionToken } from "@/lib/api";
+import { LOCAL_BLOCKED } from "@/lib/countries";
 import { rpc } from "@/lib/rpc";
 
 const KEY = "anexo.start.key";
@@ -103,7 +104,13 @@ export function takeDetails(): StartDetails {
 }
 export const forgetDetails = () => write(DETAILS, null);
 
-export const startPlans = () => rpc<{ plans: StartPlan[] }>("signup.plans", {}).then((r) => r.plans);
+/** The plans, and the closed countries out of the same signed answer (checked by the kernel). The page's own copy always stands; the server can only add to it. */
+export const startPlans = () =>
+  rpc<{ plans: StartPlan[]; closed?: { countries?: unknown } }>("signup.plans", {}).then((r) => ({ plans: r.plans, closed: closedFrom(r.closed?.countries) }));
+export function closedFrom(v: unknown): string[] {
+  const more = Array.isArray(v) ? v.filter((c): c is string => typeof c === "string" && /^[A-Z]{2}$/.test(c)) : [];
+  return [...new Set([...LOCAL_BLOCKED, ...more])].sort();
+}
 export const startState = (key: string) => rpc<StartState>("signup.state", { key });
 
 /** Create your workspace, then the checkout. The page moves to the payment company's own page and nowhere else. */

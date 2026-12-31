@@ -527,6 +527,10 @@ async fn login_verify(input: &Value, headers: &HeaderMap) -> Resp {
     };
     match mint_session(&email).await {
         Ok(m) => {
+            if let Some(words) = crate::signx_glue::closed_account(&m.user_id, "signin").await {
+                crate::loginx_glue::auth_logout(&m.access).await; // a passkey is no way around a closed country
+                return (StatusCode::FORBIDDEN, axum::Json(json!({ "error": { "code": "country_not_available", "message": words } }))).into_response();
+            }
             save_session(&m, headers).await;
             crate::dbscx_glue::offer(crate::ok(session_json(&m)).into_response(), &m.access)
         }
@@ -570,6 +574,10 @@ async fn recovery_redeem(input: &Value, headers: &HeaderMap) -> Resp {
     }
     match mint_session(&email).await {
         Ok(m) => {
+            if let Some(words) = crate::signx_glue::closed_account(&m.user_id, "signin").await {
+                crate::loginx_glue::auth_logout(&m.access).await; // a passkey is no way around a closed country
+                return (StatusCode::FORBIDDEN, axum::Json(json!({ "error": { "code": "country_not_available", "message": words } }))).into_response();
+            }
             save_session(&m, headers).await;
             let mut out = session_json(&m);
             out["codes_left"] = r.get("codes_left").cloned().unwrap_or(json!(0));
