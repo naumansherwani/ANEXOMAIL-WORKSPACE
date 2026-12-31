@@ -170,3 +170,5 @@ Training sessions and quarterly review (Business Max): deleted by his 30 Dec 202
 31 Dec 2026 23:4x PKT: live monitor and status GREEN for every visitor and every package.
 
 1 Jan 2027 00:1x PKT: SQL E294 (CRM screen facts) written and tested, not installed. The parts by package do not change: Business 2, Business Pro 8, Business Premium 12, Business Max 13.
+
+1 Jan 2027 00:4x PKT: SQL E294 read again and cured; the parts by package do not change.

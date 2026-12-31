@@ -1,21 +1,16 @@
 {
- "plan": "SQL E294 as one whole file: the facts of the CRM screen, joined to E290, E291, E292 and E293, with its check file; engine doors and screens follow in their own commit.",
+ "plan": "Review and attack of SQL E294 by his 00:20 word: read every line again, cure what is found inside the same file, test it three ways, then go on with E295.",
  "checklist": [
-  "docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md"
+  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md"
  ],
  "web_search": {
   "none_because": "the pages for this file were read on 31 Dec 2026 and stand in the checklist and in the head of the SQL file"
  },
  "technology": [
   {
-   "name": "PostgreSQL walls and a chained rate record",
+   "name": "Repeating meetings in the facts of a deal",
    "file": "docs/cursor-work/sql/E294_crm_screen_facts.sql",
-   "code": "function public.crm_rates_verify294"
-  },
-  {
-   "name": "Client health from facts",
-   "file": "docs/cursor-work/sql/E294_crm_screen_facts.sql",
-   "code": "function public.crm_health_rule294"
+   "code": "function public.crm_repeat_near294"
   }
  ],
  "demo": {
@@ -23,21 +18,19 @@
  },
  "attacks": [
   {
-   "tried": "a database command typed into the command bar, the time zone and the money switch",
-   "result": "it stays plain letters, nothing is found or saved"
+   "tried": "a hidden line break and a reserved word as a reason, letters in the place of days",
+   "result": "refused, nothing saved"
   },
   {
-   "tried": "walls, guard, trigger and deny rule taken away on a copy and a door opened to everybody",
-   "result": "the check named each one and a second run repaired all"
+   "tried": "a seller reads the story of a deal whose amount was changed while money is hidden",
+   "result": "the amount is not there, the owner sees it"
   },
   {
-   "tried": "another company asks for a deal, a meeting or a client",
-   "result": "refused, nothing is shown"
+   "tried": "a rate day older than the last one written past its door",
+   "result": "the wall refuses it"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "0cafca45de93c626b100b2051243d75c493d34402476af7cb82cc932fc19ad24",
-  "docs/cursor-work/sql/CHECK_E294.sql": "1f630e960b34fe120e04b4f8239507c85f668c00e9e3d5392350fdd8222a5378",
-  "docs/cursor-work/sql/E294_crm_screen_facts.sql": "83e35b3d6b36d51f2b2fa3b1aae508ec3ddb8e0bc8bbf67b7d612023a093c4f7"
+  "docs/cursor-work/sql/E294_crm_screen_facts.sql": "118b80e845c6f75bd6946a627ae93a88ccc38eb49713eb13d1786223e232e68c"
  }
 }

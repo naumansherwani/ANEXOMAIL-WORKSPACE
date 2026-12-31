@@ -205,7 +205,8 @@ create or replace function public.crm_once_wall294() returns trigger language pl
 declare p record; t text;
 begin
   if tg_op <> 'INSERT' then raise exception 'E294: a day of % is written once and never changed (% refused)', tg_table_name, tg_op using errcode = 'P0E94'; end if;
-  select h256, h512 into p from public.crm_rate_days294 order by day desc limit 1;
+  select day, h256, h512 into p from public.crm_rate_days294 order by day desc limit 1;
+  if p.day >= new.day then raise exception 'E294: a rate day comes after the last one, never before it (refused)' using errcode = 'P0E94'; end if;
   t := public.crm_rate_text294(new.day, new.per_usd);
   if new.prev256 <> coalesce(p.h256, repeat('0', 64)) or new.prev512 <> coalesce(p.h512, repeat('0', 128))
      or new.h256 <> encode(sha256(convert_to(new.prev256 || E'\n' || t, 'UTF8')), 'hex') or new.h512 <> encode(sha512(convert_to(new.prev512 || E'\n' || t, 'UTF8')), 'hex') then
@@ -278,9 +279,9 @@ create or replace function public.crm_zone_ok294(p_zone text) returns boolean la
 $$;
 
 -- 5) THE DAILY BANK RATE ----------------------------------------------------------------------------------------------------------------------------------------------
--- should the engine ask the bank now? About 16:00 in Frankfurt on a working day; after a failure it waits longer each time, at most six hours
+-- should the engine ask the bank now? About 16:00 in Frankfurt on a working day; after a failure it waits longer each time, at most six hours; on a holiday of the bank it asks every two hours
 create or replace function public.crm_rates_due294(p_now timestamptz default clock_timestamp()) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
-  select jsonb_build_object('ok', true, 'last_day', l.day, 'ask', (l.day is null or l.day < z.should) and (s.asked_at is null or s.asked_at < p_now - make_interval(mins => least(360, 15 * (2 ^ least(s.failed, 5))::int))),
+  select jsonb_build_object('ok', true, 'last_day', l.day, 'ask', (l.day is null or l.day < z.should) and (s.asked_at is null or s.asked_at < p_now - make_interval(mins => case when s.why = 'no newer day yet' then 120 else least(360, 15 * (2 ^ least(s.failed, 5))::int) end)),
            'wanted_day', z.should, 'failed', s.failed, 'why', s.why)
     from (select f.t, case when f.t::time >= '16:10' and extract(isodow from f.t) <= 5 then f.t::date
                            else (select max(d)::date from generate_series(f.t::date - 4, f.t::date - 1, interval '1 day') d where extract(isodow from d) <= 5) end should
@@ -302,7 +303,7 @@ begin
   usd := (e ->> 'USD')::numeric;
   if usd < 0.2 or usd > 5 then return public.crm_no291('rates_not_possible'); end if;
   if exists (select 1 from public.crm_rate_days294 where day = d) then
-    update public.crm_rate_state294 set asked_at = clock_timestamp(), good_at = clock_timestamp(), failed = 0, why = '' where one;
+    update public.crm_rate_state294 set asked_at = clock_timestamp(), good_at = clock_timestamp(), failed = 0, why = 'no newer day yet' where one;
     return jsonb_build_object('ok', true, 'stored', false, 'same_day', true, 'day', d);
   end if;
   select * into old from public.crm_rate_days294 order by day desc limit 1;
@@ -426,12 +427,12 @@ begin
     end if;
   end loop;
   if p ? 'big_deal' then if coalesce(p ->> 'big_deal', '') !~ '^\d{1,12}(\.\d{1,3})?$' then return public.crm_no291('amount_not_possible'); end if; s.big_deal := (p ->> 'big_deal')::numeric; end if;
-  if p ? 'holidays' and (jsonb_typeof(p -> 'holidays') <> 'array' or jsonb_array_length(p -> 'holidays') > 120 or exists (select 1 from jsonb_array_elements(p -> 'holidays') h where public.crm_date291(h ->> 'day') is null or length(btrim(coalesce(h ->> 'name', ''))) not between 1 and 80)
+  if p ? 'holidays' and (jsonb_typeof(p -> 'holidays') <> 'array' or jsonb_array_length(p -> 'holidays') > 120 or exists (select 1 from jsonb_array_elements(p -> 'holidays') h where public.crm_date291(h ->> 'day') is null or length(btrim(coalesce(h ->> 'name', ''))) not between 1 and 80 or h ->> 'name' ~ '[[:cntrl:]]')
        or (select count(*) <> count(distinct h ->> 'day') from jsonb_array_elements(p -> 'holidays') h)) then return public.crm_no291('days_not_understood') || '{"part":"holidays"}'; end if;
   if p ? 'limits' and (jsonb_typeof(p -> 'limits') <> 'array' or jsonb_array_length(p -> 'limits') > 200 or exists (select 1 from jsonb_array_elements(p -> 'limits') h where coalesce(h ->> 'stage', '') !~ '^[a-z][a-z0-9_]{0,29}$' or coalesce(h ->> 'days', '') !~ '^\d{1,3}$' or (h ->> 'days')::int not between 1 and 365
          or (nullif(h ->> 'pipeline', '') is not null and not exists (select 1 from public.crm_pipelines q where q.id = public.crm_uuid291(h ->> 'pipeline') and q.scope = org::text)))
        or (select count(*) <> count(distinct (coalesce(nullif(lower(h ->> 'pipeline'), ''), ''), h ->> 'stage')) from jsonb_array_elements(p -> 'limits') h)) then return public.crm_no291('limit_not_understood'); end if;
-  if p ? 'reasons' and (jsonb_typeof(p -> 'reasons') <> 'array' or jsonb_array_length(p -> 'reasons') > 30 or exists (select 1 from jsonb_array_elements(p -> 'reasons') h where coalesce(h ->> 'key', '') !~ '^[a-z][a-z0-9_]{1,29}$' or length(btrim(coalesce(h ->> 'words', ''))) not between 2 and 60 or jsonb_typeof(coalesce(h -> 'on', 'true')) <> 'boolean')
+  if p ? 'reasons' and (jsonb_typeof(p -> 'reasons') <> 'array' or jsonb_array_length(p -> 'reasons') > 30 or exists (select 1 from jsonb_array_elements(p -> 'reasons') h where coalesce(h ->> 'key', '') !~ '^[a-z][a-z0-9_]{1,29}$' or length(btrim(coalesce(h ->> 'words', ''))) not between 2 and 60 or h ->> 'words' ~ '[[:cntrl:]]' or h ->> 'key' = 'without' or jsonb_typeof(coalesce(h -> 'on', 'true')) <> 'boolean')
        or (select count(*) <> count(distinct h ->> 'key') or count(*) <> count(distinct lower(btrim(h ->> 'words'))) from jsonb_array_elements(p -> 'reasons') h)) then return public.crm_no291('reason_not_understood'); end if;
   -- from here on everything is known to fit
   foreach k in array array['money_seen', 'daily_rates', 'zone', 'work_days', 'stage_days', 'quiet_days', 'wait_hours', 'big_deal'] loop
@@ -446,12 +447,14 @@ begin
     insert into public.crm_holidays294 (org_id, day, name, by_who) select org, (h ->> 'day')::date, btrim(h ->> 'name'), me from jsonb_array_elements(p -> 'holidays') h;
     ch := ch || jsonb_build_object('holidays', jsonb_array_length(p -> 'holidays'));
   end if;
-  if p ? 'limits' then
+  if p ? 'limits' and (select coalesce(jsonb_agg(jsonb_build_array(coalesce(public.crm_uuid291(h ->> 'pipeline'), nu), h ->> 'stage', (h ->> 'days')::int) order by coalesce(public.crm_uuid291(h ->> 'pipeline'), nu), h ->> 'stage' collate "C"), '[]') from jsonb_array_elements(p -> 'limits') h)
+       is distinct from (select coalesce(jsonb_agg(jsonb_build_array(pipeline_id, stage, days) order by pipeline_id, stage collate "C"), '[]') from public.crm_stage_limits294 where org_id = org) then
     delete from public.crm_stage_limits294 where org_id = org;
     insert into public.crm_stage_limits294 (org_id, pipeline_id, stage, days, by_who) select org, coalesce(public.crm_uuid291(h ->> 'pipeline'), nu), h ->> 'stage', (h ->> 'days')::int, me from jsonb_array_elements(p -> 'limits') h;
     ch := ch || jsonb_build_object('limits', jsonb_array_length(p -> 'limits'));
   end if;
-  if p ? 'reasons' then
+  if p ? 'reasons' and (select coalesce(jsonb_agg(jsonb_build_array(h.v ->> 'key', btrim(h.v ->> 'words'), coalesce((h.v ->> 'on')::boolean, true)) order by h.n), '[]') from jsonb_array_elements(p -> 'reasons') with ordinality h(v, n))
+       is distinct from (select coalesce(jsonb_agg(jsonb_build_array(key, words, is_on) order by pos, key), '[]') from public.crm_lost_reasons294 r where r.org_id = org) then
     -- a reason that was used stays readable: it is switched off, never taken away
     update public.crm_lost_reasons294 r set is_on = false, by_who = me, at = clock_timestamp() where r.org_id = org and not exists (select 1 from jsonb_array_elements(p -> 'reasons') h where h ->> 'key' = r.key);
     for x in select * from jsonb_array_elements(p -> 'reasons') loop
@@ -495,6 +498,25 @@ create or replace function public.crm_mail_facts294(p_org uuid, p_emails text[])
          (select max(m.sent_at) from public.mail_messages m where m.org_id = p_org and m.direction = 'out' and m.sent_at is not null and (m.to_addresses @> array[e] or m.to_addrs @> array[e]))
     from unnest(p_emails) e
 $$;
+-- the last and the next time of a repeating meeting, near enough to know that a client is not forgotten: days and weeks and months from its first time, until its end or its count.
+-- The exact hour of each time is worked out by the engine with the rules of the calendar itself.
+create or replace function public.crm_repeat_near294(p_start timestamptz, p_rule text, p_ex timestamptz[], p_now timestamptz) returns table (was timestamptz, next_ timestamptz) language plpgsql immutable set search_path = pg_catalog as $$
+declare u text := upper(coalesce(p_rule, '')); fr text := substring(u from 'FREQ=([A-Z]+)'); ev int := least(greatest(coalesce(substring(u from 'INTERVAL=(\d{1,3})')::int, 1), 1), 366); cn int := substring(u from 'COUNT=(\d{1,4})')::int;
+  un text := substring(u from 'UNTIL=(\d{8})'); dy int := greatest(cardinality(regexp_split_to_array(coalesce(substring(u from 'BYDAY=([^;]+)'), 'X'), ',')), 1); st interval; n int; last_ timestamptz := 'infinity'; x timestamptz; i int;
+begin
+  st := case fr when 'DAILY' then make_interval(days => ev) when 'WEEKLY' then make_interval(days => 7 * ev) when 'MONTHLY' then make_interval(months => ev) when 'YEARLY' then make_interval(years => ev) end;
+  if p_start is null or st is null then return; end if;
+  if cn is not null then last_ := p_start + st * greatest(ceil(cn::numeric / case when fr = 'WEEKLY' then dy else 1 end)::int - 1, 0); end if;
+  if un is not null and substr(un, 5, 2) between '01' and '12' and substr(un, 7, 2) between '01' and '28' then last_ := least(last_, make_timestamptz(substr(un, 1, 4)::int, substr(un, 5, 2)::int, substr(un, 7, 2)::int, 23, 59, 59, 'UTC'));
+  elsif un is not null then last_ := least(last_, make_timestamptz(greatest(substr(un, 1, 4)::int, 1), least(greatest(substr(un, 5, 2)::int, 1), 12), 28, 23, 59, 59, 'UTC') + interval '3 days'); end if;
+  n := greatest(floor(extract(epoch from p_now - p_start) / extract(epoch from st))::int - 2, 0);
+  for i in n..n + 12 loop
+    x := p_start + st * i; exit when x > last_;
+    if x = any (coalesce(p_ex, '{}')) then continue; end if;
+    if x <= p_now then was := x; else next_ := x; exit; end if;
+  end loop;
+  return next;
+end $$;
 -- one row for each deal a person may see, with everything the screen says about it. Pipelines of another team stay away (E292); a hidden amount is not in the row at all.
 create or replace function public.crm_deal_facts294(p_org uuid, p_me text, p_role text, p_only uuid default null, p_open boolean default true)
 returns table (id uuid, title text, company text, email text, owner text, pipeline_id uuid, stage text, label text, kind text, pos int, chance numeric, currency text, minor bigint, report_minor bigint, next_step text, due date, created_at timestamptz, updated_at timestamptz,
@@ -508,8 +530,9 @@ language sql stable security definer set search_path = pg_catalog, public set ji
            and (not p_open or coalesce(g.kind, case when q.stage in ('won', 'lost') then q.stage else 'open' end) = 'open')),
   m as (select * from public.crm_mail_facts294(p_org, (select coalesce(array_agg(distinct em), '{}') from d where em <> ''))),
   -- a meeting or a call that is still to come keeps a deal awake
-  w as (select lower(a.address) em, max(v.starts_at) filter (where v.starts_at <= now()) was, min(v.starts_at) filter (where v.starts_at > now()) next_ from public.calendar_events v join public.calendar_attendees a on a.event_id = v.id
-         where v.org_id = p_org and v.cancelled_at is null and v.starts_at > now() - interval '400 days' and lower(a.address) in (select em from d) group by 1),
+  w as (select lower(a.address) em, max(t.was) was, min(t.next_) next_ from public.calendar_events v join public.calendar_attendees a on a.event_id = v.id
+         cross join lateral (select case when v.starts_at <= now() then v.starts_at end was, case when v.starts_at > now() then v.starts_at end next_ where v.rrule is null union all select q.was, q.next_ from public.crm_repeat_near294(v.starts_at, v.rrule, v.exdates, now()) q where v.rrule is not null) t
+         where v.org_id = p_org and v.cancelled_at is null and (v.starts_at > now() - interval '400 days' or v.rrule is not null) and lower(a.address) in (select em from d) group by 1),
   c as (select z.em, max(z.at) at from (select email em, called_at at from public.crm_calls291 where org_id = p_org and email in (select em from d) union all select email, written_at from public.crm_notes291 where org_id = p_org and email in (select em from d)) z group by 1),
   r as (select d.*, s.today, s.zone, s.work_days wd, s.quiet_days qd, s.wait_hours wh, s.sees, coalesce(y.from_at, d.updated_at, d.created_at) sn, coalesce(y.measured, false) ms, coalesce(l1.days, l2.days, s.stage_days) lim, m.last_in li, m.last_out lo, w.next_,
                greatest(m.last_in, m.last_out, w.was, c.at, y.from_at, d.created_at) touch
@@ -562,7 +585,7 @@ begin
   if not found then return public.crm_no291('not_found'); end if;
   if d.pipeline_id = any (public.ent_hidden_pipes292(org, c ->> 'email', c ->> 'role')) then return public.crm_no291('not_found'); end if;
   k := coalesce((select s.kind from public.crm_pipeline_stages s where s.pipeline_id = d.pipeline_id and s.key = n), case when n in ('won', 'lost') then n else 'open' end);
-  if length(wo) > 240 then return public.crm_no291('words_too_long_or_not_readable'); end if;
+  if length(wo) > 240 or wo ~ '[[:cntrl:]]' then return public.crm_no291('words_too_long_or_not_readable'); end if;
   if k = 'lost' and (hp or rs is not null) then
     if rs is null then return public.crm_no291('a_reason_is_needed') || jsonb_build_object('reasons', (select jsonb_agg(jsonb_build_object('key', x.key, 'words', x.words) order by x.pos, x.key) from public.crm_reasons294(org) x where x.is_on)); end if;
     select x.words into w from public.crm_reasons294(org) x where x.key = rs and x.is_on;
@@ -1039,6 +1062,7 @@ begin
       perform pg_temp.e294_ok((r ->> 'stored')::boolean, 'a bank day is stored: ' || r::text);
       r := public.crm_rates_store294(jsonb_build_object('day', current_date, 'per_eur', per));
       perform pg_temp.e294_ok((r ->> 'same_day')::boolean, 'the same day twice is one day');
+      perform pg_temp.e294_ok(not (public.crm_rates_due294(clock_timestamp() + interval '30 minutes') ->> 'ask')::boolean, 'on a holiday the bank is left alone');
       r := public.crm_rates_store294(jsonb_build_object('day', current_date + 1, 'per_eur', per || '{"JPY":"400"}'));
       perform pg_temp.e294_ok(r -> 'left_out' ? 'JPY', 'a jump is left out and named');
       perform pg_temp.e294_ok(abs((public.crm_fx_at294(o, 'GBP') ->> 'per_usd')::numeric - 0.85 / 1.10) < 0.000001 and public.crm_fx_at294(o, 'GBP') ->> 'from' = 'bank', 'the bank rate is used when the company wrote none');
@@ -1162,6 +1186,30 @@ begin
       perform pg_temp.e294_ok(r #>> '{next,id}' = ev::text and r #>> '{next,zone}' = 'America/New_York' and r #>> '{next,deal,id}' = d::text, 'the next meeting with the time of the client and its deal: ' || r::text);
     r := public.crm_next_meeting294(a);
       perform pg_temp.e294_ok(r -> 'next' = 'null', 'nobody sees the meeting of a colleague here');
+    -- a weekly meeting keeps a client awake, an ended one does not
+    update public.crm_deals set next_step = 'Call him', next_step_due = current_date + 9 where id = d;
+    update public.crm_stays294 set from_at = now() - interval '30 days' where deal_id = d and to_at is null; delete from public.crm_deal_people294 where deal_id = d;
+    update public.calendar_events set starts_at = now() - interval '60 days', ends_at = now() - interval '59 days', rrule = 'FREQ=WEEKLY;INTERVAL=1' where id = ev;
+    select * into f from public.crm_deal_facts294(o, se, 'member', d);
+      perform pg_temp.e294_ok(f.meets_at between now() and now() + interval '7 days' and not 'quiet' = any (f.why), 'a weekly meeting is a coming meeting: ' || to_jsonb(f)::text);
+    update public.calendar_events set rrule = 'FREQ=WEEKLY;UNTIL=' || to_char(now() - interval '40 days', 'YYYYMMDD') where id = ev;
+    select * into f from public.crm_deal_facts294(o, se, 'member', d);
+      perform pg_temp.e294_ok(f.meets_at is null, 'a repeating meeting that ended is no coming meeting: ' || to_jsonb(f)::text);
+    perform pg_temp.e294_ok((select x.next_ is null and x.was = now() - interval '10 days' from public.crm_repeat_near294(now() - interval '17 days', 'FREQ=WEEKLY;COUNT=2', '{}', now()) x)
+      and (select x.next_ = now() + interval '1 day' from public.crm_repeat_near294(now() - interval '9 days', 'FREQ=DAILY;INTERVAL=2', '{}', now()) x)
+      and (select x.next_ = now() + interval '11 days' from public.crm_repeat_near294(now() - interval '10 days', 'FREQ=WEEKLY', array[now() + interval '4 days'], now()) x)
+      and not exists (select 1 from public.crm_repeat_near294(now(), 'NONSENSE=9', '{}', now())), 'count, every second day, a day taken out, and a rule nobody understands');
+    -- an amount that was changed is not told by the story of the room when money is hidden
+    perform public.crm_deal_change293(u, jsonb_build_object('id', d, 'field', 'value', 'was', '1000', 'now', '7654321', 'client_id', 'e294-value-1'));
+    perform public.crm_settings_save294(u, '{"money_seen":"managers"}');
+    t := jsonb_build_array(public.crm_room294(v, d)); perform pg_temp.e294_ok(t::text !~ '7654321' and public.crm_room294(u, d)::text ~ '7654321', 'the story hides a changed amount from a seller and shows it to the owner');
+    perform public.crm_settings_save294(u, '{"money_seen":"everyone"}');
+    -- settings sent twice are one change; a word with a hidden letter and a reserved word are refused
+    perform pg_temp.e294_ok((public.crm_settings_save294(u, '{"limits":[{"stage":"new","days":4}],"reasons":[{"key":"price","words":"Too dear"}]}') ->> 'ok')::boolean, 'limits and reasons are saved');
+    perform pg_temp.e294_ok((public.crm_settings_save294(u, '{"limits":[{"stage":"new","days":4}],"reasons":[{"key":"price","words":"Too dear"}]}') ->> 'same')::boolean, 'the same page sent again writes no line');
+    perform pg_temp.e294_is(public.crm_settings_save294(u, '{"reasons":[{"key":"without","words":"No reason"}]}'), 'reason_not_understood', 'refused: a reason with the name of no reason');
+    perform pg_temp.e294_is(public.crm_settings_save294(u, jsonb_build_object('reasons', jsonb_build_array(jsonb_build_object('key', 'nice', 'words', 'a' || chr(10) || 'b')))), 'reason_not_understood', 'refused: a hidden line break in a reason');
+    perform pg_temp.e294_ok(public.crm_settings_save294(u, '{"limits":[{"stage":"new","days":"x9"}]}') ->> 'error' = 'limit_not_understood', 'refused: letters in the place of days');
     -- a deal goes and comes back with its days
     update public.crm_stays294 set from_at = now() - interval '20 days' where deal_id = e and to_at is null;
     update public.crm_deals set created_at = now() - interval '20 days' where id = e;
