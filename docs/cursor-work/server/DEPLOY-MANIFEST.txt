@@ -944,8 +944,8 @@ founder-web/src/fonts/Inter-Bold.woff2 7a2cfbc25078d618
 founder-web/src/fonts/Inter-Medium.woff2 c8f84bf00cbd6136
 founder-web/src/fonts/Inter-Regular.woff2 21d73733fb1fbfe6
 founder-web/src/fonts/Inter-SemiBold.woff2 43443e801ec3cb75
-docs/cursor-work/server/rules-gate.py 32210bdffbe34b4b
-CLAUDE.md 929df4edf7e06784
+docs/cursor-work/server/rules-gate.py 0775e19edb2a6911
+CLAUDE.md 5179bb56ba28d862
 docs/claude/FOUNDER-KILLER-FEATURES-28OCT.md 9273a2bfb9183f48
 founder-web/src/cinema.css 56c47acbc5388ad4
 docs/claude/FOUNDER-BRIDGE-VS-DASHBOARD-28OCT.md 9dbae25b3c61c93d
@@ -1186,12 +1186,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv 12bfa4c58cf021d5
+lanes/ALL-FILES.csv 8f1681203125181b
 lanes/awam.txt df769b9d8919667e
-lanes/docs.txt 3b20300d3f42cdd5
+lanes/docs.txt 024bca54cf68c356
 lanes/founder.txt 2a4e9a23b6f7a108
 lanes/shared.txt df9c0205c72cbf0c
-lovable-gold/README.md 04629a9efb91ea0c
+lovable-gold/README.md e8599dc1e86d5a70
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1255,9 +1255,9 @@ docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md 91c53f374d256cef
-docs/claude/RESUME-POINT.md b60eb62a779ee463
+docs/claude/RESUME-POINT.md 8da1002fb03d82f8
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 8c4bbc68492694fe
+docs/claude/TECH-LAW-GATE.json 15411dadef52c609
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1453,7 +1453,7 @@ admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 docs/claude/anexomail-command-center/admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
-docs/claude/WORKING-NOW.md 3284a9e56dd1db40
+docs/claude/WORKING-NOW.md 6166723f4e3f3d16
 docs/cursor-work/server/livewire-facts.sh 1e8541da952126ef
 docs/cursor-work/server/livewire-1-prepare.sh 649d2c71818e1f37
 docs/cursor-work/server/livewire-2-register.sh fc6e617793aa653c
@@ -1786,7 +1786,7 @@ src/lib/org-export.test.ts 2def019d057fffe5
 src/lib/attach-download.test.ts 66dcb04a6a3baaa4
 src/lib/attach-download.ts 905d28d8003bd445
 docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md e39264302f0b83c9
-docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md 912b2ef71bc60c82
+docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md 0675ec5e0a5e5e8b
 docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md 3a322161384ddaa0
 docs/claude/archive/00-FOUNDER-TECH-RULE.md 5cf67ef47762e3ad
 docs/claude/archive/CLAUDE-ARCHIVE-UNTIL-23DEC-2026.md 06c98dcbd267a827
@@ -1834,7 +1834,7 @@ docs/claude/ONE-TECHNOLOGY-THREE-SIDES-LAW-27DEC.md fabeccd7a61cef3f
 docs/claude/anexomail-command-center/admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-27DEC.html 61b9ca0c5be0bb3a
 docs/claude/CF-FOUNDER-CLEAN-MAILBOX-FEATURE-CHECKLIST-27DEC.md b6dd0c88041d3474
 admin-desk/demo/FOUNDER-MAILBOX-CLEAN-FOLDERS-DEMO-27DEC.html 61b9ca0c5be0bb3a
-docs/claude/state/PHASE-START.txt 8d3d66d2dd72f6e8
+docs/claude/state/PHASE-START.txt 32095b8d2e484a08
 src/components/app/mail/MailFolderSigns.tsx d4476daeac588f19
 src/components/app/mail/mail-folder-signs.test.tsx 2a0eb1a353aba783
 founder-web/src/MailBulkBar.tsx 3a50c0f97accf212

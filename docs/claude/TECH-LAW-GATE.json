@@ -27854,6 +27854,202 @@
    "must": "pub fn reminder(f: &Facts, now: i64)",
    "status": "ok",
    "why": "his 30 Dec 2026 21:06 words (docs/claude/WORK-RECEIPT-LAW-30DEC.md). IN CODE 30 Dec 2026, not installed."
+  },
+  {
+   "id": "BL-AWAM-CRS-1",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-1 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Zone 1 top: pipeline stages as the one 3D overview"
+  },
+  {
+   "id": "BL-AWAM-CRS-2",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-2 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Zone 2 centre: crisp 2D deal grid and Kanban, drag to the next stage, each move written to the chained company record"
+  },
+  {
+   "id": "BL-AWAM-CRS-3",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-3 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Zone 3 right dock A: live calendar and next meeting countdown, the client's own local time"
+  },
+  {
+   "id": "BL-AWAM-CRS-4",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-4 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Right dock B: account health from real facts (an answer waiting 48 hours turns amber), never a made-up score"
+  },
+  {
+   "id": "BL-AWAM-CRS-5",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-5 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Right dock C: proof inspector (SHA-512 chain and both signatures checked by the browser kernel)"
+  },
+  {
+   "id": "BL-AWAM-CRS-6",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-6 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Zone 4 bottom: command bar Ctrl+K / Cmd+K for a new deal, invoice or mail"
+  },
+  {
+   "id": "BL-AWAM-CRS-7",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-7 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Rule: 3D for overview, 2D for execution"
+  },
+  {
+   "id": "BL-AWAM-CRS-8",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-8 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Rule: one shared 3D canvas for every 3D widget"
+  },
+  {
+   "id": "BL-AWAM-CRS-9",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-9 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Rule: Focus Mode button in the top bar folds the 3D away"
+  },
+  {
+   "id": "BL-AWAM-CRS-10",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-10 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Web search findings applied: record header with key facts and actions, attributes left, resizable sections, automation events folded in the "
+  },
+  {
+   "id": "BL-AWAM-CRS-11",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-11 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: SQL E294 joined to E290 (package table and card lines), E291 (sales engine), E292 (company tools): the CRM screen asks the package table whi"
+  },
+  {
+   "id": "BL-AWAM-CRS-12",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-12 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: No mock data on the real screen; the demo carries sample data marked as a demo"
+  },
+  {
+   "id": "BL-AWAM-CRS-13",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-13 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: His 05:00 Zone 1 detail: major deals (50k and above) as glass nodes moving New, Qualified, Proposal, Negotiation, Won; hover shows the deal "
+  },
+  {
+   "id": "BL-AWAM-CRS-14",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-14 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: His 05:00 Zone 2 detail: no heavy 3D in the grid; fast data grid and Kanban cards with a verified badge; drag with a light magnetic snap; th"
+  },
+  {
+   "id": "BL-AWAM-CRS-15",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-15 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: His 05:00 Zone 3 detail: A live calendar with next-meeting countdown, the client's own time and light, one-click ANEXOChat join (Coming soon"
+  },
+  {
+   "id": "BL-AWAM-CRS-16",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-16 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: His 05:00 Zone 4 detail: frosted floating command dock whose rim light follows Subah, Dopahar, Shaam, Raat"
+  },
+  {
+   "id": "BL-AWAM-CRS-17",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-17 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: From the search: deal progress bar shows each stage with its day count (Pipedrive Aug 2026); a \"time between\" stage duration that can skip w"
+  },
+  {
+   "id": "BL-AWAM-CRS-18",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-18 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: From the search: a Stalled deals view (no activity, days in stage) one click from the top (HubSpot Jun 2026, Pipeline CRM)"
+  },
+  {
+   "id": "BL-AWAM-CRS-19",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-19 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: From the search: a work queue of today's tasks, calls and meetings in one list (Zoho Workqueue, Salesforce Sales Workspace)"
+  },
+  {
+   "id": "BL-AWAM-CRS-20",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-20 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: From the search: activities made by an automation are marked and folded (Pipedrive Aug 2026, Attio)"
+  },
+  {
+   "id": "BL-AWAM-CRS-21",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-21 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: From the search: health score from a few real facts with fixed limits, four bands with a plain action each (healthy, stable, at risk, critic"
+  },
+  {
+   "id": "BL-AWAM-CRS-22",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-22 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: From the search: command bar opens with recent items before typing, grouped results, the key shown beside each command, forgiving search, a "
+  },
+  {
+   "id": "BL-AWAM-CRS-23",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-23 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: From the search: one renderer with scissor regions, never several 3D canvases (three.js forum: browsers cap contexts near 16, each copies te"
+  },
+  {
+   "id": "BL-AWAM-CRS-24",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-24 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: From the search: 5 to 7 tiles only, role views (rep, manager, owner), coverage of pipeline against target, top deals, overdue tasks (Zendesk"
+  },
+  {
+   "id": "BL-AWAM-CRS-25",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-25 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Restore a deleted deal or changed field within 14 days (HubSpot Mar 2026), written to the chained record"
+  },
+  {
+   "id": "BL-AWAM-CRS-26",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-26 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Restore a deleted deal or changed field within 14 days (HubSpot Mar 2026), written to the chained record"
+  },
+  {
+   "id": "BL-AWAM-CRS-27",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-27 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Restore a deleted deal or changed field within 14 days (HubSpot Mar 2026), written to the chained record"
+  },
+  {
+   "id": "BL-AWAM-CRS-28",
+   "file": "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
+   "must": "| CRS-28 |",
+   "status": "planned",
+   "why": "CRM screen, his 31 Dec 2026 07:44 word: Restore a deleted deal or changed field within 14 days (HubSpot Mar 2026), written to the chained record"
   }
  ]
 }

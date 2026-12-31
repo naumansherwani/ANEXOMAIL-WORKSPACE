@@ -1877,7 +1877,45 @@ for _p, _ws in (("src/components/site/sky/snow.ts", ("REST_MS = 15000", "wet: Fl
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):
     fail("AWAM REMAINING 29DEC", "docs/claude/AWAM-REMAINING-29DEC.md lost his words or one of the lines REM-1..REM-14")
-_forever = ["RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+# CRM SCREEN 31DEC (his 31 Dec 2026 07:44 to 07:59 words: "EK EK LINE GATES KO DO"): his words, the 25 lines, the package table, the demo inside each approved package, and the three SQL files
+_cs = open("docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md", encoding="utf-8").read() if os.path.exists("docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md") else ""
+if "## His words of 07:44" not in _cs or hashlib.sha256(_cs[_cs.find("## His words of 07:44"):_cs.find("## End of his words")].encode()).hexdigest() != "71599a0345332b8b3cf9a951dea40fef1f281cda4bac4c9b21bca573452bd57b":
+    fail("CRM SCREEN 31DEC", "his 07:44 to 07:59 words changed or are gone")
+if any(f"| CRS-{_i} |" not in _cs for _i in range(1, 29)) or "## Which package gets what" not in _cs or "## Where each line stands in the demo" not in _cs:
+    fail("CRM SCREEN 31DEC", "the checklist lost one of CRS-1..CRS-28, the package table or the list of where each line stands")
+sys.path.insert(0, "docs/claude/awam-demo/crm-screen-src")
+import palette as _pal
+_own = {}
+for _pk, _pf in (("business", "AWAM-BUSINESS-LIVING-PAGES-DEMO-V4-CRM-31DEC.html"), ("business_pro", "AWAM-BUSINESS-PRO-DAY-NIGHT-DEMO-V7-CRM-31DEC.html"), ("business_premium", "AWAM-BUSINESS-PREMIUM-LIVING-PAGES-DEMO-V3-CRM-31DEC.html"), ("business_max", "AWAM-BUSINESS-MAX-GROUP-DEMO-V6-CRM-31DEC.html")):
+    _x = open("docs/claude/awam-demo/" + _pf, encoding="utf-8").read() if os.path.exists("docs/claude/awam-demo/" + _pf) else ""
+    _miss = [f"CRS-{_i}" for _i in range(1, 29) if _i != 11 and not re.search(r'"CRS-%d"|\'CRS-%d\'' % (_i, _i), _x)]
+    if _miss or ("pkg:'" + _pk + "'") not in _x:
+        fail("CRM SCREEN 31DEC", f"{_pf} lost {_miss[:4]}")
+    # no cold colour inside the CRM of Business Premium: every hex or rgb colour of the add-on part is measured
+    _t3 = open("docs/claude/awam-demo/crm-screen-src/three.min.js", encoding="utf-8").read()
+    _ad = _x[_x.find("AW-CRM-SCREEN add-on"):].replace(_t3, "")
+    _cold = [m for m in re.findall(r"(?:#|0x)([0-9a-fA-F]{6})\b", _ad) if int(m[4:], 16) > int(m[:2], 16) + 10 and int(m[4:], 16) > int(m[2:4], 16) + 6]
+    if _pk == "business_premium" and _cold:
+        fail("CRM SCREEN 31DEC", "Business Premium must wear its own copper colours inside the CRM, never the colours of Max (his 07:59 word)")
+    _own[_pk] = _pal.colours(_ad) if _ad else set()
+for _a in _own:
+    for _b in _own:
+        if _a < _b and _own[_a] & _own[_b]:
+            fail("CRM SCREEN 31DEC", f"{_a} and {_b} share a colour in the CRM: {sorted(_own[_a] & _own[_b])[:4]} (his 08:03 word)")
+for _n, _min in ((293, 1000), (294, 1200), (295, 400)):
+    _l = next((l for l in _cs.splitlines() if l.startswith(f"| SQ-{_n} |")), "")
+    _ff = [f for f in os.listdir("docs/cursor-work/sql") if f.startswith(f"E{_n}_") and f.endswith(".sql")]
+    if not _l:
+        fail("CRM SCREEN 31DEC", f"the list of SQL to write lost E{_n}")
+    if _ff:
+        _q = open("docs/cursor-work/sql/" + _ff[0], encoding="utf-8").read()
+        if _q.count("\n") < _min or not os.path.exists(f"docs/cursor-work/sql/CHECK_E{_n}.sql"):
+            fail("CRM SCREEN 31DEC", f"E{_n} needs at least {_min} lines and its CHECK file (his 07:57 word)")
+        if any(f"E{_o}" not in _q for _o in ({293: (290, 291, 292), 294: (290, 291, 292, 293), 295: (290,)}[_n])):
+            fail("CRM SCREEN 31DEC", f"E{_n} must name and use the older files it is joined to")
+    elif "PLANNED" not in _l:
+        fail("CRM SCREEN 31DEC", f"E{_n} is called done but its file does not exist")
+_forever = ["CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

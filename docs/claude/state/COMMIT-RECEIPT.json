@@ -1,61 +1,54 @@
 {
- "plan": "His 06:57 words: the rule book reaches the gate line by line and stands everywhere in the repo; the price cards of the approved demo come back with his old live text, the moat lines and the top features taken from the Feature Matrix, a little smaller, and the same small card stands on Billing; the approved mountains A (06:39, 06:41) go into the four lights; the open fixes of the morning (clock width, sender name, Hub install) go with it.",
+ "plan": "The CRM screen stands inside the approved demo of each package in that package's own colours, every line of his list has its place, and the gate holds the list before SQL E293, E294 and E295 are written.",
  "checklist": [
-  "docs/claude/RULE-BOOK-31DEC.md"
+  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md"
  ],
  "web_search": {
   "pages": [
-   "https://en.wikipedia.org/wiki/Jungfrau"
+   "https://attio.com/changelog/2026/record-page-redesign",
+   "https://www.lazarev.agency/articles/crm-dashboard-design",
+   "https://blog.superhuman.com/how-to-build-a-remarkable-command-palette/"
   ],
-  "applied": "the Swiss look of choice A: snow fields and long ridges of the ice giants of the Jungfrau region"
+  "applied": "facts on the left of a deal, a time on every number, a command bar that opens with recent items and closes with the same key"
  },
  "technology": [
   {
-   "name": "Top features made from the Feature Matrix",
-   "file": "docs/cursor-work/server/card-top-features.ts",
-   "code": "PLAN_TOP_FEATURES"
+   "name": "Own colours for each package",
+   "file": "docs/claude/awam-demo/crm-screen-src/palette.py",
+   "code": "def colours(text)"
   },
   {
-   "name": "Small price card on Billing",
-   "file": "src/routes/app.billing.tsx",
-   "code": "<PriceCard"
+   "name": "Demo builder that refuses a shared colour",
+   "file": "docs/claude/awam-demo/crm-screen-src/build.py",
+   "code": "assert not same"
   },
   {
-   "name": "Rule book gate",
+   "name": "CRM screen gate",
    "file": "docs/cursor-work/server/rules-gate.py",
-   "code": "fail(\"RULE BOOK\""
-  },
-  {
-   "name": "Hub install does not wait for ever",
-   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh",
-   "code": "systemctl start --no-block"
-  },
-  {
-   "name": "Sender name from the address",
-   "file": "server/rust/salesx_core.rs",
-   "code": "pub fn name_from_address"
+   "code": "fail(\"CRM SCREEN 31DEC\""
   }
  ],
  "demo": {
-  "file": "docs/claude/awam-demo/AWAM-CARDS-BEFORE-AFTER-DEMO-31DEC.html"
+  "file": "docs/claude/awam-demo/AWAM-BUSINESS-MAX-GROUP-DEMO-V6-CRM-31DEC.html"
  },
  "attacks": [
   {
-   "tried": "a hand-typed feature line put into plan-top-features.ts",
-   "result": "card-top-features.ts refuses the stale file and the gate check CARD TOP FEATURES fails"
+   "tried": "one letter of a signed deal line changed in the proof box",
+   "result": "the Ed25519 check and the chain both refuse it and name line 1"
   },
   {
-   "tried": "one letter of his 06:57 message changed, and the rule book name taken out of WORKING-NOW.md",
-   "result": "the gate check RULE BOOK refuses both"
+   "tried": "the blue of Business Max put back into the Business Premium CRM",
+   "result": "build.py stops on the shared colour and the gate check CRM SCREEN 31DEC fails"
   },
   {
-   "tried": "the Hub audit copy install run with a systemctl that never finishes, one that fails and one that succeeds",
-   "result": "slow: install goes on with a note; failed: RC=1; done: RC=0; it never waits for ever"
-  },
-  {
-   "tried": "the plans page at 1536 with the page scroll bar",
-   "result": "scrollWidth equals clientWidth; the clock ends inside the view"
+   "tried": "a deal marked lost without a reason, and a misspelt command typed",
+   "result": "the reason is demanded before the deal moves; staled deels finds Stalled deals"
   }
  ],
- "files": {}
+ "files": {
+  "docs/claude/awam-demo/crm-screen-src/addon.css": "35d45e365452db779af16e7471be0d6edc923666b6cefff98e32c1b6597f182b",
+  "docs/claude/awam-demo/crm-screen-src/build.py": "7fbfc235163f4e432c0827a475fcc37c3b346198887354f35cf7a354cb7ebbee",
+  "docs/claude/awam-demo/crm-screen-src/palette.py": "c4688a6de9436bc7dc6b867d5c06ff8b795d1f297de176843f764c76ad11bb64",
+  "docs/cursor-work/server/rules-gate.py": "0775e19edb2a691150ef3d67f340647cb219a2cfa4c6e83d07032017f05702ca"
+ }
 }
