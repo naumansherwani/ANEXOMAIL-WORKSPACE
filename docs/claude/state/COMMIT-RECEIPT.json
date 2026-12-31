@@ -1,5 +1,5 @@
 {
- "plan": "The closed countries shut in the database, at every door and sign-in road of the engine, on the page through the signed answer, and in the kernel of the server with a list signed twice.",
+ "plan": "The engine of c41e7445a did not build on his server; find the cause with the real installer, cure it, and let the gate ask for a real installer build before every engine commit.",
  "checklist": [
   "docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md"
  ],
@@ -12,7 +12,7 @@
    "https://robtex.com/en/sources/rir-delegated",
    "https://www.kelleydrye.com/viewpoints/client-advisories/over-8-million-in-fines-sap-case-highlights-sanctions-risks-and-compliance-expectations-for-cloud-providers-and-software-companies.md"
   ],
-  "applied": "CC-2, CC-8, CC-12 and CC-14 of docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md"
+  "applied": "CC-20 of docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md (no new search in this step)"
  },
  "technology": [
   {
@@ -21,14 +21,14 @@
    "code": "pub(crate) fn sign_round("
   },
   {
-   "name": "Second check of both signatures before the kernel loads it",
-   "file": "docs/cursor-work/server/country_wall.py",
-   "code": "def check("
+   "name": "The real installer as a trial before a commit",
+   "file": "docs/cursor-work/server/engine-try.sh",
+   "code": "commit-tree"
   },
   {
-   "name": "Closed list inside the signed answer of the page",
-   "file": "server/rust/startx_glue.rs",
-   "code": "\"closed\": { \"countries\""
+   "name": "The module answers the installer's two lines",
+   "file": "server/rust/wallx_glue.rs",
+   "code": "pub fn owns(_proc: &str) -> bool { false }"
   }
  ],
  "demo": {
@@ -36,44 +36,22 @@
  },
  "attacks": [
   {
-   "tried": "45 ways into the real engine from a closed country: country, clock, address, passkey, recovery code, payment, floods",
+   "tried": "the real installer over a copy of the engine of his server, without the cure",
+   "result": "the same two build errors as on his server, so the trial catches the fault"
+  },
+  {
+   "tried": "45 ways into the engine that the installer built, from a closed country",
    "result": "45 run, 0 fail"
   },
   {
-   "tried": "45 attacks on the wall: changed list, one signature missing, foreign key, old list, rules taken away by hand",
+   "tried": "45 attacks on the wall with the engine that the installer built",
    "result": "45 run, 0 fail"
-  },
-  {
-   "tried": "E296 weakened seven ways on a copy, then run again",
-   "result": "the check named the damage and the second run repaired all 13 rows"
   }
  ],
  "files": {
-  "docs/cursor-work/server/closed-attack/front.py": "f43059b4b79c24c466bc1230e766b732ef783bcbea26a304bb0861bfed413df7",
-  "docs/cursor-work/server/closed-attack/hack.py": "fdaea038c79baf07ef42673af8753ecd048addcb1d790788f5e94c41b1c86d9b",
-  "docs/cursor-work/server/closed-attack/run.sh": "0342b5cc9abc3fb88a6108581c8dea24be56d646698bd41eddb931b1ff2c0725",
-  "docs/cursor-work/server/closed-attack/wall.sh": "d601b14b9a8c44b2ffd07b475acfb809bbf20dc5f1c72de0ae0860780a35eaea",
-  "docs/cursor-work/server/closed-attack/wall_hack.py": "0aa2a7cd940855549fb06c56b27917ceed4fd16022d231b4262ae0b0d8d794dc",
-  "docs/cursor-work/server/country-wall.sh": "5d413e42e1a79202f1dd34a7f84117db6362b361cf08510f85e44b0dc313d7a7",
-  "docs/cursor-work/server/country_wall.py": "18314d3ee4ceaa73ebd68fbda248e7c50a13aed4293e53e780d7ef7f37c4c1f3",
-  "docs/cursor-work/server/rules-gate.py": "682f9683fca49804a84987e67d9c7f5277bad6cc6178f28bf8d902371fe8b404",
-  "docs/cursor-work/server/rust-engine-install.sh": "2c3ce306f2e5692a78f74a7efb530e842a1fd8207c6981997f5b53efb5991842",
-  "docs/cursor-work/sql/CHECK_E296.sql": "5c14c16f7d91b4370853edf7f481057967e994a38db2568fe06ebeaca6c19bf7",
-  "docs/cursor-work/sql/E296_closed_countries_wall.sql": "22f409badeefa9ec6330735afa694e08824bfbb23df509a901c69dedc436c75f",
-  "server/rust/acctx_glue.rs": "f48ed070231ee7f58f983544b534504935876d93a7f56dacb5df587fbf6b6e7d",
-  "server/rust/billpub_glue.rs": "94f1cc112e8d2f975594f9facfb59f176ff2a29fd13a299405f3f57134c88e5a",
-  "server/rust/billx_glue.rs": "06919289a62106e5e77892d93b174969b40ab81677e49a40e0fb18d7c62f82c7",
-  "server/rust/loginx_glue.rs": "9b2b646967eb1a4a94a65bab5767d277e431084227500fd09be9c04670de9d37",
-  "server/rust/passkey_glue.rs": "3d626c2fd792e265b9d075be901b399b0047405a20be72ba52435bc5459517d3",
-  "server/rust/signx_core.rs": "751ec38ddc0776a7cf25dcabdfb8bcf5894dfdcdacc78e9f8d9a65d13fb6f1c0",
-  "server/rust/signx_glue.rs": "6fef624aa86be4a36d2d04c8be5118fb81794597fed71d603189860e912f4f1b",
-  "server/rust/startx_glue.rs": "697921a042f450ea1a38551b98967cb69cd62b1cc0f1ea1fe25c0d70858f19aa",
-  "server/rust/wallx_core.rs": "b7e7978eaf2a9d0688df135b3eb6760b6c6d1e16dc0ee1a042e34eaee052c5e0",
-  "server/rust/wallx_glue.rs": "04b6fdd9eddabbdf65538dd4f1f88a619166aeb0e036b6f8b138599cd41f1a1e",
-  "src/components/site/PlanCheckoutButton.tsx": "cca9c570860eca03f70b8749cef9dcc344f67561b12458cbe8e01de26890b371",
-  "src/lib/signup-flow.test.ts": "64d2a67aaa2ddf6fc4dc82b1c85f1eed1a011a1e0199810995dcc598e7cd8b81",
-  "src/lib/signup-flow.ts": "a29a6db7b1cb9172cf792e8501ddc77ac1b9b88ef7cc0e9443efd5890e9c03dd",
-  "src/routes/auth.tsx": "8c8113334fccf02a2a63e592a9dc07046e74436130505ea8d31d7c8739104fdf",
-  "src/routes/create-workspace.tsx": "082434b074b56272cce30d810ba826eb9a58d52bdcfaebb2f4ca400f1ab0a476"
+  "docs/cursor-work/server/engine-try.sh": "c0ba0ec7515c866fff3750c0f8c1fb63ae1e6115758f17e51e117d2815c7a494",
+  "docs/cursor-work/server/pull.sh": "332d13b044d91a9252a1012a713231353166450f9b5a5d9824f49f35c24ad99b",
+  "docs/cursor-work/server/rules-gate.py": "bfde5f0599cd4ddd94b0544701f4050debd4a6c44e10ceb4ba67222ed04611dc",
+  "server/rust/wallx_glue.rs": "3b7ea15f7d17fe76b9764b3141e6348b35e0a030bc49954b292a24c6c2ca7676"
  }
 }

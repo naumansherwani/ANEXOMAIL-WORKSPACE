@@ -10,6 +10,14 @@ Rules of this file:
 - The index of every order blueprint of the repo, kept apart by side (AWAM, FOUNDER, HUB), is `docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md`.
 - What is ALREADY GREEN (not in this table) is Part 1 of `docs/claude/AWAM-DONE-AND-REMAINING-ORDER-13DEC.md`.
 
+## ROWS OF 31 Dec 2026 AND 1 Jan 2027 (his words of those days; the full rows stand in `docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md`)
+| Row | Phase | State 1 Jan 2027 04:4x PKT |
+|---|---|---|
+| 3c.3c | AW-SIGNUP-FLOW, from the price card to a working account (SQL E295) | GREEN 1 Jan 2027 01:15 |
+| 3c.3d | AW-CRM-SCREEN (SQL E293, E294; CEN-1 to CEN-6) | GREEN 1 Jan 2027 02:36; CEN-7 to CEN-12 to write |
+| 3c.3d-1 | AW-CLOSED-COUNTRIES (SQL E296, the doors, the wall in the kernel) | SQL E296 GREEN 1 Jan 2027 04:15; doors and wall wait for his install |
+| 3c.3d-2 | AW-ONE-ACCOUNT (SQL E297, the stamp of I agree) | in work |
+
 ## HIS 14 Dec 2026 03:36 PKT WORD (STANDING, it changes the table below where they differ)
 - ROW 1 IS CLAUDE'S WORK, NOT HIS ("TUM KHUDI KERO TUMHARA KAAM HAI"): Claude never types a password on the live site, so the try runs ON HIS SERVER through the real Rust doors: `docs/cursor-work/server/signin-try.sh`. CORRECTED BY HIS 03:46 WORD: NO NEW ACCOUNT (there are already 7 test accounts); it uses HIS existing account alikhan@anexomail.com, asks his password twice at a silent prompt, never prints or stores it, and leaves his password exactly as it was (a temporary password is set by the reset step and changed back by the password change step; if anything stops half way the exit step puts his password back). His only part is that one line.
 - DBSC FIRST BINDING: not a task of his; it happens by itself at the next sign-in in Chrome. Never listed as his work again.

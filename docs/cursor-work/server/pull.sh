@@ -308,6 +308,8 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
           mkdir -p "$(dirname "$RMARK")" 2>/dev/null; printf '%s\n' "$rtree" >"$RMARK" 2>/dev/null
           echo "   PROOF rust   : engine installed = origin/main server/rust (tree ${rtree:0:12}), /rpc/health $rh"
         else
+          # the reason itself in the short summary, so the log need not be opened (1 Jan 2027)
+          echo "$rout" | grep -E '^(error|FAIL:|PATCH FAIL|!! .*(FAIL|health =))' | sort -u | head -4 | cut -c1-200 | sed 's/^/!! RUST REASON: /'
           echo "!! RUST ENGINE FAIL (rc=$rrc, health ${rh:-?}): installer ne khud rollback kiya; upar ki lines Claude ko bhejein. Web install khud theek hai."
         fi
       else

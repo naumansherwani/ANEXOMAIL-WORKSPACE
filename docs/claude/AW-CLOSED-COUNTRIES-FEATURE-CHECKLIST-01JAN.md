@@ -29,7 +29,8 @@ Web search, pages read: OFAC FAQ 73; Radar on sanctions geolocation; nft-geo-fil
 | CC-17 | The wall in the kernel of the server: plan first, own address never dropped, put back when somebody takes it away, one step back | docs/cursor-work/server/country_wall.py | `def tick(` |
 | CC-18 | Each signed list is one line of a chained story in the database | docs/cursor-work/sql/E296_closed_countries_wall.sql | `closed_seal296` |
 | CC-19 | Both attacks, on the doors and on the wall, with a receipt that seals the files | docs/cursor-work/server/closed-attack/hack.py | `ATTACKS` |
+| CC-20 | The real installer joins and builds the engine before a commit, as on his server | docs/cursor-work/server/engine-try.sh | `ENGINE TRY` |
 
 Honest limits: a register says to whom a network was given, not where it is used, so a person with a foreign network or a VPN is caught only by country, clock, address ending or phone; other servers may still deliver mail on port 25; a person who already is root on the server can switch the wall off, the record and the mail then say so. IPv6 packets could not be sent in the sandbox, only the loaded set was compared.
 
-State: written and tested 1 Jan 2027 04:0x, waits for his SQL line, his WEB line and his plan paste of the wall. Not GREEN.
+State 1 Jan 2027 04:4x PKT: SQL E296 GREEN by his 04:15 paste (13 of 13, drift 0). The pages are installed. The engine did not build on his server (wallx_glue lacked the two lines the installer asks of every module), it is cured and waits for his WEB line; after it the apply line of the wall. The doors and the wall are not GREEN.

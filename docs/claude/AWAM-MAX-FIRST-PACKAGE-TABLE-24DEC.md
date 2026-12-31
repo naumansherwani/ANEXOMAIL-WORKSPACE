@@ -182,3 +182,5 @@ Training sessions and quarterly review (Business Max): deleted by his 30 Dec 202
 1 Jan 2027 02:5x PKT: CRM Settings, own rates, lost reason and bank rate are GREEN on his server for Business and above; no package number changes.
 
 1 Jan 2027 04:0x PKT: the wall of the closed countries stands for every package alike; no package number changes.
+
+1 Jan 2027 04:4x PKT: SQL E296 (closed countries) GREEN for every package alike; no package number changes.

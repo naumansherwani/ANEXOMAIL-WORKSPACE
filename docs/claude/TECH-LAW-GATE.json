@@ -28449,6 +28449,13 @@
    "must": "ATTACKS",
    "status": "ok",
    "why": "Both attacks, on the doors and on the wall, with a receipt that seals the files (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-CC-20",
+   "file": "docs/cursor-work/server/engine-try.sh",
+   "must": "ENGINE TRY",
+   "status": "ok",
+   "why": "The real installer joins and builds the engine before a commit (the engine of c41e7445a did not build on his server, his 1 Jan 2027 04:15 paste)"
   }
  ]
 }

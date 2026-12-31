@@ -9,6 +9,13 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256, Sha512};
 use std::{path::{Path, PathBuf}, time::Duration};
 
+// the installer joins the same two lines for every module; this one has no door, so it owns nothing
+pub fn owns(_proc: &str) -> bool { false }
+pub async fn dispatch(_proc: &str, _token: &str, _input: &Value) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    crate::err(axum::http::StatusCode::NOT_FOUND, "unknown_proc", "This door is not here.").into_response()
+}
+
 fn dir() -> PathBuf { PathBuf::from(std::env::var("COUNTRY_WALL_DIR").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "/var/lib/anexomail/country-wall".into())) }
 fn small(p: &Path, max: u64) -> Option<String> {
     let m = std::fs::symlink_metadata(p).ok()?;
