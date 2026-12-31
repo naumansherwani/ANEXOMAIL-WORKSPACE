@@ -18,3 +18,6 @@ The law:
    or a lock wait again; any other refusal is raised at once.
 6. Templates must be as close to his live database as the sandbox can make them: the founder chain (e288base) and the awam chain with all its
    guards plus the Lovable admin tables (e287lov). Claude says plainly which shape was not tested.
+
+7. (31 Dec 2026 09:22, E293 on his server: "canceling statement due to statement timeout") The sandbox copy is filled with live-sized data before every run
+   (docs/cursor-work/server/sql-sandbox-load.sql). A guard that runs on every change of structure asks walls and rights only and never works out data that grows.

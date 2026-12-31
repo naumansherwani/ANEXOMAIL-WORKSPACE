@@ -1,33 +1,42 @@
 {
- "plan": "SQL E293 carries every database line of the E293 plan, the CRM parts by package with Business getting two, and his three moments: a move with its record line, the bin of the package days, Focus Mode per person.",
+ "plan": "Cure the E293 timeout of his server at its root (the E284 guard no longer works out heads it throws away), add his 09:14 currency rules, and hold Business at two CRM parts in the database and the gate.",
  "checklist": [
-  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
-  "docs/claude/E293-PLAN-30DEC.md"
+  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md"
  ],
  "web_search": {
   "pages": [],
-  "none_because": "no new reading in this step; the 21 pages of 07:3x are applied and stand in the CRM checklist"
+  "none_because": "the cause was reproduced on a filled copy of his database and the currency rules are his own words; nothing new had to be read"
  },
  "technology": [
   {
-   "name": "A move and its record line in one step, Pending then Verified",
+   "name": "Ladder rule of the CRM parts kept by the database",
    "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "create or replace function public.crm_line_proof293"
+   "code": "create or replace function public.crm_parts_ladder293"
   },
   {
-   "name": "Bin of 14, 30 or 90 days that never writes over a newer value",
+   "name": "Statement wall that refuses a third Business part even during an install",
    "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "changed_again_since"
+   "code": "create trigger ladder293 after insert or update or delete on public.crm_parts293 for each statement"
   },
   {
-   "name": "Focus Mode kept per person, draw_3d asked first",
+   "name": "Guard that asks walls only, cost no longer grows with the data",
    "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "create or replace function public.crm_focus293"
+   "code": "CREATE OR REPLACE FUNCTION public.trust_guard284()"
   },
   {
-   "name": "Gate holds the three moments and the Business limit",
-   "file": "docs/cursor-work/server/rules-gate.py",
-   "code": "Business gets more than two CRM parts"
+   "name": "Whole minor units, a new amount never rounded",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "code": "create or replace function public.crm_minor293"
+  },
+  {
+   "name": "Rate and currency locked in the SHA-256 and SHA-512 line",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "code": "create or replace function public.crm_deal_money_words293"
+  },
+  {
+   "name": "Sandbox filled with live-sized data",
+   "file": "docs/cursor-work/server/sql-sandbox-load.sql",
+   "code": "insert into public.trust_heads284"
   }
  ],
  "demo": {
@@ -35,27 +44,27 @@
  },
  "attacks": [
   {
-   "tried": "the bin trigger switched off on the deals table outside the install",
-   "result": "refused by the E293 guard: the trigger bin_del293 is missing"
+   "tried": "a client right on trust_heads284, its walls switched off and the table dropped, all after the cure",
+   "result": "three refusals by the E284 guard, as before"
   },
   {
-   "tried": "the proof door dropped and the bin granted to the service role",
-   "result": "both refused by the E293 guard"
+   "tried": "the new file run over the half installed state of his server on a copy with 3,000 answers and 300 heads",
+   "result": "13 seconds, CHECK 26 of 26; the old file needed 7 minutes 10 seconds"
   },
   {
-   "tried": "a reader held the deals table for 90 seconds while E293 ran",
-   "result": "the run ended by itself after 78 seconds with no lock left; the next run took 6 seconds"
+   "tried": "a third part given to Business with the install switch on",
+   "result": "refused by the ladder wall"
   },
   {
-   "tried": "a seller asked the proof door for the words of another person's line",
-   "result": "the line is checked for him but its words are given only to its writer and the managers"
+   "tried": "an amount of 900.555 rupees, a rate below zero, a rate by a seller and a changed rate line",
+   "result": "all four refused"
   }
  ],
  "files": {
-  "docs/claude/awam-demo/crm-screen-src/addon.css": "e5a396a12377fa303d9b6a1925bbfb246c107e12113c320ef8b00095db9c2101",
-  "docs/claude/awam-demo/crm-screen-src/palette.py": "b35f1c756eab3494c8973ea9e464f6e0966defdb9785d7eebfda0e7bc1cd6dda",
-  "docs/cursor-work/server/rules-gate.py": "9068907cbf9ae9dac7c51b1d295568e9b0d14b7d34fde8d3e7e3741b003df893",
-  "docs/cursor-work/sql/CHECK_E293.sql": "c514161b6726ce65ff9132dbfab81882c19a9b2f349a65cf9bf51678d1a7e31e",
-  "docs/cursor-work/sql/E293_crm_company_words.sql": "184834f830170e7b7947e0b1f15b34c12bb423ffea3e784f0c435a42210d32a6"
+  "docs/cursor-work/server/rules-gate.py": "0d3a171d3c8e7ef6e18e8c150cd349ec9de88a450df1bbbf4f53e4579a0aeba4",
+  "docs/cursor-work/server/sql-sandbox-load.sql": "eda3fbc39d2373a8820b71e6d0aa36a9da87cd74b5c00546cfbf00a79a6b441b",
+  "docs/cursor-work/server/sql-sandbox-twice.sh": "0acc85c15badace66887d02fd74c6b4139c527131087e7e3fc7ed4f0c95b709f",
+  "docs/cursor-work/sql/CHECK_E293.sql": "82218fef2e44b9416440795eb35771e8cdbd6f05146ed5f0c385231164010b7f",
+  "docs/cursor-work/sql/E293_crm_company_words.sql": "ec97136635fdd891aefdaf2401bc66f5db7d7fff9f98903d094fb10737990de5"
  }
 }

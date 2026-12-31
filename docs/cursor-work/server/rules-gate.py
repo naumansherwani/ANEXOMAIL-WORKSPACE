@@ -1903,7 +1903,7 @@ for _a in _own:
         if _a < _b and _own[_a] & _own[_b]:
             fail("CRM SCREEN 31DEC", f"{_a} and {_b} share a colour in the CRM: {sorted(_own[_a] & _own[_b])[:4]} (his 08:03 word)")
 # his 08:23 to 08:46 words: the three moments, the coming soon box and the package table are lines of the list AND code of E293 (CRS-29..33)
-if "## His words of 08:23" not in _cs or any(f"| CRS-{_i} |" not in _cs for _i in range(29, 34)) or "| Business (2) |" not in _cs:
+if "## His words of 08:23" not in _cs or any(f"| CRS-{_i} |" not in _cs for _i in range(29, 37)) or "| Business (2) |" not in _cs:
     fail("CRM SCREEN 31DEC", "the list lost his 08:23 to 08:46 words, one of CRS-29..CRS-33 or the package table with Business 2 parts")
 _e293f = [f for f in os.listdir("docs/cursor-work/sql") if f.startswith("E293_")]
 if _e293f:
@@ -1913,6 +1913,24 @@ if _e293f:
             fail("CRM SCREEN 31DEC", f"E293 lost {_w} (his 08:35 word: YEH SQL MAIN ADD KERO)")
     if len([_l for _l in _e293.splitlines() if re.search(r"\('[a-z_0-9]+', \d+, '[^']+', '[^']*', 'business',", _l) and "'soon'" not in _l]) > 2:
         fail("CRM SCREEN 31DEC", "Business gets more than two CRM parts (his 08:23 word: SIRF 1 YA DO)")
+    # his 09:11 word: "GATES KO BOLO BUSINESS KI OUKAT 2 FEATURES LENE KI HAI KOI BHI DO DAI DO LEKIN BAKI KE MUQBLAY LOW HO"
+    _own = {p: len([_l for _l in _e293.splitlines() if re.search(r"\('[a-z_0-9]+', \d+, '(?:[^']|'')+', '(?:[^']|'')*', '%s'," % p, _l) and "'soon'" not in _l]) for p in ("business", "business_pro", "business_premium", "business_max")}
+    _cum, _run = [], 0
+    for p in ("business", "business_pro", "business_premium", "business_max"):
+        _run += _own[p]; _cum.append(_run)
+    if not (1 <= _own["business"] <= 2) or any(_cum[i] <= _cum[i - 1] for i in range(1, 4)):
+        fail("CRM SCREEN 31DEC", f"Business must have 1 or 2 CRM parts and every bigger package more than the one below it (now {_cum}, his 09:11 word)")
+    for _w in ("function public.crm_parts_ladder293", "create trigger ladder293", "enable always trigger ladder293", "a third part for Business, even during an install (refused)"):
+        if _w not in _e293:
+            fail("CRM SCREEN 31DEC", f"E293 lost the ladder rule part {_w} (his 09:11 word)")
+    # his 09:14 word: own currency in whole units, USD first, the rate locked in the line; and the 09:22 timeout cure stays in the file
+    for _w in ("function public.crm_minor293", "create trigger minor_check293", "report_currency text not null default 'USD'", "'money', public.crm_deal_money_words293(d.id)", "function public.crm_fx_set293", "function public.crm_currency_find293", "FUNCTION public.trust_guard284()"):
+        if _w not in _e293:
+            fail("CRM SCREEN 31DEC", f"E293 lost {_w} (his 09:14 currency words, or the cure of the 09:22 timeout)")
+    if "USD PRIMARY HOTA HAI" not in _cs:
+        fail("CRM SCREEN 31DEC", "the list lost his 09:14 currency words")
+    if "BUSINESS KI OUKAT 2 FEATURES" not in _cs:
+        fail("CRM SCREEN 31DEC", "the list lost his 09:11 words on the two Business parts")
 for _n, _min in ((293, 1000), (294, 1200), (295, 400)):
     _l = next((l for l in _cs.splitlines() if l.startswith(f"| SQ-{_n} |")), "")
     _ff = [f for f in os.listdir("docs/cursor-work/sql") if f.startswith(f"E{_n}_") and f.endswith(".sql")]
@@ -2180,6 +2198,9 @@ _erst = open(_ers, errors="ignore").read() if os.path.exists(_ers) else ""
 _esl = "docs/claude/SQL-SANDBOX-TWICE-LAW-28DEC.md"
 if not os.path.exists("docs/cursor-work/server/sql-sandbox-twice.sh") or not os.path.exists(_esl) or "KAM SE KAM TUM 2BAR SQL RUN KERO GAY" not in open(_esl, errors="ignore").read():
     fail("SQL SANDBOX TWICE", "the law file docs/claude/SQL-SANDBOX-TWICE-LAW-28DEC.md (with his 12:11 words) and docs/cursor-work/server/sql-sandbox-twice.sh must both exist")
+# his server, 31 Dec 2026 09:22: E293 passed on empty tables and timed out on full ones; the sandbox copy is filled before every run
+if not os.path.exists("docs/cursor-work/server/sql-sandbox-load.sql") or open("docs/cursor-work/server/sql-sandbox-twice.sh", encoding="utf-8").read().count("-f $W/l.sql") < 2:
+    fail("SQL SANDBOX TWICE", "the sandbox must fill its copies with live-sized data (sql-sandbox-load.sql) before both ways are run")
 for _ef in [f for f in sh("git", "diff", "--cached", "--name-only", "--diff-filter=AM").splitlines() if re.search(r"^docs/cursor-work/sql/E(\d+)_[^/]*\.sql$", f)]:
     _en = int(re.search(r"/E(\d+)_", _ef).group(1))
     if _en < 289 or not os.path.exists(_ef):

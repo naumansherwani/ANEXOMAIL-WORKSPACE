@@ -45,6 +45,9 @@ Order: demo first (his look), then Rust doors, then SQL E294 at the advanced lev
 | CRS-31 | Moment 3: Focus Mode and 2D really stop the 3D (loop stopped, renderer freed, canvas taken away), and the choice is kept for the person, so the screen asks draw_3d before it loads any 3D | demo CRS_3D(), SQL E293 crm_focus293 and crm_screen293 | IN DEMO, IN SQL E293 |
 | CRS-32 | ANEXOChat and connections to the apps of other companies stand apart as Coming soon, never counted, never offered | demo box Coming soon, SQL E293 crm_parts293 state soon | IN DEMO, IN SQL E293 |
 | CRS-33 | The package table of the CRM parts (his 08:23 word: Business only 1 or 2), held as data with the reason of each line | SQL E293 crm_parts293, crm_has_part293 | IN SQL E293 |
+| CRS-34 | Every deal keeps its amount as a whole number of the smallest unit (paisa, cents, fils) with its own currency; the report currency is USD first; a rate change never touches a deal | E293 crm_deal_money293, crm_minor293, crm_money_stands293 | IN CODE, sandbox tested, NOT INSTALLED |
+| CRS-35 | A move or change of a deal writes the currency code, the whole amount, the rate and the time of the rate into its record line (SHA-256 AND SHA-512) | E293 crm_deal_money_words293, crm_fx293 | IN CODE, sandbox tested, NOT INSTALLED |
+| CRS-36 | Currencies are found by country, code or name; the country of a visitor only suggests; the choice of the company wins | E293 crm_currency_find293, crm_country_currency293 | IN CODE, sandbox tested, NOT INSTALLED |
 
 ## Web search (31 Dec 2026 07:3x, his word: at least 20 sites)
 10 searches, 22 pages opened, 21 with usable content, 1 empty (attio.com all-records index page).
@@ -128,6 +131,12 @@ A package without a part sees an offer, never a lock sign. For the Feature Matri
 "Demo mein 2–3 killer moments lock rakhein: (1) card drag → optimistic move → `Pending` se `Verified` hash state, (2) 14-day undo recovery, aur (3) `Focus Mode` se 3D detach — saath hi ANEXOChat aur third-party integrations ko saaf "Phase / Coming soon" mein rakhein ... YEH SQL MAIN ADVANCE LEVEL LIKHO CODES KO REVIEW KERO 2 BAR KOI LOOPHOLE MILE SEEDHA AUTOFIX. YEH EK EK LINE GATES KO DO BINA IS KE NO COMMIT." (08:33)
 "YEH SQL MAIN ADD KERO GATES YEH LO LIST" (08:35, 08:37)
 "HUMLA KERNA KANOON HAI AUR CODES REVIEW KERNA HAI COMMIT SE PEHLE CHECK LIST CODES SE MATCH KERNA HAI ... SARAY SQL READ KERO DEKHO SAB EK DUSRAY SE CONNECTED HAI" (08:46)
+His word 31 Dec 2026 09:11, verbatim: "GATE MADARCHOD SAHI KAAM KERO WRONG NAHI." and "EDIT SQL KERO GATES KO BOLO BUSINESS KI OUKAT 2 FEATURES LENE KI HAI KOI BHI DO DAI DO LEKIN BAKI KE MUQBLAY LOW HO."
+In code (E293 section 16): crm_parts_ladder293 and the trigger ladder293 (ENABLE ALWAYS, also during an install): Business has 1 or 2 ready parts, every bigger package has more than the one below (now 2, 8, 12, 13); a coming soon line is never counted. CHECK_E293 row 22. The gate counts the same from the E293 seed lines.
+
+His word 31 Dec 2026 09:14, sent again 09:22, verbatim: "Original Currency + Base Reporting Currency (Zero Rounding Loss) ... integer minor units (paisa/cents) mein original currency ke saath save rakhein", "Cryptographic Audit Hash Mein Currency & FX Rate Lock (`CRS-5, CRS-14`)", "quick search-by-country/code ... aur auto-detect visitor currency rule bhi YEH ADD KERO SAB DATABASE MAIN. USD PRIMARY HOTA HAI USE KE HISAB SE CHALO", "EK EK LINE READ KERO GATES KO DO".
+Rates are written by the owner or an admin of the company; no outside rate company is asked (his vendor law). A currency without a rate is shown apart and never guessed.
+
 ## End of his words of 08:23
 
 ## Code files of SQ-293

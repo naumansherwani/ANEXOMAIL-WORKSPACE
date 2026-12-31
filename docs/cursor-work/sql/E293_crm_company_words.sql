@@ -30,6 +30,66 @@ do $sw$ begin
   perform set_config('anexo.e293_viewer', case when exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'org_role' and e.enumlabel = 'viewer') then 'old' else 'new' end, false);
 end $sw$;
 
+-- 0) WHY THIS FILE STOPPED ON HIS SERVER (31 Dec 2026 09:22, "canceling statement due to statement timeout" inside trust_guard284) AND THE CURE ----------------------
+-- The guard of E284 looks after its walls on every change of structure. To do so it asked trust_drift284, which also works out EVERY signed head of EVERY company again, and then threw
+-- that answer away ("not like 'a head does not equal its chain'"). The heads grow every few minutes, so each small change took longer every day and a whole file never ended.
+-- The guard now asks the very same walls, rights, rules and doors word for word and only leaves out the sum it threw away: it refuses exactly what it refused before.
+-- The heads stay checked by trust_drift284, trust_audit284 and CHECK_E284, untouched. The guard stays armed (ENABLE ALWAYS) the whole time, also while this statement runs.
+-- One change of structure still runs under the old guard, so this file may wait longer for a statement; every wait for a lock stays short.
+do $t0$ begin perform set_config('statement_timeout', '15min', false); end $t0$;
+CREATE OR REPLACE FUNCTION public.trust_guard284()
+ RETURNS event_trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $g284$
+declare v text; o record;
+begin
+  if coalesce(current_setting('anexo.e284_install', true), '') = 'on' then return; end if;
+  if tg_event = 'sql_drop' then
+    for o in select * from pg_event_trigger_dropped_objects() loop
+      if o.object_identity ~ '(trust_packages284|trust_package_history284|trust_receipts284|trust_heads284|trust_domain_facts284|trust_refusals284|trust_[a-z_0-9]*284)' then
+        raise exception 'E284 guard: % is part of the trust package and is never dropped', o.object_identity using errcode = '42501';
+      end if;
+    end loop;
+    return;
+  end if;
+  if to_regclass('public.trust_receipts284') is null then return; end if;
+  select string_agg(d.item, '; ') into v from (
+  select t || ': row level security not forced' as item from unnest(array['trust_packages284', 'trust_package_history284', 'trust_receipts284', 'trust_heads284', 'trust_domain_facts284', 'trust_refusals284']) t
+   where not exists (select 1 from pg_class c where c.oid = ('public.' || t)::regclass and c.relrowsecurity and c.relforcerowsecurity)
+  union all
+  select t || ': a client role holds a right' from unnest(array['trust_packages284', 'trust_package_history284', 'trust_receipts284', 'trust_heads284', 'trust_domain_facts284', 'trust_refusals284']) t
+   where exists (select 1 from pg_roles where rolname = 'anon')
+     and (has_table_privilege('anon', 'public.' || t, 'select,insert,update,delete') or has_table_privilege('authenticated', 'public.' || t, 'select,insert,update,delete'))
+  union all
+  select g.tgname || ': wall not ENABLE ALWAYS' from pg_trigger g
+   where g.tgrelid in ('public.trust_packages284'::regclass, 'public.trust_package_history284'::regclass, 'public.trust_receipts284'::regclass, 'public.trust_heads284'::regclass,
+                       'public.trust_domain_facts284'::regclass, 'public.trust_refusals284'::regclass)
+     and not g.tgisinternal and g.tgenabled <> 'A'
+  union all
+  select t || ': deny policy missing' from unnest(array['trust_packages284', 'trust_package_history284', 'trust_receipts284', 'trust_heads284', 'trust_domain_facts284', 'trust_refusals284']) t
+   where exists (select 1 from pg_roles where rolname = 'anon') and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t and p.permissive = 'RESTRICTIVE')
+  union all
+  select 'package matrix: ' || k.plan || ' breaks his 11:50 word' from public.trust_packages284 k
+   where not public.trust_plan_may284(k.plan) and (k.receipts or k.heads or k.caa_watch or k.mtc_watch or k.key_policy <> 'none')
+  union all
+  select 'package matrix: six rows expected, ' || count(*)::text || ' found' from public.trust_packages284 having count(*) <> 6
+  union all
+  select 'package matrix: the ladder is broken between ' || a.plan || ' and ' || b.plan from public.trust_packages284 a join public.trust_packages284 b on public.trust_plan_rank284(a.plan) < public.trust_plan_rank284(b.plan)
+   where (a.receipts and not b.receipts) or (a.heads and not b.heads) or (a.caa_watch and not b.caa_watch) or (a.mtc_watch and not b.mtc_watch) or (a.key_policy = 'p384' and b.key_policy <> 'p384')
+  union all
+  select 'a client role may run ' || p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname ~ '^trust_.*284$' and exists (select 1 from pg_roles where rolname = 'anon')
+     and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))
+  union all
+  select 'a door has no pinned search_path: ' || p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname ~ '^trust_.*284$' and not exists (select 1 from unnest(coalesce(p.proconfig, array[]::text[])) c where c like 'search_path=%')
+  ) d;
+  if v is not null then raise exception 'E284 guard: this statement would open a wall of the trust package (%); it is refused', v using errcode = '42501'; end if;
+end
+$g284$;
+
 -- rights and structure go through this helper: a busy catalog or a busy table is asked again after a short pause, never waited for in front of the readers
 create or replace function pg_temp.e293_ddl(p text) returns void language plpgsql as $h$
 declare i int;
@@ -73,11 +133,14 @@ create table if not exists public.crm_currencies293 (
 -- what a company says once about its money: its currency and the words a client reads on an invoice. Anexomail never holds, moves or asks for money.
 create table if not exists public.crm_money293 (
   org_id uuid primary key,
-  currency text not null default 'GBP' references public.crm_currencies293 (code),
+  currency text not null default 'USD' references public.crm_currencies293 (code),
   bank_words text not null default '' check (length(bank_words) <= 2000),
   by_who text not null,
   at timestamptz not null default now()
 );
+-- his 09:14 word: USD first, the report currency of a company (section 16c)
+alter table public.crm_money293 alter column currency set default 'USD';
+alter table public.crm_money293 add column if not exists report_currency text not null default 'USD' references public.crm_currencies293 (code);
 -- a sales target: one person, one month, one currency
 create table if not exists public.crm_targets293 (
   org_id uuid not null,
@@ -239,7 +302,7 @@ insert into public.crm_currencies293 (code, name, sign, decimals, top) values
   ('EUR', 'Euro', '€', 2, 3),
   ('FJD', 'Fijian dollar', 'FJ$', 2, null),
   ('FKP', 'Falkland Islands pound', 'FK£', 2, null),
-  ('GBP', 'Pound sterling', '£', 2, 1),
+  ('GBP', 'Pound sterling', '£', 2, 2),
   ('GEL', 'Georgian lari', '₾', 2, null),
   ('GHS', 'Ghanaian cedi', 'GH₵', 2, null),
   ('GIP', 'Gibraltar pound', 'GI£', 2, null),
@@ -333,7 +396,7 @@ insert into public.crm_currencies293 (code, name, sign, decimals, top) values
   ('TZS', 'Tanzanian shilling', 'TSh', 2, null),
   ('UAH', 'Ukrainian hryvnia', '₴', 2, null),
   ('UGX', 'Ugandan shilling', 'USh', 0, null),
-  ('USD', 'US dollar', '$', 2, 2),
+  ('USD', 'US dollar', '$', 2, 1),
   ('UYU', 'Uruguayan peso', '$U', 2, null),
   ('UZS', 'Uzbekistani som', 'soʻm', 2, null),
   ('VES', 'Venezuelan bolivar', 'Bs.', 2, null),
@@ -352,7 +415,7 @@ on conflict (code) do update set name = excluded.name, sign = excluded.sign, dec
 
 -- 4) THE COMPANY'S MONEY WORDS --------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.crm_currency293(p_org uuid) returns text language sql stable security definer set search_path = pg_catalog, public as $$
-  select coalesce((select m.currency from public.crm_money293 m where m.org_id = p_org), 'GBP')
+  select coalesce((select m.currency from public.crm_money293 m where m.org_id = p_org), 'USD')
 $$;
 -- true when every amount fits the currency: a yen or a won has no part after the point
 create or replace function public.crm_amounts_ok293(p_lines jsonb, p_currency text) returns boolean language sql stable security definer set search_path = pg_catalog, public as $$
@@ -370,12 +433,23 @@ declare c jsonb := public.crm_ctx236(p_user); org uuid; me text; old_ public.crm
 begin
   if not (c ->> 'ok')::boolean then return c; end if;
   org := (c ->> 'org_id')::uuid; me := c ->> 'email';
+  if p ? 'report_currency' then
+    if c ->> 'role' not in ('owner', 'admin') then return public.crm_no291('managers_only'); end if;
+    if not exists (select 1 from public.crm_currencies293 where code = p ->> 'report_currency') then return public.crm_no291('currency_not_known'); end if;
+    perform pg_advisory_xact_lock(hashtextextended('crm_money293:' || org::text, 0));
+    if public.crm_report_currency293(org) is distinct from p ->> 'report_currency' then
+      -- the line is written first, so it names the currency before the change
+      perform public.crm_log291(org, 'money.report_currency', me, p ->> 'report_currency', jsonb_build_object('before', public.crm_report_currency293(org)));
+      insert into public.crm_money293 (org_id, report_currency, by_who) values (org, p ->> 'report_currency', me)
+        on conflict (org_id) do update set report_currency = excluded.report_currency, by_who = excluded.by_who, at = now();
+    end if;
+  end if;
   if p ? 'currency' or p ? 'bank_words' then
     if c ->> 'role' not in ('owner', 'admin') then return public.crm_no291('managers_only'); end if;
     if p ? 'bank_words' and c ->> 'role' <> 'owner' then return public.crm_no291('owner_only'); end if;
     perform pg_advisory_xact_lock(hashtextextended('crm_money293:' || org::text, 0));
     select * into old_ from public.crm_money293 where org_id = org;
-    cur := coalesce(p ->> 'currency', old_.currency, 'GBP');
+    cur := coalesce(p ->> 'currency', old_.currency, 'USD');
     if not exists (select 1 from public.crm_currencies293 where code = cur) then return public.crm_no291('currency_not_known'); end if;
     w := case when p ? 'bank_words' then btrim(regexp_replace(coalesce(p ->> 'bank_words', ''), E'\r\n?', E'\n', 'g')) else coalesce(old_.bank_words, '') end;
     if length(w) > 2000 or w ~ '[\x01-\x08\x0B-\x1F\x7F]' then return public.crm_no291('words_too_long_or_not_readable'); end if;
@@ -383,7 +457,7 @@ begin
     insert into public.crm_money293 (org_id, currency, bank_words, by_who) values (org, cur, w, me)
       on conflict (org_id) do update set currency = excluded.currency, bank_words = excluded.bank_words, by_who = excluded.by_who, at = now();
     if old_.currency is distinct from cur then
-      perform public.crm_log291(org, 'money.currency', me, cur, jsonb_build_object('before', coalesce(old_.currency, 'GBP')));
+      perform public.crm_log291(org, 'money.currency', me, cur, jsonb_build_object('before', coalesce(old_.currency, 'USD')));
     end if;
     if coalesce(old_.bank_words, '') <> w then
       -- the record carries the hashes and never the account number; every manager is told, because changed bank words are how invoices are stolen
@@ -404,6 +478,7 @@ create or replace function public.crm_money_view293(p_org uuid, p_role text) ret
     'decimals', (select c.decimals from public.crm_currencies293 c where c.code = public.crm_currency293(p_org)),
     'bank_words', coalesce((select m.bank_words from public.crm_money293 m where m.org_id = p_org), ''),
     'changed_by', (select m.by_who from public.crm_money293 m where m.org_id = p_org), 'changed_at', (select m.at from public.crm_money293 m where m.org_id = p_org),
+    'report_currency', coalesce((select m.report_currency from public.crm_money293 m where m.org_id = p_org), 'USD'),
     'may_change_currency', p_role in ('owner', 'admin'), 'may_change_bank_words', p_role = 'owner',
     'note', 'Your client pays you, on your own account. Anexomail never holds or moves the money.')
 $$;
@@ -685,7 +760,7 @@ end $$;
 -- 13) A NEW DEAL TAKES THE COMPANY'S CURRENCY; THE DAY A DEAL WAS WON IS KEPT -------------------------------------------------------------------------------------
 create or replace function public.crm_deal_currency293() returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
 begin
-  if new.currency is null or btrim(new.currency) = '' then new.currency := case when new.org_id is null then 'GBP' else public.crm_currency293(new.org_id) end; end if;
+  if new.currency is null or btrim(new.currency) = '' then new.currency := case when new.org_id is null then 'USD' else public.crm_currency293(new.org_id) end; end if;
   -- the stage must be a word of the deal's own pipeline, or of any pipeline of the company when the deal names none; the six first words always count
   if (tg_op = 'INSERT' or new.stage is distinct from old.stage or new.pipeline_id is distinct from old.pipeline_id) and new.stage::text not in ('new', 'qualified', 'proposal', 'negotiation', 'won', 'lost')
      and not exists (select 1 from public.crm_pipeline_stages s join public.crm_pipelines p on p.id = s.pipeline_id where s.key = new.stage::text and case when new.pipeline_id is not null then p.id = new.pipeline_id else p.scope = coalesce(new.org_id::text, 'u:' || lower(new.owner)) end) then
@@ -814,6 +889,31 @@ do $w$ begin
   if exists (select 1 from pg_class where oid = 'public.crm_parts293'::regclass and not relforcerowsecurity) or exists (select 1 from pg_trigger where tgrelid = 'public.crm_parts293'::regclass and tgname in ('empty293', 'once293') and tgenabled <> 'A') then
     perform pg_temp.e293_ddl('alter table public.crm_parts293 enable row level security, force row level security, enable always trigger empty293, enable always trigger once293'); end if;
 end $w$;
+-- HIS WORD 31 Dec 2026 09:11: "GATES KO BOLO BUSINESS KI OUKAT 2 FEATURES LENE KI HAI KOI BHI DO DAI DO LEKIN BAKI KE MUQBLAY LOW HO".
+-- The ladder rule lives in the database: Business has one or two ready parts and never more; every bigger package has more ready parts than the one below it;
+-- a coming soon line is never counted. A statement that breaks it is refused, also during an install.
+create or replace function public.crm_parts_ladder293() returns text language sql stable set search_path = pg_catalog, public as $$
+  with c as (select l.plan, l.rank, (select count(*) from public.crm_parts293 k where k.state = 'ready' and public.package_rank290(k.from_plan) <= l.rank) n
+               from public.package_ladder290 l where l.plan in ('business', 'business_pro', 'business_premium', 'business_max')),
+       o as (select plan, n, lag(n) over (order by rank) below from c)
+  select case
+    when (select count(*) from public.crm_parts293 where from_plan = 'business' and state = 'ready') not between 1 and 2 then 'Business must have one or two parts of the CRM screen'
+    when exists (select 1 from o where below is not null and n <= below) then (select 'a bigger package has no more parts than the one below it: ' || string_agg(plan, ', ') from o where below is not null and n <= below)
+    when (select count(*) from c) <> 4 then 'the four company packages are not all in the ladder'
+  end
+$$;
+create or replace function public.crm_parts_ladder_wall293() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+declare why text := public.crm_parts_ladder293();
+begin
+  if why is not null then raise exception 'E293: % (refused)', why using errcode = 'P0E93'; end if;
+  return null;
+end $$;
+do $w$ begin
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.crm_parts293'::regclass and tgname = 'ladder293') then
+    perform pg_temp.e293_ddl('create trigger ladder293 after insert or update or delete on public.crm_parts293 for each statement execute function public.crm_parts_ladder_wall293()'); end if;
+  if exists (select 1 from pg_trigger where tgrelid = 'public.crm_parts293'::regclass and tgname = 'ladder293' and tgenabled <> 'A') then
+    perform pg_temp.e293_ddl('alter table public.crm_parts293 enable always trigger ladder293'); end if;
+end $w$;
 insert into public.crm_parts293 (part, pos, words, why, from_plan, lines, days, state) select v.p, v.o, v.w, v.y, v.f, v.l, v.d::jsonb, 'ready' from (values
   ('today', 1, 'Today: calls, meetings and tasks in one list', 'a small team starts the day in one place and forgets nobody', 'business', array['CRS-19'], '{}'),
   ('next_step', 2, 'Every open deal has a next step with a date, a late one turns amber', 'the commonest reason a small company loses a deal is that nobody called back', 'business', array['CRS-27'], '{}'),
@@ -881,6 +981,439 @@ do $w$ declare t text; begin
       perform pg_temp.e293_ddl(format('alter table public.%I enable row level security, force row level security, enable always trigger empty293', t)); end if;
   end loop;
 end $w$;
+-- 16c) USD FIRST, EVERY AMOUNT IN WHOLE MINOR UNITS WITH ITS OWN CURRENCY, THE COMPANY'S OWN RATES, THE RATE LOCKED INTO THE RECORD LINE --------------------------
+-- HIS WORD 31 Dec 2026 09:14: "Original Currency + Base Reporting Currency (Zero Rounding Loss) ... integer minor units (paisa/cents) mein original currency ke saath save rakhein ...
+-- Cryptographic Audit Hash Mein Currency & FX Rate Lock ... search-by-country/code ... auto-detect visitor currency rule bhi YEH ADD KERO SAB DATABASE MAIN. USD PRIMARY HOTA HAI USE KE HISAB SE CHALO".
+-- Rules: (1) a deal keeps its amount as a whole number of the smallest unit of its own currency (paisa, cents, fils); a new amount with more digits after the point
+-- than the currency has is refused, never rounded. (2) The report currency is USD unless the owner or an admin chooses another. (3) Rates are written by the company
+-- itself (owner or admin), one line each, never changed; no outside rate company is asked (his vendor law), so an amount without a rate is shown as "no rate yet"
+-- and never guessed. (4) Every move or change of a deal writes its currency, its whole amount and the rate of that moment into the hashed record line (SHA-256 AND SHA-512).
+-- (5) The country of a visitor picks a currency only as a first suggestion; the company's own choice always wins.
+update public.crm_currencies293 set top = case code when 'USD' then 1 when 'GBP' then 2 else top end where code in ('USD', 'GBP') and top is distinct from case code when 'USD' then 1 when 'GBP' then 2 end;
+create table if not exists public.crm_deal_money293 (
+  deal_id uuid primary key references public.crm_deals (id) on delete cascade,
+  org_id uuid not null,
+  currency text not null references public.crm_currencies293 (code),
+  minor bigint not null check (minor >= 0 and minor < 1000000000000000000),
+  exact boolean not null,   -- false only for an older amount that had more digits than its currency, kept rounded and marked
+  at timestamptz not null default now()
+);
+create table if not exists public.crm_fx293 (
+  id bigint generated always as identity primary key,
+  org_id uuid not null references public.organisations (id) on delete cascade,
+  currency text not null references public.crm_currencies293 (code) check (currency <> 'USD'),
+  per_usd numeric(30, 12) not null check (per_usd > 0 and per_usd < 1000000000000),   -- how many of this currency make one US dollar
+  by_who text not null check (by_who = lower(by_who)),
+  at timestamptz not null default clock_timestamp(),
+  line bigint not null   -- the record line (crm_log291) that carries this rate in its hashes
+);
+create table if not exists public.crm_country_currency293 (
+  country text primary key check (country ~ '^[A-Z]{2}$'),
+  name text not null check (length(name) between 2 and 60),
+  currency text not null references public.crm_currencies293 (code)
+);
+create or replace function public.crm_fx_wall293() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+begin
+  if tg_op = 'DELETE' and not exists (select 1 from public.organisations g where g.id = old.org_id) then return old; end if;
+  raise exception 'E293: a rate line is written once and never changed (% refused)', tg_op using errcode = 'P0E93';
+end $$;
+create or replace function public.crm_country_wall293() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+begin
+  if coalesce(current_setting('anexo.e293_install', true), '') = 'on' and pg_has_role(current_user, (select c.relowner from pg_class c where c.oid = tg_relid), 'MEMBER') then return case when tg_op = 'DELETE' then old else new end; end if;
+  raise exception 'E293: the country list changes only in a new SQL file (% refused)', tg_op using errcode = 'P0E93';
+end $$;
+do $w$ declare t text; begin
+  foreach t in array array['crm_deal_money293', 'crm_fx293', 'crm_country_currency293'] loop
+    if not exists (select 1 from pg_policy where polrelid = to_regclass('public.' || t) and polname = 'deny293') then
+      perform pg_temp.e293_ddl(format('create policy deny293 on public.%I as restrictive for all to anon, authenticated using (false) with check (false)', t)); end if;
+    if not exists (select 1 from pg_trigger where tgrelid = to_regclass('public.' || t) and tgname = 'empty293') then
+      perform pg_temp.e293_ddl(format('create trigger empty293 before truncate on public.%I for each statement execute function public.crm_empty_wall293()', t)); end if;
+  end loop;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.crm_fx293'::regclass and tgname = 'once293') then
+    perform pg_temp.e293_ddl('create trigger once293 before update or delete on public.crm_fx293 for each row execute function public.crm_fx_wall293()'); end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.crm_country_currency293'::regclass and tgname = 'once293') then
+    perform pg_temp.e293_ddl('create trigger once293 before insert or update or delete on public.crm_country_currency293 for each row execute function public.crm_country_wall293()'); end if;
+  foreach t in array array['crm_deal_money293', 'crm_fx293', 'crm_country_currency293'] loop
+    if exists (select 1 from pg_class c where c.oid = to_regclass('public.' || t) and not c.relforcerowsecurity) or exists (select 1 from pg_trigger where tgrelid = to_regclass('public.' || t) and tgname in ('empty293', 'once293') and tgenabled <> 'A') then
+      perform pg_temp.e293_ddl(format('alter table public.%I enable row level security, force row level security, ', t)
+        || (select string_agg(format('enable always trigger %I', g.tgname), ', ') from pg_trigger g where g.tgrelid = to_regclass('public.' || t) and g.tgname in ('empty293', 'once293'))); end if;
+  end loop;
+end $w$;
+insert into public.crm_country_currency293 (country, name, currency)
+select v.c, v.n, v.k from (values
+  ('AC', 'Ascension Island', 'SHP'),
+  ('AD', 'Andorra', 'EUR'),
+  ('AE', 'United Arab Emirates', 'AED'),
+  ('AF', 'Afghanistan', 'AFN'),
+  ('AG', 'Antigua & Barbuda', 'XCD'),
+  ('AI', 'Anguilla', 'XCD'),
+  ('AL', 'Albania', 'ALL'),
+  ('AM', 'Armenia', 'AMD'),
+  ('AO', 'Angola', 'AOA'),
+  ('AR', 'Argentina', 'ARS'),
+  ('AS', 'American Samoa', 'USD'),
+  ('AT', 'Austria', 'EUR'),
+  ('AU', 'Australia', 'AUD'),
+  ('AW', 'Aruba', 'AWG'),
+  ('AX', 'Åland Islands', 'EUR'),
+  ('AZ', 'Azerbaijan', 'AZN'),
+  ('BA', 'Bosnia & Herzegovina', 'BAM'),
+  ('BB', 'Barbados', 'BBD'),
+  ('BD', 'Bangladesh', 'BDT'),
+  ('BE', 'Belgium', 'EUR'),
+  ('BF', 'Burkina Faso', 'XOF'),
+  ('BH', 'Bahrain', 'BHD'),
+  ('BI', 'Burundi', 'BIF'),
+  ('BJ', 'Benin', 'XOF'),
+  ('BL', 'St. Barthélemy', 'EUR'),
+  ('BM', 'Bermuda', 'BMD'),
+  ('BN', 'Brunei', 'BND'),
+  ('BO', 'Bolivia', 'BOB'),
+  ('BQ', 'Caribbean Netherlands', 'USD'),
+  ('BR', 'Brazil', 'BRL'),
+  ('BS', 'Bahamas', 'BSD'),
+  ('BT', 'Bhutan', 'INR'),
+  ('BV', 'Bouvet Island', 'NOK'),
+  ('BW', 'Botswana', 'BWP'),
+  ('BY', 'Belarus', 'BYN'),
+  ('BZ', 'Belize', 'BZD'),
+  ('CA', 'Canada', 'CAD'),
+  ('CC', 'Cocos (Keeling) Islands', 'AUD'),
+  ('CD', 'Congo - Kinshasa', 'CDF'),
+  ('CF', 'Central African Republic', 'XAF'),
+  ('CG', 'Congo - Brazzaville', 'XAF'),
+  ('CH', 'Switzerland', 'CHF'),
+  ('CI', 'Côte d’Ivoire', 'XOF'),
+  ('CK', 'Cook Islands', 'NZD'),
+  ('CL', 'Chile', 'CLP'),
+  ('CM', 'Cameroon', 'XAF'),
+  ('CN', 'China', 'CNY'),
+  ('CO', 'Colombia', 'COP'),
+  ('CR', 'Costa Rica', 'CRC'),
+  ('CU', 'Cuba', 'CUP'),
+  ('CV', 'Cape Verde', 'CVE'),
+  ('CX', 'Christmas Island', 'AUD'),
+  ('CY', 'Cyprus', 'EUR'),
+  ('CZ', 'Czechia', 'CZK'),
+  ('DE', 'Germany', 'EUR'),
+  ('DG', 'Diego Garcia', 'USD'),
+  ('DJ', 'Djibouti', 'DJF'),
+  ('DK', 'Denmark', 'DKK'),
+  ('DM', 'Dominica', 'XCD'),
+  ('DO', 'Dominican Republic', 'DOP'),
+  ('DZ', 'Algeria', 'DZD'),
+  ('EA', 'Ceuta & Melilla', 'EUR'),
+  ('EC', 'Ecuador', 'USD'),
+  ('EE', 'Estonia', 'EUR'),
+  ('EG', 'Egypt', 'EGP'),
+  ('EH', 'Western Sahara', 'MAD'),
+  ('ER', 'Eritrea', 'ERN'),
+  ('ES', 'Spain', 'EUR'),
+  ('ET', 'Ethiopia', 'ETB'),
+  ('FI', 'Finland', 'EUR'),
+  ('FJ', 'Fiji', 'FJD'),
+  ('FK', 'Falkland Islands', 'FKP'),
+  ('FM', 'Micronesia', 'USD'),
+  ('FO', 'Faroe Islands', 'DKK'),
+  ('FR', 'France', 'EUR'),
+  ('GA', 'Gabon', 'XAF'),
+  ('GB', 'United Kingdom', 'GBP'),
+  ('GD', 'Grenada', 'XCD'),
+  ('GE', 'Georgia', 'GEL'),
+  ('GF', 'French Guiana', 'EUR'),
+  ('GG', 'Guernsey', 'GBP'),
+  ('GH', 'Ghana', 'GHS'),
+  ('GI', 'Gibraltar', 'GIP'),
+  ('GL', 'Greenland', 'DKK'),
+  ('GM', 'Gambia', 'GMD'),
+  ('GN', 'Guinea', 'GNF'),
+  ('GP', 'Guadeloupe', 'EUR'),
+  ('GQ', 'Equatorial Guinea', 'XAF'),
+  ('GR', 'Greece', 'EUR'),
+  ('GS', 'South Georgia & South Sandwich Islands', 'GBP'),
+  ('GT', 'Guatemala', 'GTQ'),
+  ('GU', 'Guam', 'USD'),
+  ('GW', 'Guinea-Bissau', 'XOF'),
+  ('GY', 'Guyana', 'GYD'),
+  ('HK', 'Hong Kong SAR China', 'HKD'),
+  ('HM', 'Heard & McDonald Islands', 'AUD'),
+  ('HN', 'Honduras', 'HNL'),
+  ('HR', 'Croatia', 'EUR'),
+  ('HT', 'Haiti', 'HTG'),
+  ('HU', 'Hungary', 'HUF'),
+  ('IC', 'Canary Islands', 'EUR'),
+  ('ID', 'Indonesia', 'IDR'),
+  ('IE', 'Ireland', 'EUR'),
+  ('IL', 'Israel', 'ILS'),
+  ('IM', 'Isle of Man', 'GBP'),
+  ('IN', 'India', 'INR'),
+  ('IO', 'British Indian Ocean Territory', 'USD'),
+  ('IQ', 'Iraq', 'IQD'),
+  ('IR', 'Iran', 'IRR'),
+  ('IS', 'Iceland', 'ISK'),
+  ('IT', 'Italy', 'EUR'),
+  ('JE', 'Jersey', 'GBP'),
+  ('JM', 'Jamaica', 'JMD'),
+  ('JO', 'Jordan', 'JOD'),
+  ('JP', 'Japan', 'JPY'),
+  ('KE', 'Kenya', 'KES'),
+  ('KG', 'Kyrgyzstan', 'KGS'),
+  ('KH', 'Cambodia', 'KHR'),
+  ('KI', 'Kiribati', 'AUD'),
+  ('KM', 'Comoros', 'KMF'),
+  ('KN', 'St. Kitts & Nevis', 'XCD'),
+  ('KP', 'North Korea', 'KPW'),
+  ('KR', 'South Korea', 'KRW'),
+  ('KW', 'Kuwait', 'KWD'),
+  ('KY', 'Cayman Islands', 'KYD'),
+  ('KZ', 'Kazakhstan', 'KZT'),
+  ('LA', 'Laos', 'LAK'),
+  ('LB', 'Lebanon', 'LBP'),
+  ('LC', 'St. Lucia', 'XCD'),
+  ('LI', 'Liechtenstein', 'CHF'),
+  ('LK', 'Sri Lanka', 'LKR'),
+  ('LR', 'Liberia', 'LRD'),
+  ('LS', 'Lesotho', 'ZAR'),
+  ('LT', 'Lithuania', 'EUR'),
+  ('LU', 'Luxembourg', 'EUR'),
+  ('LV', 'Latvia', 'EUR'),
+  ('LY', 'Libya', 'LYD'),
+  ('MA', 'Morocco', 'MAD'),
+  ('MC', 'Monaco', 'EUR'),
+  ('MD', 'Moldova', 'MDL'),
+  ('ME', 'Montenegro', 'EUR'),
+  ('MF', 'St. Martin', 'EUR'),
+  ('MG', 'Madagascar', 'MGA'),
+  ('MH', 'Marshall Islands', 'USD'),
+  ('MK', 'North Macedonia', 'MKD'),
+  ('ML', 'Mali', 'XOF'),
+  ('MM', 'Myanmar (Burma)', 'MMK'),
+  ('MN', 'Mongolia', 'MNT'),
+  ('MO', 'Macao SAR China', 'MOP'),
+  ('MP', 'Northern Mariana Islands', 'USD'),
+  ('MQ', 'Martinique', 'EUR'),
+  ('MR', 'Mauritania', 'MRU'),
+  ('MS', 'Montserrat', 'XCD'),
+  ('MT', 'Malta', 'EUR'),
+  ('MU', 'Mauritius', 'MUR'),
+  ('MV', 'Maldives', 'MVR'),
+  ('MW', 'Malawi', 'MWK'),
+  ('MX', 'Mexico', 'MXN'),
+  ('MY', 'Malaysia', 'MYR'),
+  ('MZ', 'Mozambique', 'MZN'),
+  ('NA', 'Namibia', 'ZAR'),
+  ('NC', 'New Caledonia', 'XPF'),
+  ('NE', 'Niger', 'XOF'),
+  ('NF', 'Norfolk Island', 'AUD'),
+  ('NG', 'Nigeria', 'NGN'),
+  ('NI', 'Nicaragua', 'NIO'),
+  ('NL', 'Netherlands', 'EUR'),
+  ('NO', 'Norway', 'NOK'),
+  ('NP', 'Nepal', 'NPR'),
+  ('NR', 'Nauru', 'AUD'),
+  ('NU', 'Niue', 'NZD'),
+  ('NZ', 'New Zealand', 'NZD'),
+  ('OM', 'Oman', 'OMR'),
+  ('PA', 'Panama', 'PAB'),
+  ('PE', 'Peru', 'PEN'),
+  ('PF', 'French Polynesia', 'XPF'),
+  ('PG', 'Papua New Guinea', 'PGK'),
+  ('PH', 'Philippines', 'PHP'),
+  ('PK', 'Pakistan', 'PKR'),
+  ('PL', 'Poland', 'PLN'),
+  ('PM', 'St. Pierre & Miquelon', 'EUR'),
+  ('PN', 'Pitcairn Islands', 'NZD'),
+  ('PR', 'Puerto Rico', 'USD'),
+  ('PS', 'Palestinian Territories', 'ILS'),
+  ('PT', 'Portugal', 'EUR'),
+  ('PW', 'Palau', 'USD'),
+  ('PY', 'Paraguay', 'PYG'),
+  ('QA', 'Qatar', 'QAR'),
+  ('RE', 'Réunion', 'EUR'),
+  ('RO', 'Romania', 'RON'),
+  ('RS', 'Serbia', 'RSD'),
+  ('RU', 'Russia', 'RUB'),
+  ('RW', 'Rwanda', 'RWF'),
+  ('SA', 'Saudi Arabia', 'SAR'),
+  ('SB', 'Solomon Islands', 'SBD'),
+  ('SC', 'Seychelles', 'SCR'),
+  ('SD', 'Sudan', 'SDG'),
+  ('SE', 'Sweden', 'SEK'),
+  ('SG', 'Singapore', 'SGD'),
+  ('SH', 'St. Helena', 'SHP'),
+  ('SI', 'Slovenia', 'EUR'),
+  ('SJ', 'Svalbard & Jan Mayen', 'NOK'),
+  ('SK', 'Slovakia', 'EUR'),
+  ('SL', 'Sierra Leone', 'SLE'),
+  ('SM', 'San Marino', 'EUR'),
+  ('SN', 'Senegal', 'XOF'),
+  ('SO', 'Somalia', 'SOS'),
+  ('SR', 'Suriname', 'SRD'),
+  ('SS', 'South Sudan', 'SSP'),
+  ('ST', 'São Tomé & Príncipe', 'STN'),
+  ('SV', 'El Salvador', 'USD'),
+  ('SY', 'Syria', 'SYP'),
+  ('SZ', 'Eswatini', 'SZL'),
+  ('TA', 'Tristan da Cunha', 'GBP'),
+  ('TC', 'Turks & Caicos Islands', 'USD'),
+  ('TD', 'Chad', 'XAF'),
+  ('TF', 'French Southern Territories', 'EUR'),
+  ('TG', 'Togo', 'XOF'),
+  ('TH', 'Thailand', 'THB'),
+  ('TJ', 'Tajikistan', 'TJS'),
+  ('TK', 'Tokelau', 'NZD'),
+  ('TL', 'Timor-Leste', 'USD'),
+  ('TM', 'Turkmenistan', 'TMT'),
+  ('TN', 'Tunisia', 'TND'),
+  ('TO', 'Tonga', 'TOP'),
+  ('TR', 'Türkiye', 'TRY'),
+  ('TT', 'Trinidad & Tobago', 'TTD'),
+  ('TV', 'Tuvalu', 'AUD'),
+  ('TW', 'Taiwan', 'TWD'),
+  ('TZ', 'Tanzania', 'TZS'),
+  ('UA', 'Ukraine', 'UAH'),
+  ('UG', 'Uganda', 'UGX'),
+  ('UM', 'U.S. Outlying Islands', 'USD'),
+  ('US', 'United States', 'USD'),
+  ('UY', 'Uruguay', 'UYU'),
+  ('UZ', 'Uzbekistan', 'UZS'),
+  ('VA', 'Vatican City', 'EUR'),
+  ('VC', 'St. Vincent & Grenadines', 'XCD'),
+  ('VE', 'Venezuela', 'VES'),
+  ('VG', 'British Virgin Islands', 'USD'),
+  ('VI', 'U.S. Virgin Islands', 'USD'),
+  ('VN', 'Vietnam', 'VND'),
+  ('VU', 'Vanuatu', 'VUV'),
+  ('WF', 'Wallis & Futuna', 'XPF'),
+  ('WS', 'Samoa', 'WST'),
+  ('YE', 'Yemen', 'YER'),
+  ('YT', 'Mayotte', 'EUR'),
+  ('ZA', 'South Africa', 'ZAR'),
+  ('ZM', 'Zambia', 'ZMW'),
+  ('ZW', 'Zimbabwe', 'USD')) v(c, n, k)
+where exists (select 1 from public.crm_currencies293 x where x.code = v.k)
+on conflict (country) do update set name = excluded.name, currency = excluded.currency
+  where (crm_country_currency293.name, crm_country_currency293.currency) is distinct from (excluded.name, excluded.currency);
+create or replace function public.crm_tables293() returns text[] language sql immutable set search_path = pg_catalog as $$
+  select array['crm_currencies293', 'crm_money293', 'crm_targets293', 'crm_deal_ends293', 'org_policy_texts293', 'org_policy_reads293', 'crm_quote_edits293', 'crm_quote_here293', 'package_left293', 'crm_parts293',
+               'crm_moves293', 'crm_bin293', 'crm_view293', 'crm_deal_money293', 'crm_fx293', 'crm_country_currency293']
+$$;
+
+-- whole minor units: null when the amount does not fit the currency exactly (a yen has no cents, a dinar has three places)
+create or replace function public.crm_minor293(p_amount numeric, p_currency text) returns bigint language sql stable set search_path = pg_catalog, public as $$
+  select case when p_amount is null or p_amount < 0 or c.code is null then null
+              when p_amount * (10::numeric ^ c.decimals) <> trunc(p_amount * (10::numeric ^ c.decimals)) then null
+              when p_amount * (10::numeric ^ c.decimals) >= 1000000000000000000 then null
+              else (p_amount * (10::numeric ^ c.decimals))::bigint end
+  from (select 1) o left join public.crm_currencies293 c on c.code = p_currency
+$$;
+-- a new or changed amount must fit; the whole minor amount is then kept beside the deal with its own currency
+create or replace function public.crm_deal_minor_check293() returns trigger language plpgsql set search_path = pg_catalog, public as $$
+begin
+  if new.value is not null and (tg_op = 'INSERT' or new.value is distinct from old.value or new.currency is distinct from old.currency)
+     and coalesce(current_setting('anexo.back293', true), '') = '' and public.crm_minor293(new.value, new.currency) is null then
+    raise exception 'E293: the amount % does not fit % (it has %s digits after the point)', trim_scale(new.value), new.currency,
+      coalesce((select decimals from public.crm_currencies293 where code = new.currency), 0) using errcode = 'P0E93';
+  end if;
+  return new;
+end $$;
+create or replace function public.crm_deal_minor293() returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
+declare dc smallint; mi bigint;
+begin
+  if new.org_id is null or new.value is null or new.currency is null then delete from public.crm_deal_money293 where deal_id = new.id; return null; end if;
+  select decimals into dc from public.crm_currencies293 where code = new.currency; if dc is null then return null; end if;
+  mi := public.crm_minor293(new.value, new.currency);
+  insert into public.crm_deal_money293 (deal_id, org_id, currency, minor, exact) values (new.id, new.org_id, new.currency, coalesce(mi, round(new.value * (10::numeric ^ dc))::bigint), mi is not null)
+    on conflict (deal_id) do update set org_id = excluded.org_id, currency = excluded.currency, minor = excluded.minor, exact = excluded.exact, at = now()
+    where (crm_deal_money293.org_id, crm_deal_money293.currency, crm_deal_money293.minor, crm_deal_money293.exact) is distinct from (excluded.org_id, excluded.currency, excluded.minor, excluded.exact);
+  return null;
+end $$;
+do $w$ begin
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.crm_deals'::regclass and tgname = 'minor_check293') then
+    perform pg_temp.e293_ddl('create trigger minor_check293 before insert or update of value, currency on public.crm_deals for each row execute function public.crm_deal_minor_check293()'); end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.crm_deals'::regclass and tgname = 'minor293') then
+    perform pg_temp.e293_ddl('create trigger minor293 after insert or update of value, currency, org_id on public.crm_deals for each row execute function public.crm_deal_minor293()'); end if;
+  if exists (select 1 from pg_trigger where tgrelid = 'public.crm_deals'::regclass and tgname in ('minor_check293', 'minor293') and tgenabled <> 'A') then
+    perform pg_temp.e293_ddl('alter table public.crm_deals enable always trigger minor_check293, enable always trigger minor293'); end if;
+end $w$;
+-- the older amounts: kept once in whole units, an amount with too many digits rounded and marked not exact (never refused, it was written before this rule)
+insert into public.crm_deal_money293 (deal_id, org_id, currency, minor, exact)
+select d.id, d.org_id, d.currency, coalesce(public.crm_minor293(d.value, d.currency), round(d.value * (10::numeric ^ c.decimals))::bigint), public.crm_minor293(d.value, d.currency) is not null
+  from public.crm_deals d join public.crm_currencies293 c on c.code = d.currency
+ where d.org_id is not null and d.value is not null and d.value >= 0 and d.value * (10::numeric ^ c.decimals) < 1000000000000000000
+on conflict (deal_id) do nothing;
+
+-- the rate of one currency at one moment: USD is always 1; a currency without a written rate has none (never a guess)
+create or replace function public.crm_fx_at293(p_org uuid, p_currency text, p_at timestamptz default clock_timestamp()) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
+  select case when p_currency = 'USD' then jsonb_build_object('currency', 'USD', 'per_usd', '1', 'rate_id', 0, 'rate_at', null)
+    else (select jsonb_build_object('currency', f.currency, 'per_usd', trim_scale(f.per_usd)::text, 'rate_id', f.id, 'rate_at', f.at)
+            from public.crm_fx293 f where f.org_id = p_org and f.currency = p_currency and f.at <= p_at order by f.at desc, f.id desc limit 1) end
+$$;
+-- whole minor units of one currency into whole minor units of another, through USD; null when a rate is missing
+create or replace function public.crm_convert293(p_org uuid, p_from text, p_minor bigint, p_to text, p_at timestamptz default clock_timestamp()) returns bigint language sql stable security definer set search_path = pg_catalog, public as $$
+  select case when p_minor is null then null when p_from = p_to then p_minor else
+    (select round((p_minor::numeric / (10::numeric ^ a.decimals)) / (fa ->> 'per_usd')::numeric * (fb ->> 'per_usd')::numeric * (10::numeric ^ b.decimals))::bigint
+       from public.crm_currencies293 a, public.crm_currencies293 b, lateral (select public.crm_fx_at293(p_org, p_from, p_at) fa, public.crm_fx_at293(p_org, p_to, p_at) fb) r
+      where a.code = p_from and b.code = p_to and fa is not null and fb is not null) end
+$$;
+create or replace function public.crm_report_currency293(p_org uuid) returns text language sql stable security definer set search_path = pg_catalog, public as $$
+  select coalesce((select m.report_currency from public.crm_money293 m where m.org_id = p_org), 'USD')
+$$;
+-- the words of a deal's money that go into its record line: currency, whole amount, decimals, the rate of this moment and the report currency
+create or replace function public.crm_deal_money_words293(p_deal uuid) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
+  select jsonb_build_object('currency', m.currency, 'minor', m.minor::text, 'decimals', c.decimals, 'exact', m.exact,
+           'rate', public.crm_fx_at293(m.org_id, m.currency, clock_timestamp()), 'report_currency', public.crm_report_currency293(m.org_id),
+           'report_minor', public.crm_convert293(m.org_id, m.currency, m.minor, public.crm_report_currency293(m.org_id), clock_timestamp())::text)
+    from public.crm_deal_money293 m join public.crm_currencies293 c on c.code = m.currency where m.deal_id = p_deal
+$$;
+-- a rate is written by the owner or an admin: how many of the currency make one US dollar; the record line carries it in both hashes
+create or replace function public.crm_fx_set293(p_user uuid, p jsonb) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
+declare c jsonb := public.crm_ctx236(p_user); org uuid; me text; cur text := upper(btrim(coalesce(p ->> 'currency', ''))); r numeric; l bigint; last_ jsonb;
+begin
+  if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid; me := c ->> 'email';
+  if c ->> 'role' not in ('owner', 'admin') then return public.crm_no291('managers_only'); end if;
+  if cur = 'USD' then return public.crm_no291('usd_is_always_one'); end if;
+  if not exists (select 1 from public.crm_currencies293 where code = cur) then return public.crm_no291('currency_not_known'); end if;
+  if coalesce(p ->> 'per_usd', '') !~ '^\d{1,12}(\.\d{1,12})?$' then return public.crm_no291('amount_not_possible'); end if;
+  r := (p ->> 'per_usd')::numeric; if r <= 0 then return public.crm_no291('amount_not_possible'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('crm_fx293:' || org::text, 0));
+  last_ := public.crm_fx_at293(org, cur, clock_timestamp());
+  if last_ is not null and (last_ ->> 'per_usd')::numeric = r then return jsonb_build_object('ok', true, 'same', true) || last_; end if;
+  if (select count(*) from public.crm_fx293 where org_id = org and at > clock_timestamp() - interval '1 hour') >= 60 then return public.crm_no291('too_many_changes_wait'); end if;
+  l := public.crm_log291(org, 'money.rate', me, cur, jsonb_build_object('per_usd', trim_scale(r)::text, 'before', last_ ->> 'per_usd'));
+  insert into public.crm_fx293 (org_id, currency, per_usd, by_who, line) values (org, cur, r, me, l);
+  return jsonb_build_object('ok', true, 'line', l) || public.crm_fx_at293(org, cur, clock_timestamp());
+end $$;
+-- where your money stands: every open deal in the report currency; a currency without a rate is counted apart and never guessed
+create or replace function public.crm_money_stands293(p_user uuid) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
+declare c jsonb := public.crm_ctx236(p_user); org uuid; rc text;
+begin
+  if not (c ->> 'ok')::boolean then return c; end if; org := (c ->> 'org_id')::uuid; rc := public.crm_report_currency293(org);
+  return (select jsonb_build_object('ok', true, 'report_currency', rc, 'sign', (select sign from public.crm_currencies293 where code = rc), 'decimals', (select decimals from public.crm_currencies293 where code = rc),
+      'open_minor', coalesce(sum(public.crm_convert293(org, m.currency, m.minor, rc)) filter (where k = 'open' and public.crm_convert293(org, m.currency, m.minor, rc) is not null), 0)::text,
+      'won_this_month_minor', coalesce(sum(public.crm_convert293(org, m.currency, m.minor, rc)) filter (where k = 'won' and e.at >= date_trunc('month', now()) and public.crm_convert293(org, m.currency, m.minor, rc) is not null), 0)::text,
+      'no_rate_yet', coalesce((select jsonb_agg(jsonb_build_object('currency', z.currency, 'deals', z.n)) from (select m2.currency, count(*) n from public.crm_deal_money293 m2
+                        where m2.org_id = org and public.crm_convert293(org, m2.currency, m2.minor, rc) is null group by m2.currency) z), '[]'),
+      'by_currency', coalesce((select jsonb_agg(jsonb_build_object('currency', z.currency, 'minor', z.s::text)) from (select m3.currency, sum(m3.minor) s from public.crm_deal_money293 m3 where m3.org_id = org group by m3.currency) z), '[]'),
+      'note', 'Every deal keeps its own currency. Totals use the rates your company wrote; a currency without a rate is shown apart, never guessed.')
+    from public.crm_deal_money293 m join public.crm_deals d on d.id = m.deal_id
+    left join lateral (select coalesce(s.kind, case when d.stage::text in ('won', 'lost') then d.stage::text else 'open' end) k from (select 1) x left join public.crm_pipeline_stages s on s.pipeline_id = d.pipeline_id and s.key = d.stage::text) kk on true
+    left join public.crm_deal_ends293 e on e.deal_id = d.id
+    where m.org_id = org);
+end $$;
+-- search the currencies by code, name or country; the visitor's country only puts its currency first, the company's own choice always wins
+create or replace function public.crm_currency_find293(p_q text, p_country text default null) returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
+  with q as (select lower(btrim(coalesce(p_q, ''))) w, upper(btrim(coalesce(p_country, ''))) cc),
+       hit as (select c.code, c.name, c.sign, c.decimals, c.top, (select string_agg(k.name, ', ' order by k.name) from public.crm_country_currency293 k where k.currency = c.code) countries
+                 from public.crm_currencies293 c, q
+                where length(q.w) <= 40 and (q.w = '' or lower(c.code) like q.w || '%' or lower(c.name) like '%' || q.w || '%'
+                       or exists (select 1 from public.crm_country_currency293 k where k.currency = c.code and (lower(k.name) like '%' || q.w || '%' or lower(k.country) = q.w))))
+  select jsonb_build_object('ok', true, 'suggested', (select k.currency from public.crm_country_currency293 k, q where q.cc ~ '^[A-Z]{2}$' and k.country = q.cc),
+    'currencies', coalesce((select jsonb_agg(jsonb_build_object('code', h.code, 'name', h.name, 'sign', h.sign, 'decimals', h.decimals, 'countries', h.countries) order by h.o)
+                             from (select hit.*, row_number() over (order by (hit.code = (select k.currency from public.crm_country_currency293 k, q where k.country = q.cc)) is true desc,
+                                                                    (hit.code = 'USD') desc, hit.top nulls last, hit.name) o from hit) h where h.o <= 40), '[]'))
+$$;
+
 create or replace function public.crm_keep_days293(p_org uuid) returns int language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare pl text;
 begin
@@ -917,7 +1450,7 @@ begin
   if found then return case when m.deal_id = d.id then jsonb_build_object('ok', true, 'already', true, 'state', 'pending', 'line', m.line) else public.crm_no291('client_id_needed') end; end if;
   if lower(coalesce(d.owner, '')) <> me and c ->> 'role' not in ('owner', 'admin') then return public.crm_no291('deal_of_another_person'); end if;
   seen := case f when 'stage' then d.stage::text when 'title' then d.title when 'value' then trim_scale(d.value)::text when 'owner' then lower(d.owner) when 'next_step' then d.next_step else d.next_step_due::text end;
-  if f = 'value' and coalesce(w, '') ~ '^\d{1,12}(\.\d{1,2})?$' then w := trim_scale(w::numeric)::text; end if;
+  if f = 'value' and coalesce(w, '') ~ '^\d{1,13}(\.\d{1,3})?$' then w := trim_scale(w::numeric)::text; end if;
   if coalesce(seen, '') <> coalesce(w, '') then return public.crm_no291('someone_changed_it') || jsonb_build_object('field', f, 'now', seen); end if;
   if coalesce(n, '') = coalesce(seen, '') then return jsonb_build_object('ok', true, 'same', true); end if;
   if f = 'stage' then
@@ -926,8 +1459,8 @@ begin
     if k = 'lost' and public.crm_has_part293(org, 'lost_reason') and length(why) not between 3 and 300 then return public.crm_no291('a_reason_is_needed'); end if;
   elsif f = 'title' then if length(btrim(coalesce(n, ''))) not between 1 and 200 then return public.crm_no291('name_needed'); end if;
   elsif f = 'value' then
-    if coalesce(n, '') !~ '^\d{1,12}(\.\d{1,2})?$' then return public.crm_no291('amount_not_possible'); end if;
-    if not public.crm_amounts_ok293(jsonb_build_array(jsonb_build_object('price', n)), d.currency) then return public.crm_no291('amount_does_not_fit_the_currency'); end if;
+    if coalesce(n, '') !~ '^\d{1,13}(\.\d{1,3})?$' then return public.crm_no291('amount_not_possible'); end if;
+    if public.crm_minor293(n::numeric, d.currency) is null then return public.crm_no291('amount_does_not_fit_the_currency'); end if;
   elsif f = 'owner' then n := public.crm_mail291(n); if n is null or not public.crm_member291(org, n) then return public.crm_no291('person_not_in_company'); end if;
   elsif f = 'next_step' then if length(coalesce(n, '')) > 300 then return public.crm_no291('words_too_long_or_not_readable'); end if;
   elsif coalesce(n, '') <> '' and public.crm_date291(n) is null then return public.crm_no291('day_not_understood'); end if;
@@ -936,7 +1469,7 @@ begin
          owner = case when f = 'owner' then n else owner end, next_step = case when f = 'next_step' then nullif(btrim(n), '') else next_step end, next_step_due = case when f = 'next_step_due' then public.crm_date291(n) else next_step_due end,
          probability = case when f = 'stage' then coalesce((select s.probability from public.crm_pipeline_stages s where s.pipeline_id = d.pipeline_id and s.key = n), case n when 'won' then 100 when 'lost' then 0 end, probability) else probability end, updated_at = now()
     where id = d.id;
-  l := public.crm_log291(org, case when f = 'stage' then 'deal.move' else 'deal.change' end, me, d.id::text, jsonb_strip_nulls(jsonb_build_object('field', f, 'was', left(seen, 300), 'now', left(n, 300), 'why', nullif(why, ''))));
+  l := public.crm_log291(org, case when f = 'stage' then 'deal.move' else 'deal.change' end, me, d.id::text, jsonb_strip_nulls(jsonb_build_object('field', f, 'was', left(seen, 300), 'now', left(n, 300), 'why', nullif(why, ''), 'money', public.crm_deal_money_words293(d.id))));
   insert into public.crm_moves293 (org_id, client_id, deal_id, line) values (org, p ->> 'client_id', d.id, l);
   perform set_config('anexo.who293', '', true);
   -- pending: the line is written with the move; the screen says Verified only after the line was read back and worked out again
@@ -1207,14 +1740,16 @@ end $i$;
 create or replace function public.crm_doors293() returns text[] language sql immutable set search_path = pg_catalog as $$
   select array['crm_money293', 'crm_currency_list293', 'crm_invoice_save293', 'crm_quote_save293', 'crm_invoice_paid293', 'crm_sla_save293', 'crm_target_save293', 'crm_forecast293', 'org_policy_save293',
                'org_policy_read293', 'org_policy_list293', 'crm_quote_write293', 'crm_quote_live293', 'crm_may_write293', 'crm_sweep293', 'crm_screen293', 'crm_census293', 'crm_deal_change293',
-               'crm_line_proof293', 'crm_deal_delete293', 'crm_bin_list293', 'crm_restore293', 'crm_bin_forget293', 'crm_focus293', 'package_card_changes293', 'package_card_drift293']
+               'crm_line_proof293', 'crm_deal_delete293', 'crm_bin_list293', 'crm_restore293', 'crm_bin_forget293', 'crm_focus293', 'package_card_changes293', 'package_card_drift293', 'crm_fx_set293', 'crm_money_stands293', 'crm_currency_find293']
 $$;
 create or replace function public.crm_drift293() returns table (what text) language sql stable security definer set search_path = pg_catalog, public as $$
   select t || ': the table is missing' from unnest(public.crm_tables293()) t where to_regclass('public.' || t) is null
   union all select t || ': the row wall is not forced' from unnest(public.crm_tables293()) t join pg_class c on c.oid = to_regclass('public.' || t) where not (c.relrowsecurity and c.relforcerowsecurity)
   union all select t || ': the deny rule is missing' from unnest(public.crm_tables293()) t where not exists (select 1 from pg_policy p where p.polrelid = to_regclass('public.' || t) and p.polname = 'deny293' and not p.polpermissive)
   union all select t || ': the wall against emptying is off' from unnest(public.crm_tables293()) t where not exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.' || t) and g.tgname = 'empty293' and g.tgenabled = 'A')
-  union all select t || ': the wall against changes is off' from unnest(array['org_policy_texts293', 'org_policy_reads293', 'crm_quote_edits293', 'package_left293', 'crm_parts293']) t
+  union all select 'crm_parts293: ' || public.crm_parts_ladder293() where public.crm_parts_ladder293() is not null
+  union all select 'crm_parts293: the ladder wall is off' where not exists (select 1 from pg_trigger g where g.tgrelid = 'public.crm_parts293'::regclass and g.tgname = 'ladder293' and g.tgenabled = 'A')
+  union all select t || ': the wall against changes is off' from unnest(array['org_policy_texts293', 'org_policy_reads293', 'crm_quote_edits293', 'package_left293', 'crm_parts293', 'crm_fx293', 'crm_country_currency293']) t
               where not exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.' || t) and g.tgname = 'once293' and g.tgenabled = 'A')
   union all select g.table_name || ': ' || g.grantee || ' has ' || g.privilege_type from information_schema.role_table_grants g where g.table_schema = 'public' and g.table_name = any (public.crm_tables293()) and g.grantee in ('PUBLIC', 'anon', 'authenticated', 'service_role')
   union all select p.proname || ': ' || r.rolname || ' may run it' from pg_proc p cross join pg_roles r where p.pronamespace = 'public'::regnamespace and p.proname ~ '^(crm|org|package)_[a-z_]*293$' and r.rolname in ('anon', 'authenticated') and has_function_privilege(r.oid, p.oid, 'EXECUTE')
@@ -1320,6 +1855,10 @@ begin
   perform pg_temp.e293_ok((select count(*) from public.crm_drift293()) = 0, 'a wall, a right or a part is open: ' || coalesce((select string_agg(what, '; ') from public.crm_drift293()), ''));
   -- the packages: property over every pair (a higher package never has less), Business has exactly two parts, days only grow
   perform pg_temp.e293_ok((select count(*) from public.crm_parts293 where from_plan = 'business' and state = 'ready') = 2, 'Business has two parts of this list');
+  perform pg_temp.e293_no('grant select on public.trust_heads284 to anon', 'the E284 guard still refuses a client right on the heads');
+  perform pg_temp.e293_no('alter table public.trust_receipts284 no force row level security', 'the E284 guard still refuses lifting the row wall');
+  perform pg_temp.e293_no('grant execute on function public.trust_head_store284 to authenticated', 'the E284 guard still refuses a door for a client');
+  perform pg_temp.e293_ok(public.crm_parts_ladder293() is null, 'Business has at most two parts and every bigger package has more than the one below');
   perform pg_temp.e293_ok(not exists (select 1 from public.crm_parts293 z, lateral (select (z.days ->> 'business_pro')::int b, (z.days ->> 'business_premium')::int c, (z.days ->> 'business_max')::int e) y where z.days <> '{}' and not (b <= c and c <= e)), 'the days of a higher package are never fewer');
   perform pg_temp.e293_ok((select count(*) from (select unnest(lines) from public.crm_parts293) z) >= 20 and not exists (select 1 from public.crm_parts293 where words ~* '\mlock'), 'every part names its lines and no part speaks of a lock');
   perform pg_temp.e293_ok(not exists (select 1 from public.package_drift290()), 'the package table and its record agree: ' || coalesce((select string_agg(what, '; ') from public.package_drift290()), ''));
@@ -1370,6 +1909,23 @@ begin
     perform pg_temp.e293_is(public.crm_deal_change293(u, jsonb_build_object('id', d, 'was', 'site_visit', 'now', 'nowhere', 'client_id', 'move293-3')), 'stage_not_in_this_pipeline', 'a stage of nobody (refused)');
     perform pg_temp.e293_is(public.crm_deal_change293(u, jsonb_build_object('id', d, 'was', 'site_visit', 'now', 'gone', 'client_id', 'move293-4')), 'a_reason_is_needed', 'losing a deal without a reason (refused)');
     perform pg_temp.e293_is(public.crm_deal_change293(u2, jsonb_build_object('id', d, 'was', 'site_visit', 'now', 'first_call', 'client_id', 'move293-5')), 'not_found', 'a deal of another company (refused)');
+    -- his 09:14 word: whole minor units with the own currency, USD first, the company's own rates, the rate locked in the line
+    perform pg_temp.e293_ok((select currency = 'PKR' and minor = 90000 and exact from public.crm_deal_money293 where deal_id = d), 'the deal keeps 900 PKR as 90000 paisa');
+    perform pg_temp.e293_ok(public.crm_money293(u, '{}') ->> 'report_currency' = 'USD' and public.crm_report_currency293(o) = 'USD', 'the report currency is USD first');
+    perform public.crm_money293(u, '{"report_currency":"GBP"}');
+    perform pg_temp.e293_ok(public.crm_report_currency293(o) = 'GBP' and (select target = 'GBP' and detail ->> 'before' = 'USD' from public.crm_sales_log291 where org_id = o and kind = 'money.report_currency' order by seq desc limit 1), 'another report currency is chosen and the line names the one before');
+    perform public.crm_money293(u, '{"report_currency":"USD"}'); perform pg_temp.e293_ok((select currency from public.crm_money293 where org_id = o) = 'PKR', 'the report currency never touches the own currency');
+    perform pg_temp.e293_no(format('update public.crm_deals set value = 1.234 where id = %L', d), 'an amount with more digits than its currency has (refused, never rounded)');
+    perform pg_temp.e293_is(public.crm_deal_change293(u, jsonb_build_object('id', d, 'field', 'value', 'was', '900', 'now', '900.555', 'client_id', 'money293-0')), 'amount_does_not_fit_the_currency', 'three digits after the point for rupees (refused, never rounded)');
+    perform pg_temp.e293_ok(public.crm_money_stands293(v) #>> '{no_rate_yet,0,currency}' = 'PKR', 'a currency without a rate is shown apart, never guessed');
+    perform pg_temp.e293_is(public.crm_fx_set293(v, '{"currency":"PKR","per_usd":"280"}'), 'managers_only', 'a seller writing a rate (refused)');
+    perform pg_temp.e293_is(public.crm_fx_set293(u, '{"currency":"USD","per_usd":"2"}'), 'usd_is_always_one', 'a rate for the dollar itself (refused)');
+    perform pg_temp.e293_is(public.crm_fx_set293(u, '{"currency":"PKR","per_usd":"-3"}'), 'amount_not_possible', 'a rate below zero (refused)');
+    perform pg_temp.e293_ok((public.crm_fx_set293(u, '{"currency":"PKR","per_usd":"280"}') ->> 'ok')::boolean and (public.crm_fx_set293(u, '{"currency":"PKR","per_usd":"280"}') ->> 'same')::boolean, 'a rate is written once and the same rate again writes nothing');
+    perform pg_temp.e293_ok(public.crm_convert293(o, 'PKR', 90000, 'USD') = 321 and (public.crm_money_stands293(v) ->> 'no_rate_yet') = '[]', '900 PKR at 280 a dollar is 3.21 USD, now counted');
+    perform pg_temp.e293_no(format('update public.crm_fx293 set per_usd = 1 where org_id = %L', o), 'changing a written rate (refused)');
+    perform pg_temp.e293_ok(public.crm_currency_find293('pakistan', 'AE') ->> 'suggested' = 'AED' and public.crm_currency_find293('pakistan', 'AE') -> 'currencies' @> '[{"code":"PKR"}]'
+                            and public.crm_currency_find293('', null) #>> '{currencies,0,code}' = 'USD', 'search by country or code; the visitor country only suggests; USD first');
     begin
       perform set_config('anexo.e291_install', 'on', true); execute 'alter table public.crm_sales_log291 disable trigger all'; update public.crm_sales_log291 set actor = 'thief@x.test' where org_id = o and seq = (r ->> 'line')::bigint;
       perform pg_temp.e293_ok(public.crm_line_proof293(v, (r ->> 'line')::bigint) ->> 'state' = 'broken', 'one changed word in a line is caught'); raise exception 'back' using errcode = 'P0R94';
@@ -1378,6 +1934,8 @@ begin
     -- moment 2: a deleted deal and a changed value come back, a newer value is never written over
     insert into public.crm_activities (deal_id, actor, kind, body) values (d, se, 'note', 'first talk');
     perform public.crm_deal_change293(v, jsonb_build_object('id', d, 'field', 'value', 'was', '900', 'now', '700', 'client_id', 'move293-6'));
+    perform pg_temp.e293_ok((select detail #>> '{money,currency}' = 'PKR' and detail #>> '{money,minor}' = '70000' and detail #>> '{money,rate,per_usd}' = '280' and detail #>> '{money,report_currency}' = 'USD'
+                              from public.crm_sales_log291 where org_id = o and kind = 'deal.change' order by seq desc limit 1), 'the record line carries the currency, the whole amount and the rate of that moment');
     r := public.crm_bin_list293(v); perform pg_temp.e293_ok((r ->> 'days')::int = 90 and r #>> '{items,0,field}' = 'value' and r #>> '{items,0,was}' = '900.00' or r #>> '{items,0,was}' = '900', 'the changed value stands in the bin: ' || r::text);
     b1 := (r #>> '{items,0,id}')::bigint; update public.crm_deals set value = 650 where id = d; perform pg_temp.e293_is(public.crm_restore293(v, b1), 'changed_again_since', 'writing over a newer value (refused)');
     b2 := (public.crm_bin_list293(v) #>> '{items,0,id}')::bigint; perform pg_temp.e293_ok((public.crm_restore293(v, b2) ->> 'ok')::boolean and (public.crm_restore293(v, b1) ->> 'ok')::boolean, 'both steps are taken back'); perform pg_temp.e293_ok((select value from public.crm_deals where id = d) = 900, 'step by step the first value comes back');
@@ -1444,7 +2002,7 @@ begin
       perform pg_temp.e293_is(public.crm_may_write293(v), 'viewer_only_reads', 'a reader writing (refused)'); perform pg_temp.e293_is(public.crm_quote_write293(v, jsonb_build_object('id', q, 'part', 'title', 'was', 'Offer for you', 'now', 'x', 'client_id', 'edit293-9')), 'viewer_only_reads', 'a reader writing in a quote (refused)');
       perform pg_temp.e293_ok((public.crm_forecast293(v, null) ->> 'ok')::boolean and (public.crm_screen293(v) ->> 'may_write') = 'false', 'a reader still reads');
     end if;
-    perform pg_temp.e293_no('truncate public.crm_money293', 'emptying a table (refused)'); perform set_config('anexo.e293_install', '', true); perform pg_temp.e293_no('update public.crm_parts293 set from_plan = ''business'' where part = ''proof''', 'giving a part to a smaller package without his word (refused)');
+    perform pg_temp.e293_no('truncate public.crm_money293', 'emptying a table (refused)'); perform set_config('anexo.e293_install', '', true); perform pg_temp.e293_no('update public.crm_parts293 set from_plan = ''business'' where part = ''proof''', 'giving a part to a smaller package without his word (refused)'); perform set_config('anexo.e293_install', 'on', true); perform pg_temp.e293_no('update public.crm_parts293 set from_plan = ''business'' where part = ''deal_room''', 'a third part for Business, even during an install (refused)'); perform set_config('anexo.e293_install', '', true);
     raise exception 'E293_ROLLBACK' using errcode = 'P0R93';
   exception when sqlstate 'P0R93' then raise warning 'E293 selftest passed (whole story with refusals, rolled back)'; end;
 end $s$;
@@ -1460,4 +2018,4 @@ do $l$ begin
     perform public.org_ledger_append225('crmwords.install', 'E293', jsonb_build_object('tables', cardinality(public.crm_tables293()), 'doors', cardinality(public.crm_doors293()), 'currencies', (select count(*) from public.crm_currencies293)));
   end if;
 end $l$;
-do $sw$ begin perform set_config('anexo.e293_install', '', false); perform set_config('client_min_messages', 'notice', false); execute 'reset lock_timeout'; end $sw$;
+do $sw$ begin perform set_config('anexo.e293_install', '', false); perform set_config('client_min_messages', 'notice', false); execute 'reset statement_timeout'; execute 'reset lock_timeout'; end $sw$;

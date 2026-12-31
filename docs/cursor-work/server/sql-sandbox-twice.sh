@@ -17,7 +17,7 @@ REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 F="$(ls "$REPO"/docs/cursor-work/sql/"$N"_*.sql 2>/dev/null | head -1)"
 C="$REPO/docs/cursor-work/sql/CHECK_$N.sql"
 [ -f "$F" ] || { echo "FAIL: $N not found"; exit 2; }
-W=/var/tmp/sqlsbx; mkdir -p "$W"; chmod 755 "$W"; cp "$F" "$W/f.sql"; [ -f "$C" ] && cp "$C" "$W/c.sql"; chmod 644 "$W"/*
+W=/var/tmp/sqlsbx; mkdir -p "$W"; chmod 755 "$W"; cp "$F" "$W/f.sql"; [ -f "$C" ] && cp "$C" "$W/c.sql"; cp "$REPO/docs/cursor-work/server/sql-sandbox-load.sql" "$W/l.sql"; chmod 644 "$W"/*
 SHA="$(sha256sum "$F" | cut -d' ' -f1)"
 pg(){ su postgres -c "psql -X -q -v ON_ERROR_STOP=1 -d $1 $2" 2>&1; }
 ok=1
@@ -27,6 +27,7 @@ for T in $TPLS; do
   su postgres -c "dropdb --if-exists $D >/dev/null 2>&1; createdb -T $T $D" || { ok=0; continue; }
   # his server ends a statement that runs too long (29 Dec 2026, E290: "canceling statement due to statement timeout"); the sandbox has the same kind of limit
   su postgres -c "psql -X -q -d $D -c \"alter database $D set statement_timeout='20s'\" -c \"alter database $D set anexo.sql_force='on'\"" >/dev/null
+  pg "$D" "-f $W/l.sql" >/dev/null || { echo "FAIL: $T live-sized data"; ok=0; }   # his 31 Dec 09:22 timeout: a guard whose work grows with the data is only seen on full tables
   for run in 1 2; do
     out="$(pg "$D" "-f $W/f.sql")"; rc=$?
     if [ $rc -ne 0 ] || echo "$out" | grep -q 'ERROR:'; then echo "FAIL: $T server run $run"; echo "$out" | grep -E 'ERROR|at RAISE' | head -3; ok=0; else echo "OK  : $T server run $run"; fi
@@ -34,6 +35,7 @@ for T in $TPLS; do
   E="sbx_${N,,}_${T}_ed"
   su postgres -c "dropdb --if-exists $E >/dev/null 2>&1; createdb -T $T $E"
   su postgres -c "psql -X -q -d $E -c \"alter database $E set statement_timeout='20s'\" -c \"alter database $E set anexo.sql_force='on'\"" >/dev/null
+  pg "$E" "-f $W/l.sql" >/dev/null || { echo "FAIL: $T live-sized data"; ok=0; }   # his 31 Dec 09:22 timeout: a guard whose work grows with the data is only seen on full tables
   out="$(su postgres -c "psql -X -q -v ON_ERROR_STOP=1 -d $E" 2>&1 <<SQL
 begin; select pg_sleep(11);
 \i $W/f.sql
