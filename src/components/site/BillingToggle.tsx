@@ -54,19 +54,19 @@ export function BillingToggle({ value, onChange, yearlyNote = "2 months free", c
  */
 export function CycleToggle({ cycles, value, onChange, words }: { cycles: { cycle: string; pence: number }[]; value: string; onChange: (c: string) => void; words: Record<string, string> }) {
   return (
-    <div role="group" aria-label="How often you pay" className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-[26px] border border-border bg-secondary/40 p-1">
+    <div role="group" aria-label="How often you pay" className="inline-flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-[24px] border border-border bg-secondary/40 p-[3px]">
       {cycles.map((c) => (
         <button
           key={c.cycle}
           type="button"
           aria-pressed={value === c.cycle}
           onClick={() => onChange(c.cycle)}
-          className={`ax-press flex min-h-11 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-colors ${
+          className={`ax-press flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold lg:min-h-8 transition-colors ${
             value === c.cycle ? "border-border bg-card text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           {words[c.cycle] ?? c.cycle}
-          {c.cycle === "yearly" && savedPence(cycles, c.cycle) > 0 && <span className="text-[12px] font-semibold text-primary">Save with yearly</span>}
+          {c.cycle === "yearly" && savedPence(cycles, c.cycle) > 0 && <span className="text-[11px] font-semibold text-primary">Save with yearly</span>}
         </button>
       ))}
     </div>

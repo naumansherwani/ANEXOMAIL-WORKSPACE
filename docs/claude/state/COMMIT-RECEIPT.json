@@ -1,9 +1,7 @@
 {
- "plan": "CRM Settings with hidden money, currency, rates and reasons (CEN-1 to CEN-6), the plan rhythm as a button, closed countries refused before the payment, the Snowflakes switch that obeys, and the gate lock of three levels.",
+ "plan": "The rhythm button of Create your workspace on top of its price card, centred and smaller; the records of CEN-1 to CEN-6 as GREEN.",
  "checklist": [
-  "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md",
-  "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md",
-  "docs/claude/GATE-LOCK-LAW-01JAN.md"
+  "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md"
  ],
  "web_search": {
   "pages": [
@@ -18,14 +16,9 @@
  },
  "technology": [
   {
-   "name": "The central bank's rate read once a day by our own engine",
-   "file": "server/rust/crmset_glue.rs",
-   "code": "crate::sb_rpc(\"crm_rates_due294\""
-  },
-  {
-   "name": "A SHA-256 seal over the committed tree and the gate that approved it",
-   "file": "docs/cursor-work/server/gate-lock.sh",
-   "code": "sha256sum"
+   "name": "The saved amount worked out from the price book's own prices",
+   "file": "src/components/site/BillingToggle.tsx",
+   "code": "export function savedPence("
   }
  ],
  "demo": {
@@ -33,57 +26,20 @@
  },
  "attacks": [
   {
-   "tried": "a seller, a person who only reads, another company and a forged sign-in on every settings door; hidden amounts asked through every older list",
-   "result": "refused, no amount told; 116 run, 0 fail"
+   "tried": "every rhythm of three packages pressed at three widths, then the payment opened with the real engine",
+   "result": "the card, the line and the payment carry the same rhythm; no sideways scroll"
   },
   {
-   "tried": "a visitor of a closed country, in small letters, or with no country at all",
-   "result": "refused before anything is written"
+   "tried": "the whole sign-up attack run again on the real engine",
+   "result": "66 attacks run, 0 fail"
   },
   {
-   "tried": "a commit around the hooks, a copied seal, a refused gate and a push of them",
-   "result": "each one found, nothing pushed"
-  },
-  {
-   "tried": "the Snowflakes switch on New Year, at night and in snowy weather",
-   "result": "off is off in every case"
+   "tried": "who sees money changed on the live site and put back",
+   "result": "kept, then back to everyone"
   }
  ],
  "files": {
-  "docs/cursor-work/server/deal-attack/hack.py": "ba06083cae9e1eea062342f44e5491b1400f9cf2f47a5830c2552235ca8993f1",
-  "docs/cursor-work/server/deal-attack/run.sh": "863fe44794bbfd0ed4d7cd235567f1e1b2c8a22c0e5734c66f6d1b6915678efe",
-  "docs/cursor-work/server/gate-lock.sh": "5a6c29e92dffb8d04411c42181b22e023365880f7465610dba58fb3769cd80fe",
-  "docs/cursor-work/server/pull.sh": "10dc389ef536ad87515f3449518df72e8c8705109a56b4d1687f715e0ca1cc30",
-  "docs/cursor-work/server/rules-gate.py": "bda9071c532c2316cc23d350b9a8d955f6d8b31dc077236a314c9a00464cf41a",
-  "docs/cursor-work/server/rust-engine-install.sh": "a5be40916ab2b5def42ee4d3a79a8fe6fe2f9454db06e65a26a85576e6c84f6e",
-  "docs/cursor-work/server/signup-attack/hack.py": "8dc4a2554629e182570b94e504a3b12bd5fafb53c42c384721173beb6a30e372",
-  "docs/cursor-work/server/tech-first.sh": "f0455437ed03ee28b92ccc78ac3a54c14a43a1aa23ff13072c66552532497492",
-  "server/rust/crmset_core.rs": "2558784bfbaff618518df650953ee8584356079db7a4b0f985195992bed2a3d7",
-  "server/rust/crmset_glue.rs": "e3fdbab1a4c6af99184d859d32712d3ba4039d7f60320bad416e1b258c42680c",
-  "server/rust/crmx_core.rs": "f87df08595612336964790ce6167c9c7a2829c19d907df0e720a5becdc3088e6",
-  "server/rust/crmx_glue.rs": "eecb7fa2333edee54923172ed758698b48c20e1c023d3fd0ec5cb81864eed45e",
-  "server/rust/salesx_glue.rs": "c1801e6067cd07374b7dc4c5b58d0e0549c1b2e5c1ce4fced8370f9ba727936f",
-  "server/rust/startx_core.rs": "641017fb3bd51344b441936d4e89413c7c6b1ea78684f3f80d730873f5bd83b8",
-  "server/rust/startx_glue.rs": "c33fc5b08b333cf451eaa7059f9981517d8e60a47243c8708d1c605d0ff4c62c",
-  "server/rust/toolx_glue.rs": "824466e0496291197b9933fdaa49c0431049cbe0d5237a801fe4a39d0ab9f859",
-  "server/rust/workx_glue.rs": "69aff0095454d9bd14cf3de5c4511024114e08abf1eabc41f92737798932de7d",
-  "src/components/app/crm/CrmStage.tsx": "89f29f3211785829f0590b8eb96638e3b52fdcd1b708136737afd0a4ce113039",
-  "src/components/app/crm/LostReason.tsx": "cd17b15cebdd7bb451a2c6cded0fbf9d5706fc7bee7ce4f52251d72273ff8683",
-  "src/components/app/crm/PipelineBoard.tsx": "a7925e28305bc4454e7896a3e11cbacd42a7ddad8b402dd2d78f0fcf6a50763b",
-  "src/components/site/BillingToggle.tsx": "d67673dbb8f34e9ceccd744e9d1ebec66685c29a253b3b9a480d58798f6f9901",
-  "src/components/site/sky/SkyClock.tsx": "4ebd426b5b6c3c2e3f9801d51281e3714c59453403ef7839eb265d6174811ca9",
-  "src/components/site/sky/view-choice.ts": "13760ad5f2b07abee3a3ff854379807daac50707d9be0e9eae894819a2ab7603",
-  "src/components/site/world/world-engine.ts": "48135e815516e40e1acdb9c529a3d6201c6144094d85834a88f7bd7d62a8b4aa",
-  "src/lib/crm-settings.test.ts": "b09b1568189ff4eb5745dffcbf464832200c5347a2afb85272a349de931abf35",
-  "src/lib/crm-settings.ts": "3626b6f11f0ecedaf49f8111f62ef4e7c85cf26f88e7ae9f063624eb03d1e407",
-  "src/lib/crm-setup.ts": "9374d8a565331cc798dd029f0dbc911615a7770214994d90f65ea6f1c0ff52e5",
-  "src/lib/crm.ts": "2458e162a2a11cf6b9671559454cdaa3f940571f5b8adb2a88e71f90f2d934a1",
-  "src/lib/landing-world.test.ts": "70ba9626003b9946212de9f9093a2bb09cf9c390f456612369572b998ceb5b8b",
-  "src/lib/max-page-frame.ts": "a9bb2dda777bdca9da96b4f9955e75544e74a1042a3b92d6b6679374652b4c5d",
-  "src/lib/signup-flow.test.ts": "362b889cd3750ed53c5e287d317fc09bf0e669c0e68d5a51b05c99c8b2c4a857",
-  "src/lib/tier-isolation.test.ts": "adaa79c5ba09d65d8579186917294f7cbe29fc63ee13ddb414bf43e7024c6ad0",
-  "src/routes/app.crm.pipeline.tsx": "5e1a4282ab3ba1d2f4da866ae12b677c67eed2cf494df8c72cf3b7af8e1536c1",
-  "src/routes/app.crm.settings.tsx": "9d5b0b98a33b00ca366380cdc87b50e0bb8f71e4962477b710fdc7f9414764e7",
-  "src/routes/create-workspace.tsx": "462eb97b752637a5190d31d70f3099ae59738408259186c2411f571d722d278f"
+  "src/components/site/BillingToggle.tsx": "5db1c3d86db5ed704d45cc82665ca69ae573bc764e9b00c0296d588decfe0424",
+  "src/routes/create-workspace.tsx": "586a64a55dd005e2e8bfcf48335ec2ad618fd9eddbd4147a7728159990dd2f03"
  }
 }

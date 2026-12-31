@@ -157,17 +157,6 @@ function CreateWorkspacePage() {
                 <h1 className="text-3xl text-foreground md:text-4xl">Create your workspace</h1>
                 <p className="mt-3 text-base leading-relaxed text-muted-foreground">Tell us who the workspace is for. The payment comes next, then your account.</p>
               </div>
-              {chosen && price && chosen.cycles.length > 1 && (
-                <div className="space-y-2">
-                  <CycleToggle cycles={chosen.cycles} value={price.cycle} onChange={setCycle} words={{ monthly: "Monthly", yearly: "Yearly", quarterly: "3 months", six_monthly: "6 months" }} />
-                  <p className="text-[13px] text-muted-foreground" aria-live="polite">
-                    <span className="font-semibold text-foreground">
-                      {chosen.label}, {pounds(price.pence)} {CYCLE_WORDS[price.cycle]?.per}.
-                    </span>
-                    {savedPence(chosen.cycles, price.cycle) > 0 && ` You save ${pounds(savedPence(chosen.cycles, price.cycle))} against paying month by month.`}
-                  </p>
-                </div>
-              )}
               <div className="space-y-1.5">
                 <Label htmlFor="cw-company" className="text-[13px] font-semibold">Company name</Label>
                 <Input id="cw-company" className="h-11" required minLength={2} maxLength={80} autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} />
@@ -222,9 +211,21 @@ function CreateWorkspacePage() {
                 </p>
               ) : chosen && price && card ? (
                 <>
+                  {/* his 1 Jan 2027 02:36 word: the button stands on top of the card whose price it changes */}
+                  {chosen.cycles.length > 1 && (
+                    <div className="mb-3 flex justify-center">
+                      <CycleToggle cycles={chosen.cycles} value={price.cycle} onChange={setCycle} words={{ monthly: "Monthly", yearly: "Yearly", quarterly: "3 months", six_monthly: "6 months" }} />
+                    </div>
+                  )}
                   <PriceCard mini plan={chosen.plan} name={card.name} tagline={card.tagline} price={{ big: pounds(price.pence), suffix: CYCLE_WORDS[price.cycle]?.per ?? "" }} note={CYCLE_WORDS[price.cycle]?.name ?? ""}>
                     {null}
                   </PriceCard>
+                  <p className="mt-3 text-[13px] text-muted-foreground" aria-live="polite">
+                    <span className="font-semibold text-foreground">
+                      {chosen.label}, {pounds(price.pence)} {CYCLE_WORDS[price.cycle]?.per}.
+                    </span>
+                    {savedPence(chosen.cycles, price.cycle) > 0 && ` You save ${pounds(savedPence(chosen.cycles, price.cycle))} against paying month by month.`}
+                  </p>
                   <Link to="/plans" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline-offset-4 hover:underline">
                     Choose another plan
                   </Link>
