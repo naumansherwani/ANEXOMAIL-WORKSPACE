@@ -1,16 +1,21 @@
 {
- "plan": "Review and attack of SQL E294 by his 00:20 word: read every line again, cure what is found inside the same file, test it three ways, then go on with E295.",
+ "plan": "SQL E295 as one whole file: from the price card over Create your workspace and the checkout to the sign-up and the welcome mail, joined to the older billing files, with the cure of the visitor payment.",
  "checklist": [
   "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md"
  ],
  "web_search": {
-  "none_because": "the pages for this file were read on 31 Dec 2026 and stand in the checklist and in the head of the SQL file"
+  "none_because": "the pages for this flow were read on 31 Dec 2026 and stand in the checklist; this step only joins the older billing files of the database"
  },
  "technology": [
   {
-   "name": "Repeating meetings in the facts of a deal",
-   "file": "docs/cursor-work/sql/E294_crm_screen_facts.sql",
-   "code": "function public.crm_repeat_near294"
+   "name": "Chained record of the sign-up steps",
+   "file": "docs/cursor-work/sql/E295_signup_flow.sql",
+   "code": "function public.signup_events_verify295"
+  },
+  {
+   "name": "A paid checkout joins one account",
+   "file": "docs/cursor-work/sql/E295_signup_flow.sql",
+   "code": "function public.signup_join_core295"
   }
  ],
  "demo": {
@@ -18,19 +23,20 @@
  },
  "attacks": [
   {
-   "tried": "a hidden line break and a reserved word as a reason, letters in the place of days",
-   "result": "refused, nothing saved"
+   "tried": "a stranger's account takes a paid checkout, with the new key and with the older key",
+   "result": "refused both times, he gets no plan"
   },
   {
-   "tried": "a seller reads the story of a deal whose amount was changed while money is hidden",
-   "result": "the amount is not there, the owner sees it"
+   "tried": "a penny less, a cheaper checkout for a bigger plan, a bigger plan after the payment",
+   "result": "refused, no plan is switched on"
   },
   {
-   "tried": "a rate day older than the last one written past its door",
-   "result": "the wall refuses it"
+   "tried": "walls, guard, deny rule and a door taken away on a copy and a door opened to everybody",
+   "result": "the drift list named each one and a second run repaired all"
   }
  ],
  "files": {
-  "docs/cursor-work/sql/E294_crm_screen_facts.sql": "118b80e845c6f75bd6946a627ae93a88ccc38eb49713eb13d1786223e232e68c"
+  "docs/cursor-work/sql/CHECK_E295.sql": "ebc98c5cf9189a3e98a2213a36cb415eeaeeb1ac79156a566b70df2e3fb1eff6",
+  "docs/cursor-work/sql/E295_signup_flow.sql": "1353c7a90e7085c8777bdc0fccec954803e49f0a6524c0e0010f2c2e323e2bf4"
  }
 }

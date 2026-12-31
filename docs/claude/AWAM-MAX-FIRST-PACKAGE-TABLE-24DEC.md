@@ -172,3 +172,5 @@ Training sessions and quarterly review (Business Max): deleted by his 30 Dec 202
 1 Jan 2027 00:1x PKT: SQL E294 (CRM screen facts) written and tested, not installed. The parts by package do not change: Business 2, Business Pro 8, Business Premium 12, Business Max 13.
 
 1 Jan 2027 00:4x PKT: SQL E294 read again and cured; the parts by package do not change.
+
+1 Jan 2027 00:5x PKT: SQL E295 (card to sign-up) written and tested, not installed. Every package can be chosen; prices come from the price book, no package changes.

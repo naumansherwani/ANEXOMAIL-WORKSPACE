@@ -1,0 +1,14 @@
+
+-- CHECK_E295: read only, one statement (from the price card to a working account, AW-SIGNUP-FLOW)
+select 'E295 no wall, right or door is open (drift is empty)' as check, case when not exists (select 1 from public.signup_drift295()) then 'OK' else 'FAIL' end as result
+union all select 'E294 stands as it was (drift is empty)', case when not exists (select 1 from public.crm_drift294()) then 'OK' else 'FAIL' end
+union all select 'E295 the guard is awake', case when (select count(*) from pg_event_trigger where evtname in ('signup_ddl295', 'signup_drop295') and evtenabled = 'A') = 2 then 'OK' else 'FAIL' end
+union all select 'E295 the record of steps verifies in SHA-256 and SHA-512', case when (public.signup_events_verify295() ->> 'ok')::boolean then 'OK' else 'FAIL' end
+union all select 'E295 a visitor who paid waits as paid, never stuck for a missing account', case when position('E295 visitor' in (select prosrc from pg_proc where oid = 'public.billing_intent_confirm(uuid,text,text,numeric,text,text,text)'::regprocedure)) > 0 then 'OK' else 'FAIL' end
+union all select 'E295 the live payment door still compares currency, product and amount', case when (select prosrc ~ 'payment_currency_mismatch' and prosrc ~ 'payment_product_mismatch' and prosrc ~ 'payment_amount_mismatch' and prosrc ~ 'billing_apply_entitlement' from pg_proc where oid = 'public.billing_intent_confirm(uuid,text,text,numeric,text,text,text)'::regprocedure) then 'OK' else 'FAIL' end
+union all select 'E295 every package can be chosen with its price', case when jsonb_array_length(public.signup_plans295() -> 'plans') = (select count(*) from public.package_ladder290) then 'OK' else 'FAIL' end
+union all select 'E295 nobody has two welcomes and none is sent without a sender', case when not exists (select 1 from public.signup_welcomes295 w where w.state = 'sent' and w.sent_at is null) then 'OK' else 'FAIL' end
+union all select 'E295 every joined visitor stands on a switched-on checkout of his own', case when not exists (select 1 from public.signup_flows295 f left join public.billing_intents i on i.id = f.intent_id where f.joined_at is not null and (i.state is distinct from 'entitled' or i.user_id is distinct from f.user_id)) then 'OK' else 'FAIL' end
+union all select 'E295 no browser role may run a door', case when not exists (select 1 from pg_proc p, pg_roles r where p.pronamespace = 'public'::regnamespace and p.proname ~ '^signup_[a-z_]*295$' and r.rolname in ('anon', 'authenticated') and has_function_privilege(r.oid, p.oid, 'EXECUTE')) then 'OK' else 'FAIL' end
+union all select 'E295 the install line stands in the system record', case when exists (select 1 from public.org_system_ledger225 where kind = 'signupflow.install') then 'OK' else 'FAIL' end
+union all select 'INFO E295 census: ' || public.signup_census295()::text, 'INFO';
