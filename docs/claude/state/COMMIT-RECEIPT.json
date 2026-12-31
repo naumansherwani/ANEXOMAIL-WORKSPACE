@@ -1,21 +1,21 @@
 {
- "plan": "The live monitor and the status page show speed only, the public answer names nothing of the machine, and the billing policy has one name.",
+ "plan": "The live monitor asks again by itself every ten seconds and shows the list of what works for the visitor under the unchanged speed meter, without hashes or storage.",
  "checklist": [
   "docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md"
  ],
  "web_search": {
-  "none_because": "no page was needed: his words take text away, and the limits of the page dial were read earlier tonight"
+  "none_because": "no page was needed: his words choose the names and the refresh, and the road is the one the workspace already opens"
  },
  "technology": [
   {
-   "name": "Speed only answer",
-   "file": "server/rust/b5_glue.rs",
-   "code": "\"speed\": { \"p50_ms\": p50, \"p95_ms\": p95, \"window_s\": 3600 }"
+   "name": "WebTransport really tried and timed",
+   "file": "src/lib/live-speed.ts",
+   "code": "new Road(`${url}/wt/rpc`)"
   },
   {
-   "name": "Refused false answer",
-   "file": "src/lib/live-speed.ts",
-   "code": "if (!line.check(line.text))"
+   "name": "No waiting for ever",
+   "file": "src/components/site/LiveSpeed.tsx",
+   "code": "Promise.race([measure()"
   }
  ],
  "demo": {
@@ -23,33 +23,24 @@
  },
  "attacks": [
   {
-   "tried": "reading the public answer for the load, the memory or the parts of the machine",
-   "result": "none of them is in it any more, a test refuses them"
+   "tried": "a network that never answers the WebTransport call",
+   "result": "after five seconds the row says the second road is in use, no invented time"
   },
   {
-   "tried": "a technology word put back on the monitor or the status page",
+   "tried": "an answer that never comes",
+   "result": "given up after eight seconds and asked again, before it stopped for ever"
+  },
+  {
+   "tried": "a hash or storage put back on the monitor",
    "result": "the test fails and the gate refuses"
-  },
-  {
-   "tried": "the mail server switched off",
-   "result": "no answer, never an old number"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "f945f966baa576238d657e22a177dfc53a884b05a7f90c2e0e277bea165e8e40",
-  "server/rust/b5_core.rs": "ea587a6d73417480d23715edce2edf6a9a22151610bbc788101a398340cc08db",
-  "server/rust/b5_glue.rs": "355483ba1b76693c4206c7e61cf545fc4a7c68ca0fb13c2859fe7fdbd6056e96",
-  "src/components/app/billing/ManageBilling.tsx": "096934f2dc520ccfa4ad8bae3c4309a7de8fcb3896d8b34352e7adb549c9e9d1",
-  "src/components/site/LiveSpeed.tsx": "db4e8ca0a5e1d97caf1f04dab67af8de374e9533e5468c2c411ccb31ab426505",
-  "src/components/site/PolicyGuidanceLink.tsx": "ae641432790d1f127c72fd57d4b3961376b718a05de6b9c672dd9a59ceca4c0d",
-  "src/components/site/SiteFooter.tsx": "7907188acbdc7c42619f36b883c0c29a93340ef8665a0a6a481ad4e479138192",
-  "src/components/site/world/world.css": "1779c760fa97cace8b3c50f7f06059e960319eaca4ce1806c137b10b1f4e01ce",
-  "src/lib/billing-rhythm.test.ts": "bb353379fc99533300e4a8e6836832ad5e76845195d9de7a418e2382e7063738",
-  "src/lib/live-speed.test.ts": "59ec85870748bcf686f5cc89aa0a4d8beb470dc4c67d46bc49b0339b2be857fb",
-  "src/lib/live-speed.ts": "642b341757ce2d15d64f3584e155babbe56631c4daf285ec21f4cdc197427e43",
-  "src/routes/billing-policy.tsx": "8d525cc71b43107e0869c23f6761c0d866aa913c88545d73e3cbc3143393cdde",
-  "src/routes/index.tsx": "dad0705de9489b60f7772f3eb75f9355bc58b90bec27a4c406112fadb54a2d71",
-  "src/routes/status.tsx": "c8c795d7b1e234eca3aab3c76920e0038af24bf41f2a7ec1d0438f195b9eb983",
-  "src/routes/trial-ended.tsx": "40e3196be0195b0df4e0afe683557640cad7126ca5f06a1f0480922e2c85c139"
+  "docs/cursor-work/server/rules-gate.py": "2a55a718d59a5f5bb3523fc3d86cd1045ad6bddc8b71d4c44bb0e54662b52932",
+  "src/components/site/LiveSpeed.tsx": "cbae8fce1bad7d474c50b8fa3005d47ae18e9bf0206c3b0e59dc2baf623cc20d",
+  "src/components/site/world/world.css": "1b65c5acecf0c7150d3f95cc78d569f8794275b41c16d30c903a9a53c3bfc512",
+  "src/lib/live-speed.test.ts": "3a609ead12f595333d69fa23594f0ca944f7c1663951ce86c6faf358ce2c31e7",
+  "src/lib/live-speed.ts": "d889810aeb56bd180bbe4997de98232769c084cd1b20a173041fbadbd5568ab8",
+  "src/routes/index.tsx": "213c87aa418347fdedf8a7ead507b3e241704f2c85eb331d876fe1d6f8955d7b"
  }
 }

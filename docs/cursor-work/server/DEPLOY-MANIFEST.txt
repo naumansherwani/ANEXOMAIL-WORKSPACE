@@ -22,7 +22,7 @@ src/components/app/compose/ComposeStudio.tsx 086815d43330c83b
 src/components/site/AnexoMailField.tsx 138ddcd2225732b2
 src/components/site/SiteNav.tsx 4bdf670510c5381e
 src/components/site/PlanFeatureList.tsx 4bea6eb7dc128661
-src/routes/index.tsx dad0705de9489b60
+src/routes/index.tsx 213c87aa418347fd
 src/routes/plans.tsx cd082b73fbec09e5
 src/routes/app.people.tsx 3a816c33fcbe816d
 src/routes/app.work.tsx ca60d54e25ba35a4
@@ -125,7 +125,7 @@ docs/cursor-work/server/manifest-verify.py f6fa4b721cbac19a
 src/components/app/HScroll.tsx e34a9413af2e25dd
 docs/cursor-work/BASIC-AUDIT-DONE.md 7259bb42cd3a136a
 docs/cursor-work/PROMISES.md 5684f6a751539c8b
-docs/cursor-work/founder/founder-commands.md 7d28ca680cb8a700
+docs/cursor-work/founder/founder-commands.md 4fc8c97f589c1619
 docs/anexomail-blueprint.md 97689fb3af84ce36
 docs/cursor-work/sql/E41_family_real_buyer.sql 873a7d13e52dc033
 docs/cursor-work/sql/E42_device_hash_hmac.sql 892a20721ba0de61
@@ -152,7 +152,7 @@ server/lib/integrity-gate.ts 75eb8055b4ecea7a
 server/lib/integrity-gate.test.ts 8f81747a891799a5
 server/index.ts 43c436c60b6176d8
 docs/cursor-work/HASHING.md 7e3f58397354e64d
-docs/cursor-work/DONE-DO-NOT-REPEAT.md d538c149adbd7918
+docs/cursor-work/DONE-DO-NOT-REPEAT.md eb0eefb707bc6065
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.py c660dca5d11b2ee2
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.service b29bc51a08f2447c
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.timer 9afdcdbbb8f78ff9
@@ -244,7 +244,7 @@ src/routes/app.tsx 487637bcb17dff13
 docs/cursor-work/server/login-probe.sh a320f864fb1fa0cd
 server/rust/main.rs 60374b4258f93268
 docs/cursor-work/server/rust-auth-harden.sh 85ba95f7e15967be
-docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md 499ae233eea67614
+docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md a58f06a2ae33b157
 docs/cursor-work/server/jwt-life-probe.sh 5d7822d754849e83
 src/lib/time-grid.ts 67225ce68bd76f30
 src/lib/time-grid.test.ts 27f58c1aac704716
@@ -912,7 +912,7 @@ docs/claude/founder/FOUNDER-CRYPTO-FINAL-28OCT.md 5e01d40d67b68003
 docs/cursor-work/sql/CHECK_E103.sql 9bd95a45d1ed000c
 docs/cursor-work/sql/E103_founder_actions_english.sql 935321111246e369
 src/components/site/FounderBar.tsx 106c2790be9d0958
-docs/claude/founder/PULL-COMMANDS.md 67c7ec3a706f9c54
+docs/claude/founder/PULL-COMMANDS.md 1ee53276b054b1d1
 src/routes/founderlogin.tsx 2146604b56bdedaf
 docs/claude/FOUNDER-FEATURE-MAP-28OCT.md 62746301d78c6cd5
 docs/claude/FOUNDER-ADVANCED-FEATURES-28OCT.md ec4d51424905581d
@@ -944,8 +944,8 @@ founder-web/src/fonts/Inter-Bold.woff2 7a2cfbc25078d618
 founder-web/src/fonts/Inter-Medium.woff2 c8f84bf00cbd6136
 founder-web/src/fonts/Inter-Regular.woff2 21d73733fb1fbfe6
 founder-web/src/fonts/Inter-SemiBold.woff2 43443e801ec3cb75
-docs/cursor-work/server/rules-gate.py f945f966baa57623
-CLAUDE.md 727f810f4a722cb7
+docs/cursor-work/server/rules-gate.py 2a55a718d59a5f5b
+CLAUDE.md 9832e74311ac9f23
 docs/claude/FOUNDER-KILLER-FEATURES-28OCT.md 9273a2bfb9183f48
 founder-web/src/cinema.css 56c47acbc5388ad4
 docs/claude/FOUNDER-BRIDGE-VS-DASHBOARD-28OCT.md 9dbae25b3c61c93d
@@ -1027,7 +1027,7 @@ server/founder/src/ledger.rs 7b089b4c149de768
 server/rust/merkle_core.rs 10a8a9caa5aa4b73
 anexochat/docs/anexochat-blueprint-original.md ba6c31517ce290e1
 docs/claude/TECH-CHART-01NOV.md 2aa5e895be35f234
-docs/claude/DONE-DO-NOT-REPEAT.md 596342ed7efefbce
+docs/claude/DONE-DO-NOT-REPEAT.md 9670f8a2623948c7
 docs/cursor-work/sql/CHECK_E113.sql ac2a10b397d6d386
 docs/cursor-work/sql/E113_founder_settings_timemachine.sql f685f2dd91178faf
 docs/claude/FOUNDER-SETTINGS-CENTER-DECISION-01NOV.md 85e4f353d235720f
@@ -1254,8 +1254,8 @@ docs/cursor-work/sql/E162_founder_dbsc_hybrid_pq.sql 33cb2dc2244947e1
 docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
-docs/claude/tech-contracts/CURRENT.md 91a4025599daf076
-docs/claude/RESUME-POINT.md 4a825ac5182ba3e4
+docs/claude/tech-contracts/CURRENT.md 0de276c1ac4855da
+docs/claude/RESUME-POINT.md 6bd106b1376ae336
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
 docs/claude/TECH-LAW-GATE.json 8dc88cb62ca40351
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
@@ -1453,7 +1453,7 @@ admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 docs/claude/anexomail-command-center/admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
-docs/claude/WORKING-NOW.md 3c581d346a6832fd
+docs/claude/WORKING-NOW.md 3a2b8b0337da6076
 docs/cursor-work/server/livewire-facts.sh 1e8541da952126ef
 docs/cursor-work/server/livewire-1-prepare.sh 649d2c71818e1f37
 docs/cursor-work/server/livewire-2-register.sh fc6e617793aa653c
@@ -1786,7 +1786,7 @@ src/lib/org-export.test.ts 2def019d057fffe5
 src/lib/attach-download.test.ts 66dcb04a6a3baaa4
 src/lib/attach-download.ts 905d28d8003bd445
 docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md e39264302f0b83c9
-docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md 4daf360b37846e3f
+docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md 1324ad573339ebe5
 docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md 3a322161384ddaa0
 docs/claude/archive/00-FOUNDER-TECH-RULE.md 5cf67ef47762e3ad
 docs/claude/archive/CLAUDE-ARCHIVE-UNTIL-23DEC-2026.md 06c98dcbd267a827
@@ -1986,7 +1986,7 @@ src/components/site/world/road-sprites.ts b707164da2c1a5a7
 src/components/site/world/scenes.ts 176fdd07690a4807
 src/components/site/world/world-engine.ts 12dde9bdc1e1c599
 src/components/site/world/world-pictures.ts 0b469361e64f80b1
-src/components/site/world/world.css 1779c760fa97cace
+src/components/site/world/world.css 1b65c5acecf0c715
 src/lib/landing-world.test.ts edb7e5e23c8c84dc
 src/lib/plan-moat.ts 071051a2297aaba5
 src/lib/signed-line.ts 1a05345faa96512d
@@ -2020,12 +2020,12 @@ src/lib/price-card-features.test.ts d91a93ac61f13a4f
 src/lib/price-sixty.test.ts 848426fc855657db
 src/components/site/world/new-year-earth.ts 469687b101601eb0
 src/components/site/BackLink.tsx baeb6ed52d8201fc
-src/components/site/LiveSpeed.tsx db4e8ca0a5e1d97c
+src/components/site/LiveSpeed.tsx cbae8fce1bad7d47
 src/components/site/WhatIs.tsx fa98017d8372e1a3
 src/lib/explore-story.test.ts 7d18b1d8d72a8b69
 src/lib/explore-story.ts bcd3a6d981024e99
-src/lib/live-speed.test.ts 59ec85870748bcf6
-src/lib/live-speed.ts 642b341757ce2d15
+src/lib/live-speed.test.ts 3a609ead12f59533
+src/lib/live-speed.ts d889810aeb56bd18
 src/lib/missing-file.test.ts acfbfc5b7730802d
 src/lib/missing-file.ts e342568e52ceb734
 src/lib/what-is.test.ts 0524f1a19b4baea7

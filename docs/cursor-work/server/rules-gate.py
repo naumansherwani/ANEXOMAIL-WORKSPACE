@@ -1878,7 +1878,7 @@ _pp = open("docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md", encoding="utf-8").re
 if hashlib.sha256(_pp[_pp.find("## His words"):_pp.find("## End of his words")].encode()).hexdigest() != "bbf0a19ae139252dc2864e0a9d0bf00de5d52e68dd4ead183061d72271587b79":
     fail("PUBLIC PAGES PURPOSE", "his 21:39 to 23:09 words changed or are gone")
 _ppl = {m[0]: m for m in re.findall(r"^\| ((?:PP|LM|BP)-\d+) \| (.*?) \| (\S+) \| `(.*)` \|$", _pp, re.M)}
-for _k in [f"PP-{_i}" for _i in range(1, 11)] + [f"LM-{_i}" for _i in range(1, 12)] + ["BP-1", "BP-2"]:
+for _k in [f"PP-{_i}" for _i in range(1, 11)] + [f"LM-{_i}" for _i in range(1, 15)] + ["BP-1", "BP-2"]:
     if _k not in _ppl:
         fail("PUBLIC PAGES PURPOSE", f"the line {_k} is gone from docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md")
     elif not os.path.exists(_ppl[_k][2]) or _ppl[_k][3] not in open(_ppl[_k][2], encoding="utf-8").read():

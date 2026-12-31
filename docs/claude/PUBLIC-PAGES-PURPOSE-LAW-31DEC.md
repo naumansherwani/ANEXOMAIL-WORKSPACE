@@ -36,17 +36,27 @@ Road: WebTransport primary, HTTP/3 fallback. The gate check PUBLIC PAGES PURPOSE
 | PP-10 | The page never throws a visitor to its top because the engine did not answer | src/routes/__root.tsx | `if (!isMissingFile(` |
 | LM-1 | Live Web App Performance Monitor by name on the front page | src/routes/index.tsx | `<Eyebrow>Live Web App Performance Monitor</Eyebrow>` |
 | LM-2 | Speed dials with a needle: your speed, the workspace, this page (the dial of the server power left by his 23:07 word) | src/components/site/LiveSpeed.tsx | `name="Your speed right now"` |
-| LM-3 | Again every minute, with date, month, year and time under it | src/components/site/LiveSpeed.tsx | `Last checked ${m.at.toLocaleString` |
+| LM-3 | Again by itself every ten seconds while it is looked at, and at once when the person comes back to the tab (his 23:21 word); date and time stand under it | src/components/site/LiveSpeed.tsx | `Last checked ${m.at.toLocaleString` |
 | LM-4 | No mock data: no answer or a false answer gives no number | src/lib/live-speed.ts | `throw new Error("answer_not_genuine")` |
-| LM-5 | No word of the technology on the monitor or the status page (his 23:07 and 23:09 words, in place of the technology chain of 22:25) | src/lib/live-speed.test.ts | `never name the technology behind it` |
+| LM-5 | The list of what works for the visitor stands under the speed meter again, without any hash or storage (his 23:27 word); the status page names none | src/lib/live-speed.test.ts | `never name the technology behind it` |
 | LM-6 | No hashes on the screen; the browser still refuses an answer that is not genuine | src/lib/live-speed.ts | `if (!line.check(line.text))` |
 | LM-7 | Guardrail 1: the public answer carries speed and state only, nothing of the machine | server/rust/b5_glue.rs | `"speed": { "p50_ms": p50, "p95_ms": p95, "window_s": 3600 }` |
 | LM-8 | Guardrail 2: read-only, one round in half a minute for all visitors together | server/rust/b5_glue.rs | `at.elapsed() < Duration::from_secs(30)` |
 | LM-9 | Guardrail 3: local time, UTC time and the window are written; an old reading is called stale | src/lib/live-speed.ts | `export const isStale` |
 | LM-10 | The status page asks the real mail server and the real virus checker; the workspace answers with a real question behind it | server/rust/b5_glue.rs | `rows("organisations?select=id&limit=1")` |
 | LM-11 | p50 needs 5 readings and p95 needs 20, else no share is shown | server/rust/b5_core.rs | `let need = if share > 50 { 20 } else { 5 };` |
+| LM-12 | The browser's own check with its real time | src/components/site/LiveSpeed.tsx | `["Built into your browser", ` |
+| LM-13 | The live connection is really opened and timed, never claimed; a network that keeps it shut is told so | src/lib/live-speed.ts | `export async function openLiveLine` |
+| LM-14 | The virus check is asked for real before it is called on guard | src/components/site/LiveSpeed.tsx | `["Virus check", "ClamAV looks at every attachment first"` |
 | BP-1 | One name, Billing & Seats Policy, with all its information in one footer section | src/components/site/SiteFooter.tsx | `title: "Billing & Seats Policy",` |
 | BP-2 | The same name on every price card, its line and place unchanged | src/components/site/PolicyGuidanceLink.tsx | `Billing &amp; Seats Policy` |
+
+## His words of 23:19 to 23:27
+
+- 23:19: "YEH DEKHO BROWSER MAIN WEBTRANSPROT KA ZIKAR NAHI HAI?" with the rows: your browser's own check, core engine (Rust, Axum, Tokio), WebTransport, mail and attachments, virus check (ClamAV).
+- 23:21: "NAAM DO SIRF IN KA AUR YEHAUTO REFRESH KAAM NAHI KERTA HAI YEH AUTO REFRESH KERO"
+- 23:23: "STORGE HATAO IS LIVE MAIN SE AUR JO PEHLE WALA THA USE MAIN SIRF SHA KE SCRETS HATANE KO BOLA THA."
+- 23:27: "PEHLE WALA SAHI THA TUNE USE MAIN SHA DALA HUWA THA JIS KI CODES THAY WOH DANGEROUS HAI, ABHI WALA BHI SAHI JO SPEED METER HAI USE MAIN KUCH ADD NAHI KERO."
 
 ## Pages looked at (built site, 1440 and 390; the live look comes after the install)
 

@@ -3,6 +3,7 @@
  * Nothing here is remembered from another visitor and nothing is typed by hand: without an answer there is no number.
  */
 import { askSignedLine, type SignedLine } from "./signed-line";
+import { wtBaseUrl } from "./wt-url";
 
 export type Part = { name: string; ms: number | null; state: string };
 /** half of the answers of the last hour were faster than p50, 95 of 100 faster than p95; null while there are too few */
@@ -85,6 +86,28 @@ export async function measure(ask: () => Promise<SignedLine> = askSignedLine, cl
   }
   const total = one.reduce((x, y) => x + y, 0);
   return { roadMs, checkMs: middle(one), checksPerSecond: total > 0 ? Math.floor((one.length * 1000) / total) : 0, parts: partsOf(line.body), hour: sharesOf(line.body), serverAt: serverTime(line.body), at: new Date() };
+}
+
+/** The first road of the workspace (WebTransport), really opened and closed again: how long it took, or null when this browser or network does not open it. */
+export async function openLiveLine(url = wtBaseUrl(), Road = (globalThis as { WebTransport?: typeof WebTransport }).WebTransport, clock: () => number = () => performance.now(), waitMs = 5000): Promise<number | null> {
+  if (!url || !Road) return null;
+  const a = clock();
+  let road: WebTransport | undefined, late: ReturnType<typeof setTimeout> | undefined;
+  try {
+    road = new Road(`${url}/wt/rpc`);
+    road.closed.catch(() => {});
+    await Promise.race([road.ready, new Promise((_, no) => (late = setTimeout(() => no(new Error("late")), waitMs)))]);
+    return clock() - a;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(late);
+    try {
+      road?.close();
+    } catch {
+      // it never opened
+    }
+  }
 }
 
 /** When the first words of this visit stood on the screen; null when the browser does not say. */

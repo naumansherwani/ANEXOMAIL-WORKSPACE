@@ -279,7 +279,7 @@ function Index() {
             <h2 className="mt-6 text-3xl md:text-[2.75rem]">Speed is measured here, not marketed.</h2>
             <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
               How fast is Anexomail for you, right now? Your own browser measures it at this moment, and again every
-              minute. Nobody typed these numbers.
+              ten seconds. Nobody typed these numbers.
             </p>
           </Reveal>
           <LiveSpeed />

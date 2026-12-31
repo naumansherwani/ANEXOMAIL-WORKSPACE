@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "bun:test";
 
-import { feels, isStale, measure, middle, needle, partsOf, plainMs, serverTime, sharesOf } from "./live-speed";
+import { feels, isStale, measure, openLiveLine, middle, needle, partsOf, plainMs, serverTime, sharesOf } from "./live-speed";
 
 const body = JSON.stringify({ result: { data: { components: [{ name: "Workspace", state: "operational", ms: 4 }, { name: "Mail delivery", state: "down", ms: null }, { no: 1 }] } } });
 
@@ -33,13 +33,26 @@ test("no answer or a false answer gives no number at all", async () => {
   await expect(measure(async () => ({ text: "a", body, check: () => false }))).rejects.toThrow("answer_not_genuine");
 });
 
-test("his 31 Dec 23:07 word: the monitor and the status page show speed, and never name the technology behind it", () => {
+test("his 31 Dec 23:07 to 23:27 words: the list of what works stands on the monitor without any hash or storage, and the status page shows speed and must never name the technology behind it", () => {
   const words = /webassembly|\brust\b|tokio|axum|postgres|database|sha-?\d|ed25519|ml-dsa|http\/|\bquic\b|webtransport|processor|memory|storage|fingerprint|signature|kernel|engine/i;
   for (const f of ["components/site/LiveSpeed.tsx", "routes/status.tsx"]) {
     const shown = readFileSync(join(import.meta.dir, "..", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/^import .*$/gm, "");
-    expect(shown.match(words)?.[0] ?? null).toBeNull();
+    const no = f.includes("LiveSpeed") ? /sha-?\d|digest|hash|fingerprint|processor|memory|storage/i : words;
+    expect(shown.match(no)?.[0] ?? null).toBeNull();
   }
   const engine = readFileSync(join(import.meta.dir, "../../server/rust/b5_glue.rs"), "utf8");
   const door = engine.slice(engine.indexOf("async fn status_public"), engine.indexOf("login procs"));
   for (const w of ['"Storage"', "loadavg", "meminfo", '"power"', '"database"']) expect(door).not.toContain(w);
+});
+
+test("the live connection is really opened, timed and closed; without it there is no number", async () => {
+  let t = 0, closed = 0;
+  const road = (ok: boolean) => class { ready = ok ? ((t += 40), Promise.resolve()) : Promise.reject(new Error("shut")); closed = Promise.resolve(); close() { closed++; } } as never;
+  expect(await openLiveLine("https://x:1", road(true), () => t)).toBe(40);
+  expect(await openLiveLine("https://x:1", road(false), () => t)).toBeNull();
+  expect(await openLiveLine("", road(true), () => t)).toBeNull();
+  expect(await openLiveLine("https://x:1", undefined, () => t)).toBeNull();
+  const never = class { ready = new Promise(() => {}); closed = Promise.resolve(); close() { closed++; } } as never;
+  expect(await openLiveLine("https://x:1", never, () => t, 5)).toBeNull();
+  expect(closed).toBe(3);
 });

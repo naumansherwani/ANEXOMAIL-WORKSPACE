@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
-import { feels, firstWordsMs, isStale, measure, needle, plainMs, type Measure } from "@/lib/live-speed";
+import { feels, firstWordsMs, isStale, measure, needle, openLiveLine, plainMs, type Measure } from "@/lib/live-speed";
 
-const EVERY_S = 60;
+/** again and again by itself while a person looks at it (his 23:21 word); the server answers from the same reading for half a minute, so this costs it nothing */
+const EVERY_S = 10;
+/** opening the connection is a new handshake, so it is tried again once a minute */
+const LINE_EVERY = 6;
 /** the dial runs from lower left (slow) over the top to lower right (fast) */
 const FROM = 150;
 const SWEEP = 240;
@@ -80,7 +83,7 @@ const PAGE_ZONES: Zone[] = [
   { a: needle(1800, 4000, 100), b: 1, colour: GREEN },
 ];
 
-/** Live Web App Performance Monitor (his 31 Dec 2026 22:17 and 23:07 words): how fast this visit is, now and every minute. Speed only: no word on the screen names what stands behind it. No answer, no number. */
+/** Live Web App Performance Monitor (his 31 Dec 2026 22:17 and 23:07 words): how fast this visit is, now and every ten seconds by itself. His 23:27 word: the speed meter stays as it is, the list of what works stands under it; no hashes and no storage. No answer, no number. */
 export function LiveSpeed() {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -91,6 +94,7 @@ export function LiveSpeed() {
   const [road, setRoad] = useState<number[]>([]);
   const [first, setFirst] = useState<number | null>(null);
   const [stale, setStale] = useState(false);
+  const [line, setLine] = useState<number | null | undefined>(undefined);
   const again = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -107,6 +111,7 @@ export function LiveSpeed() {
       busy = false,
       due = 0,
       last = 0,
+      round = 0,
       seen: { at: string | null; since: number } = { at: null, since: 0 };
     const ask = async () => {
       // a person who presses quickly does not ask the server more than once in three seconds
@@ -115,7 +120,11 @@ export function LiveSpeed() {
       last = Date.now();
       setAsking(true);
       try {
-        const r = await measure();
+        // its own answer, so a network that keeps it shut does not hold up the numbers
+        if (round++ % LINE_EVERY === 0) void openLiveLine().then((x) => !gone && setLine(x));
+        // an answer that never comes must not stop the next question
+        let late: ReturnType<typeof setTimeout> | undefined;
+        const r = await Promise.race([measure(), new Promise<never>((_, no) => (late = setTimeout(() => no(new Error("late")), 8000)))]).finally(() => clearTimeout(late));
         if (gone) return;
         if (r.serverAt !== seen.at) seen = { at: r.serverAt, since: Date.now() };
         setStale(isStale(seen.at, Date.now() - seen.since));
@@ -146,16 +155,32 @@ export function LiveSpeed() {
         void ask();
       }
     }, 1000);
+    // back on this tab: a fresh reading at once, not the old one
+    const back = () => {
+      if (!document.hidden) void ask();
+    };
+    document.addEventListener("visibilitychange", back);
     return () => {
       gone = true;
+      document.removeEventListener("visibilitychange", back);
       window.clearInterval(t);
     };
   }, [near]);
 
   const work = m?.parts.find((p) => p.name === "Workspace") ?? null;
   const workMs = work && work.state !== "down" ? work.ms : null;
+  const virus = m?.parts.find((p) => p.name === "Virus check") ?? null;
   const top = Math.max(1, ...road);
   const few = TIME_MARKS.filter((x) => ["1s", "100", "10"].includes(x.label));
+  const wait = away ? "No answer" : "Asking";
+  // his 23:27 word: this list was right, only the hashes had to go; none stands here and none is worked out
+  const steps: [string, string, string][] = [
+    ["Built into your browser", "A Rust WebAssembly kernel checks Ed25519 and ML-DSA-65", m ? `Both genuine, ${plainMs(m.checkMs)}` : wait],
+    ["The road", "WebTransport first, HTTP/3 beside it", line === undefined ? wait : line === null ? "HTTP/3 answers you here" : `Connected in ${plainMs(line)}`],
+    ["Our engine", "Rust, Tokio and Axum on our own server", m ? "Signed this answer" : wait],
+    ["Database", "PostgreSQL 17, asked by the engine", workMs == null ? (work ? "No answer" : wait) : workMs < 1 ? "Under 1 ms" : `${workMs} ms`],
+    ["Virus check", "ClamAV looks at every attachment first", m ? (virus && virus.state !== "down" ? "On guard" : "No answer") : wait],
+  ];
   return (
     <div ref={box} className="aw-live" data-asking={asking}>
       <div className="aw-dials">
@@ -172,7 +197,7 @@ export function LiveSpeed() {
         <Dial
           name="The workspace"
           p={workMs == null ? null : needle(workMs, SLOW, FAST)}
-          value={workMs == null ? "\u2013" : workMs < 1 ? "under 1 ms" : `${workMs} ms`}
+          value={workMs == null ? "\u2013" : workMs < 1 ? "< 1 ms" : `${workMs} ms`}
           says={workMs == null ? (work || away ? "No answer" : "Asking") : feels(workMs)}
           marks={few}
           zones={TIME_ZONES}
@@ -189,13 +214,29 @@ export function LiveSpeed() {
         />
       </div>
 
+      <div className="aw-chain">
+        <h3>What works for you at this moment</h3>
+        <ol>
+          {steps.map(([name, tech, live]) => (
+            <li key={name}>
+              <i aria-hidden="true" />
+              <p>
+                <b>{name}</b>
+                <span>{tech}</span>
+              </p>
+              <strong>{live}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+
       {m && m.parts.length > 0 && (
         <ul aria-label="What each part answered">
           {m.parts.map((p) => (
             <li key={p.name} data-state={p.state}>
               <i aria-hidden="true" />
               <span>{p.name}</span>
-              <b>{p.state === "down" ? "no answer" : p.ms ? `${p.ms} ms` : "answered"}</b>
+              <b>{p.state === "down" ? "no answer" : p.ms ? `${p.ms} ms` : "under 1 ms"}</b>
             </li>
           ))}
         </ul>
