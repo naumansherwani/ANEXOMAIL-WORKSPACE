@@ -608,6 +608,28 @@ setInterval(ck6,1000);new MutationObserver(ck6).observe(document.body,{childList
 .crs .k-rbox{width:min(720px,100%)}.crs .k-two{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px}.crs .k-two>div{display:grid;gap:18px;align-content:start}.crs .k-two aside{border-right:1px solid var(--c-ln);padding-right:16px}
 .crs .k-two dl{margin:0 0 18px;display:grid;gap:2px}.crs .k-two dt{font-size:12px;color:var(--c-fa)}.crs .k-two dd{margin:0 0 8px}.crs .k-rbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--c-mu)}
 @media (max-width:760px){.crs .k-vw{grid-template-columns:1fr}.crs .k-two{grid-template-columns:1fr}.crs .k-two aside{border:0;padding:0}.crs .k-two dl{grid-template-columns:auto 1fr;gap:6px 14px}.crs .k-two dd{margin:0}.crs .k-hl button,.crs .k-put{min-height:44px}}
+
+/* 31 Dec 08:27: Pending and Verified, Restore, the client's city, the next step on the card */
+.crs .k-vb.k-pend{color:#7f5200;background:rgba(255,207,90,.92);border-color:transparent;font-weight:700;animation:kpend 1s ease-in-out infinite alternate}
+.crs .k-vb.k-new{color:#0a2408;background:#7fd36b;border-color:transparent;font-weight:700}
+@keyframes kpend{to{opacity:.6}}
+.crs .k-wr{font-size:12.5px;font-weight:700}
+.crs .k-nx{font-size:11.5px;color:var(--c-mu);margin-top:5px;border-top:1px dashed var(--c-ln);padding-top:5px}
+.crs .k-say{margin:0 0 10px;font-size:13.5px}
+.crs .k-back{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--c-ln);background:var(--c-pan2);border-radius:12px;padding:12px;margin-bottom:8px}
+.crs .k-back b{display:block;font-size:14px}.crs .k-back small{color:var(--c-mu);font-size:12px}.crs .k-back strong{color:var(--c-fg)}
+.crs .k-tag{font-size:11px;font-weight:700;border:1px solid var(--c-ln2);border-radius:999px;padding:3px 9px}
+.crs .k-left{height:5px;border-radius:9px;background:var(--c-ln);margin:7px 0 3px;overflow:hidden}.crs .k-left i{display:block;height:100%;background:var(--c-pri)}
+.crs .k-back .k-put{background:var(--c-pri);color:#fff;border-color:transparent;min-height:40px}
+.crs .k-sky{position:relative;width:46px;height:46px;border-radius:12px;flex:none}.crs .k-sky i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.crs .k-mt{display:flex;gap:11px;align-items:center}.crs .k-mt small{display:block}
+.crs small.k-say-yes{color:#3f9e45;font-weight:700}.crs small.k-say-no{color:#dd6553;font-weight:700}.crs small.k-say-mid{color:#c78a24;font-weight:700}
+.crs .k-toast button{margin-left:12px;border:1px solid currentColor;background:none;color:inherit;border-radius:8px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
+.crs .k-small{max-width:520px}.crs .k-more p{margin:6px 0;font-size:12.5px;color:var(--c-mu)}.crs .k-more b{color:var(--c-fg)}
+.crs .k-del{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.crs .k-vb.k-pend{animation:none}}
+@media (max-width:560px){.crs .k-back{grid-template-columns:1fr auto}.crs .k-back .k-tag{grid-column:1/-1;justify-self:start}}
+.crs .k-soonbox{border-style:dashed}.crs .k-soonbox p{margin:5px 0;font-size:12.5px;color:var(--c-mu)}.crs .k-soonbox small{color:var(--c-fa);font-size:11.5px}
 .crs.light{--c-bg:#f7f8fa;--c-deep:#f3f6fa;--c-pan:#ffffff;--c-pan2:#eef4fb;--c-ln:rgba(20,38,60,.12);--c-ln2:rgba(20,38,60,.24);--c-fg:#14263c;--c-mu:#4a5d75;--c-fa:#66788f;--c-ice:#1d5bc0;--c-sky:#1d5bc0;--c-pri:#1d5bc0;--c-gold:#b26a05}
 body[data-t=eve] .crs{--c-deep:#241a31;--c-pan:#33233f;--c-pan2:#432f4d;--c-ln:rgba(236,205,214,.16);--c-ln2:rgba(236,205,214,.3);--c-mu:#d3c2cf;--c-fa:#a893a8}
 body[data-t=eve] .crs .k-dockbar{background:rgba(51,35,63,.92)}
@@ -633,10 +655,11 @@ const CFG=window.CRS||{};
 const PKN={business:'Business',business_pro:'Business Pro',business_premium:'Business Premium',business_max:'Business Max'};
 /* the package table of the checklist: never a lock sign, only an offer */
 const HAS={
- business:{d3:false,orbs:false,restore:false,rim:true,roles:false},
- business_pro:{d3:false,orbs:true,restore:true,rim:true,roles:true},
- business_premium:{d3:true,orbs:true,restore:true,rim:true,roles:true},
- business_max:{d3:true,orbs:true,restore:true,rim:true,roles:true}};
+ /* his 31 Dec 08:23 word; the same table as crm_parts293 in SQL E293: Business gets two parts, a higher package never has less */
+ business:{d3:false,orbs:false,restore:false,rim:false,roles:false,room:false,stall:false,cmd:false,meet:false,proof:false,group:false,keep:0},
+ business_pro:{d3:false,orbs:false,restore:true,rim:true,roles:false,room:true,stall:true,cmd:true,meet:true,proof:false,group:false,keep:14},
+ business_premium:{d3:true,orbs:true,restore:true,rim:true,roles:true,room:true,stall:true,cmd:true,meet:true,proof:true,group:false,keep:30},
+ business_max:{d3:true,orbs:true,restore:true,rim:true,roles:true,room:true,stall:true,cmd:true,meet:true,proof:true,group:true,keep:90}};
 let pk=CFG.pkg||'business_max';
 const root=document.createElement('section');
 root.className='crs';root.id='crs';root.setAttribute('aria-label','CRM screen');root.dataset.crs='CRS-12';
@@ -692,12 +715,13 @@ const late=d=>d.s!=='won'&&(!room(d).n||room(d).n[1]<Date.now());
 let mine=false,view='own';const seen=()=>mine?deals.filter(d=>d.ow==='Sara'):deals;
 let changed=[{id:1,co:'Halden Logistics',f:'Value',o:'£84,000',n:'£80,000',at:NOW-5*D,by:'Bilal',v:84000}];deals[0].v=80000;
 let removed=[{id:9,co:'Fennel Foods',ti:'Trial ended',v:6000,s:'new',since:NOW-30*D,last:NOW-20*D,ow:'Omar',gone:NOW-2*D}];
+const FROM={stall:'Business Pro',room:'Business Pro',restore:'Business Pro',cmd:'Business Pro',meet:'Business Pro',orbs:'Business Premium',roles:'Business Premium',proof:'Business Premium',d3:'Business Premium',group:'Business Max'};
 const days=t=>Math.max(0,Math.floor((Date.now()-t)/D));
 const work=t=>{let n=0;for(let x=t;x<Date.now();x+=D){const w=new Date(x).getDay();if(w&&w<6)n++}return n};
 const stalled=d=>d.s!=='won'&&(days(d.last)>=5||work(d.since)>=10);
 const readAt=Date.now();
 const ago=()=>{const s=Math.round((Date.now()-readAt)/1000);return s<60?'updated just now':'updated '+Math.round(s/60)+' min ago'};
-function toast(t){const x=q('.k-toast');x.textContent=t;x.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>x.hidden=true,3200)}
+function toast(t,undo){const x=q('.k-toast');x.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{x.hidden=true;undo()};x.append(b)}x.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>x.hidden=true,undo?9000:3200)}
 
 /* record chain, SHA-256 and SHA-512 (CRS-14, CRS-5) */
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -719,7 +743,7 @@ async function proof(t){const l=chain[chain.length-1];if(!l){q('.k-pf').textCont
 q('.k-pcheck').onclick=()=>proof(false);q('.k-ptamper').onclick=()=>proof(true);
 
 function tiles(){const open=seen().filter(d=>d.s!=='won'),won=seen().filter(d=>d.s==='won');const w={new:.1,qualified:.25,proposal:.5,negotiation:.75};const pipe=open.reduce((a,d)=>a+d.v,0);
- const T=[['Open',gb(pipe),'grid',`${open.length} deals`],['Forecast',gb(open.reduce((a,d)=>a+d.v*(w[d.s]||0),0)),'grid','weighted by stage'],['At risk',String(seen().filter(stalled).length),'stall','no reply or too long in a stage'],['Won this month',gb(won.reduce((a,d)=>a+d.v,0)),'board',`${won.length} won`],['Coverage',Math.round(pipe/600000*100)+'%','grid','pipeline against the £600,000 target']];
+ const T=[['Open',gb(pipe),'grid',`${open.length} deals`],['Forecast',gb(open.reduce((a,d)=>a+d.v*(w[d.s]||0),0)),'grid','weighted by stage'],HAS[pk].stall?['At risk',String(seen().filter(stalled).length),'stall','no reply or too long in a stage']:['Next step late',String(seen().filter(late).length),'queue','call these first'],['Won this month',gb(won.reduce((a,d)=>a+d.v,0)),'board',`${won.length} won`],...(HAS[pk].roles?[['Coverage',Math.round(pipe/600000*100)+'%','grid','pipeline against the £600,000 target']]:[])];
  q('.k-tiles').innerHTML=T.map(t=>`<button class="k-tile" data-go="${t[2]}"><span>${t[0]}</span><b class="k-num">${t[1]}</b><em>${t[3]} · ${ago()}</em></button>`).join('');
  qa('.k-tile').forEach(b=>b.onclick=()=>mode(b.dataset.go));q('.k-won').textContent=gb(won.reduce((a,d)=>a+d.v,0))}
 
@@ -727,11 +751,21 @@ function tiles(){const open=seen().filter(d=>d.s!=='won'),won=seen().filter(d=>d
 function views(){const v=q('.k-view');if(!HAS[pk].roles||view==='rep'){v.innerHTML='';return}
  const op=deals.filter(d=>d.s!=='won');
  if(view==='man'){v.innerHTML='<h3>The team</h3><div class="k-vw">'+['Sara','Bilal','Omar'].map(n=>{const a=op.filter(d=>d.ow===n);return `<div><b>${n}</b><span class="k-num">${gb(a.reduce((x,d)=>x+d.v,0))}</span><small>${a.length} open, ${a.filter(stalled).length} stalled, ${a.filter(late).length} without a next step in time</small></div>`}).join('')+'</div>';return}
- v.innerHTML='<h3>Largest open deals</h3><div class="k-vw">'+[...op].sort((a,b)=>b.v-a.v).slice(0,3).map(d=>`<div role="button" tabindex="0" class="k-line" data-id="${d.id}"><b>${d.co}</b><span class="k-num">${gb(d.v)}</span><small>${SL(d.s)}, ${stalled(d)?'stalled':'moving'}, owner ${d.ow}</small></div>`).join('')+'</div>'}
+ v.innerHTML=(HAS[pk].group?'<h3>Your companies</h3><div class="k-vw">'+[['Northwind Group','£1.9m open','74% of target'],['Northwind Energy','£860,000 open','91% of target'],['Northwind Homes','£410,000 open','38% of target, needs you']].map(c=>`<div><b>${c[0]}</b><span class="k-num">${c[1]}</span><small>${c[2]}</small></div>`).join('')+'</div>':'')+'<h3>Largest open deals</h3><div class="k-vw">'+[...op].sort((a,b)=>b.v-a.v).slice(0,3).map(d=>`<div role="button" tabindex="0" class="k-line" data-id="${d.id}"><b>${d.co}</b><span class="k-num">${gb(d.v)}</span><small>${SL(d.s)}, ${stalled(d)?'stalled':'moving'}, owner ${d.ow}</small></div>`).join('')+'</div>'}
 
 let m='board';
-const card=d=>`<div class="k-card ${stalled(d)?'k-stall':''}" draggable="true" tabindex="0" role="button" aria-label="Open ${d.co}" data-id="${d.id}"><b>${d.co}</b><small>${d.ti}</small><div class="k-row"><span class="k-num">${gb(d.v)}</span><span class="k-vb">✓ verified</span></div><div class="k-row"><span class="k-days">${SL(d.s)} · ${work(d.since)} work days</span>${d.auto?'<span class="k-auto">by a rule</span>':''}</div>${late(d)?`<span class="k-need" data-crs="CRS-27">${room(d).n?'Next step is late':'No next step'}</span>`:''}</div>`;
-function mode(x){if(x==='restore'&&!HAS[pk].restore){toast('Restoring a deal within 14 days comes with Business Pro and above.');return}m=x;qa('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===x));render()}
+/* the card moves at once; its line of the record is Pending until it was written and read back, then Verified. The demo waits as long as a slow connection (0.9 s) */
+const badge=d=>d.pend?'<span class="k-vb k-pend">Pending…</span>':d.fresh?'<span class="k-vb k-new">✓ Verified</span>':'<span class="k-vb">✓ Verified</span>';
+const SLOW=900,wait=t=>new Promise(r=>setTimeout(r,t));
+async function moveTo(d,to){const was={s:d.s,since:d.since,last:d.last};d.s=to;d.since=d.last=Date.now();d.pend=true;delete d.fresh;all();if(HAS[pk].proof){q('.k-pu').textContent='writing…';q('.k-pf').innerHTML='<div class="k-wr">Pending: this move is being written into the record</div>'}
+ if(to==='won'){gold(d);q('.k-won').animate([{textShadow:'0 0 0 #ffcf5a'},{textShadow:'0 0 22px #ffcf5a'},{textShadow:'0 0 0 #ffcf5a'}],{duration:1400})}
+ const mine_=d.job=(d.job||0)+1;await wait(SLOW);await addLine(`deal ${d.id} ${d.co} ${was.s} → ${to} by Sara`);const ok=(await verify(false)).ok;if(d.job!==mine_)return;
+ delete d.pend;if(!ok){Object.assign(d,was);all();toast(`${d.co} went back: the record did not take the move.`);return}
+ d.fresh=true;setTimeout(()=>{delete d.fresh},6000);tiles();views();render();
+ toast(to==='won'?`${d.co} won · ${gb(d.v)} joins the month total.`:`${d.co} moved to ${SL(to)}. The move is in the company record.`)}
+const card=d=>`<div class="k-card ${HAS[pk].stall&&stalled(d)?'k-stall':''}" draggable="true" tabindex="0" role="button" aria-label="Open ${d.co}" data-id="${d.id}"><b>${d.co}</b><small>${d.ti}</small><div class="k-row"><span class="k-num">${gb(d.v)}</span>${badge(d)}</div>${d.s==='won'||late(d)?'':`<div class="k-nx">${room(d).n[0]} · ${date(room(d).n[1])}</div>`}<div class="k-row"><span class="k-days">${HAS[pk].stall?work(d.since)+' work days here':SL(d.s)}</span>${d.auto?'<span class="k-auto">by a rule</span>':''}</div>${late(d)?`<span class="k-need" data-crs="CRS-27">${room(d).n?'Late: '+room(d).n[0]:'No next step'}</span>`:''}</div>`;
+function mode(x){if(x==='restore'&&!HAS[pk].restore){toast('Bringing back a deleted deal or a changed value comes with Business Pro: 14 days, Business Premium 30, Business Max 90.');return}
+ if(x==='stall'&&!HAS[pk].stall){toast('The list of stalled deals comes with Business Pro and above.');return}m=x;qa('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===x));render()}
 qa('[data-m]').forEach(b=>b.onclick=()=>mode(b.dataset.m));
 function render(){q('.k-z2u').textContent=ago();const b=q('.k-z2b'),t=q('.k-z2t');
  if(m==='board'){t.textContent='Pipeline';b.innerHTML=`<div class="k-board">${ST.map(([k,l])=>{const a=seen().filter(d=>d.s===k);return `<div class="k-col" data-s="${k}"><h4><span>${l}</span><span class="k-num">${gb(a.reduce((x,d)=>x+d.v,0))}</span></h4>${a.map(card).join('')}</div>`}).join('')}</div>`;drag()}
@@ -739,13 +773,24 @@ function render(){q('.k-z2u').textContent=ago();const b=q('.k-z2b'),t=q('.k-z2t'
   b.innerHTML=L.length?`<div class="k-gw"><table><thead><tr><th>Deal</th><th>Stage</th><th>Work days in stage</th><th>Last touch</th><th>Owner</th><th style="text-align:right">Value</th></tr></thead><tbody>${L.map(d=>`<tr class="k-line" tabindex="0" data-id="${d.id}"><td><b>${d.co}</b><br><small style="color:var(--c-mu)">${d.ti}</small></td><td>${SL(d.s)}</td><td class="k-num">${work(d.since)}</td><td>${days(d.last)} days ago${d.auto?' · by a rule':''}</td><td>${d.ow}</td><td class="k-num" style="text-align:right">${gb(d.v)}</td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--c-mu)">Nothing is stalled.</p>'}
  else if(m==='queue'){t.textContent='Today';const Q=[['09:30','Call','Northfield Clinics','Agree the patient letter wording'],['11:00','Meeting','Halden Logistics','Proposal walk-through'],['14:00','Task','Kestrel Energy','Reply waiting 11 days'],['16:30','Promise','Atlas Freight','Send the vault sample, promised Monday']];
   b.innerHTML=`<div class="k-gw"><table><thead><tr><th>When</th><th>Kind</th><th>Who</th><th>What</th></tr></thead><tbody>${Q.map(x=>`<tr><td class="k-num">${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}</tbody></table></div>`}
- else{t.textContent='Restore (14 days)';b.innerHTML=removed.length?removed.map(d=>`<div class="k-card"><b>${d.co}</b><small>Deleted ${days(d.gone)} days ago · ${gb(d.v)}</small><div class="k-row"><span class="k-days">${14-days(d.gone)} days left</span><button data-r="${d.id}" style="background:var(--c-pri);color:#fff;border:0;border-radius:8px;padding:5px 10px;font-size:12px">Restore</button></div></div>`).join(''):'<p style="color:var(--c-mu)">No deleted deal.</p>';b.innerHTML+=changed.map((c,i)=>`<div class="k-card"><b>${c.co}</b><small>${c.f} was ${c.o}, now ${c.n}, changed by ${c.by}</small><div class="k-row"><span class="k-days">${14-days(c.at)} days left</span><button data-u="${i}" class="k-put">Put back</button></div></div>`).join('');
-  qa('[data-u]').forEach(x=>x.onclick=async()=>{const c=changed.splice(+x.dataset.u,1)[0],d=deals.find(y=>y.id===c.id);if(d){if(c.v)d.v=c.v;else room(d).n=c.back}await addLine(`put back ${c.f} of deal ${c.id} ${c.co}`);toast(`${c.f} of ${c.co} is back to ${c.o}.`);all()});
-  qa('[data-r]').forEach(x=>x.onclick=async()=>{const d=removed.find(r=>r.id==x.dataset.r);removed=removed.filter(r=>r!==d);delete d.gone;deals.push(d);await addLine(`restore deal ${d.id} ${d.co}`);toast(d.co+' is back, and the restore is in the record.');all()})}}
+ else{const K=HAS[pk].keep,left=g=>Math.max(0,K-days(g)),bar=g=>`<div class="k-left"><i style="width:${left(g)/K*100}%"></i></div><small>${left(g)} of ${K} days left</small>`;
+  t.textContent=`Restore, ${K} days`;b.innerHTML=`<p class="k-say">Deleted a deal or changed a value by mistake? Press the button and it is as it was, with its mails and its history.</p>`+(removed.length+changed.length?'':'<p style="color:var(--c-mu)">Nothing was deleted or changed.</p>')
+  +removed.map(d=>`<div class="k-back"><span class="k-tag">Deleted</span><div><b>${d.co}</b><small>${gb(d.v)}, ${SL(d.s)}, deleted ${days(d.gone)?days(d.gone)+' days ago':'today'} by ${d.ow}</small>${bar(d.gone)}</div><button data-r="${d.id}" class="k-put">Restore</button></div>`).join('')
+  +changed.map((c,i)=>`<div class="k-back"><span class="k-tag">Changed</span><div><b>${c.co}</b><small>${c.f}: <s>${c.n}</s> → <strong>${c.o}</strong>, changed ${days(c.at)?days(c.at)+' days ago':'today'} by ${c.by}</small>${bar(c.at)}</div><button data-u="${i}" class="k-put">Put back ${c.v?c.o:''}</button></div>`).join('');
+  qa('[data-u]').forEach(x=>x.onclick=()=>putBack(changed[+x.dataset.u]));qa('[data-r]').forEach(x=>x.onclick=()=>bring(removed.find(r=>r.id==x.dataset.r)))}
+ const n=removed.length+changed.length,rb=q('[data-m="restore"]');rb.textContent=n&&HAS[pk].restore?`Restore · ${n}`:'Restore'}
+async function putBack(c){changed=changed.filter(y=>y!==c);const d=deals.find(y=>y.id===c.id);if(d){if(c.v)d.v=c.v;else room(d).n=c.back}await addLine(`put back ${c.f} of deal ${c.id} ${c.co}`);toast(`${c.f} of ${c.co} is back to ${c.o}.`);all()}
+async function bring(d){removed=removed.filter(r=>r!==d);delete d.gone;if(!deals.includes(d))deals.push(d);await addLine(`restore deal ${d.id} ${d.co}`);toast(d.co+' is back, and the restore is in the record.');all()}
 /* the room of one deal: works by mouse, finger and keyboard (CRS-26, CRS-27, CRS-28) */
 let ro=null,back=null;
 const date=t=>new Date(t).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
-function openRoom(id){const d=deals.find(x=>x.id==id);if(!d)return;ro=d;const x=room(d),i=ST.findIndex(s=>s[0]===d.s),el=q('.k-room');if(el.hidden)back=document.activeElement;
+function stepBox(d){const x=room(d),el=q('.k-room');if(el.hidden)back=document.activeElement;ro=d;const bad=late(d);
+ el.innerHTML=`<div class="k-rbox k-small" role="dialog" aria-modal="true" aria-label="Next step"><header><div><h3>${d.co}</h3><p>${d.ti}</p></div><b class="k-num">${gb(d.v)}</b><button class="k-rx" aria-label="Close">✕</button></header>
+ <section><h4>Next step</h4><p class="${bad?'bad':''}">${x.n?x.n[0]+', '+date(x.n[1])+(bad?', late':''):'Nothing is planned. A deal without a next step gets forgotten.'}</p><form class="k-nf"><input required maxlength="80" placeholder="What happens next" aria-label="What happens next"><input type="date" required aria-label="On which day"><button>Save</button></form></section>
+ <div class="k-offer">The whole room of a deal, with its people, promises and history, comes with <b>Business Pro</b>.</div></div>`;
+ el.hidden=false;const R=s=>el.querySelector(s);R('.k-rx').focus();R('.k-rx').onclick=shut;el.onclick=e=>{if(e.target===el)shut()};
+ R('.k-nf').onsubmit=async e=>{e.preventDefault();const [a,b]=e.target.elements;x.n=[a.value.trim(),new Date(b.value+'T12:00').getTime()];await addLine(`next step deal ${d.id} ${d.co} by Sara`);all();shut();toast('Next step saved.')}}
+function openRoom(id){const d=deals.find(x=>x.id==id);if(!d)return;if(!HAS[pk].room)return stepBox(d);ro=d;const x=room(d),i=ST.findIndex(s=>s[0]===d.s),el=q('.k-room');if(el.hidden)back=document.activeElement;
  el.innerHTML=`<div class="k-rbox" role="dialog" aria-modal="true" aria-label="${d.co}"><header><div><h3>${d.co}</h3><p>${d.ti}</p></div><b class="k-num">${gb(d.v)}</b><button class="k-rx" aria-label="Close">✕</button></header>
  <ol class="k-steps">${ST.map((s,n)=>`<li class="${n<i?'k-did':n===i?'k-now':''}">${s[1]}${n===i?`<small>${work(d.since)} work days</small>`:''}</li>`).join('')}</ol>
  <div class="k-two"><aside><h4>Facts</h4><dl><dt>Stage</dt><dd>${SL(d.s)}</dd><dt>Value</dt><dd class="k-num">${gb(d.v)}</dd><dt>Owner</dt><dd>${d.ow}</dd><dt>Last mail</dt><dd>${days(d.last)?days(d.last)+(days(d.last)===1?' day ago':' days ago'):'today'}</dd><dt>Entered this stage</dt><dd>${date(d.since)}</dd></dl><h4>People</h4><ul>${x.w.map(p=>`<li>${p}</li>`).join('')||'<li>Nobody yet</li>'}</ul></aside><div>
@@ -754,10 +799,11 @@ function openRoom(id){const d=deals.find(x=>x.id==id);if(!d)return;ro=d;const x=
  <section><h4>Promises in the mails</h4>${x.p.length?'<ul>'+x.p.map(p=>`<li><b>${p[0]}</b> ${p[1]}<small>${p[2]}</small></li>`).join('')+'</ul>':'<p>No promise in the mails of this deal.</p>'}</section>
  <section><h4>Timeline</h4><ul class="k-tl"><li>${days(d.last)?date(d.last):'Today'}<small>Mail from ${d.co}</small></li><li>${date(d.since)}<small>Moved to ${SL(d.s)}${d.auto?' by a rule':' by '+d.ow}</small></li></ul><details data-crs="CRS-20"><summary>3 steps made by rules</summary><ul><li>Owner set to ${d.ow}<small>rule: new lead</small></li><li>Reminder made<small>rule: no answer for 5 days</small></li><li>Label added<small>rule: value over £50,000</small></li></ul></details></section></div></div>
  <form class="k-lf" hidden><input required maxlength="80" placeholder="Why was it lost" aria-label="Why was it lost"><button>Mark as lost</button></form>
- <footer>${i<4?`<button class="k-mv">Move to ${ST[i+1][1]}</button><button class="k-lost">Lost</button>`:''}</footer></div>`;
+ <footer>${i<4?`<button class="k-mv">Move to ${ST[i+1][1]}</button><button class="k-lost">Lost</button><button class="k-del">Delete</button>`:''}</footer></div>`;
  el.hidden=false;const R=s=>el.querySelector(s);R('.k-rx').focus();R('.k-rx').onclick=shut;el.onclick=e=>{if(e.target===el)shut()};
  R('.k-nf').onsubmit=async e=>{e.preventDefault();const [a,b]=e.target.elements;const was=x.n;x.n=[a.value.trim(),new Date(b.value+'T12:00').getTime()];changed.unshift({id:d.id,co:d.co,f:'Next step',o:was?was[0]:'empty',n:x.n[0],at:Date.now(),by:'Sara',back:was});await addLine(`next step deal ${d.id} ${d.co} by Sara`);all();openRoom(d.id);toast('Next step saved, and it stands in the record.')};
- if(i<4){R('.k-mv').onclick=async()=>{const f=d.s;d.s=ST[i+1][0];d.since=d.last=Date.now();if(d.s==='won')gold(d);await addLine(`deal ${d.id} ${d.co} ${f} → ${d.s} by Sara`);all();openRoom(d.id);toast(`${d.co} moved to ${SL(d.s)}. The move is in the company record.`)};
+ if(i<4){R('.k-mv').onclick=()=>{moveTo(d,ST[i+1][0]);openRoom(d.id)};
+  R('.k-del').onclick=async()=>{deals=deals.filter(y=>y!==d);d.gone=Date.now();removed.unshift(d);await addLine(`delete deal ${d.id} ${d.co} by Sara`);shut();all();toast(`${d.co} was deleted. It stays in Restore for ${HAS[pk].keep} days.`,()=>bring(d))};
   R('.k-lost').onclick=()=>{R('.k-lf').hidden=false;R('.k-lf input').focus()};
   R('.k-lf').onsubmit=async e=>{e.preventDefault();deals=deals.filter(y=>y!==d);d.gone=Date.now();removed.push(d);await addLine(`lost deal ${d.id} ${d.co}, reason written, by Sara`);shut();all();toast(`${d.co} is lost. The reason stays with the deal.`)}}}
 function shut(){q('.k-room').hidden=true;const id=ro&&ro.id;ro=null;const c=id&&q(`[data-id="${id}"]`);if(c)c.focus();else if(back)back.focus()}
@@ -769,16 +815,22 @@ function gold(d){const z=q('.k-z1'),t=q('.k-tot');if(!on3d()||matchMedia('(prefe
  g.animate([{left:'88%',top:'62%',transform:'scale(.6)',opacity:0},{left:'88%',top:'50%',transform:'scale(1.5)',opacity:1,offset:.35},{left:(T.right-Z.left-30)+'px',top:(T.top-Z.top+22)+'px',transform:'scale(.3)',opacity:0}],{duration:1500,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>g.remove()}
 function drag(){qa('.k-card[draggable]').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.id);c.classList.add('k-snap')};c.ondragend=()=>c.classList.remove('k-snap')});
  qa('.k-col').forEach(col=>{col.ondragover=e=>{e.preventDefault();col.classList.add('k-over')};col.ondragleave=()=>col.classList.remove('k-over');
-  col.ondrop=async e=>{e.preventDefault();col.classList.remove('k-over');const d=deals.find(x=>x.id==e.dataTransfer.getData('text/plain'));if(!d||d.s===col.dataset.s)return;const from=d.s;d.s=col.dataset.s;d.since=Date.now();d.last=Date.now();
-   await addLine(`deal ${d.id} ${d.co} ${from} → ${d.s} by Sara`);if(d.s==='won')gold(d),q('.k-won').animate([{textShadow:'0 0 0 #ffcf5a'},{textShadow:'0 0 22px #ffcf5a'},{textShadow:'0 0 0 #ffcf5a'}],{duration:1400});
-   all();toast(d.s==='won'?`${d.co} won · ${gb(d.v)} joins the month total.`:`${d.co} moved to ${SL(d.s)}. The move is in the company record.`)}})}
+  col.ondrop=async e=>{e.preventDefault();col.classList.remove('k-over');const d=deals.find(x=>x.id==e.dataTransfer.getData('text/plain'));if(!d||d.s===col.dataset.s)return;moveTo(d,col.dataset.s)}})}
+
 
 const MEET=[{t:NOW+47*60e3,who:'Halden Logistics',what:'Proposal walk-through',tz:'Asia/Singapore',city:'Singapore'},{t:NOW+3*H,who:'Northfield Clinics',what:'Letter wording',tz:'Asia/Dubai',city:'Dubai'},{t:NOW+6*H,who:'Mirza & Sons',what:'Domain move plan',tz:'Europe/London',city:'London'}];
 const skyOf=h=>h<6||h>=20?'linear-gradient(#131b29,#2a3548)':h<9?'linear-gradient(#f7ab63,#c9a27a)':h<17?'linear-gradient(#f59a45,#ffe8cd)':'linear-gradient(#ff9148,#5a4632)';
-function cal(){const n=MEET[0],l=Math.max(0,n.t-Date.now());q('.k-cd').textContent=`${String(Math.floor(l/60e3)).padStart(2,'0')}:${String(Math.floor(l%60e3/1000)).padStart(2,'0')}`;q('.k-cdw').textContent=`${n.what} · ${n.who}`;
+function dock(){const H=HAS[pk],box=(s,on)=>q(s).closest('.k-dock').classList.toggle('k-hide',!on);box('.k-cd',H.meet);box('.k-hl0',H.orbs);box('.k-pf',H.proof);q('.k-dockbar').classList.toggle('k-hide',!H.cmd);
+ const w=[];if(!H.meet)w.push(['Next meeting, the time in your client’s city, the deal room, stalled deals and Restore','Business Pro']);if(!H.orbs)w.push(['Client health, proof of every change, manager and owner views and the 3D pipeline','Business Premium']);
+ let o=q('.k-more');if(!o){o=document.createElement('div');o.className='k-dock k-more';q('.k-z3').append(o)}o.classList.toggle('k-hide',!w.length);o.innerHTML='<h3>When you grow</h3>'+w.map(x=>`<p>${x[0]}: <b>${x[1]}</b></p>`).join('')}
+/* honest list: what is not built yet has its own box and never stands beside the working parts (his 08:33 word) */
+function soon(){let o=q('.k-soonbox');if(!o){o=document.createElement('div');o.className='k-dock k-soonbox';q('.k-z3').append(o)}o.innerHTML='<h3>Coming soon</h3><p>Join a meeting on ANEXOChat</p><p>Connections to the apps of other companies</p><small>Not built yet, so no package counts them.</small>'}
+/* what the hour in the client's city means for a call */
+const say=h=>h<6||h>=22?['Night, do not call','no']:h<8?['Early morning, wait','no']:h<18?['Working hours, good time to call','yes']:['Evening, better write a mail','mid'];
+function cal(){if(!HAS[pk].meet)return;const n=MEET[0],l=Math.max(0,n.t-Date.now());q('.k-cd').textContent=`${String(Math.floor(l/60e3)).padStart(2,'0')}:${String(Math.floor(l%60e3/1000)).padStart(2,'0')}`;q('.k-cdw').textContent=`${n.what} · ${n.who}`;
  q('.k-mts').innerHTML=MEET.map(x=>{const lh=+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:x.tz}).format(new Date()),lt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:x.tz}).format(new Date());
-  return `<div class="k-mt"><span class="k-sky" style="background:${skyOf(lh)}" title="Light in ${x.city} now"></span><div><b>${x.who}</b><small>${new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} your time · ${lt} in ${x.city}</small></div></div>`}).join('')}
-function health(){const h=q('.k-hl0');if(!HAS[pk].orbs){h.innerHTML='<div class="k-offer">Client health from real facts comes with <b>Business Pro</b> and above.</div>';q('.k-hu').textContent='';return}
+  const y=say(lh);return `<div class="k-mt"><span class="k-sky" style="background:${skyOf(lh)}" title="Light in ${x.city} now"><i>${lh<6||lh>=20?'☾':'☀'}</i></span><div><b>${x.city} <span class="k-num">${lt}</span></b><small class="k-say-${y[1]}">${y[0]}</small><small>${x.who}, ${new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} your time</small></div></div>`}).join('')}
+function health(){dock();soon();const h=q('.k-hl0');if(!HAS[pk].orbs){h.innerHTML='<div class="k-offer">Client health from real facts comes with <b>Business Premium</b>.</div>';q('.k-hu').textContent='';return}
  const C=[['Bright Path School','ok','Healthy','replied today','up','Say thank you'],['Halden Logistics','ok','Stable','2 promises on time','level','Keep the date'],['Northfield Clinics','amb','At risk','an answer waits 52 hours','down','Answer now'],['Kestrel Energy','amb','At risk','an answer waits 11 days','down','Call today'],['Atlas Freight','risk','Critical','the main contact left','down','Find a new contact']];
  const TR={up:'↗ better',level:'→ same',down:'↘ worse'};
  q('.k-hu').textContent=ago();h.innerHTML=C.map(c=>`<div class="k-hl"><span class="k-orb ${c[1]}"></span><div><b>${c[0]}</b><small>${c[2]}, ${c[3]} · ${TR[c[4]]}</small></div><button data-act="${c[0]}">${c[5]}</button></div>`).join('');
@@ -786,31 +838,38 @@ function health(){const h=q('.k-hl0');if(!HAS[pk].orbs){h.innerHTML='<div class=
 
 /* zone 1: ONE shared renderer for every 3D part (CRS-8, CRS-23) */
 const AC3=0xf59a45;
-let R,S,CAM,nodes=[],raf=0;
+let R,S,CAM,nodes=[],raf=0,inview=true;
+/* Focus Mode or 2D: the loop stops, the shapes and the renderer are given back and the canvas leaves the page. Nothing is drawn, so the fan rests */
+const wipe=()=>{nodes.forEach(n=>{S.remove(n);n.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})});nodes=[]};
+function stop3d(){cancelAnimationFrame(raf);raf=0;const c=q('canvas');if(R){wipe();R.dispose();R.forceContextLoss&&R.forceContextLoss();R=S=CAM=null}if(c)c.remove();q('.k-tip').style.display='none'}
+function canvas(){let c=q('canvas');if(!c){c=document.createElement('canvas');c.dataset.crs='CRS-8';c.dataset.crs2='CRS-23';q('.k-z1').prepend(c);hover(c)}return c}
+window.CRS_3D=()=>({running:!!raf,renderer:!!R,canvas:!!q('canvas')});
 const on3d=()=>HAS[pk].d3&&q('.k-b3d').getAttribute('aria-pressed')==='true'&&q('.k-bfocus').getAttribute('aria-pressed')!=='true';
 function build3d(){const z=q('.k-z1');
  q('.k-lanes').innerHTML=ST.map(([k,l])=>{const a=deals.filter(d=>d.s===k);return `<div><b>${l}</b>${gb(a.reduce((x,d)=>x+d.v,0))}</div>`}).join('');
  q('.k-flat').innerHTML=ST.map(([k,l])=>{const a=deals.filter(d=>d.s===k);return `<span>${l} · ${a.length} · ${gb(a.reduce((x,d)=>x+d.v,0))}</span>`}).join('');
  z.classList.toggle('k-hide',!HAS[pk].d3);q('.k-o3d').classList.toggle('k-hide',HAS[pk].d3);z.classList.toggle('k-slim',!on3d());
  q('.k-b3d').classList.toggle('k-hide',!HAS[pk].d3);q('.k-bfocus').classList.toggle('k-hide',!HAS[pk].d3);
- if(!on3d()||!window.THREE||!root.isConnected){cancelAnimationFrame(raf);return}
- const cv=q('canvas'),w=cv.clientWidth||600,h=cv.clientHeight||150;
+ q('.k-b3d').textContent=on3d()?'3D':'2D';if(!on3d()||!window.THREE||!root.isConnected){stop3d();return}
+ const cv=canvas(),w=cv.clientWidth||600,h=cv.clientHeight||150;
  if(!R){R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});S=new THREE.Scene();CAM=new THREE.PerspectiveCamera(32,w/h,.1,100);S.add(new THREE.AmbientLight(0xffe0bd,.55));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(2,5,4);S.add(dl)}
  R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(w,h,false);CAM.fov=18;CAM.aspect=w/h;{const ds=10.5/(w/h)/2/Math.tan(9*Math.PI/180);CAM.position.set(0,ds*.3+.2,ds)};CAM.lookAt(0,-.12,0);CAM.updateProjectionMatrix();
- nodes.forEach(n=>S.remove(n));nodes=[];const span=10;
+ wipe();const span=10;
  ST.forEach(([k],i)=>{const g=new THREE.Mesh(new THREE.BoxGeometry(span/5-.25,.04,2.2),new THREE.MeshPhysicalMaterial({color:i===4?0xffcf5a:AC3,transparent:true,opacity:.18,roughness:.1,metalness:.2}));g.position.set(-span/2+span/10+i*span/5,-.42,0);g.add(new THREE.LineSegments(new THREE.EdgesGeometry(g.geometry),new THREE.LineBasicMaterial({color:i===4?0xffcf5a:AC3,transparent:true,opacity:.75})));S.add(g);nodes.push(g)});
  deals.filter(d=>d.v>=50000).forEach((d,j)=>{const i=ST.findIndex(s=>s[0]===d.s);const mm=new THREE.Mesh(new THREE.OctahedronGeometry(.18+Math.min(.22,d.v/600000),0),new THREE.MeshPhysicalMaterial({color:d.s==='won'?0xffcf5a:AC3,emissive:d.s==='won'?0x704f08:AC3,emissiveIntensity:.28,roughness:.55,metalness:.25,flatShading:true}));mm.position.set(-span/2+span/10+i*span/5+((j%3)-1)*.45,0,(j%2)*.5-.25);mm.userData=d;mm.add(new THREE.LineSegments(new THREE.EdgesGeometry(mm.geometry),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})));S.add(mm);nodes.push(mm)});
- cancelAnimationFrame(raf);const loop=t=>{if(!root.isConnected)return;nodes.forEach((n,i)=>{if(n.userData.id){n.rotation.y=t/1600+i;n.position.y=Math.sin(t/900+i)*.08}});R.render(S,CAM);raf=requestAnimationFrame(loop)};
+ /* calm movement needs 30 pictures a second, not 120; nothing is drawn while the stage is out of view or the tab is hidden */
+ cancelAnimationFrame(raf);let lt=0;const loop=t=>{if(!root.isConnected||!R){raf=0;return}raf=requestAnimationFrame(loop);if(!inview||t-lt<30)return;lt=t;nodes.forEach((n,i)=>{if(n.userData.id){n.rotation.y=t/1600+i;n.position.y=Math.sin(t/900+i)*.08}});R.render(S,CAM)};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)R.render(S,CAM);else raf=requestAnimationFrame(loop)}
-q('canvas').addEventListener('mousemove',e=>{if(!R)return;const r=e.target.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,CAM);
+function hover(cv){cv.addEventListener('mousemove',e=>{if(!R)return;const r=e.target.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,CAM);
  const hit=rc.intersectObjects(nodes.filter(n=>n.userData.id))[0],tip=q('.k-tip');if(!hit){tip.style.display='none';return}
  const d=hit.object.userData,line=[...chain].reverse().find(l=>l.text.includes(`deal ${d.id} `));
  tip.innerHTML=`<b>${d.co}</b> · ${gb(d.v)}<br>${SL(d.s)} · ${work(d.since)} work days<br>${line?`<code>line ${line.n} · ${line.s256.slice(0,24)}…</code>`:'<span style="color:#8d949c">No move yet in this session</span>'}`;
  tip.style.display='block';tip.style.left=Math.min(r.width-270,e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top+12)+'px'});
-q('canvas').addEventListener('mouseleave',()=>q('.k-tip').style.display='none');
-q('.k-b3d').onclick=()=>{const p=q('.k-b3d').getAttribute('aria-pressed')==='true';q('.k-b3d').setAttribute('aria-pressed',!p);q('.k-b3d').textContent=p?'2D':'3D';build3d()};
-q('.k-bfocus').onclick=()=>{const p=q('.k-bfocus').getAttribute('aria-pressed')==='true';q('.k-bfocus').setAttribute('aria-pressed',!p);root.classList.toggle('focus',!p);build3d()};
-qa('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;if(k!=='rep'&&!HAS[pk].roles){toast('Manager and owner views come with Business Pro and above.');return}
+cv.addEventListener('mouseleave',()=>q('.k-tip').style.display='none')}
+hover(q('canvas'));new IntersectionObserver(e=>inview=e[0].isIntersecting).observe(q('.k-z1'));
+q('.k-b3d').onclick=()=>{const p=q('.k-b3d').getAttribute('aria-pressed')==='true';q('.k-b3d').setAttribute('aria-pressed',!p);build3d()};
+q('.k-bfocus').onclick=()=>{const p=q('.k-bfocus').getAttribute('aria-pressed')==='true';q('.k-bfocus').setAttribute('aria-pressed',!p);root.classList.toggle('focus',!p);build3d();if(!p)toast('Focus Mode: the 3D is switched off, nothing is drawn. Your work stays.')};
+qa('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;if(k!=='rep'&&!HAS[pk].roles){toast('Manager and owner views come with Business Premium and Business Max.');return}
  qa('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));mine=k==='rep';view=k;all();toast(k==='rep'?'Rep view: your own deals and today.':k==='man'?'Manager view: the team, stalled deals and coverage.':'Owner view: revenue, coverage and risk across the company.')});
 
 /* zone 4: commands (CRS-6, CRS-22) */
@@ -827,7 +886,7 @@ q('.k-openp').onclick=openPal;q('.k-pq').oninput=()=>{sel=0;pal()};
 q('.k-pq').onkeydown=e=>{const L=pal();if(e.key==='ArrowDown'){sel=Math.min(L.length-1,sel+1);pal();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);pal();e.preventDefault()}else if(e.key==='Enter')run(L[sel]);else if(e.key==='Escape')closePal()};
 q('.k-pal').onclick=e=>{if(e.target===q('.k-pal'))closePal()};
 q('.k-kbd').textContent=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K';
-addEventListener('keydown',e=>{if(!root.isConnected)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q('.k-pal').hidden?openPal():closePal()}});
+addEventListener('keydown',e=>{if(!root.isConnected)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&HAS[pk].cmd){e.preventDefault();q('.k-pal').hidden?openPal():closePal()}});
 /* dock rim light follows the hour, each package in its own colours (CRS-16) */
 function rim(){const h=CFG.hour?CFG.hour():new Date().getHours(),c=h<6||h>=20?'#c9a27a':h<11?'#f7ab63':h<17?'#f59a45':'#ff9148';for(const box of [root,ov])box.style.setProperty('--c-rim',HAS[pk].rim?c:'#f59a45')}
 function theme(){const host=root.parentElement||document.body;let el=host,bg='';while(el&&el!==document.documentElement){bg=getComputedStyle(el).backgroundColor;if(bg&&!/rgba?\(0, 0, 0, 0\)|transparent/.test(bg))break;el=el.parentElement}
@@ -841,7 +900,7 @@ function place(){const want=CFG.isCrm&&CFG.isCrm();const where=want&&CFG.where&&
  if(want&&where){if(root.parentElement!==where.parent||root.nextSibling!==where.before){where.parent.insertBefore(root,where.before||null)}
   if(CFG.plan){const p=CFG.plan();if(p&&p!==pk)setPk(p)}
   if(!ov.isConnected)document.body.append(ov);theme();if(!shown){shown=true;all()}else if(on3d()&&!raf)build3d()}
- else if(root.isConnected){root.remove();ov.remove();q('.k-room').hidden=true;cancelAnimationFrame(raf);raf=0;shown=false}}
+ else if(root.isConnected){root.remove();ov.remove();q('.k-room').hidden=true;stop3d();shown=false}}
 addLine('deal 7 Bright Path School negotiation → won by Sara').then(()=>{setPk(pk);place();const watch=t=>new MutationObserver(()=>place()).observe(t,{childList:true,subtree:true});watch(document.body);new MutationObserver(()=>{place();if(root.isConnected)rim()}).observe(document.body,{attributes:true,attributeFilter:['class','data-t']});const sh=CFG.shadow&&CFG.shadow();if(sh){const st=document.createElement('style');st.textContent=document.getElementById('crs-css').textContent;sh.appendChild(st);watch(sh)}place();setInterval(()=>{if(root.isConnected){cal();}},1000);setInterval(()=>{if(root.isConnected){tiles();q('.k-z2u').textContent=ago();if(HAS[pk].orbs)q('.k-hu').textContent=ago()}},30000);cal()});
 addEventListener('resize',()=>{if(root.isConnected&&on3d())build3d()});
 })();

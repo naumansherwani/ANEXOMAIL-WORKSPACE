@@ -513,6 +513,7 @@
   "291": "E291_crm_sales_engine.sql (AWAM, Business and above by the package table, AW-CRM-SALES 3c.3). No new technology: Rust + Tokio + Axum engine, WebTransport primary, HTTP/3 fallback, the existing footer lines Data, Signatures and Cryptographic proofs.",
   "292": "E292_company_tools.sql (AWAM, Business Pro and above by the package table, AW-COMPANY-TOOLS 3c.3). No new technology: the existing footer lines Data, Sessions, Signatures and Cryptographic proofs.",
   "SIXTY-EIGHTH": "AW-SQL-ONE-RUN (AWAM, install road of E290, E291 and E292). No new name on the site: pg_cron only runs an install file inside the database, no visitor sees it; no footer or card line changes.",
-  "SIXTY-NINTH": "TW-11 reminder of coming technology (AWAM engine) and the self healing Hub mail door. No new name on the site: a visitor sees neither; a coming technology comes to the footer and the matrix only when it is live."
+  "SIXTY-NINTH": "TW-11 reminder of coming technology (AWAM engine) and the self healing Hub mail door. No new name on the site: a visitor sees neither; a coming technology comes to the footer and the matrix only when it is live.",
+  "293": "E293_crm_company_words.sql. No new technology: the company words of the CRM and its three moments (a move with its record line checked again in SHA-256 AND SHA-512, the bin of the package days, Focus Mode per person) use forced row level security, the E291 sales record chain, the E225 ledger, the Rust WASM kernel and WebTransport primary, HTTP/3 fallback, all already in the registry and the footer (his 31 Dec 2026 07:57 and 08:35 words)."
  }
 }

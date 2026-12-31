@@ -40,6 +40,11 @@ Order: demo first (his look), then Rust doors, then SQL E294 at the advanced lev
 | CRS-26 | Deal room (my addition on his 08:05 word): one click on a deal opens facts left, next step, promises, people, timeline, with Move and Lost at the foot; no page change | demo, SQL E294 | IN DEMO |
 | CRS-27 | Every open deal needs a next step with a date; a deal without one, or late, is marked amber on its card and counted per person | demo, SQL E294 | IN DEMO |
 | CRS-28 | A lost deal needs a written reason; the reason goes into the chained record | demo, SQL E294 | IN DEMO |
+| CRS-29 | Moment 1 (his 08:27, 08:33, 08:35, 08:37 words): a card is dropped and moves at once; the database moves it and writes its record line in ONE step; the card says Pending until the line was read back and worked out again (SHA-256 AND SHA-512), then Verified; a card that somebody else moved is refused with the stage it has now | demo moveTo(), SQL E293 crm_deal_change293 and crm_line_proof293 | IN DEMO, IN SQL E293 |
+| CRS-30 | Moment 2: a deleted deal (with its notes and findings) and a changed value come back; Business Pro 14 days, Business Premium 30, Business Max 90; a newer value is never written over; a person who asked to be forgotten leaves the bin | demo Restore, SQL E293 crm_bin293, crm_restore293, crm_bin_forget293 | IN DEMO, IN SQL E293 |
+| CRS-31 | Moment 3: Focus Mode and 2D really stop the 3D (loop stopped, renderer freed, canvas taken away), and the choice is kept for the person, so the screen asks draw_3d before it loads any 3D | demo CRS_3D(), SQL E293 crm_focus293 and crm_screen293 | IN DEMO, IN SQL E293 |
+| CRS-32 | ANEXOChat and connections to the apps of other companies stand apart as Coming soon, never counted, never offered | demo box Coming soon, SQL E293 crm_parts293 state soon | IN DEMO, IN SQL E293 |
+| CRS-33 | The package table of the CRM parts (his 08:23 word: Business only 1 or 2), held as data with the reason of each line | SQL E293 crm_parts293, crm_has_part293 | IN SQL E293 |
 
 ## Web search (31 Dec 2026 07:3x, his word: at least 20 sites)
 10 searches, 22 pages opened, 21 with usable content, 1 empty (attio.com all-records index page).
@@ -105,23 +110,32 @@ The CRM screen is built inside the approved demo of each package (Business V3, B
 | CRS-11 | Not in the demo | belongs to SQL E294 |
 
 ## Which package gets what
-| Lines | Business | Business Pro | Business Premium | Business Max |
-|---|---|---|---|---|
-| Board, grid, drag, stalled, today, tiles (CRS-2, 7, 10, 14, 17 to 20) | Yes | Yes | Yes | Yes |
-| Live calendar, client's own time (CRS-3, 15) | Yes | Yes | Yes | Yes |
-| Proof of every change (CRS-5) | Yes | Yes | Yes | Yes |
-| Command bar (CRS-6, 22) | Yes | Yes | Yes | Yes |
-| Client health from real facts (CRS-4, 21) | Offer | Yes | Yes | Yes |
-| Restore within 14 days (CRS-25) | Offer | Yes | Yes | Yes |
-| Rep, manager, owner views (CRS-24) | Own view | Yes | Yes | Yes |
-| 3D pipeline, Focus Mode (CRS-1, 8, 9, 13, 23) | Offer | Offer | Yes | Yes |
-| Dock light that follows the hour, in the colours of the package (CRS-16) | Yes | Yes | Yes | Yes |
-| Deal room, next step, lost with a reason (CRS-26 to 28) | Yes | Yes | Yes | Yes |
-For the Feature Matrix, only after each is seen live (CARD LIVE LAW): proof of every deal change checked in the browser; the 3D pipeline with Focus Mode; client health from facts, never a guessed score.
+His 08:23 word: "BUSINESS KO IS LIST MAIN SE SIRF 1 YA DO DAI DO FAISLA TUMHARA HAI, KIS KO KYA OFFER VALUE FOR MONEY HAIN WOH DAI DO". My decision, held in SQL E293 table crm_parts293 (each package also has everything of the one below it):
+| Package | What it adds | Why it is worth its price |
+|---|---|---|
+| All four | Board, grid, drag with Pending and Verified, tiles with their time, live calendar | the CRM itself |
+| Business (2) | Today list (calls, meetings, tasks); every open deal has a next step with a date, late turns amber | a small team forgets nobody and calls back |
+| Business Pro (+6) | Deal room, lost with a reason, stalled deals and work days in a stage, command bar, next meeting in the client's own time, Restore 14 days | many deals per seller, minutes saved on each |
+| Business Premium (+4) | Client health from real facts, seller, manager and owner views against target, 3D pipeline with Focus Mode, proof inspector; Restore 30 days | leaders of thousands see the right number for each level, with proof |
+| Business Max (+1) | All companies in one owner view; Restore 90 days | a group of companies, with proof |
+| Coming soon | ANEXOChat join, connections to apps of other companies | not built; never counted, never offered |
+A package without a part sees an offer, never a lock sign. For the Feature Matrix only after each line is seen live (CARD LIVE LAW).
+
+## His words of 08:23 to 08:46 (31 Dec 2026), verbatim
+"KIS PACKAGE KO KAUN SA FEATURE MILE GA YEH ADD KERO BUSINESS KO IS LIST MAIN SE SIRF 1 YA DO DAI DO FAISLA TUMHARA HAI, KIS KO KYA OFFER VALUE FOR MONEY HAIN WOH DAI DO, MUJEH BUS BATA DAINA ZAURU SUMMARY MAIN. SQL BHI YEHI HAI" (08:23)
+"Demo Mein Jin 3 Cheezon Par Sab Se Pehle Nazar Rakhein 1. 3D-to-2D Budget ... `Focus Mode` waqai 3D loop ko pause/detach kare (sirf hide nahi) ... 2. Drag-and-Drop Audit Latency: Card move karte waqt UI optimistic lage, lekin hash/verification state mein `Pending` → `Verified` ka clear difference dikhe. 3. 14-Day Undo & Client Timezone" (08:27)
+"KOI BHI LOOPHOLE ROOT SE FIX KERO. KAL SQL 22HOURS PHANSI THI ABHI DEKH KE KAAM KERO REPO READ KERO" (08:28)
+"Demo mein 2–3 killer moments lock rakhein: (1) card drag → optimistic move → `Pending` se `Verified` hash state, (2) 14-day undo recovery, aur (3) `Focus Mode` se 3D detach — saath hi ANEXOChat aur third-party integrations ko saaf "Phase / Coming soon" mein rakhein ... YEH SQL MAIN ADVANCE LEVEL LIKHO CODES KO REVIEW KERO 2 BAR KOI LOOPHOLE MILE SEEDHA AUTOFIX. YEH EK EK LINE GATES KO DO BINA IS KE NO COMMIT." (08:33)
+"YEH SQL MAIN ADD KERO GATES YEH LO LIST" (08:35, 08:37)
+"HUMLA KERNA KANOON HAI AUR CODES REVIEW KERNA HAI COMMIT SE PEHLE CHECK LIST CODES SE MATCH KERNA HAI ... SARAY SQL READ KERO DEKHO SAB EK DUSRAY SE CONNECTED HAI" (08:46)
+## End of his words of 08:23
+
+## Code files of SQ-293
+docs/cursor-work/sql/E293_crm_company_words.sql and docs/cursor-work/sql/CHECK_E293.sql (lines CRS-29 to CRS-33 and every database line of docs/claude/E293-PLAN-30DEC.md)
 
 ## SQL to write (each needs its CHECK file and a sandbox receipt)
 | Id | File | What | Lines at least | Joined to | State |
 |---|---|---|---|---|---|
-| SQ-293 | E293 | every line of docs/claude/E293-PLAN-30DEC.md that belongs to the database | 1000 | E290, E291, E292 | PLANNED |
+| SQ-293 | E293 | every line of docs/claude/E293-PLAN-30DEC.md that belongs to the database | 1000 | E290, E291, E292 | WRITTEN AND SANDBOX TESTED (receipt in docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt), NOT INSTALLED; also CRS-29 to CRS-33 |
 | SQ-294 | E294 | this CRM screen: health, stage days, stalled, today, restore, tiles, views, package table | 1200 | E290, E291, E292, E293 | PLANNED |
 | SQ-295 | E295 | the 06:57 flow: card, workspace, checkout, sign up, welcome mail | 400 | the older billing files, E290 | PLANNED |

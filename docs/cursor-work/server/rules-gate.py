@@ -1902,6 +1902,17 @@ for _a in _own:
     for _b in _own:
         if _a < _b and _own[_a] & _own[_b]:
             fail("CRM SCREEN 31DEC", f"{_a} and {_b} share a colour in the CRM: {sorted(_own[_a] & _own[_b])[:4]} (his 08:03 word)")
+# his 08:23 to 08:46 words: the three moments, the coming soon box and the package table are lines of the list AND code of E293 (CRS-29..33)
+if "## His words of 08:23" not in _cs or any(f"| CRS-{_i} |" not in _cs for _i in range(29, 34)) or "| Business (2) |" not in _cs:
+    fail("CRM SCREEN 31DEC", "the list lost his 08:23 to 08:46 words, one of CRS-29..CRS-33 or the package table with Business 2 parts")
+_e293f = [f for f in os.listdir("docs/cursor-work/sql") if f.startswith("E293_")]
+if _e293f:
+    _e293 = open("docs/cursor-work/sql/" + _e293f[0], encoding="utf-8").read()
+    for _w in ("function public.crm_deal_change293", "function public.crm_line_proof293", "'verified'", "function public.crm_restore293", "changed_again_since", "function public.crm_focus293", "'draw_3d'", "'soon')", "crm_bin_forget293"):
+        if _w not in _e293:
+            fail("CRM SCREEN 31DEC", f"E293 lost {_w} (his 08:35 word: YEH SQL MAIN ADD KERO)")
+    if len([_l for _l in _e293.splitlines() if re.search(r"\('[a-z_0-9]+', \d+, '[^']+', '[^']*', 'business',", _l) and "'soon'" not in _l]) > 2:
+        fail("CRM SCREEN 31DEC", "Business gets more than two CRM parts (his 08:23 word: SIRF 1 YA DO)")
 for _n, _min in ((293, 1000), (294, 1200), (295, 400)):
     _l = next((l for l in _cs.splitlines() if l.startswith(f"| SQ-{_n} |")), "")
     _ff = [f for f in os.listdir("docs/cursor-work/sql") if f.startswith(f"E{_n}_") and f.endswith(".sql")]

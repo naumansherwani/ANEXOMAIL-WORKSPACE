@@ -28050,6 +28050,41 @@
    "must": "| CRS-28 |",
    "status": "planned",
    "why": "CRM screen, his 31 Dec 2026 07:44 word: Restore a deleted deal or changed field within 14 days (HubSpot Mar 2026), written to the chained record"
+  },
+  {
+   "id": "BL-AWAM-CRS-29",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "must": "create or replace function public.crm_line_proof293",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 08:23 to 08:37 words: Moment 1, Pending then Verified: the move and its record line in one step, the line worked out again"
+  },
+  {
+   "id": "BL-AWAM-CRS-30",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "must": "create or replace function public.crm_restore293",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 08:23 to 08:37 words: Moment 2: a deleted deal and a changed value come back within the days of the package"
+  },
+  {
+   "id": "BL-AWAM-CRS-31",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "must": "create or replace function public.crm_focus293",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 08:23 to 08:37 words: Moment 3: Focus Mode kept per person, draw_3d asked before any 3D"
+  },
+  {
+   "id": "BL-AWAM-CRS-32",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "must": "'outside_apps', 91,",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 08:23 to 08:37 words: ANEXOChat and outside apps stand apart as Coming soon"
+  },
+  {
+   "id": "BL-AWAM-CRS-33",
+   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
+   "must": "insert into public.crm_parts293 (part, pos, words, why, from_plan, lines, days, state)",
+   "status": "ok",
+   "why": "CRM screen, his 31 Dec 2026 08:23 to 08:37 words: The package table of the CRM parts as data, Business 2 parts"
   }
  ]
 }
