@@ -89,7 +89,17 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value, headers: &HeaderMa
     if let Some(d) = c::door(proc) {
         let Some(mut b) = call(d, &me.id, input) else { return fail(StatusCode::BAD_REQUEST, "bad_request", "Something in this request has the wrong form.") };
         if proc == "org.brand.get" { b["p"] = json!({}); }
-        return match ask(d.sql, b).await { Ok(v) => crate::ok(v).into_response(), Err(r) => r };
+        // amounts this person may not see leave the answer, and a filter or an order by amount would give them away (SQL E292, E294)
+        let r = if matches!(proc, "crm.views" | "crm.center" | "crm.search" | "crm.digest" | "crm.reminders") { match crate::crmx_glue::rights(&me.id).await { Ok(r) => Some(r), Err(e) => return e } } else { None };
+        let hidden = r.as_ref().is_some_and(|r| r.value_hidden());
+        if hidden && proc == "crm.views" && (st(input, "sort") == "value" || input["tests"].as_array().is_some_and(|t| t.iter().any(|x| x["field"] == json!("value")))) { return fail(StatusCode::FORBIDDEN, "field_is_hidden", crate::salesx_core::refusal("field_is_hidden").1); }
+        return match ask(d.sql, b).await {
+            Ok(mut v) => {
+                if let Some(r) = r.filter(|_| hidden) { if proc == "crm.views" { crate::crmx_glue::hide(&mut v["deals"], &r); } else { crate::crmx_glue::hide(&mut v, &r); } }
+                crate::ok(v).into_response()
+            }
+            Err(r) => r,
+        };
     }
     match own(proc, &me.id, input, headers).await { Ok(v) => crate::ok(v).into_response(), Err(r) => r }
 }
@@ -154,6 +164,8 @@ async fn own(proc: &str, uid: &str, input: &Value, headers: &HeaderMap) -> Resul
             if braked(&format!("exp:{uid}"), 400, 3600) { return Err(fail(StatusCode::TOO_MANY_REQUESTS, "please_wait", "Please wait a little and try again.")); }
             let after = input.get("after").and_then(|x| x.as_str()).filter(|s| crate::salesx_core::uuid_ok(s));
             let v = ask("ent_export292", json!({ "p_user": uid, "p_what": what, "p_after": after })).await?;
+            let mut v = v;
+            if what == "deals" { let r = crate::crmx_glue::rights(uid).await?; if r.value_hidden() { crate::crmx_glue::hide(&mut v["rows"], &r); } }
             let rows = v["rows"].as_array().cloned().unwrap_or_default();
             let mut cols: Vec<String> = match what.as_str() { "contacts" => vec!["id", "name", "email", "title", "company", "tags", "last_contact_at", "created_at"], "deals" => vec!["id", "title", "company", "email", "stage", "value", "currency", "probability", "owner", "next_step", "next_step_due", "custom", "pipeline_id", "created_at", "updated_at"], "leads" => vec!["id", "email", "name", "company", "source", "score", "owner", "state", "custom", "created_at"], _ => vec!["id", "kind", "who", "subject", "email", "deal_id", "at"] }.into_iter().map(String::from).collect();
             if let Some(o) = rows.first().and_then(|r| r.as_object()) { cols.retain(|k| o.contains_key(k)); } // a hidden field leaves the heading too

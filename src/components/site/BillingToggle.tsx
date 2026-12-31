@@ -47,3 +47,34 @@ export function BillingToggle({ value, onChange, yearlyNote = "2 months free", c
     </div>
   );
 }
+
+/**
+ * The same button for one plan of the price book (his 1 Jan 2027 01:23 picture): Monthly and Yearly, or the three rhythms of Business Max.
+ * What a longer rhythm saves is worked out of the two prices themselves, never typed.
+ */
+export function CycleToggle({ cycles, value, onChange, words }: { cycles: { cycle: string; pence: number }[]; value: string; onChange: (c: string) => void; words: Record<string, string> }) {
+  return (
+    <div role="group" aria-label="How often you pay" className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-[26px] border border-border bg-secondary/40 p-1">
+      {cycles.map((c) => (
+        <button
+          key={c.cycle}
+          type="button"
+          aria-pressed={value === c.cycle}
+          onClick={() => onChange(c.cycle)}
+          className={`ax-press flex min-h-11 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-colors ${
+            value === c.cycle ? "border-border bg-card text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {words[c.cycle] ?? c.cycle}
+          {c.cycle === "yearly" && savedPence(cycles, c.cycle) > 0 && <span className="text-[12px] font-semibold text-primary">Save with yearly</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+const MONTHS: Record<string, number> = { monthly: 1, quarterly: 3, six_monthly: 6, yearly: 12 };
+/** Pence saved against paying the same months one by one; 0 when nothing is saved or it is not known. */
+export function savedPence(cycles: { cycle: string; pence: number }[], cycle: string): number {
+  const month = cycles.find((c) => c.cycle === "monthly")?.pence, now = cycles.find((c) => c.cycle === cycle)?.pence, n = MONTHS[cycle];
+  return month && now && n ? Math.max(0, month * n - now) : 0;
+}

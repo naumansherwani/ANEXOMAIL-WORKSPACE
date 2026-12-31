@@ -67,6 +67,11 @@ pub(crate) fn call(d: &c::Door, uid: &str, input: &Value) -> Option<Value> {
     Some(Value::Object(m))
 }
 
+/// Does a list or a rule look at the amount of a deal?
+fn by_amount(v: &Value) -> bool {
+    match v { Value::Object(o) => o.get("field") == Some(&json!("value")) || o.values().any(by_amount), Value::Array(a) => a.iter().any(by_amount), _ => false }
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let me = match crate::mail_identity(token, st(input, "org_id")).await {
         Ok(m) => m,
@@ -80,9 +85,18 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     if proc.starts_with("crm.report") || proc == "crm.renewals" {
         match crate::crmx_glue::rights(&me.id).await { Ok(r) if r.value_hidden() => return fail(StatusCode::FORBIDDEN, "field_is_hidden", c::refusal("field_is_hidden").1), Ok(_) => {}, Err(r) => return r }
     }
+    // amounts this person may not see: a list or a rule by amount would give them away, and the story of a client tells a deal without its amount (SQL E292, E294)
+    let hidden = if matches!(proc, "crm.timeline.all" | "crm.segments.people" | "crm.segments.save" | "crm.rules.save" | "crm.hygiene") { match crate::crmx_glue::rights(&me.id).await { Ok(r) => Some(r).filter(|r| r.value_hidden()), Err(r) => return r } } else { None };
+    if hidden.is_some() && proc.ends_with(".save") && by_amount(input) { return fail(StatusCode::FORBIDDEN, "field_is_hidden", c::refusal("field_is_hidden").1); }
     let Some(b) = call(d, &me.id, input) else { return fail(StatusCode::BAD_REQUEST, "bad_request", "Something in this request has the wrong form.") };
     match ask(d.sql, b).await {
         Ok(mut v) => {
+            if let Some(r) = &hidden {
+                crate::crmx_glue::hide(&mut v, r);
+                for x in v["timeline"].as_array_mut().into_iter().flatten().filter(|x| x["kind"] == json!("deal")) {
+                    for y in x.as_object_mut().into_iter().flat_map(|o| o.values_mut()) { if let Some(s) = y.as_str() { *y = json!(crate::crmset_core::without_amount(s)); } }
+                }
+            }
             if proc == "crm.form.embed" {
                 let (slug, name) = (st(&v, "slug").to_string(), st(&v, "name").to_string());
                 if !c::slug_ok(&slug) { return fail(StatusCode::NOT_FOUND, "not_found", "Not found."); }

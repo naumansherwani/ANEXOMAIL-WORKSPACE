@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# GATE LOCK level 3: a commit without its right seal never leaves this place; docs/cursor-work/server/gate-lock.sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
+while read -r _ sha to _; do
+  [ -z "${sha//0/}" ] && continue
+  case "$to" in refs/heads/main|refs/heads/wip/*) bash docs/cursor-work/server/gate-lock.sh check "$sha" >&2 || { echo "GATE LOCK 3: nothing was pushed." >&2; exit 1; };; esac
+done
+exit 0

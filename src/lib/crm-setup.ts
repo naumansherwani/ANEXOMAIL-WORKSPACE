@@ -155,7 +155,7 @@ export function useCrmBoard(pipelineId: string | undefined) {
 }
 export function useMoveDealStage() {
   const qc = useQueryClient();
-  return useMutation<{ deal: { id: string; stage: string } }, ApiError, { id: string; stage: string }>({
+  return useMutation<{ deal: { id: string; stage: string } }, ApiError, { id: string; stage: string; reason?: string; words?: string }>({
     mutationFn: (input) => rpc("crm.deals.move", input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["crm", "board"] });

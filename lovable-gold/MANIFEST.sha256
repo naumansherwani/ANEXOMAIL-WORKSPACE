@@ -381,6 +381,7 @@ efcfd6ae5ca00ac3a713f4751c7cb7b5b90619fc200b73ba9ea34927ddd91d88  awam/src/compo
 48ac8a17284407525add54dbb06ec637ebfd1c8dc2b47e8793c05684e2dba3a9  awam/src/components/app/crm/CrmGraph.tsx
 b5df10f127e2478568de49a78234865a54964cb3f4289d9cec9d8ac810052987  awam/src/components/app/crm/CrmStage.tsx
 ca9807783d527f6abee865770f944663d1b63d9a1677fa9d698500e6fab937fc  awam/src/components/app/crm/Fresh.tsx
+cd17b15cebdd7bb451a2c6cded0fbf9d5706fc7bee7ce4f52251d72273ff8683  awam/src/components/app/crm/LostReason.tsx
 0bc114b19c96ecd65f801cfe35e0b8cd83fd870e7b3988b96c7199591417d86b  awam/src/components/app/crm/PipelineBoard.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/dashboard/00-FOUNDER-TECH-RULE.md
 7900708057ed61e829c3bcabf14eff64a3616a8cbea42b9a52dcad23fa6c1aac  awam/src/components/app/dashboard/DashClock.tsx
@@ -789,6 +790,8 @@ b0615264d021d4f1fa4f793731a0a461f63c2dbf6a8bdede26e9ff25aebbbd16  awam/src/lib/c
 8cd78e30a2d603546329557865b4cd6b1f5723e9586b6f95cd3d7e4d5080a51b  awam/src/lib/copy-guard.test.ts
 c36b68dc86af523e1923368f3cc41d0ae1c5337e1485a579b24977a767c64e20  awam/src/lib/countries.ts
 0f6dd70b9d747de773995879d52e8d83ce06889dd4b7426613fff6964c8e292c  awam/src/lib/crm-i18n.ts
+b09b1568189ff4eb5745dffcbf464832200c5347a2afb85272a349de931abf35  awam/src/lib/crm-settings.test.ts
+3626b6f11f0ecedaf49f8111f62ef4e7c85cf26f88e7ae9f063624eb03d1e407  awam/src/lib/crm-settings.ts
 74f603ec604a6dc68a38c2ae8dce04e430d1270f6dff3394bfeaa2dd3b73fdcf  awam/src/lib/crm-setup.ts
 1c09aa74ae114d5c3b3e78f12833bb35a7d41e2f88e66d1607b0ec8e890a8971  awam/src/lib/crm.ts
 f722c6db38bc82dea2668a12a35a619bafe30f5135ce92b38a70836ad60e0cf5  awam/src/lib/csp-policy.test.ts
@@ -1141,6 +1144,7 @@ e649d9ac7145efb61db2e99ba1b816b38eb402ad59861263c3e741d8fe36db51  awam/src/route
 69c4c6043849476d25dff7f9ec25d0d359ae551e3ae565c38e445354ad4740ba  awam/src/routes/app.crm.pipeline.tsx
 1fcadc0e235173743bc9d74a01a245e37644d4044e96490d4763585d1a433d82  awam/src/routes/app.crm.relationships.tsx
 b70f9ecf172d87f6cafef4e389f293f62e0fbde21acfa4051d2222f0faa0e211  awam/src/routes/app.crm.reports.tsx
+9d5b0b98a33b00ca366380cdc87b50e0bb8f71e4962477b710fdc7f9414764e7  awam/src/routes/app.crm.settings.tsx
 78f5ecabc0e30d431e3f52c444681163a8b5388eb737cecf5b7ff564ea03870e  awam/src/routes/app.crm.setup.tsx
 ee685a7357119441ad8e89a0a1af896b5e776316c406c45d00275f486eb8d591  awam/src/routes/app.crm.tasks.tsx
 2bd10f8ae4f09f56e7d2fb6a94c93984d3e444495e5cde17536f2b1af35671b5  awam/src/routes/app.crm.tool.$tool.tsx

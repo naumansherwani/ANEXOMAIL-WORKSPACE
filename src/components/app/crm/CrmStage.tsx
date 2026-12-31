@@ -19,6 +19,7 @@ type CrmPath =
   | "/app/crm/reports"
   | "/app/crm/collab"
   | "/app/crm/setup"
+  | "/app/crm/settings"
   | "/app/billing";
 
 type NavItem = { to: CrmPath; label: string; exact?: boolean };
@@ -129,6 +130,7 @@ export function CrmStage({ children }: { children: ReactNode }) {
     { to: "/app/crm/tasks", label: "Tasks" },
     { to: "/app/crm/reports", label: "Reports" },
     { to: "/app/crm/setup", label: "Setup" },
+    { to: "/app/crm/settings", label: "Settings" },
     ...(showCrmCollab(billed, null, kind)
       ? [{ to: "/app/crm/collab" as const, label: kind === "personal" ? "Collaboration" : "Shared work" }]
       : []),

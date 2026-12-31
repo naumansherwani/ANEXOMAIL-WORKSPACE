@@ -18,6 +18,13 @@ pub fn key_ok(k: &str) -> bool {
 }
 
 /// What the database said, in words a person can use, with the status of the answer.
+/// The country is asked before the payment, and a country the sign up refuses is refused here already.
+pub fn country_ok(c: &str, blocked: &[&str]) -> Result<(), &'static str> {
+    let c = c.trim().to_ascii_uppercase();
+    if c.is_empty() { return Err("choose_a_country_from_the_list"); }
+    if blocked.contains(&c.as_str()) { return Err("not_available_in_this_country"); }
+    Ok(())
+}
 pub fn words(code: &str) -> (u16, &'static str) {
     match code {
         "this_plan_cannot_be_chosen" => (422, "This plan cannot be chosen right now. Please pick another one."),
@@ -26,6 +33,7 @@ pub fn words(code: &str) -> (u16, &'static str) {
         "a_working_email_address_is_needed" => (422, "Please write an email address that works."),
         "an_address_you_can_read_today_is_needed" => (422, "Please write an address you can read today. Your new ANEXOMAIL address comes after the payment."),
         "choose_a_country_from_the_list" => (422, "Please choose your country from the list."),
+        "not_available_in_this_country" => (403, "ANEXOMAIL is not available in this country yet. Nothing was charged."),
         "too_many_tries_please_wait" => (429, "This address has started several times. Please wait an hour and try again."),
         "this_step_is_over" => (409, "The payment for this workspace has already arrived. Please create your account."),
         "the_payment_is_not_here_yet" => (409, "The payment has not arrived yet."),
@@ -57,6 +65,14 @@ mod tests {
     fn a_key_is_random_and_whole() {
         assert!(key_ok(&"0123456789abcdef".repeat(4)));
         for bad in ["", "abc", &"a".repeat(64), &"0123456789ABCDEF".repeat(4), &"0123456789abcdeg".repeat(4), &"0123456789abcdef".repeat(5)] { assert!(!key_ok(bad), "{bad}"); }
+    }
+    #[test]
+    fn a_country_that_cannot_sign_up_cannot_pay() {
+        let b = ["AF", "IL", "KP", "SY"];
+        assert_eq!(country_ok("PK", &b), Ok(()));
+        for c in ["KP", " kp ", "sy"] { assert_eq!(country_ok(c, &b), Err("not_available_in_this_country")); }
+        for c in ["", "  "] { assert_eq!(country_ok(c, &b), Err("choose_a_country_from_the_list")); }
+        assert_eq!(words("not_available_in_this_country").0, 403);
     }
     #[test]
     fn every_refusal_has_plain_words() {

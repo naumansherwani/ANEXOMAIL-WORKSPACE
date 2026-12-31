@@ -363,6 +363,7 @@ src/components/app/crm/CrmCapture.tsx
 src/components/app/crm/CrmGraph.tsx
 src/components/app/crm/CrmStage.tsx
 src/components/app/crm/Fresh.tsx
+src/components/app/crm/LostReason.tsx
 src/components/app/crm/PipelineBoard.tsx
 src/components/app/dashboard/00-FOUNDER-TECH-RULE.md
 src/components/app/dashboard/DashClock.tsx
@@ -770,6 +771,8 @@ src/lib/contacts.ts
 src/lib/copy-guard.test.ts
 src/lib/countries.ts
 src/lib/crm-i18n.ts
+src/lib/crm-settings.test.ts
+src/lib/crm-settings.ts
 src/lib/crm-setup.ts
 src/lib/crm.ts
 src/lib/csp-policy.test.ts
@@ -1119,6 +1122,7 @@ src/routes/app.crm.leads.tsx
 src/routes/app.crm.pipeline.tsx
 src/routes/app.crm.relationships.tsx
 src/routes/app.crm.reports.tsx
+src/routes/app.crm.settings.tsx
 src/routes/app.crm.setup.tsx
 src/routes/app.crm.tasks.tsx
 src/routes/app.crm.tool.$tool.tsx

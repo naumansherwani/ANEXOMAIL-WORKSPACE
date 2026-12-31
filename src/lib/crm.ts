@@ -332,7 +332,7 @@ function useCrmMutationRust<TOut, TIn>(procedure: string, invalidate: string[]) 
 
 /** Move a deal between stages. Server rewrites probability + writes audit. */
 export function useMoveDeal() {
-  return useCrmMutationRust<{ deal: Deal }, { id: string; stage: DealStage }>(
+  return useCrmMutationRust<{ deal: Deal }, { id: string; stage: DealStage; reason?: string; words?: string }>(
     "crm.moveDeal",
     ["deals", "live", "evidence"],
   );
@@ -430,7 +430,8 @@ export function probabilityPercent(value: number | null | undefined): number | n
 }
 
 /** A total over deals: each currency apart, never two currencies added as one. */
-export function moneyTotal(items: { value: number | null; currency: string | null }[]) {
+export function moneyTotal(items: { value?: number | null; currency: string | null }[]) {
+  if (items.some((d) => d.value === undefined)) return AMOUNT_HIDDEN;
   const by = new Map<string, number>();
   for (const d of items) by.set(d.currency || "USD", (by.get(d.currency || "USD") ?? 0) + Number(d.value ?? 0));
   return [...by].map(([c, v]) => money(v, c)).join(" + ") || "0";
@@ -442,7 +443,10 @@ export function noRateLine(o: Pick<CrmOverview, "no_rate_yet">) {
   return l.length ? `Not in these totals: ${l.map((x) => `${x.deals} ${x.deals === 1 ? "deal" : "deals"} in ${x.currency}`).join(", ")}. No rate is written yet.` : null;
 }
 
-export function money(value: number, currency = "USD") {
+/** Your company decides who sees amounts (CRM Settings). A hidden amount says so; it is never drawn as nothing. */
+export const AMOUNT_HIDDEN = "Amount hidden";
+export function money(value: number | undefined, currency = "USD") {
+  if (value === undefined) return AMOUNT_HIDDEN;
   try {
     return new Intl.NumberFormat("en-GB", {
       style: "currency",

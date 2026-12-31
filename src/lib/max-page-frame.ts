@@ -42,6 +42,7 @@ export const MAX_FOLDERS: readonly Folder[] = [
       { path: "/app/crm/activity", tab: "Activity", purpose: "Every mail, call and note on your deals, newest first." },
       { path: "/app/crm/reports", tab: "Reports", purpose: "Win rate, deal size and time to close, ready to export." },
       { path: "/app/crm/setup", tab: "Setup", purpose: "Stages, fields and who may see what in your CRM." },
+      { path: "/app/crm/settings", tab: "Settings", purpose: "Who sees money, your currency, lost reasons and your work week." },
     ],
   },
   {

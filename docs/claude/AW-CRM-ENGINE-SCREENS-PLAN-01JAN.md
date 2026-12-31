@@ -10,12 +10,12 @@ Road: WebTransport primary, HTTP/3 fallback; engine Rust + Tokio + Axum; databas
 ## Checklist (gate ids BL-AWAM-CEN-n; planned until its code is found by the gate)
 | Id | What he sees | Engine and database | State |
 |---|---|---|---|
-| CEN-1 | A page CRM Settings in the CRM | crm_settings294, crm_settings_save294 | PLANNED |
-| CEN-2 | One button, owner only: who sees money (everyone, owner and admins, nobody) | crm_money_seen294 also before the bin, the line proof and every older deal list | PLANNED |
-| CEN-3 | The company's currency and its own rates | crm_money293, crm_fx_set293 | PLANNED |
-| CEN-4 | The list of reasons for a lost deal, changed by the owner | crm_settings_save294 | PLANNED |
-| CEN-5 | A deal moved to lost asks for its reason and does not move without it | crm_move294 | PLANNED |
-| CEN-6 | Totals over several currencies with the day of the rate; a currency without a rate stands apart | the daily rate of the European Central Bank, crm_rates_due294, crm_rates_store294 | PLANNED |
+| CEN-1 | A page CRM Settings in the CRM | crm_settings294, crm_settings_save294 | IN CODE 1 Jan 2027 02:2x, waits for the awam WEB line |
+| CEN-2 | One button, owner only: who sees money (everyone, owner and admins, nobody) | crm_money_seen294 also before the bin, the line proof and every older deal list | IN CODE 1 Jan 2027 02:2x, waits for the awam WEB line |
+| CEN-3 | The company's currency and its own rates | crm_money293, crm_fx_set293 | IN CODE 1 Jan 2027 02:2x, waits for the awam WEB line |
+| CEN-4 | The list of reasons for a lost deal, changed by the owner | crm_settings_save294 | IN CODE 1 Jan 2027 02:2x, waits for the awam WEB line |
+| CEN-5 | A deal moved to lost asks for its reason and does not move without it | crm_move294 | IN CODE 1 Jan 2027 02:2x, waits for the awam WEB line |
+| CEN-6 | Totals over several currencies with the day of the rate; a currency without a rate stands apart | the daily rate of the European Central Bank, crm_rates_due294, crm_rates_store294 | IN CODE 1 Jan 2027 02:2x, waits for the awam WEB line |
 | CEN-7 | Work days in a stage and stalled deals on the board | crm_board294 | PLANNED |
 | CEN-8 | Today, tiles, client health with one action, the next meeting | crm_today294, crm_health_store294 | PLANNED |
 | CEN-9 | The deal room and the command bar | the E294 doors of both | PLANNED |

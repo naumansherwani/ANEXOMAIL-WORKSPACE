@@ -39,6 +39,16 @@ export function SkyClock() {
     saveView(v);
     setView(readView());
   };
+  // what really falls in the picture at this moment, so the switch never says off while it snows
+  const [falling, setFalling] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const look = () => setFalling(document.querySelector<HTMLElement>(".aw-sky [data-falling]")?.dataset.falling === "1");
+    look();
+    const id = window.setInterval(look, 250);
+    return () => window.clearInterval(id);
+  }, [open]);
+  const flakesOn = view?.fall === "on" || (view?.fall === "auto" && falling);
 
   useEffect(() => {
     if (!view) return;
@@ -202,7 +212,7 @@ export function SkyClock() {
               <span>{r.name}</span>
               <div>
                 {r.options.map(([v, name]) => (
-                  <button type="button" key={v} aria-pressed={view[r.key] === v} onClick={() => change({ ...view, [r.key]: v } as ViewChoice)}>
+                  <button type="button" key={v} aria-pressed={view[r.key] === v} onClick={() => change({ ...view, [r.key]: v, ...(v === "snow" ? { fall: "auto" } : {}) } as ViewChoice)}>
                     {name}
                   </button>
                 ))}
@@ -220,7 +230,7 @@ export function SkyClock() {
             .map(([k, name]) => (
             <div className="sk-row sk-flip" key={k}>
               <span>{name}</span>
-              <button type="button" role="switch" aria-checked={view[k] || (k === "flakes" && wx === "snow")} disabled={k === "flakes" && wx === "snow"} aria-label={name} className="sk-switch" onClick={() => change({ ...view, [k]: !view[k] })}>
+              <button type="button" role="switch" aria-checked={k === "flakes" ? flakesOn : view[k]} aria-label={name} className="sk-switch" onClick={() => change(k === "flakes" ? { ...view, fall: flakesOn ? "off" : "on" } : { ...view, [k]: !view[k] })}>
                 <i />
               </button>
             </div>

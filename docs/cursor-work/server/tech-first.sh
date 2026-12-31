@@ -5,6 +5,8 @@
 # 2) the WebTransport-first law and the transport road law, 3) then EVERY rule through rules-read.py (which writes the receipt the gate demands).
 cd "${CLAUDE_PROJECT_DIR:-/home/claude/anexomail-workspace}" 2>/dev/null || cd /home/claude/anexomail-workspace || exit 0
 [ -f src/components/site/SiteFooter.tsx ] || cd /home/claude/anexomail-workspace || exit 0
+# GATE LOCK: git itself asks the gate before every commit, whoever makes it
+git config core.hooksPath .githooks
 # his 30 Dec 2026 20:11 law: after a compaction straight to the point of the last code, and the core rules without which no commit happens
 echo "################################################################################"
 cat docs/claude/state/LAST-CODE.md 2>/dev/null

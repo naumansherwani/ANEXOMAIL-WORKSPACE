@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# GATE LOCK (his 1 Jan 2027 01:15 word: "MUJHE LAGTA HAI KE GATES RULES FOLLOW NAHI KERTA HAI"): git itself asks the gate. No commit of this repo, by any road,
+# without "rules-gate: 0 fail". Switched on by docs/cursor-work/server/tech-first.sh at every start (git config core.hooksPath .githooks).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+out="$(python3 docs/cursor-work/server/rules-gate.py --staged 2>&1)"
+if grep -q '^rules-gate: 0 fail' <<<"$out"; then bash docs/cursor-work/server/gate-lock.sh approve; exit $?; fi
+grep -E '^ *FAIL|rules-gate:' <<<"$out" | cut -c1-400 >&2
+echo "GATE LOCK: the gate did not approve, nothing was committed." >&2
+exit 1

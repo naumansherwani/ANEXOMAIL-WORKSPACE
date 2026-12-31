@@ -176,3 +176,5 @@ Training sessions and quarterly review (Business Max): deleted by his 30 Dec 202
 1 Jan 2027 00:5x PKT: SQL E295 (card to sign-up) written and tested, not installed. Every package can be chosen; prices come from the price book, no package changes.
 
 1 Jan 2027 01:1x PKT: SQL E294 and E295 GREEN on his server. The page Create your workspace offers all six packages with the prices of the price book; no package changes.
+
+1 Jan 2027 02:2x PKT: CRM Settings, the reason of a lost deal and the daily bank rate go to Business and above by the parts table of E293; no package number changes. The sign-up flow is GREEN for all six packages.

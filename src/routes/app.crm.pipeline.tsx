@@ -8,6 +8,7 @@ import { PipelineBoard } from "@/components/app/crm/PipelineBoard";
 import { Chip, SectionTitle } from "@/components/app/crm/CrmBits";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Button } from "@/components/ui/button";
+import { LostReason, asksReason, type LostAsk, type WithReason } from "@/components/app/crm/LostReason";
 import {
   Sheet,
   SheetContent,
@@ -111,16 +112,19 @@ function ClassicPipeline() {
    * One mover for every path. The server (/crm/deals/stage) accepts any of the six stages, so a deal can be
    * advanced, marked Lost, or reopened — before M6 only "advance one step" existed, so Lost could never be set.
    */
-  const moveTo = (deal: Deal, next: DealStage) => {
+  const [lost, setLost] = useState<LostAsk | null>(null);
+  const moveTo = (deal: { id: string; title: string; stage: string }, next: DealStage, why: WithReason = {}) => {
     if (next === deal.stage) return;
     move.mutate(
-      { id: deal.id, stage: next },
+      { id: deal.id, stage: next, ...why },
       {
-        onSuccess: () => notify.done("Deal moved", `${deal.title} → ${STAGE_LABEL[next]}`),
+        onSuccess: () => { setLost(null); notify.done("Deal moved", `${deal.title} → ${STAGE_LABEL[next]}`); },
         onError: (e) =>
-          notify.failed("Could not move deal", {
-            description: e.message,
-          }),
+          asksReason(e)
+            ? setLost({ id: deal.id, title: deal.title, stage: next })
+            : notify.failed("Could not move deal", {
+                description: e.message,
+              }),
       },
     );
   };
@@ -131,6 +135,7 @@ function ClassicPipeline() {
 
   return (
     <div className="w-full px-ax-4 py-ax-5 md:px-ax-5 md:py-ax-6">
+      <LostReason ask={lost} busy={move.isPending} close={() => setLost(null)} send={(a, why) => moveTo({ id: a.id, title: a.title, stage: "" }, a.stage as DealStage, why)} />
       <div className="flex items-start justify-between gap-3">
         <SectionTitle
           title={t("Pipeline")}

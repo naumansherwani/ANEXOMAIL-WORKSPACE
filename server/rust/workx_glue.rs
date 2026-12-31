@@ -66,7 +66,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     match proc {
         "work.tasks" => tasks(&me, &scope, input).await,
         "work.promises" => promises(&scope).await,
-        "crm.overview" => crm_overview(&me, &plan, input).await,
+        "crm.overview" => crate::crmx_glue::hide_answer(&me.id, crm_overview(&me, &plan, input).await).await, // SQL E292, E294: what this person may not see
         "work.task.create" => task_create(&me, input).await,
         "work.task.update" => task_update(&scope, input).await,
         "work.followThrough" => follow_through(&scope, input).await,
@@ -170,12 +170,13 @@ async fn crm_overview(me: &crate::MailMe, plan: &str, input: &Value) -> Resp {
         .collect();
     // SQL E293: the company's report currency and its own rates; asked only when it is needed
     let cur: Vec<String> = deals_v.iter().map(|d| { let x = st(d, "currency"); if x.is_empty() { "USD".to_string() } else { x } }).collect();
-    let rates = if cur.iter().all(|x| x == cur.first().unwrap_or(x)) && !cur.is_empty() { Value::Null } else { crate::sb_rpc("crm_rates293", json!({ "p_user": me.id })).await.unwrap_or(Value::Null) };
+    let rates = if cur.iter().all(|x| x == cur.first().unwrap_or(x)) && !cur.is_empty() { Value::Null } else { match crate::sb_rpc("crm_rates294", json!({ "p_user": me.id })).await { Ok(v) => v, Err(_) => crate::sb_rpc("crm_rates293", json!({ "p_user": me.id })).await.unwrap_or(Value::Null) } }; // E294: the company's own rate first, then the published bank rate
     let report = rates.get("report_currency").and_then(|x| x.as_str()).unwrap_or("USD").to_string();
     let (currency, no_rate) = c::to_one_currency(&mut deals, &cur, &report, &|k| if k == "USD" { Some(1.0) } else { rates["per_usd"].get(k).and_then(|x| x.as_f64()) });
+    let bank_used = !rates.is_null() && cur.iter().any(|k| k != &report && rates["from"][k.as_str()] == json!("bank"));
     let o = c::overview(&deals, &leads, now_secs());
     crate::ok(json!({
-        "currency": currency, "no_rate_yet": no_rate.iter().map(|(k, n)| json!({ "currency": k, "deals": n })).collect::<Vec<_>>(),
+        "currency": currency, "bank_rate_used": bank_used, "no_rate_yet": no_rate.iter().map(|(k, n)| json!({ "currency": k, "deals": n })).collect::<Vec<_>>(),
         "pipeline_value": o.pipeline_value, "weighted_value": o.weighted_value, "won_this_month": o.won_this_month,
         "open_deals": o.open_deals, "leads_new": o.leads_new, "leads_unworked": o.leads_unworked, "stale_deals": o.stale_deals,
         "avg_first_reply_minutes": Value::Null,

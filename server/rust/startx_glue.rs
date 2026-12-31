@@ -110,6 +110,8 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
         "signup.open" => {
             let p: serde_json::Map<String, Value> = ["plan", "cycle", "person", "company", "email", "country", "zone"].iter()
                 .filter_map(|n| input.get(*n).and_then(|x| x.as_str()).map(|x| (n.to_string(), json!(x.chars().take(300).collect::<String>())))).collect();
+            // the same countries as the sign up door: nobody pays first and is refused after it
+            if let Err(e) = c::country_ok(p.get("country").and_then(|x| x.as_str()).unwrap_or(""), &sc::BLOCKED_COUNTRIES) { let (s, w) = c::words(e); return fail(s, e, w); }
             match ask("signup_open295", json!({ "k256": k, "k512": k5, "p": p })).await { Ok(v) => crate::ok(json!({ "step": v["step"], "plan": v["plan"], "cycle": v["cycle"] })).into_response(), Err(r) => r }
         }
         "signup.state" => match ask("signup_state295", json!({ "k256": k })).await {

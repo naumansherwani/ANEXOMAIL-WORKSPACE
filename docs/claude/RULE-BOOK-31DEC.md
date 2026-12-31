@@ -51,5 +51,6 @@ Each line names the file and the text the gate must find in it.
 - CW-6 | src/routes/app.billing.tsx | <PriceCard | Billing shows the same card, small, with the same colours and moat lines
 - CW-7 | src/components/site/sky/sky-clock.css | @media (min-width: 1536px) and (max-width: 1720px) | the clock no longer pushes the page sideways at 1536
 - CW-8 | src/assets/world/w-noon.webp | RIFF | the approved Swiss mountains (choice A) in the four lights
+- CW-11 | docs/claude/GATE-LOCK-LAW-01JAN.md | GATE LOCK | the lock of three levels, his 1 Jan 2027 01:47 word
 - CW-10 | docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md | CEN-12 | the plan and the checklist of the CRM engine and screens, his 1 Jan 2027 words
 - CW-9 | docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md | AW-SIGNUP-FLOW | his flow: card, Create your workspace, Polar checkout, sign up, a welcome mail from hello@ (written, waits its turn)

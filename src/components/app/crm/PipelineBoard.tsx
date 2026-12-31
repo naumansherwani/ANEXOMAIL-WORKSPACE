@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { money, moneyTotal, probabilityPercent, useAttachDealThread, useDealToWork } from "@/lib/crm";
 import { Fresh } from "./Fresh";
+import { LostReason, asksReason, type LostAsk, type WithReason } from "@/components/app/crm/LostReason";
 import { useCrmBoard, useMoveDealStage, useSetCustom, useSetDealPipeline, type Board, type BoardDeal, type FieldDef } from "@/lib/crm-setup";
 import { useLocale } from "@/lib/i18n";
 import { notify } from "@/lib/notify";
@@ -35,12 +36,16 @@ function BoardView({ data, fresh, onPipeline, onNewDeal }: { data: Board; fresh:
   const jumpTo = (key: string) =>
     boardRef.current?.querySelector<HTMLElement>(`[data-stage="${key}"]`)?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
 
-  const moveTo = (d: BoardDeal, stage: string) => {
+  const [lost, setLost] = useState<LostAsk | null>(null);
+  const moveTo = (d: Pick<BoardDeal, "id" | "title" | "stage">, stage: string, why: WithReason = {}) => {
     if (stage === d.stage) return;
     const label = pipeline.stages.find((s) => s.key === stage)?.label ?? stage;
     move.mutate(
-      { id: d.id, stage },
-      { onSuccess: () => notify.done("Deal moved", `${d.title} → ${label}`), onError: (e) => notify.failed("Could not move deal", { description: e.message }) },
+      { id: d.id, stage, ...why },
+      {
+        onSuccess: () => { setLost(null); notify.done("Deal moved", `${d.title} → ${label}`); },
+        onError: (e) => (asksReason(e) ? setLost({ id: d.id, title: d.title, stage }) : notify.failed("Could not move deal", { description: e.message })),
+      },
     );
   };
   const advance = (d: BoardDeal) => {
@@ -51,6 +56,7 @@ function BoardView({ data, fresh, onPipeline, onNewDeal }: { data: Board; fresh:
 
   return (
     <>
+      <LostReason ask={lost} busy={move.isPending} close={() => setLost(null)} send={(a, why) => moveTo({ id: a.id, title: a.title, stage: "" }, a.stage, why)} />
       {deals.length === 0 ? <FirstState title={t("Your first deal will appear here")} hint={t("Open one here, or capture one from mail.")} primaryCta={{ label: t("Create your first deal"), action: onNewDeal }} /> : null}
       {pipelines.length > 1 && (
         <div className="mb-ax-3 flex items-center gap-2">

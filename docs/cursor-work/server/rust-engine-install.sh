@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx pkgx salesx toolx skyx startx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orgexp wimse2 orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts livesse filex attroad attvault vaultwit perfq techwatch trustx sshwatch platx faultx consentx pkgx salesx crmset toolx skyx startx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in attroad|meterx) echo "pace_core.rs";; calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs wimse2_core.rs wimse2_glue.rs wimse2_http.rs";; wimse2) echo "merkle_core.rs orghead_core.rs orghead_sig.rs wimse2_http.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; livesse) echo "events_core.rs events_glue.rs";; attvault) echo "vaultmove_core.rs attvault_pg.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -99,7 +99,7 @@ case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL:
 # O-71 (17 Dec 2026): device (chat.device.vault) asks sessx_glue::session_trust, so device needs sessx.
 # T7 (14 Dec 2026): dbscx (device bound sessions). The sign-in answers (loginx, acctx, the passkey doors) call dbscx_glue::offer and the Devices list (sessx) asks
 # dbscx_glue::bound_sids, so these modules travel together; dbscx itself uses sessx_core, the answer signer (the receipt) and the ring crate (ES256).
-for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign" "dnsauth ansign" "dnsauth mailx" "dnsauth wkd" "device sessx" "wkd mtasts" "mtasts ansign" "mtasts wkd"; do set -- $pair; case " $MODS " in *" $1 "*) case " $MODS " in *" $2 "*) ;; *) echo "FAIL: module $1 needs module $2; install both"; exit 2;; esac;; esac; done
+for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign" "dnsauth ansign" "dnsauth mailx" "dnsauth wkd" "device sessx" "wkd mtasts" "mtasts ansign" "mtasts wkd" "salesx crmset" "crmset salesx"; do set -- $pair; case " $MODS " in *" $1 "*) case " $MODS " in *" $2 "*) ;; *) echo "FAIL: module $1 needs module $2; install both"; exit 2;; esac;; esac; done
 case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module dbscx needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; };; esac
 # S1b (13 Dec 2026): loginx (the Rust sign-in doors) uses sessx_core (session id, device names) and authx_glue::session_body (the sign-in answer).
 # calrec (17 Dec 2026, E249) signs the head of the meeting record with the answer keys (ansign_glue::sign_statement) and reads repeating meetings with cal_core.
@@ -407,13 +407,20 @@ CFG={
               '    tokio::spawn(start_safety_worker());\n    // AW-SIGNUP-FLOW: the welcome mails that wait and the daily cleaning (SIGNUP_LOOP=off stops it)\n    tokio::spawn(startx_glue::clock_loop());\n',
               'main: sign-up welcome loop', 'startx_glue::clock_loop')
            ]},
+ # crmset (SQL E294, his 31 Dec 20:58 and 1 Jan 00:40 words): the CRM Settings page and the daily bank rate for totals. crm.* = signed, kernel-verified.
+ "crmset": {"public": False, "label": "crmset", "procs": ['"crm.settings.view"','"crm.settings.save"'], "need_mods": ["salesx_core", "salesx_glue"],
+            "late_replace": [
+              ('    tokio::spawn(start_safety_worker());\n',
+               '    tokio::spawn(start_safety_worker());\n    // AW-CRM-SCREEN: the published bank rate once a working day and client health (CRM_RATES=off stops the rate)\n    tokio::spawn(crmset_glue::clock_loop());\n',
+               'main: CRM rate and health loop', 'crmset_glue::clock_loop')
+            ]},
  "skyx": {"public": True, "label": "skyx", "procs": ['"sky.weather"'], "need_mods": ["signx_core"], "public_call": "public(&proc, &input, &headers)"},
  # maxday (SQL E267, his 24 Dec 2026 00:17 word): the top of the Business Max dashboard: the company's own name and the real "Your day" line. dashboard.* = signed, kernel-verified.
  "maxday": {"public": False, "label": "maxday", "procs": ['"dashboard.max.day"'], "need_mods": ["cal_core"]},
  # pkgx (SQL E290 AW-PACKAGE-TRUTH, his 29 Dec 2026 08:26 and 09:06 words): what a company has, from the one package table. workspace.* = signed, kernel-verified.
  "pkgx": {"public": False, "label": "pkgx", "procs": ['"workspace.package"']},
  # salesx (SQL E291 AW-CRM-SALES, his 29 Dec 2026 10:02 word): the sales doors of the CRM, the customer page doors, the minute clock and the mail sender. crm.* = signed, kernel-verified.
- "salesx": {"public": True, "label": "salesx", "procs": ['"crm.timeline.all"','"crm.quotes.list"'], "need_mods": ["signx_core", "mail_core", "ics_core", "ics_glue", "crmx_core", "crmx_glue"],
+ "salesx": {"public": True, "label": "salesx", "procs": ['"crm.timeline.all"','"crm.quotes.list"'], "need_mods": ["signx_core", "mail_core", "ics_core", "ics_glue", "crmx_core", "crmx_glue", "crmset_core"],
             "public_call": "public(&proc, &input, &headers)",
             "late_replace": [
               ('        .layer(cors);\n',
@@ -1143,6 +1150,13 @@ for m in $MODS; do
         *) echo "   -> startx: jawab upar dekhein";;
       esac
       ;;
+    crmset)
+      r=$(curl -s -m 10 -H 'content-type: application/json' -X POST http://127.0.0.1:3200/rpc/crm.settings.view -d '{"input":{}}')
+      case "$r" in
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> crmset: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *unauthorized*|*oken*|*ign\ in*) echo "   -> crmset: Rust ne crm.settings.* pakda (bina sign in 401 = theek).";;
+        *) echo "   -> crmset: jawab upar dekhein: $(printf '%s' "$r" | head -c 120)";;
+      esac;;
     skyx)
       r="$(probe sky.weather '{"input":{"zone":"none"}}')"
       echo "   sky.weather (jagah list mein nahi): $r"

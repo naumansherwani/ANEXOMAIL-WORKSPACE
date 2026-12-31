@@ -151,11 +151,23 @@ impl Rights {
 }
 pub async fn rights(uid: &str) -> Result<Rights, Resp> {
     let l = |v: &Value, k: &str| -> Vec<String> { v[k].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default() };
-    match crate::sb_rpc("ent_rights292", json!({ "p_user": uid, "p": {} })).await {
-        Ok(v) => Ok(Rights { pipes: l(&v, "hidden_pipelines"), deal: l(&v, "hidden_deal_fields"), lead: l(&v, "hidden_lead_fields"), of_pipes: v["fields_of_pipelines"].clone() }),
-        Err(e) if e.contains("PGRST202") || e.contains("Could not find the function") => Ok(Rights { pipes: vec![], deal: vec![], lead: vec![], of_pipes: json!({}) }), // SQL E292 not installed yet: no rule exists
-        Err(_) => Err(fail(StatusCode::BAD_GATEWAY, "db_unavailable", "This could not be read right now. Please try again.")),
+    let gone = |e: &str| e.contains("PGRST202") || e.contains("Could not find the function");
+    let lost = || fail(StatusCode::BAD_GATEWAY, "db_unavailable", "This could not be read right now. Please try again.");
+    // SQL E294: the company's own switch for amounts stands beside the rights of a role; a fault never shows an amount
+    let (r, m) = tokio::join!(crate::sb_rpc("ent_rights292", json!({ "p_user": uid, "p": {} })), crate::sb_rpc("crm_money_seen294", json!({ "p_user": uid })));
+    let mut out = match r {
+        Ok(v) => Rights { pipes: l(&v, "hidden_pipelines"), deal: l(&v, "hidden_deal_fields"), lead: l(&v, "hidden_lead_fields"), of_pipes: v["fields_of_pipelines"].clone() },
+        Err(e) if gone(&e) => Rights { pipes: vec![], deal: vec![], lead: vec![], of_pipes: json!({}) }, // SQL E292 not installed yet: no rule exists
+        Err(_) => return Err(lost()),
+    };
+    match m {
+        // a person without a company has only his own deals: nobody else decides what he sees
+        Ok(v) if v["ok"] == json!(true) && v["seen"] == json!(true) || v["ok"] == json!(false) => {}
+        Ok(_) => if !out.value_hidden() { out.deal.push("value".into()); },
+        Err(e) if gone(&e) => {}
+        Err(_) => return Err(lost()),
     }
+    Ok(out)
 }
 /// Takes hidden pipelines, hidden deal and lead fields and fields of another pipeline out of an answer.
 pub fn hide(v: &mut Value, r: &Rights) {
@@ -171,7 +183,7 @@ pub fn hide(v: &mut Value, r: &Rights) {
             let lead = o.contains_key("score") || (o.contains_key("state") && !o.contains_key("stage"));
             let list = if lead { &r.lead } else { &r.deal };
             for f in list {
-                if f == "value" { o.retain(|k, x| !(k.contains("value") || k.contains("weighted")) || x.is_string()); }
+                if f == "value" { o.retain(|k, x| !(k.contains("value") || k.contains("weighted") || k == "won_this_month") || x.is_string()); }
                 else if let Some(k) = f.strip_prefix("custom.") { if let Some(c) = o.get_mut("custom").and_then(|c| c.as_object_mut()) { c.remove(k); } }
             }
             let here = o.get("pipeline").and_then(|p| p.get("id")).and_then(|x| x.as_str()).map(String::from);
@@ -639,7 +651,26 @@ pub(crate) async fn record_move(me: &crate::MailMe, id: &str, was: &str, now: &s
         let n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
         format!("mv-{n:x}-{}", id.chars().take(8).collect::<String>())
     };
-    // the screen of today has no field for the reason of a lost deal: the record says so plainly, it never invents one
+    // SQL E294: a lost deal needs its reason from the company's own list where the package has it; the reason stands in the record line and is counted
+    // a package without this part is not asked: then the record says plainly that no reason was written, it never invents one
+    let (reason, words) = (st(input, "reason"), st(input, "words"));
+    let words = if now == "lost" && reason.trim().is_empty() && words.trim().is_empty() { "No reason was written.".to_string() } else { words };
+    let q = json!({ "id": id, "was": was, "now": now, "client_id": cid, "reason": reason, "words": words });
+    match crate::sb_rpc("crm_move294", json!({ "p_user": me.id, "p": q })).await {
+        Ok(v) if v["ok"] == json!(true) => return Ok(Some(v["line"].as_i64().unwrap_or(0))),
+        Ok(v) if v["error"] == json!("no_workspace") => return Ok(None),
+        // the engine has already checked that this person sees the deal. An old deal without a company on it moves as before;
+        // a deal of a company that the database does not show him stands in a pipeline that is hidden from his role: it never moves without its line
+        Ok(v) if v["error"] == json!("not_found") => return match crate::sb_select(&format!("crm_deals?select=org_id&id=eq.{}&limit=1", enc(id))).await {
+            Ok(d) if d[0].is_object() && d[0]["org_id"].is_null() => Ok(None),
+            Ok(_) => Err(fail(StatusCode::NOT_FOUND, "not_found", "Deal not found.")),
+            Err(_) => Err(fail(StatusCode::BAD_GATEWAY, "db_unavailable", "The deal could not be read.")),
+        },
+        Ok(v) => { let (s, code, m) = c::move_refusal(v["error"].as_str().unwrap_or("")); return Err(fail(StatusCode::from_u16(s).unwrap_or(StatusCode::BAD_REQUEST), code, m)) }
+        Err(e) if e.contains("PGRST202") || e.contains("Could not find the function") => {}
+        Err(e) => { eprintln!("crmx deal move failed: {}", e.chars().take(300).collect::<String>()); return Err(fail(StatusCode::BAD_GATEWAY, "db_unavailable", "The deal could not be moved.")) }
+    }
+    // before SQL E294: the older door
     let why = { let w = st(input, "why"); if w.trim().chars().count() >= 3 { w } else if now == "lost" { "No reason was written.".to_string() } else { String::new() } };
     let p = json!({ "id": id, "field": "stage", "was": was, "now": now, "client_id": cid, "why": why });
     match crate::sb_rpc("crm_deal_change293", json!({ "p_user": me.id, "p": p })).await {

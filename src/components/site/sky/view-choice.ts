@@ -9,11 +9,11 @@ export type ViewChoice = {
   train: "red" | "blue" | "none";
   time: "auto" | "12" | "24";
   snow: boolean;
-  /** light flakes in the air in any weather; while it snows they are there by themselves (his 31 Dec 2026 21:21 word) */
-  flakes: boolean;
+  /** flakes in the air: "auto" = when it snows, at night and on New Year's Day; "on" = in any weather; "off" = never, whatever the weather (his 1 Jan 2027 01:47 word) */
+  fall: "auto" | "on" | "off";
   remember: boolean;
 };
-export const AUTO_VIEW: ViewChoice = { look: "rings", light: "auto", weather: "auto", train: "red", time: "auto", snow: true, flakes: false, remember: true };
+export const AUTO_VIEW: ViewChoice = { look: "rings", light: "auto", weather: "auto", train: "red", time: "auto", snow: true, fall: "auto", remember: true };
 export const VIEW_KEY = "anx.clock";
 export const VIEW_EVENT = "anx-view";
 type Row = { key: "look" | "light" | "weather" | "train" | "time"; name: string; scene?: true; options: [string, string][] };
@@ -30,7 +30,9 @@ export function cleanView(raw: unknown): ViewChoice {
   const v = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const o: Record<string, unknown> = { ...AUTO_VIEW };
   for (const r of VIEW_ROWS) if (r.options.some((x) => x[0] === v[r.key])) o[r.key] = v[r.key];
-  for (const k of ["snow", "flakes", "remember"]) if (typeof v[k] === "boolean") o[k] = v[k];
+  if (v.fall === "on" || v.fall === "off") o.fall = v.fall;
+  else if (v.flakes === true) o.fall = "on"; // written before 1 Jan 2027
+  for (const k of ["snow", "remember"]) if (typeof v[k] === "boolean") o[k] = v[k];
   return o as ViewChoice;
 }
 

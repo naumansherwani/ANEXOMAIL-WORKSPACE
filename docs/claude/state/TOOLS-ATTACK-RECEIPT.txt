@@ -1,8 +1,8 @@
-run_utc 2026-12-30T04:35:27Z
+run_utc 2026-12-31T20:36:33Z
 ATTACKS 77 FAILS 0
 0203f82d04187899d8785fd551421341ecb9d7fea82633d71f110d3c3275327a  server/rust/toolx_core.rs
-d24b3e810064f90401aee6cf2b15fe17ef14a3e4e928e156ff371bcba25d1175  server/rust/toolx_glue.rs
-cf9e78d3b4b1a13ff9f625fd20fc370c2a897494dce2d697fc29d4e71087fea8  server/rust/crmx_glue.rs
+824466e0496291197b9933fdaa49c0431049cbe0d5237a801fe4a39d0ab9f859  server/rust/toolx_glue.rs
+eecb7fa2333edee54923172ed758698b48c20e1c023d3fd0ec5cb81864eed45e  server/rust/crmx_glue.rs
 dc4a3a6527e9a9696c7b4d39b07f6acc789c331392fa7121e3796f2b22882a43  server/rust/consentx_core.rs
 750b4a75158b009f25dcd44ae6abab6ec9b8f179c592985f6b924ce89793ebbe  server/rust/consentx_glue.rs
 0722732e32ca487b3b2bed6bd930bd01f236904036da00662c0cbd84ad997a05  docs/cursor-work/sql/E292_company_tools.sql

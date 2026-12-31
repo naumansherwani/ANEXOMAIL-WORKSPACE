@@ -28232,6 +28232,90 @@
    "must": "signup_welcome_due295",
    "status": "ok",
    "why": "AW-SIGNUP-FLOW, his 31 Dec 2026 06:57 flow: the welcome waits for hello@"
+  },
+  {
+   "id": "BL-AWAM-CEN-1",
+   "file": "src/routes/app.crm.settings.tsx",
+   "must": "title=\"CRM Settings\"",
+   "status": "ok",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words"
+  },
+  {
+   "id": "BL-AWAM-CEN-2",
+   "file": "src/routes/app.crm.settings.tsx",
+   "must": "title=\"Who sees money\"",
+   "status": "ok",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words"
+  },
+  {
+   "id": "BL-AWAM-CEN-3",
+   "file": "server/rust/crmset_glue.rs",
+   "must": "\"crm_fx_set293\"",
+   "status": "ok",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words"
+  },
+  {
+   "id": "BL-AWAM-CEN-4",
+   "file": "server/rust/crmset_glue.rs",
+   "must": "\"crm_settings_save294\"",
+   "status": "ok",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words"
+  },
+  {
+   "id": "BL-AWAM-CEN-5",
+   "file": "server/rust/crmx_glue.rs",
+   "must": "\"crm_move294\"",
+   "status": "ok",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words"
+  },
+  {
+   "id": "BL-AWAM-CEN-6",
+   "file": "server/rust/crmset_glue.rs",
+   "must": "\"crm_rates_due294\"",
+   "status": "ok",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words"
+  },
+  {
+   "id": "BL-AWAM-CEN-7",
+   "file": "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md",
+   "must": "CEN-7 |",
+   "status": "planned",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words; ok only when the code is found"
+  },
+  {
+   "id": "BL-AWAM-CEN-8",
+   "file": "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md",
+   "must": "CEN-8 |",
+   "status": "planned",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words; ok only when the code is found"
+  },
+  {
+   "id": "BL-AWAM-CEN-9",
+   "file": "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md",
+   "must": "CEN-9 |",
+   "status": "planned",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words; ok only when the code is found"
+  },
+  {
+   "id": "BL-AWAM-CEN-10",
+   "file": "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md",
+   "must": "CEN-10 |",
+   "status": "planned",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words; ok only when the code is found"
+  },
+  {
+   "id": "BL-AWAM-CEN-11",
+   "file": "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md",
+   "must": "CEN-11 |",
+   "status": "planned",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words; ok only when the code is found"
+  },
+  {
+   "id": "BL-AWAM-CEN-12",
+   "file": "docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md",
+   "must": "CEN-12 |",
+   "status": "planned",
+   "why": "CRM engine and screens, his 1 Jan 2027 00:40 words; ok only when the code is found"
   }
  ]
 }

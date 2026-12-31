@@ -93,7 +93,7 @@ describe("F3: back to the exact working page", () => {
     for (const bad of ["/\\evil.com", "//evil.com", "https://evil.com", "javascript:alert(1)", ""]) expect(checkoutReturnOk(bad)).toBeNull();
     const s = code("src/routes/checkout.done.tsx");
     expect(s).toContain("const fromQuery = checkoutReturnOk(search.return_to);");
-    expect(s).toContain("const stored = checkoutReturnOk(storedRaw);");
+    expect(s).toContain('checkoutReturnOk(window.sessionStorage.getItem("anexo.pending.return_to"))');
     expect(code("src/components/site/PlanCheckoutButton.tsx")).toContain('workReturnTarget("/dashboard")');
     expect(code("src/components/app/AppShell.tsx")).toContain("useEffect(() => rememberWorkPage(pathname), [pathname]);");
   });

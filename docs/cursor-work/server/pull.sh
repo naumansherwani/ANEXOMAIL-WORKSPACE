@@ -47,7 +47,7 @@ short_body(){
   side="$(awk '/^== /{sec=$0} /!!|FAIL/{ if (/witness b journal records/) s["witness copy"]=1; else if (/!! TEST ACCOUNTS/ || sec ~ /^== TEST ACCOUNTS/) s["test accounts"]=1; else if (sec ~ /^== KEY COPY DIRECT ROAD/) s["key copy road"]=1 } END{ for (k in s) printf "%s%s", (n++ ? ", " : ""), k }' "$PULL_LOG" 2>/dev/null)"
   if [ "$1" = OK ] && [ -z "$problems" ]; then echo "================ WEB INSTALL SUCCESS (SHORT SUMMARY, full log: $PULL_LOG)"
   else echo "================ WEB INSTALL FAILED (SHORT SUMMARY, full log: $PULL_LOG)"; echo "WAJAH (reason):"; printf '%s\n' "${problems:-the build or the health check did not pass; see the lines below}"; fi
-  grep -E '^(build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -3
+  grep -E '^(PROOF gate lock:|build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -4
   grep -E '^== BRAIN (MATCH|SYNC):|^   PROOF brain:|^   !! BRAIN (DIFF|SYNC)' "$PULL_LOG" 2>/dev/null | awk '!seen[$0]++' | tail -6 | cut -c1-600
   grep -E '^   PROOF (rust|witness|kernel|answers|pin|road|direct road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | awk '!seen[$0]++' | cut -c1-200 | head -16
   [ -z "$side" ] || echo "Side notes for Claude (website theek hai): $side"
@@ -58,6 +58,9 @@ T_ALL=$SECONDS
 cd "$W" || { echo "FAIL: $W nahi mila"; exit 1; }
 git fetch -q origin main </dev/null || { echo "FAIL: git fetch nahi chala (network?)"; exit 1; }
 echo "origin/main = $(git rev-parse --short origin/main) · $(git log -1 --format=%s origin/main | cut -c1-80)"
+# GATE LOCK, asked once more on his server (his 1 Jan 2027 01:47 word): a commit that went around the gate is never installed; docs/cursor-work/server/gate-lock.sh
+if GL="$(bash <(git show origin/main:docs/cursor-work/server/gate-lock.sh) check origin/main 2>&1)"; then echo "PROOF gate lock: ${GL##*GATE LOCK: }"
+else echo "FAIL: GATE LOCK, a commit did not pass the gate; nothing was changed"; printf '%s\n' "$GL" | head -5; exit 1; fi
 
 T_START=$SECONDS
 echo "--- server tree: badli hui files (git status --short, pehli 40)"

@@ -40,3 +40,15 @@ describe("AW-SIGNUP-FLOW (his 31 Dec 2026 06:57 words)", () => {
     expect(page).not.toMatch(/polar|rust|token|supabase/i);
   });
 });
+
+it("the Monthly and Yearly button takes the place of the drop-down; the saving is worked out of the price book", async () => {
+  const { savedPence } = await import("@/components/site/BillingToggle");
+  const basic = [{ cycle: "monthly", pence: 4000 }, { cycle: "yearly", pence: 44000 }];
+  expect(savedPence(basic, "yearly")).toBe(4000);
+  expect(savedPence(basic, "monthly")).toBe(0);
+  expect(savedPence([{ cycle: "monthly", pence: 12500000 }, { cycle: "quarterly", pence: 28125000 }], "quarterly")).toBe(9375000);
+  expect(savedPence([{ cycle: "yearly", pence: 1 }], "yearly")).toBe(0);
+  const page = readFileSync("src/routes/create-workspace.tsx", "utf8");
+  expect(page).toContain("<CycleToggle");
+  expect(page).not.toContain("<select");
+});

@@ -1770,6 +1770,25 @@ try:
         fail("SEND AT ONCE", "the last code commit was not sent to him yet: send it in the chat with its install line, then write it in docs/claude/state/SENT-TO-HIM.json (" + ", ".join(_un[:3]) + ")")
 except Exception as _e:
     fail("SEND AT ONCE", f"the check could not run: {_e}")
+# GATE LOCK (his 1 Jan 2027 01:15 word: "MUJHE LAGTA HAI KE GATES RULES FOLLOW NAHI KERTA HAI"): the gate stands inside git itself, so no road to a commit goes around it
+try:
+    _hk = open(".githooks/pre-commit").read()
+    if "rules-gate.py --staged" not in _hk or "exit 1" not in _hk or "0 fail" not in _hk or not os.access(".githooks/pre-commit", os.X_OK):
+        fail("GATE LOCK", ".githooks/pre-commit no longer asks the gate, or it cannot run")
+    for _hf, _hn in ((".githooks/pre-commit", "gate-lock.sh approve"), (".githooks/commit-msg", "gate-lock.sh stamp"), (".githooks/pre-push", "gate-lock.sh check")):
+        if not os.access(_hf, os.X_OK) or _hn not in open(_hf).read():
+            fail("GATE LOCK", f"{_hf} is gone or no longer does its work (three levels, his 01:47 word)")
+    if "gate-lock.sh" not in open("docs/cursor-work/server/pull.sh").read():
+        fail("GATE LOCK", "pull.sh no longer asks for the seal before it installs")
+    _gl = subprocess.run(["bash", "docs/cursor-work/server/gate-lock.sh", "check"], capture_output=True, text=True)
+    if _gl.returncode != 0:
+        fail("GATE LOCK", "a commit went around the gate: " + " / ".join(_gl.stdout.strip().split("\n")[:3]))
+    if "git config core.hooksPath .githooks" not in open("docs/cursor-work/server/tech-first.sh").read():
+        fail("GATE LOCK", "tech-first.sh no longer switches the lock on at the start of a session")
+    if subprocess.run(["git", "config", "core.hooksPath"], capture_output=True, text=True).stdout.strip() != ".githooks":
+        fail("GATE LOCK", "the lock is off in this copy of the repo: git config core.hooksPath .githooks")
+except Exception as _e:
+    fail("GATE LOCK", f"the lock could not be read: {_e}")
 # CARD TOP FEATURES (his 31 Dec 2026 06:57 word): the top features of a price card are only the moat features of the repo table (the Feature Matrix),
 # made by a script, never typed; a stale list is refused
 try:
@@ -2018,15 +2037,15 @@ except (KeyError, ValueError):
 _skc = open("src/components/site/sky/SkyClock.tsx", encoding="utf-8").read()
 if "list.unshift([face.current, 6.5])" not in _skc or "if (!view?.snow || !face.current) return;" not in _skc or "<div ref={face}" not in _skc:
     fail("LANDING CLOCK AND TRAIN", "LC-26 and LC-27: the snow of the clock was taken away (his 21:15 word: it stays), or a touch on the time opens the settings")
-if "data-ink" not in _skc or "big soft flakes" not in open("src/components/site/world/world-engine.ts", encoding="utf-8").read():
-    fail("LANDING CLOCK AND TRAIN", "LC-34: the snow of the logo or the big flakes are gone")
-if '["flakes", "Snowflakes"]' not in _skc or "sky.flakes ?" not in open("src/components/site/world/world-engine.ts", encoding="utf-8").read():
-    fail("LANDING CLOCK AND TRAIN", "LC-33: the Snowflakes switch is gone")
+if "data-ink" not in _skc or "big soft flakes" in open("src/components/site/world/world-engine.ts", encoding="utf-8").read():
+    fail("LANDING CLOCK AND TRAIN", "LC-34: the snow of the logo is gone, or the big flakes he sent away on 1 Jan 2027 01:47 are back")
+if '["flakes", "Snowflakes"]' not in _skc or 'sky.fall === "off"' not in open("src/components/site/world/world-engine.ts", encoding="utf-8").read():
+    fail("LANDING CLOCK AND TRAIN", "LC-33: the Snowflakes switch is gone, or its off is no longer the last word")
 if "overflow: hidden auto" not in open("src/components/site/sky/sky-clock.css", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-31: the settings of the clock can be cut at the side again")
 if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-29: the new year no longer walks round the earth")
-_forever = ["PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
