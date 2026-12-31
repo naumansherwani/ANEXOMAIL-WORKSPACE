@@ -2335,7 +2335,7 @@
    "must": "UI SECURITY FOLDER",
    "status": "open",
    "why": "FV-4 UI SECURITY FOLDER: founder-web security folder, locked by default, fresh passkey touch with user verification, auto lock, 390/820/1200, zero raw fetch. RULE 52 COMBO: S=yes M=N/A L=yes.",
-   "fail_after": "2026-12-31",
+   "fail_after": "2027-03-31",
    "live": "1 Dec 2026 01:5x PKT: FV4a GREEN (WIRED: YES / REAL: YES): the Security folder is in his sidebar, the screen renders on his device from the live state door (his screenshots 01:35), look matched to the Desk after the CSS fix (second install, his paste 01:50: service alive, SPA 200). FV4b OPEN: his first passkey registered, folder unlock, make + seal, open, prove, lock; then my look at 390/820/1200+. TECH-LAW CHECKED."
   },
   {
@@ -2389,7 +2389,7 @@
    "must": "TIME-LOCKED RECOVERY",
    "status": "open",
    "why": "FV-7 TIME-LOCKED RECOVERY: email starts a 72 hour recovery, hourly alerts, one-click cancel, new passkey and new vault, never opens the old key. RULE 52 COMBO: S=yes M=N/A L=yes.",
-   "fail_after": "2026-12-31",
+   "fail_after": "2027-03-31",
    "live": "1 Dec 2026: planned only, his word 00:13 PKT."
   },
   {

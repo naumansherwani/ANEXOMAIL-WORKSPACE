@@ -1,7 +1,10 @@
 /* The living world behind the public pages (approved landing demo V4, his 31 Dec 2026 03:25 word).
    Every rule begins with .aw, so no page of the workspace changes. Words stand on the left; the A and the mountains stay free on the right. */
 .aw { position: relative; isolation: isolate; background: #050a16 !important; overflow-x: clip; color-scheme: dark; }
-.aw-sky { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.9s ease; pointer-events: none; }
+.aw-sky { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+.aw-still { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #050a16 no-repeat; }
+.aw-still::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 9, 22, 0.72) 12%, rgba(4, 9, 22, 0.42) 40%, transparent 64%); }
+@media (max-aspect-ratio: 95/100) { .aw-still::after { background: linear-gradient(180deg, transparent 40%, rgba(4, 9, 22, 0.86) 62%); } }
 .aw-sky.aw-on { opacity: 1; }
 .aw-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .aw > [role="note"] { background: rgba(5, 10, 22, 0.62); border-color: rgba(190, 215, 255, 0.12); }
@@ -42,12 +45,6 @@
 .aw #end { min-height: 120svh; }
 .aw #end > .ax-container { min-height: 110svh; justify-content: flex-start; align-items: flex-start; text-align: left; padding-top: 17svh; }
 
-.aw .aw-clock { display: inline-block; position: relative; margin-top: 34px; padding: 15px 24px 15px 28px; border-radius: 20px; border: 1px solid rgba(190, 215, 255, 0.24); background: linear-gradient(160deg, rgba(40, 66, 116, 0.42), rgba(6, 12, 27, 0.62)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: #f3f8ff; }
-.aw .aw-clock::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(#cfe4ff, #5fa8ff 55%, #ffb35a); }
-.aw .aw-clock b { display: flex; align-items: baseline; gap: 9px; font-weight: 650; font-size: clamp(42px, 5vw, 60px); line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.aw .aw-clock small { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #ffc98a; }
-.aw .aw-clock span { display: block; font-size: 14px; line-height: 1.5; color: #c9d5e8; }
-.aw .aw-clock b + span { color: #fff; font-weight: 600; margin-top: 9px; }
 
 /* the signed line: a real answer of the engine, checked in the visitor's own browser */
 .aw .aw-signed { --v: #9fb0ce; margin-top: 20px; border: 1px solid rgba(180, 208, 250, 0.2); border-radius: 16px; background: linear-gradient(160deg, rgba(20, 34, 62, 0.74), rgba(7, 13, 28, 0.84)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 26px; display: grid; gap: 18px; }
@@ -81,8 +78,7 @@
   .aw #move-in .max-w-xl, .aw #move-in ol, .aw #check .max-w-xl, .aw #check .mt-12.grid, .aw #check .aw-signed { max-width: min(660px, 48vw); }
   .aw #move-in ol { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 44px; }
   .aw #check .mt-12.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .aw #plans .ax-container > * { max-width: min(740px, 52vw); }
-  .aw #plans [data-ax-pricing] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aw #plans .ax-container > :not(.ax-pcs) { max-width: min(740px, 52vw); }
   .aw #end h2 { max-width: min(560px, 44vw); }
   /* long reading pages: a dark side for the words, so a bright mountain never takes a letter */
   .aw:has(.aw-pg) .aw-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 10, 22, 0.62), rgba(5, 10, 22, 0.56) 42%, transparent 66%); }

@@ -1,4 +1,7 @@
+import { AUTO_VIEW, VIEW_ROWS, cleanView } from "../components/site/sky/view-choice";
+import { clockWords } from "../components/site/sky/SkyClock";
 /** The approved landing look on the real site (his 31 Dec 2026 03:25 word): his words, the price cards with only live lines, the New Year, the signed line. */
+import { FRAME, PLACE_JS, placeAt, stillScript } from "../components/site/world/place";
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
@@ -33,6 +36,7 @@ describe("landing page", () => {
   test("the look never reaches the workspace: every rule begins with its own name", () => {
     for (const [f, own] of [
       ["components/site/world/world.css", /^\.aw/],
+      ["components/site/sky/sky-clock.css", /^\.sk/],
       ["components/site/price/price-cards.css", /^\.ax-(pc|pcs|cap|price-head)/],
     ] as const) {
       const css = read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "");
@@ -123,7 +127,53 @@ describe("the weather of the valley (his 31 Dec 2026 04:15 and 04:23 words)", ()
   test("snow only at night and on New Year's Day, nothing on the words, nothing for a still picture", () => {
     const e = read("components/site/world/world-engine.ts");
     expect(e).toContain("max(step(.9,nt),N)");
-    expect(e).toContain("RM ? 0 : weatherAmount(T - T0)");
+    expect(e).toContain(": weatherAmount(T - T0)");
+    expect(e).toContain("U.F, RM ? 0 : wf");
+    expect(e).toContain("U.N, RM ? 0 : Math.max(nIn, sw)");
     expect(e).toContain("smoothstep(.24,.60,e.x)");
+  });
+});
+
+describe("mountains in view, the first picture, the train (his 31 Dec 2026 05:00 to 05:16 words)", () => {
+  test("the text of the early script gives the very same place as the engine, at every size", () => {
+    const js = new Function(`return (${PLACE_JS})`)() as (k: string, m: unknown, w: number, h: number, b: number) => number[];
+    for (const k of ["W", "C", "M", "H"] as const)
+      for (const [w, h] of [[390, 844], [820, 1180], [1024, 768], [1440, 900], [1536, 674], [1920, 1080], [2560, 1080]] as const)
+        js(k, FRAME[k], w, h, 118).forEach((v, i) => expect(v).toBeCloseTo(placeAt(k, w, h, 118)[i]!, 6));
+  });
+  test("the wide picture always covers the screen and keeps its top, where the peaks are, in view on a laptop", () => {
+    for (const [w, h] of [[1440, 900], [1536, 674], [1920, 1080]] as const) {
+      const [x, y, pw, ph] = placeAt("W", w, h, 118);
+      expect(x).toBeLessThanOrEqual(0);
+      expect(x + pw).toBeGreaterThanOrEqual(w);
+      expect(y + ph).toBeGreaterThanOrEqual(h);
+      expect(y).toBeGreaterThan(-h * 0.02);
+    }
+  });
+  test("the early script is quiet when something is missing, and fireworks end by themselves", () => {
+    expect(stillScript("W", "own")).toContain("catch(x){}");
+    expect(read("components/site/world/AlpineWorld.tsx")).toContain("setPlaying(false), SHOW_MS");
+  });
+});
+
+describe("the clock and the view a visitor chooses (approved by his 31 Dec 2026 05:33 word)", () => {
+  test("a damaged or strange stored value is the automatic one, never an error", () => {
+    for (const v of [null, 7, "x", [], { light: "<b>", train: 9, snow: "yes", look: "constructor" }]) expect(cleanView(v)).toEqual(AUTO_VIEW);
+    expect(cleanView({ light: "night", train: "blue", snow: false, other: 1 })).toEqual({ ...AUTO_VIEW, light: "night", train: "blue", snow: false });
+  });
+  test("every option he named is there", () => {
+    const all = VIEW_ROWS.flatMap((r) => [r.name, ...r.options.map((o) => o[1])]);
+    for (const w of ["Six rings", "Day line", "A of light", "Light", "Now", "Morning", "Noon", "Evening", "Night", "Train", "Red", "Anexomail blue", "None", "Simple"]) expect(all).toContain(w);
+  });
+  test("12 and 24 hours at midnight, noon and evening", () => {
+    const at = (h: number, t: "12" | "24") => { const w = clockWords(new Date(2026, 11, 31, h, 5), "Asia/Karachi", t); return `${w.text}${w.period}`; };
+    expect([at(0, "12"), at(12, "12"), at(19, "12"), at(0, "24"), at(19, "24")]).toEqual(["12:05AM", "12:05PM", "7:05PM", "00:05", "19:05"]);
+  });
+  test("it wakes once a second, sleeps in a hidden tab and keeps snow off the digits", () => {
+    const c = read("components/site/sky/SkyClock.tsx");
+    expect(c).not.toContain("requestAnimationFrame");
+    expect(c).toContain("if (!document.hidden) tick()");
+    expect(read("components/site/sky/snow.ts")).toContain('clip("evenodd")');
+    expect(read("components/site/world/world-engine.ts")).toContain("FADE_S = 0.9");
   });
 });

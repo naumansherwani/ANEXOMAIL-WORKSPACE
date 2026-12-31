@@ -1,0 +1,91 @@
+// @ts-nocheck
+/** Snow lies on the edges of the page. The cursor (or a finger) knocks it off: round balls of snow fall down, land on the next edge or break into powder. Then it slowly snows full again. */
+type Ledge = { el: Element; max: number; h: Float32Array; x: number; y: number; w: number; r: number };
+type Ball = { x: number; y: number; vx: number; vy: number; r: number; a: number; s: number; life: number };
+export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], still = false, top: () => number = () => 0, covered: () => boolean = () => false) {
+  const c = cv.getContext("2d")!;
+  let W = 0, H = 0, raf = 0, last = 0, px = -1, py = -1, pvx = 0;
+  const N = 96, L: Ledge[] = list.map(([el, max]) => ({ el, max, h: new Float32Array(N), x: 0, y: 0, w: 0, r: 0 })), B: Ball[] = [], P: Ball[] = [];
+  const full = (l: Ledge, i: number) => {
+    const t = i / (N - 1), e = Math.min(1, (Math.min(t, 1 - t) * l.w) / (l.r * 0.9 + 6)), n = Math.sin(t * 9.1 + l.max) * 0.16 + Math.sin(t * 23 + 2) * 0.09 + Math.sin(t * 51) * 0.05;
+    return l.max * Math.sqrt(Math.max(0, e * (2 - e))) * (0.78 + n);
+  };
+  const measure = () => { for (const l of L) { const b = l.el.getBoundingClientRect(); l.x = b.left; l.y = b.top; l.w = b.width; l.r = Math.min(b.height / 2, 22); } };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); measure(); };
+  /* the top edge of a rounded box: lower at both ends */
+  const edge = (l: Ledge, i: number) => { const x = (i / (N - 1)) * l.w, q = Math.min(x, l.w - x); return q < l.r ? l.r - Math.sqrt(Math.max(0, l.r * l.r - (l.r - q) ** 2)) : 0; };
+  const knock = (x: number, y: number, vx: number, R: number) => {
+    for (const l of L) {
+      if (x < l.x - R || x > l.x + l.w + R || y < l.y - l.max - 16 || y > l.y + 13) continue;
+      let vol = 0, mx = 0;
+      for (let i = 0; i < N; i++) {
+        const X = l.x + (i / (N - 1)) * l.w, d = Math.abs(X - x);
+        if (d > R) continue;
+        const t = l.h[i]! * (1 - (d / R) ** 2) * 0.92;
+        vol += (t * l.w) / N; mx += X * t; l.h[i]! -= t;
+      }
+      if (vol < 14) continue;
+      const cx = mx / ((vol * N) / l.w);
+      for (let k = 0; vol > 10 && k < 7; k++) {
+        const r = Math.min(6.4, 2.6 + Math.random() * 3.6), v = Math.PI * r * r * 0.62; vol -= v;
+        B.push({ x: cx + (Math.random() - 0.5) * R * 1.3, y: l.y - 4 - Math.random() * 5, vx: vx * (0.18 + Math.random() * 0.2) + (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 90, r, a: Math.random() * 6, s: (Math.random() - 0.5) * 9, life: 1 });
+      }
+      puff(cx, l.y - 3, 8, vx);
+    }
+  };
+  const puff = (x: number, y: number, n: number, vx = 0) => { for (let i = 0; i < n; i++) P.push({ x: x + (Math.random() - 0.5) * 14, y, vx: vx * 0.06 + (Math.random() - 0.5) * 90, vy: -Math.random() * 70, r: 0.6 + Math.random() * 1.5, a: 0, s: 0, life: 1 }); };
+  const draw = () => {
+    c.clearRect(0, 0, W, H);
+    const line = top(), cover = covered();
+    for (const l of L) {
+      const inBar = l.y < line;
+      if (!inBar && cover) continue; // an open drop-down lies over the page, so the snow of the page stays under it
+      if (l.y > H + 20 || l.y + 60 < 0 || !l.w) continue;
+      c.save(); if (!inBar) { c.beginPath(); c.rect(0, line, W, H); c.clip(); }
+      const tone = c.createLinearGradient(0, l.y - l.max, 0, l.y + 5); tone.addColorStop(0, "#ffffff"); tone.addColorStop(0.55, "#eaf2fd"); tone.addColorStop(1, "#a9c1e2");
+      c.fillStyle = tone; c.beginPath(); c.moveTo(l.x + 2, l.y + edge(l, 0) + 1);
+      for (let i = 0; i < N; i++) c.lineTo(l.x + (i / (N - 1)) * l.w, l.y + edge(l, i) - l.h[i]!);
+      for (let i = N - 1; i >= 0; i--) c.lineTo(l.x + (i / (N - 1)) * l.w, l.y + edge(l, i) + Math.min(1.8, l.h[i]! * (0.2 + 0.16 * Math.sin(i * 0.63))));
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 0.8; c.beginPath();
+      for (let i = 1; i < N - 1; i++) { const X = l.x + (i / (N - 1)) * l.w, Y = l.y + edge(l, i) - l.h[i]!; if (l.h[i]! > 0.8) c.lineTo(X, Y); else c.moveTo(X, Y); }
+      c.stroke(); c.restore();
+    }
+    /* falling snow passes behind the clock: its digits are never covered */
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); for (const l of L) if (l.y < line) { const b = l.el.getBoundingClientRect(); c.rect(b.left, b.top + 1, b.width, b.height); } c.clip("evenodd");
+    for (const b of B) {
+      c.save(); c.translate(b.x, b.y);
+      const g = c.createRadialGradient(-b.r * 0.35, -b.r * 0.4, b.r * 0.1, 0, 0, b.r); g.addColorStop(0, "#fff"); g.addColorStop(0.6, "#e6effb"); g.addColorStop(1, "#8fabd2");
+      c.fillStyle = g; c.rotate(b.a); c.beginPath();
+      for (let k = 0; k < 10; k++) { const t = (k / 10) * 6.283, r = b.r * (1 + 0.07 * Math.sin(k * 2.4 + b.s)); k ? c.lineTo(Math.cos(t) * r, Math.sin(t) * r) : c.moveTo(r, 0); }
+      c.closePath(); c.fill(); c.restore();
+    }
+    c.fillStyle = "#f4f9ff";
+    for (const p of P) { c.globalAlpha = Math.max(0, p.life) * 0.85; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.3); c.fill(); }
+    c.globalAlpha = 1; c.restore();
+  };
+  const loop = (t: number) => {
+    const dt = Math.min(0.04, (t - last) / 1000 || 0.016); last = t; let grow = false;
+    for (const l of L) for (let i = 0; i < N; i++) { const f = full(l, i), a = l.h[Math.max(0, i - 1)]!, b = l.h[Math.min(N - 1, i + 1)]!; if (l.h[i]! < f) { l.h[i] = Math.min(f, l.h[i]! + dt * l.max * 0.055); grow = true; } l.h[i]! += ((a + b) / 2 - l.h[i]!) * 0.02; }
+    for (let i = B.length - 1; i >= 0; i--) {
+      const b = B[i]!, y0 = b.y; b.vy += 620 * dt; b.vx *= 0.995; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.s * dt;
+      if (Math.random() < 0.12) P.push({ x: b.x, y: b.y, vx: b.vx * 0.2, vy: b.vy * 0.25, r: 0.7, a: 0, s: 0, life: 0.6 });
+      let end = b.y > H + 20;
+      if (!end && b.vy > 0) for (const l of L) if (b.x > l.x && b.x < l.x + l.w && y0 + b.r <= l.y && b.y + b.r > l.y) {
+        const k = ((b.x - l.x) / l.w) * (N - 1), q = (b.r / l.w) * N * 1.6;
+        for (let j = 0; j < N; j++) l.h[j]! = Math.min(l.max * (l.y < top() ? 1.05 : 1.4), l.h[j]! + b.r * 0.55 * Math.exp(-(((j - k) / q) ** 2)));
+        puff(b.x, l.y - 3, 7); end = true; break;
+      }
+      if (end) B.splice(i, 1);
+    }
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]!; p.vy += 190 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 1.3; if (p.life <= 0) P.splice(i, 1); }
+    draw(); raf = B.length || P.length || grow ? requestAnimationFrame(loop) : 0;
+  };
+  const wake = () => { if (!raf && !still) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const move = (e: PointerEvent) => { if (px >= 0) pvx = (e.clientX - px) * 22; if (px < 0 || Math.hypot(e.clientX - px, e.clientY - py) > 2) { knock(e.clientX, e.clientY, Math.max(-420, Math.min(420, pvx)), 15); px = e.clientX; py = e.clientY; wake(); } };
+  const onScroll = () => { measure(); if (!raf) draw(); }, onSize = () => { size(); draw(); };
+  size(); for (const l of L) for (let i = 0; i < N; i++) l.h[i] = full(l, i); draw();
+  if (!still) { addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", move, { passive: true }); }
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onSize);
+  return { measure: onScroll, stop() { cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); removeEventListener("scroll", onScroll); removeEventListener("resize", onSize); } };
+}

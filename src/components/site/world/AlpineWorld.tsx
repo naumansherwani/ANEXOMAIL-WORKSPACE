@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from "react";
 
 import { useFxTier } from "@/lib/fx";
 
+import { VIEW_EVENT, readView } from "../sky/view-choice";
 import { isNewYearDay, keepNewYearStopped, newYearStopped, whereTheYearIs } from "./new-year";
+import { placeAt, stillScript, type View } from "./place";
 import { SCENES, type SceneName } from "./scenes";
 import type { World } from "./world-engine";
 import "./world.css";
 
 /** The page may ask the world to turn a light red when a changed answer is refused (the signed line on the landing page). */
 export const WORLD_REFUSE = "anx-world-refuse";
+
+/** The New Year show plays once for this long, then the page is calm again (his 31 Dec 2026 05:00 word: it must not disturb the words). */
+const SHOW_MS = 16000;
 
 /**
  * The living world behind a public page. It stands behind the words, takes no click and is hidden from a screen reader.
@@ -24,7 +29,31 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
   const [day, setDay] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [line, setLine] = useState("");
-  const yearOn = day && !stopped;
+  const [playing, setPlaying] = useState(true);
+  const still = useRef<HTMLDivElement>(null);
+  const yearOn = day && !stopped && playing;
+  const first = SCENES[scene][0]!;
+
+  // Opened from another page of the site there is no arriving page text, so the still picture is set here; a turned phone places it again.
+  useEffect(() => {
+    const put = () => {
+      const e = still.current;
+      if (!e) return;
+      if (!e.style.backgroundImage) return;
+      const b = placeAt(first[1] as View, window.innerWidth, window.innerHeight, e.closest(".aw")?.querySelector("header")?.getBoundingClientRect().bottom ?? 118);
+      e.style.backgroundPosition = `${b[0]}px ${b[1]}px`;
+      e.style.backgroundSize = `${b[2]}px ${b[3]}px`;
+    };
+    put();
+    window.addEventListener("resize", put);
+    return () => window.removeEventListener("resize", put);
+  }, [first]);
+
+  useEffect(() => {
+    if (!day || stopped || !playing || !ready) return;
+    const id = window.setTimeout(() => setPlaying(false), SHOW_MS);
+    return () => window.clearTimeout(id);
+  }, [day, stopped, playing, ready]);
 
   useEffect(() => {
     setMounted(true);
@@ -59,6 +88,7 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
             stops: SCENES[scene],
             still: tier === "off",
             quality: tier === "full" ? 1.5 : 1,
+            sky: readView(),
             year: isNewYearDay(new Date()) && !newYearStopped(),
             onReady: () => setReady(true),
           });
@@ -70,11 +100,14 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
     const idle = "requestIdleCallback" in window ? window.requestIdleCallback(begin, { timeout: 1200 }) : 0;
     if (!idle) begin();
     const onRefuse = (e: Event) => world.current?.refuse((e as CustomEvent<boolean>).detail === true);
+    const onView = () => world.current?.sky(readView());
     window.addEventListener(WORLD_REFUSE, onRefuse);
+    window.addEventListener(VIEW_EVENT, onView);
     return () => {
       gone = true;
       if (idle) window.cancelIdleCallback(idle);
       window.removeEventListener(WORLD_REFUSE, onRefuse);
+      window.removeEventListener(VIEW_EVENT, onView);
       world.current?.stop();
       world.current = null;
     };
@@ -87,6 +120,9 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
 
   return (
     <>
+      {/* there before any file of the site: the same picture in the same place, so the page never waits for its mountains */}
+      <div aria-hidden="true" ref={still} className="aw-still" suppressHydrationWarning />
+      <script dangerouslySetInnerHTML={{ __html: stillScript(first[1] as View, first[2] as string) }} />
       <div aria-hidden="true" className={ready ? "aw-sky aw-on" : "aw-sky"} key={`${scene}-${tier}`}>
         <canvas ref={gl} />
         <canvas ref={fx} />
@@ -94,17 +130,19 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
       {day && (
         <div className="aw-year">
           <span>
-            {stopped ? "" : `Happy New Year ${new Date().getFullYear()}. `}
+            {`Happy New Year ${new Date().getFullYear()}. `}
             <span className="aw-year-more">{line}</span>
           </span>
           <button
             type="button"
             onClick={() => {
-              keepNewYearStopped(!stopped);
-              setStopped(!stopped);
+              const stop = yearOn;
+              keepNewYearStopped(stop);
+              setStopped(stop);
+              setPlaying(!stop);
             }}
           >
-            {stopped ? "Start fireworks" : "Stop fireworks"}
+            {yearOn ? "Stop fireworks" : "Play fireworks"}
           </button>
         </div>
       )}

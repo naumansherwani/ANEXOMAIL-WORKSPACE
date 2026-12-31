@@ -1,40 +1,63 @@
 {
- "plan": "His 03:54 word: a loophole found in the stress test is repaired at once. The tabs of one browser share one session, so one tab renews it at a time and the others take its token; a no to an old token keeps the new one; a real no still signs out.",
+ "plan": "His 05:00 to 05:33 words: mountain tops in view, a real train, a clock at the top right in the package colours with snow and view settings, a soft change of light, compact price cards. Approved demo first, then the same look in the site code. No SQL: a visitor has no account, the choice stays in his browser.",
  "checklist": [
-  "docs/claude/LANDING-LIVING-ALPINE-LAW-31DEC.md"
+  "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md"
  ],
  "web_search": {
   "pages": [
-   "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices"
+   "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API",
+   "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"
   ],
-  "applied": "the weather costs nothing while the valley is clear (one branch), no extra picture is loaded, the canvas stays at a capped size, built-in mix and smoothstep only"
+  "applied": "the clock stops its timer in a hidden tab and wakes with the page; with reduced motion the snow lies still and the light changes at once"
  },
  "technology": [
   {
-   "name": "Web Locks: one tab renews the shared session",
-   "file": "src/lib/api.ts",
-   "code": "locks.request(\"anx-session-renew\""
+   "name": "Page Visibility: the clock sleeps in a hidden tab",
+   "file": "src/components/site/sky/SkyClock.tsx",
+   "code": "visibilitychange"
+  },
+  {
+   "name": "WebGL cross fade of two lights",
+   "file": "src/components/site/world/world-engine.ts",
+   "code": "FADE_S = 0.9"
   }
  ],
  "demo": {
-  "file": "docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V4-31DEC.html"
+  "file": "docs/claude/awam-demo/AWAM-LANDING-CLOCK-SNOW-DEMO-V1-31DEC.html"
  },
  "attacks": [
   {
-   "tried": "two tabs renewing one session at the same moment, and a no to an old token after another tab had stored a new one",
-   "result": "before it signed the person out, now the new token is taken; two tests"
+   "tried": "a broken and a hostile stored choice (cut JSON, a tag as light, a number as train)",
+   "result": "the automatic view, no error; a test holds it"
   },
   {
-   "tried": "the renewal ending before its own promise was kept",
-   "result": "my first draft kept a finished renewal for ever, the test caught it, the clearing now stands outside the work"
+   "tried": "sixty fast strokes of the cursor over the clock, then a minute of new snow",
+   "result": "the digits stayed readable the whole time, falling snow passes behind the clock"
   },
   {
-   "tried": "a real no with no other token, and fifteen refused calls at once",
-   "result": "the person is signed out as before, and one renewal is asked, as before"
+   "tried": "every light, train and clock pressed at seven screen sizes, with reduced motion and with Remember off",
+   "result": "found a missing train colour that stopped the picture, repaired; no sideways scroll; Remember off removes the stored choice"
   }
  ],
  "files": {
-  "src/lib/api-refresh.test.ts": "baebf19af7e03e6d7638473a0ea1880bf6214ad33c02a6e3a236713f0be041e3",
-  "src/lib/api.ts": "3b48602104a538d243d1b012f4f1044a166b8c7a0e670f57962af4b1380e5ba5"
+  "docs/cursor-work/server/rules-gate.py": "07e0b40e8335639e6f444e790f684927a125e3b7c6dc3cd3df3fbe003e503a45",
+  "src/components/site/SiteNav.tsx": "cfd1945b5894f8a888292987010e86af1edcef47081a25349bdad7afacfc12d2",
+  "src/components/site/price/plan-scene.ts": "f2303bf869c6f05494b024af12c1b875fd3cce163b9d538627ad29ff29b66a77",
+  "src/components/site/price/price-cards.css": "902c497479d70304acd73351ef5f5fec7f86d1648539543a2b2a2917af8b7ff0",
+  "src/components/site/sky/SkyClock.tsx": "95e58733e266e8172b01fd9450a2efd493da1ab4a40a867839803042f5f51201",
+  "src/components/site/sky/dial.ts": "8ff84c0cab40e87c8ff40e9b8f7148f99e3c8eb763cd310967e5693f87a2e83a",
+  "src/components/site/sky/read-now.ts": "6d953f5034e0ff20e33deb77b0e295b1a2d0d419a83cefb67e854e3eadfb679b",
+  "src/components/site/sky/sky-clock.css": "938c9a2090d9292ba00a2538442e8b989058ca260d049e6f7937b0bd5fc18f9a",
+  "src/components/site/sky/snow.ts": "6f534d3df9e5138c519540ba010f5aa316dba049641f1ff4ba8e87e26a2d7249",
+  "src/components/site/sky/view-choice.ts": "5726a39323ed8e7eaf0fa8abc814a60cad7415951eaef62d7a87f7cb91ff437a",
+  "src/components/site/world/AlpineWorld.tsx": "ad8366b9e31df0843a1d4f787bb2c6700393a6e0eabbf31e9bbca4ca939762c1",
+  "src/components/site/world/place.ts": "97dc84acfc2262ee32d170a5766c2e285ed17aa339b8c7473b251332b410d3ec",
+  "src/components/site/world/world-engine.ts": "814e98e3dad616865a78b7f53373d56cf7e3630e96106a9ca3112b2b4ce1e318",
+  "src/components/site/world/world-pictures.ts": "0b469361e64f80b1154a0982d790b93d09a94834f94112206e496768b34a36a4",
+  "src/components/site/world/world.css": "253b7e446b1002c2210c06acda2bf081b49a01ffdaa6e66cbd0d661058b211da",
+  "src/lib/landing-world.test.ts": "0930550eb21ac3d3ec56d97adb32a741edea28adceec127befba29a331a62181",
+  "src/lib/max-settings-look.test.ts": "5e41b04c6edf81f8138c5595cfbbfcfd000f173321fa02cb3c00b57eba92890d",
+  "src/routes/index.tsx": "efaa663ed746bfacaaaad8576dab63737e8b9a5f4ba97ad0e55651160a8380ad",
+  "src/routes/plans.tsx": "e36e0ad75a8842ca1d74a4acd83e7879ca1a6a3d0efd6d977ec44d893cac0f85"
  }
 }

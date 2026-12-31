@@ -359,7 +359,7 @@ const compare: { group: string; rows: Row[] }[] = [
         business: "—",
         business_pro: "—",
         business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business_max: "Included",
       },
       {
         label: "API and events to your own systems",

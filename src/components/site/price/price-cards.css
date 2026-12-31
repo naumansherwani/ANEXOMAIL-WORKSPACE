@@ -35,7 +35,7 @@
 }
 .ax-pcs {
   display: grid;
-  gap: 22px;
+  gap: 18px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 10px;
 }
@@ -43,7 +43,7 @@
   --ink: #e8eef9;
   --dim: #9fb3d6;
   position: relative;
-  border-radius: 24px;
+  border-radius: 20px;
   overflow: hidden;
   color: var(--ink);
   background: var(--g);
@@ -65,10 +65,10 @@
 .ax-pc canvas {
   display: block;
   width: 100%;
-  height: 176px;
+  height: 84px;
 }
 .ax-pc .in {
-  padding: 4px 26px 24px;
+  padding: 2px 20px 16px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -77,23 +77,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
-  margin-top: -6px;
+  gap: 4px;
+  margin-top: -8px;
   text-align: center;
 }
 .ax-pc .nm svg {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
 }
 .ax-pc .nm .ppl {
   font-size: 13px;
   color: var(--dim);
 }
 .ax-pc .price {
-  font-size: 42px;
+  font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.035em;
-  margin: 18px 0 0;
+  margin: 8px 0 0;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -109,25 +109,26 @@
   font-size: 12.5px;
   color: var(--hi);
   font-weight: 600;
-  margin: 7px 0 0;
+  margin: 3px 0 0;
   text-align: center;
 }
 .ax-pc .tag {
   color: var(--dim);
-  font-size: 14px;
-  margin: 12px 0 4px;
-  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.35;
+  margin: 5px 0 2px;
+  min-height: 0;
   text-align: center;
   text-wrap: balance;
 }
 .ax-pc .grp {
   border-top: 1px solid var(--e);
-  padding-top: 13px;
-  margin-top: 14px;
+  padding-top: 7px;
+  margin-top: 8px;
 }
 .ax-pc .grp h4 {
-  margin: 0 0 7px;
-  font-size: 12.5px;
+  margin: 0 0 3px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--hi);
 }
@@ -136,14 +137,14 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 7px;
+  gap: 3px;
 }
 .ax-pc .grp li {
   display: grid;
   grid-template-columns: 16px 1fr;
-  gap: 9px;
-  font-size: 14px;
-  line-height: 1.45;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.36;
 }
 .ax-pc .tick {
   color: var(--hi);
@@ -247,12 +248,12 @@
 /* the button and the small words keep their own code; only their colours follow the card */
 .ax-pc .buy {
   margin-top: auto;
-  padding-top: 22px;
+  padding-top: 12px;
 }
 .ax-pc .buy button:not([aria-disabled="true"], :disabled) {
   background: var(--b);
   color: var(--bt, #fff);
-  min-height: 48px;
+  min-height: 44px;
   border: 0;
   border-radius: 12px;
   font-weight: 650;
@@ -319,10 +320,5 @@
   }
   .ax-pc .tag {
     min-height: 0;
-  }
-}
-@media (min-width: 1000px) and (min-aspect-ratio: 95/100) {
-  .ax-pcs[data-ax-pricing="landing"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

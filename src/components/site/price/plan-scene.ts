@@ -11,14 +11,16 @@ const TONE = {
 // THE SCENE: every lit window is one person. 5, 20, 60, 570 and 7,000 are really drawn, one by one; Max is the night side of the earth, with no count.
 const LAMP = "#FFD9A0";
 export function drawPlanScene(cv, id) {
-  const W = cv.clientWidth,
-    H = cv.clientHeight,
+  // the scene is composed 176 high and drawn to the height of the card
+  const z = cv.clientHeight / 176,
+    W = cv.clientWidth / (z || 1),
+    H = 176,
     d = Math.min(devicePixelRatio || 1, 2),
     x = cv.getContext("2d");
   if (!W || !x) return;
-  cv.width = W * d;
-  cv.height = H * d;
-  x.setTransform(d, 0, 0, d, 0, 0);
+  cv.width = W * z * d;
+  cv.height = H * z * d;
+  x.setTransform(d * z, 0, 0, d * z, 0, 0);
   let s = 7 + id.length * 31;
   const r = () => ((s = Math.imul(s ^ (s >>> 15), 1 | s)), (s ^= s + Math.imul(s ^ (s >>> 7), 61 | s)), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
   const col = TONE[id];

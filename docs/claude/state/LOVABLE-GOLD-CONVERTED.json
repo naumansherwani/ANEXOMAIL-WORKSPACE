@@ -1,11 +1,11 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 659,
-  "NOT A DOOR": 450,
+  "CONVERTED": 664,
+  "NOT A DOOR": 460,
   "OWN SIDE": 77,
   "PART": 5,
-  "RETIRED": 3
+  "RETIRED": 4
  },
  "rows": [
   {
@@ -1185,6 +1185,46 @@
   },
   {
    "gold": "lovable-gold/awam/src/assets/world/road-night.webp",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/assets/world/train-eve-blue.webp",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/assets/world/train-eve.webp",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/assets/world/train-morn-blue.webp",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/assets/world/train-morn.webp",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/assets/world/train-night-blue.webp",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/assets/world/train-night.webp",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/assets/world/train-noon-blue.webp",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/assets/world/train-noon.webp",
    "state": "NOT A DOOR",
    "why": "kept as the record"
   },
@@ -2714,6 +2754,41 @@
    "why": "kept as the record"
   },
   {
+   "gold": "lovable-gold/awam/src/components/site/sky/00-FOUNDER-TECH-RULE.md",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/sky/SkyClock.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/sky/dial.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/sky/read-now.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/sky/sky-clock.css",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/sky/snow.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/sky/view-choice.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/components/site/world/00-FOUNDER-TECH-RULE.md",
    "state": "NOT A DOOR",
    "why": "kept as the record"
@@ -2730,11 +2805,16 @@
   },
   {
    "gold": "lovable-gold/awam/src/components/site/world/VisitorClock.tsx",
+   "state": "RETIRED",
+   "why": "the live file is gone; this copy is the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/world/new-year.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
-   "gold": "lovable-gold/awam/src/components/site/world/new-year.ts",
+   "gold": "lovable-gold/awam/src/components/site/world/place.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },

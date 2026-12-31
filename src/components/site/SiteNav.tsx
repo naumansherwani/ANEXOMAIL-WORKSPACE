@@ -8,6 +8,7 @@ import type { LocaleKey } from "@/lib/locales";
 
 import { BrandMark } from "./BrandMark";
 import { LanguagePicker } from "./LanguagePicker";
+import { SkyClock } from "./sky/SkyClock";
 
 const links: {
   key: LocaleKey;
@@ -92,11 +93,13 @@ export function SiteNav() {
           </Link>
         </div>
 
+        <SkyClock />
+
         <button
           type="button"
           aria-label="Toggle menu"
           onClick={() => setOpen((v) => !v)}
-          className="ax-focus ax-tap ml-auto flex size-9 items-center justify-center rounded-xl border border-border text-foreground 2xl:hidden"
+          className="ax-focus ax-tap flex size-9 items-center justify-center rounded-xl border border-border text-foreground 2xl:hidden"
         >
           {open ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>

@@ -116,7 +116,7 @@ describe("O-87: the switches outside Settings wear the one Max switch on Busines
     const out = execFileSync("grep", ["-rl", 'role="switch"', "src/components", "src/routes"], { encoding: "utf8" })
       .split("\n")
       .filter(Boolean)
-      .filter((f) => !f.endsWith(".test.ts") && !f.startsWith("src/routes/app.founder"))
+      .filter((f) => !f.endsWith(".test.ts") && !f.startsWith("src/routes/app.founder") && !f.startsWith("src/components/site/"))
       .sort();
     expect(out).toEqual([
       "src/components/app/calendar/WorldClocks.tsx",

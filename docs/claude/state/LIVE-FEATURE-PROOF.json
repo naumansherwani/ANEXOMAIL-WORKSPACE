@@ -126,6 +126,15 @@
    "seen": "31 Dec 2026 04:28 PKT",
    "page": "https://anexomail.com/app/org/audit",
    "what": "The company audit record was exported as a file after an action and the file held its lines."
+  },
+  {
+   "line": "Response timers and escalation",
+   "packages": [
+    "business_max"
+   ],
+   "seen": "31 Dec 2026 05:11 PKT",
+   "page": "https://anexomail.com/app/crm/tool/sla",
+   "what": "A test case passed its time limit: the timer showed it late, the rule ran once by itself and one alert reached the person in charge."
   }
  ]
 }

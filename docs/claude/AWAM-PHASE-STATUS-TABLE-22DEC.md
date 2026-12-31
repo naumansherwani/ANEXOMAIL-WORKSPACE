@@ -71,6 +71,8 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 
 INSTALLED AND SEEN LIVE 30 Dec 2026 12:5x PKT: the package cards, the price table, the equal ANEXOChat list, the stable card, the setup card gone = GREEN. By his 12:43 word no code until the evening; then in the order, on his start word; Promises is phase 3c.5.
 
+STATE 31 Dec 2026 05:5x PKT: landing V4, living valley and price cards V3 installed and seen live = GREEN; the approved clock with snow (his 05:33 word), the wide mountains, the train and the compact price cards are in the site code, wait for his WEB install; Response timers proven live on Business Max; no package number changed.
+
 STATE 31 Dec 2026 04:4x PKT: live stress test on the Business Max test account; 14 rows of the Feature Matrix proven live and Included on Business Max (the other packages wait for their own sign-in); 7 faults repaired; the living valley in the landing page by his 04:15 and 04:23 words; the Security page EU line GREEN, seen live; all code waits for his WEB install; no package number changed.
 
 STATE 31 Dec 2026 04:0x PKT: landing demo V4 APPROVED (his 03:25 word); the approved landing look, the four other public pages and the approved price cards V3 are in the REAL site code (UI only, checkout and engine unchanged), wait for his WEB install; the Security page EU line and the Nexatect logo files are installed (his paste); no package number changed. Order now: live look of these pages, then the Coming soon rows, then 3c.2.

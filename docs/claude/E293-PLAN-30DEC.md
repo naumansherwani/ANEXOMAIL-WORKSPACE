@@ -19,4 +19,7 @@ Form: one plain file, 1200 lines or more, pasted once into the Supabase editor o
 | E293-13 | Making or stopping an API key, a legal hold and the office networks also write a line in the company audit record | loophole fix |
 | E293-14 | Company policies: the page can only say "No policies defined yet", nothing creates one; it is built or the page leaves | loophole fix |
 | E293-15 | A time limit is switched off only by the word Turn off, never by an empty number | loophole fix |
+| E293-16 | Two people write in one quote at the same moment (Business Premium and Business Max); not built today | 31 Dec 05:00 "YEH PHASE MAIN ADD KERO YEH LINES" |
+| E293-17 | Built, waiting only for its live look: shared inbox (a shared address), sequence that stops on an answer (an answer from the outside address), report by post (Monday 4 Jan 08:00), events to other systems, many companies, locked mail, key directory, office networks, legal hold | 31 Dec 05:00 |
+| E293-18 | Dashboard: next meeting with a countdown and progress bar, a new meeting in one press, the booking link, all without a refresh (demo first) | 31 Dec 05:00 |
 With it, outside SQL: a page keeps what it showed when one reading fails.

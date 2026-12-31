@@ -1,0 +1,9 @@
+/** The face of the clock: the six package colours round the A. The words and numbers never come from here, only fixed drawing. */
+export const SIX: [string, string][] = [["Basic", "#8F92FF"], ["Pro", "#4C86FF"], ["Business", "#7FA9EA"], ["Business Max", "#DDEBFF"], ["Business Pro", "#FF9A4A"], ["Business Premium", "#D98652"]];
+const A = `<path d="M32 4 L61 59 L45.5 59 L32 32 L18.5 59 L3 59 Z" fill="url(#ka)" stroke="url(#ke)" stroke-width="2.4"/><path d="M32 19 L43 41 L21 41 Z" fill="url(#kb)" stroke="url(#ke)" stroke-width="1.8"/><path d="M9 52 L56 33" stroke="#eef3fa" stroke-width="2"/>`;
+const DEF = `<defs><linearGradient id="ka" x1="12" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#4a76c4"/><stop offset="1" stop-color="#1b3666"/></linearGradient><linearGradient id="kb"><stop stop-color="#35578f"/><stop offset="1" stop-color="#13284c"/></linearGradient><linearGradient id="ke" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#9fb2cf"/></linearGradient></defs>`;
+export function dial(look: string) {
+  if (look === "a") return `<svg viewBox="0 0 64 64" class="sk-d">${DEF}${A}<path class="sk-run" pathLength="60" d="M32 4 L61 59 L45.5 59 L32 32 L18.5 59 L3 59 Z" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 53"/></svg>`;
+  const arc = (i: number) => { const p = (d: number) => { const t = ((d - 90) * Math.PI) / 180; return `${(32 + 28 * Math.cos(t)).toFixed(2)} ${(32 + 28 * Math.sin(t)).toFixed(2)}`; }; return `<path class="sk-arc" d="M${p(i * 60 + 4)}A28 28 0 0 1 ${p(i * 60 + 56)}" stroke="${SIX[i]![1]}"/>`; };
+  return `<svg viewBox="0 0 64 64" class="sk-d">${DEF}${SIX.map((_, i) => arc(i)).join("")}<g class="sk-hand"><path class="sk-tail" d="M17.7 7.9A28 28 0 0 1 32 4"/><circle class="sk-ball" cx="32" cy="4" r="4.4"/></g><g transform="translate(16.6 14.6) scale(.48)">${A}</g></svg>`;
+}

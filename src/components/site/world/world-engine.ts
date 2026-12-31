@@ -6,9 +6,10 @@
  * It only draws. It reads no account, sends nothing and changes no word of the page.
  * RULES OF THE A (his 02:07 word, gate SHAPE OF THE A): one joined line round the A, a closed tip, no word or ring over the A.
  */
+import { FRAME, placeAt } from "./place";
 import { ROAD_SPRITES } from "./road-sprites";
 import { WEATHERS, WEATHER_TINT, weatherAmount, weatherOfWeek } from "./weather";
-import { DEPTH, PICTURES, ROAD } from "./world-pictures";
+import { DEPTH, PICTURES, RAIL, ROAD } from "./world-pictures";
 
 export type Stop = [
   selector: string,
@@ -20,7 +21,9 @@ export type Stop = [
   side: "l",
   rings?: "g",
 ];
-export type World = { stop(): void; year(on: boolean): void; refuse(on: boolean): void };
+/** What the visitor chose in the clock: "auto" follows the hour of the visitor and the round of the weather. */
+export type Sky = { light: "auto" | "morn" | "noon" | "eve" | "night"; weather: "auto" | "clear" | "mist" | "snow"; train?: "red" | "blue" | "none" };
+export type World = { sky(v: Sky): void; stop(): void; year(on: boolean): void; refuse(on: boolean): void };
 export type WorldOptions = {
   root: HTMLElement;
   gl: HTMLCanvasElement;
@@ -29,15 +32,19 @@ export type WorldOptions = {
   still: boolean;
   quality: number;
   year: boolean;
+  sky?: Sky;
   onReady?: () => void;
 };
+
+/** How long one light takes to become another, in seconds. */
+export const FADE_S = 0.9;
 
 /** The light of the visitor's own hour. */
 export function lightOfHour(h: number): "night" | "morn" | "noon" | "eve" {
   return h < 5.3 || h >= 19.3 ? "night" : h < 9.5 ? "morn" : h < 16.3 ? "noon" : "eve";
 }
 
-export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onReady }: WorldOptions): World | null {
+export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onReady, sky: firstSky }: WorldOptions): World | null {
   const g = cv.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" }),
     c = fx.getContext("2d");
   if (!g || !c) return null;
@@ -52,13 +59,16 @@ export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onRe
     sm = (t) => t * t * (3 - 2 * t);
   const head = root.querySelector("header"),
     headerBottom = () => (head ? head.getBoundingClientRect().bottom : 0);
+  let sky: Sky = firstSky ?? { light: "auto", weather: "auto" },
+    wf = -1,
+    sw = 0;
   const own = () => {
     const d = new Date();
     return lightOfHour(d.getHours() + d.getMinutes() / 60);
   };
   const CAM = {
     M: { p: [258.9, 728.5, 24], a: [122, 1128, 24], l: 17, sy: 0.16, hor: 0.66, ax: 0.66, m: 0.66 },
-    W: { p: [-190, 130, 22], a: [30, 1400, 205], l: 31, hor: 0.713, ax: 0.7, m: 0.7 },
+    W: { p: [-190, 130, 22], a: [30, 1400, 205], l: 22.963, sy: 0.072, hor: 0.785, ax: 0.648, m: 0.648 },
     C: { p: [96, 800, 9], a: [158, 1128, 96], l: 21, hor: 0.8, ax: 0.66, m: 0.66 },
     H: { p: [150, 955, 16], a: [190, 1128, 118], l: 24, hor: 0.9, ax: 0.6, m: 0.62 },
   };
@@ -70,6 +80,7 @@ export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onRe
         return v.map((x) => x / l);
       },
       x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    c.as = FRAME[k].as;
     c.f = n(s(c.a, c.p));
     c.r = n(x(c.f, [0, 0, 1]));
     c.u = x(c.r, c.f);
@@ -80,10 +91,10 @@ export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onRe
         z = dot(d, c.f);
       if (z < 8) return null;
       const D = Math.hypot(...d);
-      return [0.5 + ((dot(d, c.r) / z) * c.l) / 36, 0.5 + (c.sy || 0) - ((((dot(d, c.u) / z) * c.l) / 36) * 16) / 9, Math.pow(cl(220 / D), 0.55)];
+      return [0.5 + ((dot(d, c.r) / z) * c.l) / 36, 0.5 + (c.sy || 0) - ((dot(d, c.u) / z) * c.l * c.as) / 36, Math.pow(cl(220 / D), 0.55)];
     };
   const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
-  const FS = `precision highp float;uniform sampler2D A,B,DA,DB;uniform vec2 R,P;uniform float T,M,zA,zB,horA,horB,dA,dB,sA,sB,al,nA,nB;uniform vec4 fA,fB;uniform vec3 cA,cB;uniform float F,K,N;
+  const FS = `precision highp float;uniform sampler2D A,B,DA,DB;uniform vec2 R,P;uniform float T,M,zA,zB,horA,horB,dA,dB,sA,sB,al,nA,nB;uniform vec4 fA,fB;uniform vec3 cA,cB;uniform float F,K,N,V;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -101,7 +112,7 @@ float sno(vec2 s){float v=0.;for(int i=0;i<3;i++){float k=float(i);vec2 p=vec2(s
 vec3 pic(sampler2D I,sampler2D D,vec4 f,float z,float hor,float dk,float side,float nt,vec3 tc){
  vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 q=(px-f.xy)/f.zw;/* 0..1 in the picture */
  vec2 foc=vec2(.62,hor-.06);vec2 s=q;float d=dm(D,q);
- for(int i=0;i<3;i++){s=foc+(q-foc)/(1.+z*(.55+.30*d))+P*vec2(.011,.005)*(d-.30);d=dm(D,s);}
+ for(int i=0;i<3;i++){s=foc+(q-foc)/(1.+z*(.55+.30*d))+P*vec2(.019,.009)*(d-.30);d=dm(D,s);}
  vec3 m=texture2D(D,clamp(s,.001,.999)).rgb;float w=step(.5,m.g),below=max(0.,s.y-hor);
  float k=1./(below*9.+.05);vec2 wp=vec2((s.x-.5)*k*5.,k*7.);
  float rp=(n(wp*vec2(1.6,2.2)+vec2(T*.35,T*.8))-.5)+.6*(n(wp*vec2(4.,5.)-vec2(T*.5,-T*1.3))-.5);
@@ -114,7 +125,7 @@ vec3 pic(sampler2D I,sampler2D D,vec4 f,float z,float hor,float dk,float side,fl
  vec3 mc=mix(vec3(.80,.78,.80),vec3(.22,.29,.46),nt);c=mix(c,mc,mi*.42);
  vec2 e=px/R;float sz=R.x<R.y*.95?1.-smoothstep(.30,.46,e.y):smoothstep(.24,.60,e.x);
  if(F>.002)c=wea(c,s,m,hor,nt,tc,sz);
- float sn=max(step(.9,nt),N);if(sn>.01)c=mix(c,mix(vec3(1.),vec3(.76,.83,.96),nt),sno(s)*.55*sz*sn);
+ float sn=max(step(.9,nt),N)*V;if(sn>.01)c=mix(c,mix(vec3(1.),vec3(.76,.83,.96),nt),sno(s)*.55*sz*sn);
  /* the edges of the tower breathe once in six seconds, in the evening and at night */
  c*=1.+smoothstep(.3,.55,nt)*smoothstep(.40,.43,m.r)*(1.-smoothstep(.50,.56,m.r))*(1.-win)*(1.-w)*smoothstep(.38,.75,L)*(.14*sin(T*1.0472)+.05);
  c=mix(c,vec3(1.,.16,.10)*L*1.5,al*win);
@@ -152,7 +163,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     g.enableVertexAttribArray(0);
     g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    for (const k of "A B DA DB R P T M zA zB horA horB dA dB sA sB al nA nB fA fB cA cB F K N".split(" ")) U[k] = g.getUniformLocation(prog, k);
+    for (const k of "A B DA DB R P T M zA zB horA horB dA dB sA sB al nA nB fA fB cA cB F K N V".split(" ")) U[k] = g.getUniformLocation(prog, k);
     ["A", "B", "DA", "DB"].forEach((k, i) => g.uniform1i(U[k], i));
     return true;
   }
@@ -188,14 +199,15 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
   const want = (s) => {
     const L = lightFor(s);
     fetchPic(s[1] + "_" + L, PICTURES[s[1] + "_" + L]);
+    if (s[1] === "W" && shown && sky.train !== "none") cars(sky.train === "blue" ? "blue" : "red", L);
     fetchPic("m" + s[1], DEPTH[s[1]], (i) => {
       const q = document.createElement("canvas");
-      q.width = 480;
-      q.height = 270;
+      q.width = 960;
+      q.height = 400;
       const x = q.getContext("2d", { willReadFrequently: true });
       if (!x) return;
-      x.drawImage(i, 0, 0, 480, 270);
-      MD[s[1]] = x.getImageData(0, 0, 480, 270).data;
+      x.drawImage(i, 0, 0, 960, 400);
+      MD[s[1]] = x.getImageData(0, 0, 960, 400).data;
     });
   };
   function size() {
@@ -210,25 +222,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     c.setTransform(d, 0, 0, d, 0, 0);
     g.viewport(0, 0, cv.width, cv.height);
   }
-  const place = (k) => {
-    const m = CAM[k],
-      po = W < H * 0.95;
-    let w, h;
-    if (po) {
-      h = H * (k === "C" ? 0.7 : 0.6);
-      w = (h * 16) / 9;
-    } else {
-      w = Math.max(W * 1.08, (H * 1.05 * 16) / 9);
-      h = (w * 9) / 16;
-    }
-    let x = po ? cl(W * 0.5 - m.ax * w, W - w, 0) : cl(W * 0.745 - m.ax * w, W - w, 0),
-      y = po ? 0 : Math.min(0, Math.max(H - h, H * 0.8 - m.hor * h));
-    if (k === "M") {
-      const e = headerBottom();
-      y = Math.max(y, Math.min(H * 0.12, Math.max(0, e) + 14 - 0.113 * h));
-    }
-    return [x, y, w, h];
-  };
+  const place = (k) => placeAt(k, W, H, headerBottom());
   let pm = [0, 0],
     pt = [0, 0],
     al = 0,
@@ -264,7 +258,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
   }
   const SD = { l: 0, a: 1, b: 2, t: 3 },
     lightFor = (s) => {
-      let L = s[2] === "own" ? own() : s[2];
+      let L = sky.light !== "auto" ? sky.light : s[2] === "own" ? own() : s[2];
       if (s[1] === "M") L = /morn|noon/.test(L) ? "morn" : "night";
       if (s[1] === "C") L = L === "night" ? "night" : "eve";
       return L;
@@ -287,14 +281,20 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
   const WK = WEATHERS.indexOf(weatherOfWeek(new Date()));
   let T0 = -1;
   let G = null,
-    Z = [0, 0];
+    Z = [0, 0],
+    was = null,
+    soft = null,
+    lastT = 0;
   function draw(T) {
     G = goal();
     const a = ST[G.i],
       b = ST[G.j];
-    pm[0] += (pt[0] - pm[0]) * 0.05;
-    pm[1] += (pt[1] - pm[1]) * 0.05;
+    /* the scene follows the cursor and breathes a little by itself (his 31 Dec 2026 05:12 word); the words never move */
+    pm[0] += (pt[0] + (RM ? 0 : 0.28 * Math.sin(T * 0.45)) - pm[0]) * 0.045;
+    pm[1] += (pt[1] + (RM ? 0 : 0.4 * Math.sin(T * 0.31 + 1)) - pm[1]) * 0.045;
     al += (alT - al) * 0.08;
+    const ease = 1 - Math.exp(-cl(T - lastT, 0, 0.1) * 4.5); // the same on a fast and a slow screen: all but done after a second
+    lastT = T;
     let ka = lit(a),
       kb = lit(b);
     near();
@@ -313,6 +313,17 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
       shown = true;
       onReady && onReady();
     }
+    /* a new light comes softly over the old one in about nine tenths of a second (his 31 Dec 2026 05:33 word) */
+    let fade = 1;
+    if (A === B && !RM) {
+      if (was && was[0] === A && was[1] !== ka && TX[was[1]]) soft = { from: was[1], t: T };
+      was = [A, ka];
+      if (soft) {
+        fade = sm(cl((T - soft.t) / FADE_S));
+        if (fade >= 1) soft = null;
+        else ka = soft.from;
+      }
+    } else (was = null), (soft = null);
     const idle = RM ? 0 : Math.sin(T * 0.09) * 0.012;
     const pa = A === a ? [G.pi, G.di] : [G.pj, G.dj],
       pb = B === b ? [G.pj, G.dj] : [G.pi, G.di];
@@ -337,20 +348,151 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     g.uniform2f(U.R, cv.width, cv.height);
     g.uniform2f(U.P, pm[0], pm[1]);
     g.uniform1f(U.T, T % 3600);
-    g.uniform1f(U.M, A === B ? 0 : G.t);
+    g.uniform1f(U.M, A === B ? (fade < 1 ? fade : 0) : G.t);
     g.uniform1f(U.al, al);
     if (T0 < 0) T0 = T;
-    g.uniform1f(U.F, RM ? 0 : weatherAmount(T - T0));
-    g.uniform1f(U.K, WK);
-    g.uniform1f(U.N, !RM && nyWant ? 1 : 0);
+    /* the visitor may choose the weather; left alone it follows its own round */
+    const wt = sky.weather === "clear" || sky.weather === "snow" ? 0 : sky.weather === "mist" ? 1 : weatherAmount(T - T0);
+    wf = shown && wf >= 0 ? wf + (wt - wf) * ease : wt;
+    sw += ((sky.weather === "snow" ? 1 : 0) - sw) * ease;
+    g.uniform1f(U.F, RM ? 0 : wf);
+    g.uniform1f(U.V, sky.weather === "clear" ? 0 : 1);
+    g.uniform1f(U.K, sky.weather === "mist" ? 0 : WK);
+    g.uniform1f(U.N, RM ? 0 : Math.max(nIn, sw));
     g.drawArrays(g.TRIANGLES, 0, 3);
     c.clearRect(0, 0, W, H);
-    road(T, A, Z[0], A === B ? 1 : 1 - G.t, ka);
+    const kn = soft ? kb : ka;
+    road(T, A, Z[0], A === B ? 1 : 1 - G.t, kn);
     if (A !== B) road(T, B, Z[1], G.t, kb);
-    lines(T, A, Z[0], A === B ? 1 : 1 - G.t, ka);
+    fall(T, A, A === B ? 1 : 1 - G.t, kn);
+    if (soft) rail(T, A, Z[0], 1 - fade, ka), rail(T, A, Z[0], fade, kb);
+    else rail(T, A, Z[0], A === B ? 1 : 1 - G.t, ka);
+    if (A !== B) rail(T, B, Z[1], G.t, kb);
+    lines(T, A, Z[0], A === B ? 1 : 1 - G.t, kn);
     if (A !== B) lines(T, B, Z[1], G.t, kb);
     ny(T, G.t < 0.5 ? A : B, Z[G.t < 0.5 ? 0 : 1], Math.abs(1 - 2 * G.t), G.t < 0.5 ? ka : kb);
   }
+  /* ---------- now and then a falling star, only in the night sky and only on the side without words */
+  function fall(T, s, a, key) {
+    if (RM || s[1] !== "W" || !/night/.test(key) || a < 0.5) return;
+    const R = 27,
+      k = Math.floor((T - T0) / R),
+      t = ((T - T0) % R) - 9;
+    if (t < 0 || t > 0.9) return;
+    const u = t / 0.9,
+      po = W < H * 0.95,
+      f = (n) => {
+        const v = Math.sin((k + 1) * n) * 43758.5;
+        return v - Math.floor(v);
+      },
+      x = W * ((po ? 0.3 : 0.86) + f(12.9) * (po ? 0.6 : 0.12)) - u * W * 0.1,
+      y = headerBottom() + 8 + f(78.2) * H * 0.03 + u * H * 0.05,
+      e = Math.sin(u * Math.PI) * a,
+      q = c.createLinearGradient(x, y, x + W * 0.055, y - H * 0.028);
+    q.addColorStop(0, `rgba(240,247,255,${0.9 * e})`);
+    q.addColorStop(1, "rgba(190,215,255,0)");
+    c.strokeStyle = q;
+    c.lineWidth = 1.6;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + W * 0.055, y - H * 0.028);
+    c.stroke();
+  }
+
+  /* ---------- the red train on the stone bridge behind the A (his 31 Dec 2026 05:00 word). One rendered side picture of the train is laid along the
+     curve of the bridge in narrow slices, so it bends with the track and moves smoothly at any speed. */
+  const VP = [
+      [1250, 1480],
+      [600, 1200],
+      [-1500, 2300],
+    ],
+    VZ = 74,
+    BIG = 1.9 /* a little larger than life: from the shore it would be a thread */,
+    TLEN = 169.3 * BIG,
+    vat = (t) => [0, 1].map((i) => (1 - t) ** 2 * VP[0][i] + 2 * t * (1 - t) * VP[1][i] + t * t * VP[2][i]),
+    VL = [0];
+  for (let i = 1; i <= 200; i++) {
+    const a = vat((i - 1) / 200),
+      b = vat(i / 200);
+    VL.push(VL[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const at = (s) => {
+      let i = 1;
+      while (i < 200 && VL[i] < s) i++;
+      return vat((i - 1 + (s - VL[i - 1]) / (VL[i] - VL[i - 1])) / 200);
+    },
+    CARS = {},
+    cars = (t, l) => {
+      if (!CARS[t + l]) {
+        const i = new Image();
+        i.decoding = "async";
+        i.src = RAIL[t][l];
+        CARS[t + l] = i;
+      }
+      return CARS[t + l];
+    };
+  function rail(T, s, z, a, key) {
+    if (s[1] !== "W" || a < 0.02 || !shown || sky.train === "none") return;
+    const l = key.slice(2),
+      im = cars(sky.train === "blue" ? "blue" : "red", l);
+    if (!im.complete || !im.naturalWidth) return;
+    const dark = l === "night" || l === "eve",
+      tot = VL[200],
+      head = ((RM ? 0 : T - T0) * 24 + 560) % (tot + TLEN),
+      n = 110,
+      sw = im.naturalWidth / n,
+      sh = im.naturalHeight,
+      M = MD.W;
+    let front = null,
+      pv = null;
+    for (let i = n; i >= 0; i--) {
+      const q = head - (i / n) * TLEN;
+      if (q < 0 || q > tot) {
+        pv = null;
+        continue;
+      }
+      const [x, y] = at(q),
+        lo = toS(s, z, [x, y, VZ - 0.2 * BIG]),
+        hi = toS(s, z, [x, y, VZ + 5.95 * BIG]);
+      if (!lo || !hi) {
+        pv = null;
+        continue;
+      }
+      if (pv && lo[0] < W + 20 && pv[0] > -20 && !hid("W", [0, 0, lo[2] + 0.004, (lo[3] + pv[3]) / 2, (lo[4] + hi[4]) / 2])) {
+        const w = pv[0] - lo[0];
+        c.globalAlpha = a;
+        c.drawImage(im, i * sw, 0, sw, sh, lo[0], hi[1], w + 0.5, lo[1] - hi[1]);
+        if (i === 0) front = [lo[0], mix(lo[1], hi[1], 0.3), lo[1] - hi[1]];
+      }
+      pv = lo;
+    }
+    if (dark && front) {
+      /* the lamp at the front: a soft beam along the track */
+      const [x, y, k] = front,
+        b = c.createLinearGradient(x, 0, x - k * 9, 0);
+      b.addColorStop(0, `rgba(255,226,176,${0.5 * a})`);
+      b.addColorStop(1, "rgba(255,226,176,0)");
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = "lighter";
+      c.fillStyle = b;
+      c.beginPath();
+      c.moveTo(x, y - k * 0.06);
+      c.lineTo(x - k * 9, y - k * 0.8);
+      c.lineTo(x - k * 9, y + k * 0.55);
+      c.lineTo(x, y + k * 0.06);
+      c.fill();
+      const g1 = c.createRadialGradient(x, y, 0, x, y, k * 0.9);
+      g1.addColorStop(0, `rgba(255,244,220,${0.95 * a})`);
+      g1.addColorStop(0.25, `rgba(255,220,160,${0.4 * a})`);
+      g1.addColorStop(1, "rgba(255,200,130,0)");
+      c.fillStyle = g1;
+      c.fillRect(x - k, y - k, k * 2, k * 2);
+      c.globalCompositeOperation = "source-over";
+    }
+    c.globalAlpha = 1;
+  }
+
   /* ---------- messages as lines of light: over the lake, through the tower, out past the mountains */
   let sd = 5;
   const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647,
@@ -400,14 +542,14 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     const f = place(s[1]),
       d = p[2],
       fo = [0.62, m.hor - 0.06];
-    const x = fo[0] + (p[0] - pm[0] * 0.011 * (d - 0.3) - fo[0]) * (1 + z * (0.55 + 0.3 * d)),
-      y = fo[1] + (p[1] - pm[1] * 0.005 * (d - 0.3) - fo[1]) * (1 + z * (0.55 + 0.3 * d));
+    const x = fo[0] + (p[0] - pm[0] * 0.019 * (d - 0.3) - fo[0]) * (1 + z * (0.55 + 0.3 * d)),
+      y = fo[1] + (p[1] - pm[1] * 0.009 * (d - 0.3) - fo[1]) * (1 + z * (0.55 + 0.3 * d));
     return [f[0] + x * f[2], f[1] + y * f[3], d, p[0], p[1]];
   }
   const hid = (k, p) => {
     const M = MD[k];
     if (!M || p[3] < 0 || p[3] > 1 || p[4] < 0 || p[4] > 1) return false;
-    const i = (((p[4] * 269) | 0) * 480 + ((p[3] * 479) | 0)) * 4;
+    const i = (((p[4] * 399) | 0) * 960 + ((p[3] * 959) | 0)) * 4;
     return M[i] / 255 > p[2] + 0.018 && M[i + 1] < 128;
   };
   const SB = {},
@@ -424,14 +566,15 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     if (st > 0.02) {
       c.globalCompositeOperation = "lighter";
       c.lineCap = "round";
-      for (const l of LN) {
+      const into = s[1] === "W" && s[0] !== "#seal" && s[7] !== "g"; // on the wide picture the messages go into the A and stay there, so its tip stays clean
+      for (const l of into ? LN.filter((_, i) => i % 2 === 0) : LN) {
         const h = (T * l.v + l.o) % 1.18,
           n = 20,
           ln = 0.17;
         let pv = null;
         for (let i = 0; i <= n; i++) {
           const t = h - ln * (1 - i / n);
-          if (t < 0 || t > (s[0] === "#seal" || s[7] === "g" ? 0.615 : 1)) {
+          if (t < 0 || t > (s[0] === "#seal" || s[7] === "g" ? 0.615 : into ? 0.47 : 1)) {
             pv = null;
             continue;
           }
@@ -442,10 +585,10 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
             continue;
           }
           if (pv) {
-            const lf = s[6] === "l" && W > H * 0.95 ? mix(s[0] === "#hero" ? 0.55 : 0.12, 1, sm(cl((p[0] / W - 0.46) / 0.12))) : 1,
+            const lf = s[6] === "l" && W > H * 0.95 ? sm(cl((p[0] / W - 0.54) / 0.1)) : 1,
               e = i / n,
               wd = cl(p[2] * 2.6, 0.5, 2.6) * l.w,
-              al2 = lf * e * e * st * (day ? 0.85 : 0.95) * (t > 0.9 ? cl((1 - t) / 0.1) : 1);
+              al2 = lf * e * e * st * (into ? cl((Math.abs(w[0] - GX) - 90) / 110) : 1) * (day ? 0.85 : 0.95) * (into && t > 0.31 ? cl((0.47 - t) / 0.16) : t > 0.9 ? cl((1 - t) / 0.1) : 1);
             c.strokeStyle = l.k ? `rgba(255,186,112,${al2})` : `rgba(176,214,255,${al2})`;
             c.lineWidth = wd;
             c.beginPath();
@@ -465,7 +608,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
             }
           }
           pv = p;
-          if (i === n && !(s[6] === "l" && s[0] !== "#hero" && p[0] < W * 0.5)) {
+          if (i === n && !(into && t > 0.39) && !(s[6] === "l" && W > H * 0.95 && p[0] < W * 0.56)) {
             const r = cl(p[2] * 9, 1.5, 9);
             const gr = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
             gr.addColorStop(0, `rgba(255,255,255,${st})`);
@@ -557,7 +700,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
       const f = place(s[1]),
         o = [0.62, CAM[s[1]].hor - 0.06],
         k = 1 + z * (0.55 + 0.3 * d);
-      return [f[0] + (o[0] + (x - pm[0] * 0.011 * (d - 0.3) - o[0]) * k) * f[2], f[1] + (o[1] + (y - pm[1] * 0.005 * (d - 0.3) - o[1]) * k) * f[3]];
+      return [f[0] + (o[0] + (x - pm[0] * 0.019 * (d - 0.3) - o[0]) * k) * f[2], f[1] + (o[1] + (y - pm[1] * 0.009 * (d - 0.3) - o[1]) * k) * f[3]];
     };
   const DD = (q) => {
     const p = CAM.M.p,
@@ -667,8 +810,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
   }
   function ny(T, s, z, a, key) {
     const on = nyOn();
-    if (!on && !PT.length && !SH.length) {
-      nIn = 0;
+    if (!on && nIn <= 0 && !PT.length && !SH.length) {
       lt = T;
       return;
     }
@@ -679,7 +821,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
       po = W < H * 0.95,
       sc = Math.min(W, H),
       hd = hb();
-    nIn = on ? Math.min(1, nIn + dt * 0.9 || (RM ? 1 : 0)) : 0;
+    nIn = on ? Math.min(1, nIn + dt * 0.9 || (RM ? 1 : 0)) : RM ? 0 : Math.max(0, nIn - dt * 0.7);
     if (on && !RM && T > nx && a > 0.6) {
       nx = T + 0.35 + Math.random() * 0.75;
       const n = Math.random() < 0.25 ? 3 : 1;
@@ -869,8 +1011,12 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
   return {
     year(on) {
       nyWant = on;
-      SH.length = PT.length = 0;
-      nIn = 0;
+      // a show that ends lets its last lights fall by themselves
+      if (RM) SH.length = PT.length = 0;
+      if (RM) once();
+    },
+    sky(v) {
+      sky = v;
       if (RM) once();
     },
     refuse(on) {

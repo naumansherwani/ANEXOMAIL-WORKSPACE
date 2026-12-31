@@ -30,7 +30,6 @@ import { ALL_PLAN_CARDS, priceFor, ANNUAL_NOTE, type BillingCycle } from "@/lib/
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
 import { AlpineWorld } from "@/components/site/world/AlpineWorld";
 import { SignedLineCheck } from "@/components/site/world/SignedLineCheck";
-import { VisitorClock } from "@/components/site/world/VisitorClock";
 import { MaxRhythmCheckout, MaxRhythmSelect, maxRhythmPrice, useMaxRhythmChoice } from "@/components/site/MaxRhythm";
 
 /* The three words under the first line (his 31 Dec 2026 03:25 word): green, blue and violet. */
@@ -224,9 +223,12 @@ function Index() {
                 className="mt-8 flex flex-wrap items-center gap-4"
               >
                 {/* Managed Move-In parked until after the launch (his 21 Dec 2026 22:42 word): Coming soon, blocked cursor */}
-                <ComingSoonButton label="Get your company moved in" className="py-3.5" />
+                <span data-snow className="inline-flex rounded-lg">
+                  <ComingSoonButton label="Get your company moved in" className="py-3.5" />
+                </span>
                 <Link
                   to="/app"
+                  data-snow
                   className="inline-flex items-center gap-2.5 rounded-lg border border-steel/30 px-6 py-3.5 text-sm font-semibold text-foreground transition-colors duration-200 hover:border-steel/60"
                 >
                   Explore workspace
@@ -247,7 +249,6 @@ function Index() {
               </span>
             </h2>
           </Reveal>
-          <VisitorClock />
         </Stage>
 
         {/* ── 1.6 · SLA PROOF — measured, never invented ─────────────── */}
