@@ -248,7 +248,7 @@ describe("live weather and the melting snow (his 31 Dec 2026 05:45 word)", () =>
     const c = read("components/site/sky/SkyClock.tsx");
     expect(c).toContain("list.unshift([face.current, 6.5])");
     // his 21:27 word: the logo, ANEXOMAIL and WORKSPACE carry snow, the logo itself is untouched; big and small flakes fall together
-    expect(c).toContain('max === 3.6 ? "word" : ""');
+    expect(c).toContain('max === 2.7 ? "word" : ""');
     expect(read("components/site/BrandMark.tsx")).not.toContain("snow");
     expect(read("components/site/world/world-engine.ts")).toContain("big soft flakes near the eye");
     expect(c).toContain("<div ref={face}");

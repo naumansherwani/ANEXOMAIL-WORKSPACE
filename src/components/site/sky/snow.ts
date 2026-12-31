@@ -50,6 +50,11 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
       // on a letter or on the A of the logo the snow lies on what is flat and slides from what is steep
       const y = l.ink[i]!;
       if (y < 0) return 0;
+      // the A of the logo: a light cap on its top, thinning out down both sides (his 21:32 word)
+      if (l.el.tagName === "svg") {
+        const x = (i / (N - 1) - 0.5) * l.w, dome = Math.min(...l.ink.filter((v) => v >= 0)) - 1.7 + x * x * 0.2;
+        return Math.max(0, Math.min(l.max * Math.exp(-((x / (l.w * 0.15)) ** 2)), y - dome));
+      }
       const a = l.ink[Math.max(0, i - 1)]!, b = l.ink[Math.min(N - 1, i + 1)]!, step = (l.w / N) * 2, slope = a < 0 || b < 0 ? 0.6 : Math.abs(a - b) / step;
       return (l.max * (0.8 + 0.13 * Math.sin(i * 0.23 + 1) + 0.09 * Math.sin(i * 0.61))) / (1 + slope * 0.75);
     }
@@ -99,18 +104,20 @@ export function startSnow(cv: HTMLCanvasElement, list: [Element, number][], stil
       c.fillStyle = tone;
       if (l.ink) {
         // every letter carries its own little load; between two letters there is air
+        const tiny = l.max < 2, lift = tiny ? 0.2 : 0.35;
+        const white = c.createLinearGradient(0, l.y - l.max, 0, l.y + l.max); white.addColorStop(0, "#ffffff"); white.addColorStop(1, "#dce8f9"); c.fillStyle = white;
         for (let i = 0; i < N; i++) {
           if (l.ink[i]! < 0) continue;
           let j = i; while (j + 1 < N && l.ink[j + 1]! >= 0 && Math.abs(l.ink[j + 1]! - l.ink[j]!) < l.w * 0.06 + 1.5) j++;
           if (j > i) {
             c.beginPath();
             for (let k = i; k <= j; k++) c.lineTo(l.x + (k / (N - 1)) * l.w, l.y + l.ink[k]! - l.h[k]! * Math.min(1, 0.45 + (Math.min(k - i, j - k) * l.w) / N / 2));
-            for (let k = j; k >= i; k--) c.lineTo(l.x + (k / (N - 1)) * l.w, l.y + l.ink[k]! + Math.min(0.9, l.h[k]! * 0.3));
+            for (let k = j; k >= i; k--) c.lineTo(l.x + (k / (N - 1)) * l.w, l.y + l.ink[k]! + (l.h[k]! > 0.3 ? lift : 0));
             c.closePath(); c.fill();
             // a thin cool shade under the snow keeps white snow and white letters apart
-            c.strokeStyle = "rgba(28,52,98,.6)"; c.lineWidth = 0.6; c.beginPath();
-            for (let k = i; k <= j; k++) { const Y = l.y + l.ink[k]! + Math.min(0.9, l.h[k]! * 0.3) + 0.3; if (l.h[k]! > 0.5) c.lineTo(l.x + (k / (N - 1)) * l.w, Y); else c.moveTo(l.x + (k / (N - 1)) * l.w, Y); }
-            c.stroke();
+            if (!tiny) { c.strokeStyle = "rgba(20,40,84,.75)"; c.lineWidth = 0.7; c.beginPath();
+            for (let k = i; k <= j; k++) { const Y = l.y + l.ink[k]! + lift + 0.35; if (l.h[k]! > 0.5) c.lineTo(l.x + (k / (N - 1)) * l.w, Y); else c.moveTo(l.x + (k / (N - 1)) * l.w, Y); }
+            c.stroke(); }
           }
           i = j;
         }

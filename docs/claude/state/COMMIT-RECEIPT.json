@@ -1,26 +1,16 @@
 {
- "plan": "A second snow switch: light flakes in any weather, and flakes that outlive the snowfall.",
+ "plan": "A light cap of snow on the A of the logo, and the faults of the snow on the name cured.",
  "checklist": [
   "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md"
  ],
  "web_search": {
-  "none_because": "no page was needed: his own words, the shader of the page and the snow sheet that already stood in the code"
+  "none_because": "no page was needed: his own words and the pages of the site itself were looked at"
  },
  "technology": [
   {
-   "name": "Flakes in the picture",
-   "file": "src/components/site/world/world-engine.ts",
-   "code": "sky.flakes ? 1 : 0"
-  },
-  {
-   "name": "Snowflakes switch",
-   "file": "src/components/site/sky/SkyClock.tsx",
-   "code": "Snowflakes"
-  },
-  {
-   "name": "Choice kept in the browser",
-   "file": "src/components/site/sky/view-choice.ts",
-   "code": "flakes: boolean"
+   "name": "Cap on the A",
+   "file": "src/components/site/sky/snow.ts",
+   "code": "l.el.tagName === \"svg\""
   },
   {
    "name": "Snow on letters",
@@ -33,25 +23,21 @@
  },
  "attacks": [
   {
-   "tried": "a damaged stored choice",
-   "result": "falls back to off"
+   "tried": "screens of 1, 1.25, 2 and 3 points",
+   "result": "the name and the small word stay readable"
   },
   {
-   "tried": "the switch pressed while it snows",
-   "result": "it stands on and can not be pressed, the snow falls by itself"
+   "tried": "a font that never arrives",
+   "result": "the snow is laid on the letters that are really drawn"
   },
   {
-   "tried": "snow ended and flakes switched off",
-   "result": "the last flakes fade in about a minute, no jump"
+   "tried": "the cursor over the logo",
+   "result": "the snow falls, the logo and its link stay as they are"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "25a41633aad761b44a3fc8cd3dd240245db3771d1175f80122af4fb6025f379d",
-  "src/components/site/sky/SkyClock.tsx": "60a969f067d4609c7d2e7e7105206815c7b5c0231db4e7c0fbdab80ad3b7405d",
-  "src/components/site/sky/sky-clock.css": "117d819f7e78c66c42b8ff0f0e40502f93755469130ef419106dfb521c0785ad",
-  "src/components/site/sky/snow.ts": "4dbd9ef7bef161ae8c3abf3377458f4f006e4b1741157b7832f8cd0d869df39f",
-  "src/components/site/sky/view-choice.ts": "46fa93b05009fd85b13841a2b8f97d4d57ced47977463f224519d110d0757e2d",
-  "src/components/site/world/world-engine.ts": "12dde9bdc1e1c5993a9436b01734b9f372da7dc86ab29f6693e679a2f5bb1104",
-  "src/lib/landing-world.test.ts": "bb037eb89490ba88c4ee5185dfbfdc2f93824c381f13ad63261a1112b405fc17"
+  "src/components/site/sky/SkyClock.tsx": "1f68f78386e5840630f09329d92d712f370929f2bb24d7cee1f8d55cb09697a5",
+  "src/components/site/sky/snow.ts": "cbf41808107854618a51f4764141376c26075763e264b4207ef58eb11087c9b3",
+  "src/lib/landing-world.test.ts": "edb7e5e23c8c84dc0fef7cccb487bfa641886aa17240a2e185cde90527a8599f"
  }
 }

@@ -115,9 +115,9 @@ export function SkyClock() {
     // the logo of the header: its A, ANEXOMAIL and WORKSPACE each carry their own snow (his 31 Dec 2026 21:27 word); nothing of the logo is changed
     const logo = face.current.closest("header")?.querySelector("svg[aria-label='ANEXOMAIL Workspace']");
     const names = logo?.nextElementSibling?.children;
-    for (const [e, max] of [[logo, 9], [names?.[0], 3.6], [names?.[1], 1.1]] as [Element | undefined, number][])
+    for (const [e, max] of [[logo, 5.5], [names?.[0], 2.7], [names?.[1], 1]] as [Element | undefined, number][])
       if (e) {
-        e.setAttribute("data-ink", max === 3.6 ? "word" : "");
+        e.setAttribute("data-ink", max === 2.7 ? "word" : "");
         list.push([e, max]);
       }
     if (view.look !== "simple") list.unshift([face.current, 6.5]);

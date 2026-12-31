@@ -39,7 +39,7 @@ Read with LANDING-LIVING-ALPINE-LAW-31DEC.md. Never changed or shortened; the ga
 | LC-31 | The settings of the clock show every choice whole: never cut, never a bar for sideways scrolling, at any width | in site code |
 | LC-32 | An install never shows a visitor a broken page: the new site is built beside the old one and takes its place in one moment | docs/cursor-work/server/pull.sh site_build |
 | LC-33 | Two switches for snow (his 21:21 word): "Snow on the page" is the snow that lies; "Snowflakes" lets light flakes fall in any weather. While the weather is snow they fall by themselves; when it stops the last flakes stay in the air for a while | in site code |
-| LC-34 | Big soft flakes and small ones fall together, each with its own uneven shape; the A of the logo, ANEXOMAIL and WORKSPACE in the header carry snow that the cursor throws down, and the logo itself is not changed (his 21:27 word) | in site code |
+| LC-34 | Big soft flakes and small ones fall together, each with its own uneven shape; the A of the logo, ANEXOMAIL and WORKSPACE in the header carry snow that the cursor throws down, and the logo itself is not changed (his 21:27 word); the top of its A wears a light cap (his 21:32 word) | in site code |
 
 No SQL: a visitor of the landing page has no account, his choice stays in his own browser. A signed-in person has the time settings of E270.
 
