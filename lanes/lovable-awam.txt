@@ -529,6 +529,8 @@ src/components/site/LaunchBanner.tsx
 src/components/site/LeadForm.tsx
 src/components/site/LiveSpeed.tsx
 src/components/site/MaxRhythm.tsx
+src/components/site/PaidStartJoin.tsx
+src/components/site/PaidStartNote.tsx
 src/components/site/PlanCheckoutButton.tsx
 src/components/site/PlanFeatureList.tsx
 src/components/site/PolicyGuidanceLink.tsx
@@ -1009,6 +1011,8 @@ src/lib/signin-names-pure.test.ts
 src/lib/signin-names-pure.ts
 src/lib/signin.test.ts
 src/lib/signin.ts
+src/lib/signup-flow.test.ts
+src/lib/signup-flow.ts
 src/lib/signx.ts
 src/lib/site-i18n-rest.ts
 src/lib/site-lock.ts
@@ -1184,6 +1188,7 @@ src/routes/calendar.tsx
 src/routes/chat.tsx
 src/routes/checkout.done.tsx
 src/routes/claim.tsx
+src/routes/create-workspace.tsx
 src/routes/crm.tsx
 src/routes/dashboard.tsx
 src/routes/devices.tsx

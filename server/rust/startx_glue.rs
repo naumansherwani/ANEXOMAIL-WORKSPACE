@@ -1,0 +1,195 @@
+// startx_glue: the doors of AW-SIGNUP-FLOW over SQL E295 (signup_plans295, signup_open295, signup_state295, signup_checkout295, signup_join295).
+//   PUBLIC signup.plans {}  signup.open {key, plan, cycle, person, company, email, country, zone}  signup.state {key}  signup.checkout {key}
+//   AUTH   signup.join {key}: the paid checkout becomes the plan of the account that is signed in; the person comes from the sign-in, never from the call.
+// Every answer is signed Ed25519 AND ML-DSA-65. The checkout is opened by the payment engine for one intent (billx_glue::engine_checkout); no payment code changes.
+// The loop sends the welcome mails that wait and forgets visitors who never paid. SIGNUP_LOOP=off stops it.
+
+use crate::{billx_core as bx, signx_core as sc, startx_core as c};
+use axum::{http::{HeaderMap, StatusCode}, response::IntoResponse};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256, Sha512};
+use std::{collections::HashMap, sync::{Mutex, OnceLock}, time::Duration};
+
+type Resp = axum::response::Response;
+
+pub fn public_owns(proc: &str) -> bool { c::PUBLIC.contains(&proc) }
+pub fn owns(proc: &str) -> bool { proc == c::JOIN }
+
+fn fail(st: u16, code: &str, msg: &str) -> Resp {
+    crate::err(StatusCode::from_u16(st).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), code, msg).into_response()
+}
+fn now_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
+fn st<'a>(v: &'a Value, k: &str) -> &'a str { v.get(k).and_then(|x| x.as_str()).unwrap_or("") }
+
+fn braked(key: &str, max: usize) -> bool {
+    static W: OnceLock<Mutex<sc::Window>> = OnceLock::new();
+    W.get_or_init(|| Mutex::new(sc::Window::default())).lock().unwrap_or_else(|p| p.into_inner()).too_many(key, now_ms(), c::WINDOW_MS, max)
+}
+fn slow() -> Resp { fail(429, "too_many_requests", "Please wait a few minutes and try again.") }
+
+/// The two hashes of the visitor's key. None = this is no key of ours.
+fn hashes(input: &Value) -> Option<(String, String)> {
+    let k = st(input, "key");
+    c::key_ok(k).then(|| (bx::hex(&Sha256::digest(k.as_bytes())), bx::hex(&Sha512::digest(k.as_bytes()))))
+}
+
+/// The database's answer: its own words for a refusal, never raw text of a fault.
+async fn ask(door: &str, body: Value) -> Result<Value, Resp> {
+    match crate::sb_rpc(door, body).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => Ok(v),
+        Ok(v) => { let code = st(&v, "error"); let (s, w) = c::words(code); Err(fail(s, if s == 500 { "not_ready" } else { code }, w)) }
+        Err(e) => {
+            eprintln!("[startx] {door}: {}", e.chars().take(160).collect::<String>());
+            let (s, w) = c::words("");
+            Err(fail(s, "not_ready", w))
+        }
+    }
+}
+
+#[derive(Clone)]
+struct Kept { product: String, email: String, intent: String, token: String, at: u64 }
+/// The checkout a visitor has already opened, so a second press gives the same one and he can never pay two of them.
+fn shelf() -> &'static Mutex<HashMap<String, Kept>> {
+    static S: OnceLock<Mutex<HashMap<String, Kept>>> = OnceLock::new();
+    S.get_or_init(|| Mutex::new(HashMap::new()))
+}
+fn kept(k: &str, product: &str, email: &str) -> Option<Kept> {
+    let now = now_ms();
+    let mut s = shelf().lock().unwrap_or_else(|p| p.into_inner());
+    s.retain(|_, x| now.saturating_sub(x.at) < c::KEEP_MS);
+    s.get(k).filter(|x| x.product == product && x.email == email).cloned()
+}
+
+/// One visitor at a time: many presses in the same moment stand in a line and all get the one payment page. 256 lines, so strangers hardly ever share one.
+fn line(k: &str) -> &'static tokio::sync::Mutex<()> {
+    static L: OnceLock<Vec<tokio::sync::Mutex<()>>> = OnceLock::new();
+    let all = L.get_or_init(|| (0..256).map(|_| tokio::sync::Mutex::new(())).collect());
+    &all[usize::from_str_radix(k.get(..2).unwrap_or("0"), 16).unwrap_or(0) % all.len()]
+}
+
+async fn checkout(k: &str, net: &str) -> Result<Resp, Resp> {
+    let _turn = line(k).lock().await;
+    let f = ask("signup_state295", json!({ "k256": k })).await?;
+    let step = st(&f, "step");
+    if step != "details" && step != "checkout" { let (s, w) = c::words("this_step_is_over"); return Err(fail(s, "this_step_is_over", w)); }
+    let (key, email) = (st(&f, "product_key").to_string(), st(&f, "email").to_string());
+    let Some(p) = bx::product(&key) else { let (s, w) = c::words("this_plan_cannot_be_chosen"); return Err(fail(s, "this_plan_cannot_be_chosen", w)); };
+    let have = kept(k, &key, &email);
+    let (intent, token) = match have {
+        Some(x) => (x.intent, x.token),
+        None => {
+            if braked(&format!("pay:{net}"), c::CHECKOUT_NET) || braked("pay:all", c::CHECKOUT_ALL) { return Err(slow()); }
+            let v = crate::sb_rpc("billing_guest_intent_open", json!({ "p_kind": p.kind, "p_plan": p.plan, "p_band": p.band, "p_product_key": p.key, "p_product_id": p.product_id,
+                "p_seats": 1, "p_amount": p.amount_gbp, "p_currency": "GBP", "p_email": email })).await.map_err(|e| {
+                eprintln!("[startx] checkout: {}", e.chars().take(160).collect::<String>());
+                let (s, w) = c::words(if e.contains("price_book_mismatch") { "this_plan_cannot_be_chosen" } else { "" }); fail(s, "checkout_unavailable", w) })?;
+            let row = v.as_array().and_then(|a| a.first()).cloned().unwrap_or(v);
+            let (i, t) = (st(&row, "intent_id").to_string(), st(&row, "guest_token").to_string());
+            if !crate::billx_glue::is_uuid(&i) || bx::guest_token_ok(&t).is_none() { let (s, w) = c::words(""); return Err(fail(s, "checkout_unavailable", w)); }
+            // tied to this visitor BEFORE a page to pay exists: a payment never arrives that nobody can find
+            ask("signup_checkout295", json!({ "k256": k, "p_intent": i })).await?;
+            shelf().lock().unwrap_or_else(|p| p.into_inner()).insert(k.to_string(), Kept { product: key.clone(), email: email.clone(), intent: i.clone(), token: t.clone(), at: now_ms() });
+            (i, t)
+        }
+    };
+    let v = crate::billx_glue::engine_checkout(&intent, Some("/signup"), Some(&email)).await.map_err(|(s, code, msg)| {
+        shelf().lock().unwrap_or_else(|p| p.into_inner()).remove(k); // a checkout the payment engine will not give is not offered again
+        fail(bx::never_fallback(s), code, msg) })?;
+    Ok(crate::ok(json!({ "url": st(&v, "url"), "checkout_id": st(&v, "checkout_id"), "token": token })).into_response())
+}
+
+pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
+    let net = sc::net_key(&sc::client_ip_from_xff(headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).unwrap_or("")));
+    let max = if proc == "signup.open" { c::OPEN_NET } else { c::READ_NET };
+    if braked(&format!("{}:{net}", if proc == "signup.open" { "open" } else { "read" }), max) { return slow(); }
+    if proc == "signup.plans" {
+        return match ask("signup_plans295", json!({})).await { Ok(v) => crate::ok(json!({ "plans": v["plans"] })).into_response(), Err(r) => r };
+    }
+    let Some((k, k5)) = hashes(input) else { let (s, w) = c::words("bad_key"); return fail(s, "bad_key", w); };
+    match proc {
+        "signup.open" => {
+            let p: serde_json::Map<String, Value> = ["plan", "cycle", "person", "company", "email", "country", "zone"].iter()
+                .filter_map(|n| input.get(*n).and_then(|x| x.as_str()).map(|x| (n.to_string(), json!(x.chars().take(300).collect::<String>())))).collect();
+            match ask("signup_open295", json!({ "k256": k, "k512": k5, "p": p })).await { Ok(v) => crate::ok(json!({ "step": v["step"], "plan": v["plan"], "cycle": v["cycle"] })).into_response(), Err(r) => r }
+        }
+        "signup.state" => match ask("signup_state295", json!({ "k256": k })).await {
+            Ok(mut v) => { if let Some(o) = v.as_object_mut() { o.remove("ok"); o.remove("product_key"); } crate::ok(v).into_response() }
+            Err(r) => r,
+        },
+        "signup.checkout" => checkout(&k, &net).await.unwrap_or_else(|r| r),
+        _ => fail(404, "unknown_proc", "unknown proc"),
+    }
+}
+
+pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
+    if proc != c::JOIN { return fail(404, "unknown_proc", "unknown proc"); }
+    let Some((uid, _)) = crate::auth_user(token).await else { return fail(401, "unauthorized", "unauthorized"); };
+    let Some((k, _)) = hashes(input) else { let (s, w) = c::words("bad_key"); return fail(s, "bad_key", w); };
+    match ask("signup_join295", json!({ "p_user": uid, "k256": k })).await {
+        Ok(mut v) => { if let Some(o) = v.as_object_mut() { o.remove("ok"); } crate::ok(v).into_response() }
+        Err(r) => r,
+    }
+}
+
+/// One waiting welcome as the bytes the local mail server gets. None = an address with a wrong form, it never leaves.
+pub(crate) fn welcome_bytes(from: &str, x: &Value, unix: i64) -> Option<(String, String)> {
+    let (to, id) = (st(x, "to"), st(x, "user_id"));
+    let clean = |a: &str| crate::mail_core::valid_addr(a) && !a.chars().any(|z| z.is_control() || z.is_whitespace() || matches!(z, '<' | '>' | ',' | ';' | '"'));
+    if !clean(from) || !clean(to) || !crate::billx_glue::is_uuid(id) { return None; }
+    let (subject, text) = c::welcome(st(x, "person"), st(x, "company"), st(x, "label"));
+    let (rc, date) = (vec![to.to_string()], crate::mail_core::rfc_date(unix));
+    let mid = format!("welcome-{}@anexomail.com", id.replace('-', "")); // the same on every try: sent twice is seen as one
+    let m = crate::mail_core::Msg { from, from_name: Some("ANEXOMAIL"), to: &rc, cc: &[], reply_to: None, subject: &subject, text: &text, html: None, message_id: &mid, date: &date, boundary: "ax_welcome" };
+    Some((to.to_string(), crate::mail_core::build_message(&m)))
+}
+
+pub async fn clock_loop() {
+    if crate::env_var("SIGNUP_LOOP") == "off" { eprintln!("[startx] the loop is OFF by SIGNUP_LOOP"); return; }
+    let host = std::env::var("MAIL_SMTP_HOST").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "127.0.0.1".into());
+    let port = std::env::var("MAIL_SMTP_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(25);
+    let (mut told, mut round) = (false, 0u32);
+    loop {
+        tokio::time::sleep(Duration::from_secs(if round == 0 { 60 } else { 300 })).await;
+        if round % 288 == 0 { // once a day
+            if let Err(e) = crate::sb_rpc("signup_sweep295", json!({ "p_dry": false })).await { if !told { eprintln!("[startx] the daily cleaning did not run (SQL E295 installed?): {}", e.chars().take(120).collect::<String>()); told = true; } }
+        }
+        round = round.wrapping_add(1);
+        let Ok(v) = crate::sb_rpc("signup_welcome_due295", json!({ "p_limit": 20 })).await else { continue };
+        let from = st(&v, "from").to_string();
+        for x in v.get("due").and_then(|d| d.as_array()).cloned().unwrap_or_default() {
+            let r = match welcome_bytes(&from, &x, (now_ms() / 1000) as i64) {
+                None => Err("the address has a wrong form".to_string()),
+                Some((to, data)) => {
+                    let (h, f) = (host.clone(), from.clone());
+                    match tokio::task::spawn_blocking(move || crate::mail_core::smtp_send(&h, port, &f, &[to], &data)).await { Ok(Ok(_)) => Ok(()), Ok(Err(e)) => Err(e.chars().take(200).collect::<String>()), Err(_) => Err("the send stopped".into()) }
+                }
+            };
+            let b = json!({ "p_user": st(&x, "user_id"), "p_ok": r.is_ok(), "p_note": r.err() });
+            for w in [0u64, 2, 10, 30] { tokio::time::sleep(Duration::from_secs(w)).await; if crate::sb_rpc("signup_welcome_mark295", b.clone()).await.is_ok() { break; } }
+        }
+    }
+}
+
+#[cfg(test)]
+mod startx_tests {
+    use super::*;
+    const K: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    #[test]
+    fn startx_only_hashes_leave_the_engine() {
+        let (a, b) = hashes(&json!({ "key": K })).unwrap();
+        assert!(a.len() == 64 && b.len() == 128 && a != K);
+        assert!(hashes(&json!({ "key": "x" })).is_none() && hashes(&json!({ "key": 5 })).is_none() && hashes(&json!({})).is_none());
+    }
+    #[test]
+    fn startx_a_welcome_goes_to_one_address_only() {
+        let x = |to: &str| json!({ "user_id": "3f0d5006-193b-4330-b1b0-d7e710f38c96", "to": to, "person": "Al\r\nBcc: q@y.zz", "company": "C", "label": "Pro" });
+        let (to, d) = welcome_bytes("hello@anexomail.com", &x("a@b.co"), 0).unwrap();
+        assert!(to == "a@b.co" && !d.split("\r\n\r\n").next().unwrap().contains("Bcc"));
+        for bad in ["a@b.co\r\nRCPT TO:<x@y.zz>", "a@b.co,x@y.zz", "", "a b@c.co"] { assert!(welcome_bytes("hello@anexomail.com", &x(bad), 0).is_none(), "{bad}"); }
+    }
+    #[test]
+    fn startx_the_same_checkout_is_given_again_only_for_the_same_plan() {
+        shelf().lock().unwrap().insert("k1".into(), Kept { product: "P".into(), email: "e".into(), intent: "i".into(), token: "t".into(), at: now_ms() });
+        assert!(kept("k1", "P", "e").is_some() && kept("k1", "Q", "e").is_none() && kept("k1", "P", "f").is_none() && kept("k2", "P", "e").is_none());
+    }
+}

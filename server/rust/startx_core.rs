@@ -1,0 +1,75 @@
+// startx_core: AW-SIGNUP-FLOW (his 31 Dec 2026 06:57 words: a price card goes to Create your workspace, then the checkout, then the sign up page, then a
+// welcome mail from hello@anexomail.com). The pure rules, std only. The database half is SQL E295; the money half is E250 and the payment engine, untouched.
+
+pub const PUBLIC: [&str; 4] = ["signup.plans", "signup.open", "signup.state", "signup.checkout"];
+pub const JOIN: &str = "signup.join";
+/// Ten minutes: how often one network may do each step. Opening a checkout has the same small number as the older visitor door.
+pub const WINDOW_MS: u64 = 600_000;
+pub const OPEN_NET: usize = 20;
+pub const READ_NET: usize = 240;
+pub const CHECKOUT_NET: usize = 5;
+pub const CHECKOUT_ALL: usize = 300;
+/// The checkout of a visitor lives two hours in the database; it is given again only while it has time left.
+pub const KEEP_MS: u64 = 100 * 60_000;
+
+/// The visitor's key: 32 random bytes of his own browser. It is never written anywhere here; the database gets two hashes of it.
+pub fn key_ok(k: &str) -> bool {
+    k.len() == 64 && k.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) && k.bytes().any(|b| b != k.as_bytes()[0])
+}
+
+/// What the database said, in words a person can use, with the status of the answer.
+pub fn words(code: &str) -> (u16, &'static str) {
+    match code {
+        "this_plan_cannot_be_chosen" => (422, "This plan cannot be chosen right now. Please pick another one."),
+        "your_name_is_needed" => (422, "Please write your name."),
+        "the_name_of_your_company_is_needed" => (422, "Please write the name of your company, between 2 and 80 letters."),
+        "a_working_email_address_is_needed" => (422, "Please write an email address that works."),
+        "an_address_you_can_read_today_is_needed" => (422, "Please write an address you can read today. Your new ANEXOMAIL address comes after the payment."),
+        "choose_a_country_from_the_list" => (422, "Please choose your country from the list."),
+        "too_many_tries_please_wait" => (429, "This address has started several times. Please wait an hour and try again."),
+        "this_step_is_over" => (409, "The payment for this workspace has already arrived. Please create your account."),
+        "the_payment_is_not_here_yet" => (409, "The payment has not arrived yet."),
+        "this_checkout_belongs_to_another_account" => (409, "This payment already belongs to another account."),
+        "this_account_has_a_plan_already" => (409, "This account already has a plan, so the new payment was not added to it. Your payment is safe. Please write to resolved@anexomail.com."),
+        "not_found" | "bad_key" => (410, "This visit is no longer known. Please choose your plan again."),
+        "sign_in_first" => (401, "Please sign in first."),
+        _ => (500, "This part is not available right now. Please try again in a few minutes."),
+    }
+}
+
+/// The welcome mail: his name, his company, his plan, where to sign in, who to write to. Nothing is promised in it.
+pub fn welcome(person: &str, company: &str, label: &str) -> (String, String) {
+    let line = |s: &str, n: usize| s.chars().filter(|c| !c.is_control()).take(n).collect::<String>().trim().to_string();
+    let (p, c, l) = (line(person, 80), line(company, 80), line(label, 40));
+    let hello = if p.is_empty() { "Hello,".to_string() } else { format!("Hello {p},") };
+    let place = if c.is_empty() { "Your ANEXOMAIL workspace is open.".to_string() } else { format!("The ANEXOMAIL workspace of {c} is open.") };
+    let plan = if l.is_empty() { String::new() } else { format!(" Your plan is {l}.") };
+    (
+        "Welcome to ANEXOMAIL".to_string(),
+        format!("{hello}\r\n\r\n{place}{plan}\r\n\r\nSign in here: https://anexomail.com/auth\r\n\r\nA good first hour:\r\n1. Connect your company domain, so mail comes from your own name.\r\n2. Invite your colleagues.\r\n3. Bring in your clients.\r\n\r\nIf something does not work, write to resolved@anexomail.com and a person will answer.\r\n\r\nANEXOMAIL\r\n"),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_key_is_random_and_whole() {
+        assert!(key_ok(&"0123456789abcdef".repeat(4)));
+        for bad in ["", "abc", &"a".repeat(64), &"0123456789ABCDEF".repeat(4), &"0123456789abcdeg".repeat(4), &"0123456789abcdef".repeat(5)] { assert!(!key_ok(bad), "{bad}"); }
+    }
+    #[test]
+    fn every_refusal_has_plain_words() {
+        for c in ["this_plan_cannot_be_chosen", "your_name_is_needed", "not_found", "bad_key", "anything else", ""] {
+            let (s, w) = words(c);
+            assert!(s >= 400 && !w.contains('_') && w.ends_with('.'));
+        }
+        assert!(![404u16, 501, 502, 503].contains(&words("x").0), "never a status that sends the page to another road");
+    }
+    #[test]
+    fn nobody_writes_a_head_line_through_his_name() {
+        let (s, t) = welcome("Al\r\nBcc: x@y.zz", "", "Business");
+        assert_eq!(s, "Welcome to ANEXOMAIL");
+        assert!(t.starts_with("Hello AlBcc: x@y.zz,\r\n") && t.contains("Your plan is Business.") && !t.contains("\nBcc"));
+    }
+}

@@ -34,6 +34,7 @@ import { warmKernel } from "@/lib/kernel/boot";
  *  road); the kernel is woken when the plan button appears, so it is ready before the click. The old route stays only as the fallback. */
 export const CHECKOUT_VIA_RUST = true;
 import { useAuth } from "@/lib/auth";
+import { startAddress } from "@/lib/signup-flow";
 import type { BillingCycle } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
@@ -182,6 +183,13 @@ export function CheckoutButton({
     // at signup; there is no "guest personal" to attach a kind to).
     if (requireSignIn && status !== "signed-in") {
       window.location.assign("/signup");
+      return;
+    }
+
+    // AW-SIGNUP-FLOW (his 31 Dec 2026 06:57 words): a visitor writes who he is on Create your workspace first, then the checkout opens there.
+    const start = status !== "signed-in" ? startAddress(pk) : null;
+    if (start) {
+      window.location.assign(start);
       return;
     }
 

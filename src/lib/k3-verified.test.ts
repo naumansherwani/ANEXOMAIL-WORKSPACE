@@ -29,7 +29,7 @@ describe("K11.3.D signed doors", () => {
   test("the browser lists equal the engine lists exactly", () => {
     expect(listOf("SIGNED_EXACT_K3")).toEqual([...K3_VERIFIED]);
     expect(listOf("SIGNED_EXACT_K3P")).toEqual([...K3P_VERIFIED]);
-    expect([K3_VERIFIED.length, K3P_VERIFIED.length]).toEqual([35, 4]);
+    expect([K3_VERIFIED.length, K3P_VERIFIED.length]).toEqual([37, 8]);
     expect(isK3Verified("admin.health") && isK3Verified("/perf.dashboard") && isK3PublicVerified("fault.report") && isK3PublicVerified("billing.checkoutStatus")).toBe(true);
     expect(isK3Verified("admin.healthx") || isK3PublicVerified("fault.reportx") || isK3Verified("perf.runQuery")).toBe(false);
   });
