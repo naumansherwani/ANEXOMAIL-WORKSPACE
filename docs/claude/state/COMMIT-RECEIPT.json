@@ -57,21 +57,5 @@
    "result": "scrollWidth equals clientWidth; the clock ends inside the view"
   }
  ],
- "files": {
-  "admin-desk/scripts/audit-export-install.sh": "cbf0d7f67ee5f1ef675d7676357ab79b6bf826a06ebb6316bfc96ec3a01b64f5",
-  "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh": "cbf0d7f67ee5f1ef675d7676357ab79b6bf826a06ebb6316bfc96ec3a01b64f5",
-  "docs/cursor-work/server/card-top-features.ts": "c73f76f83a45fa7a122008bfd6ce6a06ec86319c8ef10f984cd8b430b3d885d8",
-  "docs/cursor-work/server/rules-gate.py": "32210bdffbe34b4b1fa933317adf34068b29f7df0644829c92c119fdc81b36a3",
-  "server/rust/salesx_core.rs": "4e14d0f745f33531404a9bdb4010ac9a286c39e2d555255cf0c61a1b00c9f427",
-  "server/rust/salesx_glue.rs": "8dfcac67ea7b5c0e5dcbee3eebb1befe2e2ea6d5fe16cb137cf7ec5b0e280a70",
-  "src/components/site/SiteNav.tsx": "4bdf670510c5381e142b3eb4d2e56fcb9ce885e00e0d2b02c246716248f36024",
-  "src/components/site/price/PriceCard.tsx": "6a355f1b515d8496ea5611a069e50a624eeb2e0038c52ac3151321c09b77bc7a",
-  "src/components/site/price/price-cards.css": "eca2a36f8568a7744455c12f0adab75e4b1f14dd38e5210c48f46fb85c3b5e10",
-  "src/components/site/sky/sky-clock.css": "53f8918e24d00d15a9c5d2c31831ccad387e81d1d40f5e5ff045476b993f047d",
-  "src/lib/plan-top-features.ts": "280bee638a4d4265d0c5d9b2842ab9b103689fe2b9d3b33d29f14321d8321ac3",
-  "src/lib/price-card-features.test.ts": "d91a93ac61f13a4ff248d5ae1a0ba2d20729cd9f21da8224d53d13579a4e2953",
-  "src/routes/app.billing.tsx": "124d788d04d484e39f1ce2790d51a54925ea8146f013b13699e02e144c12f464",
-  "src/routes/index.tsx": "39ebb30368fec83072532ad08a849c957f4037cd8a855bd051c1d26cd7966012",
-  "src/routes/plans.tsx": "cd082b73fbec09e574fd698036821c9b0b6798fa6677be7c52bfcef5581491eb"
- }
+ "files": {}
 }
