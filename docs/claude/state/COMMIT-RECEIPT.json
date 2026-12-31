@@ -1,21 +1,21 @@
 {
- "plan": "Two pieces of text leave the list of the live monitor by his 23:40 word, everything else stays; the live look of thirteen public pages is written down.",
+ "plan": "SQL E294 as one whole file: the facts of the CRM screen, joined to E290, E291, E292 and E293, with its check file; engine doors and screens follow in their own commit.",
  "checklist": [
   "docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md"
  ],
  "web_search": {
-  "none_because": "no page was needed: his words name exactly the two texts that leave"
+  "none_because": "the pages for this file were read on 31 Dec 2026 and stand in the checklist and in the head of the SQL file"
  },
  "technology": [
   {
-   "name": "The list of the monitor",
-   "file": "src/components/site/LiveSpeed.tsx",
-   "code": "{tech && <span>{tech}</span>}"
+   "name": "PostgreSQL walls and a chained rate record",
+   "file": "docs/cursor-work/sql/E294_crm_screen_facts.sql",
+   "code": "function public.crm_rates_verify294"
   },
   {
-   "name": "WebTransport time shown",
-   "file": "src/components/site/LiveSpeed.tsx",
-   "code": "Connected in ${plainMs(line)}"
+   "name": "Client health from facts",
+   "file": "docs/cursor-work/sql/E294_crm_screen_facts.sql",
+   "code": "function public.crm_health_rule294"
   }
  ],
  "demo": {
@@ -23,21 +23,21 @@
  },
  "attacks": [
   {
-   "tried": "a signature name put back in the list",
-   "result": "the test fails"
+   "tried": "a database command typed into the command bar, the time zone and the money switch",
+   "result": "it stays plain letters, nothing is found or saved"
   },
   {
-   "tried": "the line under Database put back",
-   "result": "the test fails and the gate line LM-15 is not found"
+   "tried": "walls, guard, trigger and deny rule taken away on a copy and a door opened to everybody",
+   "result": "the check named each one and a second run repaired all"
   },
   {
-   "tried": "the live page left open for twelve seconds",
-   "result": "it asked again by itself after eleven seconds"
+   "tried": "another company asks for a deal, a meeting or a client",
+   "result": "refused, nothing is shown"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "070e63006b1043dfee9fd6607665c566843dfbd2c64f5f06c89ddd74c1ccb3f6",
-  "src/components/site/LiveSpeed.tsx": "0f4bd81eba500b6a2f0a196502ada5364dc9e0c756d677c4e05691b9c00c980f",
-  "src/lib/live-speed.test.ts": "c411922a20da9f018e869a50261244862a101b9a68d4cd33326c287862b1a48f"
+  "docs/cursor-work/server/rules-gate.py": "0cafca45de93c626b100b2051243d75c493d34402476af7cb82cc932fc19ad24",
+  "docs/cursor-work/sql/CHECK_E294.sql": "1f630e960b34fe120e04b4f8239507c85f668c00e9e3d5392350fdd8222a5378",
+  "docs/cursor-work/sql/E294_crm_screen_facts.sql": "83e35b3d6b36d51f2b2fa3b1aae508ec3ddb8e0bc8bbf67b7d612023a093c4f7"
  }
 }

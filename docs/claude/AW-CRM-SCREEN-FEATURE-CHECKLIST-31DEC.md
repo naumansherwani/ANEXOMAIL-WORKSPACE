@@ -160,9 +160,12 @@ On the currency and rate screen: "YEH DAL DAINA POLICY KE SAATH DALO". On the re
 ## Code files of SQ-293
 docs/cursor-work/sql/E293_crm_company_words.sql and docs/cursor-work/sql/CHECK_E293.sql (lines CRS-29 to CRS-33 and every database line of docs/claude/E293-PLAN-30DEC.md)
 
+## Code files of SQ-294
+docs/cursor-work/sql/E294_crm_screen_facts.sql and docs/cursor-work/sql/CHECK_E294.sql (database part of CRS-41 to CRS-45 and the facts behind CRS-1 to CRS-28)
+
 ## SQL to write (each needs its CHECK file and a sandbox receipt)
 | Id | File | What | Lines at least | Joined to | State |
 |---|---|---|---|---|---|
 | SQ-293 | E293 | every line of docs/claude/E293-PLAN-30DEC.md that belongs to the database | 1000 | E290, E291, E292 | WRITTEN AND SANDBOX TESTED (receipt in docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt), INSTALLED ON HIS SERVER 31 Dec 2026 19:45 (his paste: every CHECK row OK), the 20:1x change waits for his next SQL line; also CRS-29 to CRS-40 |
-| SQ-294 | E294 | this CRM screen: health, stage days, stalled, today, restore, tiles, views, package table | 1200 | E290, E291, E292, E293 | PLANNED |
+| SQ-294 | E294 | this CRM screen: health, stage days, stalled, today, restore, tiles, views, package table | 1200 | E290, E291, E292, E293 | WRITTEN AND SANDBOX TESTED 1 Jan 2027 (17 of 17, receipt in docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt), NOT INSTALLED; engine doors and screens of CRS-41 to CRS-45 are the next code |
 | SQ-295 | E295 | the 06:57 flow: card, workspace, checkout, sign up, welcome mail | 400 | the older billing files, E290 | PLANNED |

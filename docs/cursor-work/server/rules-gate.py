@@ -1913,7 +1913,7 @@ for _a in _own:
         if _a < _b and _own[_a] & _own[_b]:
             fail("CRM SCREEN 31DEC", f"{_a} and {_b} share a colour in the CRM: {sorted(_own[_a] & _own[_b])[:4]} (his 08:03 word)")
 # his 08:23 to 08:46 words: the three moments, the coming soon box and the package table are lines of the list AND code of E293 (CRS-29..33)
-if "## His words of 08:23" not in _cs or any(f"| CRS-{_i} |" not in _cs for _i in range(29, 41)) or "| Business (2) |" not in _cs:
+if "## His words of 08:23" not in _cs or any(f"| CRS-{_i} |" not in _cs for _i in range(29, 46)) or "| Business (2) |" not in _cs:
     fail("CRM SCREEN 31DEC", "the list lost his 08:23 to 08:46 words, one of CRS-29..CRS-33 or the package table with Business 2 parts")
 _e293f = [f for f in os.listdir("docs/cursor-work/sql") if f.startswith("E293_")]
 if _e293f:
