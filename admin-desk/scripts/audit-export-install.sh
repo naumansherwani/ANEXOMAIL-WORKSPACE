@@ -28,11 +28,13 @@ StateDirectory=$AU anexomail-desk-ledger
 ExecStart=$ROOT/anexomail-desk audit-export $LOCAL
 # T4h (29 Nov 2026): the signed LEDGER checkpoint notes (C2SP signed-note), local folder first; the Storage Box folder is added below only when it is mounted (fail closed otherwise)
 ExecStartPost=/bin/sh -c 'exec $ROOT/anexomail-desk ledger-export $LLOCAL'
-ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 $BOX/desk-ledger && exec $ROOT/anexomail-desk ledger-export $LLOCAL $BOX/desk-ledger; else echo "LEDGER EXPORT: Storage Box not mounted, local notes only"; fi'
+ExecStartPost=+/bin/sh -c 'if timeout -k 5 20 mountpoint -q $BOX; then timeout -k 5 30 install -d -m 750 $BOX/desk-ledger && exec timeout -k 10 300 $ROOT/anexomail-desk ledger-export $LLOCAL $BOX/desk-ledger; else echo "LEDGER EXPORT: Storage Box not mounted, local notes only"; fi'
 # the Storage Box copy runs with the mount's rights (the + prefix); skipped, with a clear line, when the box is not mounted
-ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 $BOX/desk-audit && exec $ROOT/anexomail-desk audit-export $BOX/desk-audit; else echo "AUDIT EXPORT: Storage Box not mounted, local copy only"; fi'
+ExecStartPost=+/bin/sh -c 'if timeout -k 5 20 mountpoint -q $BOX; then timeout -k 5 30 install -d -m 750 $BOX/desk-audit && exec timeout -k 10 300 $ROOT/anexomail-desk audit-export $BOX/desk-audit; else echo "AUDIT EXPORT: Storage Box not mounted, local copy only"; fi'
 # 9 Dec 2026 (AD75, LAST on purpose: a failure here must never skip the outside copies above): the hybrid signature of every name-log head and the receipt that checks it again; no post-quantum key = nothing is signed (exit 4), a rejected half = exit 3
 ExecStartPost=/bin/sh -c 'exec $ROOT/anexomail-desk name-log-sign'
+# 31 Dec 2026 (his 06:22 word): a run that hangs (a stuck Storage Box mount) is ended after 15 minutes; the timer tries again 10 minutes later
+TimeoutStartSec=15min
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
@@ -52,10 +54,22 @@ Persistent=true
 WantedBy=timers.target
 U
 systemctl daemon-reload && systemctl enable --now $AU.timer >/dev/null 2>&1
-echo "== AUDIT 3/4 first run now"
-systemctl start $AU.service; RC=$?
+echo "== AUDIT 3/4 first run now (waits at most 120 seconds; a longer run goes on by itself, the install never waits on it)"
+# 31 Dec 2026 (his 06:22 word "MERI HAAN HAI IS KO ROOT SE FIX KERO"): "systemctl start" of a oneshot waited for the whole run, with no limit,
+# so a hung Storage Box held the Hub install for six hours. Now the run starts in the background and the install waits at most 120 seconds.
+systemctl start --no-block $AU.service; RC=0; W=0
+while [ $W -lt 120 ]; do
+  ST="$(systemctl show -p ActiveState --value $AU.service 2>/dev/null)"
+  case "$ST" in activating|reloading) sleep 3; W=$((W+3));; *) break;; esac
+done
+ST="$(systemctl show -p ActiveState --value $AU.service 2>/dev/null)"; RES="$(systemctl show -p Result --value $AU.service 2>/dev/null)"
+case "$ST" in
+  activating|reloading) echo "   the first run is still working after 120 seconds (most likely the Storage Box is slow); it goes on by itself and ends within 15 minutes; the install goes on";;
+  failed) RC=1;;
+  *) [ "$RES" = success ] || RC=1;;
+esac
 journalctl -u $AU.service -n 6 --no-pager -o cat 2>/dev/null | sed 's/^/   /'
 echo "== AUDIT 4/4 proof: the files are checked WITHOUT the database (signatures + chain)"
-V1="$("$ROOT/anexomail-desk" audit-verify "$LOCAL" 2>&1 | tail -1)"; echo "   local: $V1"
-if [ "$BOXOK" = 1 ] && [ -d "$BOX/desk-audit" ]; then V2="$("$ROOT/anexomail-desk" audit-verify "$BOX/desk-audit" 2>&1 | tail -1)"; echo "   box:   $V2"; fi
+V1="$(timeout -k 5 120 "$ROOT/anexomail-desk" audit-verify "$LOCAL" 2>&1 | tail -1)"; echo "   local: $V1"
+if [ "$BOXOK" = 1 ] && timeout -k 5 20 test -d "$BOX/desk-audit"; then V2="$(timeout -k 5 120 "$ROOT/anexomail-desk" audit-verify "$BOX/desk-audit" 2>&1 | tail -1)"; echo "   box:   ${V2:-the Storage Box did not answer in 120 seconds; the local copy is checked above}"; fi
 case "$V1" in "AUDIT FILES OK"*|"AUDIT FILES: no checkpoint"*) [ $RC = 0 ] && echo "OK: audit copies are on (timer every 10 min). Check any time: $ROOT/anexomail-desk audit-verify $BOX/desk-audit" || { echo "FAIL: the first run failed (paste the lines above)"; exit 7; };; *) echo "FAIL: audit files do not verify (paste the lines above)"; exit 7;; esac

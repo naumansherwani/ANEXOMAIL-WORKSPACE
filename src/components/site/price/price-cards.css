@@ -35,7 +35,7 @@
 }
 .ax-pcs {
   display: grid;
-  gap: 18px;
+  gap: 22px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 10px;
 }
@@ -43,7 +43,7 @@
   --ink: #e8eef9;
   --dim: #9fb3d6;
   position: relative;
-  border-radius: 20px;
+  border-radius: 24px;
   overflow: hidden;
   color: var(--ink);
   background: var(--g);
@@ -65,10 +65,10 @@
 .ax-pc canvas {
   display: block;
   width: 100%;
-  height: 84px;
+  height: 176px;
 }
 .ax-pc .in {
-  padding: 2px 20px 16px;
+  padding: 4px 26px 24px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -77,23 +77,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  margin-top: -8px;
+  gap: 9px;
+  margin-top: -6px;
   text-align: center;
 }
 .ax-pc .nm svg {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
 }
 .ax-pc .nm .ppl {
   font-size: 13px;
   color: var(--dim);
 }
 .ax-pc .price {
-  font-size: 32px;
+  font-size: 42px;
   font-weight: 800;
   letter-spacing: -0.035em;
-  margin: 8px 0 0;
+  margin: 18px 0 0;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -109,26 +109,25 @@
   font-size: 12.5px;
   color: var(--hi);
   font-weight: 600;
-  margin: 3px 0 0;
+  margin: 7px 0 0;
   text-align: center;
 }
 .ax-pc .tag {
   color: var(--dim);
-  font-size: 13px;
-  line-height: 1.35;
-  margin: 5px 0 2px;
-  min-height: 0;
+  font-size: 14px;
+  margin: 12px 0 4px;
+  min-height: 44px;
   text-align: center;
   text-wrap: balance;
 }
 .ax-pc .grp {
   border-top: 1px solid var(--e);
-  padding-top: 7px;
-  margin-top: 8px;
+  padding-top: 13px;
+  margin-top: 14px;
 }
 .ax-pc .grp h4 {
-  margin: 0 0 3px;
-  font-size: 12px;
+  margin: 0 0 7px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--hi);
 }
@@ -137,14 +136,14 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 3px;
+  gap: 7px;
 }
 .ax-pc .grp li {
   display: grid;
   grid-template-columns: 16px 1fr;
-  gap: 7px;
-  font-size: 13px;
-  line-height: 1.36;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .ax-pc .tick {
   color: var(--hi);
@@ -248,12 +247,12 @@
 /* the button and the small words keep their own code; only their colours follow the card */
 .ax-pc .buy {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 22px;
 }
 .ax-pc .buy button:not([aria-disabled="true"], :disabled) {
   background: var(--b);
   color: var(--bt, #fff);
-  min-height: 44px;
+  min-height: 48px;
   border: 0;
   border-radius: 12px;
   font-weight: 650;
@@ -322,3 +321,32 @@
     min-height: 0;
   }
 }
+/* 31 Dec 2026 (his 06:29 and 06:31 words): the card keeps its approved shape and height; the whole feature list of plans.ts is back on
+   every card, folded behind one button so the card stays the size he approved */
+.ax-pc .all { border-top: 1px solid var(--e); padding-top: 13px; margin-top: 14px; }
+.ax-pc .all h4 { margin: 0 0 7px; font-size: 12.5px; font-weight: 600; color: var(--hi); }
+.ax-pc .all ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.ax-pc .all li { display: grid; grid-template-columns: 16px 1fr; gap: 9px; font-size: 14px; line-height: 1.45; }
+.ax-pc .all li[data-plan-heading] { display: block; padding-top: 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--hi); }
+.ax-pc .all li[data-coming-soon] { display: flex; gap: 9px; }
+.ax-pc .all button { margin-top: 6px; min-height: 44px; background: none; border: 0; padding: 0; color: var(--hi); font: 600 13.5px/1.2 inherit; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+/* 31 Dec 2026 06:57 (his word): the cards a little smaller than the approved demo, same shape and proportion */
+.ax-pcs .ax-pc:not(.mini) { zoom: 0.9; }
+/* the same card, small, on the Billing page: same colours and moat lines, the size of the old Billing card */
+.ax-pc.mini { border-radius: 16px; }
+.ax-pc.mini .in { padding: 18px 18px 16px; }
+.ax-pc.mini .nm { margin-top: 0; gap: 6px; }
+.ax-pc.mini .nm svg { width: 26px; height: 26px; }
+.ax-pc.mini .ax-cap { --w: 18px; font-size: 12px; letter-spacing: 0.22em; }
+.ax-pc.mini .ax-cap::after { margin-left: -0.22em; }
+.ax-pc.mini .nm .ppl { font-size: 12px; }
+.ax-pc.mini .price { font-size: 26px; margin-top: 10px; }
+.ax-pc.mini .price small { font-size: 12px; }
+.ax-pc.mini .note { font-size: 11.5px; }
+.ax-pc.mini .tag { font-size: 12.5px; min-height: 0; margin: 8px 0 2px; }
+.ax-pc.mini .grp, .ax-pc.mini .all { padding-top: 10px; margin-top: 10px; }
+.ax-pc.mini .grp h4, .ax-pc.mini .all h4 { font-size: 11.5px; margin-bottom: 5px; }
+.ax-pc.mini .grp li, .ax-pc.mini .all li { font-size: 12.5px; gap: 7px; grid-template-columns: 14px 1fr; }
+.ax-pc.mini .buy { padding-top: 14px; }
+.ax-pc.mini .cur { align-self: center; margin-bottom: 8px; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 650; background: rgba(16, 185, 129, 0.16); color: #34d399; }

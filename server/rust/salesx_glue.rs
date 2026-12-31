@@ -233,6 +233,9 @@ pub fn mail_bytes(x: &Value, unix: i64) -> Option<(String, String, String)> {
     if !crate::mail_core::valid_addr(from) || !crate::mail_core::valid_addr(to) || !c::uuid_ok(id) || format!("{from}{to}").chars().any(|z| z.is_control() || z.is_whitespace() || matches!(z, '<' | '>' | ',' | ';' | '"')) { return None; }
     let text = c::mail_text(st(x, "body"), st(x, "link"), st(x, "stop"))?;
     let (name, subject) = (c::clean(st(x, "name"), 100), c::clean(st(x, "subject"), 200));
+    // 31 Dec 2026 (his 06:22 photo: the mail came as a bare address and landed in spam): a mail with no sender name looks automated,
+    // so when the member has no name yet the name is made from the address itself ("business.max.test" -> "Business Max Test")
+    let name = if name.trim().is_empty() { c::name_from_address(from) } else { name };
     let rc = vec![to.to_string()];
     let mid = format!("crm-{}@{}", id.replace('-', ""), from.rsplit('@').next()?); // the same id on every try: a mail sent twice is seen as one
     let date = crate::mail_core::rfc_date(unix);

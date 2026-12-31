@@ -6,8 +6,8 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 
 | State | Files |
 |---|---|
-| CONVERTED | 665 |
-| NOT A DOOR | 460 |
+| CONVERTED | 666 |
+| NOT A DOOR | 461 |
 | OWN SIDE | 77 |
 | PART | 5 |
 | RETIRED | 4 |
@@ -494,6 +494,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/lib/plan-moat.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/plan-setup.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/plan-surface.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/lib/plan-top-features.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/plans.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/policy-return.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/premium-look-prefs.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |

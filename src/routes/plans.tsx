@@ -790,6 +790,7 @@ function PlansPage() {
                   key={p.id}
                   plan={p.id}
                   name={p.name}
+                  tagline={p.tagline}
                   price={price}
                   note={(cycle === "yearly" ? price.note : `${ANNUAL_NOTE[p.annual]} on yearly billing`) ?? ""}
                 >

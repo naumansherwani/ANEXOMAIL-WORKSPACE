@@ -36,12 +36,12 @@ export function SiteNav() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      <nav className="ax-container flex h-20 items-center gap-4 2xl:max-w-[96rem]!">
+      <nav className="ax-container flex h-20 items-center gap-4 min-[1536px]:max-[1720px]:gap-3 2xl:max-w-[96rem]!">
         <Link to="/" className="shrink-0">
           <BrandMark home={false} />
         </Link>
 
-        <div className="mx-auto hidden items-center gap-4 2xl:flex">
+        <div className="mx-auto hidden items-center gap-4 2xl:flex min-[1536px]:max-[1720px]:gap-3">
           {links.map((l) => l.soon ? (
             <span
               key={l.to}

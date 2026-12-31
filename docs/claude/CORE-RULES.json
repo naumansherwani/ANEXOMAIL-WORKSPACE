@@ -156,6 +156,63 @@
     "P SERIES FORMAT",
     "REPLY DETAIL SUMMARY"
    ]
+  },
+  {
+   "id": "C21",
+   "rule": "Unfinished work is never accepted: a phase is closed only when every line of its checklist is in code and live",
+   "gates": [
+    "INCOMPLETE ADVANCE",
+    "CHECKLIST IN CODE"
+   ]
+  },
+  {
+   "id": "C22",
+   "rule": "A demo is made only when the screen changes completely; where a screen already exists only the backend is wired live and working",
+   "gates": [
+    "BACKEND FIRST LAW",
+    "WORK RECEIPT"
+   ]
+  },
+  {
+   "id": "C23",
+   "rule": "Every SQL is world-advanced, read from a web search, and its ideas go into the SQL",
+   "gates": [
+    "E-SERIES ADVANCE DEPTH",
+    "SQL WORLD-CLASS"
+   ]
+  },
+  {
+   "id": "C24",
+   "rule": "What competitors have that belongs to Anexomail, Anexomail has too; what only Anexomail has is a moat and reaches the cards and the Feature Matrix by itself",
+   "gates": [
+    "CARD LIVE LAW",
+    "CARD TOP FEATURES"
+   ]
+  },
+  {
+   "id": "C25",
+   "rule": "Before a commit Claude attacks the work like a hacker and gives the gate a receipt; the advance technology turned into advance code is shown to the gate",
+   "gates": [
+    "WORK RECEIPT",
+    "LOOPHOLE ZERO"
+   ]
+  },
+  {
+   "id": "C26",
+   "rule": "The law constitution: the detailed technology that is in the code stands in the repo, and nothing is committed without it",
+   "gates": [
+    "TECH STACK REGISTRY",
+    "TECH LAW"
+   ]
+  },
+  {
+   "id": "C27",
+   "rule": "The checklist, the plan and the web search he gives in the chat reach the gate before any code; the rule book stands everywhere in the repo",
+   "gates": [
+    "RULE BOOK",
+    "WORK RECEIPT"
+   ]
   }
- ]
+ ],
+ "his_words_31dec_0657": "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD KERO GATES KO HARD KERO"
 }

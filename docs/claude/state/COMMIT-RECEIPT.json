@@ -1,46 +1,77 @@
 {
- "plan": "His 06:01 words: the clock panel shows only Anexomail Clock and no name of a weather source; the price matrix group Support is written Resolution Hub (Support). Two words, no SQL, no engine change.",
+ "plan": "His 06:57 words: the rule book reaches the gate line by line and stands everywhere in the repo; the price cards of the approved demo come back with his old live text, the moat lines and the top features taken from the Feature Matrix, a little smaller, and the same small card stands on Billing; the approved mountains A (06:39, 06:41) go into the four lights; the open fixes of the morning (clock width, sender name, Hub install) go with it.",
  "checklist": [
-  "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md"
+  "docs/claude/RULE-BOOK-31DEC.md"
  ],
  "web_search": {
-  "pages": [],
-  "none_because": "two words of the screen changed by his own order; nothing new was built"
+  "pages": [
+   "https://en.wikipedia.org/wiki/Jungfrau"
+  ],
+  "applied": "the Swiss look of choice A: snow fields and long ridges of the ice giants of the Jungfrau region"
  },
  "technology": [
   {
-   "name": "Panel words of the clock",
-   "file": "src/components/site/sky/SkyClock.tsx",
-   "code": "Anexomail Clock"
+   "name": "Top features made from the Feature Matrix",
+   "file": "docs/cursor-work/server/card-top-features.ts",
+   "code": "PLAN_TOP_FEATURES"
   },
   {
-   "name": "Price matrix group",
-   "file": "src/routes/plans.tsx",
-   "code": "Resolution Hub (Support)"
+   "name": "Small price card on Billing",
+   "file": "src/routes/app.billing.tsx",
+   "code": "<PriceCard"
+  },
+  {
+   "name": "Rule book gate",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "code": "fail(\"RULE BOOK\""
+  },
+  {
+   "name": "Hub install does not wait for ever",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh",
+   "code": "systemctl start --no-block"
+  },
+  {
+   "name": "Sender name from the address",
+   "file": "server/rust/salesx_core.rs",
+   "code": "pub fn name_from_address"
   }
  ],
  "demo": {
-  "file": "docs/claude/awam-demo/AWAM-LANDING-CLOCK-SNOW-DEMO-V1-31DEC.html"
+  "file": "docs/claude/awam-demo/AWAM-CARDS-BEFORE-AFTER-DEMO-31DEC.html"
  },
  "attacks": [
   {
-   "tried": "a search of every site file for the source name and the licence words",
-   "result": "only the engine code and the law file name it; a test refuses it on the clock screen"
+   "tried": "a hand-typed feature line put into plan-top-features.ts",
+   "result": "card-top-features.ts refuses the stale file and the gate check CARD TOP FEATURES fails"
   },
   {
-   "tried": "the renamed group run through the card change check against the approved price table",
-   "result": "every Support row came under the new group name only; nothing else changed in the table"
+   "tried": "one letter of his 06:57 message changed, and the rule book name taken out of WORKING-NOW.md",
+   "result": "the gate check RULE BOOK refuses both"
   },
   {
-   "tried": "the gate check of the K11.3 record read against CLAUDE.md that had grown",
-   "result": "found it read half a record line, cut at a fixed length; it now reads the whole file"
+   "tried": "the Hub audit copy install run with a systemctl that never finishes, one that fails and one that succeeds",
+   "result": "slow: install goes on with a note; failed: RC=1; done: RC=0; it never waits for ever"
+  },
+  {
+   "tried": "the plans page at 1536 with the page scroll bar",
+   "result": "scrollWidth equals clientWidth; the clock ends inside the view"
   }
  ],
  "files": {
-  "docs/cursor-work/server/card-changes.ts": "f61d2e5906d4d5dfc2ba5b871d920ce4d8022beadb2efbd77e512b292f4239c8",
-  "docs/cursor-work/server/rules-gate.py": "3889f05fc3dd6f67f7cb22fb6ddae027ac5cfc896b9ee561bb635081af452245",
-  "src/components/site/sky/SkyClock.tsx": "7c7943b5eaf7049b5f4469d28eefd9eb56436b741c393cbf81c795627e53e1d6",
-  "src/lib/landing-world.test.ts": "9c46d407d8e78b0627645f2e28e7475ec27bf8e82934d55de1ae4afdbe9b5d45",
-  "src/routes/plans.tsx": "5a43958c0b23cb701d4c87a5171efd6b4df447deff9aeee40b64737cb49eea56"
+  "admin-desk/scripts/audit-export-install.sh": "cbf0d7f67ee5f1ef675d7676357ab79b6bf826a06ebb6316bfc96ec3a01b64f5",
+  "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh": "cbf0d7f67ee5f1ef675d7676357ab79b6bf826a06ebb6316bfc96ec3a01b64f5",
+  "docs/cursor-work/server/card-top-features.ts": "c73f76f83a45fa7a122008bfd6ce6a06ec86319c8ef10f984cd8b430b3d885d8",
+  "docs/cursor-work/server/rules-gate.py": "32210bdffbe34b4b1fa933317adf34068b29f7df0644829c92c119fdc81b36a3",
+  "server/rust/salesx_core.rs": "4e14d0f745f33531404a9bdb4010ac9a286c39e2d555255cf0c61a1b00c9f427",
+  "server/rust/salesx_glue.rs": "8dfcac67ea7b5c0e5dcbee3eebb1befe2e2ea6d5fe16cb137cf7ec5b0e280a70",
+  "src/components/site/SiteNav.tsx": "4bdf670510c5381e142b3eb4d2e56fcb9ce885e00e0d2b02c246716248f36024",
+  "src/components/site/price/PriceCard.tsx": "6a355f1b515d8496ea5611a069e50a624eeb2e0038c52ac3151321c09b77bc7a",
+  "src/components/site/price/price-cards.css": "eca2a36f8568a7744455c12f0adab75e4b1f14dd38e5210c48f46fb85c3b5e10",
+  "src/components/site/sky/sky-clock.css": "53f8918e24d00d15a9c5d2c31831ccad387e81d1d40f5e5ff045476b993f047d",
+  "src/lib/plan-top-features.ts": "280bee638a4d4265d0c5d9b2842ab9b103689fe2b9d3b33d29f14321d8321ac3",
+  "src/lib/price-card-features.test.ts": "d91a93ac61f13a4ff248d5ae1a0ba2d20729cd9f21da8224d53d13579a4e2953",
+  "src/routes/app.billing.tsx": "124d788d04d484e39f1ce2790d51a54925ea8146f013b13699e02e144c12f464",
+  "src/routes/index.tsx": "39ebb30368fec83072532ad08a849c957f4037cd8a855bd051c1d26cd7966012",
+  "src/routes/plans.tsx": "cd082b73fbec09e574fd698036821c9b0b6798fa6677be7c52bfcef5581491eb"
  }
 }

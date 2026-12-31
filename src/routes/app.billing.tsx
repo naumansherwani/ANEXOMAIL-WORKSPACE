@@ -47,6 +47,7 @@ import { surfaceFromSession } from "@/lib/plan-surface";
 import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
 import { cn } from "@/lib/utils";
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
+import { PriceCard } from "@/components/site/price/PriceCard";
 import { transferLineText, transferWarn, useTransferMeter } from "@/lib/transfer-meter";
 
 /** "6 Nov 2026" — a renewal or invoice date must be the actual date, not "1d" / "now". */
@@ -198,66 +199,30 @@ function PlanCard({
   const productKey = maxYearly ? rhythmById(rhythm).productKey : `POLAR_PRODUCT_PLAN_${planId.toUpperCase()}_${cycle.toUpperCase()}`;
   const label = ctaLabel(currentPlanId, planId);
 
+  // His 31 Dec 2026 06:57 word: the package cards of Billing wear the same colours and moat lines as the price cards, at the Billing size.
+  // Only the look changed; the checkout, Pay now, Current plan, Convert and the Max rhythm below are the same code as before.
+  void features;
+  void badge;
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={cn(
-        "flex flex-col rounded-2xl border p-5 transition-colors",
-        isCurrent
-          ? "border-primary bg-primary/5"
-          : "border-border bg-card hover:border-border/60",
-      )}
+      className={cn("h-full rounded-2xl", isCurrent && "ring-2 ring-emerald-400/70")}
+      data-billing-plan={planId}
     >
-      {/* Plan name + badges */}
+      <PriceCard
+        mini
+        plan={planId}
+        name={name}
+        price={shown}
+        note={maxYearly ? maxRhythmPrice(rhythm).note : cycle === "yearly" ? `${yearlyRule === "two-months-free" ? "2 months free" : "1 month free"} · billed yearly` : userCap ?? ""}
+        tagline={tagline}
+        top={isCurrent ? <span className="cur">Current</span> : null}
+      >
+      {maxYearly && onRhythm && <MaxRhythmSelect value={rhythm} onChange={onRhythm} answer={rhythmAnswer} className="mt-3" />}
+      {/* CTA (unchanged: the same checkout, Pay now, Current plan and Convert buttons) */}
       <div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[13px] font-bold text-foreground">{name}</span>
-          {badge && (
-            <span className="flex items-center gap-0.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
-              <Sparkles className="size-2.5" aria-hidden="true" />
-              {badge}
-            </span>
-          )}
-          {isCurrent && (
-            <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-400">
-              Current
-            </span>
-          )}
-        </div>
-        <p className="mt-1 text-[12px] leading-snug text-muted-foreground">{tagline}</p>
-      </div>
-
-      {/* Price */}
-      <div className="mt-3 border-b border-border pb-3">
-        <div className="flex items-baseline gap-1">
-          <span className="text-[22px] font-bold tracking-tight text-foreground">
-            {shown.big}
-          </span>
-          <span className="text-[12px] text-muted-foreground">{shown.suffix}</span>
-        </div>
-        {maxYearly ? (
-          <p className="mt-0.5 text-[11px] text-emerald-400">{maxRhythmPrice(rhythm).note}</p>
-        ) : cycle === "yearly" && (
-          <p className="mt-0.5 text-[11px] text-emerald-400">
-            {yearlyRule === "two-months-free" ? "2 months free" : "1 month free"} · billed
-            yearly
-          </p>
-        )}
-        {userCap && (
-          <p className="mt-1 text-[12px] font-semibold text-foreground">{userCap}</p>
-        )}
-        {maxYearly && onRhythm && <MaxRhythmSelect value={rhythm} onChange={onRhythm} answer={rhythmAnswer} className="mt-3" />}
-      </div>
-
-      {/* Features */}
-      <div className="mt-3 flex-1">
-        <FeatureList features={features} />
-      </div>
-
-      {/* CTA */}
-      <div className="mt-5">
         {frozen && isCurrent ? (
           <div className="space-y-2">
             <div className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 text-[12px] font-semibold text-emerald-400">
@@ -298,6 +263,7 @@ function PlanCard({
         )}
       </div>
       <PolicyGuidanceLink from="/app/billing" className="mt-2" />
+      </PriceCard>
     </motion.div>
   );
 }

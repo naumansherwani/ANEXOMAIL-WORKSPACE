@@ -514,6 +514,7 @@ docs/claude/RULE-52-COMBO-LAW-24NOV.md
 docs/claude/RULE-52-HMAC-LOCK-09DEC.md
 docs/claude/RULE-52-TECHNOLOGY-FIT-REPORT-08DEC.md
 docs/claude/RULE-75B-PULL-COMMAND-08DEC.md
+docs/claude/RULE-BOOK-31DEC.md
 docs/claude/SERVER-COMMANDS-FOR-CLAUDE.md
 docs/claude/SERVER-PORTS-RED-LINE-08NOV.md
 docs/claude/SERVER-REPO-MATCH-LAW-27DEC.md
@@ -1320,12 +1321,14 @@ docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V1-29DEC.html
 docs/claude/awam-demo/AWAM-BUSINESS-PRO-LIVING-PAGES-DEMO-V2-29DEC.html
 docs/claude/awam-demo/AWAM-BUSINESS-PRO-MORNING-DEMO-V3-30DEC.html
 docs/claude/awam-demo/AWAM-BUSINESS-PRO-MORNING-DEMO-V4-30DEC.html
+docs/claude/awam-demo/AWAM-CARDS-BEFORE-AFTER-DEMO-31DEC.html
 docs/claude/awam-demo/AWAM-COMPANY-NAME-PLATES-DEMO-V1-30DEC.html
 docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V1-30DEC.html
 docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V2-30DEC.html
 docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V3-31DEC.html
 docs/claude/awam-demo/AWAM-LANDING-ALPINE-SCENE-DEMO-V4-31DEC.html
 docs/claude/awam-demo/AWAM-LANDING-CLOCK-SNOW-DEMO-V1-31DEC.html
+docs/claude/awam-demo/AWAM-MOUNTAINS-TODAY-AND-A-APPROVED-31DEC.jpg
 docs/claude/awam-demo/landing-world-src/00-FOUNDER-TECH-RULE.md
 docs/claude/awam-demo/landing-world-src/README.md
 docs/claude/awam-demo/landing-world-src/all.sh
@@ -1455,6 +1458,7 @@ docs/claude/state/TECH-COMING.json
 docs/claude/state/TOOLS-ATTACK-RECEIPT.txt
 docs/claude/state/WIMSE-ATTACK.json
 docs/claude/state/WORKING-NOW.md
+docs/claude/state/rule-book-his-words-31dec.txt
 docs/claude/tech-contracts/00-FOUNDER-TECH-RULE.md
 docs/claude/tech-contracts/CURRENT.md
 docs/cursor-work/00-FOUNDER-TECH-RULE.md

@@ -168,6 +168,13 @@ pub fn mail_text(body: &str, link: &str, stop: &str) -> Option<String> {
     if token_ok(stop) { t.push_str(&format!("\n\n--\nDo you not want these mails? Stop them here:\n{}", stop_url(stop))); }
     Some(t.replace('\n', "\r\n"))
 }
+/// A readable sender name from the address when the person has none: dots, dashes and underscores become spaces, each word starts with a capital.
+pub fn name_from_address(addr: &str) -> String {
+    let local = addr.split('@').next().unwrap_or("");
+    let words: Vec<String> = local.split(|ch: char| ch == '.' || ch == '_' || ch == '-' || ch == '+').filter(|w| !w.is_empty() && w.chars().all(|ch| ch.is_alphanumeric()))
+        .map(|w| { let mut it = w.chars(); match it.next() { Some(f) => f.to_uppercase().collect::<String>() + &it.as_str().to_lowercase(), None => String::new() } }).collect();
+    clean(&words.join(" "), 60)
+}
 pub fn stop_url(t: &str) -> String { format!("https://anexomail.com/rpc/crm.mail.stop?t={t}") }
 /// RFC 2369 and RFC 8058: the one-click stop of the person's own mail program.
 pub fn stop_headers(stop: &str) -> String {
@@ -261,6 +268,9 @@ mod tests {
         assert!(mail_text("open {{link}}", "", "").is_none() && mail_text("open {{link}}", "x\r\nBcc: a@b.c", "").is_none());
         let m = mail_text("open {{link}}\n", T, T).unwrap();
         assert!(m.contains(&format!("/c/{T}")) && m.contains("crm.mail.stop?t=") && !m.replace("\r\n", "").contains('\n'));
+        assert_eq!(name_from_address("business.max.test@anexomail.com"), "Business Max Test");
+        assert_eq!(name_from_address("sara_KHAN-2@x.com"), "Sara Khan 2");
+        assert_eq!(name_from_address("<x>\"@a.com"), "");
         assert!(stop_headers("a\r\nBcc: x").is_empty() && stop_headers(T).contains("One-Click"));
     }
     #[test]

@@ -949,6 +949,7 @@ src/lib/plan-setup.ts
 src/lib/plan-support-access.test.ts
 src/lib/plan-surface.test.ts
 src/lib/plan-surface.ts
+src/lib/plan-top-features.ts
 src/lib/plan-transfer-pool.test.ts
 src/lib/plan-user-badge.test.ts
 src/lib/plans-crm-matrix.test.ts
@@ -960,6 +961,7 @@ src/lib/premium-look-prefs.ts
 src/lib/premium-look.test.ts
 src/lib/premium-skin-pure.test.ts
 src/lib/premium-skin-pure.ts
+src/lib/price-card-features.test.ts
 src/lib/profile-photo-pure.test.ts
 src/lib/profile-photo-pure.ts
 src/lib/profile-photo.ts

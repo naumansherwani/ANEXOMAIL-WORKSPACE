@@ -1731,6 +1731,39 @@ try:
             fail("CORE RULES", _r["id"] + " (" + _r["rule"] + ") lost the check that holds it: " + ", ".join(_gone))
 except Exception as _e:
     fail("CORE RULES", f"docs/claude/CORE-RULES.json can not be read: {_e}")
+# RULE BOOK (his 31 Dec 2026 06:57 order, STANDING): "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD
+# KERO GATES KO HARD KERO". His message stays word for word (hash), every core rule C1..C27 keeps the check that holds it, the rule book is named in
+# CLAUDE.md, RESUME-POINT.md and WORKING-NOW.md, and every line CW-n of the work in hand is found in its file.
+try:
+    if _h33.sha256(open("docs/claude/state/rule-book-his-words-31dec.txt", "rb").read()).hexdigest() != "949aa66bad7cf6b0c301dc856b71a4ed25ab9d265d60dab4cefd72411c2c40e7":
+        fail("RULE BOOK", "docs/claude/state/rule-book-his-words-31dec.txt changed; his 31 Dec 06:57 words stay letter for letter")
+    _rb = open("docs/claude/RULE-BOOK-31DEC.md", errors="ignore").read()
+    _cr27 = json.load(open("docs/claude/CORE-RULES.json"))["rules"]
+    if [_r["id"] for _r in _cr27][:27] != ["C%d" % _i for _i in range(1, 28)]:
+        fail("RULE BOOK", "one of the core rules C1 to C27 left docs/claude/CORE-RULES.json")
+    for _r in _cr27:
+        if f"| {_r['id']} |" not in _rb:
+            fail("RULE BOOK", f"{_r['id']} is not written in docs/claude/RULE-BOOK-31DEC.md")
+    for _f in ("CLAUDE.md", "docs/claude/RESUME-POINT.md", "docs/claude/WORKING-NOW.md"):
+        if "RULE-BOOK-31DEC.md" not in open(_f, errors="ignore").read():
+            fail("RULE BOOK", f"{_f} must name the rule book docs/claude/RULE-BOOK-31DEC.md (his word: everywhere in the repo)")
+    for _ln in _rb.splitlines():
+        if _ln.startswith("- CW-"):
+            _pt = [x.strip() for x in _ln[2:].split("|")]
+            _fp, _nd = _pt[1], _pt[2].replace("{{", "{").replace("}}", "}")
+            _tx = open(_fp, "rb").read().decode("latin-1") if os.path.exists(_fp) else ""
+            if _nd not in _tx:
+                fail("RULE BOOK", f"{_pt[0]}: {_fp} does not carry '{_nd}'")
+except Exception as _e:
+    fail("RULE BOOK", f"the rule book could not be read: {_e}")
+# CARD TOP FEATURES (his 31 Dec 2026 06:57 word): the top features of a price card are only the moat features of the repo table (the Feature Matrix),
+# made by a script, never typed; a stale list is refused
+try:
+    _ctf = subprocess.run(["bun", "docs/cursor-work/server/card-top-features.ts"], capture_output=True, text=True, timeout=120)
+    if _ctf.returncode != 0:
+        fail("CARD TOP FEATURES", (_ctf.stderr or _ctf.stdout).strip()[-300:])
+except Exception as _e:
+    fail("CARD TOP FEATURES", f"the check could not run: {_e}")
 _lcp = "docs/claude/state/LAST-CODE.md"
 _lct = open(_lcp, errors="ignore").read() if os.path.exists(_lcp) else ""
 for _k in ("LAST CODE:", "NEXT CODE:", "WAITS FOR HIM:"):
@@ -1844,7 +1877,7 @@ for _p, _ws in (("src/components/site/sky/snow.ts", ("REST_MS = 15000", "wet: Fl
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):
     fail("AWAM REMAINING 29DEC", "docs/claude/AWAM-REMAINING-29DEC.md lost his words or one of the lines REM-1..REM-14")
-_forever = ["LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
