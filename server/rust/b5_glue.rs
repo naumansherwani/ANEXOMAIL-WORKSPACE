@@ -377,13 +377,12 @@ async fn status_public() -> axum::response::Response {
     }
     let smtp = format!("{}:{}", env_or("MAIL_SMTP_HOST", "127.0.0.1"), env_or("MAIL_SMTP_PORT", "25"));
     let (db, mail, virus) = tokio::join!(
-        timed(async { matches!(tokio::time::timeout(Duration::from_secs(5), rows("incidents?select=id&limit=1")).await, Ok(Ok(_))) }),
+        timed(async { matches!(tokio::time::timeout(Duration::from_secs(5), rows("organisations?select=id&limit=1")).await, Ok(Ok(_))) }),
         timed(hello(smtp, b"", "220")),
         timed(hello(env_or("CLAMD_ADDR", "127.0.0.1:3310"), b"zPING\0", "PONG")),
     );
     let parts = [
-        ("Workspace", "Sign-in, mail, calendar and settings", (true, 0u64), 1u64),
-        ("Storage", "Where mail, contacts and settings are kept", db, 2000),
+        ("Workspace", "Sign-in, mail, calendar and settings", db, 2000),
         ("Mail delivery", "The server that takes and sends mail", mail, 2000),
         ("Virus check", "Every attachment passes here first", virus, 2000),
     ];
@@ -393,15 +392,10 @@ async fn status_public() -> axum::response::Response {
         .map(|(name, note, (ok, ms), slow)| {
             let st = c::probe_state(*ok, *ms, *slow);
             states.push(st);
-            // the workspace is the program that answers this very question
-            let how = if *name == "Workspace" { "It answered this page".to_string() } else { c::probe_words(*ok, *ms) };
+            let how = c::probe_words(*ok, *ms);
             json!({ "name": name, "state": st, "note": format!("{note}. {how}."), "ms": if *ok { json!(ms) } else { Value::Null } })
         })
         .collect();
-    let last_incident = match rows("incidents?select=title,started_at,resolved_at&order=started_at.desc&limit=1").await {
-        Ok(r) => r.first().map(|i| json!({ "title": val_or_null(i, "title"), "started_at": val_or_null(i, "started_at"), "resolved_at": val_or_null(i, "resolved_at") })).unwrap_or(Value::Null),
-        Err(_) => Value::Null,
-    };
     let (p50, p95) = {
         let mut h = HOUR.lock().unwrap_or_else(|e| e.into_inner());
         if db.0 {
@@ -413,11 +407,8 @@ async fn status_public() -> axum::response::Response {
         let r: Vec<u64> = h.iter().map(|x| x.1).collect();
         (c::percentile(&r, 50), c::percentile(&r, 95))
     };
-    let file = |p: &str| std::fs::read_to_string(p).unwrap_or_default();
-    let cores = std::thread::available_parallelism().map(|n| n.get() as f64).unwrap_or(0.0);
-    let cpu = c::load_now(&file("/proc/loadavg")).and_then(|l| c::free_share(l, cores));
-    let mem = c::memory_now(&file("/proc/meminfo")).and_then(|(used, all)| c::free_share(used, all));
-    let v = json!({ "state": c::worst_state(&states), "updated_at": c::iso_utc(now_ms()), "power": { "processor_free": cpu, "memory_free": mem }, "database": { "p50_ms": p50, "p95_ms": p95, "window_s": 3600, "asked_every_s": 30 }, "components": components, "last_incident": last_incident });
+    // his 31 Dec 2026 23:07 word: speed only. Nothing of the machine behind it (its parts, its load, its memory) is named or sent.
+    let v = json!({ "state": c::worst_state(&states), "updated_at": c::iso_utc(now_ms()), "speed": { "p50_ms": p50, "p95_ms": p95, "window_s": 3600 }, "components": components, "last_incident": Value::Null });
     *last = Some((std::time::Instant::now(), v.clone()));
     crate::ok(v).into_response()
 }

@@ -65,7 +65,6 @@ const SLOW = 2000,
 const T = (ms: number, label: string): Mark => ({ p: needle(ms, SLOW, FAST), label });
 const TIME_MARKS = [T(2000, "2s"), T(1000, "1s"), T(300, "300"), T(100, "100"), T(30, "30"), T(10, "10")];
 const RED = "#ff6b57",
-  AMBER = "#ffc46b",
   BLUE = "#6fb0ff",
   GREEN = "#63e2a8";
 const TIME_ZONES: Zone[] = [
@@ -73,14 +72,15 @@ const TIME_ZONES: Zone[] = [
   { a: needle(1000, SLOW, FAST), b: needle(100, SLOW, FAST), colour: BLUE },
   { a: needle(100, SLOW, FAST), b: 1, colour: GREEN },
 ];
-const POWER_MARKS: Mark[] = [0, 50, 100].map((n) => ({ p: n / 100, label: String(n) }));
-const POWER_ZONES: Zone[] = [
-  { a: 0, b: 0.1, colour: RED },
-  { a: 0.1, b: 0.3, colour: AMBER },
-  { a: 0.3, b: 1, colour: GREEN },
+/** the first words of a page: good up to 1.8 s, poor above 3 s (web.dev, First Contentful Paint) */
+const PAGE_MARKS: Mark[] = [[3000, "3s"], [1000, "1s"], [400, "0.4s"]].map(([ms, label]) => ({ p: needle(ms as number, 4000, 100), label: label as string }));
+const PAGE_ZONES: Zone[] = [
+  { a: 0, b: needle(3000, 4000, 100), colour: RED },
+  { a: needle(3000, 4000, 100), b: needle(1800, 4000, 100), colour: BLUE },
+  { a: needle(1800, 4000, 100), b: 1, colour: GREEN },
 ];
 
-/** Live Web App Performance Monitor (his 31 Dec 2026 22:17 word): the speed and the reserve of the server and the database for this visitor, now and every minute. No answer, no number. */
+/** Live Web App Performance Monitor (his 31 Dec 2026 22:17 and 23:07 words): how fast this visit is, now and every minute. Speed only: no word on the screen names what stands behind it. No answer, no number. */
 export function LiveSpeed() {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -107,7 +107,6 @@ export function LiveSpeed() {
       busy = false,
       due = 0,
       last = 0,
-      before = "",
       seen: { at: string | null; since: number } = { at: null, since: 0 };
     const ask = async () => {
       // a person who presses quickly does not ask the server more than once in three seconds
@@ -116,8 +115,7 @@ export function LiveSpeed() {
       last = Date.now();
       setAsking(true);
       try {
-        const r = await measure(before);
-        before = r.proof.sha256;
+        const r = await measure();
         if (gone) return;
         if (r.serverAt !== seen.at) seen = { at: r.serverAt, since: Date.now() };
         setStale(isStale(seen.at, Date.now() - seen.since));
@@ -154,96 +152,45 @@ export function LiveSpeed() {
     };
   }, [near]);
 
-  const db = m?.parts.find((p) => p.name === "Storage") ?? null;
-  const dbMs = db && db.state !== "down" ? db.ms : null;
-  const power = m?.power.processor ?? null;
+  const work = m?.parts.find((p) => p.name === "Workspace") ?? null;
+  const workMs = work && work.state !== "down" ? work.ms : null;
   const top = Math.max(1, ...road);
-  const wait = away ? "No answer" : "Asking";
-  const quic = typeof window !== "undefined" && "WebTransport" in window;
-  const steps: [string, string, string][] = [
-    ["Built into your browser", "A Rust WebAssembly kernel checks Ed25519 and ML-DSA-65", m ? `Both genuine, ${plainMs(m.checkMs)}` : wait],
-    ["The road", m && quic ? "Your browser also opens WebTransport, the first road of the workspace" : "WebTransport first, HTTP/3 beside it", m ? (m.road ?? "Your browser does not name it") : wait],
-    ["Our engine", "Rust, Tokio and Axum on our own server", m ? "Signed this answer" : wait],
-    ["Database", "PostgreSQL 17, asked by the engine", dbMs == null ? (db ? "No answer" : wait) : dbMs < 1 ? "Under 1 ms" : `${dbMs} ms`],
-    ["Cryptographic proof", "SHA-256 and SHA-512, joined to the answer before", m ? `Both made in ${plainMs(m.proof.ms)}` : wait],
-  ];
+  const few = TIME_MARKS.filter((x) => ["1s", "100", "10"].includes(x.label));
   return (
     <div ref={box} className="aw-live" data-asking={asking}>
       <div className="aw-dials">
         <Dial
           big
-          name="Your road to our server"
+          name="Your speed right now"
           p={m ? needle(m.roadMs, SLOW, FAST) : null}
           value={m ? plainMs(m.roadMs) : "\u2013"}
           says={m ? feels(m.roadMs) : away ? "No answer" : "Asking"}
           marks={TIME_MARKS}
           zones={TIME_ZONES}
-          words="Your question, our signed answer, and both signatures checked on your device"
+          words="From your device to Anexomail and back again"
         />
         <Dial
-          name="Database"
-          p={dbMs == null ? null : needle(dbMs, SLOW, FAST)}
-          value={dbMs == null ? "\u2013" : dbMs < 1 ? "under 1 ms" : `${dbMs} ms`}
-          says={dbMs == null ? (db ? "No answer" : "Asking") : feels(dbMs)}
-          marks={TIME_MARKS.filter((x) => ["1s", "100", "10"].includes(x.label))}
+          name="The workspace"
+          p={workMs == null ? null : needle(workMs, SLOW, FAST)}
+          value={workMs == null ? "\u2013" : workMs < 1 ? "under 1 ms" : `${workMs} ms`}
+          says={workMs == null ? (work || away ? "No answer" : "Asking") : feels(workMs)}
+          marks={few}
           zones={TIME_ZONES}
-          words={m?.database.p50 != null ? `Last hour: half under ${m.database.p50} ms${m.database.p95 != null ? `, 95 of 100 under ${m.database.p95} ms` : ""}` : "One read-only question from our server to our database"}
+          words={m?.hour.p50 != null ? `Last hour: half under ${m.hour.p50} ms${m.hour.p95 != null ? `, 95 of 100 under ${m.hour.p95} ms` : ""}` : "How quickly it finds what you ask for"}
         />
         <Dial
-          name="Server power in reserve"
-          p={power == null ? null : power / 100}
-          value={power == null ? "\u2013" : `${power}%`}
-          says={power == null ? "Asking" : power >= 30 ? "Plenty free" : power >= 10 ? "Busy" : "Full"}
-          marks={POWER_MARKS}
-          zones={POWER_ZONES}
-          words={m?.power.memory != null ? `Free processor power. Free memory: ${m.power.memory}%` : "Free processor power, ready for your work"}
+          name="This page"
+          p={first == null ? null : needle(first, 4000, 100)}
+          value={first == null ? "\u2013" : plainMs(first)}
+          says={first == null ? "Not measured" : first <= 1800 ? "Fast" : first <= 3000 ? "Fair" : "Slow"}
+          marks={PAGE_MARKS}
+          zones={PAGE_ZONES}
+          words="Until its first words stood on your screen"
         />
       </div>
-
-      <div className="aw-chain">
-        <h3>What works for you at this moment</h3>
-        <ol>
-          {steps.map(([name, tech, live]) => (
-            <li key={name}>
-              <i aria-hidden="true" />
-              <p>
-                <b>{name}</b>
-                <span>{tech}</span>
-              </p>
-              <strong>{live}</strong>
-            </li>
-          ))}
-        </ol>
-        {m && (
-          <div className="aw-prints">
-            <p>The fingerprints of this answer, worked out on your device. Each one also carries the answer before it, so a number that somebody swaps later no longer fits.</p>
-            <p>
-              <span>SHA-256</span>
-              <code>{m.proof.sha256}</code>
-            </p>
-            <p>
-              <span>SHA-512</span>
-              <code>{m.proof.sha512}</code>
-            </p>
-          </div>
-        )}
-      </div>
-
-      <dl>
-        <div>
-          <dt>Your first words</dt>
-          <dd>{first == null ? "\u2013" : plainMs(first)}</dd>
-          <p>Until the first words of this visit stood on your screen</p>
-        </div>
-        <div>
-          <dt>Your browser&apos;s own check</dt>
-          <dd>{m ? plainMs(m.checkMs) : "\u2013"}</dd>
-          <p>{m ? `Your device can check ${m.checksPerSecond.toLocaleString("en-GB")} signed answers a second` : "Two signatures on every answer"}</p>
-        </div>
-      </dl>
 
       {m && m.parts.length > 0 && (
-        <ul aria-label="What each part of our server answered">
+        <ul aria-label="What each part answered">
           {m.parts.map((p) => (
             <li key={p.name} data-state={p.state}>
               <i aria-hidden="true" />
@@ -263,16 +210,16 @@ export function LiveSpeed() {
       <div className="aw-live-foot">
         <p>
           {away
-            ? `The engine did not answer just now, so no number stands here. Asked again in ${left} s`
+            ? `No answer just now, so no number stands here. Asked again in ${left} s`
             : m
               ? `Last checked ${m.at.toLocaleString("en-GB")} · asked again in ${left} s`
-              : "Asking our engine"}
+              : "Measuring"}
         </p>
         {m && (
           <p data-stale={stale}>
             {stale
-              ? "Stale: the server repeats an old reading, so do not trust these numbers."
-              : `Server reading ${m.serverAt?.slice(11, 19)} UTC, at most 30 seconds old. The shares of the database cover the last 60 minutes.`}
+              ? "Stale: this is an old reading, so do not trust these numbers."
+              : `Reading of ${m.serverAt?.slice(11, 19)} UTC, at most 30 seconds old.${m.hour.p50 != null ? " The last hour means the last 60 minutes." : ""}`}
           </p>
         )}
         <span aria-hidden="true" className="aw-live-bar">

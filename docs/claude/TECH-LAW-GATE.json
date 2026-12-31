@@ -14815,7 +14815,7 @@
   {
    "id": "BL-AWAM-BASE-75",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "Billing & seats policy",
+   "must": "hash: \"users-and-seats\"",
    "status": "ok",
    "why": "BASE-33: footer link added by his explicit order (MERA HUKAM HAI), verbatim in founder-commands.md."
   },
@@ -20128,7 +20128,7 @@
   {
    "id": "BL-AWAM-BILL-MAXR-55",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "title: \"Billing Policy\",",
+   "must": "title: \"Billing & Seats Policy\",",
    "status": "ok",
    "why": "MAXR R9: a separate Billing Policy section in the footer (his verbatim order)"
   },

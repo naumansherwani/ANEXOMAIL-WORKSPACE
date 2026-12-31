@@ -149,10 +149,11 @@ describe("Business Max billing rhythm", () => {
     expect(p.toLowerCase()).not.toContain("money back");
     const link = r("src/components/site/PolicyGuidanceLink.tsx");
     expect(link).toContain("For further questions, please visit our");
-    expect(link).toContain("Billing Policy");
+    expect(link).toContain("Billing &amp; Seats Policy");
     const foot = r("src/components/site/SiteFooter.tsx");
-    expect(foot).toContain('title: "Billing Policy"');
+    expect(foot).toContain('title: "Billing & Seats Policy"'); // his 31 Dec 2026 23:07 word: one name, all its information in one place
+    expect(foot).not.toContain('label: "Billing Policy"');
     expect(foot).toContain('hash: "refunds"');
-    expect(foot).toContain("Billing & seats policy"); // the older link stays
+    expect(foot).toContain('hash: "users-and-seats"');
   });
 });

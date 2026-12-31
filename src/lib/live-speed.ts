@@ -1,15 +1,11 @@
 /**
- * How fast the site is for THIS visitor, measured now (his 31 Dec 2026 22:05 word: live, from the server and the database, every minute, no mock data).
+ * How fast the site is for THIS visitor, measured now (his 31 Dec 2026 22:05 word: live, every minute, no mock data; 23:07: speed only, no word about the technology behind it).
  * Nothing here is remembered from another visitor and nothing is typed by hand: without an answer there is no number.
  */
 import { askSignedLine, type SignedLine } from "./signed-line";
 
 export type Part = { name: string; ms: number | null; state: string };
-/** what the server keeps in reserve, in per cent; null when it did not say */
-export type Power = { processor: number | null; memory: number | null };
-/** both fingerprints of the answer, worked out on the visitor's device and joined to the answer before it */
-export type Proof = { sha256: string; sha512: string; ms: number };
-/** half of the database answers of the last hour were faster than p50, 95 of 100 faster than p95; null while there are too few */
+/** half of the answers of the last hour were faster than p50, 95 of 100 faster than p95; null while there are too few */
 export type Shares = { p50: number | null; p95: number | null };
 export type Measure = {
   /** from the question to the checked answer, over the visitor's own network */
@@ -18,13 +14,9 @@ export type Measure = {
   checkMs: number;
   checksPerSecond: number;
   parts: Part[];
-  power: Power;
-  proof: Proof;
-  database: Shares;
+  hour: Shares;
   /** when the server took its own readings (its clock, UTC) */
   serverAt: string | null;
-  /** the road this very answer took, as the browser names it; null when it does not say */
-  road: string | null;
   at: Date;
 };
 
@@ -49,14 +41,8 @@ function inside(body: string): Record<string, unknown> {
   return v && typeof v === "object" ? (v as Record<string, unknown>) : {};
 }
 
-export function powerOf(body: string): Power {
-  const p = inside(body)["power"] as Record<string, unknown> | undefined;
-  const n = (k: string) => (typeof p?.[k] === "number" && p[k] >= 0 && p[k] <= 100 ? (p[k] as number) : null);
-  return { processor: n("processor_free"), memory: n("memory_free") };
-}
-
 export function sharesOf(body: string): Shares {
-  const d = inside(body)["database"] as Record<string, unknown> | undefined;
+  const d = inside(body)["speed"] as Record<string, unknown> | undefined;
   const n = (k: string) => (typeof d?.[k] === "number" ? (d[k] as number) : null);
   return { p50: n("p50_ms"), p95: n("p95_ms") };
 }
@@ -87,28 +73,7 @@ export function partsOf(body: string): Part[] {
   });
 }
 
-const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-
-/** SHA-256 and SHA-512 of this answer together with the one before: a number that somebody swaps later no longer fits the next one. */
-export async function proofOf(body: string, before: string, clock: () => number = () => performance.now()): Promise<Proof> {
-  const t = clock(),
-    bytes = new TextEncoder().encode(`${before}\n${body}`);
-  const [a, b] = await Promise.all([crypto.subtle.digest("SHA-256", bytes), crypto.subtle.digest("SHA-512", bytes)]);
-  return { sha256: hex(a), sha512: hex(b), ms: clock() - t };
-}
-
-/** The name a person knows for the road the browser reports. */
-export function roadName(proto: string | undefined): string | null {
-  return proto === "h3" ? "HTTP/3 over QUIC" : proto === "h2" ? "HTTP/2, because this network blocks QUIC" : null;
-}
-
-function roadNow(): string | null {
-  if (typeof performance === "undefined" || !performance.getEntriesByType) return null;
-  const seen = performance.getEntriesByType("resource").filter((e) => e.name.includes("/rpc/status.public")) as (PerformanceEntry & { nextHopProtocol?: string })[];
-  return roadName(seen[seen.length - 1]?.nextHopProtocol);
-}
-
-export async function measure(before = "", ask: () => Promise<SignedLine> = askSignedLine, clock: () => number = () => performance.now()): Promise<Measure> {
+export async function measure(ask: () => Promise<SignedLine> = askSignedLine, clock: () => number = () => performance.now()): Promise<Measure> {
   const a = clock(),
     line = await ask(),
     roadMs = clock() - a,
@@ -119,7 +84,7 @@ export async function measure(before = "", ask: () => Promise<SignedLine> = askS
     one.push(clock() - t);
   }
   const total = one.reduce((x, y) => x + y, 0);
-  return { roadMs, checkMs: middle(one), checksPerSecond: total > 0 ? Math.floor((one.length * 1000) / total) : 0, parts: partsOf(line.body), power: powerOf(line.body), database: sharesOf(line.body), serverAt: serverTime(line.body), proof: await proofOf(line.body, before, clock), road: roadNow(), at: new Date() };
+  return { roadMs, checkMs: middle(one), checksPerSecond: total > 0 ? Math.floor((one.length * 1000) / total) : 0, parts: partsOf(line.body), hour: sharesOf(line.body), serverAt: serverTime(line.body), at: new Date() };
 }
 
 /** When the first words of this visit stood on the screen; null when the browser does not say. */

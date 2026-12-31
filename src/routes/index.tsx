@@ -278,8 +278,8 @@ function Index() {
             <Eyebrow>Live Web App Performance Monitor</Eyebrow>
             <h2 className="mt-6 text-3xl md:text-[2.75rem]">Speed is measured here, not marketed.</h2>
             <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
-              How fast do our server and our database work for you, right now? Your own browser asks them at this
-              moment, and again every minute. Nobody typed these numbers.
+              How fast is Anexomail for you, right now? Your own browser measures it at this moment, and again every
+              minute. Nobody typed these numbers.
             </p>
           </Reveal>
           <LiveSpeed />

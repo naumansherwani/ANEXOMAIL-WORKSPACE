@@ -112,7 +112,7 @@ export function ManageBilling() {
       <p className="mt-2 text-[12px] text-muted-foreground">
         {t("Changing package = full price of the new package, no credit or refund for the old one.")}{" "}
         <a href="/billing-policy" className="ax-hit font-semibold text-foreground underline underline-offset-2">
-          {t("Billing policy")}
+          {t("Billing & Seats Policy")}
         </a>
       </p>
       {error && (

@@ -13,13 +13,13 @@ export const Route = createFileRoute("/billing-policy")({
   },
   head: () => ({
     meta: [
-      { title: "Billing policy — ANEXOMAIL Workspace" },
+      { title: "Billing & Seats Policy — ANEXOMAIL Workspace" },
       {
         name: "description",
         content:
           "How Anexomail bills every plan: prices, billing periods, renewal, Business Max 3-month and 6-month periods, cancelling, why payments are not refunded, and how user seats are counted.",
       },
-      { property: "og:title", content: "Billing policy — ANEXOMAIL Workspace" },
+      { property: "og:title", content: "Billing & Seats Policy — ANEXOMAIL Workspace" },
       { property: "og:type", content: "website" },
     ],
   }),
@@ -104,7 +104,7 @@ function BillingPolicyPage() {
         Back
       </Link>
       <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Policy</p>
-      <h1 className="ax-display mt-3 text-foreground">Billing Policy</h1>
+      <h1 className="ax-display mt-3 text-foreground">Billing &amp; Seats Policy</h1>
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">
         This page explains, in plain words, how every Anexomail plan is billed: what you pay, when your billing period
         starts and ends, how renewal and cancelling work, and why payments are not refunded. Questions about your own

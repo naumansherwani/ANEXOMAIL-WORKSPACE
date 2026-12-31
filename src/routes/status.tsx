@@ -14,12 +14,12 @@ export const Route = createFileRoute("/status")({
       {
         name: "description",
         content:
-          "Live component health for ANEXOMAIL Workspace: workspace, storage, mail delivery and virus check, asked at this moment, not typed by hand.",
+          "Live component health for ANEXOMAIL Workspace: workspace, mail delivery and virus check, asked at this moment, not typed by hand.",
       },
       { property: "og:title", content: "Service status — ANEXOMAIL Workspace" },
       {
         property: "og:description",
-        content: "Live component health and the last incident, generated from real probes.",
+        content: "Live component health, asked at this moment.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -73,7 +73,7 @@ function StatusPage() {
         <p className="ax-eyebrow">Service status</p>
         <h1 aria-live="polite" className="mt-4 max-w-3xl text-3xl text-foreground sm:text-4xl md:text-5xl">{headline}</h1>
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Is it us, or is it your side? We ask four parts of the service at this moment and show what
+          Is it us, or is it your side? We ask three parts of the service at this moment and show what
           each one answered. Nothing here is typed by hand, and a part that does not answer is shown
           as down.
         </p>
@@ -116,8 +116,9 @@ function StatusPage() {
               minute.
             </p>
 
-            <h2 className="ax-h2 mt-12 text-foreground">Last incident</h2>
-            {q.data.last_incident ? (
+            {q.data.last_incident && (
+              <>
+                <h2 className="ax-h2 mt-12 text-foreground">Last incident</h2>
               <div className="ax-plane mt-4 rounded-2xl p-5">
                 <p className="text-sm font-semibold text-foreground">
                   {q.data.last_incident.title}
@@ -129,8 +130,7 @@ function StatusPage() {
                     : "still open"}
                 </p>
               </div>
-            ) : (
-              <p className="mt-4 text-sm text-muted-foreground">No incident has been recorded.</p>
+              </>
             )}
           </>
         )}

@@ -35,14 +35,14 @@ const groups = [
       { label: "Security", to: "/security" as const },
       { label: "Ownership", to: "/ownership" as const },
       { label: "Privacy & account integrity", to: "/privacy" as const },
-      { label: "Billing & seats policy", to: "/billing-policy" as const },
     ],
   },
   {
-    // His 22 Dec 2026 03:46 word: a separate BILLING POLICY section in the footer, in every case.
-    title: "Billing Policy",
+    // His 31 Dec 2026 23:07 word: one name, "Billing & Seats Policy", with all its information in one place (replaces the "Billing Policy" of 22 Dec 03:46).
+    title: "Billing & Seats Policy",
     items: [
-      { label: "Billing Policy", to: "/billing-policy" as const },
+      { label: "Plans and prices", to: "/billing-policy" as const, hash: "plans-and-prices" },
+      { label: "Users and seats", to: "/billing-policy" as const, hash: "users-and-seats" },
       { label: "Renewal and billing periods", to: "/billing-policy" as const, hash: "billing-and-renewal" },
       { label: "Cancelling", to: "/billing-policy" as const, hash: "cancelling" },
       { label: "Why we do not refund", to: "/billing-policy" as const, hash: "refunds" },

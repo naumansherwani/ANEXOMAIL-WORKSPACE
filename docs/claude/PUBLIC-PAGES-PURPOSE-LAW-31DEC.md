@@ -14,6 +14,10 @@ Road: WebTransport primary, HTTP/3 fallback. The gate check PUBLIC PAGES PURPOSE
 
 22:29: Pehle 4 Guardrails. 1. PII & Topology Hide Karein: Public widget mein sirf aggregated percentiles (maslan p50/p95 ms) aur region/status dikhayein, internal hostnames, query counts, connection pools, ya error traces bilkul expose na hon. 2. Synthetic vs. Real Traffic: Server/DB probe ko read-only, cached, rate-limited rakhein taake har minute landing page refresh hone se database par load na pare. 3. Cache & Clock Clarity: Har reading ke saath UTC/local timestamp aur sample window (e.g., last 1 min / 60s roll) likhein, aur agar probe fail ho to stale / unavailable state dikhayein (fake 0ms ya frozen number nahi).
 
+23:07: TUNE BACKEND KI TECHNOLOGY SAR LIKH DI HAI TEXT MAIN. HATAAO IS KO MAINAY SIRF BOLA THA KE SPEED LIVE MEASURE HO BACKNED KA EK BHI WORD NAZAR NAHI AYE TUNE ACHA BANYA HAI LEKIN TUNE SAB KUCH EXPOSE KIYA HAI YEH FIX KERO. SHA-256 SHA-512 YEH REMOVE KERO. YEH STORAGE MAT DAKHAO SIRF SPEED DEKHANI HAI YEH FIX KERO BAKI SAB INTACT SAHI HAI. "Billing & Seats Policy" YEH KER DO IS MAIN SARI INFORMATION DALO YEHI PACKAGE CARDS PE BHI DEPLOY KERO YEH LIKHA AYE JAISA TARTEEKA HAI AJJ WASIYE HI INTACT KERO BAKI YEH BILLING POLICY REMOVE KERO.
+
+23:09: LIVE MONITOR MAIN SAB EXPOSE KIYA HAI TECHNOLOGY TEXT MAIN LIKHI HAI JO BOLA HAO WOH HATAO. BAKI INTACT RAKHO YEH WALA HISA What works for you at this moment
+
 ## End of his words
 
 ## Lines
@@ -31,16 +35,18 @@ Road: WebTransport primary, HTTP/3 fallback. The gate check PUBLIC PAGES PURPOSE
 | PP-9 | No page promises what is not there | src/lib/what-is.test.ts | `no page promises what is not there` |
 | PP-10 | The page never throws a visitor to its top because the engine did not answer | src/routes/__root.tsx | `if (!isMissingFile(` |
 | LM-1 | Live Web App Performance Monitor by name on the front page | src/routes/index.tsx | `<Eyebrow>Live Web App Performance Monitor</Eyebrow>` |
-| LM-2 | Speed dials with a needle: road, database, server power in reserve | src/components/site/LiveSpeed.tsx | `aw-dial-needle` |
+| LM-2 | Speed dials with a needle: your speed, the workspace, this page (the dial of the server power left by his 23:07 word) | src/components/site/LiveSpeed.tsx | `name="Your speed right now"` |
 | LM-3 | Again every minute, with date, month, year and time under it | src/components/site/LiveSpeed.tsx | `Last checked ${m.at.toLocaleString` |
 | LM-4 | No mock data: no answer or a false answer gives no number | src/lib/live-speed.ts | `throw new Error("answer_not_genuine")` |
-| LM-5 | The kernel in the browser, the road, the Rust engine, the database and the hashes live in one chain | src/components/site/LiveSpeed.tsx | `What works for you at this moment` |
-| LM-6 | SHA-256 and SHA-512 of each answer joined to the one before | src/lib/live-speed.ts | `${before}\n${body}` |
-| LM-7 | Guardrail 1: only shares and status leave the server, never a host name, a count or an error | server/rust/b5_glue.rs | `never how many there were` |
+| LM-5 | No word of the technology on the monitor or the status page (his 23:07 and 23:09 words, in place of the technology chain of 22:25) | src/lib/live-speed.test.ts | `never name the technology behind it` |
+| LM-6 | No hashes on the screen; the browser still refuses an answer that is not genuine | src/lib/live-speed.ts | `if (!line.check(line.text))` |
+| LM-7 | Guardrail 1: the public answer carries speed and state only, nothing of the machine | server/rust/b5_glue.rs | `"speed": { "p50_ms": p50, "p95_ms": p95, "window_s": 3600 }` |
 | LM-8 | Guardrail 2: read-only, one round in half a minute for all visitors together | server/rust/b5_glue.rs | `at.elapsed() < Duration::from_secs(30)` |
 | LM-9 | Guardrail 3: local time, UTC time and the window are written; an old reading is called stale | src/lib/live-speed.ts | `export const isStale` |
-| LM-10 | The status page asks the real mail server and the real virus checker | server/rust/b5_glue.rs | `async fn hello(addr: String` |
+| LM-10 | The status page asks the real mail server and the real virus checker; the workspace answers with a real question behind it | server/rust/b5_glue.rs | `rows("organisations?select=id&limit=1")` |
 | LM-11 | p50 needs 5 readings and p95 needs 20, else no share is shown | server/rust/b5_core.rs | `let need = if share > 50 { 20 } else { 5 };` |
+| BP-1 | One name, Billing & Seats Policy, with all its information in one footer section | src/components/site/SiteFooter.tsx | `title: "Billing & Seats Policy",` |
+| BP-2 | The same name on every price card, its line and place unchanged | src/components/site/PolicyGuidanceLink.tsx | `Billing &amp; Seats Policy` |
 
 ## Pages looked at (built site, 1440 and 390; the live look comes after the install)
 

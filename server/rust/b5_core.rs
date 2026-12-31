@@ -427,26 +427,6 @@ pub fn probe_state(answered: bool, ms: u64, slow_ms: u64) -> &'static str {
     }
 }
 
-/// How much of the server is free, in steps of five (a visitor sees the reserve, never an exact picture of the machine). None = the machine did not say.
-pub fn free_share(used: f64, whole: f64) -> Option<u8> {
-    if !(used.is_finite() && whole.is_finite()) || whole <= 0.0 || used < 0.0 {
-        return None;
-    }
-    Some(((1.0 - (used / whole).min(1.0)) * 20.0).round() as u8 * 5)
-}
-
-/// The work waiting for the processors (the first number of /proc/loadavg).
-pub fn load_now(text: &str) -> Option<f64> {
-    text.split_whitespace().next()?.parse().ok()
-}
-
-/// (memory in use, whole memory) from /proc/meminfo.
-pub fn memory_now(text: &str) -> Option<(f64, f64)> {
-    let get = |k: &str| text.lines().find_map(|l| l.strip_prefix(k)?.split_whitespace().next()?.parse::<f64>().ok());
-    let (all, free) = (get("MemTotal:")?, get("MemAvailable:")?);
-    Some((all - free, all))
-}
-
 /// The time that `share` per cent of the readings stayed under (nearest rank). None while there are too few readings to say it honestly: a 95 needs twenty.
 pub fn percentile(readings: &[u64], share: u8) -> Option<u64> {
     let need = if share > 50 { 20 } else { 5 };
@@ -952,14 +932,9 @@ mod tests {
         assert_eq!(probe_state(true, 3, 1000), "operational");
         assert_eq!(probe_words(true, 12), "Answered in 12 ms");
         assert_eq!(probe_words(false, 0), "Did not answer");
-        assert_eq!([free_share(0.5, 8.0), free_share(9.0, 8.0), free_share(0.0, 8.0), free_share(1.0, 0.0), free_share(f64::NAN, 1.0)], [Some(95), Some(0), Some(100), None, None]);
-        assert_eq!(load_now("0.42 0.30 0.25 1/900 77"), Some(0.42));
-        assert_eq!(load_now(""), None);
         let hundred: Vec<u64> = (1..=100).rev().collect();
         assert_eq!([percentile(&hundred, 50), percentile(&hundred, 95), percentile(&hundred, 100), percentile(&hundred, 0)], [Some(50), Some(95), Some(100), None]);
         assert_eq!([percentile(&[9, 1, 5, 3, 7], 50), percentile(&[9, 1, 5, 3, 7], 95), percentile(&[1, 2], 50), percentile(&[], 50)], [Some(5), None, None, None]);
-        assert_eq!(memory_now("MemTotal: 1000 kB\nMemFree: 1 kB\nMemAvailable:    400 kB\n"), Some((600.0, 1000.0)));
-        assert_eq!(memory_now("MemTotal: 1000 kB"), None);
         assert_eq!(worst_state(&["operational", "degraded"]), "degraded");
         assert_eq!(worst_state(&["operational", "down", "degraded"]), "down");
         assert_eq!(worst_state(&[]), "operational");

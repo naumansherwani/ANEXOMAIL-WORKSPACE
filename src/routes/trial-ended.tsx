@@ -63,7 +63,7 @@ function TrialEnded() {
             kept safe. Pay your next period from Billing and everyone in your company continues exactly where they
             left off.{" "}
             <Link to="/billing-policy" className="font-semibold text-foreground underline underline-offset-2">
-              Billing Policy
+              Billing &amp; Seats Policy
             </Link>
           </p>
         ) : null}
