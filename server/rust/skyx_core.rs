@@ -88,10 +88,11 @@ pub fn place(zone: &str) -> Option<(usize, f64, f64)> {
     ZONES.iter().position(|z| z.0 == zone).map(|i| (i, ZONES[i].1, ZONES[i].2))
 }
 
-/// The weather word of the open data set ("lightrainshowers_day") as one of the five pictures of the site; an unknown word is no weather.
+/// The weather word of the open data set ("lightrainshowers_day") as one of the six pictures of the site; an unknown word is no weather.
 pub fn kind(code: &str) -> Option<&'static str> {
     let c = code.split('_').next().unwrap_or("");
     if c.is_empty() || c.len() > 40 || !c.bytes().all(|b| b.is_ascii_lowercase()) { return None; }
+    if c.contains("thunder") { return Some("storm"); }
     if c.contains("snow") { return Some("snow"); }
     if c.contains("rain") || c.contains("sleet") { return Some("rain"); }
     match c { "clearsky" | "fair" => Some("clear"), "partlycloudy" | "cloudy" => Some("cloud"), "fog" => Some("mist"), _ => None }
@@ -150,7 +151,7 @@ mod tests {
     }
     #[test]
     fn skyx_weather_words() {
-        for (c, k) in [("clearsky_night", "clear"), ("fair_day", "clear"), ("partlycloudy_polartwilight", "cloud"), ("cloudy", "cloud"), ("fog", "mist"), ("rain", "rain"), ("lightrainshowersandthunder_day", "rain"), ("heavysleet", "rain"), ("lightsnowshowers_day", "snow"), ("heavysnowandthunder", "snow")] { assert_eq!(kind(c), Some(k), "{c}"); }
+        for (c, k) in [("clearsky_night", "clear"), ("fair_day", "clear"), ("partlycloudy_polartwilight", "cloud"), ("cloudy", "cloud"), ("fog", "mist"), ("rain", "rain"), ("lightrainshowersandthunder_day", "storm"), ("heavysleet", "rain"), ("lightsnowshowers_day", "snow"), ("heavysnowandthunder", "storm")] { assert_eq!(kind(c), Some(k), "{c}"); }
         for c in ["", "_day", "sunny", "<b>rain</b>", "RAIN"] { assert_eq!(kind(c), None, "{c}"); }
         assert_eq!((degrees(14.5), degrees(-0.2), degrees(f64::NAN), degrees(900.0)), (Some(15), Some(0), None, None));
     }

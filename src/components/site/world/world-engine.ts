@@ -21,10 +21,10 @@ export type Stop = [
   side: "l",
   rings?: "g",
 ];
-type Wx = "clear" | "cloud" | "mist" | "rain" | "snow";
+type Wx = "clear" | "cloud" | "mist" | "rain" | "storm" | "snow";
 /** What the visitor chose in the clock: "auto" follows the hour of the visitor and the live weather of his city; without it, the round of the weather. */
 export type Sky = { light: "auto" | "morn" | "noon" | "eve" | "night"; weather: "auto" | Wx; train?: "red" | "blue" | "none"; live?: Wx };
-export type World = { sky(v: Sky): void; stop(): void; year(on: boolean): void; refuse(on: boolean): void };
+export type World = { sky(v: Sky): void; stop(): void; year(on: boolean, words?: string): void; refuse(on: boolean): void };
 export type WorldOptions = {
   root: HTMLElement;
   gl: HTMLCanvasElement;
@@ -53,7 +53,8 @@ export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onRe
     shown = false,
     dead = false,
     raf = 0,
-    nyWant = year;
+    nyWant = year,
+    nyWords = "";
   const ST = stops.map((s) => [...s]),
     mix = (a, b, t) => a + (b - a) * t,
     cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
@@ -64,6 +65,7 @@ export function startWorld({ root, gl: cv, fx, stops, still, quality, year, onRe
     wf = -1,
     sw = 0,
     damp = 0,
+    bolt = 0,
     grey = 0,
     kNow = -1;
   const own = () => {
@@ -357,14 +359,15 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     if (T0 < 0) T0 = T;
     /* the visitor may choose the weather; left alone it follows its own round */
     const wx = sky.weather === "auto" ? (sky.live ?? "auto") : sky.weather;
-    const kind = wx === "mist" ? 0 : wx === "cloud" || wx === "rain" ? 1 : WK;
+    const kind = wx === "mist" ? 0 : wx === "cloud" || wx === "rain" || wx === "storm" ? 1 : WK;
     if (kNow < 0 || wf < 0.03) kNow = kind;
     // one weather leaves before another one comes, so mist never jumps into clouds
     const wt = wx === "clear" || wx === "snow" || kNow !== kind ? 0 : wx !== "auto" ? 1 : weatherAmount(T - T0);
     wf = shown && wf >= 0 ? wf + (wt - wf) * ease : wt;
     sw += ((wx === "snow" ? 1 : 0) - sw) * ease;
-    damp += ((wx === "rain" ? 1 : 0) - damp) * ease;
-    grey += ((wx === "rain" ? 1 : wx === "cloud" ? 0.7 : 0) - grey) * ease;
+    damp += ((wx === "rain" ? 1 : wx === "storm" ? 1.5 : 0) - damp) * ease;
+    bolt += ((wx === "storm" ? 1 : 0) - bolt) * ease;
+    grey += ((wx === "storm" ? 1.7 : wx === "rain" ? 1 : wx === "cloud" ? 0.7 : 0) - grey) * ease;
     g.uniform1f(U.F, RM ? 0 : wf);
     g.uniform1f(U.V, wx === "auto" || wx === "snow" || sw > 0.01 || nIn > 0 ? 1 : 0);
     g.uniform1f(U.K, kNow);
@@ -380,6 +383,7 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
     if (A !== B) rail(T, B, Z[1], G.t, kb);
     lines(T, A, Z[0], A === B ? 1 : 1 - G.t, kn);
     if (A !== B) lines(T, B, Z[1], G.t, kb);
+    storm(T);
     rain(T);
     ny(T, G.t < 0.5 ? A : B, Z[G.t < 0.5 ? 0 : 1], Math.abs(1 - 2 * G.t), G.t < 0.5 ? ka : kb);
   }
@@ -408,6 +412,41 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
       c.beginPath();
       c.moveTo(x, y);
       c.lineTo(x - l * 0.07, y + l);
+      c.stroke();
+    }
+    c.restore();
+  }
+  /* ---------- a storm: far lightning behind the peaks, one soft glow in about eleven seconds that swells and fades, never a hard or repeated flash */
+  function storm(T) {
+    if (RM || bolt < 0.05) return;
+    const R = 11,
+      k = Math.floor(T / R),
+      t = (T % R) - 5,
+      f = (n) => {
+        const v = Math.sin((k + 1) * n) * 43758.5;
+        return v - Math.floor(v);
+      };
+    if (t < 0 || t > 1.5) return;
+    const e = (t < 0.22 ? t / 0.22 : Math.exp(-(t - 0.22) * 3.2)) * bolt,
+      x0 = W * (W < H * 0.95 ? 0.15 + f(12.9) * 0.7 : 0.56 + f(12.9) * 0.4),
+      y0 = headerBottom(),
+      len = H * (0.12 + f(39.3) * 0.08);
+    c.save();
+    const q = c.createRadialGradient(x0, y0, 0, x0, y0, H * 0.55);
+    q.addColorStop(0, `rgba(196,214,255,${(0.34 * e).toFixed(3)})`);
+    q.addColorStop(1, "rgba(150,180,250,0)");
+    c.fillStyle = q;
+    c.fillRect(0, y0, W, H * 0.6);
+    c.lineJoin = "round";
+    for (const [w, al] of [
+      [5, 0.16],
+      [1.5, 0.85],
+    ]) {
+      c.strokeStyle = `rgba(232,240,255,${(al * e).toFixed(3)})`;
+      c.lineWidth = w;
+      c.beginPath();
+      c.moveTo(x0, y0);
+      for (let i = 1; i <= 8; i++) c.lineTo(x0 + (f(i * 7.7) - 0.5) * len * 0.42 + (i / 8) * len * (f(5.1) - 0.5), y0 + (i / 8) * len);
       c.stroke();
     }
     c.restore();
@@ -978,6 +1017,14 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
         c.fillStyle = lg(x, w);
         c.fillText(t, x, yy);
       };
+      /* the country that has just reached the year stands under the greeting, as large as the space allows */
+      const under = (yy, sz, room) => {
+        if (!nyWords) return;
+        c.font = `700 ${sz}px Inter,system-ui,sans-serif`;
+        tx(nyWords, cx, yy, Math.min(sz, (sz * room) / c.measureText(nyWords).width), 700);
+      };
+      if (po) under(y0 + f1 * 1.15, f1 * 0.72, W - 40);
+      else under(y0 + f2 * 0.98 + f1 * 0.95, f1 * 0.62, W * 0.4);
       if (po) tx(`HAPPY NEW YEAR ${y}`, cx, y0, f1, 800);
       else {
         tx("HAPPY NEW YEAR", cx, y0, f1, 800);
@@ -1049,8 +1096,9 @@ void main(){vec3 a=pic(A,DA,fA,zA,horA,dA,sA,nA,cA);if(M>.001){vec3 b=pic(B,DB,f
   if (RM) once();
   else raf = requestAnimationFrame(loop);
   return {
-    year(on) {
+    year(on, words) {
       nyWant = on;
+      nyWords = words || "";
       // a show that ends lets its last lights fall by themselves
       if (RM) SH.length = PT.length = 0;
       if (RM) once();

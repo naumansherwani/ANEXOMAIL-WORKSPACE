@@ -5,7 +5,7 @@
 export type ViewChoice = {
   look: "rings" | "day" | "a" | "simple";
   light: "auto" | "morn" | "noon" | "eve" | "night";
-  weather: "auto" | "clear" | "cloud" | "mist" | "rain" | "snow";
+  weather: "auto" | "clear" | "cloud" | "mist" | "rain" | "storm" | "snow";
   train: "red" | "blue" | "none";
   time: "auto" | "12" | "24";
   snow: boolean;
@@ -18,7 +18,7 @@ type Row = { key: "look" | "light" | "weather" | "train" | "time"; name: string;
 export const VIEW_ROWS: Row[] = [
   { key: "look", name: "Clock", options: [["rings", "Six rings"], ["day", "Day line"], ["a", "A of light"], ["simple", "Simple"]] },
   { key: "light", name: "Light", scene: true, options: [["auto", "Now"], ["morn", "Morning"], ["noon", "Noon"], ["eve", "Evening"], ["night", "Night"]] },
-  { key: "weather", name: "Weather", scene: true, options: [["auto", "Live"], ["clear", "Clear"], ["cloud", "Clouds"], ["mist", "Mist"], ["rain", "Rain"], ["snow", "Snow"]] },
+  { key: "weather", name: "Weather", options: [["auto", "Live"], ["clear", "Clear"], ["cloud", "Clouds"], ["mist", "Mist"], ["rain", "Rain"], ["storm", "Storm"], ["snow", "Snow"]] },
   { key: "train", name: "Train", scene: true, options: [["red", "Red"], ["blue", "Anexomail blue"], ["none", "None"]] },
   { key: "time", name: "Time", options: [["auto", "Auto"], ["12", "12 hour"], ["24", "24 hour"]] },
 ];

@@ -7,9 +7,9 @@ import { VIEW_EVENT } from "./view-choice";
  * open public weather service; the answer comes back signed and is checked in the browser like every other answer. No address, no exact position and nothing
  * about the visitor goes out. Without an answer the picture keeps its own round, and nothing is made up.
  */
-export type LiveKind = "clear" | "cloud" | "mist" | "rain" | "snow";
+export type LiveKind = "clear" | "cloud" | "mist" | "rain" | "storm" | "snow";
 export type LiveWeather = { zone: string; city: string; kind: LiveKind; degrees: number; at: number };
-export const LIVE_WORDS: Record<LiveKind, string> = { clear: "clear sky", cloud: "clouds", mist: "fog", rain: "rain", snow: "snow" };
+export const LIVE_WORDS: Record<LiveKind, string> = { clear: "clear sky", cloud: "clouds", mist: "fog", rain: "rain", storm: "thunderstorm", snow: "snow" };
 export const LIVE_KEY = "anx.weather";
 /** How long one answer is used before the engine is asked again, and how old it may ever be. */
 export const FRESH_S = 1800;

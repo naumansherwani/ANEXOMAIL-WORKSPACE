@@ -16,7 +16,7 @@ Read with LANDING-LIVING-ALPINE-LAW-31DEC.md. Never changed or shortened; the ga
 | LC-8 | The screen moves gently with the cursor and breathes | in site code |
 | LC-9 | A clock at the top right in the colours of the six packages and the logo; it stays while scrolling | in site code (approved 05:33) |
 | LC-10 | A light walks round the ring once a second like a seconds hand | in site code (approved 05:33) |
-| LC-11 | Snow lies on the clock and the buttons, the cursor throws it down as round balls; snow never covers the digits | in site code (approved 05:33) |
+| LC-11 | Snow lies on the clock and the buttons, the cursor throws it down as round balls; snow never covers the digits | in site code (approved 05:33) ; changed by his 20:58 word: no snow on the clock any more, see LC-26 |
 | LC-12 | A drop-down on the clock beside Sign in: Six rings, Day line, A of light or Simple; light Now, Morning, Noon, Evening, Night; weather; train Red, Anexomail blue or None; 12 or 24 hour; snow; back to auto | in site code (approved 05:33) |
 | LC-13 | Auto follows the hour, city and country of the visitor's own device. The real weather outside is not read: that needs an outside weather company, which his vendor law forbids | in site code (approved 05:33) |
 | LC-14 | A new light comes softly over the old one in 700 to 1000 milliseconds (0.9 s, measured) | in site code (approved 05:33) |
@@ -31,6 +31,11 @@ Read with LANDING-LIVING-ALPINE-LAW-31DEC.md. Never changed or shortened; the ga
 | LC-23 | City from the internet address: NOT in code. Researched 31 Dec: the free list named in the 05:48 plan needs an account with a licence key, says of itself that it is not recommended for commercial use, and the free weather service named there forbids commercial sites | waits for his word |
 | LC-24 | The clock panel names no source of the weather, only "Anexomail Clock"; the price matrix group Support reads "Resolution Hub (Support)" (his 06:01 word) | in site code |
 | LC-25 | On a phone the snow stands on the rim of the clock, never on the digits: the sheet is drawn at its real size also while the address bar shows, the place of the digits is cut out, and it moves with the clock when a bar above comes or goes (his 31 Dec 19:45 photo) | in site code |
+| LC-26 | No snow lies on the clock (his 31 Dec 20:58 word with a photo of his phone); snow lies on the buttons only while the weather is snow | in site code |
+| LC-27 | A touch on the time opens nothing; only the arrow opens the settings, with a wide place for a finger | in site code |
+| LC-28 | The clock lives with every weather: clear day, clear night, clouds, fog, rain, thunderstorm, snow, as a small moving sign beside the city and as a soft sky behind the numbers; the storm is a soft far glow about once in eleven seconds, never a hard flash | in site code, engine word "storm" |
+| LC-29 | The new year walks round the earth: from Kiribati to Hawaii each country that reaches it gets its own fireworks for 16 seconds with its name, the strip says who is next, and the visitor's own midnight has its own show | in site code |
+| LC-30 | Every moving part of the clock stands still for reduced motion | in site code |
 
 No SQL: a visitor of the landing page has no account, his choice stays in his own browser. A signed-in person has the time settings of E270.
 

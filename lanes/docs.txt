@@ -1463,6 +1463,7 @@ docs/claude/state/PHASE-START.txt
 docs/claude/state/PHASES.json
 docs/claude/state/PKG-ATTACK-RECEIPT.txt
 docs/claude/state/PORTS-LIVE.md
+docs/claude/state/PRICE-REVIEW.json
 docs/claude/state/Q-STATE.jsonl
 docs/claude/state/SALES-ATTACK-RECEIPT.txt
 docs/claude/state/SERVER-FIRST.jsonl

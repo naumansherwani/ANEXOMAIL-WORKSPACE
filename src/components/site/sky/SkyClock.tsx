@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { SIX, dial } from "./dial";
+import { SIX, WX, dial } from "./dial";
 import { FRESH_S, LIVE_WORDS, askLiveWeather, liveNow } from "./live-weather";
 import { readNow } from "./read-now";
 import { startSnow } from "./snow";
@@ -23,12 +23,13 @@ export function clockWords(d: Date, zone: string, time: ViewChoice["time"]) {
  */
 export function SkyClock() {
   const box = useRef<HTMLDivElement>(null);
-  const face = useRef<HTMLButtonElement>(null);
+  const face = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<ViewChoice | null>(null);
   const [open, setOpen] = useState(false);
   const [scene, setScene] = useState(false);
   const [words, setWords] = useState<ReturnType<typeof clockWords> | null>(null);
   const [live, setLive] = useState<ReturnType<typeof liveNow>>(null);
+  const opener = useRef<HTMLButtonElement>(null);
   const openNow = useRef(false);
   const snow = useRef<{ measure(): void; stop(): void } | null>(null);
 
@@ -95,9 +96,16 @@ export function SkyClock() {
     };
   }, [auto]);
 
-  // the snow has its own sheet over the page: the header is a frame of its own, so the sheet cannot live inside it
+  // what the clock and the buttons live with now: the visitor's choice, or the live weather of his city; without an answer nothing is made up
+  const wx = !view ? null : view.weather === "auto" ? (live?.kind ?? null) : view.weather;
+  const icy = !!view?.snow && wx === "snow";
+  const dark = words ? new Date().getHours() < 6 || new Date().getHours() >= 19 : false;
+
+  // snow lies on the buttons only while it snows, never on the clock (his 31 Dec 2026 20:58 word). The snow has its own sheet over the page: the header is a frame of its own, so the sheet cannot live inside it
   useEffect(() => {
-    if (!view?.snow || !face.current) return;
+    if (!icy || !face.current) return;
+    const list: [Element, number][] = [...document.querySelectorAll("[data-snow]")].map((e) => [e, 7]);
+    if (!list.length) return;
     const cv = document.createElement("canvas");
     if (!cv.getContext("2d")) return;
     cv.className = "sk-snow";
@@ -105,8 +113,6 @@ export function SkyClock() {
     document.body.appendChild(cv);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const header = face.current.closest("header");
-    const list: [Element, number][] = [...document.querySelectorAll("[data-snow]")].map((e) => [e, 7]);
-    if (view.look !== "simple") list.unshift([face.current, 6.5]);
     const s = startSnow(cv, list, calm, () => header?.getBoundingClientRect().bottom ?? 0, () => openNow.current);
     snow.current = s;
     const late = window.setTimeout(() => s.measure(), 1200);
@@ -117,7 +123,7 @@ export function SkyClock() {
       cv.remove();
       snow.current = null;
     };
-  }, [view?.snow, view?.look]);
+  }, [icy]);
 
   useEffect(() => {
     openNow.current = open;
@@ -133,7 +139,7 @@ export function SkyClock() {
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setOpen(false);
-      face.current?.focus();
+      opener.current?.focus();
     };
     document.addEventListener("pointerdown", out);
     document.addEventListener("keydown", key);
@@ -151,20 +157,14 @@ export function SkyClock() {
   );
   return (
     <div className="sk" ref={box}>
-      <button
-        type="button"
-        ref={face}
-        className={`sk-face sk-${view?.look ?? "rings"}`}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-label="Your local time and view settings"
-        style={words ? undefined : { visibility: "hidden" }}
-        onClick={() => setOpen((v) => !v)}
-      >
+      <div ref={face} className={`sk-face sk-${view?.look ?? "rings"}`} data-wx={wx ?? undefined} data-dark={dark || undefined} style={words ? undefined : { visibility: "hidden" }}>
         {view && (view.look === "rings" || view.look === "a") ? <span className="sk-dial" dangerouslySetInnerHTML={{ __html: dial(view.look) }} /> : null}
         <span className="sk-time">
           <b>{time}</b>
-          <i>{words ? words.place.split(",")[0] || words.offset : "GMT"}</i>
+          <i>
+            {wx ? <span className={`sk-wx sk-wx-${wx}`} title={LIVE_WORDS[wx]} dangerouslySetInnerHTML={{ __html: WX(wx, dark) }} /> : null}
+            {words ? words.place.split(",")[0] || words.offset : "GMT"}
+          </i>
         </span>
         {view?.look === "day" ? (
           <span className="sk-line">
@@ -174,10 +174,13 @@ export function SkyClock() {
             <em />
           </span>
         ) : null}
-        <svg className="sk-more" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M2.5 4.5 6 8l3.5-3.5" />
-        </svg>
-      </button>
+        {/* only the arrow opens the settings: a touch on the time never does (his 31 Dec 2026 20:58 word) */}
+        <button type="button" ref={opener} className="sk-open" aria-expanded={open} aria-haspopup="dialog" aria-label="Clock and view settings" onClick={() => setOpen((v) => !v)}>
+          <svg className="sk-more" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 4.5 6 8l3.5-3.5" />
+          </svg>
+        </button>
+      </div>
       {open && view ? (
         <div className="sk-panel" role="dialog" aria-label="Clock and view">
           <div className="sk-now">
@@ -200,7 +203,7 @@ export function SkyClock() {
           ))}
           {(
             [
-              ["snow", "Snow on the page"],
+              ["snow", "Snow on the buttons when it snows"],
               ["remember", "Remember my choice"],
             ] as const
           ).map(([k, name]) => (

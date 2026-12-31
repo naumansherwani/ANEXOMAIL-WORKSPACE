@@ -1,6 +1,6 @@
 60 People. One Price. No Per-Seat Penalty.
 One company. One predictable monthly price. Room for your team to grow.
-A side-by-side pricing comparison for 60 people, based on publicly listed UK prices, excluding VAT. Prices checked on 30 December 2026.
+Based on publicly available UK pricing published on official competitor websites and reviewed on 30 December 2026. All prices exclude VAT.
 Pricing comparison	ANEXOMAIL Business	Google Workspace	Microsoft 365 Business
 Monthly cost for 60 people	£360	£354–£1,104	£252–£1,476
 Pricing model	One company-wide price	Per user	Per user

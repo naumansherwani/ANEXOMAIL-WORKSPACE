@@ -1,7 +1,6 @@
 {
- "plan": "Cure what his 19:45 message names (database editor, phone clock, engine currency and rate line, rate decision) and what the attack run found (no new deal could be saved), and put his 20:03 text on the price page.",
+ "plan": "Cure the two clock faults of his 20:58 photo, let the new year walk round the earth tonight, and put his price line with a monthly review into the gate.",
  "checklist": [
-  "docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md",
   "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md"
  ],
  "web_search": {
@@ -15,29 +14,24 @@
  },
  "technology": [
   {
-   "name": "A card and its hashed line in one step",
-   "file": "server/rust/crmx_glue.rs",
-   "code": "pub(crate) async fn record_move("
+   "name": "New year round the earth",
+   "file": "src/components/site/world/new-year.ts",
+   "code": "export function yearOnEarth("
   },
   {
-   "name": "Totals never mix currencies",
-   "file": "server/rust/workx_core.rs",
-   "code": "pub fn to_one_currency("
+   "name": "Soft storm in the picture",
+   "file": "src/components/site/world/world-engine.ts",
+   "code": "function storm(T)"
   },
   {
-   "name": "Row walls the database editor can read",
-   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "alter table public.crm_currencies293 enable row level security;"
+   "name": "Thunderstorm from the live weather",
+   "file": "server/rust/skyx_core.rs",
+   "code": "return Some(\"storm\")"
   },
   {
-   "name": "Rates of the own company only",
-   "file": "docs/cursor-work/sql/E293_crm_company_words.sql",
-   "code": "create or replace function public.crm_rates293"
-  },
-  {
-   "name": "Snow sheet at its real size, digits cut out",
-   "file": "src/components/site/sky/snow.ts",
-   "code": "export const sheetSize"
+   "name": "Weather sign in the clock",
+   "file": "src/components/site/sky/dial.ts",
+   "code": "export function WX("
   }
  ],
  "demo": {
@@ -45,48 +39,30 @@
  },
  "attacks": [
   {
-   "tried": "another company, a stranger, a forged sign-in and a reader moving a card on both roads of the real engine",
-   "result": "all refused, the card did not move"
+   "tried": "a finger on the time of the clock at 360 and 390 in every weather",
+   "result": "nothing opens; the arrow opens the settings"
   },
   {
-   "tried": "twenty calls moving one card at the same moment",
-   "result": "one move and one record line"
+   "tried": "moments before the first and after the last country, and a day in June",
+   "result": "no strip and no fireworks"
   },
   {
-   "tried": "half a yen, a mad amount and made-up stages",
-   "result": "refused in plain words, no database words on the screen"
-  },
-  {
-   "tried": "the lines the database editor adds, run at the end of the file, also over the state of his server",
-   "result": "nothing to add, the run ends well; the same line alone afterwards is refused by the guard"
+   "tried": "a strange weather word from the engine",
+   "result": "no weather is shown"
   }
  ],
  "files": {
-  "docs/cursor-work/server/deal-attack/hack.py": "17b13dbdf9a8f0ec062be7a88635394710d8bcc8a13559bf95fe263fa7a728b0",
-  "docs/cursor-work/server/deal-attack/run.sh": "4afca1540365653c270a1017f6d660e6e422c2e02cce23cdd26c4706792ffb12",
-  "docs/cursor-work/server/deal-attack/standin.py": "44cb90abac69524712a67a8ffe202d6e7aeb1c60ed7e7eb33dde5cacbede8816",
-  "docs/cursor-work/server/rules-gate.py": "e92c52de47aee20393bf33888961ddedf288e4a45183c4b41715281636372eca",
-  "docs/cursor-work/server/sql-editor-adds.py": "7ff13bf0b766a508f48d3a09dbd72291ada3d76a180338194e80cf16f73cf6c1",
-  "docs/cursor-work/server/sql-sandbox-load.sql": "7b9dbc7b636c82958a124342fd918545658bd2aee98b49cc2953666475c2397f",
-  "docs/cursor-work/server/sql-sandbox-twice.sh": "36216c317409f66e862123a9bc79a8d21299b7c5a799c9f3cf1ce77387ffc8fb",
-  "docs/cursor-work/sql/E293_crm_company_words.sql": "81cc4fdaa8f7f307f3a8f78fe246720275141fae1185f03c25e43bfd45ce9259",
-  "server/rust/crmd_glue.rs": "02e187833d0fd261e6a0b7749471e174ec7de696903e857a9d4803e70dd5172f",
-  "server/rust/crmx_core.rs": "6b042deaf283c92e7005657831c6db0f8362a7a1d7acc1c12637b3c1a94b2636",
-  "server/rust/crmx_glue.rs": "efea5f9e8b25f495db9f9d8c620000c88c8b061741bf33ce7b68baeb2027e1f2",
-  "server/rust/workx_core.rs": "7cd1b2e3fae7a7d032f3b1429f42e9d53cb95909bc2455e6190af61011593044",
-  "server/rust/workx_glue.rs": "68c8c49524f27a19c636c766aeb63e14f6cef1368fdebe99b8eae20281c134b7",
-  "src/components/app/crm/CrmCapture.tsx": "705df1f870cac8d47b16966171b650bd4ddea4e65dc842d545f95eb681839f69",
-  "src/components/app/crm/PipelineBoard.tsx": "19337eecb8fb5deec5bfb10a6e18fe695a871b3d6adc460539aa312e8b5eb721",
-  "src/components/app/tools/crm-money.tsx": "8acb3bc35385807a08fae9731551d27d40af991ef9f32fd2e664ab2497e36a9c",
-  "src/components/site/price/PriceProof.tsx": "236d9e4676d3a56b57341a96fce3c1de4d7319fe6d29fe6cea4d92c3f64cc927",
-  "src/components/site/sky/snow.ts": "9279010323084b884e06d5bb22c779695afebea8d6dc35aa4937f9940d4db9f4",
-  "src/lib/crm.ts": "8fa4dc7c382458f5054bb428c8e85931ce12b75009503463c12dc6831cfa0048",
-  "src/lib/landing-world.test.ts": "80db908f6a8ea39ba4f6b2e806663e10a1196f7365ef377784cd4f73932d77d1",
-  "src/lib/price-sixty.test.ts": "848426fc855657db94b8b3ce64bb1ddc94d70522d5ed7464cc92a0ea283dd391",
-  "src/routes/app.crm.collab.tsx": "a70ced48050b6b8dc960ce6c8bea0633e0d2fc6d57161d8343f8ecfd90cca727",
-  "src/routes/app.crm.index.tsx": "1cc9f3e1a3c2bb8bb945c66c2d1d4f2df8db4fe4689b057815e65d1b9e024db9",
-  "src/routes/app.crm.pipeline.tsx": "775a54c74368b29b18e9b8c8a196a077d5a607ef2f18156a4c315105991b94c4",
-  "src/routes/app.crm.relationships.tsx": "1d8b6ed1ae150a66074329ca38d4dd7b3ef4acb842b84fafb92ae91dd72ef6dd",
-  "src/routes/app.crm.reports.tsx": "6fea99875eb292681e1e521a1a0ca59386bb13814aac1d4644b3e7be310b4eca"
+  "docs/cursor-work/server/rules-gate.py": "8cbdef98aafc936995490a42bc1e5e9de56432a3653e925d4893e6bbf9573af6",
+  "server/rust/skyx_core.rs": "975de3b32606c494eed3713a3426fd8fc8df91af6934240dccac70e560045bc5",
+  "src/components/site/price/PriceProof.tsx": "52c3be8ddab4eb6680af95b8388609f04d1e7415b59e64041f9b3c61bdc723e5",
+  "src/components/site/sky/SkyClock.tsx": "da975a1fa60b8018be7bbf812a80b275f4b384dd221f675a17ec688e03476aa0",
+  "src/components/site/sky/dial.ts": "f781bcabd0ecca63f1e028df68406ff03e6efd8118556e232f43253e2880093b",
+  "src/components/site/sky/live-weather.ts": "e1b679554dec245a20bafa0020e623e7f7c5f11dd3b513c4dde17cd8ab05eb90",
+  "src/components/site/sky/sky-clock.css": "8367e65de4403ca1377153658d8782dcb23b2326b5632dec9e5a5748bcba61af",
+  "src/components/site/sky/view-choice.ts": "1fdf4e3430016ba147371e747845566f519e9568a59772c95347551969f6eafb",
+  "src/components/site/world/AlpineWorld.tsx": "ad33f5b65c3f94c54f32cca47ce00e04259f07431f9d9b0afe5430bb0c08b663",
+  "src/components/site/world/new-year.ts": "0b8e2b16292487399248f13e1c3548d187223ae8377dd5cbea5309b695362e87",
+  "src/components/site/world/world-engine.ts": "98c01e693daaae3bc709b697f3fdc1726a1ecc53ab27d855e0d30d6c5ab2d7f0",
+  "src/lib/landing-world.test.ts": "a47bc673abb23bb1d1d1a4c0c16465f21b3651695bd6daf5c4496c7f63e30fbf"
  }
 }

@@ -66,7 +66,7 @@ export function SamePeople() {
       <h2 className="text-2xl text-balance text-foreground md:text-3xl">60 People. One Price. No Per-Seat Penalty.</h2>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-foreground">One company. One predictable monthly price. Room for your team to grow.</p>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        A side-by-side pricing comparison for 60 people, based on publicly listed UK prices, excluding VAT. Prices checked on 30 December 2026.
+        Based on publicly available UK pricing published on official competitor websites and reviewed on 30 December 2026. All prices exclude VAT.
       </p>
       <div className="mt-7 overflow-x-auto rounded-[20px] border border-border">
         <table className="w-full min-w-[42rem] border-collapse text-left text-sm">

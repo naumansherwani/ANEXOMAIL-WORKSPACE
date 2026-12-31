@@ -1,0 +1,8 @@
+{
+ "last_reviewed": "2026-12-30",
+ "next_review": "2027-01-30",
+ "every": "month, on the 30th",
+ "page": "src/components/site/price/PriceProof.tsx",
+ "his_words": "yeh line zedia proffessional hai yeh add kero aur yeh gates ko batao ke every month in ki price ko review kiya jaye ga next search hogi 30th january 2027 yaad rakho.",
+ "how": "open both links of READ_ON, compare the numbers, change the page and the words file when a price moved, then set both dates here"
+}

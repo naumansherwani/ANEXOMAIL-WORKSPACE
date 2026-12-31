@@ -4,7 +4,7 @@ import { useFxTier } from "@/lib/fx";
 
 import { liveNow } from "../sky/live-weather";
 import { VIEW_EVENT, readView } from "../sky/view-choice";
-import { isNewYearDay, keepNewYearStopped, newYearStopped, whereTheYearIs } from "./new-year";
+import { isNewYearDay, keepNewYearStopped, newYearStopped, whereTheYearIs, yearOnEarth } from "./new-year";
 import { placeAt, stillScript, type View } from "./place";
 import { SCENES, type SceneName } from "./scenes";
 import type { World } from "./world-engine";
@@ -30,9 +30,13 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
   const [day, setDay] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [line, setLine] = useState("");
+  const [earth, setEarth] = useState<ReturnType<typeof yearOnEarth>>(null);
   const [playing, setPlaying] = useState(true);
   const still = useRef<HTMLDivElement>(null);
-  const yearOn = day && !stopped && playing;
+  const season = day || !!earth;
+  const yearOn = season && !stopped && playing;
+  // the show begins again for each country that reaches the year, and for the visitor's own midnight
+  const turn = day ? "own" : (earth?.at ?? 0);
   const first = SCENES[scene][0]!;
 
   // Opened from another page of the site there is no arriving page text, so the still picture is set here; a turned phone places it again.
@@ -51,10 +55,12 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
   }, [first]);
 
   useEffect(() => {
-    if (!day || stopped || !playing || !ready) return;
+    if (!season || stopped || !playing || !ready) return;
     const id = window.setTimeout(() => setPlaying(false), SHOW_MS);
     return () => window.clearTimeout(id);
-  }, [day, stopped, playing, ready]);
+  }, [season, stopped, playing, ready, turn]);
+
+  useEffect(() => setPlaying(true), [turn]);
 
   useEffect(() => {
     setMounted(true);
@@ -63,10 +69,11 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
       const d = new Date();
       const on = isNewYearDay(d);
       setDay(on);
+      setEarth(yearOnEarth(d.getTime()));
       if (on) setLine(whereTheYearIs(d.getFullYear(), d.getTime()));
     };
     tick();
-    const id = window.setInterval(tick, 20000);
+    const id = window.setInterval(tick, 5000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -90,7 +97,7 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
             still: tier === "off",
             quality: tier === "full" ? 1.5 : 1,
             sky: { ...readView(), live: liveNow()?.kind },
-            year: isNewYearDay(new Date()) && !newYearStopped(),
+            year: false,
             onReady: () => setReady(true),
           });
         })
@@ -116,8 +123,8 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
   }, [mounted, scene, tier]);
 
   useEffect(() => {
-    world.current?.year(yearOn);
-  }, [yearOn]);
+    world.current?.year(yearOn, day ? "" : (earth?.short.toUpperCase() ?? ""));
+  }, [yearOn, ready, turn, day, earth?.short]);
 
   return (
     <>
@@ -128,11 +135,11 @@ export function AlpineWorld({ scene }: { scene: SceneName }) {
         <canvas ref={gl} />
         <canvas ref={fx} />
       </div>
-      {day && (
+      {season && (
         <div className="aw-year">
           <span>
-            {`Happy New Year ${new Date().getFullYear()}. `}
-            <span className="aw-year-more">{line}</span>
+            {day ? `Happy New Year ${new Date().getFullYear()}. ` : `Happy New Year, ${earth?.names}. `}
+            <span className="aw-year-more">{day ? line : earth?.next}</span>
           </span>
           <button
             type="button"
