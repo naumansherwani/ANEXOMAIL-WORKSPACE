@@ -415,14 +415,52 @@ pub fn clamp_1_5(v: Option<f64>) -> i64 {
 // ---------------------------------------------------------------- public status page
 
 /// down if anything failed, degraded if anything warned, else operational.
-pub fn component_state(failed: usize, warned: usize) -> &'static str {
-    if failed > 0 {
+/// The public status page: one part of the service, asked just now. No answer is "down"; an answer that took too long is "degraded".
+/// There is no fourth case: a part that was not asked is never called operational (31 Dec 2026: the page had said "operational" with no check behind it).
+pub fn probe_state(answered: bool, ms: u64, slow_ms: u64) -> &'static str {
+    if !answered {
         "down"
-    } else if warned > 0 {
+    } else if ms > slow_ms {
         "degraded"
     } else {
         "operational"
     }
+}
+
+/// How much of the server is free, in steps of five (a visitor sees the reserve, never an exact picture of the machine). None = the machine did not say.
+pub fn free_share(used: f64, whole: f64) -> Option<u8> {
+    if !(used.is_finite() && whole.is_finite()) || whole <= 0.0 || used < 0.0 {
+        return None;
+    }
+    Some(((1.0 - (used / whole).min(1.0)) * 20.0).round() as u8 * 5)
+}
+
+/// The work waiting for the processors (the first number of /proc/loadavg).
+pub fn load_now(text: &str) -> Option<f64> {
+    text.split_whitespace().next()?.parse().ok()
+}
+
+/// (memory in use, whole memory) from /proc/meminfo.
+pub fn memory_now(text: &str) -> Option<(f64, f64)> {
+    let get = |k: &str| text.lines().find_map(|l| l.strip_prefix(k)?.split_whitespace().next()?.parse::<f64>().ok());
+    let (all, free) = (get("MemTotal:")?, get("MemAvailable:")?);
+    Some((all - free, all))
+}
+
+/// The time that `share` per cent of the readings stayed under (nearest rank). None while there are too few readings to say it honestly: a 95 needs twenty.
+pub fn percentile(readings: &[u64], share: u8) -> Option<u64> {
+    let need = if share > 50 { 20 } else { 5 };
+    if readings.len() < need || share == 0 || share > 100 {
+        return None;
+    }
+    let mut s = readings.to_vec();
+    s.sort_unstable();
+    Some(s[(s.len() * share as usize).div_ceil(100) - 1])
+}
+
+/// How long it took, in words a visitor understands.
+pub fn probe_words(answered: bool, ms: u64) -> String {
+    if answered { format!("Answered in {ms} ms") } else { "Did not answer".to_string() }
 }
 
 pub fn worst_state(states: &[&str]) -> &'static str {
@@ -909,9 +947,19 @@ mod tests {
 
     #[test]
     fn status_page_states() {
-        assert_eq!(component_state(1, 1), "down");
-        assert_eq!(component_state(0, 2), "degraded");
-        assert_eq!(component_state(0, 0), "operational");
+        assert_eq!(probe_state(false, 3, 1000), "down");
+        assert_eq!(probe_state(true, 1001, 1000), "degraded");
+        assert_eq!(probe_state(true, 3, 1000), "operational");
+        assert_eq!(probe_words(true, 12), "Answered in 12 ms");
+        assert_eq!(probe_words(false, 0), "Did not answer");
+        assert_eq!([free_share(0.5, 8.0), free_share(9.0, 8.0), free_share(0.0, 8.0), free_share(1.0, 0.0), free_share(f64::NAN, 1.0)], [Some(95), Some(0), Some(100), None, None]);
+        assert_eq!(load_now("0.42 0.30 0.25 1/900 77"), Some(0.42));
+        assert_eq!(load_now(""), None);
+        let hundred: Vec<u64> = (1..=100).rev().collect();
+        assert_eq!([percentile(&hundred, 50), percentile(&hundred, 95), percentile(&hundred, 100), percentile(&hundred, 0)], [Some(50), Some(95), Some(100), None]);
+        assert_eq!([percentile(&[9, 1, 5, 3, 7], 50), percentile(&[9, 1, 5, 3, 7], 95), percentile(&[1, 2], 50), percentile(&[], 50)], [Some(5), None, None, None]);
+        assert_eq!(memory_now("MemTotal: 1000 kB\nMemFree: 1 kB\nMemAvailable:    400 kB\n"), Some((600.0, 1000.0)));
+        assert_eq!(memory_now("MemTotal: 1000 kB"), None);
         assert_eq!(worst_state(&["operational", "degraded"]), "degraded");
         assert_eq!(worst_state(&["operational", "down", "degraded"]), "down");
         assert_eq!(worst_state(&[]), "operational");

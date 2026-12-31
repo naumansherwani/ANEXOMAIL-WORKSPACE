@@ -3,7 +3,9 @@ import { Check } from "lucide-react";
 
 import { LeadForm } from "@/components/site/LeadForm";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { BackLink } from "@/components/site/BackLink";
 import { SiteNav } from "@/components/site/SiteNav";
+import { PageAnswers } from "@/components/site/WhatIs";
 import { SLA_PRICE_MONTHLY } from "@/lib/revenue";
 
 export const Route = createFileRoute("/enterprise")({
@@ -52,7 +54,7 @@ const detail = [
   },
   {
     title: "Support model",
-    body: "A named contact and a direct escalation line — no ticket portal, no queue, no bot. Delivery incidents get a written timeline afterwards explaining what happened and what changed so it does not repeat.",
+    body: "A named contact and a direct escalation line — no ticket portal and no bot. Delivery incidents get a written timeline afterwards explaining what happened and what changed so it does not repeat.",
   },
   {
     title: "Response and availability",
@@ -60,7 +62,7 @@ const detail = [
   },
   {
     title: "Security controls",
-    body: "Sign-in with multi-factor, device trust with one-click kill for any device, session history with impossible-travel flags, encrypted transport and storage, and continuous DKIM, SPF, DMARC and TLS checks on every domain you host.",
+    body: "Sign-in with a passkey, device trust with one-click kill for any device, session history with impossible-travel flags, encrypted transport and storage, and continuous DKIM, SPF, DMARC and TLS checks on every domain you host.",
   },
   {
     title: "User and team management",
@@ -68,7 +70,7 @@ const detail = [
   },
   {
     title: "Custom integrations",
-    body: "Native connectors and internal automations are built for you rather than handed over as public API keys — that decision is deliberate, because keys leak. Anything specific to your business is scoped during onboarding and quoted before it is built.",
+    body: "On Business Max an owner can make a key for his own systems, with only the rights it needs, and stop it at any time. Anything more specific to your business is scoped during onboarding and quoted before it is built.",
   },
   {
     title: "Data export",
@@ -80,7 +82,7 @@ const detail = [
   },
   {
     title: "SLA",
-    body: `The commercial terms — response clock, availability target, maintenance windows and any credits — are agreed with you during onboarding and issued in writing before the first £${SLA_PRICE_MONTHLY} is billed. The only number published here is the response within 2 business days.`,
+    body: `The commercial terms — response clock, availability target, maintenance windows and any credits — are agreed with you during onboarding and issued in writing before the first £${SLA_PRICE_MONTHLY} is billed. The number published today is the one on your plan card.`,
   },
   {
     title: "Reviews and reporting",
@@ -94,6 +96,9 @@ function EnterprisePage() {
       <SiteNav />
       <main>
         <section className="ax-container pt-20 pb-10 text-center md:pt-24">
+          <div className="text-left">
+            <BackLink />
+          </div>
           <p className="ax-eyebrow">Enterprise support</p>
           <h1 className="mx-auto mt-4 max-w-3xl text-4xl text-foreground md:text-5xl">
             When email stops, you call a person — not a portal.
@@ -103,10 +108,11 @@ function EnterprisePage() {
             review you can put in front of an auditor. It is included in Business, Business Pro,
             Business Premium and Business Max, and an add-on for Basic and Pro.
           </p>
+          <PageAnswers page="enterprise" center />
         </section>
 
         <section className="ax-container grid gap-6 pb-24 lg:grid-cols-[1fr_1fr]">
-          <div className="ax-plane rounded-3xl p-7">
+          <div id="cost" className="ax-plane scroll-mt-24 rounded-3xl p-7">
             <p className="ax-eyebrow">Add-on</p>
             <p className="mt-3 text-4xl text-foreground">
               £{SLA_PRICE_MONTHLY}
@@ -125,15 +131,17 @@ function EnterprisePage() {
             </ul>
           </div>
 
+          <div id="ask" className="scroll-mt-24">
           <LeadForm
             kind="sla"
             cta="Email us about Priority Support"
             quoteGbp={SLA_PRICE_MONTHLY}
-            note="We reply within 24–48 hours with the response terms in writing before anything is billed. Or email moveyourbusiness@anexomail.com directly."
+            note="We reply within 24–48 hours with the response terms in writing before anything is billed. Or email resolved@anexomail.com directly."
           />
+          </div>
         </section>
 
-        <section className="ax-container pb-24">
+        <section id="detail" className="ax-container scroll-mt-24 pb-24">
           <h2 className="text-2xl text-foreground md:text-3xl">Exactly what you get, in detail</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             No hidden annexe. Where a number depends on your setup, it says so and is agreed during

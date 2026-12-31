@@ -1747,6 +1747,7 @@ src/components/site/AiTopUpDialog.tsx
 src/components/site/AnexoMailField.tsx
 src/components/site/AuthCinema.tsx
 src/components/site/AuthDust.tsx
+src/components/site/BackLink.tsx
 src/components/site/BillingToggle.tsx
 src/components/site/BootSplash.tsx
 src/components/site/BrandMark.tsx
@@ -1759,6 +1760,7 @@ src/components/site/HeroComposition.tsx
 src/components/site/LanguagePicker.tsx
 src/components/site/LaunchBanner.tsx
 src/components/site/LeadForm.tsx
+src/components/site/LiveSpeed.tsx
 src/components/site/MaxRhythm.tsx
 src/components/site/PlanCheckoutButton.tsx
 src/components/site/PlanFeatureList.tsx
@@ -1770,6 +1772,7 @@ src/components/site/SiteNav.tsx
 src/components/site/SlaProof.tsx
 src/components/site/Stage.tsx
 src/components/site/VisitorBadge.tsx
+src/components/site/WhatIs.tsx
 src/components/site/price/00-FOUNDER-TECH-RULE.md
 src/components/site/price/PlanMark.tsx
 src/components/site/price/PriceCard.tsx
@@ -2023,6 +2026,8 @@ src/lib/error-retry.test.ts
 src/lib/error-retry.ts
 src/lib/experience.ts
 src/lib/expiry.ts
+src/lib/explore-story.test.ts
+src/lib/explore-story.ts
 src/lib/find-time.ts
 src/lib/first-steps.test.ts
 src/lib/founder-admin-center.ts
@@ -2061,6 +2066,8 @@ src/lib/knowledge.ts
 src/lib/landing-world.test.ts
 src/lib/live-core.test.ts
 src/lib/live-core.ts
+src/lib/live-speed.test.ts
+src/lib/live-speed.ts
 src/lib/live-sse.test.ts
 src/lib/live-sse.ts
 src/lib/live-stress.test.ts
@@ -2125,6 +2132,8 @@ src/lib/message-menu-pure.test.ts
 src/lib/message-menu-pure.ts
 src/lib/migration-report.ts
 src/lib/migration.ts
+src/lib/missing-file.test.ts
+src/lib/missing-file.ts
 src/lib/movein-m3.test.ts
 src/lib/movein-m3.ts
 src/lib/movein-receipt.test.ts
@@ -2269,6 +2278,8 @@ src/lib/utils.ts
 src/lib/visitor-preview.ts
 src/lib/waiting-notes.test.ts
 src/lib/waiting-notes.ts
+src/lib/what-is.test.ts
+src/lib/what-is.ts
 src/lib/wimse-copies.test.ts
 src/lib/workspace-i18n.ts
 src/lib/workspace-kind-route.test.ts
@@ -2405,6 +2416,7 @@ src/routes/dashboard.tsx
 src/routes/devices.tsx
 src/routes/docs.tsx
 src/routes/enterprise.tsx
+src/routes/explore.tsx
 src/routes/f.$slug.tsx
 src/routes/get-started.tsx
 src/routes/health.ts

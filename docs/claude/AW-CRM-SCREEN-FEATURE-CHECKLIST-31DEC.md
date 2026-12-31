@@ -52,6 +52,11 @@ Order: demo first (his look), then Rust doors, then SQL E294 at the advanced lev
 | CRS-38 | A new deal takes the company's own currency (USD first); a moved card and its record line stand or fall together, on both card roads | crmd_glue.rs, crmx_glue.rs record_move, E293 crm_deal_change293 |
 | CRS-39 | A total never adds two currencies as one; deals without a rate are named under it | workx_core.rs to_one_currency, crm.ts moneyTotal and noRateLine |
 | CRS-40 | The company's own rate comes first; the daily central bank rate is only for totals and comes with E294; never a guess | E293 crm_rates293; RATE DECISION below |
+| CRS-41 | THE OWNER DECIDES WHETHER MONEY IS SEEN ON THE CRM SCREEN: everyone, only owner and admins, or nobody. Only the owner can change it; a hidden amount is not sent to the browser at all (his 20:58 word) | E294 crm_settings294, crm_sees_money294; engine and CRM Settings page |
+| CRS-42 | A SETTINGS PAGE INSIDE THE CRM: currency, report currency, rates with their source and day, work days, limits, lost reasons, the rate policy in plain words (his 20:58 word) | E294 crm_settings294, crm_rate_view294; screen |
+| CRS-43 | ANEXO CONNECTED APPS stands on that same page later: a person connects Google, Microsoft and other outside apps himself. Coming soon, never counted, never offered (his 20:58 word) | E294 settings answer "soon"; screen |
+| CRS-44 | THE REASON OF A LOST DEAL HAS ITS OWN FIELD WHEREVER A DEAL CAN BE LOST: a short list of the company's own reasons and a written line; without it the deal does not move (his 20:58 word: "YEH LAZMI HAI") | E294 crm_lost_reasons294, crm_move294; screen |
+| CRS-45 | The daily bank rate: read once a day by our own engine, kept in a chained record, only for totals and reports, never on an invoice; a currency without any rate is shown apart | E294 crm_rate_days294, crm_rates_store294; engine loop |
 
 ## Web search (31 Dec 2026 07:3x, his word: at least 20 sites)
 10 searches, 22 pages opened, 21 with usable content, 1 empty (attio.com all-records index page).
@@ -144,6 +149,11 @@ Rates are written by the owner or an admin of the company; no outside rate compa
 His word 31 Dec 2026 19:45, verbatim: "JO USER HAPPY HO AUR ANEXOMAIL KE LIYE BEST HO AUR JO TAREEKA SAB SE BEST HO WEB SEARCJ SE TALASH KER KE TUM WOH FAISLA LENA HAI AUR FASILA GATES KO BATNA HAI AUR MUJHE BATNA HAI.", "YEH BHI FIX KERO" (the engine wrote GBP, the rate line was not written), "YEH HISA GREEN HAI SIRF DO TWEAK HAI SQL EDITOR WALA AUR YEH MOBILE WALA AUR YEH EK EK LINE GATES KO DO."
 RATE DECISION (Claude, on his order, 31 Dec 2026): (1) a rate the company wrote itself always wins; (2) where it wrote none, the daily reference rate of the European Central Bank (public, free, no contract, about 30 currencies, published each working day about 16:00 CET), read once a day by our own Rust engine, only for totals and reports, never for an invoice, because the bank says it is for information only; built with SQL E294, NOT in code yet; (3) a currency with neither (PKR and AED are not in that list) is shown apart, never guessed, until the company writes its rate; (4) the rate is frozen in the record line when a card moves.
 In code: CRS-37 every table of a new SQL file shows its row wall on one line under its create table (gate DATABASE EDITOR SAFE); CRS-38 both card roads of the engine go through crm_deal_change293 (attack run docs/cursor-work/server/deal-attack, receipt docs/claude/state/DEAL-ATTACK-RECEIPT.txt); CRS-39 totals never add two currencies as one, deals without a rate are named under the total; CRS-40 crm_rates293. A lost deal moved from the board of today is written with "No reason was written." because that board has no field for it; the field comes with the E294 screens.
+
+## His words of 20:58 (31 Dec 2026), verbatim
+
+On the rate decision: "HAAN HAI MERI", "OK HAAN HAI", "MAQSAD HAI KE YEH TOGGLE HO OWNER KE PASS WOH SCREEN PE PAISE DEKHNA CHATHA HAI YA NAHI. YEH POWER COMPANY KE OWNER KE PASS HONA LAZMI CHAIYE HAIN. YEH CRM KE ANDAR EK SETTINGS PAGE BANYE GA USE MAIN ADD KERO BAAD MAIN ISI PAGE MAIN ANEXO CONNECTED APPS KE NAAM SE BHI BANYE GA PAGE YAAHAN PE BAHAR KE GOOGLE MICROSOFT APPS SE USER KHUDI CONNECT KARAY GA YEH GATES KO MERA CHAIRMAN KO QANOON BATA DO."
+On the currency and rate screen: "YEH DAL DAINA POLICY KE SAATH DALO". On the reason of a lost deal: "TOH YEH KHANA ADD KERO IS KA UI BANANA HAI JAHAN PE ANA HAI WAHAN PE ADD KERO YEH LAZMI HAI GATES KO BATAO MUJHE SUMMARY MAIN GREEN CHAIYE HAIN SAB KUCH."
 
 ## End of his words of 08:23
 

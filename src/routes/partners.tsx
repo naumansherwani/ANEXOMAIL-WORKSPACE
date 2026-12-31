@@ -4,7 +4,9 @@ import { Check } from "lucide-react";
 
 import { LeadForm } from "@/components/site/LeadForm";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { BackLink } from "@/components/site/BackLink";
 import { SiteNav } from "@/components/site/SiteNav";
+import { PageAnswers } from "@/components/site/WhatIs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PLAN_PRICE, quotePartner, type PartnerInput } from "@/lib/revenue";
@@ -38,12 +40,12 @@ const tiers = [
 ];
 
 const included = [
-  "Your logo, your domain, your sender name on the workspace.",
-  "One console for every client — add a company, add mailboxes, done.",
+  "Your clients keep their own domain and their own sender name.",
+  "One console for all your clients, with your own logo on it. Coming soon.",
   "Commission paid monthly on every live client company, not just year one.",
   "We never contact your clients directly. They are yours.",
   "Migration jobs quoted for you at partner rates — resell at your price. Coming soon.",
-  "Ownership proof pack per client, so audits are a download, not a project.",
+  "An ownership proof for each client, ready to hand to an auditor. Coming soon.",
 ];
 
 function PartnersPage() {
@@ -55,14 +57,18 @@ function PartnersPage() {
       <SiteNav />
       <main>
         <section className="ax-container pt-20 pb-10 text-center md:pt-24">
+          <div className="text-left">
+            <BackLink />
+          </div>
           <p className="ax-eyebrow">Partner programme</p>
           <h1 className="mx-auto mt-4 max-w-3xl text-4xl text-foreground md:text-5xl">
             Sell it as yours. Keep the recurring revenue.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Built for IT agencies, MSPs and consultants who already own the client relationship. You
-            brand it and bill it. We run the engine and stay invisible.
+            brand it and bill it. We run the engine.
           </p>
+          <PageAnswers page="partners" center />
         </section>
 
         <section className="ax-container grid gap-5 pb-14 md:grid-cols-3">
@@ -77,16 +83,16 @@ function PartnersPage() {
               <button
                 type="button"
                 onClick={() => setInput({ ...input, tier: t.tier })}
-                className="mt-5 text-sm font-semibold text-foreground underline-offset-4 hover:underline"
+                className="mt-5 min-h-11 text-sm font-semibold text-foreground underline underline-offset-4"
               >
-                Model this tier
+                {input.tier === t.tier ? "Counted below" : "Count with this tier"}
               </button>
             </article>
           ))}
         </section>
 
         <section className="ax-container grid gap-6 pb-16 lg:grid-cols-[1fr_1fr]">
-          <div className="ax-plane rounded-3xl p-7">
+          <div id="earn" className="ax-plane scroll-mt-24 rounded-3xl p-7">
             <h2 className="ax-heading text-foreground">What you earn</h2>
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <div>
@@ -132,7 +138,7 @@ function PartnersPage() {
           </div>
 
           <div className="space-y-6">
-            <div className="ax-plane rounded-3xl p-7">
+            <div id="get" className="ax-plane scroll-mt-24 rounded-3xl p-7">
               <h2 className="ax-heading text-foreground">What you get</h2>
               <ul className="mt-5 space-y-3">
                 {included.map((i) => (
@@ -143,6 +149,7 @@ function PartnersPage() {
                 ))}
               </ul>
             </div>
+            <div id="apply" className="scroll-mt-24">
             <LeadForm
               kind="partner"
               cta="Apply to partner"
@@ -151,6 +158,7 @@ function PartnersPage() {
               detail={{ ...input, rate: q.rate }}
               note="We approve partners by hand — small number, real support, no reseller farm."
             />
+            </div>
           </div>
         </section>
       </main>

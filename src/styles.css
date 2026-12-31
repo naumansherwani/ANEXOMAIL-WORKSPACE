@@ -1758,3 +1758,41 @@ html[data-ax-ts] [class*="text-[19px]"] { font-size: calc(19px * var(--ax-ts, 1)
   body[data-ax-print-msg] [data-ax-printing] { position: absolute; inset: 0 0 auto 0; width: 100%; }
   body[data-ax-print-msg] [data-ax-printing] [data-ax-msg-menu] { display: none !important; }
 }
+
+/* A badge or card of the public pages that explains itself when it is pressed (his 31 Dec 2026 21:39 word). */
+.ax-what.h-full {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ax-what {
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color 0.25s ease;
+}
+.ax-what:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.ax-what > svg:first-child {
+  display: block;
+}
+.ax-what-more {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.ax-what-more svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.25s ease;
+}
+.ax-what:hover .ax-what-more svg {
+  transform: translateX(3px);
+}

@@ -6,8 +6,8 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 
 | State | Files |
 |---|---|
-| CONVERTED | 667 |
-| NOT A DOOR | 462 |
+| CONVERTED | 675 |
+| NOT A DOOR | 466 |
 | OWN SIDE | 77 |
 | PART | 5 |
 | RETIRED | 4 |
@@ -259,6 +259,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/components/site/AnexoMailField.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/AuthCinema.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/AuthDust.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/components/site/BackLink.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/BillingToggle.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/BootSplash.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/BrandMark.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
@@ -271,6 +272,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/components/site/LanguagePicker.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/LaunchBanner.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/LeadForm.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/components/site/LiveSpeed.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/MaxRhythm.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/PlanCheckoutButton.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/PlanFeatureList.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
@@ -282,6 +284,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/components/site/SlaProof.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/Stage.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/VisitorBadge.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/components/site/WhatIs.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/price/PlanMark.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/price/PriceCard.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/components/site/price/PriceProof.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
@@ -416,6 +419,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/lib/error-retry.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/experience.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/expiry.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/lib/explore-story.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/find-time.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/first-run.ts` | RETIRED | the live file is gone; this copy is the record |
 | `lovable-gold/awam/src/lib/fx.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
@@ -434,6 +438,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/lib/kernel/kernel.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/kernel/pin.gen.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/live-core.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/lib/live-speed.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/live-sse.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/live.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/loader-handoff.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
@@ -470,6 +475,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/lib/message-menu-pure.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/migration-report.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/migration.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/lib/missing-file.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/movein-m3.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/movein-receipt.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/movein-stage.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
@@ -547,6 +553,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/lib/utils.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/visitor-preview.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/waiting-notes.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/lib/what-is.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/workspace-i18n.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/workspace-kind-route.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/lib/wt-url.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
@@ -666,6 +673,7 @@ It is made by `docs/cursor-work/server/lovable-converted.py` from the code itsel
 | `lovable-gold/awam/src/routes/devices.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/docs.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/enterprise.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
+| `lovable-gold/awam/src/routes/explore.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/f.$slug.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/get-started.tsx` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |
 | `lovable-gold/awam/src/routes/health.ts` | CONVERTED | the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel |

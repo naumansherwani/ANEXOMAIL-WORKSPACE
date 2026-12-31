@@ -12,6 +12,8 @@ type Check = Parameters<Kernel["answerVerify"]>[0];
 export type SignedLine = {
   /** the part of the answer that is shown and may be changed */
   text: string;
+  /** the whole answer as it was signed */
+  body: string;
   /** 0 = both signatures are right for these exact bytes */
   check(text: string): boolean;
 };
@@ -53,6 +55,7 @@ export async function askSignedLine(deps?: PublicDeps): Promise<SignedLine> {
   const [a, b] = readablePart(body);
   return {
     text: body.slice(a, b),
+    body,
     check: (text) => k.answerVerify({ ...seen, body: new TextEncoder().encode(body.slice(0, a) + text + body.slice(b)) }) === 0,
   };
 }

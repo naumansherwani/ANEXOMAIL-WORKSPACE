@@ -18,10 +18,13 @@ import {
 
 import { LaunchBanner } from "@/components/site/LaunchBanner";
 import { SiteNav } from "@/components/site/SiteNav";
+import { WhatIs } from "@/components/site/WhatIs";
+import type { WhatKey } from "@/lib/what-is";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Reveal, EASE } from "@/components/site/Reveal";
 import { Stage } from "@/components/site/Stage";
 import { SlaProof } from "@/components/site/SlaProof";
+import { LiveSpeed } from "@/components/site/LiveSpeed";
 import { BillingToggle } from "@/components/site/BillingToggle";
 import { PlanCheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { PriceCard } from "@/components/site/price/PriceCard";
@@ -33,18 +36,18 @@ import { SignedLineCheck } from "@/components/site/world/SignedLineCheck";
 import { MaxRhythmCheckout, MaxRhythmSelect, maxRhythmPrice, useMaxRhythmChoice } from "@/components/site/MaxRhythm";
 
 /* The three words under the first line (his 31 Dec 2026 03:25 word): green, blue and violet. */
-const pills = [
-  { label: "Post-Quantum Ready", colour: "#5BE0A0", icon: ShieldCheck },
-  { label: "Device-Verified", colour: "#7DB7FF", icon: Fingerprint },
-  { label: "Cryptographically Verified", colour: "#BDA4FF", icon: BadgeCheck },
+const pills: { k: WhatKey; label: string; colour: string; icon: typeof Inbox }[] = [
+  { k: "pqc", label: "Post-Quantum Ready", colour: "#5BE0A0", icon: ShieldCheck },
+  { k: "device", label: "Device-Verified", colour: "#7DB7FF", icon: Fingerprint },
+  { k: "verified", label: "Cryptographically Verified", colour: "#BDA4FF", icon: BadgeCheck },
 ];
 
 /* Section 8 — compliance strip. Verifiable facts instead of placeholder logos. */
-const compliance = [
-  { k: "Signed answers", v: "Workspace answers signed with Ed25519 and ML-DSA-65, checked in your browser before they are shown" },
-  { k: "DKIM · SPF · DMARC", v: "Generated per domain, checked continuously" },
-  { k: "Owned infrastructure", v: "No third-party mail relay in the path" },
-  { k: "One-click export", v: "Mail, contacts and calendar in open formats" },
+const compliance: { what: WhatKey; k: string; v: string }[] = [
+  { what: "verified", k: "Signed answers", v: "Workspace answers signed with Ed25519 and ML-DSA-65, checked in your browser before they are shown" },
+  { what: "dkim", k: "DKIM · SPF · DMARC", v: "Generated per domain, checked continuously" },
+  { what: "owned", k: "Owned infrastructure", v: "No third-party mail relay in the path" },
+  { what: "export", k: "One-click export", v: "Mail, contacts and calendar in open formats" },
 ];
 
 export const Route = createFileRoute("/")({
@@ -73,23 +76,27 @@ export const Route = createFileRoute("/")({
 });
 
 /* Section 2 — The Seal. Deliverability proof as stamps, not screenshots. */
-const stamps = [
+const stamps: { k: WhatKey; code: string; title: string; detail: string }[] = [
   {
+    k: "dkim",
     code: "DKIM",
     title: "Signed",
     detail: "Every outbound message carries a cryptographic signature bound to your domain.",
   },
   {
+    k: "spf",
     code: "SPF",
     title: "Authorised",
     detail: "Only our servers can speak for your domain. Everyone else is refused.",
   },
   {
+    k: "dmarc",
     code: "DMARC",
     title: "Enforced",
     detail: "Policy applied on every receipt, with reports flowing back to your admins.",
   },
   {
+    k: "tls",
     code: "TLS 1.3",
     title: "Sealed",
     detail: "TLS 1.3 with AES-256 only and a post-quantum key exchange (X25519MLKEM768) on the way to your browser.",
@@ -97,28 +104,33 @@ const stamps = [
 ];
 
 /* Section 3 — Your wing. */
-const wing = [
+const wing: { k: WhatKey; icon: typeof Inbox; title: string; body: string }[] = [
   {
+    k: "inbox",
     icon: Inbox,
     title: "Focused inbox",
     body: "A three-panel client with keyboard shortcuts, server-side filters and no clutter.",
   },
   {
+    k: "shared",
     icon: Users,
     title: "Shared addresses",
     body: "support@, sales@ and billing@ answered together, with assignment and internal notes.",
   },
   {
+    k: "contacts",
     icon: Contact,
     title: "Contacts",
     body: "One record per person, carrying the full conversation timeline with your company.",
   },
   {
+    k: "calendar",
     icon: CalendarDays,
     title: "Calendar",
     body: "Meetings that live beside the thread. Send an invite and the reply lands in your calendar, let people book a time themselves, and see the best hour across time zones.",
   },
   {
+    k: "tasks",
     icon: ListChecks,
     title: "Tasks & notes",
     body: "Turn a message into work your team can track, without leaving the workspace.",
@@ -126,23 +138,27 @@ const wing = [
 ];
 
 /* Section 4 — The keys. */
-const keys = [
+const keys: { k: WhatKey; icon: typeof Inbox; title: string; body: string }[] = [
   {
+    k: "keys",
     icon: KeyRound,
     title: "Every key is yours",
     body: "Mailboxes belong to the organisation, not the person holding the password.",
   },
   {
+    k: "roles",
     icon: ShieldCheck,
     title: "Roles and policy",
     body: "Departments, permissions and sending policy defined once, applied everywhere.",
   },
   {
+    k: "audit",
     icon: History,
     title: "Audit trail",
     body: "Access changes, exports and ended sessions — recorded on a tamper-evident chain you can check and export.",
   },
   {
+    k: "revoke",
     icon: Lock,
     title: "Revoke in one move",
     body: "Someone leaves? Sessions, devices and access end the moment you say so.",
@@ -208,8 +224,10 @@ function Index() {
               <ul className="aw-pills">
                 {pills.map((b) => (
                   <li key={b.label} style={{ ["--p" as string]: b.colour }}>
-                    <b.icon aria-hidden="true" strokeWidth={2.4} />
-                    {b.label}
+                    <WhatIs k={b.k}>
+                      <b.icon aria-hidden="true" strokeWidth={2.4} />
+                      {b.label}
+                    </WhatIs>
                   </li>
                 ))}
               </ul>
@@ -227,7 +245,7 @@ function Index() {
                   <ComingSoonButton label="Get your company moved in" className="py-3.5" />
                 </span>
                 <Link
-                  to="/app"
+                  to="/explore"
                   data-snow
                   className="inline-flex items-center gap-2.5 rounded-lg border border-steel/30 px-6 py-3.5 text-sm font-semibold text-foreground transition-colors duration-200 hover:border-steel/60"
                 >
@@ -254,6 +272,19 @@ function Index() {
         {/* ── 1.6 · SLA PROOF — measured, never invented ─────────────── */}
         <SlaProof />
 
+        {/* ── 1.7 · LIVE SPEED, moved here from About by his 31 Dec 2026 22:05 word ── */}
+        <Stage id="speed" volume="hush">
+          <Reveal className="max-w-2xl">
+            <Eyebrow>Live Web App Performance Monitor</Eyebrow>
+            <h2 className="mt-6 text-3xl md:text-[2.75rem]">Speed is measured here, not marketed.</h2>
+            <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
+              How fast do our server and our database work for you, right now? Your own browser asks them at this
+              moment, and again every minute. Nobody typed these numbers.
+            </p>
+          </Reveal>
+          <LiveSpeed />
+        </Stage>
+
         {/* ── 2 · THE SEAL — quiet, stamps not screenshots ──────────── */}
         <Stage id="seal" volume="hush">
           <Reveal className="max-w-2xl">
@@ -266,15 +297,15 @@ function Index() {
           <div className="mt-16 grid gap-px overflow-hidden rounded-xl border border-border sm:grid-cols-2 lg:grid-cols-4">
             {stamps.map((s, i) => (
               <Reveal key={s.code} delay={i * 0.08} className="h-full">
-                <div className="ax-plane h-full rounded-none border-0 p-7">
-                  <div className="flex size-14 items-center justify-center rounded-full border border-steel/35 text-[10px] font-bold tracking-[0.08em] text-platinum">
+                <WhatIs k={s.k} more className="ax-plane h-full rounded-none border-0 p-7">
+                  <span className="flex size-14 items-center justify-center rounded-full border border-steel/35 text-[10px] font-bold tracking-[0.08em] text-platinum">
                     {s.code}
-                  </div>
-                  <h3 className="mt-7 text-base">{s.title}</h3>
-                  <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
+                  </span>
+                  <span className="mt-7 block text-base font-semibold text-foreground">{s.title}</span>
+                  <span className="mt-2.5 block text-[13px] leading-relaxed text-muted-foreground">
                     {s.detail}
-                  </p>
-                </div>
+                  </span>
+                </WhatIs>
               </Reveal>
             ))}
           </div>
@@ -308,13 +339,13 @@ function Index() {
                   delay={i * 0.07}
                   className={i === 0 ? "h-full sm:col-span-2" : "h-full"}
                 >
-                  <article className="ax-plane h-full rounded-xl p-7">
+                  <WhatIs k={w.k} more className="ax-plane h-full rounded-xl p-7">
                     <w.icon className="size-5 text-steel" strokeWidth={1.6} />
-                    <h3 className="mt-7 text-base">{w.title}</h3>
-                    <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
+                    <span className="mt-7 block text-base font-semibold text-foreground">{w.title}</span>
+                    <span className="mt-2.5 block text-[13px] leading-relaxed text-muted-foreground">
                       {w.body}
-                    </p>
-                  </article>
+                    </span>
+                  </WhatIs>
                 </Reveal>
               ))}
             </div>
@@ -333,15 +364,13 @@ function Index() {
           <div className="mt-16 max-w-3xl divide-y divide-border">
             {keys.map((k, i) => (
               <Reveal key={k.title} delay={i * 0.07}>
-                <div className="flex gap-7 py-8">
-                  <k.icon className="mt-0.5 size-5 shrink-0 text-steel" strokeWidth={1.6} />
-                  <div>
-                    <h3 className="text-base">{k.title}</h3>
-                    <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-                      {k.body}
-                    </p>
-                  </div>
-                </div>
+                <WhatIs k={k.k} more className="grid grid-cols-[1.25rem_1fr] gap-x-7 py-8">
+                  <k.icon className="mt-0.5 size-5 text-steel" strokeWidth={1.6} />
+                  <span className="text-base font-semibold text-foreground">{k.title}</span>
+                  <span className="col-start-2 mt-2 block text-[13px] leading-relaxed text-muted-foreground">
+                    {k.body}
+                  </span>
+                </WhatIs>
               </Reveal>
             ))}
           </div>
@@ -455,12 +484,12 @@ function Index() {
                     See what each one includes
                   </Link>
                   <p className="text-center text-[13px] text-muted-foreground">
-                    Or write directly to{" "}
+                    A question about moving in? Write to{" "}
                     <a
-                      href="mailto:moveyourbusiness@anexomail.com"
+                      href="mailto:resolved@anexomail.com?subject=Moving%20our%20company%20to%20ANEXOMAIL"
                       className="font-semibold text-foreground underline-offset-2 hover:underline"
                     >
-                      moveyourbusiness@anexomail.com
+                      resolved@anexomail.com
                     </a>
                   </p>
                 </div>
@@ -498,10 +527,10 @@ function Index() {
           <div className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border sm:grid-cols-2 lg:grid-cols-4">
             {compliance.map((c, i) => (
               <Reveal key={c.k} delay={i * 0.07} className="h-full">
-                <div className="ax-plane h-full rounded-none border-0 p-6">
-                  <p className="text-[13px] font-bold text-foreground">{c.k}</p>
-                  <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">{c.v}</p>
-                </div>
+                <WhatIs k={c.what} more className="ax-plane h-full rounded-none border-0 p-6">
+                  <span className="block text-[13px] font-bold text-foreground">{c.k}</span>
+                  <span className="mt-2 block text-[12px] leading-relaxed text-muted-foreground">{c.v}</span>
+                </WhatIs>
               </Reveal>
             ))}
           </div>
@@ -518,7 +547,15 @@ function Index() {
               </h2>
             </Reveal>
             <Reveal delay={0.15}>
-              <ComingSoonButton label="Book Managed Migration to Anexomail" className="mt-14 px-7 py-3.5" />
+              <div className="mt-14 flex flex-wrap items-center justify-center gap-4">
+                <Link
+                  to="/plans"
+                  className="inline-flex items-center rounded-lg bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  Choose your package
+                </Link>
+                <ComingSoonButton label="Book Managed Migration to Anexomail" className="px-7 py-3.5" />
+              </div>
             </Reveal>
           </div>
         </section>

@@ -42,8 +42,8 @@ export function LeadForm({ kind, cta, quoteGbp, detail, seats, note }: Props) {
       <div className="ax-plane rounded-2xl p-6">
         <p className="ax-heading text-foreground">Got it — reference {submit.data.reference}</p>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          A human replies from moveyourbusiness@anexomail.com within 24–48 hours with the plan, the
-          fixed price and the cut-over window. No sales sequence, no bot.
+          A person replies from resolved@anexomail.com within 24–48 hours with a clear answer and the
+          next step in writing. No sales sequence, no bot.
         </p>
       </div>
     );
@@ -99,8 +99,9 @@ export function LeadForm({ kind, cta, quoteGbp, detail, seats, note }: Props) {
 
       {quoteGbp != null && (
         <p className="mt-4 text-xs text-muted-foreground">
-          Your quote of £{quoteGbp.toLocaleString("en-GB")} is attached to this request and held for
-          30 days.
+          {kind === "partner"
+            ? `Your calculation of £${quoteGbp.toLocaleString("en-GB")} a month goes with this request.`
+            : `Your quote of £${quoteGbp.toLocaleString("en-GB")} is attached to this request and held for 30 days.`}
         </p>
       )}
       {note && <p className="mt-2 text-xs text-muted-foreground">{note}</p>}

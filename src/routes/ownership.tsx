@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Download, KeyRound, ScrollText, Trash2 } from "lucide-react";
 
 import { SiteNav } from "@/components/site/SiteNav";
+import { PageAnswers } from "@/components/site/WhatIs";
 import { AlpineWorld } from "@/components/site/world/AlpineWorld";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
@@ -101,6 +102,7 @@ function OwnershipPage() {
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground">
             Control is only real when you can see it and use it without asking anyone.
           </p>
+          <PageAnswers page="ownership" />
         </section>
 
         <section className="ax-container grid gap-5 pb-16 sm:grid-cols-2">
@@ -115,7 +117,7 @@ function OwnershipPage() {
           ))}
         </section>
 
-        <section className="ax-container pb-16">
+        <section id="roles" className="ax-container scroll-mt-24 pb-16">
           <h2 className="text-2xl text-foreground md:text-3xl">Who can do what</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Three roles, and the limits written down. No fourth tier invented to sell you an
@@ -139,7 +141,7 @@ function OwnershipPage() {
         </section>
 
         <section className="aw-one ax-container grid gap-10 pb-24 lg:grid-cols-2">
-          <div>
+          <div id="audit" className="scroll-mt-24">
             <h2 className="text-2xl text-foreground md:text-3xl">What the audit log records</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               Append-only. Entries are chained, so a missing or altered line is detectable —
@@ -158,7 +160,7 @@ function OwnershipPage() {
             </ul>
           </div>
 
-          <div>
+          <div id="export" className="scroll-mt-24">
             <h2 className="text-2xl text-foreground md:text-3xl">What an export contains</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               One click, every plan, no support ticket and no exit fee.
@@ -178,6 +180,7 @@ function OwnershipPage() {
               Step-by-step instructions live in the{" "}
               <Link
                 to="/docs"
+                hash="ownership"
                 className="font-semibold text-foreground underline-offset-4 hover:underline"
               >
                 handbook

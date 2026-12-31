@@ -471,6 +471,7 @@ docs/claude/PRICE-PAGE-ADVICE-30DEC.md
 docs/claude/PRICING-AND-PLANS-PHASE-26OCT.md
 docs/claude/PRICING-POSITIONING-26OCT.md
 docs/claude/PRO-LIVE-GREEN-26OCT.md
+docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md
 docs/claude/Q-CONTACTS-KERNEL-PLAN-18NOV.md
 docs/claude/Q-FIX-ORDER-13NOV.md
 docs/claude/Q-MASTER-PLAN-15NOV.md

@@ -1,8 +1,8 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 667,
-  "NOT A DOOR": 462,
+  "CONVERTED": 675,
+  "NOT A DOOR": 466,
   "OWN SIDE": 77,
   "PART": 5,
   "RETIRED": 4
@@ -2609,6 +2609,11 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/components/site/BackLink.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/components/site/BillingToggle.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
@@ -2669,6 +2674,11 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/components/site/LiveSpeed.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/components/site/MaxRhythm.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
@@ -2720,6 +2730,11 @@
   },
   {
    "gold": "lovable-gold/awam/src/components/site/VisitorBadge.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/WhatIs.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
@@ -3994,6 +4009,16 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/lib/explore-story.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/explore-story.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/lib/find-time.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
@@ -4220,6 +4245,16 @@
   },
   {
    "gold": "lovable-gold/awam/src/lib/live-core.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/live-speed.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/live-speed.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
@@ -4540,6 +4575,16 @@
   },
   {
    "gold": "lovable-gold/awam/src/lib/migration.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/missing-file.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/missing-file.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
@@ -5264,6 +5309,16 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/lib/what-is.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/what-is.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/lib/wimse-copies.test.ts",
    "state": "NOT A DOOR",
    "why": "kept as the record"
@@ -5940,6 +5995,11 @@
   },
   {
    "gold": "lovable-gold/awam/src/routes/enterprise.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/routes/explore.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },

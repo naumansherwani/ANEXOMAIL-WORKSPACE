@@ -74,13 +74,6 @@ const pillars = [
   },
 ];
 
-const speed = [
-  { value: "One screen", label: "Reply without leaving the thread" },
-  { value: "Instant search", label: "Results as you type, not after you wait" },
-  { value: "Reads offline", label: "Your recent mail opens with no signal" },
-  { value: "Live status", label: "Uptime published, not promised" },
-];
-
 const whyUs = [
   {
     icon: Layers,
@@ -232,35 +225,6 @@ function AboutPage() {
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
               </article>
             ))}
-          </div>
-        </section>
-
-        <section className="ax-container pb-16">
-          <div className="ax-plane rounded-3xl p-8 md:p-10">
-            <p className="ax-eyebrow flex items-center gap-2">
-              <Gauge className="size-3.5" aria-hidden="true" /> Why it feels fast
-            </p>
-            <h2 className="mt-4 max-w-2xl text-2xl text-foreground md:text-3xl">
-              Speed is measured here, not marketed.
-            </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              We keep a budget for how long every screen is allowed to take, record what it actually
-              took, and treat anything over budget as a bug to fix. That record is public.
-            </p>
-            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {speed.map((s) => (
-                <div key={s.value} className="rounded-2xl bg-secondary/50 p-5">
-                  <p className="text-base font-bold text-foreground">{s.value}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{s.label}</p>
-                </div>
-              ))}
-            </div>
-            <Link
-              to="/status"
-              className="mt-7 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
-            >
-              See the live status page
-            </Link>
           </div>
         </section>
 

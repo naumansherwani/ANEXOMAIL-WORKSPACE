@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { BackLink } from "@/components/site/BackLink";
 import { SiteNav } from "@/components/site/SiteNav";
 
 export const Route = createFileRoute("/docs")({
@@ -76,7 +77,7 @@ const SECTIONS: { id: string; title: string; body: string; rows: [string, string
     rows: [
       [
         "Connect the source",
-        "Gmail, Google Workspace, Outlook, Microsoft 365, Zoho, Proton bridge or plain IMAP.",
+        "Gmail, Google Workspace, Outlook, Microsoft 365, Zoho or any mailbox with IMAP.",
       ],
       [
         "Dry run",
@@ -85,7 +86,7 @@ const SECTIONS: { id: string; title: string; body: string; rows: [string, string
       ["Cut over", "Change MX when you are ready — weekend or overnight windows available."],
       [
         "Managed option",
-        "Prefer us to do it? Fixed bands £568 (1–5), £1,670 (6–15), £2,210 (16–29), £3,350 (30+) — quoted on the migration page.",
+        "Prefer us to do it? Fixed bands £568 (1–5), £1,670 (6–15), £2,210 (16–29), £3,350 (30+) — Coming soon.",
       ],
     ],
   },
@@ -103,7 +104,7 @@ const SECTIONS: { id: string; title: string; body: string; rows: [string, string
         "Audit",
         "Every admin action is written to an append-only ledger you can verify and export.",
       ],
-      ["Status", "Component health lives on the public status page, from our own probes."],
+      ["Status", "Component health lives on the public status page, asked at this moment."],
     ],
   },
   {
@@ -122,7 +123,7 @@ const SECTIONS: { id: string; title: string; body: string; rows: [string, string
   {
     id: "trouble",
     title: "6 · If something goes wrong",
-    body: "No ticket numbers. You write to a human and get an answer, usually inside four minutes.",
+    body: "No ticket numbers. You write to a person and get an answer within the hours on your plan card: 72 on Basic, 48 on Pro, 24 on Business and 12 on Business Pro, Business Premium and Business Max.",
     rows: [
       [
         "Mail not arriving",
@@ -146,6 +147,7 @@ function DocsPage() {
     <div className="min-h-screen bg-background">
       <SiteNav />
       <main className="ax-container pt-20 pb-24 md:pt-24">
+        <BackLink />
         <p className="ax-eyebrow">Handbook</p>
         <h1 className="mt-4 max-w-3xl text-4xl text-foreground md:text-5xl">
           Everything you need to run your company's email.

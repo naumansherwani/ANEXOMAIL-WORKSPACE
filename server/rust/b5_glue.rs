@@ -335,60 +335,91 @@ async fn revenue_lead(input: &Value, headers: &HeaderMap) -> axum::response::Res
 }
 
 /// Public status page — it never answers with an error (it must not vanish during an outage).
+/// The mail server says hello (220) and the virus checker answers PING: the two real programs, asked over their own local doors.
+async fn hello(addr: String, say: &'static [u8], want: &'static str) -> bool {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let talk = async {
+        let mut s = tokio::net::TcpStream::connect(&addr).await.ok()?;
+        if !say.is_empty() {
+            s.write_all(say).await.ok()?;
+        }
+        let mut b = [0u8; 256];
+        let n = s.read(&mut b).await.ok()?;
+        let good = String::from_utf8_lossy(&b[..n]).starts_with(want);
+        if want == "220" {
+            let _ = s.write_all(b"QUIT\r\n").await;
+        }
+        Some(good)
+    };
+    matches!(tokio::time::timeout(Duration::from_secs(4), talk).await, Ok(Some(true)))
+}
+
+fn env_or(name: &str, other: &str) -> String {
+    let v = crate::env_var(name);
+    if v.is_empty() { other.to_string() } else { v }
+}
+
+/// What the public status page shows: four parts of the service asked now, never a remembered or an assumed answer. One round every half minute serves every visitor.
 async fn status_public() -> axum::response::Response {
-    let degraded = || {
-        crate::ok(json!({
-            "state": "degraded", "updated_at": c::iso_utc(now_ms()),
-            "components": [{ "name": "Status feed", "state": "degraded", "note": "Health data temporarily unavailable" }],
-            "last_incident": Value::Null,
-        }))
-        .into_response()
-    };
-    let runs = match rows("release_runs?select=id,finished_at,verdict&order=started_at.desc&limit=1").await {
-        Ok(r) => r,
-        Err(_) => return degraded(),
-    };
-    let latest = runs.first().cloned();
-    let suites: [(&str, &str, &str); 5] = [
-        ("routes", "Workspace", "Sign-in, mail, calendar and admin surfaces"),
-        ("database", "Storage", "Mail, contacts and settings storage"),
-        ("mail", "Mail delivery", "Inbound and outbound mail"),
-        ("ownership", "Domain authentication", "MX, SPF, DKIM and DMARC"),
-        ("speed", "Performance", "Response times against our published budgets"),
+    static LAST: std::sync::OnceLock<tokio::sync::Mutex<Option<(std::time::Instant, Value)>>> = std::sync::OnceLock::new();
+    // the readings of the last hour, one for each round at most; only the two shares leave the server, never how many there were
+    static HOUR: Mutex<std::collections::VecDeque<(std::time::Instant, u64)>> = Mutex::new(std::collections::VecDeque::new());
+    let mut last = LAST.get_or_init(|| tokio::sync::Mutex::new(None)).lock().await;
+    if let Some((at, v)) = last.as_ref() {
+        if at.elapsed() < Duration::from_secs(30) {
+            return crate::ok(v.clone()).into_response();
+        }
+    }
+    async fn timed(f: impl std::future::Future<Output = bool>) -> (bool, u64) {
+        let t = std::time::Instant::now();
+        let ok = f.await;
+        (ok, t.elapsed().as_millis() as u64)
+    }
+    let smtp = format!("{}:{}", env_or("MAIL_SMTP_HOST", "127.0.0.1"), env_or("MAIL_SMTP_PORT", "25"));
+    let (db, mail, virus) = tokio::join!(
+        timed(async { matches!(tokio::time::timeout(Duration::from_secs(5), rows("incidents?select=id&limit=1")).await, Ok(Ok(_))) }),
+        timed(hello(smtp, b"", "220")),
+        timed(hello(env_or("CLAMD_ADDR", "127.0.0.1:3310"), b"zPING\0", "PONG")),
+    );
+    let parts = [
+        ("Workspace", "Sign-in, mail, calendar and settings", (true, 0u64), 1u64),
+        ("Storage", "Where mail, contacts and settings are kept", db, 2000),
+        ("Mail delivery", "The server that takes and sends mail", mail, 2000),
+        ("Virus check", "Every attachment passes here first", virus, 2000),
     ];
-    let checks: Vec<Value> = match &latest {
-        Some(l) => match rows(&format!("release_checks?select=suite,status&run_id=eq.{}", c::pct(&jstr(l, "id")))).await {
-            Ok(r) => r,
-            Err(_) => return degraded(),
-        },
-        None => vec![],
-    };
     let mut states: Vec<&str> = vec![];
-    let components: Vec<Value> = suites
+    let components: Vec<Value> = parts
         .iter()
-        .map(|(key, name, note)| {
-            let mine: Vec<&Value> = checks.iter().filter(|x| jstr(x, "suite") == *key).collect();
-            let f = mine.iter().filter(|x| jstr(x, "status") == "fail").count();
-            let w = mine.iter().filter(|x| jstr(x, "status") == "warn").count();
-            let st = c::component_state(f, w);
+        .map(|(name, note, (ok, ms), slow)| {
+            let st = c::probe_state(*ok, *ms, *slow);
             states.push(st);
-            json!({ "name": name, "state": st, "note": note })
+            // the workspace is the program that answers this very question
+            let how = if *name == "Workspace" { "It answered this page".to_string() } else { c::probe_words(*ok, *ms) };
+            json!({ "name": name, "state": st, "note": format!("{note}. {how}."), "ms": if *ok { json!(ms) } else { Value::Null } })
         })
         .collect();
     let last_incident = match rows("incidents?select=title,started_at,resolved_at&order=started_at.desc&limit=1").await {
         Ok(r) => r.first().map(|i| json!({ "title": val_or_null(i, "title"), "started_at": val_or_null(i, "started_at"), "resolved_at": val_or_null(i, "resolved_at") })).unwrap_or(Value::Null),
         Err(_) => Value::Null,
     };
-    let updated = latest
-        .as_ref()
-        .and_then(|l| l.get("finished_at"))
-        .filter(|v| !v.is_null())
-        .cloned()
-        .unwrap_or_else(|| json!(c::iso_utc(now_ms())));
-    crate::ok(json!({
-        "state": c::worst_state(&states), "updated_at": updated, "components": components, "last_incident": last_incident,
-    }))
-    .into_response()
+    let (p50, p95) = {
+        let mut h = HOUR.lock().unwrap_or_else(|e| e.into_inner());
+        if db.0 {
+            h.push_back((std::time::Instant::now(), db.1));
+        }
+        while h.front().is_some_and(|(at, _)| at.elapsed() > Duration::from_secs(3600)) {
+            h.pop_front();
+        }
+        let r: Vec<u64> = h.iter().map(|x| x.1).collect();
+        (c::percentile(&r, 50), c::percentile(&r, 95))
+    };
+    let file = |p: &str| std::fs::read_to_string(p).unwrap_or_default();
+    let cores = std::thread::available_parallelism().map(|n| n.get() as f64).unwrap_or(0.0);
+    let cpu = c::load_now(&file("/proc/loadavg")).and_then(|l| c::free_share(l, cores));
+    let mem = c::memory_now(&file("/proc/meminfo")).and_then(|(used, all)| c::free_share(used, all));
+    let v = json!({ "state": c::worst_state(&states), "updated_at": c::iso_utc(now_ms()), "power": { "processor_free": cpu, "memory_free": mem }, "database": { "p50_ms": p50, "p95_ms": p95, "window_s": 3600, "asked_every_s": 30 }, "components": components, "last_incident": last_incident });
+    *last = Some((std::time::Instant::now(), v.clone()));
+    crate::ok(v).into_response()
 }
 
 // ------------------------------------------------------------------ login procs

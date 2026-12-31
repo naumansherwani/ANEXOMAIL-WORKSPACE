@@ -1,3 +1,4 @@
+import { isMissingFile } from "@/lib/missing-file";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -201,6 +202,9 @@ function RootComponent() {
   // Poori website ke liye: kisi bhi lazy page ki purani chunk 404 ho (naya deploy) => ek baar khud reload (30s guard).
   useEffect(() => {
     const onPreloadError = (e: Event) => {
+      // Only a page file that is gone is cured by loading the page again. The build tool also reports an engine that did not answer just now as a "preload error";
+      // that must never throw a visitor back to the top of the page (31 Dec 2026).
+      if (!isMissingFile((e as Event & { payload?: unknown }).payload)) return;
       try {
         const last = Number(sessionStorage.getItem("ax.chunk-reload") ?? "0");
         if (Date.now() - last < 30_000) return;

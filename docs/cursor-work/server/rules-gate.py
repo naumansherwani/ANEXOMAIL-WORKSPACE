@@ -1873,6 +1873,16 @@ for _p, _ws in (("src/components/site/sky/snow.ts", ("REST_MS = 15000", "wet: Fl
     for _w in _ws:
         if _w not in _x:
             fail("LANDING CLOCK AND TRAIN", f"{_p} lost: {_w}")
+# PUBLIC PAGES PURPOSE (his 31 Dec 2026 21:39 to 22:29 words: "GATES KO EK EK LINE DO"): his words, every line PP-1..10 and LM-1..11, and the code of each line
+_pp = open("docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md", encoding="utf-8").read() if os.path.exists("docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md") else ""
+if hashlib.sha256(_pp[_pp.find("## His words"):_pp.find("## End of his words")].encode()).hexdigest() != "0a9bd173c5a190ff6eeff2921044bd60a60bb3c52f5cb6fea5aa821badfb5439":
+    fail("PUBLIC PAGES PURPOSE", "his 21:39 to 22:29 words changed or are gone")
+_ppl = {m[0]: m for m in re.findall(r"^\| ((?:PP|LM)-\d+) \| (.*?) \| (\S+) \| `(.*)` \|$", _pp, re.M)}
+for _k in [f"PP-{_i}" for _i in range(1, 11)] + [f"LM-{_i}" for _i in range(1, 12)]:
+    if _k not in _ppl:
+        fail("PUBLIC PAGES PURPOSE", f"the line {_k} is gone from docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md")
+    elif not os.path.exists(_ppl[_k][2]) or _ppl[_k][3] not in open(_ppl[_k][2], encoding="utf-8").read():
+        fail("PUBLIC PAGES PURPOSE", f"{_k} is not in the code any more: {_ppl[_k][3]} in {_ppl[_k][2]}")
 # AWAM REMAINING 29DEC (his 29 Dec 2026 14:36 word): what is left after the commits stays written, line by line
 _rm29 = open("docs/claude/AWAM-REMAINING-29DEC.md", errors="ignore").read() if os.path.exists("docs/claude/AWAM-REMAINING-29DEC.md") else ""
 if "BAKI JO RETHA HAI WOH NOTE KERO" not in _rm29 or any(f"| REM-{_i} |" not in _rm29 for _i in range(1, 15)):

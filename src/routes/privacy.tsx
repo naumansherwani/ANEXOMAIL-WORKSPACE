@@ -1,5 +1,7 @@
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { BackLink } from "@/components/site/BackLink";
 import { SiteNav } from "@/components/site/SiteNav";
+import { PageAnswers } from "@/components/site/WhatIs";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacy")({
@@ -29,8 +31,10 @@ function PrivacyPage() {
     <div className="min-h-screen bg-background">
     <SiteNav />
     <main className="ax-container pt-24 pb-16">
+      <BackLink />
       <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Policy</p>
       <h1 className="ax-display mt-3 text-foreground">Privacy &amp; account integrity</h1>
+      <PageAnswers page="privacy" />
 
       <section className="mt-10 max-w-3xl space-y-4">
         <h2 className="ax-heading text-foreground">Account integrity &amp; privacy</h2>
@@ -40,7 +44,7 @@ function PrivacyPage() {
           protect every other customer, we compare each new sign-up against records of people who
           have been blocked.
         </p>
-        <h3 className="text-sm font-semibold text-foreground">What we check</h3>
+        <h3 id="what-we-check" className="scroll-mt-24 text-sm font-semibold text-foreground">What we check</h3>
         <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <li>
             <span className="text-foreground">Account details:</span> your sign-in address, your
@@ -68,7 +72,7 @@ function PrivacyPage() {
             recovery address.
           </li>
         </ul>
-        <h3 className="text-sm font-semibold text-foreground">How it is protected</h3>
+        <h3 id="how-it-is-protected" className="scroll-mt-24 text-sm font-semibold text-foreground">How it is protected</h3>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Your browser reduces each group of characteristics to a one-way digest before anything is
           sent; the raw values never leave your device. Our server then protects every value with a
@@ -86,7 +90,7 @@ function PrivacyPage() {
         </p>
       </section>
 
-      <section className="mt-12 max-w-3xl space-y-4">
+      <section id="what-happens" className="mt-12 max-w-3xl scroll-mt-24 space-y-4">
         <h2 className="ax-heading text-foreground">What happens when something matches</h2>
         <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <li>

@@ -2,6 +2,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Lock, ShieldCheck, Stamp, Waypoints } from "lucide-react";
 
 import { SiteNav } from "@/components/site/SiteNav";
+import { PageAnswers, WhatIs } from "@/components/site/WhatIs";
+import type { WhatKey } from "@/lib/what-is";
 import { AlpineWorld } from "@/components/site/world/AlpineWorld";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
@@ -27,26 +29,30 @@ export const Route = createFileRoute("/security")({
   component: SecurityPage,
 });
 
-const stamps = [
+const stamps: { k: WhatKey; icon: typeof Lock; title: string; body: string }[] = [
   {
+    k: "dkim",
     icon: Stamp,
     title: "DKIM",
     body: "Every message is signed with your domain's key, so a receiver can prove it really came from you.",
   },
   {
+    k: "spf",
     icon: Waypoints,
     title: "SPF",
     body: "Only our sending hosts are authorised for your domain. Nobody else can send in your name.",
   },
   {
+    k: "dmarc",
     icon: ShieldCheck,
     title: "DMARC",
     body: "Alignment enforced with reporting, so spoofing attempts are rejected and visible.",
   },
   {
+    k: "tls",
     icon: Lock,
     title: "TLS 1.3",
-    body: "Encrypted in transit on modern ciphers, with certificates renewed automatically.",
+    body: "Encrypted in transit on modern ciphers, with AES-256 only and a post-quantum key exchange.",
   },
 ];
 
@@ -92,7 +98,7 @@ const practices = [
   },
   {
     title: "Who can read it",
-    body: "Nobody. Support does not browse mailboxes, and there is no advertising or profiling system to feed. Any access to your workspace by us requires your written request and lands in your own audit log.",
+    body: "Nobody. Support does not browse mailboxes, and there is no advertising or profiling system to feed. When you ask for help, our team sees headers and account details of that one case, after you allow it, never what a message says. Every look lands in your own record.",
   },
   {
     title: "Sessions and devices",
@@ -127,21 +133,22 @@ function SecurityPage() {
             Delivery is not a setting you hope was configured once. Records are checked continuously
             and their state is visible inside your admin centre.
           </p>
+          <PageAnswers page="security" />
         </section>
 
-        <section className="ax-container grid gap-5 pb-16 sm:grid-cols-2">
+        <section id="proofs" className="ax-container grid scroll-mt-24 gap-5 pb-16 sm:grid-cols-2">
           {stamps.map((s) => (
-            <article key={s.title} className="ax-plane rounded-3xl p-7">
+            <WhatIs k={s.k} more key={s.title} className="ax-plane rounded-3xl p-7">
               <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-steel">
                 <s.icon className="size-5" />
               </span>
-              <h2 className="mt-5 text-lg font-bold text-foreground">{s.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-            </article>
+              <span className="mt-5 block text-lg font-bold text-foreground">{s.title}</span>
+              <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{s.body}</span>
+            </WhatIs>
           ))}
         </section>
 
-        <section className="ax-container pb-16">
+        <section id="records" className="ax-container scroll-mt-24 pb-16">
           <h2 className="text-2xl text-foreground md:text-3xl">
             What gets checked, and what it costs you when it breaks
           </h2>
@@ -190,14 +197,14 @@ function SecurityPage() {
           </p>
         </section>
 
-        <section className="ax-container pb-24">
+        <section id="how-we-handle-your-mail" className="ax-container scroll-mt-24 pb-24">
           <h2 className="text-2xl text-foreground md:text-3xl">How we handle your mail</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             The parts most providers leave to a policy page nobody reads.
           </p>
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {practices.map((p) => (
-              <article key={p.title} className="ax-plane rounded-3xl p-6">
+              <article key={p.title} id={p.title.toLowerCase().replaceAll(" ", "-")} className="ax-plane scroll-mt-24 rounded-3xl p-6">
                 <h3 className="text-base font-bold text-foreground">{p.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
               </article>

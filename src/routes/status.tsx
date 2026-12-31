@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { BackLink } from "@/components/site/BackLink";
 import { SiteNav } from "@/components/site/SiteNav";
+import { PageAnswers } from "@/components/site/WhatIs";
 import { useStatusPage } from "@/lib/release";
 
 export const Route = createFileRoute("/status")({
@@ -12,7 +14,7 @@ export const Route = createFileRoute("/status")({
       {
         name: "description",
         content:
-          "Live component health for ANEXOMAIL Workspace: mail delivery, workspace, sign-in and the domain checks — generated from our own probes, not marketing.",
+          "Live component health for ANEXOMAIL Workspace: workspace, storage, mail delivery and virus check, asked at this moment, not typed by hand.",
       },
       { property: "og:title", content: "Service status — ANEXOMAIL Workspace" },
       {
@@ -67,13 +69,15 @@ function StatusPage() {
     <div className="min-h-screen bg-background">
       <SiteNav />
       <main className="ax-container pt-20 pb-24 md:pt-24">
+        <BackLink />
         <p className="ax-eyebrow">Service status</p>
         <h1 aria-live="polite" className="mt-4 max-w-3xl text-3xl text-foreground sm:text-4xl md:text-5xl">{headline}</h1>
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          This page is generated from the same live probes our release gate runs — mail delivery,
-          workspace, sign-in and domain authentication. If something is broken, it says so here
-          first.
+          Is it us, or is it your side? We ask four parts of the service at this moment and show what
+          each one answered. Nothing here is typed by hand, and a part that does not answer is shown
+          as down.
         </p>
+        <PageAnswers page="status" />
 
         {unreachable && (
           <p className="mt-8 rounded-2xl border border-dashed border-border px-5 py-4 text-sm text-muted-foreground">
@@ -108,7 +112,7 @@ function StatusPage() {
             </div>
 
             <p className="mt-4 text-[12px] text-muted-foreground">
-              Last checked {new Date(q.data.updated_at).toLocaleString("en-GB")} · refreshes every
+              Last checked {new Date(q.data.updated_at).toLocaleString("en-GB")} · asked again every
               minute.
             </p>
 

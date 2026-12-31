@@ -1,21 +1,32 @@
 {
- "plan": "A light cap of snow on the A of the logo, and the faults of the snow on the name cured.",
+ "plan": "Every badge of the public pages gets a purpose, Explore workspace becomes a story, and a live monitor shows the real speed of server and database.",
  "checklist": [
-  "docs/claude/LANDING-CLOCK-TRAIN-LAW-31DEC.md"
+  "docs/claude/PUBLIC-PAGES-PURPOSE-LAW-31DEC.md"
  ],
  "web_search": {
-  "none_because": "no page was needed: his own words and the pages of the site itself were looked at"
+  "pages": [
+   "https://web.dev/articles/rail.md",
+   "https://web.dev/articles/fcp",
+   "https://dev.to/boop_one/why-we-made-our-monitoring-stats-public-3beo",
+   "https://dev.to/mirasloan/reading-a-vendors-security-page-what-actually-matters-vs-whats-marketing-filler-5ae5",
+   "https://www.nngroup.com/articles/duplicate-links/"
+  ]
  },
  "technology": [
   {
-   "name": "Cap on the A",
-   "file": "src/components/site/sky/snow.ts",
-   "code": "l.el.tagName === \"svg\""
+   "name": "Signed answer checked by the Rust WebAssembly kernel",
+   "file": "src/lib/live-speed.ts",
+   "code": "if (!line.check(line.text))"
   },
   {
-   "name": "Snow on letters",
-   "file": "src/components/site/sky/snow.ts",
-   "code": "export function inkTop("
+   "name": "SHA-256 and SHA-512 chain",
+   "file": "src/lib/live-speed.ts",
+   "code": "crypto.subtle.digest(\"SHA-512\", bytes)"
+  },
+  {
+   "name": "Rust and Tokio probes",
+   "file": "server/rust/b5_glue.rs",
+   "code": "async fn hello(addr: String"
   }
  ],
  "demo": {
@@ -23,21 +34,53 @@
  },
  "attacks": [
   {
-   "tried": "screens of 1, 1.25, 2 and 3 points",
-   "result": "the name and the small word stay readable"
+   "tried": "the mail server and the database switched off while the page is open",
+   "result": "no answer and outage at the next round, never an old number"
   },
   {
-   "tried": "a font that never arrives",
-   "result": "the snow is laid on the letters that are really drawn"
+   "tried": "many visitors asking at the same moment",
+   "result": "one round in half a minute answers all of them"
   },
   {
-   "tried": "the cursor over the logo",
-   "result": "the snow falls, the logo and its link stay as they are"
+   "tried": "one letter of a signed answer or of the tour record changed",
+   "result": "the browser refuses it and names the line"
+  },
+  {
+   "tried": "the engine away while a visitor scrolls",
+   "result": "the page stays where it is"
   }
  ],
  "files": {
-  "src/components/site/sky/SkyClock.tsx": "1f68f78386e5840630f09329d92d712f370929f2bb24d7cee1f8d55cb09697a5",
-  "src/components/site/sky/snow.ts": "cbf41808107854618a51f4764141376c26075763e264b4207ef58eb11087c9b3",
-  "src/lib/landing-world.test.ts": "edb7e5e23c8c84dc0fef7cccb487bfa641886aa17240a2e185cde90527a8599f"
+  "docs/cursor-work/server/rules-gate.py": "46b78cbac9fca0e2f04c0a25aa4371b241b6b3f4ff061cf97d27eadd5bf25c0c",
+  "server/rust/b5_core.rs": "e1861838f293c52942e3a52d00a029201956252276734b02517a683205ed9035",
+  "server/rust/b5_glue.rs": "2c674c09877c3b25aba368befa0c9db6d93f1aa32d4f6b6d4d83896740e0900e",
+  "src/components/site/BackLink.tsx": "baeb6ed52d8201fcf3b8dcf3c28914638600813e498091ceec70971ed258da3b",
+  "src/components/site/LeadForm.tsx": "3c620c5af297c611dfb0239549c389a74438f08c1ce01f25563c6bfd2d79d27b",
+  "src/components/site/LiveSpeed.tsx": "0ad43c8196c7901c1ce830805a74ac66f8535cd0e9422fed7ab8233ca8bcbf36",
+  "src/components/site/WhatIs.tsx": "fa98017d8372e1a3f0d87c7a65b3e6fddf332005f8b6743d094a4d2529082a9b",
+  "src/components/site/sky/sky-clock.css": "f121d0b47d51c7b94fa33215c1ffe6de512ab76c4bd042d48dab1518b5a75fc0",
+  "src/components/site/world/scenes.ts": "176fdd07690a48078917a913a4dddb1b1172f427139f51b904ca53698d2b4568",
+  "src/components/site/world/world.css": "ddfac24bb097347f384dbea555df1f8bb173ac559a4ef15617c2ab4ab6c99762",
+  "src/lib/explore-story.test.ts": "7d18b1d8d72a8b69d5c5ec84b7b7d846be9ed2d77d420f84b6643f949e9931a9",
+  "src/lib/explore-story.ts": "bcd3a6d981024e998c4f27d5bea8c6b3f49077c8a71300d220d209e050b9d684",
+  "src/lib/live-speed.test.ts": "0339f0fc1a450f327658386d6818fa6ce3b439ab8053fd01938d6bd847b37c0e",
+  "src/lib/live-speed.ts": "d2baa56194d43a6dc74b11aa7636542af8c1afe491f68feb8b3a1dacb3ec4309",
+  "src/lib/missing-file.test.ts": "acfbfc5b7730802d5f324e3684e4120f72d503659e3208202aa78ed79a5ec274",
+  "src/lib/missing-file.ts": "e342568e52ceb734b97aa0ac306bcb4d90848a328f706060b92ec78083eda296",
+  "src/lib/signed-line.ts": "1a05345faa96512da6cf27c43b480e00d57bea024cfa9e046d3dae30992c961f",
+  "src/lib/what-is.test.ts": "0524f1a19b4baea7398d7fee465149ea44bf33e1681394db12d7a4908a292a25",
+  "src/lib/what-is.ts": "dd9b2895b26d154a2371744435b2b2ad4e93312c19a282a57089164b5a3826ae",
+  "src/routes/__root.tsx": "741d46ac8452aae01cafcde52feb12618e097c917ed14e1f6333c4c2f2cfeda2",
+  "src/routes/about.tsx": "99a71489ffc2b9b0abc7e65e8af2ac877f3a5431dbeb8d19f93a4a0677184460",
+  "src/routes/docs.tsx": "5e10cb1d515e73bd5e3d4367a8972f394b475d4869f186959d9a8d3676695ff2",
+  "src/routes/enterprise.tsx": "52d4b1ce145c20ca21b8d22b7eb91a303d5d15d443565450263be5f8900b1906",
+  "src/routes/explore.tsx": "00eac2edc3d9c828702babb784465d7a818ef288257ec6e9942334ea610d7724",
+  "src/routes/index.tsx": "835214959cf7f1f3b762695b821fc88e97274069d72b40934c0ebf87db33b5f1",
+  "src/routes/ownership.tsx": "35a1d65987626a30316e4555dcf369a5c7a78ac8ee19ccc7e49433d7efd78075",
+  "src/routes/partners.tsx": "53a2838985001cf1aeb31cae516c41a9132353cc09b2e055e8d0aa27e39ad4e7",
+  "src/routes/privacy.tsx": "78f77e70f5c766d8ef8820e667521908a58c6a45ff33bb936db9f46404e95703",
+  "src/routes/security.tsx": "f0396da35385fdd20d5af6e3eb00062c937f1f3e9dac4cce8f917cdeec54ecc7",
+  "src/routes/status.tsx": "1c07b07aee2787374cb3bdb9afde99f495d1e2d310b77b28fd9e4a9ae56f302a",
+  "src/styles.css": "5c6b83378eb8d1f0fbc7a0aac80f219d0c5c445d908a0bfc8eb14b7b097481c8"
  }
 }
