@@ -1,12 +1,16 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
+import { POLICIES, type PolicyId } from "./policy-text";
 import { PAGE_ANSWERS, WHAT_IS } from "./what-is";
 
 const read = (f: string) => readFileSync(new URL(`../routes/${f}.tsx`, import.meta.url), "utf8");
 const file: Record<string, string> = { "/": "index", "/security": "security", "/ownership": "ownership", "/docs": "docs", "/plans": "plans" };
 const lands = (to: string, hash: string) => {
   const s = read(file[to] ?? to.slice(1));
+  // the privacy and terms pages draw their sections from the one text that the database holds too
+  const doc = /POLICIES\.(terms|privacy)/.exec(s)?.[1] as PolicyId | undefined;
+  if (doc && POLICIES[doc].sections.some((q) => q.id === hash)) return true;
   return s.includes(`id="${hash}"`) || s.includes(`id: "${hash}"`) || s.toLowerCase().includes(`title: "${hash.replaceAll("-", " ")}"`);
 };
 

@@ -338,6 +338,11 @@ pub(crate) async fn finish_road(j: &Value, email_hint: &str, h: &HeaderMap, road
         auth_logout(&token).await;
         return fail(StatusCode::FORBIDDEN, "country_not_available", words);
     }
+    // one person, one account (1 Jan 2027): an account that was made past our sign-up has no proven recovery address and no agreement, so it does not come in
+    if let Some(words) = crate::signx_glue::other_road(&uid).await {
+        auth_logout(&token).await;
+        return fail(StatusCode::FORBIDDEN, "no_account_here", words);
+    }
     touch(&uid, &token, h).await;
     let mut recovery: Option<Value> = None;
     if let Road::Check(r) = road {

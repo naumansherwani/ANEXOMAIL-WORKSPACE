@@ -125,6 +125,7 @@ docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md
 docs/claude/AW-FIRST-RUN-HIS-WORDS-29DEC-1222.md
 docs/claude/AW-HARD-TEST-HIS-WORDS-29DEC-1339.md
 docs/claude/AW-HTTPSIG-FEATURE-CHECKLIST-22DEC.md
+docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md
 docs/claude/AW-PROMISE-PHASE-30DEC.md
 docs/claude/AW-WIMSE-FEATURE-CHECKLIST-22DEC.md
@@ -551,6 +552,7 @@ docs/claude/TECHNOLOGY-PROOF-LEDGER-01NOV.md
 docs/claude/TLS-AES256-PLAN-01NOV.md
 docs/claude/TODAY-05DEC-2026.md
 docs/claude/TODAY-PLAN-19NOV.md
+docs/claude/TOP-SECURITY-CLOSED-COUNTRIES-LAW-01JAN.md
 docs/claude/UNIVERSAL-LAW-TOP-02DEC.md
 docs/claude/V14-BL-HUB-ATTVAULT-ENGINE-FEATURE-CHECKLIST-26DEC.md
 docs/claude/VAULT-CARBON-COPY-MAP.md
@@ -1464,6 +1466,7 @@ docs/claude/state/LV13-BENCH-IDS.json
 docs/claude/state/LV13-DEMO-V2-LINES.json
 docs/claude/state/LV13-FOOTER-CODE.json
 docs/claude/state/MAX-DEMO-V4-CARD-GAP.json
+docs/claude/state/ONE-ATTACK-RECEIPT.txt
 docs/claude/state/PACKAGE-DEMO-MANIFEST.json
 docs/claude/state/PACKAGE-WORD-MAP.json
 docs/claude/state/PACKAGE-WORD-MATCH.json

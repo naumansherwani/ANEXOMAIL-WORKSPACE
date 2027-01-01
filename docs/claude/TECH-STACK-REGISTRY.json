@@ -519,6 +519,8 @@
   "295": "E295_signup_flow.sql (AWAM, every package, AW-SIGNUP-FLOW 3c.3c). No new technology on the site: forced row level security, a chained record in SHA-256 AND SHA-512 and the E225 ledger, all named by the footer lines Data and Cryptographic proofs.",
   "SEVENTIETH": "The CRM screen reading of 31 Dec 2026 (AWAM). No new name on the site: rules for days in a stage, client health and rates, all inside the database that the footer names.",
   "296": "E296_closed_countries_wall.sql (AWAM, every package, AW-CLOSED-COUNTRIES 3c.3d-1). No new technology on the site: walls, chained records in SHA-256 AND SHA-512, all named by the footer.",
-  "SEVENTY-FIRST": "The closed countries reading of 1 Jan 2027 (AWAM). No new name on the site: Ed25519 AND ML-DSA-65 are already named by the footer; the kernel wall is told to nobody outside, it would only help an attacker."
+  "SEVENTY-FIRST": "The closed countries reading of 1 Jan 2027 (AWAM). No new name on the site: Ed25519 AND ML-DSA-65 are already named by the footer; the kernel wall is told to nobody outside, it would only help an attacker.",
+  "SEVENTY-SECOND": "The one account reading of 1 Jan 2027 (AWAM, SQL E297). No new name on the site: SHA-256 and SHA-512 chains and dual signatures are already named by the footer.",
+  "297": "E297_one_account.sql (AWAM, every package, AW-ONE-ACCOUNT 3c.3d-2). No new technology on the site: walls, keyed hashes, chained records in SHA-256 AND SHA-512, all named by the footer."
  }
 }

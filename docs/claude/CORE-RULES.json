@@ -220,6 +220,21 @@
     "SEND AT ONCE",
     "WORK RECEIPT"
    ]
+  },
+  {
+   "id": "C29",
+   "rule": "TOP SECURITY: the wall of the closed countries stands in four layers (database, every door, page, kernel of the server); none is taken out, made smaller or switched off without his clear word",
+   "gates": [
+    "TOP SECURITY",
+    "CLOSED COUNTRIES"
+   ]
+  },
+  {
+   "id": "C30",
+   "rule": "One person, one account; nobody signs up or pays without his own yes to the terms, and that stamp is never changed",
+   "gates": [
+    "ONE ACCOUNT"
+   ]
   }
  ],
  "his_words_31dec_0657": "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD KERO GATES KO HARD KERO"

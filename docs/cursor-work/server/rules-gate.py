@@ -598,7 +598,7 @@ if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors
    or "IMPLEMENTATION ORDER AS A TABLE" not in open(_rlaw, errors="ignore").read() \
    or "IMPLEMENTATION ORDER AS A TABLE" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read() \
    or "FIXED CLOSING BLOCK (his 27 Dec 2026 21:29" not in open("docs/cursor-work/server/autoref.sh", errors="ignore").read() \
-        or "PULL COMMAND ONCE" not in open("CLAUDE.md", errors="ignore").read()[:20000]:  # his 25 Dec 2026 09:28 word: a listed command is never repeated at the end
+        or "PULL COMMAND ONCE" not in open("CLAUDE.md", errors="ignore").read()[:34000]:  # his 25 Dec 2026 09:28 word: a listed command is never repeated at the end
     fail("REPLY DETAIL SUMMARY", f"{_rlaw} is missing or changed: his 23 Dec 20:51 law (detail summary and P series in every reply) can never be removed")
 else:
     _cm = open("CLAUDE.md", errors="ignore").read() if os.path.exists("CLAUDE.md") else ""
@@ -1779,6 +1779,44 @@ try:
                 fail("CLOSED COUNTRIES", f"{_cx.split('  ', 1)[1]} changed after its attack: run docs/cursor-work/server/closed-attack again")
 except Exception as _e:
     fail("CLOSED COUNTRIES", f"the check could not run: {_e}")
+# TOP SECURITY (his 1 Jan 2027 04:59 word: "TOP LEVEL SECUITY KE TAUR PE HIGHLIGHTED MENTIONED KERO AUR GATES KO BOLO FULL STRTICT HO JAYE"): on EVERY commit, also one that touches nothing of it
+try:
+    _tl = open("docs/claude/TOP-SECURITY-CLOSED-COUNTRIES-LAW-01JAN.md").read()
+    if "FULL STRTICT HO JAYE" not in _tl or "TOP-SECURITY-CLOSED-COUNTRIES-LAW-01JAN.md" not in open("CLAUDE.md", errors="ignore").read()[:34000]:
+        fail("TOP SECURITY", "the law of the wall, his words, or its line at the top of CLAUDE.md is gone")
+    for _tf, _tn in (("docs/cursor-work/sql/E296_closed_countries_wall.sql", ("closed_countries296", "aa_closed296", "closed_account296", "closed_note296", "closed_seal296")),
+                     ("server/rust/startx_glue.rs", ("sc::closed_visitor(", '"closed": { "countries"')), ("server/rust/billpub_glue.rs", ('closed_note("checkout"',)),
+                     ("server/rust/acctx_glue.rs", ('closed_note("signup"',)), ("server/rust/loginx_glue.rs", ('closed_account(&uid, "signin")', 'closed_account(uid, "refresh")')),
+                     ("server/rust/passkey_glue.rs", ('closed_account(&m.user_id, "signin")',)), ("server/rust/wallx_glue.rs", ("pub(crate) fn sign_round(",)),
+                     ("docs/cursor-work/server/country_wall.py", ("def build(", "def check(", "def tick(")), ("docs/cursor-work/server/country-wall.sh", ("MODE",))):
+        _tt = open(_tf, errors="ignore").read()
+        for _t1 in _tn:
+            if _t1 not in _tt:
+                fail("TOP SECURITY", f"{_tf} lost '{_t1}': a layer of the wall may not go without his clear word")
+    _tg = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    for _ti in range(1, 21):
+        if _tg.get(f"BL-AWAM-CC-{_ti}", {}).get("status") != "ok":
+            fail("TOP SECURITY", f"BL-AWAM-CC-{_ti} left the gate list or is no longer ok")
+except Exception as _e:
+    fail("TOP SECURITY", f"the check could not run: {_e}")
+# ONE ACCOUNT (his 1 Jan 2027 03:15, 03:25 and 04:17 words): every line of the list stays in code, the page shows the text the database holds, and the attack receipt is fresh
+try:
+    _og = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    for _oi in range(1, 26):
+        _oc = _og.get(f"BL-AWAM-OA-{_oi}", {})
+        if _oc.get("status") != "ok" or _oc["must"] not in open(_oc["file"], errors="ignore").read():
+            fail("ONE ACCOUNT", f"BL-AWAM-OA-{_oi} is gone from the list or from the code")
+    _or = open("docs/claude/state/ONE-ATTACK-RECEIPT.txt").read().split("\n")
+    if not _or[1].endswith(" 0 fail") or int(re.search(r"(\d+) run", _or[1]).group(1)) < 81:
+        fail("ONE ACCOUNT", "an attack passed, or fewer than 81 were run")
+    for _ox in _or[2:]:
+        if "  " in _ox and _h33.sha256(open(_ox.split("  ", 1)[1], "rb").read()).hexdigest() != _ox.split("  ", 1)[0]:
+            fail("ONE ACCOUNT", f"{_ox.split('  ', 1)[1]} changed after its attack: run docs/cursor-work/server/one-attack again")
+    for _of in ("src/components/site/AgreeBox.tsx", "src/routes/auth.tsx", "src/routes/create-workspace.tsx"):
+        if re.search(r"defaultChecked|setAgreed\(true\)|useState\(true\); *// *agree", open(_of).read()):
+            fail("ONE ACCOUNT", f"{_of}: the box may never be ticked for him")
+except Exception as _e:
+    fail("ONE ACCOUNT", f"the check could not run: {_e}")
 # ENGINE TRY (1 Jan 2027 04:15: the engine of c41e7445a did not build on his server): no engine file is committed before the real installer has joined and built it, twice
 try:
     _et = open("docs/claude/state/ENGINE-TRY-RECEIPT.txt").read()
@@ -2077,7 +2115,7 @@ if "overflow: hidden auto" not in open("src/components/site/sky/sky-clock.css", 
     fail("LANDING CLOCK AND TRAIN", "LC-31: the settings of the clock can be cut at the side again")
 if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-29: the new year no longer walks round the earth")
-_forever = ["ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

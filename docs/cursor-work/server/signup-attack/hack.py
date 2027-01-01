@@ -30,7 +30,8 @@ def rpc(p, inp, tok=None, net=None):
 def t(ok, what, got=""):
     global bad, n; n += 1; bad += not ok; print(("ok   | " if ok else "FAIL | ") + what + ("" if ok else "  got: " + str(got)[:400]))
 key = lambda: secrets.token_hex(32)
-ME = {"plan": "business", "cycle": "monthly", "person": "Sara Khan", "company": "Test Roofing Ltd", "email": "sara@roof.test.example", "country": "PK", "zone": "Asia/Karachi"}
+DOCS = {k: {"version": v["version"], "sha256": v["sha256"]} for k, v in json.loads(sql("select public.agree_now297()")).items()}
+ME = {"agree": DOCS, "plan": "business", "cycle": "monthly", "person": "Sara Khan", "company": "Test Roofing Ltd", "email": "sara@roof.test.example", "country": "PK", "zone": "Asia/Karachi"}
 def pay(intent, name, pence=None):
     x = sql(f"select public.billing_paid_confirm250('evt_{name}', i.id, null, 'ord_{name}', null, i.product_id, null, {pence if pence else '(i.amount_expected * 100)::bigint'}, 'GBP', now(), 'paid', 'live', 'arrived_via_event', 'attack') from public.billing_intents i where i.id = '{intent}'")
     try: return json.loads(x.splitlines()[-1])

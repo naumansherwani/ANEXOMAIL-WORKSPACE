@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# AW-ONE-ACCOUNT ATTACK RUN, SANDBOX ONLY, never his server: the real engine program, the real SQL E297. Usage: run.sh <engine program> <scratch database with E296>.
+set -u
+ENG="$1"; BASE="$2"; HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../../../.." && pwd)"; D=/var/tmp/oneatk; DB=oneatk_$$; cd "$ROOT"
+FILES="server/rust/acctx_glue.rs server/rust/loginx_glue.rs server/rust/signx_glue.rs server/rust/startx_core.rs server/rust/startx_glue.rs docs/cursor-work/sql/E297_one_account.sql src/lib/policies/policy-text.json docs/cursor-work/server/closed-attack/front.py docs/cursor-work/server/one-attack/hack.py"
+for p in 3200 54387 54388 54325 54340; do (exec 3<>/dev/tcp/127.0.0.1/$p) 2>/dev/null && { echo "FAIL | port $p is in use"; exit 2; }; done
+for f in $FILES; do case "$f" in *.rs) [ "$f" -nt "$ENG" ] && { echo "FAIL | the engine program is older than $f"; exit 2; };; esac; done
+rm -rf $D; mkdir -p $D/keys $D/wimse; chmod 755 $D; cp docs/cursor-work/sql/E297_one_account.sql $D/e297.sql; chmod a+r $D/*.sql
+P="runuser -u postgres --"; $P createdb -T "$BASE" $DB || exit 2
+export STANDIN_DOORS='^(signup_[a-z_]+295|closed_[a-z_]+296|(one|agree)_[a-z_]+297|identity_signup_(decide|check)|identity_register_signals|signup_device_gate|device_vault_register|billing_guest_intent_(open|claim)|resolve_plan)$'
+export FRONT_PEOPLE='[["5e000000-0000-4000-8000-000000000001","old@anexomail.com"],["5e000000-0000-4000-8000-000000000002","boss@anexomail.com"]]'
+python3 "$HERE/../deal-attack/standin.py" $DB 54388 54325 $D/standin.log $D/box.jsonl >$D/standin.err 2>&1 & S=$!
+python3 "$HERE/../closed-attack/front.py" $DB 54387 http://127.0.0.1:54388 $D >$D/front.err 2>&1 & F=$!; E=
+trap 'kill $S $F $E 2>/dev/null; [ -n "${KEEP:-}" ] || $P dropdb --if-exists --force $DB 2>/dev/null' EXIT
+Q="$P psql -X -q -v ON_ERROR_STOP=1 -d $DB"
+for i in "1 old" "2 boss"; do set -- $i
+  $Q -c "insert into auth.users (id, email, created_at) values ('5e000000-0000-4000-8000-00000000000$1', '$2@anexomail.com', now() - interval '90 days')" -c "insert into public.account_profiles (user_id, email, legal_name, display_name, country_iso2) values ('5e000000-0000-4000-8000-00000000000$1', '$2@anexomail.com', '$2', '$2', 'PK') on conflict (user_id) do nothing" -c "insert into public.account_recovery (user_id, kind, email, hint) values ('5e000000-0000-4000-8000-00000000000$1', 'other_email', '$2.home@inbox.test.example', 'x')" >>$D/install.log 2>&1 || { tail -3 $D/install.log; exit 1; }; done
+$Q -f $D/e297.sql >$D/install.log 2>&1 || { tail -3 $D/install.log; exit 1; }
+$Q -c "grant select, insert, update on public.account_profiles, public.account_phones, public.account_recovery to service_role" >>$D/install.log 2>&1 || exit 1 # the scratch copy carries no table rights for the engine role; his live database does
+head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > $D/pcp.key # a made-up key of this run only
+( cd $D && SUPABASE4_URL=http://127.0.0.1:54387 SUPABASE4_SERVICE_ROLE_KEY=test ANEXO_ANSWER_KEY_DIR=$D/keys FOUNDER_EMAILS=f@founder.test WIMSE_DIR=$D/wimse MAIL_SMTP_PORT=54325 PCP_KEY_FILE=$D/pcp.key POLAR_ENGINE_URL=http://127.0.0.1:54340 WIMSE_AUDIT=off TECHWATCH=off MAIL_RETENTION_TIMER=off ATTACH_VAULT_ENGINE=off TRUST_WRITER=off SSHWATCH=off exec "$ENG" >$D/engine.log 2>&1 ) & E=$!
+for i in $(seq 40); do (exec 3<>/dev/tcp/127.0.0.1/3200) 2>/dev/null && break; sleep 1; done
+[ -n "${SCREEN:-}" ] && { bash "$SCREEN" $DB $D; exit $?; } # look at the pages with the same engine, no receipt
+python3 "$HERE/hack.py" $DB $D | tee $D/run.log; RC=${PIPESTATUS[0]}
+[ "$RC" = 0 ] && { echo "run_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)"; grep '^ATTACKS' $D/run.log; sha256sum $FILES; } > docs/claude/state/ONE-ATTACK-RECEIPT.txt
+exit "$RC"

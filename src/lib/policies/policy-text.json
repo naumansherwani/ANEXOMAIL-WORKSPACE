@@ -1,0 +1,343 @@
+{
+ "terms": {
+  "title": "Terms of use",
+  "version": "2027-01-01",
+  "intro": "These are the rules between you and ANEXOMAIL. They are written in plain words so that you can read them before you agree.",
+  "sections": [
+   {
+    "id": "agreement",
+    "h": "1. What you agree to",
+    "blocks": [
+     {
+      "lead": "These terms.",
+      "text": "You agree to them when you tick the box and open a workspace or an account."
+     },
+     {
+      "lead": "Privacy & account integrity.",
+      "text": "It says what we check when an account is opened, how long we keep it and how you can appeal."
+     },
+     {
+      "lead": "Billing & Seats Policy.",
+      "text": "It says what each plan costs, when it renews, how people are counted and why payments are not refunded."
+     },
+     {
+      "lead": "A record of your agreement.",
+      "text": "We keep the date, the time and the exact version you saw. The record cannot be changed later, by you or by us."
+     }
+    ]
+   },
+   {
+    "id": "who",
+    "h": "2. Who can open an account",
+    "blocks": [
+     {
+      "lead": "You can make a contract.",
+      "text": "You are old enough to do so where you live, and if you open a workspace for a company you are allowed to act for it."
+     },
+     {
+      "lead": "Your country is on the list.",
+      "text": "ANEXOMAIL is not offered in every country. The country list at sign-up shows where it is available. Give your real country."
+     },
+     {
+      "lead": "Your details are true.",
+      "text": "Use your own name and a recovery address that you can open."
+     }
+    ]
+   },
+   {
+    "id": "one-account",
+    "h": "3. One person, one account",
+    "blocks": [
+     {
+      "lead": "One account each.",
+      "text": "A recovery address or a device key that already belongs to an account cannot open a second one."
+     },
+     {
+      "lead": "Teams are different.",
+      "text": "People you invite into your company each get their own account, inside the number of people your plan includes."
+     },
+     {
+      "lead": "No way around it.",
+      "text": "Do not open accounts in other people's names, sell accounts, or hide who you are to get past a block."
+     }
+    ]
+   },
+   {
+    "id": "security",
+    "h": "4. Keeping your account safe",
+    "blocks": [
+     {
+      "lead": "Your passkey and password are yours.",
+      "text": "Do not share them. ANEXOMAIL never asks for your password by email or by phone."
+     },
+     {
+      "lead": "Tell us quickly.",
+      "text": "If you think someone else is in your account, sign out your other devices and write to resolved@anexomail.com."
+     }
+    ]
+   },
+   {
+    "id": "use",
+    "h": "5. What is not allowed",
+    "blocks": [
+     {
+      "lead": "Spam and fraud.",
+      "text": "No unwanted bulk mail, no phishing, no pretending to be another person or company."
+     },
+     {
+      "lead": "Harmful files.",
+      "text": "No viruses and nothing made to damage or enter other people's systems."
+     },
+     {
+      "lead": "Attacks on the service.",
+      "text": "No attempt to break in, overload it, or read data that is not yours. If you find a weakness, write to security@anexomail.com."
+     },
+     {
+      "lead": "Anything against the law.",
+      "text": "This includes the law of your own country."
+     }
+    ]
+   },
+   {
+    "id": "data",
+    "h": "6. Your mail and your files",
+    "blocks": [
+     {
+      "lead": "They belong to you.",
+      "text": "You keep every right to what you write, receive and upload. We handle it only to run the service for you."
+     },
+     {
+      "lead": "No advertising.",
+      "text": "We do not use your mail or files for advertising."
+     },
+     {
+      "lead": "You are responsible for them.",
+      "text": "You need the right to send and store what you put into your workspace."
+     }
+    ]
+   },
+   {
+    "id": "plans",
+    "h": "7. Plans and payment",
+    "blocks": [
+     {
+      "lead": "Price.",
+      "text": "You see the price and the period before you pay. Taxes are added at checkout."
+     },
+     {
+      "lead": "Payment partner.",
+      "text": "Polar takes the payment and is the merchant of record, so its name may appear on your statement."
+     },
+     {
+      "lead": "The details.",
+      "text": "Renewal, late payment, cancelling and refunds are explained in the Billing & Seats Policy."
+     }
+    ]
+   },
+   {
+    "id": "service",
+    "h": "8. The service",
+    "blocks": [
+     {
+      "lead": "It changes.",
+      "text": "We improve ANEXOMAIL all the time. Features marked Coming soon are not part of what you buy today."
+     },
+     {
+      "lead": "It can pause.",
+      "text": "Maintenance and faults can interrupt it. The status page shows how it is running."
+     }
+    ]
+   },
+   {
+    "id": "ending",
+    "h": "9. Ending it",
+    "blocks": [
+     {
+      "lead": "By you.",
+      "text": "You can cancel your plan or delete your account from your account pages."
+     },
+     {
+      "lead": "By us.",
+      "text": "We can block an account that breaks these terms. The steps, the 72-hour export and your right to appeal are on the Privacy & account integrity page."
+     }
+    ]
+   },
+   {
+    "id": "changes",
+    "h": "10. Changes to these terms",
+    "blocks": [
+     {
+      "lead": "Every version has a date.",
+      "text": "It stands at the top of this page. The version you agreed to stays on record as the one you saw."
+     },
+     {
+      "lead": "Questions.",
+      "text": "Write to resolved@anexomail.com."
+     }
+    ]
+   }
+  ]
+ },
+ "privacy": {
+  "title": "Privacy & account integrity",
+  "version": "2027-01-01",
+  "intro": "One person, one account. ANEXOMAIL is a business mail and calendar service, and it only works if a person who has been removed for abuse cannot simply return under a new name.",
+  "sections": [
+   {
+    "id": "what-we-check",
+    "h": "What we check",
+    "intro": "We compare each new sign-up with the accounts that already exist and with the records of people who have been blocked.",
+    "blocks": [
+     {
+      "lead": "Account details:",
+      "text": "your sign-in address, your recovery address and, if you subscribe, your payment method reference."
+     },
+     {
+      "lead": "Your recovery address is really yours:",
+      "text": "we send it a code, and the account opens only with that code."
+     },
+     {
+      "lead": "A device key:",
+      "text": "a cryptographic key your browser creates for itself. Its private half never leaves your browser."
+     },
+     {
+      "lead": "Technical characteristics of your browser and computer:",
+      "text": "for example platform, screen size, the capability limits of the graphics hardware, which system fonts are installed, how the browser renders text and audio, time zone and language. These are technical settings, not biometric data, and nothing is read from your body, camera, microphone or contacts."
+     },
+     {
+      "lead": "Your country:",
+      "text": "the country you choose, the clock of your device and the ending of your address, because ANEXOMAIL is not offered in every country."
+     },
+     {
+      "lead": "The network a sign-up comes from:",
+      "text": "to notice many accounts being created in a short time."
+     },
+     {
+      "lead": "Temporary email addresses:",
+      "text": "they are not accepted as a recovery address."
+     }
+    ]
+   },
+   {
+    "id": "how-it-is-protected",
+    "h": "How it is protected",
+    "blocks": [
+     {
+      "lead": "Reduced on your device:",
+      "text": "your browser turns the graphics, font, sound and hardware characteristics into one-way digests, and their raw values never leave your device. Only a rough outline is sent as it is: the name of the browser, the size of the screen, the clock and the language."
+     },
+     {
+      "lead": "Locked on our servers:",
+      "text": "every value is then protected with a secret key that exists only on our servers, so what we store cannot be turned back into the original information and cannot be matched by anyone without that key."
+     },
+     {
+      "lead": "One purpose only:",
+      "text": "to stop abuse, spam and fraud at sign-up. It is not used for advertising, profiling or tracking you across other sites."
+     },
+     {
+      "lead": "In your hands:",
+      "text": "you can see and revoke your own devices at any time, and revoking one ends its live sessions immediately."
+     }
+    ]
+   },
+   {
+    "id": "how-long",
+    "h": "How long we keep it",
+    "table": [
+     [
+      "What",
+      "How long"
+     ],
+     [
+      "Device and browser records",
+      "180 days"
+     ],
+     [
+      "Network records",
+      "30 days"
+     ],
+     [
+      "Records tied to an address, recovery address or payment method",
+      "As long as the account. Deleted with it."
+     ],
+     [
+      "The code sent to your recovery address",
+      "It works for 15 minutes and is erased within two days"
+     ],
+     [
+      "Records of a blocked person",
+      "2 years by default. Permanently only for severe abuse."
+     ],
+     [
+      "Files you send with an appeal",
+      "90 days after the decision"
+     ],
+     [
+      "Export of a blocked account",
+      "72 hours. After that the data is permanently deleted."
+     ],
+     [
+      "The record that you agreed to our terms",
+      "Kept as proof. It holds no name and no address."
+     ]
+    ]
+   },
+   {
+    "id": "what-happens",
+    "h": "What happens when something matches",
+    "blocks": [
+     {
+      "lead": "You already have an account:",
+      "text": "a recovery address or a device key that belongs to an existing account cannot open a second one. You are asked to sign in instead. If you are a different person on a shared computer, write to resolved@anexomail.com."
+     },
+     {
+      "lead": "A detail of a blocked person:",
+      "text": "a sign-up that reuses the same email, recovery address, payment method or device key is refused. The person can appeal in writing and a human reads it."
+     },
+     {
+      "lead": "Only the browser looks alike:",
+      "text": "browser and hardware characteristics alone never block anyone, because many people own identical devices. A sign-up that closely resembles a blocked person's browser is created but kept on hold until a member of our team reviews it. A held account cannot be used and cannot sign in. If a review is not completed within 30 days, the hold is closed and the account stays locked."
+     },
+     {
+      "lead": "Privacy-focused browsers:",
+      "text": "some deliberately hide these characteristics. A sign-up from such a browser may also be placed in review. If your account is approved, we email you at your recovery address."
+     },
+     {
+      "lead": "The first 7 days:",
+      "text": "a new account has limits: messages to up to 20 people at a time, up to 50 messages a day, and no invitations, public links or bulk imports. The limits end after 7 days, or immediately when you subscribe to a plan."
+     },
+     {
+      "lead": "Your right to appeal:",
+      "text": "every block can be appealed in writing, up to 20,000 characters, with up to five evidence files (screenshots, PDF, text, email or Office documents). Files are scanned and visible only to the reviewers who decide your appeal. Every reviewer download is logged."
+     }
+    ]
+   },
+   {
+    "id": "fair-use",
+    "h": "Fair use and your data on exit",
+    "blocks": [
+     {
+      "lead": "Marked for review:",
+      "text": "an unverified device used to reach 3 or more accounts, or to create 3 or more separate workspaces within 24 hours, is marked for review (excluding verified organization admins provisioning team seats)."
+     },
+     {
+      "lead": "One written warning:",
+      "text": "a confirmed violation receives one written final warning before any account is blocked."
+     },
+     {
+      "lead": "Repeat violation:",
+      "text": "it blocks the account, and a severe pattern adds the device to the ban list so it cannot create new accounts."
+     },
+     {
+      "lead": "Your export:",
+      "text": "a blocked account keeps full export access for 72 hours. After that window the data is permanently deleted, as committed."
+     },
+     {
+      "lead": "Nobody else reads it:",
+      "text": "your conversations are never sent to any AI or third-party moderation service. File safety runs on our own infrastructure. The checks above never read the content of your mail or calendar."
+     }
+    ]
+   }
+  ]
+ }
+}

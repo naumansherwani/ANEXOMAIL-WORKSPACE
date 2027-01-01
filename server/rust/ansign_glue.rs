@@ -227,7 +227,7 @@ fn keys_page() -> Response {
         return (StatusCode::SERVICE_UNAVAILABLE, [(header::CACHE_CONTROL, "no-store")], "{\"error\":\"answer_signing_off\"}").into_response();
     };
     let body = format!(
-        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"pre\":1,\"acct\":1,\"price\":1,\"movein\":1,\"k2\":1,\"k3\":1,\"seal\":\"{}\",\"h9421\":1}}",
+        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"pre\":1,\"acct\":1,\"price\":1,\"movein\":1,\"k2\":1,\"k3\":1,\"k4\":1,\"seal\":\"{}\",\"h9421\":1}}",
         c::ALG, k.kid, c::b64url_encode(&k.ed_pub), c::b64url_encode(&k.pq_pub), c::DOMAIN, c::SIG_HEADER, c::SEAL_ALG
     );
     ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
@@ -549,6 +549,7 @@ mod tests {
         assert_eq!(keys["price"].as_i64(), Some(1), "F6: the key page says the plan and price answer is signed");
         assert_eq!(keys["movein"].as_i64(), Some(1), "M3: the key page says the customer Move-In doors are signed");
         assert_eq!(keys["k2"].as_i64(), Some(1), "K11.2: the key page says every remaining awam door is signed (SIGNED_EXACT_K2 and SIGNED_EXACT_K2P)");
+        assert_eq!(keys["k4"].as_i64(), Some(1), "1 Jan 2027: the checkout, invoice and integration doors are signed");
         assert_eq!(keys["k3"].as_i64(), Some(1), "K11.3.D: the key page says the last moved doors are signed (SIGNED_EXACT_K3 and SIGNED_EXACT_K3P)");
         assert!(r_no_mac(&cli, &base, None).await, "no ticket: no mac");
         let body2 = r.bytes().await.unwrap();

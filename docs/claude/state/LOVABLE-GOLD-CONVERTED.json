@@ -1,8 +1,8 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 682,
-  "NOT A DOOR": 468,
+  "CONVERTED": 686,
+  "NOT A DOOR": 471,
   "OWN SIDE": 77,
   "PART": 5,
   "RETIRED": 4
@@ -2589,6 +2589,11 @@
    "why": "kept as the record"
   },
   {
+   "gold": "lovable-gold/awam/src/components/site/AgreeBox.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/components/site/AiCreditMeter.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
@@ -2710,6 +2715,11 @@
   },
   {
    "gold": "lovable-gold/awam/src/components/site/PolicyGuidanceLink.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/PolicyText.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
@@ -4904,12 +4914,32 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/lib/policies/00-FOUNDER-TECH-RULE.md",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/policies/policy-text.json",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
    "gold": "lovable-gold/awam/src/lib/policy-return.test.ts",
    "state": "NOT A DOOR",
    "why": "kept as the record"
   },
   {
    "gold": "lovable-gold/awam/src/lib/policy-return.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/policy-text.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/policy-text.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
@@ -6155,6 +6185,11 @@
   },
   {
    "gold": "lovable-gold/awam/src/routes/storage.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/routes/terms.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },

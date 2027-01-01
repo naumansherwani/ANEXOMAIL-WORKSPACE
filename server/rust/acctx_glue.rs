@@ -452,13 +452,15 @@ async fn outbox_drain() {
 // ---- the recovery inbox -------------------------------------------------------------------------------------------------------------------------------------
 
 /// The same three writes as the old code: the recovery row, the account row, the security step. Only the hint is ever read back to a screen.
-async fn save_recovery(uid: &str, kind: &str, email: &str) -> bool {
+/// Err(true) = the database's wall (SQL E297): this address belongs to another account.
+async fn save_recovery(uid: &str, kind: &str, email: &str) -> Result<(), bool> {
     let hint = ac::recovery_hint(email);
     let stamp = ac::iso_utc(now());
     let saved = crate::sb_upsert("account_recovery", "user_id", json!({ "user_id": uid, "kind": kind, "email": email, "hint": hint, "updated_at": stamp })).await;
     if let Err(raw) = &saved {
+        if raw.contains("recovery_in_use") { return Err(true); }
         log_db("recovery save", raw);
-        return false;
+        return Err(false);
     }
     let _ = crate::sb_patch(
         &format!("trial_accounts?user_id=eq.{uid}"),
@@ -466,8 +468,85 @@ async fn save_recovery(uid: &str, kind: &str, email: &str) -> bool {
     )
     .await;
     let _ = crate::sb_rpc("trial_set_security", json!({ "_user_id": uid, "_passkey": false, "_recovery_kind": kind, "_recovery_hint": hint })).await;
-    true
+    Ok(())
 }
+
+// ---- one person, one account, and his yes to the terms (SQL E297) ---------------------------------------------------------------------------------------------
+
+/// Six digits from the random source of the server, every number equally likely.
+fn six_digits() -> Option<String> {
+    for _ in 0..16 {
+        let n = u32::from_str_radix(random_hex32()?.get(..8)?, 16).ok()?;
+        if n < 4_294_000_000 { return Some(format!("{:06}", n % 1_000_000)); }
+    }
+    None
+}
+/// The code leaves this process only inside the mail; the database keeps a keyed hash that also carries the address, so a code of one address is no code of another.
+fn code_hash(addr_hmac: &str, code: &str) -> String {
+    vc::hmac_hex("recovery_code", &format!("{addr_hmac}:{code}"), &vault_key()).unwrap_or_default()
+}
+fn code_mail(code: &str) -> String {
+    format!("Your ANEXOMAIL code is {code}\r\n\r\nWrite it on the page that asked for it. It works for 15 minutes and only once.\r\n\r\nThis address was given as the recovery inbox of an ANEXOMAIL account. If that was not you, you can ignore this mail: without the code nothing happens. Nobody from ANEXOMAIL will ever ask you for it.\r\n")
+}
+fn one_words(code: &str) -> (StatusCode, &'static str) {
+    match code {
+        "please_agree" => (StatusCode::BAD_REQUEST, "Please read the terms and the privacy page and tick the box."),
+        "policy_changed" => (StatusCode::CONFLICT, "Our terms have a newer version. Load the page again, then tick the box."),
+        "device_in_use" => (StatusCode::CONFLICT, "This device already has an ANEXOMAIL account. Sign in with it. If you share this device with somebody else, write to resolved@anexomail.com and a person helps you."),
+        "recovery_in_use" => (StatusCode::CONFLICT, "This recovery inbox already belongs to an ANEXOMAIL account. Sign in with that account, or use another inbox of your own."),
+        "another_signup_is_running" => (StatusCode::CONFLICT, "A sign-up from this device is still running. Wait a few minutes and try again."),
+        "wrong_code" => (StatusCode::BAD_REQUEST, "That code is not right. Look at the newest mail in your recovery inbox."),
+        "code_is_over" => (StatusCode::BAD_REQUEST, "This code no longer works. Ask for a new one."),
+        "too_many_codes" => (StatusCode::TOO_MANY_REQUESTS, "We have sent four codes to this inbox. Look in its spam folder, or try again in an hour."),
+        _ => (StatusCode::SERVICE_UNAVAILABLE, "Sign-up is being prepared. Please try again in a few minutes."),
+    }
+}
+fn one_fail(code: &str) -> Resp {
+    let (st, words) = one_words(code);
+    fail(st, if st == StatusCode::SERVICE_UNAVAILABLE { "signup_not_ready" } else { code }, words)
+}
+/// Before an account is made: his yes, one account for each person, and a recovery inbox he can really read. Ok = the number of this sign-up.
+/// No answer of the database is no yes: then nobody signs up, and he reads that he should come back in a few minutes.
+async fn one_ask(input: &Value, email: &str, recovery: &str, signals: &[Value], net: &str) -> Result<String, Resp> {
+    let addr = signals.iter().find(|x| s(x, "kind") == "recovery").map(|x| s(x, "hmac").to_string()).unwrap_or_default();
+    let code = code_of(input);
+    let ask = json!({ "p": { "mail": email, "recovery": recovery, "signals": signals, "docs": input.get("agree").filter(|x| x.is_object() && x.to_string().len() <= 1000),
+        "invite": s(input, "invite").chars().take(40).collect::<String>(), "code_h": if code.is_empty() { String::new() } else { code_hash(&addr, &code) } } });
+    let v = crate::sb_rpc("one_ask297", ask).await.map_err(|raw| { log_db("one_ask297", &raw); one_fail("") })?;
+    if v["ok"] == true { return Ok(s(&v, "claim").to_string()); }
+    let why = s(&v, "error");
+    if why != "code_needed" { return Err(one_fail(why)); }
+    Err(send_code(&addr, recovery, net).await)
+}
+/// A new code goes to a recovery inbox; the answer is always a "not yet".
+async fn send_code(addr: &str, recovery: &str, net: &str) -> Resp {
+    match send_code_or(addr, recovery, net).await { Ok(()) => fail(StatusCode::CONFLICT, "code_needed", "We have sent a code of six digits to your recovery inbox. Write it here. Look in the spam folder too."), Err(r) => r }
+}
+async fn send_code_or(addr: &str, recovery: &str, net: &str) -> Result<(), Resp> {
+    if !allow("recovery-code", net, 12, 3600) { return Err(fail(StatusCode::TOO_MANY_REQUESTS, "too_many_attempts", "Too many codes were asked for. Try again in an hour.")); }
+    let Some(new) = six_digits() else { return Err(one_fail("")) };
+    let kept = crate::sb_rpc("one_code_new297", json!({ "p_addr": addr, "p_code_h": code_hash(addr, &new) })).await.map_err(|raw| { log_db("one_code_new297", &raw); one_fail("") })?;
+    if kept["ok"] != true { return Err(one_fail(s(&kept, "error"))); }
+    if !system_mail(recovery, "Your ANEXOMAIL code", &code_mail(&new)).await {
+        return Err(fail(StatusCode::SERVICE_UNAVAILABLE, "code_not_sent", "We could not send the code to this inbox. Check the address and try again."));
+    }
+    Ok(())
+}
+fn code_of(input: &Value) -> String {
+    if input.get("new_code").and_then(|x| x.as_bool()) == Some(true) { return String::new(); }
+    s(input, "recovery_code").chars().filter(|c| c.is_ascii_digit()).take(7).collect()
+}
+/// The account exists: his agreement is stamped and the sign-up is closed. A lost answer is asked again, and the next sign-in finishes what is left.
+async fn one_done(claim: &str, uid: &str) {
+    for w in [0u64, 300, 1500] {
+        tokio::time::sleep(std::time::Duration::from_millis(w)).await;
+        match crate::sb_rpc("one_done297", json!({ "p_claim": claim, "p_user": uid })).await {
+            Ok(_) => return,
+            Err(raw) => log_db("one_done297", &raw),
+        }
+    }
+}
+async fn one_free(claim: &str) { let _ = crate::sb_rpc("one_free297", json!({ "p_claim": claim })).await; }
 
 // ---- BEFORE sign-in -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -554,6 +633,11 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
         }
         identity = Some(id);
     }
+    let net = crate::signx_core::net_key(ip.as_deref().unwrap_or("local"));
+    let claim = match one_ask(input, &email, &recovery_email, identity.as_ref().map(|i| i.signals.as_slice()).unwrap_or(&[]), &net).await {
+        Ok(c) => c,
+        Err(resp) => return resp,
+    };
 
     let redirect = lg::enc(&format!("{}/auth/callback", app_url()));
     let made = gotrue(
@@ -567,6 +651,7 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
     let j = match made {
         Ok((st, j)) if (200..300).contains(&st) => j,
         Ok((st, j)) => {
+            one_free(&claim).await;
             let (code, msg) = gotrue_error(&j);
             return match ac::classify_signup(st, &code, &msg) {
                 ac::SignupFail::Taken => fail(StatusCode::CONFLICT, "address_taken", ac::TAKEN_MESSAGE),
@@ -587,6 +672,7 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
     }
     // an address that already exists and waits for confirmation comes back with no identity: nothing is written for it
     if token.is_empty() && user.get("identities").and_then(|x| x.as_array()).map(|a| a.is_empty()).unwrap_or(false) {
+        one_free(&claim).await;
         return fail(StatusCode::CONFLICT, "address_taken", ac::TAKEN_MESSAGE);
     }
 
@@ -607,7 +693,7 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
         log_db("ensure_trial_account_row", &raw);
     }
     if !family {
-        save_recovery(&uid, &recovery_kind, &recovery_email).await;
+        let _ = save_recovery(&uid, &recovery_kind, &recovery_email).await;
         if let Err(raw) = crate::sb_rpc("device_vault_register", json!({ "_user": uid, "_signals": signals_in, "_key": vault_key() })).await {
             log_db("device_vault_register", &raw);
         }
@@ -620,6 +706,7 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
                     (false, true)
                 }
             };
+            one_done(&claim, &uid).await;
             // HOLD: the account exists but a person decides. No token, no session row, nothing that says why.
             if pending || (hold && deferred) {
                 if !token.is_empty() {
@@ -628,6 +715,8 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
                 return crate::ok(json!({ "pending_approval": true, "code": "account_pending", "message": ac::PENDING_MESSAGE })).into_response();
             }
         }
+    } else {
+        one_done(&claim, &uid).await;
     }
     let sid = sc::token_sid(&token);
     ledger(&uid, "signup", sid.as_deref(), json!({ "family": family })).await;
@@ -1024,7 +1113,18 @@ async fn recovery_set(uid: &str, email: &str, sid: Option<&str>, input: &Value) 
     if !allow("recovery-set", uid, 10, 600) {
         return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_attempts", "Too many changes. Try again in a few minutes.");
     }
-    if !save_recovery(uid, &kind, &inbox).await {
+    // the new inbox is proved with a code before it is written (SQL E297): nobody writes down the address of a stranger
+    let addr = vc::canon_email(&inbox).and_then(|c| vc::hmac_hex("recovery", &c, &vault_key())).unwrap_or_default();
+    let code = code_of(input);
+    let v = match crate::sb_rpc("one_move297", json!({ "p_user": uid, "p_addr": addr, "p_recovery": inbox, "p_code_h": if code.is_empty() { String::new() } else { code_hash(&addr, &code) } })).await {
+        Ok(v) => v,
+        Err(raw) => { log_db("one_move297", &raw); return fail(StatusCode::SERVICE_UNAVAILABLE, "recovery_save_failed", "We could not save your recovery inbox. Try again in a few minutes."); }
+    };
+    if v["ok"] != true {
+        return match s(&v, "error") { "code_needed" => send_code(&addr, &inbox, uid).await, "recovery_in_use" => fail(StatusCode::CONFLICT, "recovery_in_use", "This recovery inbox cannot be used. Choose another one."), why => one_fail(why) };
+    }
+    if let Err(in_use) = save_recovery(uid, &kind, &inbox).await {
+        if in_use { return fail(StatusCode::CONFLICT, "recovery_in_use", "This recovery inbox cannot be used. Choose another one."); }
         return fail(StatusCode::INTERNAL_SERVER_ERROR, "recovery_save_failed", "We could not save your recovery inbox. Try again.");
     }
     ledger(uid, "recovery.set", sid, json!({ "kind": kind })).await;
@@ -1155,6 +1255,17 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_code_is_six_digits_and_belongs_to_one_address() {
+        for _ in 0..200 { let c = six_digits().unwrap(); assert!(c.len() == 6 && c.chars().all(|x| x.is_ascii_digit())); }
+        let (a, b) = (code_hash("aa", "123456"), code_hash("bb", "123456"));
+        assert!(a.len() == 64 && a != b && a == code_hash("aa", "123456") && a != code_hash("aa", "123457"));
+        assert!(code_mail("123456").contains("123456"));
+        for c in ["please_agree", "policy_changed", "device_in_use", "recovery_in_use", "another_signup_is_running", "wrong_code", "code_is_over", "too_many_codes", ""] {
+            let (_, w) = one_words(c);
+            assert!(w.ends_with('.') && !w.contains('_') && !w.to_lowercase().contains("database"));
+        }
+    }
     #[test]
     fn a_device_key_proof_must_be_fresh_and_really_signed() {
         use ring::signature::{EcdsaKeyPair, KeyPair, ECDSA_P256_SHA256_FIXED_SIGNING};

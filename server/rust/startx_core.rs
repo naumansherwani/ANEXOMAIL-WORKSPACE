@@ -28,6 +28,8 @@ pub fn country_ok(c: &str, blocked: &[&str]) -> Result<(), &'static str> {
 pub fn words(code: &str) -> (u16, &'static str) {
     match code {
         "this_plan_cannot_be_chosen" => (422, "This plan cannot be chosen right now. Please pick another one."),
+        "please_agree" => (422, "Please read the terms and the privacy page and tick the box."),
+        "policy_changed" => (409, "Our terms have a newer version. Load the page again, then tick the box."),
         "your_name_is_needed" => (422, "Please write your name."),
         "the_name_of_your_company_is_needed" => (422, "Please write the name of your company, between 2 and 80 letters."),
         "a_working_email_address_is_needed" => (422, "Please write an email address that works."),

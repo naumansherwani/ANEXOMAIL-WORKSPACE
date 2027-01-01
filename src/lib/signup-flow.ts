@@ -5,6 +5,7 @@
  */
 import { ApiError, sessionToken } from "@/lib/api";
 import { LOCAL_BLOCKED } from "@/lib/countries";
+import { agreedNow } from "@/lib/policy-text";
 import { rpc } from "@/lib/rpc";
 
 const KEY = "anexo.start.key";
@@ -116,14 +117,15 @@ export const startState = (key: string) => rpc<StartState>("signup.state", { key
 /** Create your workspace, then the checkout. The page moves to the payment company's own page and nowhere else. */
 export async function openStart(f: { plan: string; cycle: string; person: string; company: string; email: string; country: string; zone: string }): Promise<void> {
   let key = startKey() ?? newKey();
+  const agree = await agreedNow(); // the version and the hash of the very text he was shown (SQL E297 stamps it)
   try {
-    await rpc("signup.open", { key, ...f });
+    await rpc("signup.open", { key, ...f, agree });
   } catch (e) {
     // an older visit that is over: a fresh key, once. A payment that has arrived is never pushed aside.
     const over = e instanceof ApiError && e.code === "this_step_is_over" && ["joined", "over"].includes((await startState(key)).step);
     if (!over && !(e instanceof ApiError && e.code === "bad_key")) throw e;
     key = newKey();
-    await rpc("signup.open", { key, ...f });
+    await rpc("signup.open", { key, ...f, agree });
   }
   keepKey(key);
   const r = await rpc<{ url: string; token: string }>("signup.checkout", { key });

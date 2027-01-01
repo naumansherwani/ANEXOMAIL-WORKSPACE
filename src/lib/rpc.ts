@@ -69,7 +69,7 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   // tried (no kernel, no ticket, no key page, an older engine, the engine restarting) does the plain road below answer.
   // K11.3.D: the K3 doors (the last ones that left the old Bun server) take the same two roads, gated by the key page "k3":1.
   const k3s = isK3Verified(procedure), k3p = isK3PublicVerified(procedure);
-  if ((k3s || k3p) && (await engineSignsK3())) {
+  if ((k3s || k3p) && (await engineSignsK3(procedure))) {
     if (k3s && sessionToken.get()) {
       try {
         return await rpcVerified<T>(procedure, input);

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { CountryPicker } from "@/components/auth/CountryPicker";
+import { AgreeBox, PLEASE_AGREE } from "@/components/site/AgreeBox";
 import { CycleToggle, savedPence } from "@/components/site/BillingToggle";
 import { PriceCard } from "@/components/site/price/PriceCard";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -43,6 +44,7 @@ function CreateWorkspacePage() {
   const [email, setEmail] = useState("");
   const [country, setCountry] = useState("");
   const [before, setBefore] = useState<StartState | null>(null);
+  const [agreed, setAgreed] = useState(false); // never ticked for him, also not when he comes back
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [down, setDown] = useState(false);
@@ -118,6 +120,7 @@ function CreateWorkspacePage() {
     if (!chosen || !price || busy) return;
     setError(null);
     if (!country) return setError("Please choose your country.");
+    if (!agreed) return setError(PLEASE_AGREE);
     setBusy(true);
     try {
       await openStart({ plan: chosen.plan, cycle: price.cycle, person: person.trim(), company: company.trim(), email: email.trim(), country, zone });
@@ -176,6 +179,7 @@ function CreateWorkspacePage() {
                 <p id="cw-email-why" className="text-[12px] text-muted-foreground">Your receipt goes here. Your new ANEXOMAIL address comes with your account.</p>
               </div>
               <CountryPicker list={countries} value={country} onChange={setCountry} />
+              <AgreeBox id="cw-agree" checked={agreed} onChange={setAgreed} />
               {error && (
                 <p role="alert" className="text-sm text-destructive">
                   {error}

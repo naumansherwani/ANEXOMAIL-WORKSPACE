@@ -28456,6 +28456,181 @@
    "must": "ENGINE TRY",
    "status": "ok",
    "why": "The real installer joins and builds the engine before a commit (the engine of c41e7445a did not build on his server, his 1 Jan 2027 04:15 paste)"
+  },
+  {
+   "id": "BL-AWAM-OA-1",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "one_ask297",
+   "status": "ok",
+   "why": "One question decides a sign-up: same device key, same recovery address, same sign-up running now (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-2",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "aa_one297",
+   "status": "ok",
+   "why": "One recovery address belongs to one account, whatever door writes it: a wall on the table itself (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-3",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "one_code_new297",
+   "status": "ok",
+   "why": "The recovery inbox is proved with a code of six digits before the account is made (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-4",
+   "file": "server/rust/acctx_glue.rs",
+   "must": "fn code_hash(",
+   "status": "ok",
+   "why": "The engine sends the code and never writes it in its log; only a keyed hash is kept (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-5",
+   "file": "server/rust/acctx_glue.rs",
+   "must": "input.get(\"new_code\")",
+   "status": "ok",
+   "why": "A new code can be asked for; the old one ends (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-6",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "one_claims297",
+   "status": "ok",
+   "why": "Two sign-ups of the same person in one moment: the second waits (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-7",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "one_invite297",
+   "status": "ok",
+   "why": "People a company invites are exempt, and an admin can make team accounts (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-8",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "one_alike297",
+   "status": "ok",
+   "why": "A browser that only looks alike is marked and never refused (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-9",
+   "file": "server/rust/signx_glue.rs",
+   "must": "one_known297",
+   "status": "ok",
+   "why": "An account made past our sign-up does not come in, by password, link or social button (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-10",
+   "file": "server/rust/acctx_glue.rs",
+   "must": "one_move297",
+   "status": "ok",
+   "why": "A changed recovery inbox is proved too, and nobody writes down the address of a stranger (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-11",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "one_spaces297",
+   "status": "ok",
+   "why": "No more than three new companies a day on one owner (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-12",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "one_count297",
+   "status": "ok",
+   "why": "Refusals are counted for each day, without a name or an address (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-13",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "agree_docs297",
+   "status": "ok",
+   "why": "The texts of terms and privacy stand in the database with version, SHA-256 AND SHA-512, chained (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-14",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "agree_stamp297",
+   "status": "ok",
+   "why": "The stamp of I agree: who, when, which version, both hashes, chained, never changed (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-15",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "agree_verify297",
+   "status": "ok",
+   "why": "The database shows that every stamp and every text is whole (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-16",
+   "file": "src/routes/create-workspace.tsx",
+   "must": "<AgreeBox id=\"cw-agree\"",
+   "status": "ok",
+   "why": "Create your workspace has the box; it is never ticked for him (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-17",
+   "file": "server/rust/startx_glue.rs",
+   "must": "agree_visit_ok297",
+   "status": "ok",
+   "why": "No payment page without his yes (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-18",
+   "file": "src/routes/auth.tsx",
+   "must": "agree: await agreedNow()",
+   "status": "ok",
+   "why": "The sign-up has the box, and the yes goes with the sign-up (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-19",
+   "file": "src/routes/terms.tsx",
+   "must": "POLICIES.terms",
+   "status": "ok",
+   "why": "The page Terms of use; its text is the text in the database, letter for letter (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-20",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "an unverified device used to reach 3 or more accounts",
+   "status": "ok",
+   "why": "His three points of 03:15 on the privacy page: the line for a shared office, bold points, the table how long we keep it (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-21",
+   "file": "server/rust/startx_glue.rs",
+   "must": "one_day297",
+   "status": "ok",
+   "why": "Once a day the heads of the record and the refusals become one line (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-22",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "one_ddl_guard297",
+   "status": "ok",
+   "why": "The owner of the database can not open a right or a wall without the guard (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-23",
+   "file": "docs/cursor-work/server/one-attack/hack.py",
+   "must": "ATTACKS",
+   "status": "ok",
+   "why": "81 attacks on the real engine, sealed with the hashes of every file they tried (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-24",
+   "file": "server/rust/ansign_core.rs",
+   "must": "/rpc/billing.guestIntent",
+   "status": "ok",
+   "why": "The answers of the payment page, the invoices and the integrations are signed and checked; seventeen were not (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-25",
+   "file": "docs/cursor-work/server/footer-truth.py",
+   "must": "def named_doors(",
+   "status": "ok",
+   "why": "The count behind the footer sees a door also when its name stands in a variable (his 1 Jan 2027 words)"
   }
  ]
 }

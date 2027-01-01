@@ -167,7 +167,8 @@ export const PAGE_ANSWERS: Record<string, PageAnswer[]> = {
   ],
   privacy: [
     { q: "What do you check about me?", hash: "what-we-check" },
-    { q: "How is it protected and how long is it kept?", hash: "how-it-is-protected" },
+    { q: "How is it protected?", hash: "how-it-is-protected" },
+    { q: "How long do you keep it?", hash: "how-long" },
     { q: "What if I am blocked by mistake?", hash: "what-happens" },
   ],
   status: [

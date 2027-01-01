@@ -510,6 +510,7 @@ src/components/fx/Stage.tsx
 src/components/i18n/00-FOUNDER-TECH-RULE.md
 src/components/i18n/T.tsx
 src/components/site/00-FOUNDER-TECH-RULE.md
+src/components/site/AgreeBox.tsx
 src/components/site/AiCreditMeter.tsx
 src/components/site/AiTopUpDialog.tsx
 src/components/site/AnexoMailField.tsx
@@ -535,6 +536,7 @@ src/components/site/PaidStartNote.tsx
 src/components/site/PlanCheckoutButton.tsx
 src/components/site/PlanFeatureList.tsx
 src/components/site/PolicyGuidanceLink.tsx
+src/components/site/PolicyText.tsx
 src/components/site/Reveal.tsx
 src/components/site/SiteFooter.tsx
 src/components/site/SiteLock.tsx
@@ -970,8 +972,12 @@ src/lib/plan-user-badge.test.ts
 src/lib/plans-crm-matrix.test.ts
 src/lib/plans-email-matrix.test.ts
 src/lib/plans.ts
+src/lib/policies/00-FOUNDER-TECH-RULE.md
+src/lib/policies/policy-text.json
 src/lib/policy-return.test.ts
 src/lib/policy-return.ts
+src/lib/policy-text.test.ts
+src/lib/policy-text.ts
 src/lib/premium-look-prefs.ts
 src/lib/premium-look.test.ts
 src/lib/premium-skin-pure.test.ts
@@ -1221,6 +1227,7 @@ src/routes/settings.tsx
 src/routes/signup.tsx
 src/routes/status.tsx
 src/routes/storage.tsx
+src/routes/terms.tsx
 src/routes/trial-ended.tsx
 src/routes/work.tsx
 src/server-csp.test.ts

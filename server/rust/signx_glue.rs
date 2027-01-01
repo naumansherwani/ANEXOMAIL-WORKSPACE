@@ -88,6 +88,16 @@ pub(crate) async fn closed_account(uid: &str, door: &'static str) -> Option<&'st
     Some("ANEXOMAIL is not available in your country, so this account cannot be used. Your data is kept. If this is a mistake, write to resolved@anexomail.com.")
 }
 
+/// Did this account come in through our own sign-up (SQL E297 one_known297)? One made past it, with a social button or at the sign-in service itself, does not come in.
+/// When the database can not answer, nobody is locked out.
+pub(crate) async fn other_road(uid: &str) -> Option<&'static str> {
+    match crate::sb_rpc("one_known297", json!({ "p_user": uid })).await {
+        Ok(v) if v["error"] == "other_road" => Some("There is no ANEXOMAIL account behind this sign-in yet. Create your account on the sign-up page first."),
+        Ok(_) => None,
+        Err(e) => { if !e.contains("PGRST202") { eprintln!("[signx] one_known297: {}", e.chars().take(120).collect::<String>()); } None }
+    }
+}
+
 pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     let ip = sc::client_ip_from_xff(headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).unwrap_or(""));
     let ip_key = sc::net_key(&ip);

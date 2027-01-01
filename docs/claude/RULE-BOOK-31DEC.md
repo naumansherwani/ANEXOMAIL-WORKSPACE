@@ -38,6 +38,8 @@ month by the engine watch (techwatch, docs/claude/state/TECH-COMING.json) and st
 | C26 | The law constitution: the detailed technology that is in the code stands in the repo, and nothing is committed without it | TECH STACK REGISTRY, TECH LAW |
 | C27 | The checklist, the plan and the web search he gives in the chat reach the gate before any code; the rule book stands everywhere in the repo | RULE BOOK, WORK RECEIPT |
 | C28 | Each whole piece of work is sent to him at once, in the middle of the work: commit, plain words and its one install line; before it an audit and an attack (docs/claude/SEND-AT-ONCE-LAW-01JAN.md) | SEND AT ONCE, WORK RECEIPT |
+| C29 | TOP SECURITY: the wall of the closed countries stands in four layers (database, every door, page, kernel of the server); none is taken out, made smaller or switched off without his clear word (docs/claude/TOP-SECURITY-CLOSED-COUNTRIES-LAW-01JAN.md) | TOP SECURITY, CLOSED COUNTRIES |
+| C30 | One person, one account; nobody signs up or pays without his own yes to the terms, and that stamp is never changed (docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md) | ONE ACCOUNT |
 
 ## The work in hand, given to the gate (his 31 Dec 2026 06:57 word: "TUMNE HUB KA KAAM, YEH TWEAKS JO BOLE HAIN YEH KERNA HAI YEH CHECK LIST GATES KO DO")
 
@@ -55,3 +57,5 @@ Each line names the file and the text the gate must find in it.
 - CW-10 | docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md | CEN-12 | the plan and the checklist of the CRM engine and screens, his 1 Jan 2027 words
 - CW-12 | docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md | CC-19 | the hard wall of the closed countries and its checklist, his 1 Jan 2027 02:24 and 02:56 words
 - CW-9 | docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md | AW-SIGNUP-FLOW | his flow: card, Create your workspace, Polar checkout, sign up, a welcome mail from hello@ (written, waits its turn)
+- CW-13 | docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md | OA-25 | one person, one account and the stamp of I agree, his 1 Jan 2027 03:15, 03:25 and 04:17 words
+- CW-14 | docs/claude/TOP-SECURITY-CLOSED-COUNTRIES-LAW-01JAN.md | FULL STRTICT | the wall as top security, his 1 Jan 2027 04:59 word

@@ -336,6 +336,9 @@ docs/cursor-work/server/movein-paid-look.sh
 docs/cursor-work/server/nexatect-keep.sh
 docs/cursor-work/server/nexatect-logo-save.sh
 docs/cursor-work/server/nexatect-look.sh
+docs/cursor-work/server/one-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/one-attack/hack.py
+docs/cursor-work/server/one-attack/run.sh
 docs/cursor-work/server/ops-ufw-passkey.sh
 docs/cursor-work/server/org-authz-check.sh
 docs/cursor-work/server/org-export-look.sh
@@ -712,6 +715,7 @@ docs/cursor-work/sql/CHECK_E293.sql
 docs/cursor-work/sql/CHECK_E294.sql
 docs/cursor-work/sql/CHECK_E295.sql
 docs/cursor-work/sql/CHECK_E296.sql
+docs/cursor-work/sql/CHECK_E297.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -876,6 +880,7 @@ docs/cursor-work/sql/E293_crm_company_words.sql
 docs/cursor-work/sql/E294_crm_screen_facts.sql
 docs/cursor-work/sql/E295_signup_flow.sql
 docs/cursor-work/sql/E296_closed_countries_wall.sql
+docs/cursor-work/sql/E297_one_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
 docs/cursor-work/sql/E31_calendar_v2.sql
@@ -1768,6 +1773,7 @@ src/components/fx/Stage.tsx
 src/components/i18n/00-FOUNDER-TECH-RULE.md
 src/components/i18n/T.tsx
 src/components/site/00-FOUNDER-TECH-RULE.md
+src/components/site/AgreeBox.tsx
 src/components/site/AiCreditMeter.tsx
 src/components/site/AiTopUpDialog.tsx
 src/components/site/AnexoMailField.tsx
@@ -1793,6 +1799,7 @@ src/components/site/PaidStartNote.tsx
 src/components/site/PlanCheckoutButton.tsx
 src/components/site/PlanFeatureList.tsx
 src/components/site/PolicyGuidanceLink.tsx
+src/components/site/PolicyText.tsx
 src/components/site/Reveal.tsx
 src/components/site/SiteFooter.tsx
 src/components/site/SiteLock.tsx
@@ -2222,8 +2229,12 @@ src/lib/plan-user-badge.test.ts
 src/lib/plans-crm-matrix.test.ts
 src/lib/plans-email-matrix.test.ts
 src/lib/plans.ts
+src/lib/policies/00-FOUNDER-TECH-RULE.md
+src/lib/policies/policy-text.json
 src/lib/policy-return.test.ts
 src/lib/policy-return.ts
+src/lib/policy-text.test.ts
+src/lib/policy-text.ts
 src/lib/premium-look-prefs.ts
 src/lib/premium-look.test.ts
 src/lib/premium-skin-pure.test.ts
@@ -2473,6 +2484,7 @@ src/routes/settings.tsx
 src/routes/signup.tsx
 src/routes/status.tsx
 src/routes/storage.tsx
+src/routes/terms.tsx
 src/routes/trial-ended.tsx
 src/routes/work.tsx
 src/server-csp.test.ts

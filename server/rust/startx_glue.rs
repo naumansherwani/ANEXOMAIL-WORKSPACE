@@ -72,6 +72,9 @@ async fn checkout(k: &str, net: &str) -> Result<Resp, Resp> {
     let _turn = line(k).lock().await;
     let f = ask("signup_state295", json!({ "k256": k })).await?;
     let step = st(&f, "step");
+    // nobody pays before he has said yes to the terms and the privacy page of today (SQL E297); the same fault of the database is no yes
+    let yes = crate::sb_rpc("agree_visit_ok297", json!({ "k256": k })).await.map_err(|e| { eprintln!("[startx] agree_visit_ok297: {}", e.chars().take(120).collect::<String>()); let (s, w) = c::words(""); fail(s, "not_ready", w) })?;
+    if yes != json!(true) { let (s, w) = c::words("please_agree"); return Err(fail(s, "please_agree", w)); }
     if step != "details" && step != "checkout" { let (s, w) = c::words("this_step_is_over"); return Err(fail(s, "this_step_is_over", w)); }
     let (key, email) = (st(&f, "product_key").to_string(), st(&f, "email").to_string());
     let Some(p) = bx::product(&key) else { let (s, w) = c::words("this_plan_cannot_be_chosen"); return Err(fail(s, "this_plan_cannot_be_chosen", w)); };
@@ -124,7 +127,16 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
                 let (s, w) = c::words(e); return fail(s, e, w); }
             let of = |n: &str| p.get(n).and_then(|x| x.as_str()).unwrap_or("");
             if let Some(b) = sc::closed_visitor(of("country"), of("zone"), of("email")) { crate::signx_glue::closed_note("open", b); let (s, w) = c::words("not_available_in_this_country"); return fail(s, "not_available_in_this_country", w); }
-            match ask("signup_open295", json!({ "k256": k, "k512": k5, "p": p })).await { Ok(v) => crate::ok(json!({ "step": v["step"], "plan": v["plan"], "cycle": v["cycle"] })).into_response(), Err(r) => r }
+            let agree = input.get("agree").filter(|x| x.is_object() && x.to_string().len() <= 1000).cloned().unwrap_or_else(|| json!({}));
+            if agree == json!({}) { let (s, w) = c::words("please_agree"); return fail(s, "please_agree", w); }
+            match ask("signup_open295", json!({ "k256": k, "k512": k5, "p": p })).await {
+                // the stamp of his yes stands on this visit; without it the checkout stays shut
+                Ok(v) => match ask("agree_visit297", json!({ "k256": k, "p_docs": agree })).await {
+                    Ok(_) => crate::ok(json!({ "step": v["step"], "plan": v["plan"], "cycle": v["cycle"] })).into_response(),
+                    Err(r) => r,
+                },
+                Err(r) => r,
+            }
         }
         "signup.state" => match ask("signup_state295", json!({ "k256": k })).await {
             Ok(mut v) => { if let Some(o) = v.as_object_mut() { o.remove("ok"); o.remove("product_key"); } crate::ok(v).into_response() }
@@ -168,6 +180,9 @@ pub async fn clock_loop() {
             if let Err(e) = crate::sb_rpc("signup_sweep295", json!({ "p_dry": false })).await { if !told { eprintln!("[startx] the daily cleaning did not run (SQL E295 installed?): {}", e.chars().take(120).collect::<String>()); told = true; } }
             // the closed countries: yesterday's refusals become one line of the system record (SQL E296; a database without it is no fault)
             if let Err(e) = crate::sb_rpc("closed_day296", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] closed_day296: {}", e.chars().take(120).collect::<String>()); } }
+        }
+        if round % 288 == 1 { // once a day: the heads of the agreement record and the refusals of "one person, one account" become a line (SQL E297)
+            if let Err(e) = crate::sb_rpc("one_day297", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] one_day297: {}", e.chars().take(120).collect::<String>()); } }
         }
         round = round.wrapping_add(1);
         let Ok(v) = crate::sb_rpc("signup_welcome_due295", json!({ "p_limit": 20 })).await else { continue };

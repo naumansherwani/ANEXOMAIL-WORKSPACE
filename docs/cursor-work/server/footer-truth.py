@@ -156,13 +156,13 @@ def measure():
             old_chat += n_old; http_file_chat += n_file
         else:
             old_awam += n_old; http_file += n_file
-            for m in re.findall(r"""\brpc(?:OrRest|Verified)?(?:<[^()]*?>)?\(\s*["'`]([a-z][A-Za-z0-9_.]*)["'`]""", text):
+            for m in sorted(set(re.findall(r"""\brpc(?:OrRest|Verified)?(?:<[^()]*?>)?\(\s*["'`]([a-z][A-Za-z0-9_.]*)["'`]""", text)) | named_doors(text)):
                 if m.startswith("chat.") or m.startswith("call."):
+                    continue
+                if m in exact or any(m.startswith(x) for x in pre):
                     continue
                 if m.split(".")[0] in OTHER_SIDES or m in _FOUNDER_PROCS:
                     other.add(m)
-                    continue
-                if m in exact or any(m.startswith(x) for x in pre):
                     continue
                 unsigned.add(m)
     wimse_src = open(os.path.join(ROOT, "server/rust/polar-payment/intentcheckout.rs"), errors="ignore").read()
@@ -175,6 +175,27 @@ def measure():
         "anexochat_line_not_coming_soon": 0 if re.search(r'where: "ANEXOCHAT TECHNOLOGY", what: "[^"]*Coming soon"', open(os.path.join(ROOT, "src/components/site/SiteFooter.tsx"), errors="ignore").read()) else 1,
         "attach_plain_readers": len(attach_plain_readers()), "_attach_reader_names": attach_plain_readers(), "files_without_proof": files_without_proof(),
     }
+
+# 1 Jan 2027: the census read only rpc("area.door", ...) with the name inside the call. A door whose name stands in a variable, a hook or a table
+# (the checkout, the invoices, the integrations) was never seen, and the count said 0 while sixteen answers went without a signature.
+# Now every quoted name in the awam browser code that the engine also knows is a door, unless it stands here with its reason. A new name counts at once.
+NOT_DOORS = {
+    "kernel.ticket": "gives the session its key before any answer can be checked", "kernel.report": "a note to the engine, its answer is never shown",
+    "notify.focus": "the name of a setting", "deal.stage": "the name of a rule's trigger", "member.revoke": "a word of the record", "member.role": "a word of the record",
+    "support.access": "a word of the record", "founder.expiry.watch": "founder side", "anexochat.anexomail.com": "an address", "anexomail.com": "an address",
+    "www.anexomail.com": "an address", "anexomail.ics": "a file name", "polar.sh": "an address",
+}
+_ENGINE = None
+def _engine_names():
+    global _ENGINE
+    if _ENGINE is None:
+        _ENGINE, d = set(), os.path.join(ROOT, "server/rust")
+        for f in os.listdir(d):
+            if f.endswith(".rs"):
+                _ENGINE |= set(re.findall(r'"([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)"', open(os.path.join(d, f), errors="ignore").read()))
+    return _ENGINE
+def named_doors(text):
+    return {d for d in re.findall(r"""["'`]([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)["'`]""", text) if d in _engine_names() and d not in NOT_DOORS}
 
 # which measure decides which footer line (key = the footer's own "where" text). A footer line with no entry here FAILS the gate:
 # the footer is the source of truth, so a new line on the footer must be measured before anything is committed.

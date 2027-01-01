@@ -27,17 +27,19 @@ class H(BaseHTTPRequestHandler):
                 e = b.get("email") or next((x for x in PEOPLE if b.get("refresh_token", "").startswith("rt_" + x.split("@")[0] + "_")), "")
                 return self.out(200, session(*PEOPLE[e])) if e in PEOPLE else self.out(400, {"error_code": "invalid_credentials"})
             if what == "signup":
+                if b["email"] in PEOPLE: return self.out(422, {"error_code": "user_already_exists", "msg": "User already registered"})
+                if os.path.exists(D + "/authdown"): return self.out(503, {})
                 u = str(uuid.uuid4()); psql_admin(f"insert into auth.users (id, email) values ('{u}', '{b['email']}')"); PEOPLE[b["email"]] = (u, b["email"]); return self.out(200, session(u, b["email"]))
             if what == "admin/generate_link": return self.out(200, {"hashed_token": b["email"]})
             if what == "verify": return self.out(200, session(*PEOPLE[b["token_hash"]]))
             return self.out(404, {})
         tb = path.split("?")[0].split("/")[-1]
         if "/rpc/" in path and os.path.exists(D + "/no296") and tb.endswith("296"): return self.out(404, {"code": "PGRST202", "message": "no function"})
-        if self.command == "GET" and tb == "family_accounts": return self.out(200, [{"email": "x"}])
         if self.command == "GET" and tb == "account_phones": return self.out(200, "[]")
         lit = "'" + json.dumps(b).replace("'", "''") + "'"
-        if self.command == "POST" and tb in ("account_profiles", "account_phones"):
-            up = " on conflict (user_id) do update set " + ", ".join(f"{k} = excluded.{k}" for k in b if k != "user_id") if tb == "account_profiles" else ""
+        if "/rpc/" in path and os.path.exists(D + "/lost") and tb == "one_done297": return self.out(503, {})
+        if self.command == "POST" and tb in ("account_profiles", "account_phones", "account_recovery"):
+            up = " on conflict (user_id) do update set " + ", ".join(f"{k} = excluded.{k}" for k in b if k != "user_id") if tb in ("account_profiles", "account_recovery") else ""
             return self.out(*psql(f"with x as (insert into public.{tb} ({', '.join(b)}) select {', '.join(b)} from jsonb_populate_record(null::public.{tb}, {lit}::jsonb){up} returning *) select 'R:' || to_jsonb(x)::text from x;"))
         if self.command == "PATCH" and tb == "account_profiles":
             u = path.split("user_id=eq.")[1][:36]; k = list(b)

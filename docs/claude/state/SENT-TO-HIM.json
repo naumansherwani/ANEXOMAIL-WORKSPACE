@@ -40,5 +40,12 @@
   "what": "Closed countries: SQL E296, doors, kernel wall",
   "line": "sql-run.sh, pull.sh, country-wall.sh (plan)",
   "installed": "SQL E296 yes and pages yes by his 04:15 paste; the engine did not build, cured in the next commit"
+ },
+ {
+  "commit": "2b416b29f",
+  "at": "2027-01-01 04:46 PKT",
+  "what": "Engine install cured, engine trial before each commit, E296 GREEN",
+  "line": "pull.sh, then country-wall.sh MODE=apply",
+  "installed": "yes, his 04:59 paste: WEB INSTALL SUCCESS and the wall is on"
  }
 ]

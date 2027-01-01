@@ -1,5 +1,5 @@
 # AW-CLOSED-COUNTRIES, SANDBOX ONLY: somebody from a closed country tries every door of the real engine with the real SQL E296 behind it.
-import json, os, sys, subprocess, threading, time, secrets, urllib.request, urllib.error
+import json, os, re, sys, subprocess, threading, time, secrets, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 BASE, DB, D = "http://127.0.0.1:3200", sys.argv[1], sys.argv[2]; T0 = time.time(); bad = n = ip = 0; asked = []
 class Pay(BaseHTTPRequestHandler):
@@ -16,8 +16,8 @@ def rpc(p, inp, tok=None, net=None):
     h = {"content-type": "application/json", "x-ax-nonce": secrets.token_hex(16), "x-forwarded-for": net or f"10.{ip // 60000}.{ip // 250 % 250}.{ip % 250}", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0 Safari/537.36"}
     if tok: h["authorization"] = "Bearer " + tok
     r = urllib.request.Request(BASE + "/rpc/" + p, method="POST", headers=h, data=json.dumps({"input": inp}).encode())
-    try: x = urllib.request.urlopen(r, timeout=30); s, t = x.status, x.read().decode()
-    except urllib.error.HTTPError as e: s, t = e.code, e.read().decode(errors="replace")
+    try: x = urllib.request.urlopen(r, timeout=30); s, t = x.status, x.read().decode(); rpc.sig = x.headers.get("x-ax-sig")
+    except urllib.error.HTTPError as e: s, t = e.code, e.read().decode(errors="replace"); rpc.sig = e.headers.get("x-ax-sig")
     try: j = json.loads(t)
     except Exception: j = {}
     return s, (j.get("result") or {}).get("data", j) if "result" in j else j.get("data", j), t
@@ -25,7 +25,8 @@ def t(ok, what, got=""):
     global bad, n; n += 1; bad += not ok; print(("ok   | " if ok else "FAIL | ") + what + ("" if ok else "  got: " + str(got)[:400]))
 SAY = "not available"; key = lambda: secrets.token_hex(32); auth = lambda w: sum(l.startswith(w + " ") for l in open(D + "/auth.log")) if os.path.exists(D + "/auth.log") else 0
 flows = lambda: int(sql("select count(*) from public.signup_flows295")); intents = lambda: int(sql("select count(*) from public.billing_intents"))
-ME = {"plan": "business", "cycle": "monthly", "person": "Sara Khan", "company": "Test Roofing Ltd", "email": "a@roof.test.example", "country": "PK", "zone": "Asia/Karachi"}
+DOCS = {k: {"version": v["version"], "sha256": v["sha256"]} for k, v in json.loads(sql("select public.agree_now297()")).items()}
+ME = {"agree": DOCS, "plan": "business", "cycle": "monthly", "person": "Sara Khan", "company": "Test Roofing Ltd", "email": "a@roof.test.example", "country": "PK", "zone": "Asia/Karachi"}
 
 # the visitor before any account
 f0 = flows()
@@ -37,17 +38,18 @@ s, d, r = rpc("signup.open", {"key": key(), **ME, "email": "b@roof.test.example"
 i0 = intents(); G = {"product_key": "POLAR_PRODUCT_PLAN_BUSINESS_MONTHLY", "return_to": "/auth"}
 for w, x in (("a closed clock", {"zone": "Asia/Damascus"}), ("a closed address", {"email": "x@firma.af"}), ("a closed country", {"country": "KP"})):
     s, d, r = rpc("billing.guestIntent", {**G, **x}); t(s == 403 and SAY in r and intents() == i0 and not asked, "a payment without an account: " + w, (s, r))
-s, d, r = rpc("billing.guestIntent", {**G, "zone": "Asia/Karachi"}); t(s == 200 and "polar.sh" in r, "an open visitor gets the payment page", (s, r)); asked.clear()
+s, d, r = rpc("billing.guestIntent", {**G, "zone": "Asia/Karachi"}); t(s == 200 and "polar.sh" in r, "an open visitor gets the payment page", (s, r)); t(bool(rpc.sig), "the answer that carries the payment address is signed"); rpc("billing.guestIntent", {**G, "zone": "Asia/Damascus"}); t(bool(rpc.sig), "the refusal is signed too"); asked.clear()
 
 s, d, r = rpc("signup.plans", {}); w = json.loads(sql("select public.closed_state296()")); t(d.get("closed") == {"countries": ["AF", "IL", "KP", "SY"], "sha256": w["head256"], "sha512": w["head512"]} and len(w["head512"]) == 128, "the page gets the closed list and both its hashes inside the signed answer", (s, d.get("closed")))
 
 # the sign-up
-UP = {"password": "Horse-9-Batt", "legal_name": "Sara Khan", "display_name": "Khan", "recovery_kind": "email", "recovery_email": "sara@home.test.example", "preferences": {}, "signals": {}, "country_iso2": "PK", "zone": "Asia/Karachi"}
+UP = {"password": "Horse-9-Batt", "legal_name": "Sara Khan", "display_name": "Khan", "recovery_kind": "other_email", "agree": DOCS, "recovery_email": "sara@home.test.example", "preferences": {}, "signals": {}, "country_iso2": "PK", "zone": "Asia/Karachi"}
 a0 = auth("signup")
 for w, x in (("a closed country", {"country_iso2": "SY"}), ("no country at all", {"country_iso2": ""}), ("a country that is no country", {"country_iso2": "Israel"}), ("a closed clock", {"zone": "Asia/Tel_Aviv"}), ("a second address of a closed country", {"recovery_email": "s@walla.co.il"})):
     s, d, r = rpc("auth.signup", {"email": "new1@anexomail.com", **UP, **x}); t(s in (400, 403) and auth("signup") == a0, "sign-up: " + w + ", and no account is made", (s, r))
 b = {"email": "new1@anexomail.com", **UP}; b.pop("country_iso2"); s, d, r = rpc("auth.signup", b); t(s == 400 and auth("signup") == a0, "sign-up: a made-up browser that leaves the country out", (s, r))
-s, d, r = rpc("auth.signup", {"email": "pal@anexomail.com", **UP, "country_iso2": "ps", "zone": "Asia/Jerusalem"}); t(s == 200 and sql("select country_iso2 from public.account_profiles where email = 'pal@anexomail.com'") == "PS", "an open account is made and carries its country from the first second", (s, r))
+P = {"email": "pal@anexomail.com", **UP, "country_iso2": "ps", "zone": "Asia/Jerusalem"}; rpc("auth.signup", P); c = re.findall(r"code is (\d{6})", open(D + "/box.jsonl").read())[-1] # the code of the recovery inbox (SQL E297)
+s, d, r = rpc("auth.signup", {**P, "recovery_code": c}); t(s == 200 and sql("select country_iso2 from public.account_profiles where email = 'pal@anexomail.com'") == "PS", "an open account is made and carries its country from the first second", (s, r))
 PAL = d.get("token")
 
 # an account that already stood there

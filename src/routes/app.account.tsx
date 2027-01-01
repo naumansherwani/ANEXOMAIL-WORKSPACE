@@ -77,6 +77,7 @@ function AccountPage() {
   const [deleteConfirm, setDeleteConfirm] = useState("");
 
   const [recoveryKind, setRecoveryKind] = useState("gmail");
+  const [recoveryProof, setRecoveryProof] = useState<string | null>(null); // null = no code asked yet
   const [recoveryEmail, setRecoveryEmail] = useState("");
 
   const sessions = useQuery<DeviceSession[], ApiError>({
@@ -418,17 +419,23 @@ function AccountPage() {
             className="mt-ax-3 space-y-ax-3"
             onSubmit={(event) => {
               event.preventDefault();
-              void saveRecoveryInbox(recoveryKind, recoveryEmail)
+              void saveRecoveryInbox(recoveryKind, recoveryEmail, recoveryProof ?? "")
                 .then(() => {
                   notify.done("Recovery saved", "Password reset will go to that inbox.");
                   setRecoveryEmail("");
+                  setRecoveryProof(null);
                   void queryClient.invalidateQueries({ queryKey: ["auth", "recovery"] });
                 })
-                .catch((error: unknown) =>
+                .catch((error: unknown) => {
+                  if (error instanceof ApiError && error.code === "code_needed") {
+                    setRecoveryProof("");
+                    return notify.info("We sent you a code", error.message);
+                  }
+                  if (error instanceof ApiError && error.code === "code_is_over") setRecoveryProof("");
                   notify.failed("Recovery not saved", {
                     description: error instanceof Error ? error.message : "Try again.",
-                  }),
-                );
+                  });
+                });
             }}
           >
             <div className="space-y-1.5">
@@ -452,9 +459,19 @@ function AccountPage() {
                 type="email"
                 required
                 value={recoveryEmail}
-                onChange={(event) => setRecoveryEmail(event.target.value)}
+                onChange={(event) => {
+                  setRecoveryEmail(event.target.value);
+                  setRecoveryProof(null);
+                }}
               />
             </div>
+            {recoveryProof !== null && (
+              <div className="space-y-1.5">
+                <Label htmlFor="recovery-proof">Code from that inbox</Label>
+                <Input id="recovery-proof" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6 digits" value={recoveryProof} onChange={(event) => setRecoveryProof(event.target.value.replace(/\D/g, ""))} />
+                <p className="ax-caption">Leave it empty and press Save to get a new code.</p>
+              </div>
+            )}
             <Button type="submit">Save recovery</Button>
           </form>
         </section>

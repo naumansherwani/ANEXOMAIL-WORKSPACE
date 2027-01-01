@@ -30,6 +30,9 @@ import { SignupReview } from "@/components/auth/SignupReview";
 import { useLocale } from "@/lib/i18n";
 import { isFounderHost } from "@/lib/host";
 import { notify } from "@/lib/notify";
+import { AgreeBox, PLEASE_AGREE } from "@/components/site/AgreeBox";
+import { agreedNow } from "@/lib/policy-text";
+import { recalledInvite } from "@/lib/team";
 import { joinPaidStart, startKey, startState, type StartState } from "@/lib/signup-flow";
 import { PaidStartNote } from "@/components/site/PaidStartNote";
 import { enrolPasskey as createPasskey, passkeyLoginOptions, passkeyLoginVerify, recoveryCodeLogin } from "@/lib/passkey";
@@ -175,6 +178,12 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
   /** G35: pehle passkey ke saath bane 10 recovery codes — user save kar le tab aage */
   const [enrolCodes, setEnrolCodes] = useState<string[] | null>(null);
   const [recoveryCode, setRecoveryCode] = useState("");
+  /** One person, one account (SQL E297): his yes to both texts, and the code that proves the recovery inbox is his. */
+  const [agreed, setAgreed] = useState(false);
+  const [inboxCode, setInboxCode] = useState("");
+  const [codeAsked, setCodeAsked] = useState<string | null>(null); // the inbox the code went to
+  const [codeNote, setCodeNote] = useState<string | null>(null);
+  const askNewCode = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Sign-up refused because this identity was blocked earlier — offer a human review. */
@@ -324,6 +333,13 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
             ? "That email and password did not match. Use your @anexomail.com address."
             : raw || "Something went wrong.";
     setIdentityBlocked(e instanceof ApiError && e.code === "identity_blocked");
+    if (e instanceof ApiError && mode === "signup" && ["code_needed", "wrong_code", "code_is_over", "too_many_codes"].includes(e.code ?? "")) {
+      // the next step of the sign-up, not a fault: the box for the code opens under the recovery inbox
+      setCodeAsked(recoveryEmail.trim().toLowerCase());
+      setInboxCode("");
+      setSigningIn(false);
+      if (e.code === "code_needed") return setCodeNote(message);
+    }
     // E269: a passkey account does not open with the password on the normal form; the recovery button appears under the message
     setPasskeyOnly(e instanceof ApiError && e.code === "passkey_only");
     setSigningIn(false);
@@ -398,6 +414,11 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
       if (mode === "signup") {
         if (password !== passwordConfirm) throw new Error("password_mismatch");
         if (!contact.country_iso2) throw new Error("Choose your country.");
+        if (!agreed) throw new Error(PLEASE_AGREE);
+        const again = askNewCode.current || (codeAsked !== null && codeAsked !== recoveryEmail.trim().toLowerCase());
+        askNewCode.current = false;
+        if (codeAsked && !again && !/^\d{6}$/.test(inboxCode.trim())) throw new Error("Write the six digits from your recovery inbox.");
+        setCodeNote(null);
         if (handleAvail.state === "taken") throw new Error("That ANEXOMAIL name is already taken. Pick one of the available names.");
         if (handleAvail.state === "blocked") throw new Error("ANEXOMAIL is not available in your country.");
         if (contact.national.trim() && !contactToE164(contact, navigator.language.slice(0, 2))) throw new Error("Check your mobile number.");
@@ -421,6 +442,9 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
             signals: collectDeviceSignals(),
             device_proof: await deviceKeyProof(mailbox),
             fingerprint: await collectFingerprint(),
+            agree: await agreedNow(),
+            invite: recalledInvite(),
+            ...(codeAsked && !again ? { recovery_code: inboxCode.trim() } : { new_code: true }),
         });
         stashContact({ country_iso2: contact.country_iso2, e164: contactToE164(contact, navigator.language.slice(0, 2)) });
         if (res.pending_approval) {
@@ -898,6 +922,35 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                               autoComplete="off"
                               placeholder="you@gmail.com"
                             />
+                            {codeAsked && (
+                              <div className="space-y-2 rounded-lg border border-border p-3" data-testid="inbox-code">
+                                {codeNote && <p role="status" className="ax-caption text-foreground">{codeNote}</p>}
+                                <Field
+                                  id="inbox-code"
+                                  label={`Code sent to ${codeAsked}`}
+                                  value={inboxCode}
+                                  onChange={(v) => setInboxCode(v.replace(/\D/g, "").slice(0, 6))}
+                                  inputMode="numeric"
+                                  autoComplete="one-time-code"
+                                  placeholder="6 digits"
+                                  required={false}
+                                />
+                                <button
+                                  type="button"
+                                  className="min-h-11 text-[13px] font-semibold text-foreground underline underline-offset-4 disabled:opacity-60"
+                                  disabled={busy}
+                                  onClick={(e) => {
+                                    const form = e.currentTarget.form;
+                                    if (!form?.reportValidity()) return;
+                                    askNewCode.current = true;
+                                    form.requestSubmit();
+                                  }}
+                                >
+                                  Send a new code
+                                </button>
+                              </div>
+                            )}
+                            <AgreeBox id="signup-agree" checked={agreed} onChange={setAgreed} />
                           </>
                         )}
                       </>

@@ -136,8 +136,9 @@ export function recoveryState(): Promise<RecoveryState> {
   return meDoor("me.recovery.get", {});
 }
 
-export function saveRecoveryInbox(kind: string, email: string): Promise<{ ok: boolean; hint?: string }> {
-  return meDoor("me.recovery.set", { kind, email });
+/** Without a code the server sends one to the new inbox and answers code_needed; with it the inbox is written. */
+export function saveRecoveryInbox(kind: string, email: string, code = ""): Promise<{ ok: boolean; hint?: string }> {
+  return meDoor("me.recovery.set", { kind, email, ...(code ? { recovery_code: code } : { new_code: true }) });
 }
 
 export function claimAddress(username: string): Promise<{ address: string; token?: string }> {
