@@ -28638,6 +28638,195 @@
    "must": "the text is the same text",
    "status": "ok",
    "why": "an installed SQL file run again in the database editor is taken (his 1 Jan 2027 05:39 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-1",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_keep298",
+   "status": "ok",
+   "why": "The key he makes on Create your workspace waits in the vault for the payment (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-2",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_take298",
+   "status": "ok",
+   "why": "The question for the device works once and lives five minutes (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-3",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "finger_not_checked",
+   "status": "ok",
+   "why": "A key is kept only when the device says that the finger, the face or the PIN was checked (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-4",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_reader298",
+   "status": "ok",
+   "why": "Laptop, phone and a fingerprint machine on a cable are each known by name (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-5",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_move298",
+   "status": "ok",
+   "why": "After the payment the same key becomes the key of his account, once (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-6",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_day298",
+   "status": "ok",
+   "why": "Nobody paid for 48 hours: the key is a dummy, only two hashes stay (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-7",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_forget298",
+   "status": "ok",
+   "why": "He changed his mind: the key is a dummy at once; a paid visit is never thrown away (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-8",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_may298",
+   "status": "ok",
+   "why": "No account, and no trial account, without a paid plan or an invitation (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-9",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_known298",
+   "status": "ok",
+   "why": "A device that already carries an account is told so before the payment, not after it (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-10",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_way298",
+   "status": "ok",
+   "why": "Recovery needs the password AND the link in the recovery inbox; E269 says for whom (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-11",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_link_take298",
+   "status": "ok",
+   "why": "The link: fifteen minutes, once, only the newest, tied to the browser that asked (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-12",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_mail_due298",
+   "status": "ok",
+   "why": "Two mails of billing@, each once, and none to a person who did not pay (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-13",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_badge298",
+   "status": "ok",
+   "why": "The sign of his package after the payment (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-14",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_history298",
+   "status": "ok",
+   "why": "His own recovery history for his Account page (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-15",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_count298",
+   "status": "ok",
+   "why": "Refusals are counted for each day, without a name or an address (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-16",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_verify298",
+   "status": "ok",
+   "why": "Every step is a line in a chain of SHA-256 AND SHA-512 (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-17",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_joins298",
+   "status": "ok",
+   "why": "The older doors it asks are named, and a missing one is reported (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-18",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "must": "public.first_ddl_guard298",
+   "status": "ok",
+   "why": "The owner of the database can not open a wall without the guard (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-19",
+   "file": "src/routes/auth.tsx",
+   "must": "PLANNED-PF-19",
+   "status": "planned",
+   "why": "The sign-in page: Passkey with the fingerprint sign in the place of the password; the A logo that moves under the cursor stays (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-20",
+   "file": "src/routes/auth.tsx",
+   "must": "PLANNED-PF-20",
+   "status": "planned",
+   "why": "Recover my account: password, then the link, then his account and a new passkey (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-21",
+   "file": "src/routes/create-workspace.tsx",
+   "must": "PLANNED-PF-21",
+   "status": "planned",
+   "why": "Create your workspace asks for the passkey before the payment (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-22",
+   "file": "server/rust/acctx_core.rs",
+   "must": "PLANNED-PF-22",
+   "status": "planned",
+   "why": "A new password needs letters, numbers and a special character (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-23",
+   "file": "src/routes/checkout.done.tsx",
+   "must": "PLANNED-PF-23",
+   "status": "planned",
+   "why": "Basic is activated. Please sign in with your passkey: the page after the payment with the logo of his package (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-24",
+   "file": "server/rust/startx_glue.rs",
+   "must": "PLANNED-PF-24",
+   "status": "planned",
+   "why": "The engine sends the mail of billing@ about a second after the payment (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-25",
+   "file": "src/components/app/PasskeyGate.tsx",
+   "must": "PLANNED-PF-25",
+   "status": "planned",
+   "why": "No window stands over his work asking for a passkey he already made (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-26",
+   "file": "docs/cursor-work/server/passkey-attack/run.sh",
+   "must": "PLANNED-PF-26",
+   "status": "planned",
+   "why": "Attacks on the real engine with a sealed receipt (his 1 Jan 2027 05:23 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-27",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "PLANNED-PF-27",
+   "status": "planned",
+   "why": "The privacy page says it: the public half of the key, the 48 hours, the dummy, the recovery link; a new version, recorded in the database with the same install (his 1 Jan 2027 05:52 words)"
   }
  ]
 }

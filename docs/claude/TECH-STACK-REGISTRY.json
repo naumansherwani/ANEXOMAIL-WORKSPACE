@@ -521,6 +521,8 @@
   "296": "E296_closed_countries_wall.sql (AWAM, every package, AW-CLOSED-COUNTRIES 3c.3d-1). No new technology on the site: walls, chained records in SHA-256 AND SHA-512, all named by the footer.",
   "SEVENTY-FIRST": "The closed countries reading of 1 Jan 2027 (AWAM). No new name on the site: Ed25519 AND ML-DSA-65 are already named by the footer; the kernel wall is told to nobody outside, it would only help an attacker.",
   "SEVENTY-SECOND": "The one account reading of 1 Jan 2027 (AWAM, SQL E297). No new name on the site: SHA-256 and SHA-512 chains and dual signatures are already named by the footer.",
-  "297": "E297_one_account.sql (AWAM, every package, AW-ONE-ACCOUNT 3c.3d-2). No new technology on the site: walls, keyed hashes, chained records in SHA-256 AND SHA-512, all named by the footer."
+  "297": "E297_one_account.sql (AWAM, every package, AW-ONE-ACCOUNT 3c.3d-2). No new technology on the site: walls, keyed hashes, chained records in SHA-256 AND SHA-512, all named by the footer.",
+  "SEVENTY-THIRD": "The passkey first reading of 1 Jan 2027 (AWAM, SQL E298). No new name on the site: passkeys, SHA-256 and SHA-512 chains and dual signatures are already named by the footer.",
+  "298": "The passkey first reading of 1 Jan 2027 (AWAM, SQL E298). No new name on the site: passkeys, SHA-256 and SHA-512 chains and dual signatures are already named by the footer."
  }
 }

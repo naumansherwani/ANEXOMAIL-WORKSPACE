@@ -1,19 +1,31 @@
 {
- "plan": "An installed SQL file run again in the database editor is taken; E297 is recorded GREEN with his pastes and the live look.",
+ "plan": "The database half of passkey first: the key before the payment, the recovery with password and link, the mails of billing@; the engine and the screens follow.",
  "checklist": [
-  "docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md"
+  "docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md"
  ],
  "web_search": {
   "pages": [
-   "https://ironcladapp.com/journal/contract-management/6-components-of-clickwrap-enforceability"
+   "https://developer.chrome.com/docs/identity/webauthn-signal-api",
+   "https://pages.nist.gov/800-63-4-Implementation-Resources/account-recovery/index.html",
+   "https://mojoauth.com/blog/passkey-recovery-methods-compared"
   ],
-  "applied": "OA-26 keeps the recorded text and its hashes the same whatever program sends it; page read on 1 Jan 2027 for OA-14"
+  "applied": "PF-10, PF-11 and PF-14"
  },
  "technology": [
   {
-   "name": "One text, one SHA-256 AND SHA-512, whatever line ends",
-   "file": "docs/cursor-work/sql/E297_one_account.sql",
-   "code": "the text is the same text"
+   "name": "Passkey vault before the payment",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "code": "public.first_keep298"
+  },
+  {
+   "name": "Recovery link kept only as SHA-256",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "code": "token256"
+  },
+  {
+   "name": "Record chained in SHA-256 AND SHA-512",
+   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
+   "code": "public.first_verify298"
   }
  ],
  "demo": {
@@ -21,21 +33,20 @@
  },
  "attacks": [
   {
-   "tried": "his refusal made again with the editor's line ends over an installed copy",
-   "result": "same refusal before the cure, taken after it"
+   "tried": "the owner of the database switches off a wall, drops a door, gives a right and forges a line in replica mode",
+   "result": "all five refused"
   },
   {
-   "tried": "81 ways to a second account or a sign-up without a yes, on the real engine with the cured file",
-   "result": "81 run, 0 fail"
+   "tried": "guard put to sleep and five walls damaged, then the file run again",
+   "result": "the check named it in three rows, the second run repaired all"
   },
   {
-   "tried": "the cured file run four ways over a live-shaped copy with full tables",
-   "result": "all four passed, CHECK 11 of 11"
+   "tried": "an older link, the same link twice, a link of another account, a link after its time, the fifth link of an hour",
+   "result": "every one refused"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "44e616e7c63d74e80ba368a4ae912536afd4dd0e1874dcb92ba64b0d36e40305",
-  "docs/cursor-work/server/sql-sandbox-twice.sh": "b3b5bb6f1065e5a467084545d9b0a9bad1c280983b91ed2777f8acec0188ebe9",
-  "docs/cursor-work/sql/E297_one_account.sql": "b2b34a24d44e384d50de19f530069b58db238f1b3a89f2a670dec52a47e19d8c"
+  "docs/cursor-work/sql/CHECK_E298.sql": "c9291b17a3c7f798361fb9ff31ca6959942edb65122d9ccb89e418bf8863f05a",
+  "docs/cursor-work/sql/E298_passkey_first.sql": "0d9ca43d0840c8eb8a43cd6f43251db74b3daf05146c5cef97c8e5ffd1278e9d"
  }
 }

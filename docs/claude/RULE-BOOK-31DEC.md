@@ -59,3 +59,4 @@ Each line names the file and the text the gate must find in it.
 - CW-9 | docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md | AW-SIGNUP-FLOW | his flow: card, Create your workspace, Polar checkout, sign up, a welcome mail from hello@ (written, waits its turn)
 - CW-13 | docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md | OA-25 | one person, one account and the stamp of I agree, his 1 Jan 2027 03:15, 03:25 and 04:17 words
 - CW-14 | docs/claude/TOP-SECURITY-CLOSED-COUNTRIES-LAW-01JAN.md | FULL STRTICT | the wall as top security, his 1 Jan 2027 04:59 word
+- CW-15 | docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md | PF-26 | passkey first, the password only for recovery, his 1 Jan 2027 05:23 word

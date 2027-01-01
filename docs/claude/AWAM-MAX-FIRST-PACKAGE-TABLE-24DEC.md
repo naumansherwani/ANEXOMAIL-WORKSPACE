@@ -188,3 +188,5 @@ Training sessions and quarterly review (Business Max): deleted by his 30 Dec 202
 1 Jan 2027 05:3x PKT: one person one account and the stamp of I agree (SQL E297) for every package alike; no package number changes.
 
 1 Jan 2027 05:5x PKT: SQL E297 is GREEN for every package alike; no package number changes.
+
+1 Jan 2027 06:0x PKT: SQL E298 (passkey first) is for every package alike; no package number changes.

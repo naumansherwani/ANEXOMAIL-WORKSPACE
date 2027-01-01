@@ -716,6 +716,7 @@ docs/cursor-work/sql/CHECK_E294.sql
 docs/cursor-work/sql/CHECK_E295.sql
 docs/cursor-work/sql/CHECK_E296.sql
 docs/cursor-work/sql/CHECK_E297.sql
+docs/cursor-work/sql/CHECK_E298.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -881,6 +882,7 @@ docs/cursor-work/sql/E294_crm_screen_facts.sql
 docs/cursor-work/sql/E295_signup_flow.sql
 docs/cursor-work/sql/E296_closed_countries_wall.sql
 docs/cursor-work/sql/E297_one_account.sql
+docs/cursor-work/sql/E298_passkey_first.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
 docs/cursor-work/sql/E31_calendar_v2.sql
