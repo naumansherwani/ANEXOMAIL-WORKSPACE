@@ -29107,6 +29107,48 @@
    "must": "It is counted now.",
    "status": "ok",
    "why": "the browser wall, AW-BROWSER-WALL line BW-15"
+  },
+  {
+   "id": "BL-AWAM-SB-1",
+   "file": "src/routes/auth.tsx",
+   "must": "data-testid=\"signin-state\"",
+   "status": "ok",
+   "why": "one sign-in button, AW-SIGNIN-ONE-BUTTON line SB-1"
+  },
+  {
+   "id": "BL-AWAM-SB-2",
+   "file": "src/routes/auth.tsx",
+   "must": "setKeyStep(\"right\")",
+   "status": "ok",
+   "why": "one sign-in button, AW-SIGNIN-ONE-BUTTON line SB-2"
+  },
+  {
+   "id": "BL-AWAM-SB-3",
+   "file": "src/styles.css",
+   "must": ".ax-a-slot.ax-a-go",
+   "status": "ok",
+   "why": "one sign-in button, AW-SIGNIN-ONE-BUTTON line SB-3"
+  },
+  {
+   "id": "BL-AWAM-SB-4",
+   "file": "docs/cursor-work/sql/E301_test_account_way.sql",
+   "must": "return 'real'; end if; -- E301",
+   "status": "ok",
+   "why": "one sign-in button, AW-SIGNIN-ONE-BUTTON line SB-4"
+  },
+  {
+   "id": "BL-AWAM-SB-5",
+   "file": "docs/cursor-work/sql/E301_test_account_way.sql",
+   "must": "the lists stay apart",
+   "status": "ok",
+   "why": "one sign-in button, AW-SIGNIN-ONE-BUTTON line SB-5"
+  },
+  {
+   "id": "BL-AWAM-SB-6",
+   "file": "server/rust/passkey_glue.rs",
+   "must": "\"signin_mode269\", json!({ \"p_user\": uid, \"p_email\": email })",
+   "status": "ok",
+   "why": "one sign-in button, AW-SIGNIN-ONE-BUTTON line SB-6"
   }
  ]
 }

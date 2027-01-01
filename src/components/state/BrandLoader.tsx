@@ -24,10 +24,10 @@ export function BrandSpinner({ className }: { className?: string }) {
  * label ke left mein bahar aata hai aur halka hilta hai (busy ho to dhadakta hai). Button par class `ax-a-hover` lagao,
  * aur label se pehle yeh span rakho. Founder ke kehne ke baghair badalna mana hai.
  */
-export function HoverA({ busy = false }: { busy?: boolean }) {
-  if (busy) return <BrandSpinner className="size-4" />;
+export function HoverA({ busy = false, go = false }: { busy?: boolean; go?: boolean }) {
+  if (busy && !go) return <BrandSpinner className="size-4" />;
   return (
-    <span className="ax-a-slot" aria-hidden="true">
+    <span className={cn("ax-a-slot", go && "ax-a-go")} aria-hidden="true">
       <BrandMark compact home={false} className="size-full [&_svg]:size-full" />
     </span>
   );

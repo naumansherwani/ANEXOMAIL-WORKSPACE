@@ -170,4 +170,5 @@ Root `sql/` mein naya file **nahi**. Blueprint `docs/anexomail-blueprint.md` no-
 
 E299 | E299_fair_blocks.sql + CHECK_E299 (14 rows) | AWAM, every package: every block can be appealed, permanent only with evidence and a person, an appeal stops the deletion, warnings before a hold ends, privacy page 2027-01-01.3 | written 1 Jan 2027, not installed
 
-E300 | E300_browser_wall.sql + CHECK_E300 (9 rows, 2 info) | AWAM, every package: no browser holds any function, table or number of the database, today or later | written 1 Jan 2027, not installed
+E300 | E300_browser_wall.sql + CHECK_E300 (9 rows, 2 info) | AWAM, every package: no browser holds any function, table or number of the database, today or later | GREEN 1 Jan 2027 11:15, his server
+E301 | E301_test_account_way.sql + CHECK_E301 (8 rows, 1 info) | AWAM: a test account signs in by the passkey rule of every customer; the register keeps it apart | written 1 Jan 2027, not installed

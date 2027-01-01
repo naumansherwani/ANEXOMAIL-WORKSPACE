@@ -103,5 +103,12 @@
   "what": "SQL E299 and E300 with the awam WEB line, told again in one reply",
   "line": "SQL line then awam WEB line",
   "installed": "not yet"
+ },
+ {
+  "commit": "91a17ed77",
+  "at": "2027-01-01 11:03 PKT",
+  "what": "SQL E300 cured, read only look, privacy .4",
+  "line": "browser-look.sh, SQL line, awam WEB line",
+  "installed": "not yet"
  }
 ]

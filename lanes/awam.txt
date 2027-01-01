@@ -733,6 +733,7 @@ docs/cursor-work/sql/CHECK_E297.sql
 docs/cursor-work/sql/CHECK_E298.sql
 docs/cursor-work/sql/CHECK_E299.sql
 docs/cursor-work/sql/CHECK_E300.sql
+docs/cursor-work/sql/CHECK_E301.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -902,6 +903,7 @@ docs/cursor-work/sql/E298_passkey_first.sql
 docs/cursor-work/sql/E299_fair_blocks.sql
 docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E300_browser_wall.sql
+docs/cursor-work/sql/E301_test_account_way.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
 docs/cursor-work/sql/E31_calendar_v2.sql
 docs/cursor-work/sql/E32_tenant_lock.sql

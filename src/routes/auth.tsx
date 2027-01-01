@@ -397,7 +397,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (keyForm) return passkey(); // the A starts the passkey
+    if (keyForm) return passkey(); // the Enter key under the name does what Passkey does
     setError(null);
     setIdentityBlocked(false);
     // S5 TWO-ID: on sign-in, sign-in link and forgot password a whole company address may be typed instead of the printed @anexomail.com
@@ -561,6 +561,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     }
   };
 
+  // his 1 Jan 2027 11:02 word: one button works, Passkey. "Sign in" shows what happens: it waits, and when the passkey was right its A moves and the dashboard opens by itself
+  const [keyStep, setKeyStep] = useState<"rest" | "asked" | "right">("rest");
   const waiting = useRef<AbortController | null>(null); // the quiet question under the email box; it ends before the button asks
   // Passkey autofill (conditional UI): on the sign-in form the browser lists the saved passkeys under the email box; choosing one signs in with no typing.
   useEffect(() => {
@@ -581,8 +583,11 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
         if (!credential || cancelled) return;
         loginStarted.current = true;
         const res = await passkeyLoginVerify((credential as PublicKeyCredential).toJSON());
+        setKeyStep("right");
+        await new Promise((r) => setTimeout(r, 900));
         await finish(res.token);
       } catch {
+        if (!ctl.signal.aborted) setKeyStep("rest"); // ended by the button: that one speaks now
         /* no passkey chosen, aborted, or not available: the normal form keeps working */
       }
     })();
@@ -601,6 +606,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     }
     waiting.current?.abort();
     setBusy(true);
+    setKeyStep("asked");
     try {
       // No username typed = the browser offers the passkeys it holds for this site (the server finds the account from the passkey).
       const options = await passkeyLoginOptions(email.trim() && !email.includes("@") ? anexomailAddress(email) : "");
@@ -609,8 +615,11 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
       });
       if (!credential) throw new Error("No passkey was used. Press Passkey once more.");
       const res = await passkeyLoginVerify((credential as PublicKeyCredential).toJSON());
+      setKeyStep("right");
+      await new Promise((r) => setTimeout(r, 900)); // he sees the A move before the workspace opens
       await finish(res.token);
     } catch (e) {
+      setKeyStep("rest");
       fail((e as { name?: string }).name === "NotAllowedError" ? new Error("No passkey was used. Press Passkey once more when you are ready.") : e);
     } finally {
       setBusy(false);
@@ -1126,6 +1135,21 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                       <SignupReview mailbox={anexomailAddress(email)} recoveryEmail={recoveryEmail} />
                     )}
 
+                    {keyForm ? (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        data-testid="signin-state"
+                        data-step={keyStep}
+                        className={cn(
+                          "ax-a-hover flex min-h-11 w-full select-none items-center justify-center gap-2 rounded-md text-[15px] font-semibold transition-colors duration-150",
+                          keyStep === "right" ? "bg-[#1F5FD0] text-white" : "border border-dashed border-border bg-transparent text-muted-foreground",
+                        )}
+                      >
+                        <HoverA busy={keyStep === "asked"} go={keyStep === "right"} />
+                        {keyStep === "right" ? "Signing you in" : keyStep === "asked" ? "Waiting for your passkey" : "Sign in opens after your passkey"}
+                      </div>
+                    ) : (
                     <Button type="submit" className="ax-press ax-a-hover w-full" disabled={busy}>
                       <HoverA busy={busy} />
                       {challengeId
@@ -1146,6 +1170,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                                       : "Send the link"
                                     : "Sign in"}
                     </Button>
+                    )}
                     {keyForm && (
                       <p id="passkey-only-note" className="ax-caption text-center text-muted-foreground" data-testid="passkey-only-note">{PASSKEY_ONLY_NOTE}</p>
                     )}

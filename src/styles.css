@@ -1561,6 +1561,9 @@ html[data-ax-fx="on"] .ax-plane:hover { box-shadow: 0 0 0 1px color-mix(in oklab
   margin-inline-end: 0;
   opacity: 1;
 }
+/* the passkey was right: the A moves by itself, no cursor is needed (a phone has none) */
+.ax-a-hover .ax-a-slot.ax-a-go { width: 1.25rem; margin-inline-end: 0; opacity: 1; }
+.ax-a-hover .ax-a-slot.ax-a-go svg,
 .ax-a-hover:hover:not(:disabled) .ax-a-slot svg,
 .ax-a-hover:focus-visible .ax-a-slot svg {
   animation: ax-a-sway 1.8s ease-in-out infinite;

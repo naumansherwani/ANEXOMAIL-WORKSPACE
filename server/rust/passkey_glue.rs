@@ -649,6 +649,8 @@ async fn status(uid: &str, email: &str) -> Resp {
     // E76: pattern AKELA kaafi nahi — registry (test_accounts) mein bhi ho. rpc na mile/false => chhoot nahi (fail-closed).
     if pc::is_test_account(email)
         && crate::sb_rpc("is_registered_test_account", json!({ "_email": email })).await.ok().and_then(|v| v.as_bool()).unwrap_or(false)
+        // E301 (his 1 Jan 2027 11:02 word): a test account lives by the rule of every customer; only when the database itself says "exempt" it stays outside
+        && crate::sb_rpc("signin_mode269", json!({ "p_user": uid, "p_email": email })).await.ok().and_then(|v| v.get("mode").and_then(|m| m.as_str()).map(|m| m == "exempt")).unwrap_or(false)
     {
         return crate::ok(json!({ "exempt": true, "required": false, "hard": false, "count": 0, "target": 0, "codes_remaining": 1 })).into_response();
     }

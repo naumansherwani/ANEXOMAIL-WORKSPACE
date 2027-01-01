@@ -162,6 +162,14 @@ for x in ({}, {"response": {}}, {"id": "x", "response": {"clientDataJSON": "!!",
 ph = Key(); s, d, r = keep(k6, ph, at="cross-platform", tr=["hybrid", "internal"]); t(s == 200 and d["reader"] == "phone", "his phone is known as a phone", r); mc = Key(); s, d, r = keep(k6, mc, at="cross-platform", tr=["usb"]); t(s == 200 and d["reader"] == "machine" and sql(f"select count(*) from public.first_keys298 where credential_id = '{b64(ph.id)}'") == "0", "a fingerprint machine on a cable is known too, and takes the place of the first key", r)
 cs = [rpc("signup.passkey.options", {"key": k6}, net="203.0.113.78")[0] for _ in range(27)]; t(cs[-1] == 429, "a flood of questions is slowed", cs[-3:])
 
+# 6b. a test account lives by the rule of every customer (his 1 Jan 2027 11:02 word, SQL E301)
+sql("insert into public.test_accounts (email) values ('sara@anexomail.com') on conflict do nothing")
+s, d, r = rpc("auth.login", {"email": "sara@anexomail.com", "password": PW}); t(err(r) == "passkey_only" and "token" not in r, "a test account with a passkey: the password alone opens nothing", r)
+t(sql("select public.account_class('sara@anexomail.com')") == "test", "the register still keeps the test account apart")
+before = len(box()); s, d, r = rpc("auth.recovery.password", {"email": "sara@anexomail.com", "password": PW, "asker": ask}); t("token" not in d and (d.get("link_sent") is True or err(r) == "too_many_links"), "a test account with a recovery inbox needs the link as well", r)
+t(sql("select count(*) from public.test_way_drift301()") == "0", "the rule of E301 stands")
+sql("delete from public.test_accounts where email = 'sara@anexomail.com'")
+
 # 7. the password rule
 for x in ("123456", "abcdef", "abc123", "abc!!!", "123!!!", "a1!", "abcdefghij12345!", "abc 123"): s, d, r = join("weak", "weak@inbox.test.example", k4, Dev(), password=x); t(s == 400 and uid("weak") == "", f"a password without all three: {x!r}", r)
 
