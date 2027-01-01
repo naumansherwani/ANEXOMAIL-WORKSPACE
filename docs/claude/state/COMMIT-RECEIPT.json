@@ -39,21 +39,5 @@
    "result": "nothing is deleted"
   }
  ],
- "files": {
-  "docs/cursor-work/server/fair-attack/front.py": "77090b8d606b5cf160d7db6f1f61327e5dd4f3f2fc4e36979144704e09defa44",
-  "docs/cursor-work/server/fair-attack/hack.py": "8c3f3f90a73390b05822c0b62b0ce9d02a3a9cc82f755d73beae60f518e7d3e0",
-  "docs/cursor-work/server/fair-attack/run.sh": "fc439c7810bedd700a8d1a021011512f712c79f5533dd1d8fa81b78b1d824cc8",
-  "docs/cursor-work/server/one-attack/run.sh": "0c9771da71838bb9af4cca37c85042afd7f53965c9300fb30d65ea9723eed731",
-  "docs/cursor-work/server/passkey-attack/run.sh": "fa64d87fa81014229bc9016ddff67a249688d6aa2f8d80f0a806e6e5a288e212",
-  "docs/cursor-work/server/rules-gate.py": "8ec9fe812e4c0f1818261a02a888f5b2bca0d03c1b24472cfad1f534d1c59fad",
-  "docs/cursor-work/sql/CHECK_E299.sql": "f89cc3bb6e049824b1f8d4077865e52d4e5096b248807097c3c16040009f5718",
-  "docs/cursor-work/sql/E299_fair_blocks.sql": "5e11ec149054b274aeef6eef81fdd7a51df777273b559a5cf7ec35f83365af62",
-  "server/rust/acctx_glue.rs": "592cac4feb7cc22e1d542c49a2722cf1cd91f643dddc7472011f4724be98cfe5",
-  "server/rust/passkey_glue.rs": "2bf26cdb3aca531c0b922a3b245bf60107c235ef2e81475bfbfe11757b1f9ed4",
-  "server/rust/startx_core.rs": "b00486fea7a2ff82676fb597a32f0944cd0dd93c8e76bb5f1e9c3056e83df4d7",
-  "server/rust/startx_glue.rs": "fff4ad580a1c40b9bb976b4da06808a6b7a08524a0111774160f0f5353dfafbf",
-  "src/components/auth/SignupReview.tsx": "cd253370dfe847ddeec6bb0200c372541f2eab42f607fba1e87b5dfbd484f363",
-  "src/lib/policy-text.test.ts": "967a49a5b3fe5b43d66a413f2801f53e95c42af05c08648fd6ab4689824c10af",
-  "src/routes/auth.tsx": "94985b191266fd2afd7536ca981f5d2d722eb256cb38e6d97d16f9461e707192"
- }
+ "files": {}
 }
