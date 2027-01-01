@@ -38,12 +38,5 @@
    "result": "the drop is refused, the sleep is named by the drift list"
   }
  ],
- "files": {
-  "docs/cursor-work/server/browser-attack/hack.py": "f8dfbb58bc826ecb0ebfd5fc90d11cf6f7aee38480bcf2fded84fc8aa2fd60f9",
-  "docs/cursor-work/server/browser-attack/run.sh": "0feeff4abaf241f1c90d7e69479eaae3900322704353c3c715d7b9ddd65f88b7",
-  "docs/cursor-work/server/fair-attack/run.sh": "4d8967c40ef34ecf8aba296c3e7ec462fd2b632ec4cec1cb07f659a211826223",
-  "docs/cursor-work/server/rules-gate.py": "3b628d0f290396116c8efe4f5809aa56e0dc0a3392a0509c34210aefbf29ec84",
-  "docs/cursor-work/sql/CHECK_E300.sql": "759043a6765ff8bf3bd682dc6f1bf315db3edc05b09cf5b385b1405ff17263a6",
-  "docs/cursor-work/sql/E300_browser_wall.sql": "6c972169944d6dcb455f7640574e95188ae345948c2139b9848ccd5e2261a464"
- }
+ "files": {}
 }
