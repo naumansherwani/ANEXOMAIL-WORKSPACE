@@ -1,5 +1,5 @@
 {
- "plan": "Create your workspace asks two easy questions (SQL E303) and the first company is made once, whole, on every road a customer can take.",
+ "plan": "Record that e9f514674 was sent to him, and the older consent attack run again over the newest engine.",
  "checklist": [
   "docs/claude/AW-ONBOARD-FEATURE-CHECKLIST-01JAN.md"
  ],
@@ -12,81 +12,33 @@
  },
  "technology": [
   {
-   "name": "the answers kept beside the visit",
-   "file": "docs/cursor-work/sql/E303_onboard_questions.sql",
-   "code": "public.onboard_needs303()"
-  },
-  {
-   "name": "one first company",
-   "file": "server/rust/wsx_glue.rs",
-   "code": "async fn seat_owner("
-  },
-  {
-   "name": "two questions on the page",
-   "file": "src/components/site/StartQuestions.tsx",
-   "code": "We do not sell domains."
+   "name": "record of what was sent",
+   "file": "docs/claude/state/SENT-TO-HIM.json",
+   "code": "e9f514674"
   }
  ],
  "demo": {
-  "none_because": "his 11:59 word asked for the two questions on the existing page; the form and the cards stay as they were"
+  "none_because": "records only"
  },
  "attacks": [
   {
-   "tried": "Continue pressed ten times in the same moment by one customer",
-   "result": "one company, every press gets the same one"
+   "tried": "a stranger asks the four consent doors on the newest engine",
+   "result": "refused, 0 of 25 got through"
   },
   {
-   "tried": "the domain of another company written in other letters",
-   "result": "refused with the true reason, nothing told about whose it is"
+   "tried": "a relay that answers with foreign fields and unknown words",
+   "result": "refused before the screen"
   },
   {
-   "tried": "the database asleep at the moment the company is made",
-   "result": "refused in plain words, nothing half made"
-  },
-  {
-   "tried": "a customer names another owner and another company in the request",
-   "result": "ignored, he gets his own company only"
-  },
-  {
-   "tried": "SQL and script text written as the domain",
-   "result": "refused, no company made"
+   "tried": "a passkey answer that comes from another website",
+   "result": "refused by the engine"
   }
  ],
- "files": {
-  "docs/cursor-work/server/passkey-attack/front.py": "7c7ddfd146b18c67ac09f4b4145162a8a5cc46ac8593cf52bd7b99bacfe51045",
-  "docs/cursor-work/server/passkey-attack/hack.py": "73507274e310f20b27199d35fec52d71c80ba9e31da3918eea75943c356c381b",
-  "docs/cursor-work/server/passkey-attack/run.sh": "b6698f928ba788849250f3c37cb9cc47da7f6b8befd078efc6df05c1117df9bd",
-  "docs/cursor-work/server/rules-gate.py": "9ae8377056b8d039eef15ca323148c0769e180458decfa3fb49355e5d215863d",
-  "docs/cursor-work/server/rust-engine-install.sh": "3ebf68f00400f334a2a52e1fed76c9edf384fd6e23636e8aaf07243450f75aac",
-  "docs/cursor-work/server/signup-attack/hack.py": "7633a55e04a97ed8c97487294a7be3e3af64e5575e754472dd67d26ccfdae040",
-  "docs/cursor-work/server/signup-attack/run.sh": "500f240169c998b10730b7558c3c0fcdee7bd9fc616b8e989af96b20f13b60b4",
-  "docs/cursor-work/sql/CHECK_E303.sql": "eb52845916e8bcc82a9201618e495939e5c08030464f99c3560212b0968bf037",
-  "docs/cursor-work/sql/E303_onboard_questions.sql": "e1a0d04e3f04e3b119cd51317d8fb46a1516b549d00924632daef7ce20f27277",
-  "server/rust/ansign_core.rs": "73983b91eac809ae5a882a8df20788ddfe6ba6c33e548fcb644593805de38f1f",
-  "server/rust/startx_core.rs": "95c4cb13f55e7a421d683022d2c29e17b6ad8d8bcda660a40f0f3826d4210915",
-  "server/rust/startx_glue.rs": "a28ff8cdc9e41596d5728472dbe7ff9381e07d00977509e51d12aef8bdab9c06",
-  "server/rust/wsx_core.rs": "42e12204e2f936d1f2d1bc3ee6370e5bcc250698b32b8a47ece494805f5342e5",
-  "server/rust/wsx_glue.rs": "4eb7236efdf397d412e0169e8948d72f99c7417c674e7b0f305efc5521048721",
-  "src/components/site/AgreeBox.tsx": "79a08123303b7903b47448655c402d33791822cdf7cdfe48fd9c0be35105ca46",
-  "src/components/site/FollowA.tsx": "7c717f01e431a4b5e60cd476f9a8287917934f6cb2dc2b4dff901d5eae4bbaae",
-  "src/components/site/StartQuestions.tsx": "65b40d85150b44c6cb1409a8d2aaf8c989e0d65f95437dd6734cbeb3b93c8a5e",
-  "src/lib/answer-verify.ts": "bfb6590a40dfc7dd26ee0350436fdb62b96d71a70de992087d9a64218d527279",
-  "src/lib/k3-verified.test.ts": "e44986d9dca28a9b81bcb6338d377b7d9cca11b243467dd01357856175f16104",
-  "src/lib/signup-flow.test.ts": "b916bb3179ed90d09f20857f19f1bc3369439199927d572d987cc1a270b64a7d",
-  "src/lib/signup-flow.ts": "0384d1533ee6aaf06fc4e9d1d13d0b957cf0bafbc95172ccfb6a8a17b8aac5bb",
-  "src/routes/create-workspace.tsx": "6fa47d16f58131e5ab6b4e99e3a55521fc72cf5aebaffac27db806c0ae8595f9",
-  "src/routes/onboarding.tsx": "030ae6565187e6cf041847983177721bfad4271dd9ddd3e9574150acd62f915d",
-  "src/styles.css": "cecdc2086b377985585e52f727ce8a1d90ca378d42daa34982461702dd97db5d"
- },
+ "files": {},
  "attack_run": [
   {
-   "program": "docs/cursor-work/server/passkey-attack/hack.py",
-   "run": 126,
-   "through": 0
-  },
-  {
-   "program": "docs/cursor-work/server/signup-attack/hack.py",
-   "run": 102,
+   "program": "docs/cursor-work/server/k113-attack/consent.py",
+   "run": 25,
    "through": 0
   }
  ]
