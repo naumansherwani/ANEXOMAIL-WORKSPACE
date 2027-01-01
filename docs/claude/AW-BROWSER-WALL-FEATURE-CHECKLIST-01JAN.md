@@ -24,3 +24,18 @@ Said honestly: how many doors were open on HIS database is known only from his o
 | BW-8 | His own output tells how many doors were open on his database | docs/cursor-work/sql/CHECK_E300.sql | `found open on this database at the first install` | in code |
 | BW-9 | Every door our code calls is asked: none is lost | docs/cursor-work/server/browser-attack/hack.py | `the engine keeps every door it had` | in code |
 | BW-10 | A signed-in attacker tries the heaviest doors | docs/cursor-work/server/browser-attack/hack.py | `a paid plan for nothing` | in code |
+
+## His words of 1 Jan 2027 10:15 to 10:44, each line noted by his order
+- "AUDIT TUMNE KIYA HAI 40MINS USE MAIN SE KYA MILA HAI? JO HISA GREEN HAI ... GATES KO BATAO JO NAHI SIRF USE KA MASLA SOLVE KER KE WAPIS AAO"
+- "PRIVACY PAGE PE ANEXOMAIL KA LIKHO PROFFESSIONAL INFORMATION THORI SE KOI ZEDIA NAHI"; company registration is not named again until he shares it himself
+- "YEH KYA BAQWAS HAI MAX KE 150 ENDPOINTS BAQI"
+- "YEH READ ONLY COMMAND DO PHIR USE PHER KE EK HI SQL MAIN USE KO GUARD LAGA DAI GAY? EK EK LINE READ KERO GATES EK EK LINE NOTE KERO MERA CHAIRMAN KA HUKAM HAI"
+- "e 299 server aur supabase pe sucess hai. aur e 300 ka error yeh hai ... the five heaviest doors belong to the engine alone"
+
+| Line | What | File | In the code | State |
+|---|---|---|---|---|
+| BW-11 | A read only look: which doors a browser may open today, and whether the database remembers a call | docs/cursor-work/server/browser-look.sh | `begin transaction read only` | in code |
+| BW-12 | The server line waits for a lock and ends only a run that a closed screen left behind | docs/cursor-work/server/sql-run.sh | `somebody else holds a table` | in code |
+| BW-13 | The five heaviest doors are closed by name, and a refusal names the door and its rights | docs/cursor-work/sql/E300_browser_wall.sql | `in every form of the name, whatever an older file left on them` | in code |
+| BW-14 | His 10:22 word: a short professional word about ANEXOMAIL on the privacy page, no company details | src/lib/policies/policy-text.json | `"About ANEXOMAIL"` | in code |
+| BW-15 | The Business Max line of the package table is counted from the list, never typed | docs/cursor-work/server/package-table.py | `It is counted now.` | in code |

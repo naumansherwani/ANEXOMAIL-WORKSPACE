@@ -29072,6 +29072,41 @@
    "must": "a paid plan for nothing",
    "status": "ok",
    "why": "the browser wall, AW-BROWSER-WALL line BW-10"
+  },
+  {
+   "id": "BL-AWAM-BW-11",
+   "file": "docs/cursor-work/server/browser-look.sh",
+   "must": "begin transaction read only",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-11"
+  },
+  {
+   "id": "BL-AWAM-BW-12",
+   "file": "docs/cursor-work/server/sql-run.sh",
+   "must": "somebody else holds a table",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-12"
+  },
+  {
+   "id": "BL-AWAM-BW-13",
+   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
+   "must": "in every form of the name, whatever an older file left on them",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-13"
+  },
+  {
+   "id": "BL-AWAM-BW-14",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "\"About ANEXOMAIL\"",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-14"
+  },
+  {
+   "id": "BL-AWAM-BW-15",
+   "file": "docs/cursor-work/server/package-table.py",
+   "must": "It is counted now.",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-15"
   }
  ]
 }

@@ -78,7 +78,7 @@ for n in "$@"; do
       runfile(){ if [ "$RESUME" = 1 ]; then psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -c "set anexo.sql_budget_ms = '$budget'" -f "$T" 2>&1; else psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1; fi; }
       out="$(runfile)"; prc=$?
       while :; do
-        waited=0; NOCONN='connection to server .*failed|server closed the connection unexpectedly|SSL SYSCALL error|connection to the server was lost'
+        waited=0; T0=$SECONDS; NOCONN='connection to server .*failed|server closed the connection unexpectedly|SSL SYSCALL error|connection to the server was lost'
         for try in 2 3; do
           if [ $prc -ne 0 ] && echo "$out" | grep -qE 'tuple concurrently updated|deadlock detected|lock timeout'; then
             echo "   (catalog race or deadlock with a live session -- same file once more, try $try)"; sleep 3; out="$(runfile)"; prc=$?
@@ -86,11 +86,16 @@ for n in "$@"; do
         done
         # another run is still working, or the pooler refused or cut the connection: wait and run the same file again (idempotent),
         # at most 40 minutes; an SQL error is never taken for that
-        while [ $prc -ne 0 ] && echo "$out" | grep -qE "an earlier SQL run is still|$NOCONN" && [ $waited -lt 2400 ]; do
-          if echo "$out" | grep -q 'an earlier SQL run is still'; then why="another SQL run is still working ($(echo "$out" | grep -o 'session [0-9]*, [a-z ]*, [0-9]* minutes' | head -1))"; else why="the database connection dropped"; fi
+        while [ $prc -ne 0 ] && echo "$out" | grep -qE "an earlier SQL run is still|lock timeout|$NOCONN" && [ $waited -lt 2400 ]; do
+          # 1 Jan 2027: E300 gave up after 2 seconds because another run held a table. A lock is waited for like an earlier run. Only a run a closed
+          # screen left behind is ended (idle in a transaction for over 2 minutes with a table locked, the rule E290 already carries), and it is said
+          if [ $waited -ge 100 ] && ! echo "$out" | grep -qE "$NOCONN"; then
+            psql "$WORKING_URL" -X -At -c "select 'ended a run that a closed screen left behind: session ' || x.pid from (select a.pid from pg_stat_activity a where a.datname = current_database() and a.pid <> pg_backend_pid() and a.state like 'idle in transaction%' and now() - a.xact_start > interval '2 minutes' and exists (select 1 from pg_locks l where l.pid = a.pid and l.granted and l.locktype = 'relation' and l.mode = 'AccessExclusiveLock') offset 0) x where pg_terminate_backend(x.pid)" 2>/dev/null || true
+          fi
+          if echo "$out" | grep -q 'an earlier SQL run is still'; then why="another SQL run is still working ($(echo "$out" | grep -o 'session [0-9]*, [a-z ]*, [0-9]* minutes' | head -1))"; elif echo "$out" | grep -q 'lock timeout'; then why="somebody else holds a table, the editor or another window"; else why="the database connection dropped"; fi
           msg="   ($n waits: $why. Do nothing; it starts by itself. Waited ${waited}s)"
-          if [ $((waited % 60)) -eq 0 ]; then echo "$msg"; { echo "$msg" >/dev/tty; } 2>/dev/null || true; fi
-          sleep 20; waited=$((waited+20)); out="$(runfile)"; prc=$?
+          if [ -z "${SAID:-}" ] || [ $((SECONDS - SAID)) -ge 60 ]; then SAID=$SECONDS; echo "$msg"; { echo "$msg" >/dev/tty; } 2>/dev/null || true; fi
+          sleep 20; out="$(runfile)"; prc=$?; waited=$((SECONDS-T0))
         done
         [ $waited -gt 0 ] && [ $prc -eq 0 ] && echo "   ($n: ran after waiting ${waited}s)"
         [ $prc -eq 0 ] && echo "$out" | grep -q 'NOT FINISHED YET' || break

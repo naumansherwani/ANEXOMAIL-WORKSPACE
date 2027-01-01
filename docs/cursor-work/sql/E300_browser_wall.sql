@@ -34,11 +34,25 @@ begin
     end;
   end loop;
 end $h$;
+-- 0) WAIT AT THE DOOR (1 Jan 2027, his server and his editor ran an SQL file at the same moment and this file gave up after 2 seconds): nothing is changed before the other run has let go of its tables, at most 45 seconds.
+do $door$ declare who text; begin
+  for i in 1..90 loop
+    select string_agg(distinct 'session ' || l.pid || coalesce(' (' || nullif(a.application_name, '') || ', ' || coalesce(a.state, '?') || ')', ''), ', ') into who
+      from pg_locks l join pg_class c on c.oid = l.relation left join pg_stat_activity a on a.pid = l.pid
+      where l.granted and l.pid <> pg_backend_pid() and l.database = (select oid from pg_database where datname = current_database()) and l.mode in ('AccessExclusiveLock', 'ShareRowExclusiveLock') and c.relnamespace = 'public'::regnamespace;
+    exit when who is null;
+    perform pg_sleep(0.5); perform pg_stat_clear_snapshot();
+  end loop;
+  if who is not null then
+    raise exception 'E300 was not started: an earlier SQL run is still working in the database: %. Nothing was changed. Run this file again when it has ended, in one place only: the editor or the server.', who using errcode = '55P03';
+  end if;
+end $door$;
 do $pre$ begin
   if to_regclass('public.org_system_ledger225') is null then raise exception 'E300 comes after E225; nothing was changed'; end if;
 end $pre$;
 
 -- 1) THE RECORD: what was closed and when, in a chain of both hashes ----------------------------------------------------------------------------------------------------------------
+select pg_temp.e300_ddl($ddl$
 create table if not exists public.browser_events300 (
   seq bigint primary key check (seq > 0),
   kind text not null check (kind in ('closed', 'closed_new', 'left')),
@@ -47,8 +61,9 @@ create table if not exists public.browser_events300 (
   at timestamptz not null,
   prev256 text not null, prev512 text not null,
   h256 text not null check (h256 ~ '^[0-9a-f]{64}$'), h512 text not null check (h512 ~ '^[0-9a-f]{128}$')
-);
-alter table public.browser_events300 enable row level security;
+)
+$ddl$);
+select pg_temp.e300_ddl($ddl$ alter table public.browser_events300 enable row level security $ddl$);
 create or replace function public.browser_line300(e public.browser_events300) returns text language sql immutable set search_path = pg_catalog as $$
   select concat_ws('|', e.seq, e.kind, e.n, e.objects::text, extract(epoch from e.at)) $$;
 create or replace function public.browser_event300(p_kind text, p_objects jsonb) returns bigint language plpgsql security definer set search_path = pg_catalog, public as $$
@@ -188,6 +203,12 @@ do $on$ declare f text; begin
   perform pg_temp.e300_ddl('alter default privileges in schema public revoke all on tables from anon, authenticated');
   perform pg_temp.e300_ddl('alter default privileges in schema public revoke all on sequences from anon, authenticated');
   perform public.browser_close300(null, false);
+  -- the doors that take money, close accounts or open them belong to the engine alone, in every form of the name, whatever an older file left on them
+  -- (1 Jan 2027 10:44, his editor: one of them was not as on the copy, and the file rightly refused itself)
+  for f in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('billing_apply_entitlement', 'activate_paid_account', 'account_purge', 'consume_password_reset_token', 'org_domain_add') loop
+    perform pg_temp.e300_ddl('revoke all on function ' || f || ' from public, anon, authenticated');
+    perform pg_temp.e300_ddl('grant execute on function ' || f || ' to service_role');
+  end loop;
   for f in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^browser_[a-z_]+300$' loop
     perform pg_temp.e300_ddl('revoke all on function ' || f || ' from public, anon, authenticated, service_role');
   end loop;
@@ -203,7 +224,7 @@ revoke all on function public.browser_close300(oid[], boolean), public.browser_o
 create or replace function pg_temp.e300_ok(b boolean, what text) returns void language plpgsql as $t$ begin if b is not true then raise exception 'E300 selftest failed: %', what; end if; end $t$;
 create or replace function pg_temp.e300_no(stmt text, what text) returns void language plpgsql as $t$
 begin begin execute stmt; exception when others then return; end; raise exception 'E300 selftest failed: it was not REFUSED: %', what; end $t$;
-do $test$ declare n int; begin
+do $test$ declare n int; who text; begin
   perform pg_temp.e300_ok((select count(*) = 0 from public.browser_open300() where not need), 'nothing is open after the install: ' || coalesce((select string_agg(obj, ', ') from (select obj from public.browser_open300() where not need limit 5) z), ''));
   perform pg_temp.e300_ok((select count(*) = 0 from public.browser_drift300()), 'drift: ' || coalesce((select string_agg(what, '; ') from public.browser_drift300()), ''));
   begin
@@ -235,14 +256,83 @@ do $test$ declare n int; begin
   exception when raise_exception then if sqlerrm <> 'E300_TAKE_BACK' then raise; end if; end;
   select count(*) into n from pg_proc where proname ~ '^zz_.*300$'; perform pg_temp.e300_ok(n = 0, 'the test left nothing');
   -- the doors that take money, close accounts or open them: closed by name, and the engine still has them
-  select count(*) into n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('billing_apply_entitlement', 'activate_paid_account', 'account_purge', 'consume_password_reset_token', 'org_domain_add')
-    and (has_function_privilege('authenticated', p.oid, 'EXECUTE') or not has_function_privilege('service_role', p.oid, 'EXECUTE'));
-  perform pg_temp.e300_ok(n = 0, 'the five heaviest doors belong to the engine alone');
+  select string_agg(p.oid::regprocedure::text || ' owner=' || p.proowner::regrole || ' browser=' || has_function_privilege('authenticated', p.oid, 'EXECUTE') || ' engine=' || has_function_privilege('service_role', p.oid, 'EXECUTE'), '; ') into who
+    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('billing_apply_entitlement', 'activate_paid_account', 'account_purge', 'consume_password_reset_token', 'org_domain_add')
+    and (has_function_privilege('authenticated', p.oid, 'EXECUTE') or has_function_privilege('anon', p.oid, 'EXECUTE') or not has_function_privilege('service_role', p.oid, 'EXECUTE'));
+  perform pg_temp.e300_ok(who is null, 'the five heaviest doors belong to the engine alone: ' || coalesce(who, ''));
 end $test$;
 -- 8) THE LAST STEP: after the test the doors of this file are closed once more, and everything else is looked at again
 revoke all on function public.browser_open300(oid[]), public.browser_close300(oid[], boolean), public.browser_event300(text, jsonb), public.browser_verify300(), public.browser_line300(public.browser_events300),
   public.browser_once_wall300(), public.browser_guard300(), public.browser_keep300() from public, anon, authenticated, service_role;
 select public.browser_close300(null, false) ->> 'ok' as closed;
+-- 9) HIS WORD 1 Jan 2027 10:22: a short word about ANEXOMAIL on the privacy page; the text of today goes into the record of texts (E297), the page shows the same letters
+select public.agree_publish297('privacy', '2027-01-01.4', $privacy$# Privacy & account integrity
+version 2027-01-01.4
+
+One person, one account. ANEXOMAIL is a business mail and calendar service, and it only works if a person who has been removed for abuse cannot simply return under a new name.
+
+## About ANEXOMAIL
+- What it is: ANEXOMAIL is a business workspace for mail, calendar, contacts, tasks and customer work, offered as a paid subscription.
+- Who answers for your data: ANEXOMAIL runs this service and answers for the personal data described on this page.
+- How to reach us: write to resolved@anexomail.com about your data, this page or a decision on your account. A person reads it.
+
+## What we check
+We compare each new sign-up with the accounts that already exist and with the records of people who have been blocked.
+- Never your mail: none of these checks reads the content of your mail, your files or your calendar.
+- Account details: your sign-in address, your recovery address and, if you subscribe, your payment method reference.
+- Your recovery address is really yours: we send it a code, and the account opens only with that code.
+- Your passkey: you can make it before you pay. Your fingerprint, your face and your PIN stay on your device and never reach us. We keep the public half of the key, which can only check a sign-in and can open nothing.
+- A device key: a cryptographic key your browser creates for itself. Its private half never leaves your browser.
+- Technical characteristics of your browser and computer: for example platform, screen size, the capability limits of the graphics hardware, which system fonts are installed, how the browser renders text and audio, time zone and language. These are technical settings, not biometric data. Together they can recognise a browser that comes back, so we treat them as personal data and protect them. Nothing is read from your body, camera, microphone or contacts.
+- Your country: the country you choose, the clock of your device and the ending of your address, because ANEXOMAIL is not offered in every country. The clock and the address ending only support what you chose; neither of them proves where you are.
+- The network a sign-up comes from: to notice many accounts being created in a short time.
+- Temporary email addresses: they are not accepted as a recovery address.
+
+## How it is protected
+- Reduced on your device: your browser turns the graphics, font, sound and hardware characteristics into one-way digests, and their raw values never leave your device. Only a rough outline is sent as it is: the name of the browser, the size of the screen, the clock and the language.
+- Locked on our servers: every value is then protected with a secret key that exists only on our servers, so what we store cannot be turned back into the original information and cannot be matched by anyone without that key. What remains is a pseudonymised security identifier, not your data in readable form.
+- One purpose only: to stop abuse, spam and fraud at sign-up. It is not used for advertising, profiling or tracking you across other sites.
+- In your hands: you can see and revoke your own devices at any time, and revoking one ends its live sessions immediately. Taking back your own device never blocks you.
+- Recovery needs two things: your password and a link that we send to your recovery address. The password alone opens nothing once you have a passkey, and we write to you after every recovery.
+
+## How long we keep it
+| What | How long |
+| Device and browser records | 180 days |
+| Network records | 30 days |
+| Records tied to an address, recovery address or payment method | As long as the account. Deleted with it. |
+| The code sent to your recovery address | It works for 15 minutes and is erased within two days |
+| A passkey made before a payment that never came | Removed when you ask, or by itself within three days. Only a one-way mark of it stays, so that the same key is not used twice. |
+| The link of an account recovery | It works once, for 15 minutes, and is erased within three days |
+| Records of a blocked person | 2 years. Without an end only for severe abuse, with written evidence and the decision of a person. |
+| Files you send with an appeal | 90 days after the decision |
+| Export of a blocked account | 72 hours, then the data is permanently deleted. An appeal stops this clock until a person has decided; if it is refused, you get 72 new hours. |
+| The record that you agreed to our terms | Kept as proof. It holds no name and no address. |
+| Anything longer than this table | Only if a law or a court requires it. The reason, the person who decided and the end date are written down first. |
+
+## What happens when something matches
+- You already have an account: a recovery address or a device key that belongs to an existing account cannot open a second one. You are asked to sign in instead. If you are a different person on a shared computer, write to resolved@anexomail.com.
+- A detail of a blocked person: a sign-up that reuses the same email, recovery address, payment method or device key is refused. The person can appeal in writing and a human reads it.
+- Only the browser looks alike: browser and hardware characteristics alone never block anyone, because many people own identical devices. A sign-up that closely resembles a blocked person's browser is created but kept on hold until a member of our team reviews it. Our team is reminded after 7, 14 and 25 days. A held account cannot be used and cannot sign in. If a review is not completed within 30 days, the account stays locked, we write to your recovery address, and you can ask for a review.
+- Privacy-focused browsers: some deliberately hide these characteristics. A sign-up from such a browser may also be placed in review. This is looked at when you sign up, not each time you sign in. If your account is approved, we email you at your recovery address.
+- The first 7 days: a new account has limits: messages to up to 20 people at a time, up to 50 messages a day, and no invitations, public links or bulk imports. The limits end after 7 days, or immediately when your payment is confirmed. A payment method of a blocked person does not end them; it can place a new account in review.
+- Your right to appeal: every block and every hold can be appealed in writing, also a block without an end. An appeal can have up to 20,000 characters. If you can still sign in, you can add up to five evidence files (screenshots, PDF, text, email or Office documents). While your appeal waits, nothing of a blocked account is deleted. Files are scanned and visible only to the reviewers who decide your appeal. Every reviewer download is logged, and the files are deleted 90 days after the decision.
+
+## Additional account integrity safeguards
+- Independent review and false-match protection: ANEXOMAIL does not treat a device fingerprint, browser similarity, IP address or geographic location as conclusive proof of a person's identity.
+- Technical matches alone: a match involving technical characteristics alone may trigger additional verification, but cannot independently establish abuse or justify a permanent personal ban.
+- Accounts on hold: where an account is placed on hold, only an authorised human reviewer can release it.
+- Incorrect matches: you may request a review of an incorrect match, including cases involving shared computers, shared networks, organisation-managed devices or privacy-focused browsers.
+- Permanent restrictions: permanent account-integrity restrictions require documented evidence of severe abuse and an authorised decision.
+- Retention exceptions: retention periods are subject to applicable legal obligations, valid preservation requests and documented security requirements. Where information must be retained beyond its ordinary deletion period, access is restricted and the reason for extended retention is recorded.
+- Regular cleaning: expired security records are removed regularly, so that information is not kept longer than necessary.
+
+## Fair use and your data on exit
+- Marked for review: an unverified device used to reach 3 or more accounts, or to create 3 or more separate workspaces within 24 hours, is marked for review (excluding verified organization admins provisioning team seats).
+- One written warning: a confirmed violation receives one written final warning before any account is blocked.
+- Repeat violation: it blocks the account, and a severe pattern adds the device to the ban list so it cannot create new accounts.
+- Your export: a blocked account keeps full export access for 72 hours. After that window the data is permanently deleted, as committed. We remind you one day before, and an appeal stops the clock until it is decided.
+- Nobody else reads it: your conversations are never sent to any AI or third-party moderation service. File safety runs on our own infrastructure. The checks above never read the content of your mail or calendar.
+$privacy$, false) ->> 'ok' as privacy_page_on_record;
 do $line$ begin
   if not exists (select 1 from public.org_system_ledger225 where kind = 'browserwall.install') then
     perform public.org_ledger_append225('browserwall.install', 'E300', jsonb_build_object('closed', public.browser_census300() -> 'closed_ever', 'head', (select h512 from public.browser_events300 order by seq desc limit 1)));

@@ -123,6 +123,7 @@ docs/cursor-work/server/brain_sender_close_patch.py
 docs/cursor-work/server/browser-attack/00-FOUNDER-TECH-RULE.md
 docs/cursor-work/server/browser-attack/hack.py
 docs/cursor-work/server/browser-attack/run.sh
+docs/cursor-work/server/browser-look.sh
 docs/cursor-work/server/buyer-accounts-look.sh
 docs/cursor-work/server/caa-bind-look.sh
 docs/cursor-work/server/caddy-anexo-email.sh

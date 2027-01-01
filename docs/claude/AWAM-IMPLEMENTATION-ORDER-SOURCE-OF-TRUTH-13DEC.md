@@ -18,7 +18,7 @@ Rules of this file:
 | 3c.3d-1 | AW-CLOSED-COUNTRIES (SQL E296, the doors, the wall in the kernel) | GREEN, TOP SECURITY, 1 Jan 2027 04:59 (all four layers) |
 | 3c.3d-2 | AW-ONE-ACCOUNT (SQL E297, the stamp of I agree) | GREEN 1 Jan 2027 05:39 |
 | 3c.3d-3 | AW-PASSKEY-FIRST (SQL E298, his 05:23 word) | GREEN 1 Jan 2027 08:28 (his pastes, live Chrome) |
-| 3c.3d-4 | AW-FAIR-BLOCKS (SQL E299, his 06:54 word) | in code, install waits; after it 3c.3d CEN-7 to CEN-12 |
+| 3c.3d-4 | AW-FAIR-BLOCKS (SQL E299) | GREEN 1 Jan 2027 10:15 (his server output, live look) |
 | 3c.3d-5 | AW-BROWSER-WALL (SQL E300, his 08:16 word) | in code, install waits; after it 3c.3d CEN-7 to CEN-12 |
 
 ## HIS 14 Dec 2026 03:36 PKT WORD (STANDING, it changes the table below where they differ)

@@ -2121,7 +2121,7 @@ if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encodi
 # From E301 on a new SQL file may not give a right to a browser role.
 try:
     _bl = open("docs/claude/AW-BROWSER-WALL-FEATURE-CHECKLIST-01JAN.md", encoding="utf-8").read(); _bg = {c.get("id"): c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
-    for _bi in range(1, 11):
+    for _bi in range(1, 16):
         _bc = _bg.get(f"BL-AWAM-BW-{_bi}") or {}
         if f"| BW-{_bi} |" not in _bl or _bc.get("status") != "ok" or not os.path.exists(_bc.get("file", "")) or _bc["must"] not in open(_bc["file"], encoding="utf-8").read():
             fail("BROWSER WALL", f"BL-AWAM-BW-{_bi} is gone from the list or from the code")

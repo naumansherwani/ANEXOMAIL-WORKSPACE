@@ -9,6 +9,7 @@ union all select 'E300 new things are not given to a browser by themselves', cas
 union all select 'E300 nothing had to be left open', case when not exists (select 1 from public.browser_events300 where kind = 'left') then 'OK' else 'FAIL' end
 union all select 'E300 the record verifies in SHA-256 and SHA-512', case when (public.browser_verify300() ->> 'ok')::boolean then 'OK' else 'FAIL' end
 union all select 'E300 the install line stands in the system record', case when exists (select 1 from public.org_system_ledger225 where kind = 'browserwall.install') then 'OK' else 'FAIL' end
+union all select 'E297 the privacy page of today is on record (version 2027-01-01.4 or newer)', case when (public.agree_now297() #>> '{privacy,version}') >= '2027-01-01.4' and (public.agree_verify297() ->> 'ok')::boolean then 'OK' else 'FAIL' end
 union all select 'INFO E300 found open on this database at the first install: ' || (select e.n from public.browser_events300 e order by seq limit 1) || '; of the heaviest doors: '
   || coalesce((select string_agg(distinct split_part(o, '(', 1), ', ') from public.browser_events300 e, jsonb_array_elements_text(e.objects) o where e.seq = 1 and o ~ '^(billing_apply_entitlement|activate_paid_account|account_purge|account_deletion_request|consume_password_reset_token|org_domain_add|org_ledger_append|storage_purge|account_integrity_release)\('), 'none'), 'INFO'
 union all select 'INFO E300 census: ' || public.browser_census300()::text, 'INFO';

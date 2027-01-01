@@ -180,9 +180,27 @@
  },
  "privacy": {
   "title": "Privacy & account integrity",
-  "version": "2027-01-01.3",
+  "version": "2027-01-01.4",
   "intro": "One person, one account. ANEXOMAIL is a business mail and calendar service, and it only works if a person who has been removed for abuse cannot simply return under a new name.",
   "sections": [
+   {
+    "id": "about",
+    "h": "About ANEXOMAIL",
+    "blocks": [
+     {
+      "lead": "What it is:",
+      "text": "ANEXOMAIL is a business workspace for mail, calendar, contacts, tasks and customer work, offered as a paid subscription."
+     },
+     {
+      "lead": "Who answers for your data:",
+      "text": "ANEXOMAIL runs this service and answers for the personal data described on this page."
+     },
+     {
+      "lead": "How to reach us:",
+      "text": "write to resolved@anexomail.com about your data, this page or a decision on your account. A person reads it."
+     }
+    ]
+   },
    {
     "id": "what-we-check",
     "h": "What we check",

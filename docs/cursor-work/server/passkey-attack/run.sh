@@ -5,7 +5,7 @@ ENG="$1"; BASE="$2"; HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/..
 FILES="server/rust/acctx_core.rs server/rust/acctx_glue.rs server/rust/loginx_core.rs server/rust/loginx_glue.rs server/rust/passkey_core.rs server/rust/passkey_glue.rs server/rust/startx_core.rs server/rust/startx_glue.rs docs/cursor-work/sql/E298_passkey_first.sql docs/cursor-work/server/closed-attack/front.py docs/cursor-work/server/passkey-attack/front.py docs/cursor-work/server/passkey-attack/hack.py"
 for p in 3200 54387 54388 54325 54340; do (exec 3<>/dev/tcp/127.0.0.1/$p) 2>/dev/null && { echo "FAIL | port $p is in use"; exit 2; }; done
 for f in $FILES; do case "$f" in *.rs) [ "$f" -nt "$ENG" ] && { echo "FAIL | the engine program is older than $f"; exit 2; };; esac; done
-rm -rf $D; mkdir -p $D/keys $D/wimse; chmod 755 $D; cp docs/cursor-work/sql/E297_one_account.sql $D/e297.sql; cp docs/cursor-work/sql/E298_passkey_first.sql $D/e298.sql; cp docs/cursor-work/sql/E299_fair_blocks.sql $D/e299.sql; chmod a+r $D/*.sql
+rm -rf $D; mkdir -p $D/keys $D/wimse; chmod 755 $D; cp docs/cursor-work/sql/E297_one_account.sql $D/e297.sql; cp docs/cursor-work/sql/E298_passkey_first.sql $D/e298.sql; cp docs/cursor-work/sql/E299_fair_blocks.sql $D/e299.sql; cp docs/cursor-work/sql/E300_browser_wall.sql $D/e300.sql; chmod a+r $D/*.sql
 P="runuser -u postgres --"; $P createdb -T "$BASE" $DB || exit 2
 export STANDIN_DOORS='^(signup_[a-z_]+295|closed_[a-z_]+296|(one|agree)_[a-z_]+297|first_[a-z_]+298|fair_[a-z_]+299|identity_signup_appeal_open|[a-z_]+269|session_[a-z_]+233|recovery_codes?_[a-z]+|auth_user_id_by_email|passkey_status|consume_password_reset_token|is_registered_test_account|identity_signup_(decide|check)|identity_register_signals|signup_device_gate|device_vault_register|billing_guest_intent_(open|claim)|resolve_plan)$'
 export FRONT_PEOPLE='[["5e000000-0000-4000-8000-000000000001","old@anexomail.com"],["5e000000-0000-4000-8000-000000000002","boss@anexomail.com"]]'
@@ -18,6 +18,7 @@ for i in "1 old" "2 boss"; do set -- $i
 $Q -f $D/e297.sql >$D/install.log 2>&1 || { tail -3 $D/install.log; exit 1; }
 $Q -f $D/e298.sql >>$D/install.log 2>&1 || { tail -3 $D/install.log; exit 1; }
 $Q -f $D/e299.sql >>$D/install.log 2>&1 || { tail -3 $D/install.log; exit 1; } # SQL E299: the newest text of the privacy page stands in this file
+$Q -f $D/e300.sql >>$D/install.log 2>&1 || { tail -3 $D/install.log; exit 1; } # SQL E299: the newest text of the privacy page stands in this file
 $Q -c "grant select, insert, update on public.account_profiles, public.account_phones, public.account_recovery to service_role" -c "grant select, insert, update, delete on public.webauthn_challenges, public.webauthn_credentials to service_role" >>$D/install.log 2>&1 || exit 1 # the scratch copy carries no table rights for the engine role; his live database does
 head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > $D/pcp.key # a made-up key of this run only
 ( cd $D && SUPABASE4_URL=http://127.0.0.1:54387 SUPABASE4_SERVICE_ROLE_KEY=test ANEXO_ANSWER_KEY_DIR=$D/keys FOUNDER_EMAILS=f@founder.test WIMSE_DIR=$D/wimse MAIL_SMTP_PORT=54325 PCP_KEY_FILE=$D/pcp.key POLAR_ENGINE_URL=http://127.0.0.1:54340 WIMSE_AUDIT=off TECHWATCH=off MAIL_RETENTION_TIMER=off ATTACH_VAULT_ENGINE=off TRUST_WRITER=off SSHWATCH=off exec "$ENG" >$D/engine.log 2>&1 ) & E=$!

@@ -1,5 +1,5 @@
 {
- "plan": "Ask the whole database nine questions, prove each finding on a copy, close it at the root, and prove that our own programs lose nothing.",
+ "plan": "Make both of his refusals again on a copy, cure the file and the server line, and give him a read only look at his own doors.",
  "checklist": [
   "docs/claude/AW-BROWSER-WALL-FEATURE-CHECKLIST-01JAN.md"
  ],
@@ -7,18 +7,18 @@
   "pages": [
    "https://supabase.com/docs/guides/api/securing-your-api"
   ],
-  "applied": "default rights changed and execute taken from both browser roles (BW-2, BW-3)"
+  "applied": "no new search in this step; the page of the same phase, applied to the five heaviest doors by name"
  },
  "technology": [
   {
-   "name": "PostgreSQL event trigger, closes what is made later",
-   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
-   "code": "create event trigger zz_browser_ddl300"
+   "name": "PostgreSQL read only transaction for the look",
+   "file": "docs/cursor-work/server/browser-look.sh",
+   "code": "begin transaction read only"
   },
   {
-   "name": "SHA-256 and SHA-512 chain of what was closed",
-   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
-   "code": "encode(sha512(convert_to(e.prev512"
+   "name": "lock wait of the server line",
+   "file": "docs/cursor-work/server/sql-run.sh",
+   "code": "somebody else holds a table"
   }
  ],
  "demo": {
@@ -26,17 +26,27 @@
  },
  "attacks": [
   {
-   "tried": "a signed-in person gives himself a paid plan, closes another account and lifts his own block",
-   "result": "permission denied"
+   "tried": "one heavy door the engine never had and an old form open to everybody",
+   "result": "closed by name, the engine has it"
   },
   {
-   "tried": "all functions are given to browsers by hand",
-   "result": "closed again in the same moment"
+   "tried": "the editor holds a table while the server line runs",
+   "result": "the line waits and passes"
   },
   {
-   "tried": "the guard is dropped or put to sleep",
-   "result": "the drop is refused, the sleep is named by the drift list"
+   "tried": "a signed-in browser calls a heavy door and the look is run",
+   "result": "the call is seen; after the wall every door is shut"
   }
  ],
- "files": {}
+ "files": {
+  "docs/cursor-work/server/browser-look.sh": "33b38feecceff5681418b34580fca0d8d14574bf40508dd1c96f345877d1bd7c",
+  "docs/cursor-work/server/one-attack/run.sh": "b845958bc721e218740d709ee8a13822bea3e8c702d6459c45d73ffdedee87fb",
+  "docs/cursor-work/server/package-table.py": "e11a3dc3d3c60750f1fab5fcb03e6a349b036671da1a9fe09b8c54a08ca21b6b",
+  "docs/cursor-work/server/passkey-attack/run.sh": "1d5c421da2a6f36f29519a5b5ddb8e5acca776e49356dac47b1e33c47b3bbb0f",
+  "docs/cursor-work/server/rules-gate.py": "5a9a8298a1d435b4b642326acd09aec15dbd294af65f5c62dd90411d47d2e25d",
+  "docs/cursor-work/server/sql-run.sh": "2ec2737b83ddae1377dc01d597e842ba94c62c7b76e0ea3a71670ea661136f1b",
+  "docs/cursor-work/sql/CHECK_E300.sql": "3dab385238dbd6dbebeccfb7a47d77addf27e5c2e3d9c5f71a0246c840a0c313",
+  "docs/cursor-work/sql/E300_browser_wall.sql": "c16b53def366667623109d3f76211cfccd3cedf5c5e23f92f12c07578c09a153",
+  "src/lib/policy-text.test.ts": "ea4cd48a37e33ab7571328270697192c33edaceabc23ab1267263bf2128021f2"
+ }
 }
