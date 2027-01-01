@@ -1,9 +1,10 @@
 import { completeOnboarding } from "@/lib/account-doors";
-import { BrandSpinner } from "@/components/state/BrandLoader";
+import { BrandSpinner, HoverA } from "@/components/state/BrandLoader";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Building2, LogIn } from "lucide-react";
 
+import { FollowA } from "@/components/site/FollowA";
 import { BrandMark } from "@/components/site/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +13,7 @@ import { rpc } from "@/lib/rpc";
 import { ApiError } from "@/lib/api";
 import { CountryPicker } from "@/components/auth/CountryPicker";
 import { countryList, filterBlocked, LOCAL_BLOCKED } from "@/lib/countries";
-import { forgetDetails, takeDetails } from "@/lib/signup-flow";
+import { firstDay, forgetDetails, takeDetails, type FirstDay } from "@/lib/signup-flow";
 import { setCountry } from "@/lib/signx";
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
@@ -61,8 +62,24 @@ function OnboardingPage() {
   useEffect(() => {
     const d = takeDetails();
     if (d.company) setOrg((o) => o || d.company || "");
+    if (d.domain) setOrgDomain((o) => o || d.domain || "");
     if (d.country) setCountryIso((c) => c || d.country || "");
   }, []);
+  // what he answered before the payment, also when he opens his account on another device (SQL E303)
+  const [first, setFirst] = useState<FirstDay | null>(null);
+  const signedIn = status === "signed-in";
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    void firstDay().then((f) => {
+      if (!live) return;
+      setFirst(f);
+      if (f.answers.domain) setOrgDomain((o) => o || f.answers.domain || "");
+    });
+    return () => {
+      live = false;
+    };
+  }, [signedIn]);
 
   useEffect(() => {
     if (status !== "signed-in" || !session) return;
@@ -126,12 +143,19 @@ function OnboardingPage() {
         if (!country) throw new ApiError("Choose your country to continue.", 400, "country_required");
         await setCountry(country);
       }
-      await rpc("workspace.organisations", { name: org, domain: orgDomain });
+      const make = () => rpc("workspace.organisations", { name: org, domain: orgDomain, first: true });
+      await make().catch(async (e: unknown) => {
+        // he chose his country before the payment: it is sent again by itself, he is not asked twice
+        if (!(e instanceof ApiError) || e.code !== "country_required" || needCountry || !country) throw e;
+        await setCountry(country);
+        await make();
+      });
       await completeOnboarding();
       forgetDetails();
+      void firstDay(true);
       await refresh();
       window.sessionStorage.removeItem("anexo.pending.workspace_kind");
-      window.location.replace("/dashboard");
+      window.location.replace(orgDomain.trim() ? "/app/domains" : "/dashboard"); // his own domain: straight to the page that shows how it is connected
     } catch (e) {
       fail(e);
     } finally {
@@ -168,25 +192,27 @@ function OnboardingPage() {
           )}
 
           {path === "business-name" && (
+            <FollowA>
             <form onSubmit={createOrg} className="space-y-ax-3">
               <div className="text-center">
                 <Building2 className="mx-auto size-5 text-cyan-accent" />
-                <h1 className="ax-heading mt-ax-2 text-foreground">Your organisation</h1>
+                <h1 className="ax-heading mt-ax-2 text-foreground">Your company</h1>
                 <p className="ax-caption mt-1">
-                  Both are optional. Skip them and we create "Your name workspace" for you; rename it or add a domain any time in Settings.
+                  Look if this is right, then continue. Both lines may stay empty.
                 </p>
+                {first?.steps.passkey && <p className="ax-caption mt-1 text-foreground">✓ Your passkey is ready</p>}
               </div>
 
-              <div className="space-y-1.5">
+              <div data-a className="space-y-1.5">
                 <Label htmlFor="org" className="ax-caption text-foreground">
-                  Organisation name <span className="font-normal text-muted-foreground">(optional)</span>
+                  Company name <span className="font-normal text-muted-foreground">(optional)</span>
                 </Label>
                 <Input id="org" minLength={2} value={org} onChange={(e) => setOrg(e.target.value)} placeholder="Your company or team" />
               </div>
 
-              <div className="space-y-1.5">
+              <div data-a className="space-y-1.5">
                 <Label htmlFor="org-domain" className="ax-caption text-foreground">
-                  Organisation domain <span className="font-normal text-muted-foreground">(optional)</span>
+                  Your own domain <span className="font-normal text-muted-foreground">(optional)</span>
                 </Label>
                 <Input
                   id="org-domain"
@@ -195,7 +221,7 @@ function OnboardingPage() {
                   autoComplete="off"
                   placeholder="company.com"
                 />
-                <p className="ax-caption text-muted-foreground">No company domain yet? Leave it empty. You work on your @anexomail.com address and can connect a domain later in Settings.</p>
+                <p className="ax-caption text-muted-foreground">{orgDomain.trim() ? "Next we show you step by step how to connect it." : "No domain yet? Leave it empty. You work on your @anexomail.com address and can add a domain any day."}</p>
               </div>
 
               {needCountry && <CountryPicker list={countries} value={country} onChange={setCountryIso} />}
@@ -206,23 +232,12 @@ function OnboardingPage() {
                 </p>
               )}
 
-              <Button type="submit" className="ax-press w-full" disabled={busy}>
-                {busy && <BrandSpinner className="size-4" />}
+              <Button type="submit" className="ax-press ax-a-hover w-full" disabled={busy}>
+                <HoverA busy={busy} />
                 Continue
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full"
-                disabled={busy}
-                onClick={() => {
-                  setError(null);
-                  setPath("choose");
-                }}
-              >
-                Back
-              </Button>
             </form>
+            </FollowA>
           )}
         </div>
       </div>

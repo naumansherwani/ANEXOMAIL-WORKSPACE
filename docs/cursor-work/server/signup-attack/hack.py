@@ -53,6 +53,33 @@ s, d, r = rpc("signup.join", {"key": K}, "sara"); t(s == 200 and plan(SARA) == "
 s, d, r = rpc("signup.join", {"key": K}, "sara"); t(s == 200 and d.get("already") is True, "asked again: the same answer, nothing twice", r)
 t(sql(f"select state || count(*) over () from public.signup_welcomes295 where user_id = '{SARA}'") == "queued1", "one welcome mail waits, it is not called sent")
 
+# the two questions (SQL E303): easy for an honest person, useless for a dishonest one
+s, d, r = rpc("signup.plans", {}); t([x["people"] for x in d["people"]] == sorted(x["people"] for x in d["people"]) and len(d["people"]) == 6 and d["people"][-1]["last"], "the steps of the people are the steps of the six packages", r)
+DAN = "5a000000-0000-4000-8000-000000000004"; sql(f"insert into auth.users (id, email) values ('{DAN}','dan@anexomail.com') on conflict do nothing")
+Q = key(); YOU = {**ME, "email": "dan@shop.test.example"}
+s, d, r = rpc("signup.open", {"key": Q, **YOU, "onboard": {"way": "own", "domain": "https://www.Dan-Shop.com/about", "people": 20}}); t(s == 200 and d["onboard"]["domain"] == "dan-shop.com" and d["onboard"]["people"] == 20, "a domain written like an address of a page is understood", r)
+s, d, r = rpc("signup.state", {"key": Q}); t(d["onboard"] == {"way": "own", "domain": "dan-shop.com", "people": 20}, "he comes back and his answers stand there", r)
+for v, w in (("gmail.com", "public_mail"), ("mail.anexomail.com", "our_own"), ("nothing", "not_a_domain"), ("yourcompany.com", "example"), ("a b.com", "not_a_domain"), ("x.com\r\nBcc: q@y.zz", "not_a_domain"), ("' or 1=1 --", "not_a_domain"), ("1.2.3.4", "not_a_domain"), ("<script>.com", "not_a_domain"), ("a" * 5000, "not_a_domain")):
+    s, d, r = rpc("signup.open", {"key": Q, **YOU, "onboard": {"way": "own", "domain": v}}); t(s == 200 and w in d["onboard"].get("problem", "") and "later" in d["onboard"]["words"] and not any(x in r for x in ("SQLSTATE", "relation", "P0")), f"a wrong domain gets one plain sentence and the visit stands: {v[:22]!r}", (s, r))
+s, d, r = rpc("signup.state", {"key": Q}); t(d["onboard"].get("domain") == "dan-shop.com", "and the good answer is not lost by a bad one", r)
+for o in ({"way": "trial"}, {"way": "own"}, "own", 5, [], None, {"way": "own", "domain": {"a": 1}}, {"way": "later", "people": 21}, {"way": "later", "people": -1}, {"way": "later", "people": 1e300}, {"way": "later", "people": "20; drop"}):
+    s, d, r = rpc("signup.open", {"key": Q, **YOU, "onboard": o}); t(s == 200 and d["step"] in ("details", "checkout"), f"a made-up answer never stops the sign-up: {str(o)[:40]}", (s, r))
+W = key(); rpc("signup.open", {"key": W, **YOU, "email": "wave@shop.test.example", "onboard": {"way": "own", "domain": "wave-0.com"}})
+with ThreadPoolExecutor(12) as ex: w = list(ex.map(lambda i: rpc("signup.open", {"key": W, **YOU, "email": "wave@shop.test.example", "onboard": {"way": "own", "domain": f"wave-{i}.com"}}), range(1, 61)))
+t(all(x[0] in (200, 429) for x in w) and int(sql(f"select count(*) from public.onboard_events303 e join public.signup_flows295 f on f.id = e.flow where f.key256 = '{hashlib.sha256(W.encode()).hexdigest()}'")) <= 25, "a program that changes its answer for ever from twelve sides fills nothing", [x[0] for x in w if x[0] not in (200, 429)][:3])
+t(sql("select public.onboard_verify303()") == "ok", "and the chain is whole after twelve at once")
+s, d, r = rpc("signup.open", {"key": Q, **YOU, "onboard": {"way": "own", "domain": "dan-shop.com", "people": 20}})
+rpc("signup.checkout", {"key": Q}); pay(asked[-1]["intent_id"], "dan")
+s, d, r = rpc("signup.first", {}, "thief"); t(s == 200 and "dan-shop" not in r, "a stranger does not see his answers", r)
+s, d, r = rpc("signup.join", {"key": Q}, "dan"); t(s == 200 and d["onboard"]["domain"] == "dan-shop.com" and d["onboard"]["people"] == 20, "his answers go with him into the account", r)
+s, d, r = rpc("signup.join", {"key": Q}, "thief"); t(s >= 400 and "dan-shop" not in r, "a thief with the key gets neither the plan nor the answers", r)
+s, d, r = rpc("signup.first", {"p_user": DAN, "user_id": DAN}, "thief"); t("dan-shop" not in r, "a person written into the call is not believed", r)
+s, d, r = rpc("signup.first", {"done": True, "p_user": DAN}, "thief"); s, d, r = rpc("signup.first", {}, "dan"); t(s == 200 and d["answers"].get("domain") == "dan-shop.com" and bool(rpc.sig), "a stranger can not use his answers up; the answer is signed", r)
+t(rpc("signup.first", {})[0] == 401 and rpc("signup.first", {}, "forged")[0] == 401, "without a sign-in there is no first day")
+t(d["steps"]["company"] is False and d["steps"]["domain"] == "none", "his open steps come out of his real account", r)
+s, d, r = rpc("signup.first", {"done": True}, "dan"); t(d["answers"] == {} and sql(f"select count(*) from public.onboard_wishes303 where user_id = '{DAN}' and domain is null and used_at is not null") == "1", "once his company stands, the copy is emptied", r)
+t(sql("select public.onboard_verify303()") == "ok" and sql("select count(*) from public.onboard_events303 where detail::text like '%dan-shop%'") == "0", "the chained record verifies and names no domain")
+
 # the attacks
 s, d, r = rpc("signup.join", {"key": K}, "thief"); t(s >= 400 and plan(THIEF) == "none", "a thief with the key gets no plan after the owner joined", r)
 for w, tok in (("nobody", None), ("a forged sign-in", "forged")):

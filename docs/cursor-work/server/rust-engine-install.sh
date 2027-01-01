@@ -411,7 +411,7 @@ CFG={
               '    tokio::spawn(start_safety_worker());\n    // AW-CLOSED-COUNTRIES: the list of closed networks is checked and signed (COUNTRY_WALL=off stops it)\n    tokio::spawn(wallx_glue::wall_loop());\n',
               'main: closed networks loop', 'wallx_glue::wall_loop')
            ]},
- "startx": {"public": True, "label": "startx", "procs": ['"signup.plans"','"signup.join"'], "need_mods": ["signx_core", "billx_core", "billx_glue", "mail_core"], "public_call": "public(&proc, &input, &headers)",
+ "startx": {"public": True, "label": "startx", "procs": ['"signup.plans"','"signup.join"','"signup.first"'], "need_mods": ["signx_core", "billx_core", "billx_glue", "mail_core"], "public_call": "public(&proc, &input, &headers)",
            "late_replace": [
              ('    tokio::spawn(start_safety_worker());\n',
               '    tokio::spawn(start_safety_worker());\n    // AW-SIGNUP-FLOW: the welcome mails that wait and the daily cleaning (SIGNUP_LOOP=off stops it)\n    tokio::spawn(startx_glue::clock_loop());\n',

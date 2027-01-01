@@ -528,6 +528,7 @@ src/components/site/ComingSoon.tsx
 src/components/site/ComingSoonGate.tsx
 src/components/site/ConvergenceCanvas.tsx
 src/components/site/ConvertToBusiness.tsx
+src/components/site/FollowA.tsx
 src/components/site/HeroComposition.tsx
 src/components/site/LanguagePicker.tsx
 src/components/site/LaunchBanner.tsx
@@ -546,6 +547,7 @@ src/components/site/SiteLock.tsx
 src/components/site/SiteNav.tsx
 src/components/site/SlaProof.tsx
 src/components/site/Stage.tsx
+src/components/site/StartQuestions.tsx
 src/components/site/VisitorBadge.tsx
 src/components/site/WhatIs.tsx
 src/components/site/price/00-FOUNDER-TECH-RULE.md

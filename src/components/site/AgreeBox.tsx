@@ -18,6 +18,13 @@ export function AgreeBox({ id, checked, onChange }: { id: string; checked: boole
           Privacy &amp; account integrity
         </a>{" "}
         page.
+        <span className="mt-1.5 block">
+          For further guidance, please visit our page{" "}
+          <a href="/privacy" target="_blank" rel="noopener" className={A} data-testid="guidance">
+            Privacy &amp; account integrity
+          </a>
+          .
+        </span>
       </p>
     </div>
   );

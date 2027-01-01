@@ -739,6 +739,7 @@ docs/cursor-work/sql/CHECK_E299.sql
 docs/cursor-work/sql/CHECK_E300.sql
 docs/cursor-work/sql/CHECK_E301.sql
 docs/cursor-work/sql/CHECK_E302.sql
+docs/cursor-work/sql/CHECK_E303.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -910,6 +911,7 @@ docs/cursor-work/sql/E2_personal_polar.sql
 docs/cursor-work/sql/E300_browser_wall.sql
 docs/cursor-work/sql/E301_test_account_way.sql
 docs/cursor-work/sql/E302_iron_doors.sql
+docs/cursor-work/sql/E303_onboard_questions.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
 docs/cursor-work/sql/E31_calendar_v2.sql
 docs/cursor-work/sql/E32_tenant_lock.sql
@@ -1819,6 +1821,7 @@ src/components/site/ComingSoon.tsx
 src/components/site/ComingSoonGate.tsx
 src/components/site/ConvergenceCanvas.tsx
 src/components/site/ConvertToBusiness.tsx
+src/components/site/FollowA.tsx
 src/components/site/HeroComposition.tsx
 src/components/site/LanguagePicker.tsx
 src/components/site/LaunchBanner.tsx
@@ -1837,6 +1840,7 @@ src/components/site/SiteLock.tsx
 src/components/site/SiteNav.tsx
 src/components/site/SlaProof.tsx
 src/components/site/Stage.tsx
+src/components/site/StartQuestions.tsx
 src/components/site/VisitorBadge.tsx
 src/components/site/WhatIs.tsx
 src/components/site/price/00-FOUNDER-TECH-RULE.md

@@ -1,10 +1,10 @@
-run_utc 2027-01-01T06:01:58Z
+run_utc 2027-01-01T10:10:14Z
 ATTACKS 81 run, 0 fail
 592cac4feb7cc22e1d542c49a2722cf1cd91f643dddc7472011f4724be98cfe5  server/rust/acctx_glue.rs
 e340eea2483475eebe962fa4e9647c4e2d89445ad86456120f5d6a645f7ca194  server/rust/loginx_glue.rs
 1e623f337d1e3973a5de20ab2b1a917eb9021425b87f2ea51c14bfa3cc21cbcf  server/rust/signx_glue.rs
-b00486fea7a2ff82676fb597a32f0944cd0dd93c8e76bb5f1e9c3056e83df4d7  server/rust/startx_core.rs
-fff4ad580a1c40b9bb976b4da06808a6b7a08524a0111774160f0f5353dfafbf  server/rust/startx_glue.rs
+95c4cb13f55e7a421d683022d2c29e17b6ad8d8bcda660a40f0f3826d4210915  server/rust/startx_core.rs
+a28ff8cdc9e41596d5728472dbe7ff9381e07d00977509e51d12aef8bdab9c06  server/rust/startx_glue.rs
 b2b34a24d44e384d50de19f530069b58db238f1b3a89f2a670dec52a47e19d8c  docs/cursor-work/sql/E297_one_account.sql
 5c47924f21852d7e2cd899770c786f72cd7f257c14ad1c4ade9b448e270c73ee  src/lib/policies/policy-text.json
 6be09a6e476193be3acf1589934d6cde7733ff7ca86d2bcdcb8920b6636ec0e8  docs/cursor-work/server/closed-attack/front.py

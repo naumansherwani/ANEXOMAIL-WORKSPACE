@@ -3,6 +3,8 @@
 
 pub const PUBLIC: [&str; 7] = ["signup.plans", "signup.open", "signup.state", "signup.checkout", "signup.passkey.options", "signup.passkey.verify", "signup.forget"];
 pub const JOIN: &str = "signup.join";
+/// His first day after the sign-in (SQL E303): what he answered before the payment, and what still stands open in his own account.
+pub const FIRST: &str = "signup.first";
 /// Ten minutes: how often one network may do each step. Opening a checkout has the same small number as the older visitor door.
 pub const WINDOW_MS: u64 = 600_000;
 pub const OPEN_NET: usize = 20;
@@ -50,6 +52,11 @@ pub fn words(code: &str) -> (u16, &'static str) {
         "the_question_is_over" | "passkey_challenge_expired" => (409, "That took too long. Please press the button once more."),
         "a_payment_stands_here" => (409, "A payment already stands here, so nothing was removed."),
         "passkey_refused" => (422, "The passkey could not be checked. Please try again."),
+        "this_is_not_a_domain" => (422, "That does not look like a domain. Please write it like yourcompany.com, or choose to add it later."),
+        "this_is_a_public_mail_company" => (422, "That is a public mail service, not a domain of your own. Please write your company's domain, or choose to add it later."),
+        "this_is_our_own_name" => (422, "That name is ours. Please write your company's own domain, or choose to add it later."),
+        "too_many_changes" => (429, "Your last answer is kept. You can add the domain or change it later, after your account opens."),
+        "this_is_an_example" => (422, "That is only an example. Please write your company's own domain, or choose to add it later."),
         "sign_in_first" => (401, "Please sign in first."),
         _ => (500, "This part is not available right now. Please try again in a few minutes."),
     }

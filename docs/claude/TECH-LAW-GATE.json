@@ -29240,6 +29240,118 @@
    "must": "darwazon ka chakkar aakhri dafa",
    "status": "ok",
    "why": "the iron doors, AW-IRON-DOORS line ID-10"
+  },
+  {
+   "id": "BL-AWAM-OB-1",
+   "file": "src/routes/create-workspace.tsx",
+   "must": "const [own, setOwn] = useState(false)",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: The easy answer stands already: start with an @anexomail.com address"
+  },
+  {
+   "id": "BL-AWAM-OB-2",
+   "file": "src/components/site/StartQuestions.tsx",
+   "must": "Yes, we have one",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: Own domain: one box, and it says that the way to connect it is shown right after the account opens"
+  },
+  {
+   "id": "BL-AWAM-OB-3",
+   "file": "src/components/site/StartQuestions.tsx",
+   "must": "We do not sell domains.",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: We do not sell domains, said plainly"
+  },
+  {
+   "id": "BL-AWAM-OB-4",
+   "file": "docs/cursor-work/sql/E303_onboard_questions.sql",
+   "must": "public.onboard_bands303()",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: How many people: optional, the steps come from the packages in the database"
+  },
+  {
+   "id": "BL-AWAM-OB-5",
+   "file": "src/lib/signup-flow.ts",
+   "must": "export function fitsBetter",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: Too many people for the chosen package: one line and one button to the package that fits"
+  },
+  {
+   "id": "BL-AWAM-OB-6",
+   "file": "server/rust/startx_glue.rs",
+   "must": "None = the database has no such door yet or rests",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: No answer and no fault of the two questions stops the payment"
+  },
+  {
+   "id": "BL-AWAM-OB-7",
+   "file": "server/rust/startx_core.rs",
+   "must": "this_is_a_public_mail_company",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: A wrong domain gets one plain sentence beside its box"
+  },
+  {
+   "id": "BL-AWAM-OB-8",
+   "file": "server/rust/startx_glue.rs",
+   "must": "onboard_move303",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: The answers go with him into the account and stand in the page of his company, on any device"
+  },
+  {
+   "id": "BL-AWAM-OB-9",
+   "file": "src/routes/onboarding.tsx",
+   "must": "\"/app/domains\" : \"/dashboard\"",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: With his own domain he comes straight to the page that shows how it is connected"
+  },
+  {
+   "id": "BL-AWAM-OB-10",
+   "file": "src/components/site/FollowA.tsx",
+   "must": "export function FollowA",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: The A of the logo glides to the line he is on; still for who wants less motion"
+  },
+  {
+   "id": "BL-AWAM-OB-11",
+   "file": "src/components/site/AgreeBox.tsx",
+   "must": "For further guidance, please visit our page",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: On every account creation page: For further guidance, please visit our page Privacy & account integrity"
+  },
+  {
+   "id": "BL-AWAM-OB-12",
+   "file": "docs/cursor-work/sql/E303_onboard_questions.sql",
+   "must": "onboard_guard303",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: Six attacks on the record and the doors are refused by the database itself"
+  },
+  {
+   "id": "BL-AWAM-OB-13",
+   "file": "docs/cursor-work/sql/E303_onboard_questions.sql",
+   "must": "public.onboard_needs303()",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: The engine is allowed to ask every rule that stands on the company tables, so a customer who paid can open his company; "
+  },
+  {
+   "id": "BL-AWAM-OB-14",
+   "file": "server/rust/wsx_glue.rs",
+   "must": "async fn seat_owner(",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: One first company: a second press, ten presses in one moment or a lost answer give the same company, and one that was cu"
+  },
+  {
+   "id": "BL-AWAM-OB-15",
+   "file": "server/rust/wsx_core.rs",
+   "must": "Leave the domain empty to continue now",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: A domain that another company has: the true reason and the way to go on without it"
+  },
+  {
+   "id": "BL-AWAM-OB-16",
+   "file": "server/rust/wsx_glue.rs",
+   "must": "Nothing is lost. Please press Continue again.",
+   "status": "ok",
+   "why": "Create your workspace, AW-ONBOARD: No code word and no raw fault reaches the customer on the last step"
   }
  ]
 }

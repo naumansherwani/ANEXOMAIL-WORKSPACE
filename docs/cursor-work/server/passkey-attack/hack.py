@@ -177,4 +177,26 @@ for x in ("123456", "abcdef", "abc123", "abc!!!", "123!!!", "a1!", "abcdefghij12
 s, d, r = join("sara9", "nine@inbox.test.example", k, Dev()); t(err(r) == "plan_has_an_account", "the plan of Sara makes no second account", r); s, d, r = rpc("signup.join", {"key": k}, MT); t(s >= 400, "nor does a colleague take her visit", r)
 t(sql("select count(*) from public.first_drift298()") == "0" and json.loads(sql("select public.first_verify298()"))["ok"] is True, "every wall stands and the record verifies", sql("select * from public.first_drift298()"))
 lg = open(D + "/engine.log").read(); t("inbox.test" not in lg and "Horse-9" not in lg and "roof.test" not in lg, "the engine's own log names nobody"); x = sql("select coalesce(jsonb_agg(to_jsonb(e))::text, '') from public.first_events298 e"); t("@" not in x and "Sara" not in x, "the record holds no name and no address")
+# 9. the first company: one press, ten presses at once, a lost answer, a taken domain, a sleeping database (1 Jan 2027, his 14:39 word: every road a customer can take)
+def person(m, country="PK"):
+    i, sid = str(uuid.uuid4()), str(uuid.uuid4()); x = sql(f"insert into auth.users (id, email, created_at, last_sign_in_at) values ('{i}', '{m}@anexomail.com', now(), now()); insert into auth.sessions (id, user_id, created_at, updated_at) values ('{sid}', '{i}', now(), now()); insert into public.account_profiles (user_id, email, legal_name, display_name, country_iso2) values ('{i}', '{m}@anexomail.com', '{m}', '{m}', {repr(country) if country else 'null'}) on conflict (user_id) do nothing; insert into public.entitlement_state (user_id, plan) values ('{i}', 'basic') on conflict (user_id) do nothing")
+    return i, "h." + b64(json.dumps({"sub": i, "email": m + "@anexomail.com", "session_id": sid}).encode()) + ".s", x
+own = lambda i: sql(f"select count(*) from public.organisations where owner_id = '{i}'"); mem = lambda i: sql(f"select count(*) from public.org_members where user_id = '{i}' and role = 'owner'"); OG = "workspace.organisations"
+say = lambda r: (json.loads(r).get("error") or {}).get("message", "") if r.startswith("{") else ""
+A, TA, x = person("asma"); f = {"name": "Asma Steel", "domain": "asma-steel.com", "first": True}
+s, d, r = rpc(OG, f, TA); t(s == 200 and own(A) == "1" and mem(A) == "1", "one press of Continue makes his company and seats its owner", (s, r, x)); idA = d.get("id")
+s, d, r = rpc(OG, f, TA); t(s == 200 and d.get("id") == idA and own(A) == "1", "a second press gets the same company, his own domain is not called taken", r)
+s, d, r = rpc(OG, {**f, "name": "Another Name", "domain": ""}, TA); t(s == 200 and d.get("id") == idA and own(A) == "1", "another name in a second window makes no second company", r)
+sql(f"alter table public.org_members disable trigger user; delete from public.org_members where user_id = '{A}'; alter table public.org_members enable always trigger org_members_last_owner"); s, d, r = rpc(OG, f, TA); t(s == 200 and mem(A) == "1", "a company that was cut off half way is finished by the next press", (r, mem(A)))
+sql("alter table public.org_members enable trigger user")
+C, TC, x = person("bilal"); g = {"name": "Bilal Cotton", "domain": "", "first": True}
+with ThreadPoolExecutor(10) as ex: z = list(ex.map(lambda _: rpc(OG, g, TC), range(10)))
+t(own(C) == "1" and len({a[1].get("id") for a in z if a[0] == 200}) == 1, "ten presses in the same moment make one company", ([(a[0], a[2][:90]) for a in z], own(C)))
+E1, TE, x = person("carla"); s, d, r = rpc(OG, {"name": "Carla Ltd", "domain": "ASMA-steel.com", "first": True}, TE); t(s == 409 and "already connected" in say(r) and "empty" in say(r) and own(E1) == "0", "the domain of another company: the true reason and what to do", (s, r))
+t("Asma" not in r and idA not in r, "and nothing about whose it is"); s, d, r = rpc(OG, {"name": "Carla Ltd", "domain": "", "first": True}, TE); t(s == 200 and own(E1) == "1", "without the domain he goes on at once", r)
+G1, TG, x = person("dawud", None); s, d, r = rpc(OG, {"name": "Dawud", "domain": "", "first": True}, TG); t(err(r) == "country_required" and own(G1) == "0", "without a country no company", r)
+H1, TH, x = person("elena"); open(D + "/asleep", "w").write("1"); s, d, r = rpc(OG, {"name": "Elena", "domain": "", "first": True}, TH); os.remove(D + "/asleep"); t(s == 503 and "press Continue again" in say(r) and own(H1) == "0", "a sleeping database: plain words, nothing half made", (s, r))
+s, d, r = rpc(OG, {"name": "Elena", "domain": "", "first": True, "owner_id": A, "id": idA}, TH); t(s == 200 and d.get("id") != idA and own(H1) == "1" and own(A) == "1", "he can not name another owner or another company", r)
+for bad_d in ("gmail.com", "anexomail.com", "x'; drop table organisations; --", "<script>.com", "a" * 300 + ".com"): I1, TI, x = person("f" + secrets.token_hex(4)); s, d, r = rpc(OG, {"name": "F", "domain": bad_d, "first": True}, TI); t(s == 400 and own(I1) == "0" and "operational" not in say(r), f"a domain that is none: {bad_d[:24]!r}", (s, r[:200]))
+s, d, r = rpc(OG, {"name": "x", "first": True}); t(s == 401, "a stranger makes no company", r); t("operational_" not in " ".join(say(a[2]) for a in z), "no code word reaches the person")
 print(f"ATTACKS {n} run, {bad} fail"); sys.exit(1 if bad else 0)

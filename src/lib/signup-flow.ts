@@ -15,8 +15,11 @@ const DETAILS = "anexo.start.details";
 
 export const START_PATH = "/create-workspace";
 export type StartStep = "details" | "checkout" | "paid" | "payment_being_checked" | "joined" | "over";
-export type StartState = { step: StartStep; plan: string; label?: string; cycle: string; person?: string; company?: string; email?: string; country?: string; zone?: string; activated?: boolean; passkey?: { ready?: boolean; reader?: string | null } };
-export type StartDetails = { person?: string; company?: string; country?: string };
+export type StartState = { step: StartStep; plan: string; label?: string; cycle: string; person?: string; company?: string; email?: string; country?: string; zone?: string; activated?: boolean; onboard?: Onboard; passkey?: { ready?: boolean; reader?: string | null } };
+/** The two questions of Create your workspace (SQL E303): his own domain or later, and how many people. Neither of them ever stops the payment. */
+export type Onboard = { way?: "own" | "later"; domain?: string; people?: number };
+export type PeopleStep = { people: number; from: number; last: boolean; plan: string; label: string };
+export type StartDetails = { person?: string; company?: string; country?: string; domain?: string };
 export type StartPlan = { plan: string; label: string; cycles: { cycle: string; pence: number; currency: string }[] };
 
 const CYCLE: Record<string, string> = { MONTHLY: "monthly", YEARLY: "yearly", "3MONTH": "quarterly", "6MONTH": "six_monthly" };
@@ -99,16 +102,39 @@ export function takeDetails(): StartDetails {
     if (s(d.person)) out.person = s(d.person)!;
     if (s(d.company)) out.company = s(d.company)!;
     if (typeof d.country === "string" && /^[A-Z]{2}$/.test(d.country)) out.country = d.country;
+    if (typeof d.domain === "string") out.domain = cleanDomain(d.domain) ?? undefined;
     return out;
   } catch {
     return {};
   }
 }
+/** What he wrote, as a bare domain: https, www, a path and the part in front of an @ fall away, other alphabets get their form for the net. null = this is no domain. */
+export function cleanDomain(text: string): string | null {
+  const t = text.trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, "").replace(/[/?#].*$/, "").replace(/^[^@\s]*@/, "").replace(/:\d*$/, "");
+  if (!t || t.length > 253 || /[\s\p{Cc}@:]/u.test(t)) return null;
+  try {
+    const h = new URL(`https://${t}`).hostname.replace(/^www\./, "").replace(/\.$/, "");
+    return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(h) ? h : null;
+  } catch {
+    return null;
+  }
+}
+export const peopleWords = (s: PeopleStep): string => (s.last ? `More than ${(s.from - 1).toLocaleString("en-GB")}` : `${s.from.toLocaleString("en-GB")} to ${s.people.toLocaleString("en-GB")}`);
+/** The smallest package that holds his people, when the one he chose does not. null = all is well. */
+export function fitsBetter(steps: readonly PeopleStep[], plan: string, people: number | null): { holds: number; better: PeopleStep } | null {
+  const mine = steps.find((s) => s.plan === plan);
+  const better = people === null ? undefined : steps.find((s) => s.people >= people);
+  return mine && better && better.people > mine.people ? { holds: mine.people, better } : null;
+}
+/** His first day, read out of his account after the sign-in. It never throws: the page of his company works without it. */
+export type FirstDay = { answers: Onboard; steps: { company?: boolean; name?: string; passkey?: boolean; domain?: "none" | "pending" | "verified"; domain_name?: string; people?: number } };
+export const firstDay = (done = false): Promise<FirstDay> => rpc<FirstDay>("signup.first", { done }).catch(() => ({ answers: {}, steps: {} }));
+
 export const forgetDetails = () => write(DETAILS, null);
 
 /** The plans, and the closed countries out of the same signed answer (checked by the kernel). The page's own copy always stands; the server can only add to it. */
 export const startPlans = () =>
-  rpc<{ plans: StartPlan[]; closed?: { countries?: unknown } }>("signup.plans", {}).then((r) => ({ plans: r.plans, closed: closedFrom(r.closed?.countries) }));
+  rpc<{ plans: StartPlan[]; people?: PeopleStep[]; closed?: { countries?: unknown } }>("signup.plans", {}).then((r) => ({ plans: r.plans, people: Array.isArray(r.people) ? r.people : [], closed: closedFrom(r.closed?.countries) }));
 export function closedFrom(v: unknown): string[] {
   const more = Array.isArray(v) ? v.filter((c): c is string => typeof c === "string" && /^[A-Z]{2}$/.test(c)) : [];
   return [...new Set([...LOCAL_BLOCKED, ...more])].sort();
@@ -116,21 +142,24 @@ export function closedFrom(v: unknown): string[] {
 export const startState = (key: string) => rpc<StartState>("signup.state", { key });
 
 /** Create your workspace: what he wrote and his yes are kept. Gives the key of the visit; the passkey and the payment come after it. */
-export async function openStart(f: { plan: string; cycle: string; person: string; company: string; email: string; country: string; zone: string }): Promise<string> {
+export async function openStart(f: { plan: string; cycle: string; person: string; company: string; email: string; country: string; zone: string; onboard: Onboard }): Promise<{ key: string; words?: string }> {
   let key = startKey() ?? newKey();
   const device_proof = await deviceKeyProof(f.email.toLowerCase()).catch(() => null); // a device that already has an account says so before he pays
   const agree = await agreedNow(); // the version and the hash of the very text he was shown (SQL E297 stamps it)
+  type Opened = { onboard?: { problem?: string; words?: string } };
+  let r: Opened;
   try {
-    await rpc("signup.open", { key, ...f, agree, device_proof });
+    r = await rpc<Opened>("signup.open", { key, ...f, agree, device_proof });
   } catch (e) {
     // an older visit that is over: a fresh key, once. A payment that has arrived is never pushed aside.
     const over = e instanceof ApiError && e.code === "this_step_is_over" && ["joined", "over"].includes((await startState(key)).step);
     if (!over && !(e instanceof ApiError && e.code === "bad_key")) throw e;
     key = newKey();
-    await rpc("signup.open", { key, ...f, agree, device_proof });
+    r = await rpc<Opened>("signup.open", { key, ...f, agree, device_proof });
   }
   keepKey(key);
-  return key;
+  // only a wrong domain is shown beside its box; that his answers are kept and can wait is no reason to hold him up
+  return { key, words: r.onboard?.problem?.startsWith("this_is_") ? r.onboard.words : undefined };
 }
 /** The checkout. The page moves to the payment company's own page and nowhere else. */
 export async function payStart(key: string): Promise<void> {
@@ -152,8 +181,8 @@ async function joinNow(): Promise<Joined> {
   let out: Joined = { joined: false };
   if (key) {
     try {
-      const r = await rpc<{ plan: string; person?: string; company?: string; country?: string; passkey_ready?: boolean }>("signup.join", { key });
-      write(DETAILS, JSON.stringify({ person: r.person, company: r.company, country: r.country }));
+      const r = await rpc<{ plan: string; person?: string; company?: string; country?: string; passkey_ready?: boolean; onboard?: Onboard }>("signup.join", { key });
+      write(DETAILS, JSON.stringify({ person: r.person, company: r.company, country: r.country, domain: r.onboard?.domain }));
       dropKey();
       out = { joined: true, plan: r.plan, passkey: r.passkey_ready === true };
     } catch (e) {

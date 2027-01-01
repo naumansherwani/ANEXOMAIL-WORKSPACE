@@ -34,6 +34,17 @@ class G(H):
             if self.command == "PATCH": return self.out(*psql(f"with x as (update public.{tb} t set {', '.join(f'{k} = r.{k}' for k in b)} from jsonb_populate_record(null::public.{tb}, {q(json.dumps(b))}::jsonb) r{w.replace(' where ', ' where t.')} returning t.*) select 'R:' || to_jsonb(x)::text from x;"))
         if tb == "account_recovery" and self.command == "GET":
             u = re.search(r"user_id=eq\.([0-9a-f-]{36})", path); return self.out(*psql(f"select 'R:' || to_jsonb(x)::text from public.account_recovery x where user_id = {q(u[1] if u else '')};"))
+        if tb == "account_profiles" and self.command == "GET":
+            u = re.search(r"user_id=eq\.([0-9a-f-]{36})", path); return self.out(*psql(f"select 'R:' || to_jsonb(x)::text from public.account_profiles x where user_id = {q(u[1] if u else '')};"))
+        if tb in ("organisations", "org_members") and "/rpc/" not in path and self.command == "GET":
+            if os.path.exists(D + "/asleep"): return self.out(503, {"message": "the database is asleep"}) # an attack: the database gives no answer
+            w = " and ".join([f"{k} = {q(v[3:])}" for k, v in urllib.parse.parse_qsl(path.split("?", 1)[1]) if v.startswith("eq.") and re.match(r"^[a-z_]+$", k)] + (["deleted_at is null"] if "deleted_at=is.null" in path else [])) or "false"
+            return self.out(*psql(f"select 'R:' || to_jsonb(x)::text from public.{tb} x where {w} order by created_at limit 1;"))
+        if tb in ("organisations", "org_members", "account_organisations", "account_org_members", "user_roles") and "/rpc/" not in path and self.command == "POST": # the company he makes on his first day
+            b = json.loads(self.rfile.read(int(self.headers.get("content-length", "0") or 0))); ks = [k for k in b if re.match(r"^[a-z_0-9]+$", k)]
+            c, o = psql(f"with x as (insert into public.{tb} ({', '.join(ks)}) select {', '.join(ks)} from jsonb_populate_record(null::public.{tb}, {q(json.dumps(b))}::jsonb){'' if tb == 'organisations' else ' on conflict do nothing'} returning *) select 'R:' || coalesce(to_jsonb(x), '{{}}'::jsonb)::text from (select 1) z left join x on true;")
+            if c >= 300: open(D + "/company.log", "a").write(tb + " " + str(o)[:400] + "\n")
+            return self.out(c, o)
         return H.go(self)
     do_GET = do_POST = do_PATCH = do_DELETE = do_HEAD = go
 class S(ThreadingHTTPServer): daemon_threads = True; request_queue_size = 64

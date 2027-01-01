@@ -36,6 +36,24 @@ fn first(v: Result<Value, String>) -> Option<Value> {
     v.ok().and_then(|r| r.as_array().and_then(|a| a.first().cloned()))
 }
 
+/// The company this person already owns (the oldest one, or the one with this short name); only his own rows are asked.
+async fn owned(uid: &str, slug: Option<&str>) -> Result<Option<Value>, String> {
+    let more = slug.map(|s| format!("&slug=eq.{}", enc(s))).unwrap_or_default();
+    let rows = crate::sb_select(&format!("organisations?select=id,name,slug,domain&owner_id=eq.{}&deleted_at=is.null{more}&order=created_at.asc&limit=1", enc(uid))).await?;
+    Ok(first(Ok(rows)).filter(|r| r.get("id").is_some()).map(|r| json!({ "id": r["id"], "name": r["name"], "slug": r["slug"], "domain": r["domain"], "kind": "business", "existing": true })))
+}
+
+/// The company that already stands is given back whole: what a cut-off first press left undone is done now.
+async fn again(o: Value, uid: &str, mail: &str) -> Resp {
+    let t = |k: &str| o.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let (id, name, slug, domain) = (t("id"), t("name"), t("slug"), t("domain"));
+    if !seat_owner(&id, &name, &slug, Some(domain.as_str()).filter(|d| !d.is_empty()), uid, mail).await {
+        return fail(StatusCode::SERVICE_UNAVAILABLE, "try_again", "We could not reach your account just now. Please press Continue again.");
+    }
+    stamp_kind(uid, mail, "business").await;
+    crate::ok(o).into_response()
+}
+
 async fn delete(path_and_query: &str) -> Result<(), String> {
     let (url, key) = crate::sb().ok_or_else(|| "supabase_not_configured".to_string())?;
     let r = crate::http()
@@ -93,22 +111,25 @@ async fn create_org(uid: &str, name: &str, email: &str, kind: &'static str, doma
     let slug = if kind == "personal" { c::personal_slug(uid) } else { c::slugify(name, uid) };
     let domain = if kind == "business" { domain } else { None };
 
-    // organisations — id DB banata hai (gen_random_uuid); pehle owner_id ke saath, fail to bina
-    let mut row = json!({ "name": name, "slug": slug });
+    // the company is made WITH its owner and the first refusal is the one that is told: a second try without the owner hid "this domain is taken" and "too many" behind another fault (1 Jan 2027)
+    let mut row = json!({ "name": name, "slug": slug, "owner_id": uid });
     if let Some(d) = &domain {
         row["domain"] = json!(d);
     }
-    let mut with_owner = row.clone();
-    with_owner["owner_id"] = json!(uid);
-    let made = match crate::sb_insert("organisations", with_owner).await {
-        Ok(v) => Ok(v),
-        Err(_) => crate::sb_insert("organisations", row).await,
-    }
-    .map_err(|e| if e.is_empty() { "operational_workspace_failed".to_string() } else { e })?;
+    let made = crate::sb_insert("organisations", row).await.map_err(|e| if e.is_empty() { "operational_workspace_failed".to_string() } else { e })?;
     let id = first(Ok(made))
         .and_then(|r| r.get("id").and_then(|x| x.as_str()).map(|s| s.to_string()))
         .ok_or_else(|| "operational_workspace_failed".to_string())?;
 
+    if !seat_owner(&id, name, &slug, domain.as_deref(), uid, email).await {
+        let _ = delete(&format!("organisations?id=eq.{}", enc(&id))).await;
+        return Err("operational_membership_failed".into());
+    }
+    Ok(Made { id, name: name.to_string(), slug, domain, kind })
+}
+
+/// The owner sits in his company and his mailbox belongs to it. Every step may run again without harm, so a company that was cut off half way is finished by the next press (1 Jan 2027).
+async fn seat_owner(id: &str, name: &str, slug: &str, domain: Option<&str>, uid: &str, email: &str) -> bool {
     // org_members — status ke saath, fail to bina; dono fail => organisations rollback
     let mut member = json!({ "org_id": id, "user_id": uid, "role": "owner", "status": "active" });
     if !email.is_empty() {
@@ -122,8 +143,7 @@ async fn create_org(uid: &str, name: &str, email: &str, kind: &'static str, doma
         ok = crate::sb_upsert("org_members", "org_id,user_id", member).await.is_ok();
     }
     if !ok {
-        let _ = delete(&format!("organisations?id=eq.{}", enc(&id))).await;
-        return Err("operational_membership_failed".into());
+        return false;
     }
 
     // account layer (UI session)
@@ -149,7 +169,7 @@ async fn create_org(uid: &str, name: &str, email: &str, kind: &'static str, doma
             let _ = crate::sb_insert("mail_accounts", json!({ "org_id": id, "address": email })).await;
         }
     }
-    Ok(Made { id, name: name.to_string(), slug, domain, kind })
+    true
 }
 
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
@@ -186,7 +206,10 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                     stamp_kind(&uid, &mail, "personal").await;
                     crate::ok(json!({ "id": m.id, "name": m.name, "slug": m.slug, "domain": m.domain, "kind": m.kind })).into_response()
                 }
-                Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, "personal_workspace_failed", &e),
+                Err(e) => {
+                    eprintln!("[wsx] a personal mailbox was not made: {e}");
+                    fail(StatusCode::INTERNAL_SERVER_ERROR, "personal_workspace_failed", "We could not open your mailbox just now. Please try again in a minute.")
+                }
             }
         }
         "workspace.organisations" => {
@@ -204,20 +227,39 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             };
             // Country is MANDATORY for a new account (founder 2 Nov): the sign-up form asks for it, and the SERVER enforces it here too, so a changed client cannot skip it.
             // Only accounts that have no organisation yet reach this point (everyone else already onboarded); the onboarding screen then shows a country box.
-            let has_country = first(crate::sb_select(&format!("account_profiles?select=country_iso2&user_id=eq.{}&limit=1", enc(&uid))).await)
-                .and_then(|p| p.get("country_iso2").and_then(|x| x.as_str()).map(|c| c.len() == 2))
-                .unwrap_or(false);
+            // a database that gives no answer for a moment is not a missing country (1 Jan 2027): the person is asked to press again, never for what he already wrote
+            let row = match crate::sb_select(&format!("account_profiles?select=country_iso2&user_id=eq.{}&limit=1", enc(&uid))).await {
+                Ok(r) => first(Ok(r)),
+                Err(_) => return fail(StatusCode::SERVICE_UNAVAILABLE, "try_again", "We could not reach your account just now. Please press Continue again."),
+            };
+            let has_country = row.and_then(|p| p.get("country_iso2").and_then(|x| x.as_str()).map(|c| c.len() == 2)).unwrap_or(false);
             if !has_country {
                 return fail(StatusCode::BAD_REQUEST, "country_required", "Choose your country to continue.");
             }
+            // his first company is made once (1 Jan 2027): a lost answer, a second press or a second window gets the company that already stands, never another one
+            if input.get("first").and_then(|x| x.as_bool()) == Some(true) {
+                match owned(&uid, None).await {
+                    Ok(Some(o)) => return again(o, &uid, &mail).await,
+                    Ok(None) => {}
+                    Err(_) => return fail(StatusCode::SERVICE_UNAVAILABLE, "try_again", "We could not reach your account just now. Please press Continue again."),
+                }
+            }
+            let slug = c::slugify(&name, &uid);
             match create_org(&uid, &name, &mail, "business", domain).await {
+                Err(e) if e.contains("organisations_slug_key") => match owned(&uid, Some(&slug)).await {
+                    Ok(Some(o)) => again(o, &uid, &mail).await, // two presses in the same moment: the other one made it
+                    _ => fail(StatusCode::CONFLICT, "bad_name", "Please choose a different organisation name."),
+                },
                 Ok(m) => {
                     stamp_kind(&uid, &mail, "business").await;
                     crate::ok(json!({ "id": m.id, "name": m.name, "slug": m.slug, "domain": m.domain, "kind": m.kind })).into_response()
                 }
                 Err(e) => match c::map_org_error(&e) {
                     Some((code, ecode, msg)) => fail(StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST), ecode, msg),
-                    None => fail(StatusCode::INTERNAL_SERVER_ERROR, "operational_workspace_failed", &e),
+                    None => {
+                        eprintln!("[wsx] a company was not made: {}", e.chars().take(200).collect::<String>());
+                        fail(StatusCode::INTERNAL_SERVER_ERROR, "operational_workspace_failed", "We could not open your workspace just now. Nothing is lost. Please press Continue again.")
+                    }
                 },
             }
         }

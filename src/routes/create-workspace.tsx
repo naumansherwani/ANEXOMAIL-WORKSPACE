@@ -3,11 +3,13 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { CountryPicker } from "@/components/auth/CountryPicker";
 import { AgreeBox, PLEASE_AGREE } from "@/components/site/AgreeBox";
+import { FollowA } from "@/components/site/FollowA";
+import { DomainQuestion, PeopleQuestion } from "@/components/site/StartQuestions";
 import { CycleToggle, savedPence } from "@/components/site/BillingToggle";
 import { PriceCard } from "@/components/site/price/PriceCard";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
-import { BrandSpinner } from "@/components/state/BrandLoader";
+import { BrandSpinner, HoverA } from "@/components/state/BrandLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,7 +18,7 @@ import { StartPasskey } from "@/components/auth/StartPasskey";
 import { forgetStart, type KeyReader } from "@/lib/start-passkey";
 import { countryList, filterBlocked, LOCAL_BLOCKED } from "@/lib/countries";
 import { ALL_PLAN_CARDS } from "@/lib/plans";
-import { CYCLE_WORDS, dropKey, keepKey, keyFromHash, openStart, payStart, pounds, startKey, startPlans, startState, type StartPlan, type StartState } from "@/lib/signup-flow";
+import { cleanDomain, CYCLE_WORDS, dropKey, keepKey, keyFromHash, openStart, payStart, pounds, startKey, startPlans, startState, type PeopleStep, type StartPlan, type StartState } from "@/lib/signup-flow";
 
 export const Route = createFileRoute("/create-workspace")({
   ssr: false,
@@ -45,6 +47,11 @@ function CreateWorkspacePage() {
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [country, setCountry] = useState("");
+  const [own, setOwn] = useState(false); // the easy answer stands already: start with our address
+  const [domain, setDomain] = useState("");
+  const [domainProblem, setDomainProblem] = useState<string | null>(null);
+  const [people, setPeople] = useState<number | null>(null);
+  const [steps, setSteps] = useState<PeopleStep[]>([]);
   const [before, setBefore] = useState<StartState | null>(null);
   const [forgotten, setForgotten] = useState(false);
   const [agreed, setAgreed] = useState(false); // never ticked for him, also not when he comes back
@@ -62,6 +69,7 @@ function CreateWorkspacePage() {
     startPlans()
       .then((r) => {
         setPlans(r.plans);
+        setSteps(r.people);
         setClosed(r.closed);
         setCountry((c) => (r.closed.includes(c) ? "" : c));
       })
@@ -87,6 +95,11 @@ function CreateWorkspacePage() {
         setEmail((x) => x || f.email || "");
         setCountry((x) => x || f.country || "");
         setPlan((x) => x || f.plan);
+        if (f.onboard?.way === "own" && f.onboard.domain) {
+          setOwn(true);
+          setDomain((x) => x || f.onboard?.domain || "");
+        }
+        if (f.onboard?.people) setPeople(f.onboard.people);
         if (!search.cycle && !search.plan) setCycle(f.cycle);
       })
       .catch(() => undefined);
@@ -126,9 +139,17 @@ function CreateWorkspacePage() {
     setError(null);
     if (!country) return setError("Please choose your country.");
     if (!agreed) return setError(PLEASE_AGREE);
+    const his = own ? cleanDomain(domain) : null;
+    const wrong = (words: string) => {
+      setDomainProblem(words);
+      document.getElementById("cw-domain")?.focus();
+    };
+    setDomainProblem(null);
+    if (own && !his) return wrong("That does not look like a domain. Please write it like yourcompany.com, or choose to add it later.");
     setBusy(true);
     try {
-      const key = await openStart({ plan: chosen.plan, cycle: price.cycle, person: person.trim(), company: company.trim(), email: email.trim(), country, zone });
+      const { key, words } = await openStart({ plan: chosen.plan, cycle: price.cycle, person: person.trim(), company: company.trim(), email: email.trim(), country, zone, onboard: { way: his ? "own" : "later", ...(his ? { domain: his } : {}), ...(people ? { people } : {}) } });
+      if (words && own) return wrong(words);
       const f = await startState(key).catch(() => null);
       setKeyReady(f?.passkey?.ready ? ((f.passkey.reader as KeyReader) ?? "this_device") : null);
       setVisit(key);
@@ -208,7 +229,8 @@ function CreateWorkspacePage() {
                 )}
               </div>
             ) : (
-            <form onSubmit={(e) => void go(e)} className="min-w-0 max-w-xl space-y-5">
+            <FollowA className="min-w-0 max-w-xl">
+            <form onSubmit={(e) => void go(e)} className="space-y-5">
               <div>
                 <h1 className="text-3xl text-foreground md:text-4xl">Create your workspace</h1>
                 <p className="mt-3 text-base leading-relaxed text-muted-foreground">Tell us who the workspace is for. Your passkey comes next, then the payment, then your account.</p>
@@ -218,34 +240,41 @@ function CreateWorkspacePage() {
                   Done. Your passkey was removed and nothing was charged.
                 </p>
               )}
-              <div className="space-y-1.5">
+              <div data-a className="space-y-1.5">
                 <Label htmlFor="cw-company" className="text-[13px] font-semibold">Company name</Label>
                 <Input id="cw-company" className="h-11" required minLength={2} maxLength={80} autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} />
               </div>
-              <div className="space-y-1.5">
+              <div data-a className="space-y-1.5">
                 <Label htmlFor="cw-person" className="text-[13px] font-semibold">Your name</Label>
                 <Input id="cw-person" className="h-11" required maxLength={80} autoComplete="name" value={person} onChange={(e) => setPerson(e.target.value)} />
               </div>
-              <div className="space-y-1.5">
+              <div data-a className="space-y-1.5">
                 <Label htmlFor="cw-email" className="text-[13px] font-semibold">An email address you read today</Label>
                 <Input id="cw-email" className="h-11" type="email" required maxLength={254} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby="cw-email-why" />
                 <p id="cw-email-why" className="text-[12px] text-muted-foreground">Your receipt goes here. Your new ANEXOMAIL address comes with your account.</p>
               </div>
-              <CountryPicker list={countries} value={country} onChange={setCountry} />
+              <div data-a>
+                <CountryPicker list={countries} value={country} onChange={setCountry} />
+              </div>
+              <DomainQuestion own={own} onOwn={(v) => { setOwn(v); setDomainProblem(null); }} domain={domain} onDomain={(v) => { setDomain(v); setDomainProblem(null); }} problem={domainProblem} />
+              {chosen && <PeopleQuestion steps={steps} plan={plan} planLabel={chosen.label} value={people} onValue={setPeople} onPlan={setPlan} />}
               <AgreeBox id="cw-agree" checked={agreed} onChange={setAgreed} />
               {error && (
                 <p role="alert" className="text-sm text-destructive">
                   {error}
                 </p>
               )}
-              <Button type="submit" className="min-h-12 w-full sm:w-auto sm:px-9" disabled={busy || !price}>
+              <Button type="submit" className="ax-a-hover min-h-12 w-full sm:w-auto sm:px-9" disabled={busy || !price}>
                 {busy ? (
                   <>
                     <BrandSpinner className="size-4" />
                     One moment…
                   </>
                 ) : (
-                  "Continue"
+                  <>
+                    <HoverA />
+                    Continue
+                  </>
                 )}
               </Button>
               <p className="text-[12px] text-muted-foreground">
@@ -257,6 +286,7 @@ function CreateWorkspacePage() {
                 Nothing is charged on this page.
               </p>
             </form>
+            </FollowA>
             )}
 
             <aside className="min-w-0" aria-label="Your plan">

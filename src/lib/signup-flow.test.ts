@@ -60,3 +60,26 @@ describe("closed countries", () => {
     expect(closedFrom(["XX", "af", 7, null, "<b>", "SY"])).toEqual(["AF", "IL", "KP", "SY", "XX"]);
   });
 });
+
+describe("AW-ONBOARD, the two questions (his 1 Jan 2027 11:59 and 13:34 words)", () => {
+  it("a domain is understood the way people write it, and nothing else passes", async () => {
+    const { cleanDomain } = await import("./signup-flow");
+    for (const w of ["Acme.com", " https://www.acme.com/about?x=1 ", "me@acme.com", "acme.com.", "http://acme.com:8080"]) expect(cleanDomain(w)).toBe("acme.com");
+    expect(cleanDomain("bücher.de")).toBe("xn--bcher-kva.de");
+    for (const w of ["", "acme", "1.2.3.4", "a b.com", "-a.com", "a..com", "x.com\r\nBcc: q@y.zz", "a".repeat(400) + ".com", "https://"]) expect(cleanDomain(w)).toBeNull();
+  });
+  it("a package that is too small is named with the one that fits, never a smaller one", async () => {
+    const { fitsBetter, peopleWords } = await import("./signup-flow");
+    const s = [{ people: 5, from: 1, last: false, plan: "basic", label: "Basic" }, { people: 20, from: 6, last: false, plan: "pro", label: "Pro" }, { people: 7000, from: 21, last: true, plan: "max", label: "Max" }];
+    expect(fitsBetter(s, "basic", 20)?.better.plan).toBe("pro");
+    for (const [p, n] of [["pro", 20], ["pro", 5], ["pro", null], ["gone", 20]] as const) expect(fitsBetter(s, p, n)).toBeNull();
+    expect(s.map(peopleWords)).toEqual(["1 to 5", "6 to 20", "More than 20"]);
+  });
+  it("the page is easy: the first answer stands, both questions can stay as they are, no trial is promised, the guidance line is on both pages", () => {
+    const page = read("src/routes/create-workspace.tsx") + read("src/components/site/StartQuestions.tsx");
+    expect(page).toContain("const [own, setOwn] = useState(false)");
+    expect(page).not.toMatch(/trial/i);
+    expect(read("src/components/site/AgreeBox.tsx")).toContain("For further guidance, please visit our page");
+    for (const p of ["src/routes/create-workspace.tsx", "src/routes/auth.tsx"]) expect(read(p)).toContain("<AgreeBox");
+  });
+});

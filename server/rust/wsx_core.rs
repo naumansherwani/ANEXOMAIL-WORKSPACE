@@ -99,8 +99,8 @@ pub fn map_org_error(db: &str) -> Option<(u16, &'static str, &'static str)> {
         Some((400, "bad_domain", "Use your company domain, not a public mail service or anexomail.com."))
     } else if db.contains("org_domain_invalid") {
         Some((400, "bad_domain", "Enter a domain like company.com."))
-    } else if db.contains("organisations_domain_ci_uq") {
-        Some((409, "domain_taken", "That domain is already connected to another workspace."))
+    } else if db.contains("organisations_domain_ci_uq") || db.contains("organisations_domain_key") {
+        Some((409, "domain_taken", "That domain is already connected to another workspace. Leave the domain empty to continue now, or write to resolved@anexomail.com if it is yours."))
     } else if db.contains("org_limit_owned") {
         Some((429, "org_limit", "You already own the most organisations allowed. Delete one first."))
     } else if db.contains("org_limit_rate") {

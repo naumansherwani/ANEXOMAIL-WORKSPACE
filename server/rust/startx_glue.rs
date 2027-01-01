@@ -1,6 +1,7 @@
 // startx_glue: the doors of AW-SIGNUP-FLOW over SQL E295 (signup_plans295, signup_open295, signup_state295, signup_checkout295, signup_join295).
 //   PUBLIC signup.plans {}  signup.open {key, plan, cycle, person, company, email, country, zone}  signup.state {key}  signup.checkout {key}
-//   AUTH   signup.join {key}: the paid checkout becomes the plan of the account that is signed in; the person comes from the sign-in, never from the call.
+//   signup.open also carries onboard {way: own | later, domain, people} (SQL E303). It never stops the payment: a domain with a fault comes back with a plain word and the visit stands.
+//   AUTH   signup.first {done}: his answers and his open steps.  signup.join {key}: the paid checkout becomes the plan of the account that is signed in; the person comes from the sign-in, never from the call.
 // Every answer is signed Ed25519 AND ML-DSA-65. The checkout is opened by the payment engine for one intent (billx_glue::engine_checkout); no payment code changes.
 // The loop sends the welcome mails that wait and forgets visitors who never paid. SIGNUP_LOOP=off stops it.
 
@@ -13,7 +14,7 @@ use std::{collections::HashMap, sync::{Mutex, OnceLock}, time::Duration};
 type Resp = axum::response::Response;
 
 pub fn public_owns(proc: &str) -> bool { c::PUBLIC.contains(&proc) }
-pub fn owns(proc: &str) -> bool { proc == c::JOIN }
+pub fn owns(proc: &str) -> bool { proc == c::JOIN || proc == c::FIRST }
 
 fn fail(st: u16, code: &str, msg: &str) -> Resp {
     crate::err(StatusCode::from_u16(st).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), code, msg).into_response()
@@ -127,18 +128,44 @@ async fn key_answer(k: &str, input: &Value) -> Result<Resp, Resp> {
     Ok(crate::ok(json!({ "kept": true, "reader": v["reader"] })).into_response())
 }
 
+/// The two questions, cut to a known shape. None = the page did not ask them.
+fn asked(input: &Value) -> Option<Value> {
+    let o = input.get("onboard")?;
+    let way = Some(st(o, "way")).filter(|w| matches!(*w, "own" | "later"))?;
+    let mut p = json!({ "way": way });
+    if way == "own" { p["domain"] = json!(st(o, "domain").chars().take(300).collect::<String>()); }
+    if let Some(n) = o.get("people").and_then(|x| x.as_u64()).filter(|n| *n > 0 && *n < 1_000_000_000) { p["people"] = json!(n); }
+    Some(p)
+}
+/// A door of E303. None = the database has no such door yet or rests; the sign-up goes on without the two questions.
+async fn soft(door: &str, body: Value) -> Option<Value> {
+    match crate::sb_rpc(door, body).await {
+        Ok(v) if v.is_object() => Some(v),
+        Ok(_) => None,
+        Err(e) => { if !e.contains("PGRST202") { eprintln!("[startx] {door}: {}", e.chars().take(120).collect::<String>()); } None }
+    }
+}
+fn bare(mut v: Value) -> Value { if let Some(o) = v.as_object_mut() { o.remove("ok"); } v }
+async fn keep_answers(k: &str, p: Value) -> Value {
+    match soft("onboard_keep303", json!({ "k256": k, "p": p })).await {
+        Some(v) if v["ok"] == true => bare(v),
+        Some(v) => { let code = st(&v, "error"); let (s, w) = c::words(code); if s == 422 { json!({ "problem": code, "words": w }) } else { json!({}) } }
+        None => json!({}),
+    }
+}
+
 pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     let net = sc::net_key(&sc::client_ip_from_xff(headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).unwrap_or("")));
     let max = if proc == "signup.open" { c::OPEN_NET } else { c::READ_NET };
     if braked(&format!("{}:{net}", if proc == "signup.open" { "open" } else { "read" }), max) { return slow(); }
     if proc == "signup.plans" {
         // the closed countries ride inside the same signed answer (Ed25519 AND ML-DSA-65, checked by the kernel of the browser): the engine's own list and the one of the database, whichever is longer
-        let (plans, wall) = tokio::join!(ask("signup_plans295", json!({})), crate::sb_rpc("closed_state296", json!({})));
+        let (plans, wall, people) = tokio::join!(ask("signup_plans295", json!({})), crate::sb_rpc("closed_state296", json!({})), crate::sb_rpc("onboard_bands303", json!({})));
         let w = wall.unwrap_or(Value::Null);
         let mut shut: Vec<String> = crate::signx_core::BLOCKED_COUNTRIES.iter().map(|c| c.to_string()).collect();
         for c in w["countries"].as_array().into_iter().flatten().filter_map(|c| c["iso2"].as_str().or(c.as_str())) { if c.len() == 2 && !shut.iter().any(|x| x == c) { shut.push(c.to_string()); } }
         shut.sort();
-        return match plans { Ok(v) => crate::ok(json!({ "plans": v["plans"], "closed": { "countries": shut, "sha256": w["head256"], "sha512": w["head512"] } })).into_response(), Err(r) => r };
+        return match plans { Ok(v) => crate::ok(json!({ "plans": v["plans"], "people": people.ok().filter(|p| p.is_array()).unwrap_or_else(|| json!([])), "closed": { "countries": shut, "sha256": w["head256"], "sha512": w["head512"] } })).into_response(), Err(r) => r };
     }
     let Some((k, k5)) = hashes(input) else { let (s, w) = c::words("bad_key"); return fail(s, "bad_key", w); };
     match proc {
@@ -161,7 +188,10 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
             match ask("signup_open295", json!({ "k256": k, "k512": k5, "p": p })).await {
                 // the stamp of his yes stands on this visit; without it the checkout stays shut
                 Ok(v) => match ask("agree_visit297", json!({ "k256": k, "p_docs": agree })).await {
-                    Ok(_) => crate::ok(json!({ "step": v["step"], "plan": v["plan"], "cycle": v["cycle"] })).into_response(),
+                    Ok(_) => {
+                        let on = match asked(input) { Some(p) => keep_answers(&k, p).await, None => json!({}) };
+                        crate::ok(json!({ "step": v["step"], "plan": v["plan"], "cycle": v["cycle"], "onboard": on })).into_response()
+                    }
                     Err(r) => r,
                 },
                 Err(r) => r,
@@ -171,6 +201,7 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
             Ok(mut v) => { if let Some(o) = v.as_object_mut() { o.remove("ok"); o.remove("product_key"); }
                 // the sign of his package, and whether his passkey stands ready (E298; without it the page says nothing about a key)
                 if let Ok(b) = crate::sb_rpc("first_badge298", json!({ "k256": k })).await { if b["ok"] == true { v["passkey"] = json!({ "ready": b["has_key"], "reader": b["reader"] }); v["activated"] = b["activated"].clone(); } }
+                if let Some(a) = soft("onboard_read303", json!({ "k256": k })).await { if a["ok"] == true { v["onboard"] = bare(a); } }
                 crate::ok(v).into_response() }
             Err(r) => r,
         },
@@ -186,8 +217,14 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
 }
 
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
-    if proc != c::JOIN { return fail(404, "unknown_proc", "unknown proc"); }
+    if !owns(proc) { return fail(404, "unknown_proc", "unknown proc"); }
     let Some((uid, _)) = crate::auth_user(token).await else { return fail(401, "unauthorized", "unauthorized"); };
+    if proc == c::FIRST {
+        // his answers are his alone: the person comes from the sign-in, never from the call
+        if input.get("done") == Some(&json!(true)) { soft("onboard_used303", json!({ "p_user": uid })).await; }
+        let (a, s) = tokio::join!(soft("onboard_next303", json!({ "p_user": uid })), soft("onboard_steps303", json!({ "p_user": uid })));
+        return crate::ok(json!({ "answers": a.map(bare).unwrap_or_else(|| json!({})), "steps": s.map(bare).unwrap_or_else(|| json!({})) })).into_response();
+    }
     let Some((k, _)) = hashes(input) else { let (s, w) = c::words("bad_key"); return fail(s, "bad_key", w); };
     match ask("signup_join295", json!({ "p_user": uid, "k256": k })).await {
         Ok(mut v) => {
@@ -195,6 +232,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             // the plan stands on his account, now the passkey he made before the payment becomes the key of the account
             let key = crate::sb_rpc("first_move298", json!({ "p_user": uid, "k256": k })).await.unwrap_or(Value::Null);
             v["passkey_ready"] = json!(key["ok"] == true && key["ready"] == true);
+            if let Some(a) = soft("onboard_move303", json!({ "p_user": uid, "k256": k })).await { if a["ok"] == true { v["onboard"] = bare(a); } }
             crate::ok(v).into_response()
         }
         Err(r) => r,
@@ -295,6 +333,7 @@ pub async fn clock_loop() {
         if round % 288 == 1 { // once a day: the heads of the agreement record and the refusals of "one person, one account" become a line (SQL E297)
             // keys of visitors who never paid become dummies, old questions and links are forgotten (SQL E298)
             if let Err(e) = crate::sb_rpc("first_day298", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] first_day298: {}", e.chars().take(120).collect::<String>()); } }
+            soft("onboard_day303", json!({ "p_dry": false })).await; // the two answers go when their visit goes (SQL E303)
             if let Err(e) = crate::sb_rpc("one_day297", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] one_day297: {}", e.chars().take(120).collect::<String>()); } }
         }
         hold_round(&host, port).await; // nobody is forgotten in a hold (SQL E299)
@@ -324,6 +363,13 @@ mod startx_tests {
         let (a, b) = hashes(&json!({ "key": K })).unwrap();
         assert!(a.len() == 64 && b.len() == 128 && a != K);
         assert!(hashes(&json!({ "key": "x" })).is_none() && hashes(&json!({ "key": 5 })).is_none() && hashes(&json!({})).is_none());
+    }
+    #[test]
+    fn startx_the_two_questions_have_one_shape() {
+        assert!(asked(&json!({})).is_none() && asked(&json!({ "onboard": { "way": "trial" } })).is_none() && asked(&json!({ "onboard": "own" })).is_none());
+        assert_eq!(asked(&json!({ "onboard": { "way": "later", "domain": "a.com", "people": 20, "plan": "x" } })).unwrap(), json!({ "way": "later", "people": 20 }));
+        assert!(asked(&json!({ "onboard": { "way": "own", "domain": "x".repeat(900), "people": -4 } })).unwrap()["domain"].as_str().unwrap().len() == 300);
+        for w in ["this_is_not_a_domain", "this_is_a_public_mail_company", "this_is_our_own_name", "this_is_an_example"] { assert!(c::words(w).0 == 422 && c::words(w).1.contains("add it later")); }
     }
     #[test]
     fn startx_a_welcome_goes_to_one_address_only() {
