@@ -22,11 +22,13 @@ import { Route as BillingPolicyRouteImport } from './routes/billing-policy'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ClaimRouteImport } from './routes/claim'
+import { Route as CreateWorkspaceRouteImport } from './routes/create-workspace'
 import { Route as CrmRouteImport } from './routes/crm'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DevicesRouteImport } from './routes/devices'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
+import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FounderRouteImport } from './routes/founder'
 import { Route as FounderloginRouteImport } from './routes/founderlogin'
 import { Route as GetStartedRouteImport } from './routes/get-started'
@@ -49,6 +51,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as StorageRouteImport } from './routes/storage'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrialEndedRouteImport } from './routes/trial-ended'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as AiAutomationRouteImport } from './routes/ai_.automation'
@@ -120,6 +123,7 @@ import { Route as AppCrmLeadsRouteImport } from './routes/app.crm.leads'
 import { Route as AppCrmPipelineRouteImport } from './routes/app.crm.pipeline'
 import { Route as AppCrmRelationshipsRouteImport } from './routes/app.crm.relationships'
 import { Route as AppCrmReportsRouteImport } from './routes/app.crm.reports'
+import { Route as AppCrmSettingsRouteImport } from './routes/app.crm.settings'
 import { Route as AppCrmSetupRouteImport } from './routes/app.crm.setup'
 import { Route as AppCrmTasksRouteImport } from './routes/app.crm.tasks'
 import { Route as AppFounderAdminRouteImport } from './routes/app.founder_.admin'
@@ -259,6 +263,11 @@ const ClaimRoute = ClaimRouteImport.update({
   path: '/claim',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreateWorkspaceRoute = CreateWorkspaceRouteImport.update({
+  id: '/create-workspace',
+  path: '/create-workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CrmRoute = CrmRouteImport.update({
   id: '/crm',
   path: '/crm',
@@ -282,6 +291,11 @@ const DocsRoute = DocsRouteImport.update({
 const EnterpriseRoute = EnterpriseRouteImport.update({
   id: '/enterprise',
   path: '/enterprise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FounderRoute = FounderRouteImport.update({
@@ -392,6 +406,11 @@ const StatusRoute = StatusRouteImport.update({
 const StorageRoute = StorageRouteImport.update({
   id: '/storage',
   path: '/storage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrialEndedRoute = TrialEndedRouteImport.update({
@@ -747,6 +766,11 @@ const AppCrmRelationshipsRoute = AppCrmRelationshipsRouteImport.update({
 const AppCrmReportsRoute = AppCrmReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => AppCrmRoute,
+} as any)
+const AppCrmSettingsRoute = AppCrmSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppCrmRoute,
 } as any)
 const AppCrmSetupRoute = AppCrmSetupRouteImport.update({
@@ -1133,11 +1157,13 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/claim': typeof ClaimRoute
+  '/create-workspace': typeof CreateWorkspaceRoute
   '/crm': typeof CrmRoute
   '/dashboard': typeof DashboardRoute
   '/devices': typeof DevicesRoute
   '/docs': typeof DocsRoute
   '/enterprise': typeof EnterpriseRoute
+  '/explore': typeof ExploreRoute
   '/founder': typeof FounderRouteWithChildren
   '/founderlogin': typeof FounderloginRoute
   '/get-started': typeof GetStartedRoute
@@ -1160,6 +1186,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/status': typeof StatusRoute
   '/storage': typeof StorageRoute
+  '/terms': typeof TermsRoute
   '/trial-ended': typeof TrialEndedRoute
   '/work': typeof WorkRoute
   '/ai/automation': typeof AiAutomationRoute
@@ -1227,6 +1254,7 @@ export interface FileRoutesByFullPath {
   '/app/crm/pipeline': typeof AppCrmPipelineRoute
   '/app/crm/relationships': typeof AppCrmRelationshipsRoute
   '/app/crm/reports': typeof AppCrmReportsRoute
+  '/app/crm/settings': typeof AppCrmSettingsRoute
   '/app/crm/setup': typeof AppCrmSetupRoute
   '/app/crm/tasks': typeof AppCrmTasksRoute
   '/app/founder/admin': typeof AppFounderAdminRoute
@@ -1318,11 +1346,13 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/claim': typeof ClaimRoute
+  '/create-workspace': typeof CreateWorkspaceRoute
   '/crm': typeof CrmRoute
   '/dashboard': typeof DashboardRoute
   '/devices': typeof DevicesRoute
   '/docs': typeof DocsRoute
   '/enterprise': typeof EnterpriseRoute
+  '/explore': typeof ExploreRoute
   '/founder': typeof FounderRouteWithChildren
   '/founderlogin': typeof FounderloginRoute
   '/get-started': typeof GetStartedRoute
@@ -1345,6 +1375,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/status': typeof StatusRoute
   '/storage': typeof StorageRoute
+  '/terms': typeof TermsRoute
   '/trial-ended': typeof TrialEndedRoute
   '/work': typeof WorkRoute
   '/ai/automation': typeof AiAutomationRoute
@@ -1405,6 +1436,7 @@ export interface FileRoutesByTo {
   '/app/crm/pipeline': typeof AppCrmPipelineRoute
   '/app/crm/relationships': typeof AppCrmRelationshipsRoute
   '/app/crm/reports': typeof AppCrmReportsRoute
+  '/app/crm/settings': typeof AppCrmSettingsRoute
   '/app/crm/setup': typeof AppCrmSetupRoute
   '/app/crm/tasks': typeof AppCrmTasksRoute
   '/app/founder/admin': typeof AppFounderAdminRoute
@@ -1495,11 +1527,13 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/claim': typeof ClaimRoute
+  '/create-workspace': typeof CreateWorkspaceRoute
   '/crm': typeof CrmRoute
   '/dashboard': typeof DashboardRoute
   '/devices': typeof DevicesRoute
   '/docs': typeof DocsRoute
   '/enterprise': typeof EnterpriseRoute
+  '/explore': typeof ExploreRoute
   '/founder': typeof FounderRouteWithChildren
   '/founderlogin': typeof FounderloginRoute
   '/get-started': typeof GetStartedRoute
@@ -1522,6 +1556,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/status': typeof StatusRoute
   '/storage': typeof StorageRoute
+  '/terms': typeof TermsRoute
   '/trial-ended': typeof TrialEndedRoute
   '/work': typeof WorkRoute
   '/ai_/automation': typeof AiAutomationRoute
@@ -1589,6 +1624,7 @@ export interface FileRoutesById {
   '/app/crm/pipeline': typeof AppCrmPipelineRoute
   '/app/crm/relationships': typeof AppCrmRelationshipsRoute
   '/app/crm/reports': typeof AppCrmReportsRoute
+  '/app/crm/settings': typeof AppCrmSettingsRoute
   '/app/crm/setup': typeof AppCrmSetupRoute
   '/app/crm/tasks': typeof AppCrmTasksRoute
   '/app/founder_/admin': typeof AppFounderAdminRoute
@@ -1683,11 +1719,13 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/chat'
     | '/claim'
+    | '/create-workspace'
     | '/crm'
     | '/dashboard'
     | '/devices'
     | '/docs'
     | '/enterprise'
+    | '/explore'
     | '/founder'
     | '/founderlogin'
     | '/get-started'
@@ -1710,6 +1748,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/status'
     | '/storage'
+    | '/terms'
     | '/trial-ended'
     | '/work'
     | '/ai/automation'
@@ -1777,6 +1816,7 @@ export interface FileRouteTypes {
     | '/app/crm/pipeline'
     | '/app/crm/relationships'
     | '/app/crm/reports'
+    | '/app/crm/settings'
     | '/app/crm/setup'
     | '/app/crm/tasks'
     | '/app/founder/admin'
@@ -1868,11 +1908,13 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/chat'
     | '/claim'
+    | '/create-workspace'
     | '/crm'
     | '/dashboard'
     | '/devices'
     | '/docs'
     | '/enterprise'
+    | '/explore'
     | '/founder'
     | '/founderlogin'
     | '/get-started'
@@ -1895,6 +1937,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/status'
     | '/storage'
+    | '/terms'
     | '/trial-ended'
     | '/work'
     | '/ai/automation'
@@ -1955,6 +1998,7 @@ export interface FileRouteTypes {
     | '/app/crm/pipeline'
     | '/app/crm/relationships'
     | '/app/crm/reports'
+    | '/app/crm/settings'
     | '/app/crm/setup'
     | '/app/crm/tasks'
     | '/app/founder/admin'
@@ -2044,11 +2088,13 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/chat'
     | '/claim'
+    | '/create-workspace'
     | '/crm'
     | '/dashboard'
     | '/devices'
     | '/docs'
     | '/enterprise'
+    | '/explore'
     | '/founder'
     | '/founderlogin'
     | '/get-started'
@@ -2071,6 +2117,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/status'
     | '/storage'
+    | '/terms'
     | '/trial-ended'
     | '/work'
     | '/ai_/automation'
@@ -2138,6 +2185,7 @@ export interface FileRouteTypes {
     | '/app/crm/pipeline'
     | '/app/crm/relationships'
     | '/app/crm/reports'
+    | '/app/crm/settings'
     | '/app/crm/setup'
     | '/app/crm/tasks'
     | '/app/founder_/admin'
@@ -2231,11 +2279,13 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   ChatRoute: typeof ChatRoute
   ClaimRoute: typeof ClaimRoute
+  CreateWorkspaceRoute: typeof CreateWorkspaceRoute
   CrmRoute: typeof CrmRoute
   DashboardRoute: typeof DashboardRoute
   DevicesRoute: typeof DevicesRoute
   DocsRoute: typeof DocsRoute
   EnterpriseRoute: typeof EnterpriseRoute
+  ExploreRoute: typeof ExploreRoute
   FounderRoute: typeof FounderRouteWithChildren
   FounderloginRoute: typeof FounderloginRoute
   GetStartedRoute: typeof GetStartedRoute
@@ -2258,6 +2308,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   StatusRoute: typeof StatusRoute
   StorageRoute: typeof StorageRoute
+  TermsRoute: typeof TermsRoute
   TrialEndedRoute: typeof TrialEndedRoute
   WorkRoute: typeof WorkRoute
   AiAutomationRoute: typeof AiAutomationRoute
@@ -2366,6 +2417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClaimRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/create-workspace': {
+      id: '/create-workspace'
+      path: '/create-workspace'
+      fullPath: '/create-workspace'
+      preLoaderRoute: typeof CreateWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/crm': {
       id: '/crm'
       path: '/crm'
@@ -2399,6 +2457,13 @@ declare module '@tanstack/react-router' {
       path: '/enterprise'
       fullPath: '/enterprise'
       preLoaderRoute: typeof EnterpriseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/founder': {
@@ -2553,6 +2618,13 @@ declare module '@tanstack/react-router' {
       path: '/storage'
       fullPath: '/storage'
       preLoaderRoute: typeof StorageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trial-ended': {
@@ -3050,6 +3122,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/app/crm/reports'
       preLoaderRoute: typeof AppCrmReportsRouteImport
+      parentRoute: typeof AppCrmRoute
+    }
+    '/app/crm/settings': {
+      id: '/app/crm/settings'
+      path: '/settings'
+      fullPath: '/app/crm/settings'
+      preLoaderRoute: typeof AppCrmSettingsRouteImport
       parentRoute: typeof AppCrmRoute
     }
     '/app/crm/setup': {
@@ -3648,6 +3727,7 @@ interface AppCrmRouteChildren {
   AppCrmPipelineRoute: typeof AppCrmPipelineRoute
   AppCrmRelationshipsRoute: typeof AppCrmRelationshipsRoute
   AppCrmReportsRoute: typeof AppCrmReportsRoute
+  AppCrmSettingsRoute: typeof AppCrmSettingsRoute
   AppCrmSetupRoute: typeof AppCrmSetupRoute
   AppCrmTasksRoute: typeof AppCrmTasksRoute
   AppCrmIndexRoute: typeof AppCrmIndexRoute
@@ -3662,6 +3742,7 @@ const AppCrmRouteChildren: AppCrmRouteChildren = {
   AppCrmPipelineRoute: AppCrmPipelineRoute,
   AppCrmRelationshipsRoute: AppCrmRelationshipsRoute,
   AppCrmReportsRoute: AppCrmReportsRoute,
+  AppCrmSettingsRoute: AppCrmSettingsRoute,
   AppCrmSetupRoute: AppCrmSetupRoute,
   AppCrmTasksRoute: AppCrmTasksRoute,
   AppCrmIndexRoute: AppCrmIndexRoute,
@@ -3965,11 +4046,13 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   ChatRoute: ChatRoute,
   ClaimRoute: ClaimRoute,
+  CreateWorkspaceRoute: CreateWorkspaceRoute,
   CrmRoute: CrmRoute,
   DashboardRoute: DashboardRoute,
   DevicesRoute: DevicesRoute,
   DocsRoute: DocsRoute,
   EnterpriseRoute: EnterpriseRoute,
+  ExploreRoute: ExploreRoute,
   FounderRoute: FounderRouteWithChildren,
   FounderloginRoute: FounderloginRoute,
   GetStartedRoute: GetStartedRoute,
@@ -3992,6 +4075,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   StatusRoute: StatusRoute,
   StorageRoute: StorageRoute,
+  TermsRoute: TermsRoute,
   TrialEndedRoute: TrialEndedRoute,
   WorkRoute: WorkRoute,
   AiAutomationRoute: AiAutomationRoute,
