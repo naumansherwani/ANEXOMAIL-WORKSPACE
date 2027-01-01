@@ -1,4 +1,5 @@
 > ## >>> THE RULE BOOK (his 31 Dec 2026 06:57 order, STANDING): docs/claude/RULE-BOOK-31DEC.md, every line held by the gate checks RULE BOOK and CORE RULES (C1..C27); his words in docs/claude/state/rule-book-his-words-31dec.txt. No commit without it. <<<
+> ## >>> 1 Jan 2027 08:1x PKT Sign-in card = the live size 448 by 668, capitals in Your Enterprise. Your Network.; CRM lines in the ANEXOChat blueprint. NOW: AW-FAIR-BLOCKS, SQL E299. <<<
 > ## >>> 1 Jan 2027 07:1x PKT PASSKEY FIRST whole in code (PF-19 to PF-35, 104 attacks, 0 fail), waits for his SQL and WEB lines. E298 and the 90 day sentence GREEN. NOW: AW-FAIR-BLOCKS, SQL E299 (docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md), then the CRM talk. <<<
 > ## >>> 1 Jan 2027 06:3x PKT E298 GREEN on his server (13 of 13). NO DISGUISE law in the gate (C31): a refused line is never respelled. NOW: PF-19 to PF-27, engine and screens in one go. <<<
 > ## >>> 1 Jan 2027 06:0x PKT SQL E298 (passkey first) IN CODE, waits for his SQL line. NOW: the engine doors and the screens of it, PF-19 to PF-27. <<<

@@ -2117,11 +2117,11 @@ if "overflow: hidden auto" not in open("src/components/site/sky/sky-clock.css", 
     fail("LANDING CLOCK AND TRAIN", "LC-31: the settings of the clock can be cut at the side again")
 if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-29: the new year no longer walks round the earth")
-# PASSKEY FIRST (his 1 Jan 2027 05:23 and 06:34 words: "EK EK WORD DO GATES KO NO FRAUD WITH GATES"): every line PF-1 to PF-35 stays in the list and in the code, the awam
+# PASSKEY FIRST (his 1 Jan 2027 05:23 and 06:34 words: "EK EK WORD DO GATES KO NO FRAUD WITH GATES"): every line PF-1 to PF-36 stays in the list and in the code, the awam
 # sign-in shows no password box, and the attack receipt belongs to the code as it is now. docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md
 try:
     _pl = open("docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md", encoding="utf-8").read(); _pg = {c.get("id"): c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
-    for _pi in range(1, 36):
+    for _pi in range(1, 37):
         _pc = _pg.get(f"BL-AWAM-PF-{_pi}") or {}
         if f"| PF-{_pi} |" not in _pl or _pc.get("status") != "ok" or not os.path.exists(_pc.get("file", "")) or _pc["must"] not in open(_pc["file"], encoding="utf-8").read():
             fail("PASSKEY FIRST", f"BL-AWAM-PF-{_pi} is gone from the list or from the code")

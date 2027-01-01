@@ -28883,6 +28883,13 @@
    "must": "ANEXOMAIL Authentication",
    "status": "ok",
    "why": "the name of the sign-in system and the A that moves beside it (his 1 Jan 2027 07:06 word)"
+  },
+  {
+   "id": "BL-AWAM-PF-36",
+   "file": "src/routes/auth.tsx",
+   "must": "min-h-[668px]",
+   "status": "ok",
+   "why": "the sign-in card keeps the size of the live page (his 1 Jan 2027 08:02 word)"
   }
  ]
 }

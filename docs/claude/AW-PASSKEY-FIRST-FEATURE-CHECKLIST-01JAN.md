@@ -44,6 +44,7 @@ Web search, 3 pages read: Chrome on the WebAuthn Signal API, NIST SP 800-63-4 on
 | PF-33 | Plain words beside the button: what a passkey is and where it is kept | src/components/auth/StartPasskey.tsx | `Your fingerprint stays on your device. We never see it.` | in code |
 | PF-34 | A key that became a dummy leaves his device too, and the key of the account gets his new address as its name (Signal API) | src/lib/start-passkey.ts | `export async function nameStartPasskey` | in code |
 | PF-35 | His 07:06 word: the name of the system is ANEXOMAIL Authentication, and the A beside it moves when the cursor goes there | src/routes/auth.tsx | `ANEXOMAIL Authentication` | in code |
+| PF-36 | His 07:55 and 08:02 words: Your Enterprise. Your Network. with capitals; the sign-in card keeps exactly the size of the live page, 448 by 668, only the words change | src/routes/auth.tsx | `min-h-[668px]` | in code |
 
 Said honestly: the fingerprint itself never leaves the device, no browser gives it away; what is kept is the public half of the key his finger opens. The branch "an invited person needs no payment" is not proven by the selftest of the file, because the seat wall of E238 refuses a made-up company without a plan; it is proven with the engine in PF-26.
 
@@ -94,3 +95,5 @@ Web search of 1 Jan 2027 06:36 PKT: 6 searches, 21 pages of American sites read 
 07:1x PKT, PF-19 to PF-34 in code. The whole way was walked in a browser with the real engine and a made-up fingerprint device at 1440, 820 and 390. An older account without a passkey signs in under Recover my account with its password and is asked for a passkey inside.
 
 07:06 PKT, his words: "ANEXOMAIL Authentication AUR A KA LOGO CURSOR IS PE JA KE WOHI HILAY GA YEH KERO NAAM DO HUMRAY SYSTEM KO". Done on the sign-in page and on the passkey step of Create your workspace (PF-35).
+
+07:55 and 08:02 PKT, his words: "YOUR Enterprise ka E captial kero aur network ka N capital kero", "ABHI ORIGINA LIVE LOGIN PAGE KA CARD SIZE JO HAI EXATLY WOH RAKHO USE KO INTACT KA HUKAM HAI PASS TECT CHANGE KERO". Measured on the live page at 08:0x: card 448 by 668, edge 24, email box 40. The new card measures the same (PF-36). A bigger card was tried for a few minutes and taken back by his word.

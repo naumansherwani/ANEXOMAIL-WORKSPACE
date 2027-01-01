@@ -744,7 +744,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
             )}
 
             {/* Card */}
-            <div className="ax-auth-card rounded-2xl border p-ax-5">
+            {/* his 1 Jan 2027 08:02 word: the card keeps exactly the size of the live page, 448 by 668 (measured live); only the words change */}
+            <div className={cn("ax-auth-card rounded-2xl border p-ax-5", keyForm && "flex min-h-[668px] flex-col justify-evenly")}>
               {(
                 <>
               {/* Animated header — smooth morph on mode switch */}
@@ -793,7 +794,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                       Please sign in with your passkey.
                     </Activated>
                   ) : (
-                    <Header title="Enter The Global Grid" sub="Your enterprise. Your network. Access Your Global Workspace." />
+                    <Header title="Enter The Global Grid" sub="Your Enterprise. Your Network. Access Your Global Workspace." />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -977,13 +978,11 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                               aria-describedby="passkey-only-note"
                               data-testid="passkey-box"
                               aria-labelledby="passkey-label passkey-word"
-                              className="ax-a-hover group flex min-h-14 w-full items-center gap-3 rounded-md border border-border bg-[#F9FAFB] px-3 text-left text-[15px] font-semibold text-[#0B1220] transition-colors hover:border-[#4A76C4] hover:bg-[#1B2F66] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
+                              className="ax-a-hover group flex min-h-11 w-full items-center gap-3 rounded-md border border-border bg-[#F9FAFB] px-3 text-left text-[15px] font-semibold text-[#0B1220] transition-colors hover:border-[#4A76C4] hover:bg-[#1B2F66] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
                             >
-                              <FingerMark className="size-7 shrink-0 text-[#1F5FD0] group-hover:text-white" />
-                              <span className="min-w-0 leading-tight">
-                                <span id="passkey-word" className="block">Passkey</span>
-                                <span className="block text-[12px] font-normal text-[#4B5563] group-hover:text-[#D5DEF0]">Finger, face or PIN</span>
-                              </span>
+                              <FingerMark className="size-6 shrink-0 text-[#1F5FD0] group-hover:text-white" />
+                              <span id="passkey-word">Passkey</span>
+                              <span className="text-[13px] font-normal text-[#4B5563] group-hover:text-[#D5DEF0]">Finger, face or PIN</span>
                               <span className="ml-auto flex shrink-0 items-center">
                                 <HoverA busy={busy} />
                               </span>

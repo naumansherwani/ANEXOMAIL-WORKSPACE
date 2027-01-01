@@ -75,5 +75,12 @@
   "what": "honest E298 (file and line), the read-only match line, privacy sentence, sent in the chat with the plain answer on what ran on his server",
   "line": "sql-match-look.sh E298, sql-run.sh, pull.sh",
   "installed": "not yet"
+ },
+ {
+  "commit": "d1b58ad08",
+  "at": "2027-01-01 08:13 PKT",
+  "what": "passkey first, engine and screens",
+  "line": "sql-run.sh then pull.sh",
+  "installed": "not yet"
  }
 ]
