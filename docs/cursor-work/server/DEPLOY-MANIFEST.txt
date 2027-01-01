@@ -125,7 +125,7 @@ docs/cursor-work/server/manifest-verify.py f6fa4b721cbac19a
 src/components/app/HScroll.tsx e34a9413af2e25dd
 docs/cursor-work/BASIC-AUDIT-DONE.md 7259bb42cd3a136a
 docs/cursor-work/PROMISES.md 5684f6a751539c8b
-docs/cursor-work/founder/founder-commands.md a0f10f1f1e3b1c4c
+docs/cursor-work/founder/founder-commands.md ee8c591848c9eaa8
 docs/anexomail-blueprint.md 97689fb3af84ce36
 docs/cursor-work/sql/E41_family_real_buyer.sql 873a7d13e52dc033
 docs/cursor-work/sql/E42_device_hash_hmac.sql 892a20721ba0de61
@@ -152,7 +152,7 @@ server/lib/integrity-gate.ts 75eb8055b4ecea7a
 server/lib/integrity-gate.test.ts 8f81747a891799a5
 server/index.ts 43c436c60b6176d8
 docs/cursor-work/HASHING.md 7e3f58397354e64d
-docs/cursor-work/DONE-DO-NOT-REPEAT.md f82eb52c2f580e3b
+docs/cursor-work/DONE-DO-NOT-REPEAT.md fa7677225b47006e
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.py c660dca5d11b2ee2
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.service b29bc51a08f2447c
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.timer 9afdcdbbb8f78ff9
@@ -244,7 +244,7 @@ src/routes/app.tsx 487637bcb17dff13
 docs/cursor-work/server/login-probe.sh a320f864fb1fa0cd
 server/rust/main.rs 60374b4258f93268
 docs/cursor-work/server/rust-auth-harden.sh 85ba95f7e15967be
-docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md 8f4acd94c28c38b3
+docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md 1089fff4931fc0e2
 docs/cursor-work/server/jwt-life-probe.sh 5d7822d754849e83
 src/lib/time-grid.ts 67225ce68bd76f30
 src/lib/time-grid.test.ts 27f58c1aac704716
@@ -912,7 +912,7 @@ docs/claude/founder/FOUNDER-CRYPTO-FINAL-28OCT.md 5e01d40d67b68003
 docs/cursor-work/sql/CHECK_E103.sql 9bd95a45d1ed000c
 docs/cursor-work/sql/E103_founder_actions_english.sql 935321111246e369
 src/components/site/FounderBar.tsx 106c2790be9d0958
-docs/claude/founder/PULL-COMMANDS.md e6b09971ea5e20e1
+docs/claude/founder/PULL-COMMANDS.md 2604dfbd3fb7a79e
 src/routes/founderlogin.tsx 2146604b56bdedaf
 docs/claude/FOUNDER-FEATURE-MAP-28OCT.md 62746301d78c6cd5
 docs/claude/FOUNDER-ADVANCED-FEATURES-28OCT.md ec4d51424905581d
@@ -944,8 +944,8 @@ founder-web/src/fonts/Inter-Bold.woff2 7a2cfbc25078d618
 founder-web/src/fonts/Inter-Medium.woff2 c8f84bf00cbd6136
 founder-web/src/fonts/Inter-Regular.woff2 21d73733fb1fbfe6
 founder-web/src/fonts/Inter-SemiBold.woff2 43443e801ec3cb75
-docs/cursor-work/server/rules-gate.py 44e616e7c63d74e8
-CLAUDE.md beab01371f5c60a6
+docs/cursor-work/server/rules-gate.py fa2771435159437b
+CLAUDE.md 7422c952f0b5af50
 docs/claude/FOUNDER-KILLER-FEATURES-28OCT.md 9273a2bfb9183f48
 founder-web/src/cinema.css 56c47acbc5388ad4
 docs/claude/FOUNDER-BRIDGE-VS-DASHBOARD-28OCT.md 9dbae25b3c61c93d
@@ -1027,7 +1027,7 @@ server/founder/src/ledger.rs 7b089b4c149de768
 server/rust/merkle_core.rs 10a8a9caa5aa4b73
 anexochat/docs/anexochat-blueprint-original.md ba6c31517ce290e1
 docs/claude/TECH-CHART-01NOV.md 2aa5e895be35f234
-docs/claude/DONE-DO-NOT-REPEAT.md 38303ae028ef589b
+docs/claude/DONE-DO-NOT-REPEAT.md 28993a33ee47786d
 docs/cursor-work/sql/CHECK_E113.sql ac2a10b397d6d386
 docs/cursor-work/sql/E113_founder_settings_timemachine.sql f685f2dd91178faf
 docs/claude/FOUNDER-SETTINGS-CENTER-DECISION-01NOV.md 85e4f353d235720f
@@ -1186,12 +1186,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv 6ee32181ade8c646
-lanes/awam.txt 2014410ce94a6601
-lanes/docs.txt 788862d341645ea4
+lanes/ALL-FILES.csv d8f325c4c86fb32f
+lanes/awam.txt 8d9511d1ed83fb43
+lanes/docs.txt 949b98787578e9b3
 lanes/founder.txt 2a4e9a23b6f7a108
 lanes/shared.txt e602cf637b7dcdd4
-lovable-gold/README.md 0f7074236626fe04
+lovable-gold/README.md 040a51dd1a911032
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1254,8 +1254,8 @@ docs/cursor-work/sql/E162_founder_dbsc_hybrid_pq.sql 33cb2dc2244947e1
 docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
-docs/claude/tech-contracts/CURRENT.md 7857eaced62ce916
-docs/claude/RESUME-POINT.md 8d36903715cb401a
+docs/claude/tech-contracts/CURRENT.md 52c14233c9a2a797
+docs/claude/RESUME-POINT.md 5a048876da7d689d
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
 docs/claude/TECH-LAW-GATE.json 9b74c11620b2a44b
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
@@ -1453,7 +1453,7 @@ admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 docs/claude/anexomail-command-center/admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
-docs/claude/WORKING-NOW.md 7940ed45c8a588e1
+docs/claude/WORKING-NOW.md c4b0f2a78c309ab8
 docs/cursor-work/server/livewire-facts.sh 1e8541da952126ef
 docs/cursor-work/server/livewire-1-prepare.sh 649d2c71818e1f37
 docs/cursor-work/server/livewire-2-register.sh fc6e617793aa653c
@@ -1786,7 +1786,7 @@ src/lib/org-export.test.ts 2def019d057fffe5
 src/lib/attach-download.test.ts 66dcb04a6a3baaa4
 src/lib/attach-download.ts 905d28d8003bd445
 docs/claude/AWAM-ALL-REMAINING-ONE-LIST-25DEC.md e39264302f0b83c9
-docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md eec93df17415fa24
+docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md 2818e09d7cffb610
 docs/claude/K11-1-ATTACHMENT-ROAD-FEATURE-CHECKLIST-25DEC.md 3a322161384ddaa0
 docs/claude/archive/00-FOUNDER-TECH-RULE.md 5cf67ef47762e3ad
 docs/claude/archive/CLAUDE-ARCHIVE-UNTIL-23DEC-2026.md 06c98dcbd267a827
@@ -2043,8 +2043,10 @@ src/routes/app.crm.settings.tsx 9d5b0b98a33b00ca
 src/components/site/BillingToggle.tsx 5db1c3d86db5ed70
 src/components/site/AgreeBox.tsx 7a2368cb90491c29
 src/components/site/PolicyText.tsx 8c1b8c688305a3eb
-src/lib/policies/policy-text.json 7f756789c1d41239
-src/lib/policy-text.test.ts d74da6f2693b7243
+src/lib/policies/policy-text.json e48d2c327322c965
+src/lib/policy-text.test.ts 120bfc32086a3bcc
 src/lib/policy-text.ts d3970992f47fd59e
 src/routes/terms.tsx dbb50043d5f59d8c
 src/lib/policies/00-FOUNDER-TECH-RULE.md 5cf67ef47762e3ad
+docs/cursor-work/server/no_disguise.py 0cff8b11cb60544a
+docs/cursor-work/server/sql-match-look.sh 6bccf4e29037ef38

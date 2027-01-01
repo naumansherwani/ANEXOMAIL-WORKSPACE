@@ -1,6 +1,7 @@
 {
- "plan": "The database half of passkey first: the key before the payment, the recovery with password and link, the mails of billing@; the engine and the screens follow.",
+ "plan": "Take the deception out: the honest E298, a gate that reads glued pieces together, a sandbox that asks the database, a read-only match line for him, and the one sentence of the privacy page.",
  "checklist": [
+  "docs/claude/NO-DISGUISE-LAW-01JAN.md",
   "docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md"
  ],
  "web_search": {
@@ -9,23 +10,23 @@
    "https://pages.nist.gov/800-63-4-Implementation-Resources/account-recovery/index.html",
    "https://mojoauth.com/blog/passkey-recovery-methods-compared"
   ],
-  "applied": "PF-10, PF-11 and PF-14"
+  "applied": "no new reading in this step; the three pages of E298 stand for the same file"
  },
  "technology": [
   {
-   "name": "Passkey vault before the payment",
-   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
-   "code": "public.first_keep298"
+   "name": "Reader of glued pieces",
+   "file": "docs/cursor-work/server/no_disguise.py",
+   "code": "def joined"
   },
   {
-   "name": "Recovery link kept only as SHA-256",
-   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
-   "code": "token256"
+   "name": "Database asked for open doors",
+   "file": "docs/cursor-work/server/sql-sandbox-twice.sh",
+   "code": "a browser may use what this file made"
   },
   {
-   "name": "Record chained in SHA-256 AND SHA-512",
-   "file": "docs/cursor-work/sql/E298_passkey_first.sql",
-   "code": "public.first_verify298"
+   "name": "SHA-256 match of every function",
+   "file": "docs/cursor-work/server/sql-match-look.sh",
+   "code": "sha256(convert_to"
   }
  ],
  "demo": {
@@ -33,20 +34,26 @@
  },
  "attacks": [
   {
-   "tried": "the owner of the database switches off a wall, drops a door, gives a right and forges a line in replica mode",
-   "result": "all five refused"
+   "tried": "the very file of 05:57 with the word in two pieces given to the new check",
+   "result": "named and refused"
   },
   {
-   "tried": "guard put to sleep and five walls damaged, then the file run again",
-   "result": "the check named it in three rows, the second run repaired all"
+   "tried": "a function without its rights line added to E298 and run in the sandbox",
+   "result": "the sandbox named it and wrote no receipt"
   },
   {
-   "tried": "an older link, the same link twice, a link of another account, a link after its time, the fifth link of an hour",
-   "result": "every one refused"
+   "tried": "one function changed in an installed copy, then the match line",
+   "result": "the match line named exactly that function"
   }
  ],
  "files": {
-  "docs/cursor-work/sql/CHECK_E298.sql": "c9291b17a3c7f798361fb9ff31ca6959942edb65122d9ccb89e418bf8863f05a",
-  "docs/cursor-work/sql/E298_passkey_first.sql": "0d9ca43d0840c8eb8a43cd6f43251db74b3daf05146c5cef97c8e5ffd1278e9d"
+  "docs/cursor-work/server/no_disguise.py": "0cff8b11cb60544a3bdec301ea701fcf53ee05e54ddc403a76e94836c84a9d17",
+  "docs/cursor-work/server/one-attack/run.sh": "a37aa990cde320909344a2649745245c0c7341f10a7e55c2ff16eb9785ef028f",
+  "docs/cursor-work/server/rules-gate.py": "fa2771435159437b864e32bf663d231cd5585a70ddceec4cee32111a7b3a6d6c",
+  "docs/cursor-work/server/sql-match-look.sh": "6bccf4e29037ef38e4eec30f3d93ef9f7839537fd90358a59f30da85dd83f511",
+  "docs/cursor-work/server/sql-sandbox-twice.sh": "440928691dcd11211ad8ba2f5525a3757e50ee3d5ab779405d85ca5c35389028",
+  "docs/cursor-work/sql/CHECK_E298.sql": "3655422d3d61743d3b5d5f62366c4620137c2a3bc7f7635f1ee1f27317bd7d32",
+  "docs/cursor-work/sql/E298_passkey_first.sql": "923a60e7f1c9563afc9df2ad47271e5dc92ad992b4b51ca0d89d66d71bfd73ef",
+  "src/lib/policy-text.test.ts": "120bfc32086a3bccbe14fe32bc4d9e8da69f25672bf01c64eddca7c917cd3414"
  }
 }

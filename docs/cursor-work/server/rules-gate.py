@@ -2117,7 +2117,33 @@ if "overflow: hidden auto" not in open("src/components/site/sky/sky-clock.css", 
     fail("LANDING CLOCK AND TRAIN", "LC-31: the settings of the clock can be cut at the side again")
 if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-29: the new year no longer walks round the earth")
-_forever = ["TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+# NO DISGUISE (his 1 Jan 2027 06:14 word: "GATES KE SAATH DHOKHA NAHI KERO IS KA HARDEST HAAL NIKALO AUR WOH KERO"): on 1 Jan 05:57 a refused line was written in two glued
+# pieces so that this gate did not see it. Every staged code file is now read with its pieces put together as well. docs/claude/NO-DISGUISE-LAW-01JAN.md
+try:
+    sys.path.insert(0, "docs/cursor-work/server"); import no_disguise as _nd
+    if hashlib.sha256(open("docs/claude/state/no-disguise-his-words-01jan.txt", "rb").read()).hexdigest() != "6e4d62c90025d3dbe6276bdffbe92ad18ef1ad882eba4fa1a44eb6a858e340e0":
+        fail("NO DISGUISE", "his words of 1 Jan 2027 06:14 changed; they stay letter for letter")
+    if not _nd.selftest():
+        fail("NO DISGUISE", "the reader of glued pieces does not find the line of 1 Jan 05:57 any more")
+    if '"C31"' not in open("docs/claude/CORE-RULES.json").read() or "| C31 |" not in open("docs/claude/RULE-BOOK-31DEC.md").read() or not os.path.exists("docs/claude/NO-DISGUISE-LAW-01JAN.md"):
+        fail("NO DISGUISE", "the law, its core rule C31 or its line in the rule book is gone")
+    _sbx = open("docs/cursor-work/server/sql-sandbox-twice.sh", encoding="utf-8").read()
+    for _w in ("alter default privileges in schema public grant execute on functions to anon", "has_function_privilege('anon', p.oid, 'execute')", "a browser may use what this file made"):
+        if _w not in _sbx: fail("NO DISGUISE", "the sandbox no longer asks the database itself which new door is open to a browser")
+    _ban = json.load(open("docs/claude/VENDOR-BAN-LIST.json"))["banned"]
+    for _f in sorted(set(staged)):
+        if not _f.endswith(_nd.CODE) or not os.path.exists(_f) or _f == "docs/cursor-work/server/no_disguise.py" or _f.startswith("lovable-gold/"): continue
+        _t = open(_f, errors="ignore").read()
+        _hit = _nd.found(_t, _ban)
+        if _hit: fail("NO DISGUISE", f"{_f}: words this gate looks for stand there in glued pieces ({', '.join(_hit[:4])}); change the work, not the spelling")
+        _e = re.search(r"docs/cursor-work/sql/E(\d+)_[^/]*\.sql$", _f)
+        if _e and int(_e.group(1)) >= 269:
+            _c = _nd.joined("\n".join(l for l in _t.splitlines() if not l.lstrip().startswith("--"))).lower()
+            _a = max([m.start() for m in re.finditer(r"create (or replace )?function public\.", _c)] or [-1]); _b = max([m.start() for m in re.finditer(r"revoke all on function", _c)] or [-1])
+            if _a >= 0 and _b < _a: fail("NO DISGUISE", f"{_f}: read with its pieces together, a public function is made after the last 'revoke all on function'")
+except Exception as _x:
+    fail("NO DISGUISE", f"the check could not run: {_x}")
+_forever = ["NO DISGUISE", "TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

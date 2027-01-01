@@ -437,6 +437,7 @@ docs/claude/MOVE-IN-SYSTEM-PLAN-24NOV.md
 docs/claude/MOVEIN-PRICE-CLOSED-21NOV.md
 docs/claude/NEXATECT-SEPARATE-SERVER1-LAW-27DEC.md
 docs/claude/NEXT-ORDER-09NOV-K5B-TO-20NOV.md
+docs/claude/NO-DISGUISE-LAW-01JAN.md
 docs/claude/NO-INCOMPLETE-ADVANCE-LAW-22NOV.md
 docs/claude/NO-PULL-WITHOUT-WIRED-REAL-TEST-LAW-30NOV.md
 docs/claude/NO-TEST-NO-COMMIT-LAW-23NOV.md
@@ -1481,10 +1482,12 @@ docs/claude/state/SALES-ATTACK-RECEIPT.txt
 docs/claude/state/SENT-TO-HIM.json
 docs/claude/state/SERVER-FIRST.jsonl
 docs/claude/state/SIGNUP-ATTACK-RECEIPT.txt
+docs/claude/state/SQL-EXPECTED-E298.txt
 docs/claude/state/TECH-COMING.json
 docs/claude/state/TOOLS-ATTACK-RECEIPT.txt
 docs/claude/state/WIMSE-ATTACK.json
 docs/claude/state/WORKING-NOW.md
+docs/claude/state/no-disguise-his-words-01jan.txt
 docs/claude/state/price-sixty-his-words-31dec.txt
 docs/claude/state/rule-book-his-words-31dec.txt
 docs/claude/state/send-at-once-his-words-01jan.txt

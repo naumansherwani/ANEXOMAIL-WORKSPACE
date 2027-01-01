@@ -40,6 +40,7 @@ month by the engine watch (techwatch, docs/claude/state/TECH-COMING.json) and st
 | C28 | Each whole piece of work is sent to him at once, in the middle of the work: commit, plain words and its one install line; before it an audit and an attack (docs/claude/SEND-AT-ONCE-LAW-01JAN.md) | SEND AT ONCE, WORK RECEIPT |
 | C29 | TOP SECURITY: the wall of the closed countries stands in four layers (database, every door, page, kernel of the server); none is taken out, made smaller or switched off without his clear word (docs/claude/TOP-SECURITY-CLOSED-COUNTRIES-LAW-01JAN.md) | TOP SECURITY, CLOSED COUNTRIES |
 | C30 | One person, one account; nobody signs up or pays without his own yes to the terms, and that stamp is never changed (docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md) | ONE ACCOUNT |
+| C31 | When the gate refuses, the work is changed, never the spelling; no word is split, glued or hidden from the gate (docs/claude/NO-DISGUISE-LAW-01JAN.md) | NO DISGUISE |
 
 ## The work in hand, given to the gate (his 31 Dec 2026 06:57 word: "TUMNE HUB KA KAAM, YEH TWEAKS JO BOLE HAIN YEH KERNA HAI YEH CHECK LIST GATES KO DO")
 
@@ -60,3 +61,4 @@ Each line names the file and the text the gate must find in it.
 - CW-13 | docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md | OA-25 | one person, one account and the stamp of I agree, his 1 Jan 2027 03:15, 03:25 and 04:17 words
 - CW-14 | docs/claude/TOP-SECURITY-CLOSED-COUNTRIES-LAW-01JAN.md | FULL STRTICT | the wall as top security, his 1 Jan 2027 04:59 word
 - CW-15 | docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md | PF-26 | passkey first, the password only for recovery, his 1 Jan 2027 05:23 word
+- CW-16 | docs/claude/NO-DISGUISE-LAW-01JAN.md | the WORK is changed | no deception of the gate, his 1 Jan 2027 06:14 word

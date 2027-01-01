@@ -13,4 +13,5 @@ union all select 'E298 the record verifies in SHA-256 and SHA-512', case when (p
 union all select 'E298 no browser role may run a door', case when not exists (select 1 from pg_proc p, pg_roles r where p.pronamespace = 'public'::regnamespace and p.proname ~ '^first_[a-z_]*298$' and r.rolname in ('anon', 'authenticated') and has_function_privilege(r.oid, p.oid, 'EXECUTE')) then 'OK' else 'FAIL' end
 union all select 'E298 the engine can not change the switches', case when not has_function_privilege('service_role', 'public.first_set298(boolean, boolean, boolean, boolean)', 'EXECUTE') then 'OK' else 'FAIL' end
 union all select 'E298 the install line stands in the system record', case when exists (select 1 from public.org_system_ledger225 where kind = 'passkeyfirst.install') then 'OK' else 'FAIL' end
+union all select 'E297 the privacy page of today is on record (version 2027-01-01.1 or newer)', case when (public.agree_now297() #>> '{privacy,version}') >= '2027-01-01.1' and (public.agree_verify297() ->> 'ok')::boolean then 'OK' else 'FAIL' end
 union all select 'INFO E298 census: ' || public.first_census298()::text, 'INFO';

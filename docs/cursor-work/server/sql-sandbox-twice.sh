@@ -30,6 +30,9 @@ for T in $TPLS; do
   # his server ends a statement that runs too long (29 Dec 2026, E290: "canceling statement due to statement timeout"); the sandbox has the same kind of limit
   su postgres -c "psql -X -q -d $D -c \"alter database $D set statement_timeout='20s'\" -c \"alter database $D set anexo.sql_force='on'\"" >/dev/null
   pg "$D" "-f $W/l.sql" >/dev/null || { echo "FAIL: $T live-sized data"; ok=0; }   # his 31 Dec 09:22 timeout: a guard whose work grows with the data is only seen on full tables
+  # 1 Jan 2027 06:14 (his word "GATES KE SAATH DHOKHA NAHI KERO IS KA HARDEST HAAL NIKALO"): his database gives every new function to the browser roles by itself. The sandbox does the same now,
+  # and after the runs the database is ASKED which new door is open to a browser. What is written in the file does not count here, only what the database really does.
+  su postgres -c "psql -X -q -d $D -c 'alter default privileges in schema public grant execute on functions to anon, authenticated, service_role' -c 'alter default privileges in schema public grant all on tables to anon, authenticated, service_role' -c 'create schema sbx; create table sbx.was as select oid from pg_proc; create table sbx.wast as select oid from pg_class'" >/dev/null 2>&1 || { echo "FAIL: $T the rights of his database could not be copied"; ok=0; }
   for run in 1 2; do
     out="$(pg "$D" "-f $W/f.sql")"; rc=$?
     if [ $rc -ne 0 ] || echo "$out" | grep -q 'ERROR:'; then echo "FAIL: $T server run $run"; echo "$out" | grep -E 'ERROR|at RAISE' | head -3; ok=0; else echo "OK  : $T server run $run"; fi
@@ -37,6 +40,12 @@ for T in $TPLS; do
   # 1 Jan 2027 05:39: E297 was on his server and the database editor then refused it; the editor in his browser keeps other line ends. From now on that run is made here too.
   out="$(pg "$D" "-f $W/w.sql")"; rc=$?
   if [ $rc -ne 0 ] || echo "$out" | grep -q 'ERROR:'; then echo "FAIL: $T editor line ends over the installed file"; echo "$out" | grep -E 'ERROR|at RAISE' | head -3; ok=0; else echo "OK  : $T editor line ends over the installed file"; fi
+  op="$(su postgres -c "psql -X -At -d $D" 2>&1 <<'SQL'
+select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'public' where p.oid not in (select oid from sbx.was) and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))
+union all select 'table ' || c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public' where c.relkind in ('r', 'v', 'm', 'p') and c.oid not in (select oid from sbx.wast) and (has_table_privilege('anon', c.oid, 'select, insert, update, delete') or has_table_privilege('authenticated', c.oid, 'select, insert, update, delete'));
+SQL
+)"
+  if [ -n "$op" ] && [ "${BROWSER_MAY:-}" != "yes" ]; then echo "FAIL: $T a browser may use what this file made: $(echo "$op" | head -4 | tr '\n' ' ')"; ok=0; else echo "OK  : $T the database was asked: no new door or table is open to a browser"; fi
   E="sbx_${N,,}_${T}_ed"
   su postgres -c "dropdb --if-exists $E >/dev/null 2>&1; createdb -T $T $E"
   su postgres -c "psql -X -q -d $E -c \"alter database $E set statement_timeout='20s'\" -c \"alter database $E set anexo.sql_force='on'\"" >/dev/null

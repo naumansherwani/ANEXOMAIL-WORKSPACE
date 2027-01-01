@@ -235,6 +235,13 @@
    "gates": [
     "ONE ACCOUNT"
    ]
+  },
+  {
+   "id": "C31",
+   "rule": "When the gate refuses, the work is changed, never the spelling; no word is split, glued or hidden from the gate",
+   "gates": [
+    "NO DISGUISE"
+   ]
   }
  ],
  "his_words_31dec_0657": "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD KERO GATES KO HARD KERO"

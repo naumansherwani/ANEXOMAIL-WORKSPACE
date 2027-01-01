@@ -1198,11 +1198,59 @@ do $a$ begin
       'refused: the steps of an address get a second door');
     perform pg_temp.e298_no('grant execute on function public.first_set298(boolean, boolean, boolean, boolean) to service_role',
       'refused: the switches get a second door');
-    perform pg_temp.e298_no('create or replace function ' || 'public.first_way298(p_user uuid) returns jsonb language sql as ''select ''''{"way":"direct"}''''::jsonb''',
-      'refused: the rule is replaced');
+    perform pg_temp.e298_no('alter function public.first_way298(uuid) set search_path = public', 'refused: the rule is changed past the install');
     perform pg_temp.e298_no('drop table public.first_events298', 'refused: the record is dropped');
   end if;
   perform pg_temp.e298_ok((select count(*) from public.first_drift298()) = 0 and (select count(*) from public.one_drift297()) = 0,
     'nothing is open at the end');
 end $a$;
+-- THE PRIVACY PAGE SAYS THE SAME IN ITS SENTENCE AND IN ITS TABLE (his 1 Jan 2027 06:20 word): the files of an appeal are deleted 90 days after the decision, E72 keeps
+-- that day. A new text is a new version; the older one stays on record (E297). The WEB line that brings the page goes right after this file.
+select public.agree_publish297('privacy', '2027-01-01.1', $privacy$# Privacy & account integrity
+version 2027-01-01.1
+
+One person, one account. ANEXOMAIL is a business mail and calendar service, and it only works if a person who has been removed for abuse cannot simply return under a new name.
+
+## What we check
+We compare each new sign-up with the accounts that already exist and with the records of people who have been blocked.
+- Account details: your sign-in address, your recovery address and, if you subscribe, your payment method reference.
+- Your recovery address is really yours: we send it a code, and the account opens only with that code.
+- A device key: a cryptographic key your browser creates for itself. Its private half never leaves your browser.
+- Technical characteristics of your browser and computer: for example platform, screen size, the capability limits of the graphics hardware, which system fonts are installed, how the browser renders text and audio, time zone and language. These are technical settings, not biometric data, and nothing is read from your body, camera, microphone or contacts.
+- Your country: the country you choose, the clock of your device and the ending of your address, because ANEXOMAIL is not offered in every country.
+- The network a sign-up comes from: to notice many accounts being created in a short time.
+- Temporary email addresses: they are not accepted as a recovery address.
+
+## How it is protected
+- Reduced on your device: your browser turns the graphics, font, sound and hardware characteristics into one-way digests, and their raw values never leave your device. Only a rough outline is sent as it is: the name of the browser, the size of the screen, the clock and the language.
+- Locked on our servers: every value is then protected with a secret key that exists only on our servers, so what we store cannot be turned back into the original information and cannot be matched by anyone without that key.
+- One purpose only: to stop abuse, spam and fraud at sign-up. It is not used for advertising, profiling or tracking you across other sites.
+- In your hands: you can see and revoke your own devices at any time, and revoking one ends its live sessions immediately.
+
+## How long we keep it
+| What | How long |
+| Device and browser records | 180 days |
+| Network records | 30 days |
+| Records tied to an address, recovery address or payment method | As long as the account. Deleted with it. |
+| The code sent to your recovery address | It works for 15 minutes and is erased within two days |
+| Records of a blocked person | 2 years by default. Permanently only for severe abuse. |
+| Files you send with an appeal | 90 days after the decision |
+| Export of a blocked account | 72 hours. After that the data is permanently deleted. |
+| The record that you agreed to our terms | Kept as proof. It holds no name and no address. |
+
+## What happens when something matches
+- You already have an account: a recovery address or a device key that belongs to an existing account cannot open a second one. You are asked to sign in instead. If you are a different person on a shared computer, write to resolved@anexomail.com.
+- A detail of a blocked person: a sign-up that reuses the same email, recovery address, payment method or device key is refused. The person can appeal in writing and a human reads it.
+- Only the browser looks alike: browser and hardware characteristics alone never block anyone, because many people own identical devices. A sign-up that closely resembles a blocked person's browser is created but kept on hold until a member of our team reviews it. A held account cannot be used and cannot sign in. If a review is not completed within 30 days, the hold is closed and the account stays locked.
+- Privacy-focused browsers: some deliberately hide these characteristics. A sign-up from such a browser may also be placed in review. If your account is approved, we email you at your recovery address.
+- The first 7 days: a new account has limits: messages to up to 20 people at a time, up to 50 messages a day, and no invitations, public links or bulk imports. The limits end after 7 days, or immediately when you subscribe to a plan.
+- Your right to appeal: every block can be appealed in writing, up to 20,000 characters, with up to five evidence files (screenshots, PDF, text, email or Office documents). Files are scanned and visible only to the reviewers who decide your appeal. Every reviewer download is logged, and the files are deleted 90 days after the decision.
+
+## Fair use and your data on exit
+- Marked for review: an unverified device used to reach 3 or more accounts, or to create 3 or more separate workspaces within 24 hours, is marked for review (excluding verified organization admins provisioning team seats).
+- One written warning: a confirmed violation receives one written final warning before any account is blocked.
+- Repeat violation: it blocks the account, and a severe pattern adds the device to the ban list so it cannot create new accounts.
+- Your export: a blocked account keeps full export access for 72 hours. After that window the data is permanently deleted, as committed.
+- Nobody else reads it: your conversations are never sent to any AI or third-party moderation service. File safety runs on our own infrastructure. The checks above never read the content of your mail or calendar.
+$privacy$, false) ->> 'ok' as privacy_page_on_record;
 select 'E298 installed' as result, public.first_census298() as census;

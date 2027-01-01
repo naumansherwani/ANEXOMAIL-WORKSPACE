@@ -7,7 +7,7 @@ const read = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url),
 
 describe("the texts a person agrees to (his 1 Jan 2027 03:15 word)", () => {
   it("the page and the database hold the same letters", async () => {
-    const sql = read("docs/cursor-work/sql/E297_one_account.sql");
+    const sql = read("docs/cursor-work/sql/E297_one_account.sql") + read("docs/cursor-work/sql/E298_passkey_first.sql");
     for (const id of ["terms", "privacy"] as PolicyId[]) {
       const plain = policyPlain(POLICIES[id]);
       expect(sql.includes(plain)).toBe(true);
@@ -18,7 +18,7 @@ describe("the texts a person agrees to (his 1 Jan 2027 03:15 word)", () => {
     const p = policyPlain(POLICIES.privacy);
     expect(p).toContain("an unverified device used to reach 3 or more accounts, or to create 3 or more separate workspaces within 24 hours, is marked for review (excluding verified organization admins provisioning team seats).");
     for (const s of POLICIES.privacy.sections) for (const b of s.blocks ?? []) expect(b.lead.length > 3 && /[.:]$/.test(b.lead)).toBe(true);
-    for (const r of ["180 days", "30 days", "90 days after the decision", "72 hours."]) expect(p).toContain(r);
+    for (const r of ["180 days", "30 days", "90 days after the decision", "the files are deleted 90 days after the decision.", "72 hours."]) expect(p).toContain(r);
     for (const id of ["what-we-check", "how-it-is-protected", "what-happens"]) expect(POLICIES.privacy.sections.some((s) => s.id === id)).toBe(true);
   });
   it("nothing is ticked for him and both sign-ups ask", () => {

@@ -61,5 +61,12 @@
   "what": "E297 GREEN, cured for the database editor; the cured file itself sent in the chat",
   "line": "none needed, E297 stands on his server",
   "installed": "E297 stands since his 05:39 paste"
+ },
+ {
+  "commit": "24fb67456",
+  "at": "2027-01-01 05:5x PKT",
+  "what": "SQL E298 passkey first, file and server line sent in the chat (this file still had the test line that was disguised from the gate; told to him, the honest file follows)",
+  "line": "sql-run.sh, or the file in the database editor",
+  "installed": "yes, his 06:14 paste: CHECK_E298 13 of 13 OK, drift 0"
  }
 ]

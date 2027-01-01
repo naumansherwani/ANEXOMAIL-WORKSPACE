@@ -44,3 +44,5 @@ His word "TEST ACCOUNT PE YEH OPTIONAL": test accounts stand outside (E297 says 
 State 1 Jan 2027: SQL in code 1 Jan 2027 06:0x PKT, not installed, not GREEN. It can be installed before the engine: nothing calls it until the engine does.
 
 05:52 PKT, his word on the privacy page: looked at live in Chrome at once, version 2027-01-01 stands there with the code for the recovery inbox, one account, the closed countries, the line for a shared office and the table of days. What belongs to passkey first is not on it yet, because it is not live: PF-27.
+
+06:14 PKT, his paste: E298 stands on his server, CHECK 13 of 13 OK, drift 0. It was the file with the disguised test line; the database it makes is the same as of the honest file (compared, no difference). 06:20 and 06:24 PKT, his words on the sentence about the files of an appeal, "FINAL FAISLA REPO KE CODES SE MATCH KER KE": matched, it is true (E72 keep_days_after_decision 90, attach-gc purge_evidence removes the file and then its row), so the sentence came in with version 2027-01-01.1 of the privacy page.

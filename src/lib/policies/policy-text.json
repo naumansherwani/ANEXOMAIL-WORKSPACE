@@ -180,7 +180,7 @@
  },
  "privacy": {
   "title": "Privacy & account integrity",
-  "version": "2027-01-01",
+  "version": "2027-01-01.1",
   "intro": "One person, one account. ANEXOMAIL is a business mail and calendar service, and it only works if a person who has been removed for abuse cannot simply return under a new name.",
   "sections": [
    {
@@ -308,7 +308,7 @@
      },
      {
       "lead": "Your right to appeal:",
-      "text": "every block can be appealed in writing, up to 20,000 characters, with up to five evidence files (screenshots, PDF, text, email or Office documents). Files are scanned and visible only to the reviewers who decide your appeal. Every reviewer download is logged."
+      "text": "every block can be appealed in writing, up to 20,000 characters, with up to five evidence files (screenshots, PDF, text, email or Office documents). Files are scanned and visible only to the reviewers who decide your appeal. Every reviewer download is logged, and the files are deleted 90 days after the decision."
      }
     ]
    },
