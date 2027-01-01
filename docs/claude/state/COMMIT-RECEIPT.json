@@ -1,53 +1,53 @@
 {
- "plan": "One button signs in; a test account follows the rule of every customer and stays in its own register.",
+ "plan": "Close what was still soft behind the browser wall and let the engine tell when a door changes without an SQL file.",
  "checklist": [
-  "docs/claude/AW-SIGNIN-ONE-BUTTON-FEATURE-CHECKLIST-01JAN.md"
+  "docs/claude/AW-IRON-DOORS-FEATURE-CHECKLIST-01JAN.md"
  ],
  "web_search": {
   "pages": [
    "https://supabase.com/docs/guides/api/securing-your-api",
-   "https://supabase.com/blog/supabase-security-2025-retro"
+   "https://supabase.com/blog/supabase-security-2025-retro",
+   "https://dev.to/michelfaure/3-supabase-security-incidents-one-shared-root-cause-security-definer-inherits-execute-to-public-coa"
   ],
-  "applied": "read for the next step E302; E301 gives its doors to nobody by default, as the first page asks"
+  "applied": "schema floor, default rights, helper schemas and the standing look, lines ID-1, ID-5, ID-6 and ID-8"
  },
  "technology": [
   {
-   "name": "WebAuthn passkey with a state line",
-   "file": "src/routes/auth.tsx",
-   "code": "setKeyStep(\"right\")"
+   "name": "SHA-512 print of every door",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "code": "encode(sha512(convert_to(replace(p.prosrc"
   },
   {
-   "name": "forced row level security on the switch",
-   "file": "docs/cursor-work/sql/E301_test_account_way.sql",
-   "code": "force row level security"
+   "name": "the watch in the engine",
+   "file": "server/rust/techwatch_glue.rs",
+   "code": "crate::sb_rpc(\"iron_watch302\""
   }
  ],
  "demo": {
-  "none_because": "his own words of 1 Jan 2027 11:02 describe the look; the button under the passkey becomes a state line, the card keeps its size"
+  "none_because": "no screen changes, this is the database and the watch of the engine"
  },
  "attacks": [
   {
-   "tried": "the right password of a test account on the sign-in page",
-   "result": "refused, passkey only"
+   "tried": "a false temporary table shown to a door of the owner",
+   "result": "worked before the file, refused after it"
   },
   {
-   "tried": "the engine turns the switch of E301",
-   "result": "the database refuses it, only the owner may"
+   "tried": "one wrong grant on a table to a signed-in browser",
+   "result": "nothing opens, the floor is closed"
   },
   {
-   "tried": "recovery of a test account with an inbox by password alone",
-   "result": "a link is needed"
+   "tried": "a new door, a changed door and a new login without an SQL file",
+   "result": "each one is named by the watch"
   }
  ],
  "files": {
-  "docs/cursor-work/server/passkey-attack/hack.py": "28001a367784bfc0edeb514b337e22514df739e289aba355c5efb63bce1e2ac2",
-  "docs/cursor-work/server/passkey-attack/run.sh": "3dd2a4d6ce2dc5dd432f005cfae6102671ec334134c3034dffeeb84ffc6fc444",
-  "docs/cursor-work/server/rules-gate.py": "e2d542f19c5691743d5059fe6d8c253229e587ffe152210178d0191c0eff71f9",
-  "docs/cursor-work/sql/CHECK_E301.sql": "197d21531bf8ee1e4cff7200d07040fcfed181905f56b55ec95ae812dbcb8c2b",
-  "docs/cursor-work/sql/E301_test_account_way.sql": "b0f8e302ffb9246cf913ac592033d422a53cd7db07a2d3b850632512a0e4c081",
-  "server/rust/passkey_glue.rs": "1c97d0fa1696d1816bfd64873e16c9e9e113c38c48fcdfbe50a11c3a96dff97b",
-  "src/components/state/BrandLoader.tsx": "b68166848e3b5c058bc5b3f29749c670eb0de41bb0355f097ebc904a5c64fb6e",
-  "src/routes/auth.tsx": "3f5d9658c3f9c0631723d679db17bc9fc67262a419ad42a2733fbc60584bcc1b",
-  "src/styles.css": "0ada0bc2007639fc0329dd18564d7a23454b3047ccb1be8f3bff39139bc34bb3"
+  "docs/cursor-work/server/fair-attack/run.sh": "3c9cc270901ce2d5b075c4715c4ff66838e3f8f129edf423eb4288293e05fb06",
+  "docs/cursor-work/server/iron-attack/run.sh": "ce713da3f1a7b86afca4978469f3bb1908c099f2b00c5a7f5c91000c4552fca9",
+  "docs/cursor-work/server/passkey-attack/run.sh": "5fdecfd9202737fb781579c5d7d739cf14cf6f7cf62876d5a1470de26bc83abf",
+  "docs/cursor-work/server/rules-gate.py": "5d42c8e65883589f9746f08f78bae346f1cbc711ecf83931d4d32eabdce64c68",
+  "docs/cursor-work/sql/CHECK_E302.sql": "4ebeece92771228b11300c019ae0e2d4c4518990aeb8be729f1f8bc7650f76fd",
+  "docs/cursor-work/sql/E302_iron_doors.sql": "6ab3f9de36efc704667bf869b5848e54fdd3386052a4de3b5fd9e3b9d4652aa7",
+  "server/rust/techwatch_core.rs": "4e56f6656b08d10b2e4d6390425d91f443a3fa0ee4cc601310228824448ae23b",
+  "server/rust/techwatch_glue.rs": "01a8b0e67fdedb3257127f784a1649ffb3b4de00db875df16d83dadc8590d161"
  }
 }

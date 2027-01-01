@@ -527,6 +527,7 @@
   "SEVENTY-FOURTH": "The 21 pages read on 1 Jan 2027 for passkey first (AWAM, engine and screens). No new name on the site: passkeys, ML-DSA-65 and device-bound sessions are already named by the footer; the Signal API is a part of passkeys.",
   "SEVENTY-FIFTH": "Two law pages read on 1 Jan 2027 for AW-FAIR-BLOCKS (AWAM). They bring rules, no technology name.",
   "299": "AW-FAIR-BLOCKS of 1 Jan 2027 (AWAM, SQL E299): rules about blocks and appeals. SHA-256 and SHA-512 chains are already named by the footer.",
+  "302": "The iron doors (AWAM, SQL E302): rights of the database and a SHA-512 print of every door. Row security and hash chains are already named by the footer.",
   "301": "One sign-in button and the rule of test accounts (AWAM, SQL E301): the passkey of E269 and E298, already named by the footer.",
   "300": "The browser wall of 1 Jan 2027 (AWAM, SQL E300): rights of the database. Row security and hash chains are already named by the footer.",
   "SEVENTY-SIXTH": "The browser wall of 1 Jan 2027 (AWAM, SQL E300): rights of the database. Row security and hash chains are already named by the footer."

@@ -29149,6 +29149,76 @@
    "must": "\"signin_mode269\", json!({ \"p_user\": uid, \"p_email\": email })",
    "status": "ok",
    "why": "one sign-in button, AW-SIGNIN-ONE-BUTTON line SB-6"
+  },
+  {
+   "id": "BL-AWAM-IRON-1",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "revoke all on schema public from public, anon, authenticated",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-1"
+  },
+  {
+   "id": "BL-AWAM-IRON-2",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "revoke temporary, create on database",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-2"
+  },
+  {
+   "id": "BL-AWAM-IRON-3",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "revoke truncate, trigger, references on table ",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-3"
+  },
+  {
+   "id": "BL-AWAM-IRON-4",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "revoke update, delete on table ",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-4"
+  },
+  {
+   "id": "BL-AWAM-IRON-5",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "alter default privileges revoke execute on functions from public",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-5"
+  },
+  {
+   "id": "BL-AWAM-IRON-6",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "'graphql_public', 'pgsodium'",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-6"
+  },
+  {
+   "id": "BL-AWAM-IRON-7",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "create or replace function public.iron_now302()",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-7"
+  },
+  {
+   "id": "BL-AWAM-IRON-8",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "a door changed and no SQL file wrote its line: ",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-8"
+  },
+  {
+   "id": "BL-AWAM-IRON-9",
+   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
+   "must": "a login that did not stand at the last seal",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-9"
+  },
+  {
+   "id": "BL-AWAM-IRON-10",
+   "file": "server/rust/techwatch_core.rs",
+   "must": "format!(\"iron:{}\", short_key(w))",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-10"
   }
  ]
 }

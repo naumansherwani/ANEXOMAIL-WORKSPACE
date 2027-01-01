@@ -128,6 +128,7 @@ docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md
 docs/claude/AW-FIRST-RUN-HIS-WORDS-29DEC-1222.md
 docs/claude/AW-HARD-TEST-HIS-WORDS-29DEC-1339.md
 docs/claude/AW-HTTPSIG-FEATURE-CHECKLIST-22DEC.md
+docs/claude/AW-IRON-DOORS-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md
@@ -1458,6 +1459,7 @@ docs/claude/state/FAIR-ATTACK-RECEIPT.txt
 docs/claude/state/FULL-SITE-BUILD-RECEIPT.txt
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/HUB-DASHBOARD-CARDS.json
+docs/claude/state/IRON-ATTACK-RECEIPT.txt
 docs/claude/state/K11-1-ATT-IDS.json
 docs/claude/state/K11-2-DOORS.json
 docs/claude/state/K11-2-IDS.json

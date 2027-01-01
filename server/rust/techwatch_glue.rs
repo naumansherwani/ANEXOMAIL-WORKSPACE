@@ -275,6 +275,13 @@ async fn send_queue(st: &mut Value) {
 
 // ── One round ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/// E302: the watch of the database doors. Words are cut and cleaned, they end in a mail.
+async fn iron() -> Result<Vec<String>, String> {
+    let v = crate::sb_rpc("iron_watch302", json!({})).await?;
+    let a = v.get("soft").and_then(|x| x.as_array()).ok_or("the answer has no list")?;
+    Ok(a.iter().filter_map(|x| x.as_str()).map(|w| w.chars().filter(|c| !c.is_control()).take(200).collect()).take(40).collect())
+}
+
 async fn round(st: &mut Value) {
     let h = http();
     let (profiles, draft, wimse) = match &h {
@@ -282,7 +289,9 @@ async fn round(st: &mut Value) {
         None => (Err("no web client".into()), Err("no web client".into()), Err("no web client".into())),
     };
     let caa = caa().await;
+    let iron = iron().await;
     let facts = c::Facts {
+        iron: iron.as_ref().ok().cloned(),
         profiles: profiles.as_ref().ok().cloned(),
         caa_dnssec: caa.as_ref().map(|a| a.ad).unwrap_or(false),
         caa: caa.as_ref().ok().map(|a| a.records.clone()),
@@ -290,7 +299,7 @@ async fn round(st: &mut Value) {
         wimse: wimse.as_ref().ok().cloned(),
         chains: chains().await,
     };
-    for (what, r) in [("directory", profiles.err()), ("CAA", caa.err()), ("MTC draft", draft.err()), ("WIMSE draft", wimse.err())] {
+    for (what, r) in [("directory", profiles.err()), ("CAA", caa.err()), ("MTC draft", draft.err()), ("WIMSE draft", wimse.err()), ("database doors", iron.err())] {
         if let Some(e) = r {
             eprintln!("[techwatch] {what} not read this round: {e}");
         }

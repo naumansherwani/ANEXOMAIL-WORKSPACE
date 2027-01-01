@@ -344,6 +344,8 @@ pub struct Facts {
     pub draft: Option<Draft>,
     /// the WIMSE HTTP signature draft (None = not read this round)
     pub wimse: Option<Draft>,
+    /// E302 (his 1 Jan 2027 11:20 word): what is soft at the doors of the database now; None = not read this round, empty = iron
+    pub iron: Option<Vec<String>>,
     /// (name, Ok(chain) or Err(plain reason))
     pub chains: Vec<(String, Result<Chain, String>)>,
 }
@@ -366,6 +368,11 @@ pub fn facts_text(f: &Facts) -> String {
     match &f.wimse {
         Some(d) => s.push_str(&format!("wimse draft: {} {}\n", d.rev, if d.rfc { "rfc" } else { "draft" })),
         None => s.push_str("wimse draft: unread\n"),
+    }
+    match &f.iron {
+        Some(w) if w.is_empty() => s.push_str("database doors: iron\n"),
+        Some(w) => s.push_str(&format!("database doors: {}\n", w.join(" | "))),
+        None => s.push_str("database doors: unread\n"),
     }
     let mut ch = f.chains.clone();
     ch.sort_by(|a, b| a.0.cmp(&b.0));
@@ -433,6 +440,9 @@ pub fn conditions(f: &Facts, now: i64) -> Vec<Cond> {
             v.push(Cond { key: format!("wimsedraft:{}", d.rev), level: "high", words: format!("The WIMSE HTTP signature draft ({WIMSE_DRAFT}) has revision {}; our programs are built to revision {WIMSE_PINNED_REV}. Check the header names and the covered parts.", d.rev), base: false });
         }
     }
+    for w in f.iron.iter().flatten() {
+        v.push(Cond { key: format!("iron:{}", short_key(w)), level: "critical", words: format!("A door of the database is not as it was sealed: {w}. If nobody of Anexomail did this, treat it as a break-in."), base: false });
+    }
     for (n, r) in &f.chains {
         if let Ok(c) = r {
             if chain_has_p256_ca(c) {
@@ -471,6 +481,7 @@ pub fn next_open(prev: &[String], now: &[Cond], f: &Facts) -> Vec<String> {
         (f.profiles.is_none() && k.starts_with("profile:"))
             || (f.caa.is_none() && k.starts_with("caa:"))
             || (f.draft.is_none() && (k.starts_with("mtcdraft:") || k == "mtcrfc"))
+            || (f.iron.is_none() && k.starts_with("iron:"))
             || (f.wimse.is_none() && (k.starts_with("wimsedraft:") || k == "wimserfc"))
             || k.strip_prefix("p256:").map(|n| f.chains.iter().any(|(m, r)| m == n && r.is_err()) || !f.chains.iter().any(|(m, _)| m == n)).unwrap_or(false)
     };
@@ -652,6 +663,20 @@ mod tests {
     }
 
     #[test]
+    fn a_soft_door_is_told_once_and_a_quiet_round_forgets_nothing() {
+        let w = "a door changed and no SQL file wrote its line: x()".to_string();
+        let f = Facts { iron: Some(vec![w.clone()]), ..Default::default() };
+        let c = conditions(&f, 0);
+        assert!(c.len() == 1 && c[0].level == "critical" && c[0].words.contains(&w));
+        let open = next_open(&[], &c, &f);
+        assert!(to_alert(&c, &open, false).is_empty() && to_alert(&c, &[], true).len() == 1);
+        let unread = Facts::default();
+        assert_eq!(next_open(&open, &conditions(&unread, 0), &unread), open);
+        let iron = Facts { iron: Some(vec![]), ..Default::default() };
+        assert!(next_open(&open, &conditions(&iron, 0), &iron).is_empty() && facts_text(&iron).contains("database doors: iron"));
+    }
+
+    #[test]
     fn the_live_caa_of_anexomail_is_safe() {
         let a = caa_read(&reply(&[rr(0, "issue", "letsencrypt.org"), rr(0, "iodef", "mailto:security@anexomail.com")], true)).unwrap();
         assert_eq!(a.id, 7);
@@ -735,6 +760,7 @@ mod tests {
     #[test]
     fn the_first_round_is_a_quiet_base_and_news_is_told_once() {
         let mut f = Facts {
+            iron: Some(vec![]),
             profiles: Some(profiles(vec!["classic".into(), "shortlived".into(), "tlsserver".into(), "Bad Name".into()])),
             caa: Some(vec![Caa { flags: 0, tag: "issue".into(), value: "letsencrypt.org".into() }, Caa { flags: 0, tag: "iodef".into(), value: "mailto:security@anexomail.com".into() }]),
             caa_dnssec: true,

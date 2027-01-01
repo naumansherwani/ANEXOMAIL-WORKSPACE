@@ -21,7 +21,8 @@ Rules of this file:
 | 3c.3d-4 | AW-FAIR-BLOCKS (SQL E299) | GREEN 1 Jan 2027 10:15 (his server output, live look) |
 | 3c.3d-5 | AW-BROWSER-WALL (SQL E300, his 08:16 word) | GREEN 1 Jan 2027 11:15 |
 | 3c.3d-6 | AW-SIGNIN-ONE-BUTTON (SQL E301, his 11:02 word) | in code, install waits |
-| 3c.3d-7 | AW-IRON-DOORS (SQL E302, his 11:20 word) | being written; after it 3c.3d CEN-7 to CEN-12 |
+| 3c.3d-7 | AW-IRON-DOORS (SQL E302, his 11:20 word) | in code, install waits |
+| 3c.3d-8 | AW-ONBOARD (SQL E303, his 11:59 yes) | being written; after it 3c.3d CEN-7 to CEN-12 |
 
 ## HIS 14 Dec 2026 03:36 PKT WORD (STANDING, it changes the table below where they differ)
 - ROW 1 IS CLAUDE'S WORK, NOT HIS ("TUM KHUDI KERO TUMHARA KAAM HAI"): Claude never types a password on the live site, so the try runs ON HIS SERVER through the real Rust doors: `docs/cursor-work/server/signin-try.sh`. CORRECTED BY HIS 03:46 WORD: NO NEW ACCOUNT (there are already 7 test accounts); it uses HIS existing account alikhan@anexomail.com, asks his password twice at a silent prompt, never prints or stores it, and leaves his password exactly as it was (a temporary password is set by the reset step and changed back by the password change step; if anything stops half way the exit step puts his password back). His only part is that one line.

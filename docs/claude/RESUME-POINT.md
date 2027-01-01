@@ -1,4 +1,5 @@
 > ## >>> THE RULE BOOK (his 31 Dec 2026 06:57 order, STANDING): docs/claude/RULE-BOOK-31DEC.md, every line held by the gate checks RULE BOOK and CORE RULES (C1..C27); his words in docs/claude/state/rule-book-his-words-31dec.txt. No commit without it. <<<
+> ## >>> 1 Jan 2027 12:16 PKT SQL E302 (iron doors) in code, not installed; E301 installed in the editor by his word, its CHECK to be seen; his server paste of 12:03 is the old one of 10:00. NOW: SQL E303, own domain and how many people on Create your workspace (his 11:59 yes). <<<
 > ## >>> 1 Jan 2027 11:43 PKT E300 GREEN; one sign-in button and SQL E301 in code, not installed. NOW: SQL E302, the iron doors (his 11:20 word). <<<
 > ## >>> 1 Jan 2027 10:59 PKT E299 GREEN; SQL E300 cured for his two refusals, read only look browser-look.sh; not installed. NOW: his look, SQL line, WEB line; then the sign-in of the test accounts. <<<
 > ## >>> 1 Jan 2027 09:53 PKT passkey first GREEN (his 08:28 paste, live Chrome); SQL E300, the browser wall, whole in code after the audit of the database; not installed. NOW: his install (SQL E299 and E300, then WEB), then CEN-7 to CEN-10. <<<
