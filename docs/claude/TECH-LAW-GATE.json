@@ -8318,7 +8318,7 @@
    "id": "BL-29CC1-D5C-72",
    "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-17 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
    "file": "founder-web/src/desk/desk_case_detail_pure.ts",
-   "must": "checked \u00b7 mark ${c.proofDigest}",
+   "must": "checked · mark ${c.proofDigest}",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -15165,7 +15165,7 @@
   {
    "id": "BL-AWAM-AUTH-114",
    "file": "src/routes/app.domains.tsx",
-   "must": "{t(\"Back \u2014 fix the domain\")}",
+   "must": "{t(\"Back — fix the domain\")}",
    "status": "ok",
    "why": "Back button on step 2 keeps the typed domain"
   },
@@ -15333,7 +15333,7 @@
   {
    "id": "BL-AWAM-BPS-13",
    "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-APPROVED-PRESERVE-16DEC.html",
-   "must": "{k:\"C\",n:\"C \u00b7 Graphite and indigo\"",
+   "must": "{k:\"C\",n:\"C · Graphite and indigo\"",
    "status": "ok",
    "why": "His 16 Dec 2026 04:16 PKT word: from the colour demo Pro = option B (Hub navy, clean blue line) LOCKED, Basic = option C (graphite and indigo) LOCKED; write the demo codes real for those packages; preserve the demo."
   },
@@ -18357,14 +18357,14 @@
   {
    "id": "BL-AWAMMOVEIN-M3-39",
    "file": "src/components/app/movein/MoveInM3Panel.tsx",
-   "must": "{save.isPending ? \"Saving\u2026\" : \"Save my details\"}",
+   "must": "{save.isPending ? \"Saving…\" : \"Save my details\"}",
    "status": "ok",
    "why": "M3: The page: Your details form with labels on every field and a 44 px Save button."
   },
   {
    "id": "BL-AWAMMOVEIN-M3-40",
    "file": "src/components/app/movein/MoveInM3Panel.tsx",
-   "must": "{reply.isPending ? \"Saving\u2026\" : \"Accept the plan\"}",
+   "must": "{reply.isPending ? \"Saving…\" : \"Accept the plan\"}",
    "status": "ok",
    "why": "M3: The page: Accept the plan."
   },
@@ -20716,14 +20716,14 @@
   {
    "id": "BL-AWAM-AUTH-168",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) \u00b7 Merkle logs (RFC 9162)\" },",
+   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)\" },",
    "status": "ok",
    "why": "his order 22 Dec 08:14: the footer says RFC 9162, as the code does (since his 25 Dec 2026 07:37 word it stands in the Cryptographic proofs line)"
   },
   {
    "id": "BL-AWAM-AUTH-169",
    "file": "src/components/site/AuthCinema.tsx",
-   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) \u00b7 Merkle logs (RFC 9162)\",",
+   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)\",",
    "status": "ok",
    "why": "his order 22 Dec 08:14: the sign-in panel says RFC 9162 (since his 25 Dec 2026 07:37 word inside the Cryptographic proofs words)"
   },
@@ -21171,7 +21171,7 @@
   {
    "id": "BL-AWAM-AUTH-233",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "Managed Migration to Anexomail \u00b7 Coming soon",
+   "must": "Managed Migration to Anexomail · Coming soon",
    "status": "ok",
    "why": "His 22 Dec 20:49 word: the product is shown as Managed Migration to Anexomail (footer)"
   },
@@ -22116,7 +22116,7 @@
   {
    "id": "BL-AWAM-AUTH-368",
    "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-COLOURS-DEMO-23DEC.html",
-   "must": "C \u00b7 Proposal: original colours, cinematic",
+   "must": "C · Proposal: original colours, cinematic",
    "status": "ok",
    "why": "Max cinematic demo with original colours"
   },
@@ -23859,7 +23859,7 @@
   {
    "id": "BL-AWAMTR-P6-16",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine \u00b7 WebTransport primary, HTTP/3 fallback\" },",
+   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback\" },",
    "status": "ok",
    "why": "P6-16 footer Backend Engine line (his 20:47 word)"
   },
@@ -29217,6 +29217,27 @@
    "id": "BL-AWAM-IRON-10",
    "file": "server/rust/techwatch_core.rs",
    "must": "format!(\"iron:{}\", short_key(w))",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-10"
+  },
+  {
+   "id": "BL-AWAM-IRON-11",
+   "file": "server/rust/techwatch_glue.rs",
+   "must": "if fresh || now_s() - last >= ROUND",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-10"
+  },
+  {
+   "id": "BL-AWAM-IRON-12",
+   "file": "server/rust/techwatch_core.rs",
+   "must": "the watch of the doors gave no answer three times in a row",
+   "status": "ok",
+   "why": "the iron doors, AW-IRON-DOORS line ID-10"
+  },
+  {
+   "id": "BL-AWAM-IRON-13",
+   "file": "docs/cursor-work/server/doors-watch-look.sh",
+   "must": "darwazon ka chakkar aakhri dafa",
    "status": "ok",
    "why": "the iron doors, AW-IRON-DOORS line ID-10"
   }

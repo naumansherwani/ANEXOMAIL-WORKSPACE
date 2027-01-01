@@ -158,3 +158,7 @@ His words: "MAINAY BOLA THA EK EK LINE READ KER KE SIRF JAWAB DAINA HAI BAKI KOI
 - When he asks for a discussion, Claude answers and gives advice and writes no code; only the records are brought up to date.
 - That reply carries the same full tables as a reply after a commit: P SERIES BLUEPRINT (six columns), the package table under "WebTransport primary, HTTP/3 fallback", and the implementation order (No., Kaam, Haalat).
 - Cause of the miss: the gate reads files at a commit, it never sees the words of a chat reply.
+
+## BUSINESS MAX NEVER COUNTS ANEXOCHAT (his 1 Jan 2027 13:04 word)
+"YEH AINDA AGAR MAINAY ANEXOCHAT KE 141 KI GINITI IS MAIN DEKHI ... YEH MAX KE PACKAGE MAIN BUN KA ANEXOCHAT KA NAHI AYE GA NOTE KERO YEH ZERO HAI. YEH 141 MAX MAIN BAHAR NIKAL DO"
+Business Max is the human product only: the sum of Basic, Pro, Business and Business Pro, 226 endpoints, 226 on the new road, 0 left. ANEXOChat (P11) is its own product on its own line under the table, never inside Max.

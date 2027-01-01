@@ -654,6 +654,14 @@ try:
         fail("PACKAGE TABLE ROAD", "the package table heading must name the road (WebTransport, HTTP/3 fallback), never Rust or Bun as a road")
     if "K11" not in _ptxt:
         fail("PACKAGE TABLE ROAD", "the package table must print the K11 old-server count")
+    # MAX WITHOUT CHAT (his 1 Jan 2027 13:04 word: "YEH MAX KE PACKAGE MAIN BUN KA ANEXOCHAT KA NAHI AYE GA NOTE KERO YEH ZERO HAI"): Business Max = the packages above it, nothing of ANEXOChat.
+    _pr = {l.split("\t")[0]: l.split("\t")[1:4] for l in _ptxt.splitlines() if l.count("\t") >= 3}
+    _ps = [sum(int(re.match(r"\d+", _pr[k][x]).group()) for k in ("Basic", "Pro", "Business", "Business Pro")) for x in range(3)]
+    if [str(x) for x in _ps] != _pr["Business Max"] or _ps[2] != 0:
+        fail("MAX WITHOUT CHAT", f"Business Max must be the sum of the packages above it with 0 left and without ANEXOChat: {_pr['Business Max']} against {_ps}")
+    _rpl = open("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md", encoding="utf-8").read()
+    if "BUSINESS MAX NEVER COUNTS ANEXOCHAT" not in _rpl or "YEH 141 MAX MAIN BAHAR NIKAL DO" not in _rpl:
+        fail("MAX WITHOUT CHAT", "his word of 1 Jan 2027 13:04 is gone from the reply law")
     _onow = _pt.old_road()[0]
     _obase = json.load(open("docs/claude/TECH-RATCHET.json"))["awam_old_road_paths"]
     if _onow > _obase:
@@ -2186,7 +2194,7 @@ except Exception as _e:
 # IRON DOORS (his 1 Jan 2027 11:20 word: "MUJHE HER CHEEZE LOHA CHAYE HAIN"): every line stays in the list and in the code, and the attack receipt belongs to the SQL as it is now.
 try:
     _ig = {c.get("id"): c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}; _il = open("docs/claude/AW-IRON-DOORS-FEATURE-CHECKLIST-01JAN.md", encoding="utf-8").read()
-    for _ii in range(1, 11):
+    for _ii in range(1, 14):
         _ic = _ig.get(f"BL-AWAM-IRON-{_ii}") or {}
         if f"| ID-{_ii} |" not in _il or _ic.get("status") != "ok" or not os.path.exists(_ic.get("file", "")) or _ic["must"] not in open(_ic["file"], encoding="utf-8").read():
             fail("IRON DOORS", f"BL-AWAM-IRON-{_ii} is gone from the list or from the code")
@@ -2196,6 +2204,12 @@ try:
     for _ix in _ir.splitlines():
         if "  " in _ix and hashlib.sha256(open(_ix.split("  ", 1)[1], "rb").read()).hexdigest() != _ix.split("  ", 1)[0]:
             fail("IRON DOORS", f"{_ix.split('  ', 1)[1]} changed after its attack: run docs/cursor-work/server/iron-attack again")
+    _iw = open("docs/claude/state/IRON-WATCH-RECEIPT.txt", encoding="utf-8").read()
+    if "ATTACKS run=8 fail=0" not in _iw:
+        fail("IRON DOORS", "the watch of the doors was not proven on the real engine program (docs/cursor-work/server/iron-attack/watch.py)")
+    for _ix in _iw.splitlines():
+        if "  " in _ix and hashlib.sha256(open(_ix.split("  ", 1)[1], "rb").read()).hexdigest() != _ix.split("  ", 1)[0]:
+            fail("IRON DOORS", f"{_ix.split('  ', 1)[1]} changed after its run: run docs/cursor-work/server/iron-attack/watch.py again")
 except Exception as _e:
     fail("IRON DOORS", f"the check could not run: {_e}")
 # SIGN IN ONE BUTTON (his 1 Jan 2027 11:02 word): the sign-in page has one button that signs in, Passkey; a test account lives by the rule of every customer (SQL E301).
@@ -2233,7 +2247,22 @@ try:
             if _a >= 0 and _b < _a: fail("NO DISGUISE", f"{_f}: read with its pieces together, a public function is made after the last 'revoke all on function'")
 except Exception as _x:
     fail("NO DISGUISE", f"the check could not run: {_x}")
-_forever = ["IRON DOORS", "SIGN IN ONE BUTTON", "BROWSER WALL", "FAIR BLOCKS", "PASSKEY FIRST", "NO DISGUISE", "TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+# HACKER FIRST (his 1 Jan 2027 13:49 word, docs/claude/HACKER-FIRST-LAW-01JAN.md): new engine, SQL and server code carries the attack program that was run on it, and nothing got through.
+try:
+    if hashlib.sha256(open("docs/claude/state/hacker-first-his-words-01jan.txt", "rb").read()).hexdigest() != "dbff47e06ca90fefb7d04850fbda39c269097386bab5b1de169216a5f6f9baf5":
+        fail("HACKER FIRST", "his words of 1 Jan 2027 13:49 changed; they stay letter for letter")
+    if '"C35"' not in open("docs/claude/CORE-RULES.json").read() or "| C35 |" not in open("docs/claude/RULE-BOOK-31DEC.md").read() or not os.path.exists("docs/claude/HACKER-FIRST-LAW-01JAN.md"):
+        fail("HACKER FIRST", "the law, its core rule C35 or its line in the rule book is gone")
+    if any(re.search(r"^server/rust/.*\.rs$|^docs/cursor-work/sql/E\d+_.*\.sql$", _f) for _f in staged):
+        _hr = json.load(open("docs/claude/state/COMMIT-RECEIPT.json")).get("attack_run") or []
+        if not _hr: fail("HACKER FIRST", "new engine or SQL code without attack_run in docs/claude/state/COMMIT-RECEIPT.json: name the attack program, how many it ran and how many got through")
+        for _h in _hr:
+            _p = str(_h.get("program", ""))
+            if not os.path.exists(_p) or "attack" not in (_p + open(_p, errors="ignore").read()).lower(): fail("HACKER FIRST", f"the attack program {_p or '(no name)'} is not in the repo")
+            if not isinstance(_h.get("run"), int) or _h["run"] < 5 or _h.get("through") != 0: fail("HACKER FIRST", f"{_p}: at least 5 attacks and 0 that got through, or the code is not ready")
+except Exception as _e:
+    fail("HACKER FIRST", f"the check could not run: {_e}")
+_forever = ["HACKER FIRST", "MAX WITHOUT CHAT", "IRON DOORS", "SIGN IN ONE BUTTON", "BROWSER WALL", "FAIR BLOCKS", "PASSKEY FIRST", "NO DISGUISE", "TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

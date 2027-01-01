@@ -1,0 +1,5 @@
+run_utc 2027-01-01T08:51:26Z
+ATTACKS run=8 fail=0
+6187af63899da07b49dc526608adc35fdc5f693377f43790aa8f90ac6383ee2e  server/rust/techwatch_core.rs
+73de9ca075d714b759a9b2f72bb134385db4362511b6198ee8fbaaf0245635be  server/rust/techwatch_glue.rs
+dfcd5f1e9e329f8e96f3d5a26a935e4dcb31e6e93c492446e173f38b550f77fe  docs/cursor-work/server/iron-attack/watch.py

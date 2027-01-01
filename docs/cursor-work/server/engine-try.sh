@@ -6,6 +6,9 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 2
 BASE="$(cd "$1" && pwd)"; TD="$2"; OUT="${3:-}"; W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 R=docs/claude/state/ENGINE-TRY-RECEIPT.txt; rm -f "$R"
+# what is tried is the staged tree and the receipt names the working files: they have to be the same, or an old engine gets the receipt of a new one (1 Jan 2027, found by the watch test)
+LATE="$(git diff --name-only -- server/rust docs/cursor-work/server/rust-engine-install.sh; git ls-files --others --exclude-standard -- 'server/rust/*.rs')"
+[ -z "$LATE" ] || { echo "ENGINE TRY: FAIL, not staged yet, so it would not be tried: $(echo $LATE)"; exit 1; }
 git init -q --bare "$W/repo" && echo "$(git rev-parse --absolute-git-dir)/objects" >"$W/repo/objects/info/alternates" && git -C "$W/repo" update-ref refs/remotes/origin/main "$(git commit-tree "$(git write-tree)" -m try)" || exit 2
 mkdir -p "$W/t" "$W/bin"; cp "$BASE/Cargo.toml" "$BASE/Cargo.lock" "$W/t/"; cp -r "$BASE/src" "$W/t/src"
 REAL="$(command -v cargo)"

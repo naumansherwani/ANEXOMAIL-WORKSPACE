@@ -350,6 +350,17 @@ pub struct Facts {
     pub chains: Vec<(String, Result<Chain, String>)>,
 }
 
+/// ID-11: what is soft is believed only when two readings a minute and a half apart both show it, so an SQL file that is just running is no alarm.
+pub fn soft_twice(one: &[String], two: &[String]) -> Vec<String> {
+    two.iter().filter(|w| one.contains(w)).cloned().collect()
+}
+
+/// ID-12: whoever takes the watch of the doors away must not get silence for it: three hourly passes without an answer are a finding.
+pub const DOORS_SILENT: &str = "the watch of the doors gave no answer three times in a row";
+pub fn doors_silent(missed: u64) -> bool {
+    missed >= 3
+}
+
 /// TW-7: one canonical text, the same bytes for the same facts; its SHA-256 AND SHA-512 are kept by the glue.
 pub fn facts_text(f: &Facts) -> String {
     let mut s = String::from("anexomail technology watch v1\n");
@@ -660,6 +671,22 @@ mod tests {
             b.extend_from_slice(r);
         }
         b
+    }
+
+    #[test]
+    fn doors_are_believed_twice_and_silence_is_told() {
+        let (a, b) = ("a door changed: x".to_string(), "a login: y".to_string());
+        assert_eq!(soft_twice(&[a.clone(), b.clone()], &[b.clone()]), vec![b.clone()]);
+        assert!(soft_twice(&[a.clone()], &[]).is_empty() && soft_twice(&[], &[a]).is_empty());
+        assert!(!doors_silent(0) && !doors_silent(2) && doors_silent(3) && doors_silent(9));
+        // a pass that reads only the doors closes no other news and opens the silence once
+        let open = vec!["p256:anexomail.com".to_string(), "caa:safe".to_string()];
+        let f = Facts { iron: Some(vec![DOORS_SILENT.to_string()]), ..Default::default() };
+        let c = conditions(&f, 0);
+        assert_eq!(to_alert(&c, &open, false).len(), 1);
+        let after = next_open(&open, &c, &f);
+        assert!(after.contains(&open[0]) && after.contains(&open[1]) && after.len() == 3);
+        assert!(to_alert(&c, &after, false).is_empty());
     }
 
     #[test]

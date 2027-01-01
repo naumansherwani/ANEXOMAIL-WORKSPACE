@@ -92,15 +92,14 @@ def table(path=CSV):
             label = " (" + ", ".join(parts) + ")"
         out.append(f"{name}\t{t}\t{r}\t{b}{label}")
     out.append("Business Premium\tBusiness Pro jaisa set, apne rang aur UI, exact set P10 mein\t\t")
+    # His 1 Jan 2027 13:04 word: "YEH 141 MAX MAIN BAHAR NIKAL DO": Business Max is the human product only, the sum of the packages above.
+    # 1 Jan 2027: the split of Business Max was typed by hand and went stale (217 of 367, so a reply said 150 were left). It is counted now.
+    # ANEXOChat is its own product (P11) on its own line and is never added to Max. Gate check MAX WITHOUT CHAT.
+    total, new, left = (sum(c[k][x] for k, _ in ORDER) for x in range(3))
+    out.append(f"Business Max\t{total}\t{new}\t{left}")
     ch = getattr(counts, "chat", [0, 0, 0])
     if ch[0]:
-        out.append(f"ANEXOChat\t{ch[0]}\t{ch[1]}\t{ch[2]} (P11, sab se aakhir mein, MoQ; Business aur upar ke packages mein)")
-    total = sum(c[k][0] for k, _ in ORDER) + ch[0]
-    # His 13 Dec 19:52 word: Business Max keeps its EXISTING number, no new sum.
-    # 1 Jan 2027: the split of Business Max was typed by hand and went stale (217 of 367, so a reply said 150 were left). It is counted now.
-    new = sum(c[k][1] for k, _ in ORDER) + ch[1]
-    left = sum(c[k][2] for k, _ in ORDER) + ch[2]
-    out.append(f"Business Max\t{total}\t{new}\t{left}" + (f" (ANEXOChat {ch[2]})" if ch[2] else ""))
+        out.append(f"ANEXOChat (alag product, P11, Max mein shamil nahi)\t{ch[0]}\t{ch[1]}\t{ch[2]}")
     tr = getattr(counts, "trial", 0)
     if tr:
         out.append(f"Trial\t{tr}\t0\t{tr} (purana trial, sab se aakhir mein naye sire se, his word)")

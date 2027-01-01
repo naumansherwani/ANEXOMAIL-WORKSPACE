@@ -263,6 +263,13 @@
    "gates": [
     "BROWSER WALL"
    ]
+  },
+  {
+   "id": "C35",
+   "rule": "Every new engine, SQL or server code is attacked first with the mind of a hacker by a program in the repo; nothing gets through or there is no commit",
+   "gates": [
+    "HACKER FIRST"
+   ]
   }
  ],
  "his_words_31dec_0657": "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD KERO GATES KO HARD KERO"

@@ -275,21 +275,85 @@ async fn send_queue(st: &mut Value) {
 
 // ── One round ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// E302: the watch of the database doors. Words are cut and cleaned, they end in a mail.
-async fn iron() -> Result<Vec<String>, String> {
+/// E302: one question to the watch of the database doors. Words are cut and cleaned, they end in a mail.
+async fn doors_ask() -> Result<(Vec<String>, u64), String> {
     let v = crate::sb_rpc("iron_watch302", json!({})).await?;
     let a = v.get("soft").and_then(|x| x.as_array()).ok_or("the answer has no list")?;
-    Ok(a.iter().filter_map(|x| x.as_str()).map(|w| w.chars().filter(|c| !c.is_control()).take(200).collect()).take(40).collect())
+    let n = v.get("doors").and_then(|x| x.as_u64()).filter(|n| *n > 0).ok_or("the answer names no sealed door")?;
+    Ok((a.iter().filter_map(|x| x.as_str()).map(|w| w.chars().filter(|c| !c.is_control()).take(200).collect()).take(40).collect(), n))
+}
+
+/// The doors as the watch sees them now. A soft door is asked a second time; a watch that stays silent for three passes is itself a finding.
+async fn iron(st: &mut Value) -> Result<Vec<String>, String> {
+    let mut r = doors_ask().await;
+    if let Ok((one, _)) = &r {
+        if !one.is_empty() {
+            let one = one.clone();
+            tokio::time::sleep(Duration::from_secs(90)).await;
+            r = doors_ask().await.map(|(two, n)| (c::soft_twice(&one, &two), n));
+        }
+    }
+    match r {
+        Ok((soft, n)) => {
+            st["doors_missed"] = json!(0);
+            st["doors_last"] = json!(now_s());
+            st["doors_sealed"] = json!(n);
+            st["doors_soft"] = json!(soft.len());
+            eprintln!("[techwatch] doors of the database: {n} sealed, {} soft", soft.len());
+            Ok(soft)
+        }
+        Err(e) => {
+            let missed = st.get("doors_missed").and_then(|x| x.as_u64()).unwrap_or(0) + 1;
+            st["doors_missed"] = json!(missed);
+            if c::doors_silent(missed) {
+                Ok(vec![c::DOORS_SILENT.to_string()])
+            } else {
+                Err(e)
+            }
+        }
+    }
+}
+
+/// What is new goes into the queue of notices; the open keys follow.
+fn take_news(st: &mut Value, facts: &c::Facts, f256: &str, now: i64) -> (usize, usize) {
+    let conds = c::conditions(facts, now);
+    let first = st.get("open").is_none();
+    let open = strs(st, "open");
+    let news = c::to_alert(&conds, &open, first);
+    let mut n = st.get("next_n").and_then(|x| x.as_u64()).unwrap_or(1);
+    let mut queue = st.get("queue").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+    for cnd in &news {
+        queue.push(json!({ "n": n, "level": cnd.level, "key": cnd.key, "words": cnd.words, "facts256": f256 }));
+        n += 1;
+    }
+    st["queue"] = Value::Array(queue);
+    st["next_n"] = json!(n);
+    st["open"] = json!(c::next_open(&open, &conds, facts));
+    (conds.len(), news.len())
+}
+
+/// Every hour between two full rounds: only the doors of the database.
+async fn doors_pass(st: &mut Value) {
+    match iron(st).await {
+        Ok(soft) => {
+            let facts = c::Facts { iron: Some(soft), ..Default::default() };
+            let f256 = c::hex(&Sha256::digest(c::facts_text(&facts).as_bytes()));
+            take_news(st, &facts, &f256, now_s());
+        }
+        Err(e) => eprintln!("[techwatch] database doors not read this pass: {e}"),
+    }
 }
 
 async fn round(st: &mut Value) {
+    // our own doors first: a slow page somewhere outside never delays the look at them; what was seen is written down at once
+    let iron = iron(st).await;
+    save_state(st);
     let h = http();
     let (profiles, draft, wimse) = match &h {
         Some(h) => (le_profiles(h).await, ietf_draft(h, c::MTC_DRAFT).await, ietf_draft(h, c::WIMSE_DRAFT).await),
         None => (Err("no web client".into()), Err("no web client".into()), Err("no web client".into())),
     };
     let caa = caa().await;
-    let iron = iron().await;
     let facts = c::Facts {
         iron: iron.as_ref().ok().cloned(),
         profiles: profiles.as_ref().ok().cloned(),
@@ -308,16 +372,9 @@ async fn round(st: &mut Value) {
     let f256 = c::hex(&Sha256::digest(text.as_bytes()));
     let f512 = c::hex(&Sha512::digest(text.as_bytes()));
     let now = now_s();
-    let conds = c::conditions(&facts, now);
-    let first = st.get("open").is_none();
-    let open = strs(st, "open");
-    let news = c::to_alert(&conds, &open, first);
+    let (seen, news) = take_news(st, &facts, &f256, now);
     let mut n = st.get("next_n").and_then(|x| x.as_u64()).unwrap_or(1);
     let mut queue = st.get("queue").and_then(|x| x.as_array()).cloned().unwrap_or_default();
-    for cnd in &news {
-        queue.push(json!({ "n": n, "level": cnd.level, "key": cnd.key, "words": cnd.words, "facts256": f256 }));
-        n += 1;
-    }
     // TW-11: one reminder for each third of the month, until every coming technology is applied. A late reminder replaces an older one still waiting.
     let slot = c::remind_slot(now);
     if st.get("remind_slot").and_then(|x| x.as_str()) != Some(slot.as_str()) {
@@ -330,15 +387,15 @@ async fn round(st: &mut Value) {
     }
     st["queue"] = Value::Array(queue);
     st["next_n"] = json!(n);
-    st["open"] = json!(c::next_open(&open, &conds, &facts));
     st["facts_text"] = json!(text);
     st["facts256"] = json!(f256);
     st["facts512"] = json!(f512);
     st["last_round"] = json!(now);
-    eprintln!("[techwatch] round done: {} condition(s), {} new, facts {}", conds.len(), news.len(), &f256[..16]);
+    eprintln!("[techwatch] round done: {} condition(s), {} new, facts {}", seen, news, &f256[..16]);
 }
 
-/// The loop: a full round every 6 hours (the first 3 minutes after start), queued notices tried again every hour.
+/// The loop: a full round 3 minutes after EVERY start and then every 6 hours; the doors of the database and the queued notices every hour.
+/// (Until 1 Jan 2027 a restart kept the clock of the old round, so a new engine could wait up to six hours before its first look.)
 pub async fn watch_loop() {
     if crate::env_var("TECHWATCH").eq_ignore_ascii_case("off") {
         eprintln!("[techwatch] the technology watch is OFF (TECHWATCH=off)");
@@ -348,10 +405,14 @@ pub async fn watch_loop() {
     // the state lives in memory for the life of the loop and is saved after every pass, so a state file that cannot be written
     // never makes the same news look new again (no repeated mail); it is read from disk only once, at start
     let mut st = load_state();
+    let mut fresh = true;
     loop {
         let last = st.get("last_round").and_then(|x| x.as_i64()).unwrap_or(0);
-        if now_s() - last >= ROUND {
+        if fresh || now_s() - last >= ROUND {
+            fresh = false;
             round(&mut st).await;
+        } else {
+            doors_pass(&mut st).await;
         }
         send_queue(&mut st).await;
         if !save_state(&st) {

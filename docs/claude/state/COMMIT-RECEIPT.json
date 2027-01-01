@@ -1,5 +1,5 @@
 {
- "plan": "Close what was still soft behind the browser wall and let the engine tell when a door changes without an SQL file.",
+ "plan": "Let the watch of the database doors look at once after every start and every hour, and let its own absence be told; take ANEXOChat out of the count of Business Max.",
  "checklist": [
   "docs/claude/AW-IRON-DOORS-FEATURE-CHECKLIST-01JAN.md"
  ],
@@ -13,32 +13,47 @@
  },
  "technology": [
   {
-   "name": "SHA-512 print of every door",
-   "file": "docs/cursor-work/sql/E302_iron_doors.sql",
-   "code": "encode(sha512(convert_to(replace(p.prosrc"
+   "name": "Tokio loop, first look at once",
+   "file": "server/rust/techwatch_glue.rs",
+   "code": "if fresh || now_s() - last >= ROUND"
   },
   {
-   "name": "the watch in the engine",
-   "file": "server/rust/techwatch_glue.rs",
-   "code": "crate::sb_rpc(\"iron_watch302\""
+   "name": "a silent watch is a critical mail signed Ed25519 AND ML-DSA-65",
+   "file": "server/rust/techwatch_core.rs",
+   "code": "gave no answer three times in a row"
   }
  ],
  "demo": {
-  "none_because": "no screen changes, this is the database and the watch of the engine"
+  "none_because": "no screen changes, this is the watch of the engine and a count"
  },
  "attacks": [
   {
-   "tried": "a false temporary table shown to a door of the owner",
-   "result": "worked before the file, refused after it"
+   "tried": "a restart of the engine minutes after its last round",
+   "result": "the doors are looked at at once"
   },
   {
-   "tried": "one wrong grant on a table to a signed-in browser",
-   "result": "nothing opens, the floor is closed"
+   "tried": "a new login slipped into the database without an SQL file",
+   "result": "mailed as critical, and only once"
   },
   {
-   "tried": "a new door, a changed door and a new login without an SQL file",
-   "result": "each one is named by the watch"
+   "tried": "the door of the watch itself taken away",
+   "result": "told by mail after the third silent pass, one pass is no alarm"
   }
  ],
- "files": {}
+ "files": {
+  "docs/cursor-work/server/doors-watch-look.sh": "d1223d723027311948f2fa2ccc4a72b1ee1b67b70750661b8db17cb5044f54d4",
+  "docs/cursor-work/server/engine-try.sh": "9eeb94678a34d06ba0135acd3b75374b34f0d81d490589b1e93526f071de6a52",
+  "docs/cursor-work/server/iron-attack/watch.py": "dfcd5f1e9e329f8e96f3d5a26a935e4dcb31e6e93c492446e173f38b550f77fe",
+  "docs/cursor-work/server/package-table.py": "6ed5a7f9eb3425a2909db540745474db0a503b5c1d183a22757767a80141d6aa",
+  "docs/cursor-work/server/rules-gate.py": "c77bac464a9d9a4c24c7a347cf21fb3e209aeeac0d947c30811105dd3a8da124",
+  "server/rust/techwatch_core.rs": "6187af63899da07b49dc526608adc35fdc5f693377f43790aa8f90ac6383ee2e",
+  "server/rust/techwatch_glue.rs": "73de9ca075d714b759a9b2f72bb134385db4362511b6198ee8fbaaf0245635be"
+ },
+ "attack_run": [
+  {
+   "program": "docs/cursor-work/server/iron-attack/watch.py",
+   "run": 8,
+   "through": 0
+  }
+ ]
 }

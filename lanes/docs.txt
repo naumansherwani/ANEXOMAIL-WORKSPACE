@@ -399,6 +399,7 @@ docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 docs/claude/GATE-LOCK-LAW-01JAN.md
 docs/claude/GO-TO-MARKET-AND-CAPACITY-26OCT.md
 docs/claude/GREEN-LIST-06NOV.md
+docs/claude/HACKER-FIRST-LAW-01JAN.md
 docs/claude/HAND-CURSOR-LAW-04DEC.md
 docs/claude/HANDOFF-LIVE.md
 docs/claude/HUB-DASHBOARD-NO-NEW-CARD-LAW-26DEC.md
@@ -1460,6 +1461,7 @@ docs/claude/state/FULL-SITE-BUILD-RECEIPT.txt
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/HUB-DASHBOARD-CARDS.json
 docs/claude/state/IRON-ATTACK-RECEIPT.txt
+docs/claude/state/IRON-WATCH-RECEIPT.txt
 docs/claude/state/K11-1-ATT-IDS.json
 docs/claude/state/K11-2-DOORS.json
 docs/claude/state/K11-2-IDS.json
@@ -1496,6 +1498,7 @@ docs/claude/state/TECH-COMING.json
 docs/claude/state/TOOLS-ATTACK-RECEIPT.txt
 docs/claude/state/WIMSE-ATTACK.json
 docs/claude/state/WORKING-NOW.md
+docs/claude/state/hacker-first-his-words-01jan.txt
 docs/claude/state/no-disguise-his-words-01jan.txt
 docs/claude/state/price-sixty-his-words-31dec.txt
 docs/claude/state/rule-book-his-words-31dec.txt
