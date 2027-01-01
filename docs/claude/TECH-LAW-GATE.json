@@ -29002,6 +29002,76 @@
    "must": "if kind == \"review_no\"",
    "status": "ok",
    "why": "a block that is fair, AW-FAIR-BLOCKS line FB-18"
+  },
+  {
+   "id": "BL-AWAM-BW-1",
+   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
+   "must": "create or replace function public.browser_open300(",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-1"
+  },
+  {
+   "id": "BL-AWAM-BW-2",
+   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
+   "must": "revoke all on %s %s from public, anon, authenticated",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-2"
+  },
+  {
+   "id": "BL-AWAM-BW-3",
+   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
+   "must": "alter default privileges in schema public revoke all on functions from anon, authenticated",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-3"
+  },
+  {
+   "id": "BL-AWAM-BW-4",
+   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
+   "must": "create event trigger zz_browser_ddl300",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-4"
+  },
+  {
+   "id": "BL-AWAM-BW-5",
+   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
+   "must": "grant execute on function %s to %I",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-5"
+  },
+  {
+   "id": "BL-AWAM-BW-6",
+   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
+   "must": "encode(sha512(convert_to(e.prev512",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-6"
+  },
+  {
+   "id": "BL-AWAM-BW-7",
+   "file": "docs/cursor-work/sql/E300_browser_wall.sql",
+   "must": "create or replace function public.browser_drift300()",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-7"
+  },
+  {
+   "id": "BL-AWAM-BW-8",
+   "file": "docs/cursor-work/sql/CHECK_E300.sql",
+   "must": "found open on this database at the first install",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-8"
+  },
+  {
+   "id": "BL-AWAM-BW-9",
+   "file": "docs/cursor-work/server/browser-attack/hack.py",
+   "must": "the engine keeps every door it had",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-9"
+  },
+  {
+   "id": "BL-AWAM-BW-10",
+   "file": "docs/cursor-work/server/browser-attack/hack.py",
+   "must": "a paid plan for nothing",
+   "status": "ok",
+   "why": "the browser wall, AW-BROWSER-WALL line BW-10"
   }
  ]
 }

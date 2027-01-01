@@ -120,6 +120,9 @@ docs/cursor-work/server/brain_pro4_hunks.json
 docs/cursor-work/server/brain_pro_hunks.json
 docs/cursor-work/server/brain_pro_patch.py
 docs/cursor-work/server/brain_sender_close_patch.py
+docs/cursor-work/server/browser-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/browser-attack/hack.py
+docs/cursor-work/server/browser-attack/run.sh
 docs/cursor-work/server/buyer-accounts-look.sh
 docs/cursor-work/server/caa-bind-look.sh
 docs/cursor-work/server/caddy-anexo-email.sh
@@ -728,6 +731,7 @@ docs/cursor-work/sql/CHECK_E296.sql
 docs/cursor-work/sql/CHECK_E297.sql
 docs/cursor-work/sql/CHECK_E298.sql
 docs/cursor-work/sql/CHECK_E299.sql
+docs/cursor-work/sql/CHECK_E300.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -896,6 +900,7 @@ docs/cursor-work/sql/E297_one_account.sql
 docs/cursor-work/sql/E298_passkey_first.sql
 docs/cursor-work/sql/E299_fair_blocks.sql
 docs/cursor-work/sql/E2_personal_polar.sql
+docs/cursor-work/sql/E300_browser_wall.sql
 docs/cursor-work/sql/E30_dashboard_truth.sql
 docs/cursor-work/sql/E31_calendar_v2.sql
 docs/cursor-work/sql/E32_tenant_lock.sql

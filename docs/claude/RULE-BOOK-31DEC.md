@@ -43,6 +43,7 @@ month by the engine watch (techwatch, docs/claude/state/TECH-COMING.json) and st
 | C31 | When the gate refuses, the work is changed, never the spelling; no word is split, glued or hidden from the gate (docs/claude/NO-DISGUISE-LAW-01JAN.md) | NO DISGUISE |
 | C32 | The passkey stands first; the password alone opens nothing; no account without a paid plan or an invitation (docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md) | PASSKEY FIRST |
 | C33 | Every block and every hold can be appealed and a person decides; permanent only with written evidence; an appeal stops the deletion (docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md) | FAIR BLOCKS |
+| C34 | A browser never talks to the database: no function, table or number of it belongs to a browser role, today or later (docs/claude/AW-BROWSER-WALL-FEATURE-CHECKLIST-01JAN.md) | BROWSER WALL |
 
 ## The work in hand, given to the gate (his 31 Dec 2026 06:57 word: "TUMNE HUB KA KAAM, YEH TWEAKS JO BOLE HAIN YEH KERNA HAI YEH CHECK LIST GATES KO DO")
 

@@ -119,6 +119,7 @@ docs/claude/AUDIT-EVERY-3-PHASES.md
 docs/claude/AUDIT-Q1D-17NOV.md
 docs/claude/AURORA-RING-PRESERVE-04DEC.md
 docs/claude/AUTOFIX-LAW-21NOV.md
+docs/claude/AW-BROWSER-WALL-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md
 docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md
@@ -1438,6 +1439,7 @@ docs/claude/proofs/00-FOUNDER-TECH-RULE.md
 docs/claude/proofs/Q1D-GMAIL-AUTH-RESULTS-16NOV.txt
 docs/claude/state/00-FOUNDER-TECH-RULE.md
 docs/claude/state/AI-MOVED-PATHS.json
+docs/claude/state/BROWSER-ATTACK-RECEIPT.txt
 docs/claude/state/CADDY-REAL-VALIDATE.json
 docs/claude/state/CARD-CHANGES-30DEC.json
 docs/claude/state/CARD-LIVE-BASE.json

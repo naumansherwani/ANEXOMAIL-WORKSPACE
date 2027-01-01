@@ -2117,6 +2117,26 @@ if "overflow: hidden auto" not in open("src/components/site/sky/sky-clock.css", 
     fail("LANDING CLOCK AND TRAIN", "LC-31: the settings of the clock can be cut at the side again")
 if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-29: the new year no longer walks round the earth")
+# BROWSER WALL (his 1 Jan 2027 08:16 word: "PEHLE LOOPHOLES KO ROOT SE NAIKALO"): no browser talks to the database; every line stands in the code and the attack belongs to the file as it is now.
+# From E301 on a new SQL file may not give a right to a browser role.
+try:
+    _bl = open("docs/claude/AW-BROWSER-WALL-FEATURE-CHECKLIST-01JAN.md", encoding="utf-8").read(); _bg = {c.get("id"): c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    for _bi in range(1, 11):
+        _bc = _bg.get(f"BL-AWAM-BW-{_bi}") or {}
+        if f"| BW-{_bi} |" not in _bl or _bc.get("status") != "ok" or not os.path.exists(_bc.get("file", "")) or _bc["must"] not in open(_bc["file"], encoding="utf-8").read():
+            fail("BROWSER WALL", f"BL-AWAM-BW-{_bi} is gone from the list or from the code")
+    _br = open("docs/claude/state/BROWSER-ATTACK-RECEIPT.txt", encoding="utf-8").read(); _bn = re.search(r"ATTACKS run=(\d+) fail=(\d+)", _br)
+    if not _bn or int(_bn.group(1)) < 27 or _bn.group(2) != "0":
+        fail("BROWSER WALL", "an attack passed, or fewer than 27 were run")
+    for _bx in _br.splitlines():
+        if "  " in _bx and hashlib.sha256(open(_bx.split("  ", 1)[1], "rb").read()).hexdigest() != _bx.split("  ", 1)[0]:
+            fail("BROWSER WALL", f"{_bx.split('  ', 1)[1]} changed after its attack: run docs/cursor-work/server/browser-attack again")
+    for _bf in [p for p in sorted(os.path.join('docs/cursor-work/sql', x) for x in os.listdir('docs/cursor-work/sql')) if re.search(r'/E(\d+)_[^/]*\.sql$', p) and int(re.search(r'/E(\d+)_', p).group(1)) > 300]:
+        _bt = "\n".join(l for l in open(_bf, encoding="utf-8", errors="ignore").read().splitlines() if not l.lstrip().startswith("--"))
+        if re.search(r"(?is)\bgrant\b[^;]*\bto\b[^;]*\b(anon|authenticated)\b", _bt):
+            fail("BROWSER WALL", f"{_bf} gives a right to a browser role; a browser asks our engine, never the database")
+except Exception as _e:
+    fail("BROWSER WALL", f"the check could not run: {_e}")
 # FAIR BLOCKS (his 1 Jan 2027 06:54 and 07:50 words: "AGAR HAI TOH FIX KER DO", "SAB FAISLAY PE HAAN HAI"): every line stands in the code, E299 is in the repo, and the attack receipt belongs to the code as it is now
 try:
     _fl = open("docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md", encoding="utf-8").read(); _fg = {c.get("id"): c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
@@ -2189,7 +2209,7 @@ try:
             if _a >= 0 and _b < _a: fail("NO DISGUISE", f"{_f}: read with its pieces together, a public function is made after the last 'revoke all on function'")
 except Exception as _x:
     fail("NO DISGUISE", f"the check could not run: {_x}")
-_forever = ["FAIR BLOCKS", "PASSKEY FIRST", "NO DISGUISE", "TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["BROWSER WALL", "FAIR BLOCKS", "PASSKEY FIRST", "NO DISGUISE", "TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

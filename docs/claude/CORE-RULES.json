@@ -256,6 +256,13 @@
    "gates": [
     "PASSKEY FIRST"
    ]
+  },
+  {
+   "id": "C34",
+   "rule": "A browser never talks to the database: no function, table or number of it belongs to a browser role, today or later",
+   "gates": [
+    "BROWSER WALL"
+   ]
   }
  ],
  "his_words_31dec_0657": "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD KERO GATES KO HARD KERO"

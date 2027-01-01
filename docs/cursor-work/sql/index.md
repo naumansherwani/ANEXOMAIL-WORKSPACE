@@ -169,3 +169,5 @@ Root `sql/` mein naya file **nahi**. Blueprint `docs/anexomail-blueprint.md` no-
 - E298_passkey_first.sql (+ CHECK_E298.sql, 13 rows and one info row): AWAM, every package, AW-PASSKEY-FIRST order row 3c.3d-3 (1 Jan 2027, his 05:23 word): the passkey before the payment, no account without a paid plan or an invitation, recovery with password and link, two mails of billing@, the sign of the package. Joined to E43, E66, E224, E225, E250, E269, E290, E295, E296, E297.
 
 E299 | E299_fair_blocks.sql + CHECK_E299 (14 rows) | AWAM, every package: every block can be appealed, permanent only with evidence and a person, an appeal stops the deletion, warnings before a hold ends, privacy page 2027-01-01.3 | written 1 Jan 2027, not installed
+
+E300 | E300_browser_wall.sql + CHECK_E300 (9 rows, 2 info) | AWAM, every package: no browser holds any function, table or number of the database, today or later | written 1 Jan 2027, not installed
