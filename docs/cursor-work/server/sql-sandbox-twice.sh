@@ -19,7 +19,7 @@ C="$REPO/docs/cursor-work/sql/CHECK_$N.sql"
 [ -f "$F" ] || { echo "FAIL: $N not found"; exit 2; }
 W=/var/tmp/sqlsbx; mkdir -p "$W"; chmod 755 "$W"; cp "$F" "$W/f.sql"; [ -f "$C" ] && cp "$C" "$W/c.sql"; cp "$REPO/docs/cursor-work/server/sql-sandbox-load.sql" "$W/l.sql"
 # his 31 Dec 2026 19:45 screen: the database editor itself adds "alter table X enable row level security" at the END of a file for every table that shows none in plain sight; the same lines are added here
-python3 "$REPO/docs/cursor-work/server/sql-editor-adds.py" "$F" > "$W/added.sql"; chmod 644 "$W"/*
+python3 "$REPO/docs/cursor-work/server/sql-editor-adds.py" "$F" > "$W/added.sql"; sed 's/$/\r/' "$F" > "$W/w.sql"; chmod 644 "$W"/*
 SHA="$(sha256sum "$F" | cut -d' ' -f1)"
 pg(){ su postgres -c "psql -X -q -v ON_ERROR_STOP=1 -d $1 $2" 2>&1; }
 ok=1
@@ -34,6 +34,9 @@ for T in $TPLS; do
     out="$(pg "$D" "-f $W/f.sql")"; rc=$?
     if [ $rc -ne 0 ] || echo "$out" | grep -q 'ERROR:'; then echo "FAIL: $T server run $run"; echo "$out" | grep -E 'ERROR|at RAISE' | head -3; ok=0; else echo "OK  : $T server run $run"; fi
   done
+  # 1 Jan 2027 05:39: E297 was on his server and the database editor then refused it; the editor in his browser keeps other line ends. From now on that run is made here too.
+  out="$(pg "$D" "-f $W/w.sql")"; rc=$?
+  if [ $rc -ne 0 ] || echo "$out" | grep -q 'ERROR:'; then echo "FAIL: $T editor line ends over the installed file"; echo "$out" | grep -E 'ERROR|at RAISE' | head -3; ok=0; else echo "OK  : $T editor line ends over the installed file"; fi
   E="sbx_${N,,}_${T}_ed"
   su postgres -c "dropdb --if-exists $E >/dev/null 2>&1; createdb -T $T $E"
   su postgres -c "psql -X -q -d $E -c \"alter database $E set statement_timeout='20s'\" -c \"alter database $E set anexo.sql_force='on'\"" >/dev/null

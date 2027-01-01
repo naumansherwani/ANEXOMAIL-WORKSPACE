@@ -28631,6 +28631,13 @@
    "must": "def named_doors(",
    "status": "ok",
    "why": "The count behind the footer sees a door also when its name stands in a variable (his 1 Jan 2027 words)"
+  },
+  {
+   "id": "BL-AWAM-OA-26",
+   "file": "docs/cursor-work/sql/E297_one_account.sql",
+   "must": "the text is the same text",
+   "status": "ok",
+   "why": "an installed SQL file run again in the database editor is taken (his 1 Jan 2027 05:39 words)"
   }
  ]
 }

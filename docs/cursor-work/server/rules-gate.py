@@ -1802,10 +1802,12 @@ except Exception as _e:
 # ONE ACCOUNT (his 1 Jan 2027 03:15, 03:25 and 04:17 words): every line of the list stays in code, the page shows the text the database holds, and the attack receipt is fresh
 try:
     _og = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
-    for _oi in range(1, 26):
+    for _oi in range(1, 27):
         _oc = _og.get(f"BL-AWAM-OA-{_oi}", {})
         if _oc.get("status") != "ok" or _oc["must"] not in open(_oc["file"], errors="ignore").read():
             fail("ONE ACCOUNT", f"BL-AWAM-OA-{_oi} is gone from the list or from the code")
+    if "editor line ends over the installed file" not in open("docs/cursor-work/server/sql-sandbox-twice.sh").read():
+        fail("ONE ACCOUNT", "the sandbox no longer runs an installed SQL file with the line ends of the database editor (his 1 Jan 2027 05:39 screen)")
     _or = open("docs/claude/state/ONE-ATTACK-RECEIPT.txt").read().split("\n")
     if not _or[1].endswith(" 0 fail") or int(re.search(r"(\d+) run", _or[1]).group(1)) < 81:
         fail("ONE ACCOUNT", "an attack passed, or fewer than 81 were run")

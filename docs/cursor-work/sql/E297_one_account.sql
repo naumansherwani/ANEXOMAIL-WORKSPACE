@@ -166,6 +166,7 @@ create or replace function public.agree_doc_line297(d public.agree_docs297) retu
 create or replace function public.agree_publish297(p_doc text, p_version text, p_body text, p_dry boolean default true) returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare d public.agree_docs297; l public.agree_docs297; old text := coalesce(current_setting('anexo.e297_door', true), '');
 begin
+  p_body := replace(replace(p_body, E'\r\n', E'\n'), E'\r', E'\n'); -- the database editor in a browser keeps other line ends; the text is the same text
   perform pg_advisory_xact_lock(hashtextextended('agree_docs297', 0));
   select * into l from public.agree_docs297 where doc = p_doc and version = p_version;
   if found then

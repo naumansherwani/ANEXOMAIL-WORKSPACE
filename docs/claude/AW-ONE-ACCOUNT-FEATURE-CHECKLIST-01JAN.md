@@ -35,9 +35,12 @@ Joined to the older SQL, and nothing of it is written a second time: E42 (device
 | OA-23 | 81 attacks on the real engine, sealed with the hashes of every file they tried | docs/cursor-work/server/one-attack/hack.py | `ATTACKS` |
 | OA-24 | The answers of the payment page, the invoices and the integrations are signed and checked; seventeen were not | server/rust/ansign_core.rs | `/rpc/billing.guestIntent` |
 | OA-25 | The count behind the footer sees a door also when its name stands in a variable | docs/cursor-work/server/footer-truth.py | `def named_doors(` |
+| OA-26 | The same file run again in the database editor is taken, whatever line ends the browser keeps | docs/cursor-work/sql/E297_one_account.sql | `the text is the same text` |
 
 Honest limits: another computer, another recovery inbox and another card together can not be recognised with certainty; no company can. The Terms name no legal company, no governing law and no limit of liability, because nobody gave them; a lawyer has to read the page.
 
 Order of install: the SQL line FIRST, then the WEB line. Without E297 the new engine pauses new sign-ups and says so.
 
-State: written and tested 1 Jan 2027 05:3x PKT, waits for his SQL line and his WEB line. Not GREEN.
+State 1 Jan 2027 05:39 PKT: GREEN (WIRED: YES / REAL: YES). His 05:39 pastes: SQL E297 11 of 11 OK, drift 0, both texts on record; WEB INSTALL SUCCESS, src same=1005, engine a4c027af8444. Live Chrome 05:42: the box stands on Create your workspace and is not ticked, /terms and /privacy answer 200, the text of the page has the same SHA-256 as the text in his database. Not seen live: a whole sign-up, because no account is made on the live site without his word.
+
+OA-26: the same file run a second time in the database editor of his browser was refused (his 05:39 words). Cause: that editor keeps other line ends, so the same text looked like another text. Cured 1 Jan 2027 05:5x PKT in agree_publish297; the sandbox now makes that run for every SQL file before its receipt.

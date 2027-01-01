@@ -1,32 +1,19 @@
 {
- "plan": "One person gets one account and his yes to the terms is stamped for good; every answer that carries a payment address is signed; the wall of the closed countries is top security in the gate.",
+ "plan": "An installed SQL file run again in the database editor is taken; E297 is recorded GREEN with his pastes and the live look.",
  "checklist": [
   "docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md"
  ],
  "web_search": {
   "pages": [
-   "https://fingerprint.com/blog/how-to-prevent-multiaccounting-fraud/",
-   "https://cside.com/blog/multi-accounting-detection-software",
-   "https://ironcladapp.com/journal/contract-management/6-components-of-clickwrap-enforceability",
-   "https://owasp.github.io/www-project-automated-threats-to-web-applications/assets/oats/EN/OAT-019_Account_Creation.html"
+   "https://ironcladapp.com/journal/contract-management/6-components-of-clickwrap-enforceability"
   ],
-  "applied": "OA-1, OA-3, OA-8, OA-14 and OA-16 of docs/claude/AW-ONE-ACCOUNT-FEATURE-CHECKLIST-01JAN.md"
+  "applied": "OA-26 keeps the recorded text and its hashes the same whatever program sends it; page read on 1 Jan 2027 for OA-14"
  },
  "technology": [
   {
-   "name": "Agreement stamp chained in SHA-256 AND SHA-512",
+   "name": "One text, one SHA-256 AND SHA-512, whatever line ends",
    "file": "docs/cursor-work/sql/E297_one_account.sql",
-   "code": "agree_stamp297"
-  },
-  {
-   "name": "Keyed hash of a six digit code",
-   "file": "server/rust/acctx_glue.rs",
-   "code": "fn code_hash("
-  },
-  {
-   "name": "Payment answers signed with Ed25519 AND ML-DSA-65",
-   "file": "server/rust/ansign_core.rs",
-   "code": "/rpc/billing.guestIntent"
+   "code": "the text is the same text"
   }
  ],
  "demo": {
@@ -34,52 +21,21 @@
  },
  "attacks": [
   {
-   "tried": "81 ways to a second account, a stranger's inbox or a sign-up without a yes, on the real engine",
+   "tried": "his refusal made again with the editor's line ends over an installed copy",
+   "result": "same refusal before the cure, taken after it"
+  },
+  {
+   "tried": "81 ways to a second account or a sign-up without a yes, on the real engine with the cured file",
    "result": "81 run, 0 fail"
   },
   {
-   "tried": "the owner of the database changes, empties and forges stamps and recovery rows with the walls asleep",
-   "result": "all eight refused by walls that never sleep"
-  },
-  {
-   "tried": "guard put to sleep and seven walls damaged, then the file run again",
-   "result": "the check named it in 4 rows and the second run repaired all"
+   "tried": "the cured file run four ways over a live-shaped copy with full tables",
+   "result": "all four passed, CHECK 11 of 11"
   }
  ],
  "files": {
-  "docs/cursor-work/server/closed-attack/front.py": "6be09a6e476193be3acf1589934d6cde7733ff7ca86d2bcdcb8920b6636ec0e8",
-  "docs/cursor-work/server/closed-attack/hack.py": "e0bc8c1fecb9307a47f91c32277e451c6a8adeef2730e8b2f9e04e4477aef658",
-  "docs/cursor-work/server/closed-attack/run.sh": "ad9bf36afce3e3d3f07705d720989d195a00135413248471c472e2e23230803c",
-  "docs/cursor-work/server/footer-truth.py": "d8cb29c093a4ff45b096e2d0e91849ef13fad525b53f04e6518f537228c857dc",
-  "docs/cursor-work/server/one-attack/hack.py": "fdc3b35e9b4bcd2256108ef44120d14b228b248cecec7422dedae7ab1cfca534",
-  "docs/cursor-work/server/one-attack/run.sh": "3dc3b2e75ca566ce5387c147fb15d4fea38542307e156d02a146d355744cf439",
-  "docs/cursor-work/server/rules-gate.py": "7ae7ab352a2bbec3fd49ded2d3a9cd30f560934a2423bc499c1ffd0025742f0d",
-  "docs/cursor-work/server/signup-attack/hack.py": "4f5fddae26b109b6bf36574262b1afc2bf540c23fb868f2b5edaa4bb6cca36f8",
-  "docs/cursor-work/server/signup-attack/run.sh": "afc640c501436885aa471cf4cb555b00b810818d08b3eae623fe393251e67c30",
-  "docs/cursor-work/sql/CHECK_E297.sql": "7f784149032ec7c0fe459f599625674816f6a4c1f0463a65b48a7d27ffc4e621",
-  "docs/cursor-work/sql/E297_one_account.sql": "6fdb71260ac3cee880edf6a960e1cc25f603e4a6199a8b78cf85d9a811281396",
-  "server/rust/acctx_glue.rs": "18546dab3eb89f2a4df3e6b4919ea844808766a1c0d677d5af4170e03f1f2e6d",
-  "server/rust/ansign_core.rs": "474c152d972adb4d1ef4de79a5ae94c3462b7bd999b6b4d5b33ec2726904e0f2",
-  "server/rust/ansign_glue.rs": "7b407bfc92d103750b164bbdfa9f7d77979459033c6166578f77c294affc2499",
-  "server/rust/loginx_glue.rs": "bdd237ed7e28fbbca461b37f21f95a1b82590d9fa16e29cad8e708e1980a96dd",
-  "server/rust/signx_glue.rs": "1e623f337d1e3973a5de20ab2b1a917eb9021425b87f2ea51c14bfa3cc21cbcf",
-  "server/rust/startx_core.rs": "13e41073d83fe4c8897fa666f11aadd782f5825edde1b5deac0a290536414334",
-  "server/rust/startx_glue.rs": "c316101abbcf3c8e5c54a9dbb439b2074cc19ba8a09234e752f753634efdb104",
-  "src/components/site/AgreeBox.tsx": "7a2368cb90491c2965771bb70908955668c17034f6b3c7452fc4b717b22be419",
-  "src/components/site/PolicyText.tsx": "8c1b8c688305a3ebfe2259bb465aba9ebe4d1958258bb9c6c70ec8edfa7a82c6",
-  "src/lib/account-doors.ts": "e083ce7e25834127a3ca1a464505992ed88fbecd3718237049dab8e773044495",
-  "src/lib/answer-verify.ts": "51bb68a1feccf6f3a405fc483a06a911f08989b5c65696b96fd7b165d9c8dda6",
-  "src/lib/k3-verified.test.ts": "bef91fc2d11871a6f08aa0371944cf7eedc9d85bee4f9752a43c249e20859b2b",
-  "src/lib/policy-text.test.ts": "d74da6f2693b7243e08e14f79b8b47dd04a00627463e5c35303657f06af883f2",
-  "src/lib/policy-text.ts": "d3970992f47fd59ec6d57716bf1ee4f661294403dac0ff59522f8896b7859a88",
-  "src/lib/rpc.ts": "e585bc87a546672d7b667dc200e150e6e608394e894bb721237c6ed96a66d3d4",
-  "src/lib/signup-flow.ts": "d7c2c4fa896aad33bb09f88177c1dca9c782812f0f43bb1f5c56e244958ff8b9",
-  "src/lib/what-is.test.ts": "baad462f824d60c4e15eba28821a81a040817b206f05d4b2f5bf80881a6f4cdf",
-  "src/lib/what-is.ts": "a05d181184bb74ff2ea474a4e0db19de7b2272334f68d27e6c293ca9d14980ac",
-  "src/routes/app.account.tsx": "33e22bac4c3ade25f099a024f7192ecd5861ee9ec324faa183fe60231e294752",
-  "src/routes/auth.tsx": "7bfa0ded2e2b731d996166fd8986ed48ef99f1c0160915181d785728fcccb256",
-  "src/routes/create-workspace.tsx": "ba5466c2a0a8979f7bc33af5137e69d6c1b105147c1582d1c561c79fc7bcc515",
-  "src/routes/privacy.tsx": "5801d00f250f53d2db7f03e6ef0a31022042c66ec4943db4a1e6ceb1bd0b5088",
-  "src/routes/terms.tsx": "dbb50043d5f59d8c4dd442c499a6ea224615c05882a394b2f6f46566c4c678eb"
+  "docs/cursor-work/server/rules-gate.py": "44e616e7c63d74e80ba368a4ae912536afd4dd0e1874dcb92ba64b0d36e40305",
+  "docs/cursor-work/server/sql-sandbox-twice.sh": "b3b5bb6f1065e5a467084545d9b0a9bad1c280983b91ed2777f8acec0188ebe9",
+  "docs/cursor-work/sql/E297_one_account.sql": "b2b34a24d44e384d50de19f530069b58db238f1b3a89f2a670dec52a47e19d8c"
  }
 }
