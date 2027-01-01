@@ -296,5 +296,5 @@ if [ "$NEED" = 1 ]; then
 fi
 [ -n "${ALIGN_LINE:-}" ] && echo "   $ALIGN_LINE"
 [ -n "${TEST_ENT_LINE:-}" ] && echo "   $TEST_ENT_LINE"
-echo "DONE. Test accounts taiyar: business.max.test, business.premium.test, basic.test (@anexomail.com), password = jo aap ne diya (founder test names: passkey nahi poochte, sirf password)."
+echo "DONE. Test accounts taiyar: business.max.test, business.premium.test, basic.test (@anexomail.com), password = jo aap ne diya (passkey bani hui hai to passkey se sign in; abhi nahi bani to pehli dafa Recover my account aur yeh password)."
 exit 0

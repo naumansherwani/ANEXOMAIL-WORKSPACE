@@ -1867,6 +1867,9 @@ try:
         fail("GATE LOCK", "tech-first.sh no longer switches the lock on at the start of a session")
     if subprocess.run(["git", "config", "core.hooksPath"], capture_output=True, text=True).stdout.strip() != ".githooks":
         fail("GATE LOCK", "the lock is off in this copy of the repo: git config core.hooksPath .githooks")
+    _gw = re.findall(r"^BY_HIS_WORD=(.*?) #", open("docs/cursor-work/server/gate-lock.sh", encoding="utf-8").read(), re.M)
+    if _gw != ["533e496fb0ea8a39af64b9475eafe0acdfa04f5b"] or _gw[0] not in open("docs/claude/state/gate-lock-his-words-01jan.txt", encoding="utf-8").read():
+        fail("GATE LOCK", "only the one Lovable commit of 1 Jan 2027 stands beside the lock by his 14:20 word; no other may be added")
 except Exception as _e:
     fail("GATE LOCK", f"the lock could not be read: {_e}")
 # CARD TOP FEATURES (his 31 Dec 2026 06:57 word): the top features of a price card are only the moat features of the repo table (the Feature Matrix),
@@ -2198,6 +2201,10 @@ try:
         _ic = _ig.get(f"BL-AWAM-IRON-{_ii}") or {}
         if f"| ID-{_ii} |" not in _il or _ic.get("status") != "ok" or not os.path.exists(_ic.get("file", "")) or _ic["must"] not in open(_ic["file"], encoding="utf-8").read():
             fail("IRON DOORS", f"BL-AWAM-IRON-{_ii} is gone from the list or from the code")
+    # the phase is called AW-DATABASE-SHIELD (his 1 Jan 2027 14:07 word): why it was made and the ten loopholes it closed stand in its own page, line by line
+    _ip = open("docs/claude/AW-DATABASE-SHIELD-PHASE-01JAN.md", encoding="utf-8").read(); _ib = [open(_f5, encoding="utf-8").read() for _f5 in ("docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md", "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md")]
+    if any(f"| {_k} |" not in _ip for _k in range(1, 11)) or "## Why it was made" not in _ip or "PEHRA: GREEN" not in _ip or any("| AW-DATABASE-SHIELD" not in _b5 for _b5 in _ib):
+        fail("IRON DOORS", "the page of the phase AW-DATABASE-SHIELD lost its reason, its proof, one of its ten loopholes or its place in the blueprint")
     _ir = open("docs/claude/state/IRON-ATTACK-RECEIPT.txt", encoding="utf-8").read(); _in302 = re.search(r"ATTACKS run=(\d+) fail=(\d+)", _ir)
     if not _in302 or int(_in302.group(1)) < 40 or _in302.group(2) != "0":
         fail("IRON DOORS", "an attack passed, or fewer than 40 were run")
