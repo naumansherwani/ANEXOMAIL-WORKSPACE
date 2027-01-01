@@ -40,14 +40,5 @@
    "result": "each one is named by the watch"
   }
  ],
- "files": {
-  "docs/cursor-work/server/fair-attack/run.sh": "3c9cc270901ce2d5b075c4715c4ff66838e3f8f129edf423eb4288293e05fb06",
-  "docs/cursor-work/server/iron-attack/run.sh": "ce713da3f1a7b86afca4978469f3bb1908c099f2b00c5a7f5c91000c4552fca9",
-  "docs/cursor-work/server/passkey-attack/run.sh": "5fdecfd9202737fb781579c5d7d739cf14cf6f7cf62876d5a1470de26bc83abf",
-  "docs/cursor-work/server/rules-gate.py": "5d42c8e65883589f9746f08f78bae346f1cbc711ecf83931d4d32eabdce64c68",
-  "docs/cursor-work/sql/CHECK_E302.sql": "4ebeece92771228b11300c019ae0e2d4c4518990aeb8be729f1f8bc7650f76fd",
-  "docs/cursor-work/sql/E302_iron_doors.sql": "6ab3f9de36efc704667bf869b5848e54fdd3386052a4de3b5fd9e3b9d4652aa7",
-  "server/rust/techwatch_core.rs": "4e56f6656b08d10b2e4d6390425d91f443a3fa0ee4cc601310228824448ae23b",
-  "server/rust/techwatch_glue.rs": "01a8b0e67fdedb3257127f784a1649ffb3b4de00db875df16d83dadc8590d161"
- }
+ "files": {}
 }

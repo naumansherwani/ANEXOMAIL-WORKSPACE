@@ -21,7 +21,7 @@ Rules of this file:
 | 3c.3d-4 | AW-FAIR-BLOCKS (SQL E299) | GREEN 1 Jan 2027 10:15 (his server output, live look) |
 | 3c.3d-5 | AW-BROWSER-WALL (SQL E300, his 08:16 word) | GREEN 1 Jan 2027 11:15 |
 | 3c.3d-6 | AW-SIGNIN-ONE-BUTTON (SQL E301, his 11:02 word) | in code, install waits |
-| 3c.3d-7 | AW-IRON-DOORS (SQL E302, his 11:20 word) | in code, install waits |
+| 3c.3d-7 | AW-IRON-DOORS (SQL E302, his 11:20 word) | SQL GREEN 1 Jan 2027 12:31; the watch waits for the WEB line |
 | 3c.3d-8 | AW-ONBOARD (SQL E303, his 11:59 yes) | being written; after it 3c.3d CEN-7 to CEN-12 |
 
 ## HIS 14 Dec 2026 03:36 PKT WORD (STANDING, it changes the table below where they differ)
