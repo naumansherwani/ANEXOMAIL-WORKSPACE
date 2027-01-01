@@ -83,6 +83,20 @@ export async function signalUnknownPasskey(credentialId: string, scope?: unknown
   }
 }
 
+/** A key made on Create your workspace that is a dummy now: the device stops offering it. */
+export const signalPasskeyGone = (credentialId: string): Promise<boolean> => signalUnknownPasskey(credentialId);
+/** A key made before the account carries the number of the visit as its user id (already base64url, as the server gave it); the address becomes its name. */
+export async function signalPasskeyNamed(handle: string, name: string, scope?: unknown, rpId: string = rp()): Promise<boolean> {
+  const a = api(scope);
+  if (!a?.signalCurrentUserDetails || !B64URL_RE.test(handle) || !name || name.length > 254 || !rpId) return false;
+  try {
+    await a.signalCurrentUserDetails({ rpId, userId: handle, name, displayName: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** True when a failed passkey sign-in means "the server does not know this passkey" (the only case signal 3 is for). */
 export function isUnknownPasskeyError(e: unknown): boolean {
   const code = (e as { code?: string } | null)?.code;

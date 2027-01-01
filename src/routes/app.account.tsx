@@ -1,4 +1,5 @@
 import { BrandSpinner } from "@/components/state/BrandLoader";
+import { PASSWORD_RULE } from "@/lib/password-rule";
 import { changePassword as changePasswordDoor, recoveryState, saveRecoveryInbox, updateProfile } from "@/lib/account-doors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -294,7 +295,7 @@ function AccountPage() {
 
         <section className="rounded-xl border border-border bg-card p-ax-4">
           <h2 className="ax-label text-foreground">Change password</h2>
-          <p className="ax-caption mt-1">Use 6 to 15 characters. Other signed-in devices will be signed out.</p>
+          <p className="ax-caption mt-1">{PASSWORD_RULE} Other signed-in devices will be signed out.</p>
           <form className="mt-ax-3 space-y-ax-3" onSubmit={(event) => { event.preventDefault(); changePassword.mutate(); }}>
             <PasswordInput id="current-password" label="Current password" value={currentPassword} onChange={setCurrentPassword} visible={passwordVisible} />
             <PasswordInput id="new-password" label="New password" value={newPassword} onChange={setNewPassword} visible={passwordVisible} />

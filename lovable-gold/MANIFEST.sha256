@@ -513,7 +513,9 @@ b5df4f8cc27ad94ea848286214853d32dcc877d2fb2a75cc8e8c2f2815c3629a  awam/src/compo
 87e492939a6fd6c867eb1f59c4f78d600ccee04297d2cd5689c1eaaed1d66ebe  awam/src/components/auth/ContactFields.tsx
 577998dc48db56a810c54baabfdce6eeaf700d48071552d8b061624e08c925aa  awam/src/components/auth/CountryPicker.test.ts
 4181f4539fdd561e9a9f7896dcd97c47ca005f77037b8b95be151b26a169d899  awam/src/components/auth/CountryPicker.tsx
+0412c2fa4e15b81a84f0af51ff74229b7e88ccc4e3faea15ca93b4fe0a8fe7b6  awam/src/components/auth/FingerMark.tsx
 ffe6c0aa0754e30c59835a583b00b075820b0b24e3b39bed5124f88a903f021a  awam/src/components/auth/SignupReview.tsx
+5cb3431925c906cb2ba7dd1fabbc1fd4df988c97bd30bc755ab88740e7e66f39  awam/src/components/auth/StartPasskey.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/book/00-FOUNDER-TECH-RULE.md
 d2bba386822bef2d00c138619cf6b5ad63274bac405b931b875f9c7bf6038221  awam/src/components/book/SlotPicker.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/fx/00-FOUNDER-TECH-RULE.md
@@ -528,6 +530,7 @@ e51392ff7bc1bec56a2de3e1810d82cb404dcf291ae4bbbec514a77e195d9c19  awam/src/compo
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/i18n/00-FOUNDER-TECH-RULE.md
 463bb2462a1a299075db240f0bd104b1b695b1452757848ad69e4900de73906d  awam/src/components/i18n/T.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/site/00-FOUNDER-TECH-RULE.md
+a9495e1449c7ac8f56bed4e72d562fb66d4e3d3355c2c89924afcab9651f1bef  awam/src/components/site/Activated.tsx
 7a2368cb90491c2965771bb70908955668c17034f6b3c7452fc4b717b22be419  awam/src/components/site/AgreeBox.tsx
 25cf713000645a5ab2e5b01be4464f5e87d2b94046f4b4784480d54b25a29c1a  awam/src/components/site/AiCreditMeter.tsx
 3abc940fc2f96e59581994ae6729acde42cc0cfc42675b4dae81fb29696b47ae  awam/src/components/site/AiTopUpDialog.tsx
@@ -967,6 +970,7 @@ c83046011e88d6402e8a3eb95282aa78f3143eae34215ee3501a5109959d051b  awam/src/lib/p
 87d7072ae882ef092edc3a5753354c2468e84271518b876b4ae1b2fa95a21d20  awam/src/lib/passkey-signal.test.ts
 35e33eed4b47585c7459a7e42772f18c27136d25374290ab4cb560f4bb94aa31  awam/src/lib/passkey-signal.ts
 a2997b155e68b6d764ff33ac969254e040de961c1bc832e4080aa01ba1b181fd  awam/src/lib/passkey.ts
+2e2c3b7bdc1f063499a29a4cc8f5290e27497b5db6d125d854f86427341db641  awam/src/lib/password-rule.ts
 ea8d4920f66bface6a60f20a9c9464aadbed76e496a626bfdbeb0465a87856cd  awam/src/lib/payment-receipt.test.ts
 9f98f383f54d968a072149b3060abfa129a6c03f64d92945f3e9a6935927ec09  awam/src/lib/payment-receipt.ts
 67f9daf000423d8f8700cf527e6e3b039f0c73108addaa77dbb6bbe27926b6d1  awam/src/lib/perf.ts
@@ -1049,6 +1053,8 @@ e4790f01c5617024d1ec80a6872f9bb1e5d1ff0d865864e000f83a3d75cc8a2f  awam/src/lib/s
 0a897723733bdc90c1f5b06ae7cf515193bdc827bb67a9cc78e2bf4a0d6e1eb8  awam/src/lib/site-lock.ts
 acca0308ccf5bc5401b0e307d4ea4dede80d6435a22454ea56bd408afb2cc78d  awam/src/lib/site-nav-fit.test.ts
 1510d2f74c7086868baf9c238c8b7b68805336755c23e58f2793595d1421f1e6  awam/src/lib/slash-blocks.ts
+49459139802c30c094242519ee9091de5c51c5aa8f636df5775f0af6d89eeeac  awam/src/lib/start-passkey.test.ts
+d34da696a09935b896aabbfb304626945b93dbc0b2ffb293c5d16f40d5781567  awam/src/lib/start-passkey.ts
 c0f62c771d5645dfd767f91b3d78aa88637fc936450038f415b248a17eaf8b2f  awam/src/lib/storage-client.ts
 4c66b5268014cccef50cbb97501411149e5eb514439e323d4e2c20e341f73cd2  awam/src/lib/sun.test.ts
 e5d3015be50b99255c15c319f0ac0a56bdd2c9f767fa38ec3f2abb3e915505ae  awam/src/lib/sun.ts

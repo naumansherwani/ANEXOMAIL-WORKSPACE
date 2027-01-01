@@ -65,7 +65,7 @@ fn caller_ip(h: &HeaderMap) -> Option<String> {
 }
 
 /// A small in-memory brake per key (an address or an account). True = this call may run.
-fn allow(bucket: &str, key: &str, max: u32, window_secs: u64) -> bool {
+pub(crate) fn allow(bucket: &str, key: &str, max: u32, window_secs: u64) -> bool {
     static L: OnceLock<Mutex<HashMap<String, (Instant, u32)>>> = OnceLock::new();
     let m = L.get_or_init(|| Mutex::new(HashMap::new()));
     let mut g = m.lock().unwrap_or_else(|p| p.into_inner()); // a broken lock never opens the brake: the book is taken as it is (before, it let everyone through)
@@ -81,14 +81,14 @@ fn allow(bucket: &str, key: &str, max: u32, window_secs: u64) -> bool {
 }
 
 /// 32 bytes of the system random source, as 64 hex characters. (The old code built its reset token from Math.random.)
-fn random_hex32() -> Option<String> {
+pub(crate) fn random_hex32() -> Option<String> {
     use std::io::Read;
     let mut b = [0u8; 32];
     std::fs::File::open("/dev/urandom").ok()?.read_exact(&mut b).ok()?;
     Some(ac::hex(&b))
 }
 
-fn sha256_hex(text: &str) -> String {
+pub(crate) fn sha256_hex(text: &str) -> String {
     ac::hex(&Sha256::digest(text.as_bytes()))
 }
 
@@ -255,7 +255,7 @@ async fn smtp_send(from: &str, rcpt: &str, raw: &str) -> Result<String, String> 
 }
 
 /// Sends one system mail and records the outcome in the outbox log (the same record the old mail path writes). True when Postfix took it.
-async fn system_mail(to: &str, subject: &str, text: &str) -> bool {
+pub(crate) async fn system_mail(to: &str, subject: &str, text: &str) -> bool {
     if !ac::email_ok(to) {
         return false;
     }
@@ -550,6 +550,30 @@ async fn one_free(claim: &str) { let _ = crate::sb_rpc("one_free297", json!({ "p
 
 // ---- BEFORE sign-in -----------------------------------------------------------------------------------------------------------------------------------------
 
+/// His 1 Jan 2027 05:23 word: no account without a payment, not even a trial one. A paid visit or an invitation of a company opens this door (SQL E298);
+/// no answer of the database is no yes. A database without E298 knows no such rule.
+async fn plan_first(input: &Value, email: &str) -> Result<(), Resp> {
+    let key = s(input, "start_key");
+    let k = if crate::startx_core::key_ok(key) { sha256_hex(key) } else { String::new() };
+    let invite: String = s(input, "invite").chars().take(40).collect();
+    match crate::sb_rpc("first_may298", json!({ "k256": k, "p_mail": email, "p_invite": invite })).await {
+        Ok(v) if v["ok"] == true => Ok(()),
+        Ok(v) => Err(match s(&v, "error") {
+            "payment_being_checked" => fail(StatusCode::CONFLICT, "payment_being_checked", "Your payment is being checked. It is safe. Please try again in a minute."),
+            "plan_has_an_account" => fail(StatusCode::CONFLICT, "plan_has_an_account", "This plan already has its account. Please sign in with your passkey."),
+            _ => fail(StatusCode::CONFLICT, "plan_first", "Please choose your plan first. Your account is made after the payment."),
+        }),
+        Err(raw) if raw.contains("PGRST202") || raw.contains("42883") => Ok(()),
+        Err(raw) => { log_db("first_may298", &raw); Err(one_fail("")) }
+    }
+}
+/// Before he pays: does this device already carry an account? (SQL E298 first_known298 over the keyed device hash of the vault.) No answer = not known; the sign-up asks again.
+pub(crate) async fn device_has_account(proof: &Value, email: &str) -> bool {
+    let Some(d) = device_key_of(proof, email, now()) else { return false };
+    let sig = identity_signals("", "", Some(&d), None, None, &Value::Null, &vault_key());
+    matches!(crate::sb_rpc("first_known298", json!({ "p_signals": sig })).await, Ok(Value::Bool(true)))
+}
+
 async fn signup(input: &Value, h: &HeaderMap) -> Resp {
     let ip = caller_ip(h);
     if !allow("signup", ip.as_deref().unwrap_or("local"), 10, 600) {
@@ -633,6 +657,7 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
         }
         identity = Some(id);
     }
+    if let Err(no) = plan_first(input, &email).await { return no; }
     let net = crate::signx_core::net_key(ip.as_deref().unwrap_or("local"));
     let claim = match one_ask(input, &email, &recovery_email, identity.as_ref().map(|i| i.signals.as_slice()).unwrap_or(&[]), &net).await {
         Ok(c) => c,
@@ -836,7 +861,7 @@ async fn reset(input: &Value, h: &HeaderMap) -> Resp {
     }
     let password = s(input, "password");
     if !ac::new_password_ok(password) {
-        return fail(StatusCode::BAD_REQUEST, "bad_request", "New password must be 6 to 15 characters.");
+        return fail(StatusCode::BAD_REQUEST, "bad_request", ac::PASSWORD_RULE);
     }
     let recovery = {
         let r = s(input, "recovery");
@@ -896,10 +921,22 @@ async fn link_send(input: &Value, h: &HeaderMap) -> Resp {
         // the return address is always this site's own callback; whatever the request says about it is ignored
         let redirect = lg::enc(&format!("{}/auth/callback", app_url()));
         tokio::spawn(async move {
+            // his 1 Jan 2027 word: an account that lives with its passkey is recovered with the password AND the link together, so no link alone goes out for it
+            if let Ok(Value::String(u)) = crate::sb_rpc("auth_user_id_by_email", json!({ "_email": email })).await {
+                if sc::is_uuid(&u) && lc::passkey_only(lg::signin_mode(&u, &email).await.as_deref()) { return; }
+            }
             let _ = gotrue(reqwest::Method::POST, &format!("otp?redirect_to={redirect}"), None, false, Some(json!({ "email": email, "create_user": false }))).await;
         });
     }
     crate::ok(json!({ "ok": true })).into_response()
+}
+
+/// Neither a sign-in link nor a social sign-in opens an account that lives with its passkey: the session just made ends, and he is shown the one road.
+async fn no_link_alone(j: &Value, email: &str) -> Option<Resp> {
+    let uid = j.get("user").map(|u| s(u, "id")).unwrap_or("");
+    if !lc::passkey_only(lg::signin_mode(uid, email).await.as_deref()) { return None; }
+    lg::auth_logout(s(j, "access_token")).await;
+    Some(fail(StatusCode::FORBIDDEN, "passkey_only", lc::PASSKEY_ONLY_MESSAGE))
 }
 
 async fn link_verify(input: &Value, h: &HeaderMap) -> Resp {
@@ -920,6 +957,7 @@ async fn link_verify(input: &Value, h: &HeaderMap) -> Resp {
                     lg::auth_logout(s(&j, "access_token")).await;
                     return fail(StatusCode::FORBIDDEN, "founder_portal_only", lc::FOUNDER_MESSAGE);
                 }
+                if let Some(no) = no_link_alone(&j, &email).await { return no; } // a link of before this rule
                 return lg::finish(&j, &email, h).await;
             }
             Ok(other) => last = Some(other),
@@ -959,6 +997,7 @@ async fn oauth_callback(input: &Value, h: &HeaderMap) -> Resp {
                 lg::auth_logout(s(&j, "access_token")).await;
                 return fail(StatusCode::FORBIDDEN, "founder_portal_only", lc::FOUNDER_MESSAGE);
             }
+            if let Some(no) = no_link_alone(&j, &email).await { return no; }
             // E269 (L2): for a passkey account a social sign-in is a recovery road, never a quiet daily door
             lg::finish_road(&j, &email, h, lg::Road::Check("oauth")).await
         }
@@ -993,7 +1032,7 @@ async fn password_change(uid: &str, email: &str, sid: Option<&str>, input: &Valu
     let current = s(input, "current_password");
     let new = s(input, "new_password");
     if !ac::new_password_ok(new) {
-        return fail(StatusCode::BAD_REQUEST, "bad_request", "New password must be 6 to 15 characters.");
+        return fail(StatusCode::BAD_REQUEST, "bad_request", ac::PASSWORD_RULE);
     }
     let Some(sid) = sid else {
         return fail(StatusCode::CONFLICT, "sign_in_again", "Sign in again, then change your password.");

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Activated } from "@/components/site/Activated";
 
 import { carryLink, startKey, type StartState } from "@/lib/signup-flow";
 
@@ -9,12 +9,15 @@ export function PaidStartNote({ paid }: { paid: StartState }) {
   const here = paid.step === "paid";
   return (
     <div role="status" className="rounded-xl border border-border bg-muted/40 p-4 text-left">
-      <p className="flex items-start gap-2 text-sm font-semibold text-foreground">
-        <Check className="mt-0.5 size-4 shrink-0 text-cyan-accent" aria-hidden="true" />
-        {here ? `${paid.label ?? "Your plan"} is paid${paid.company ? ` for ${paid.company}` : ""}.` : "Your payment is being checked. It is safe."}
-      </p>
+      {here ? (
+        <Activated plan={paid.plan} name={paid.label ?? "Your plan"}>
+          {paid.passkey?.ready ? "Your passkey is ready." : null}
+        </Activated>
+      ) : (
+        <p className="text-sm font-semibold text-foreground">Your payment is being checked. It is safe.</p>
+      )}
       <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-        {here ? "Create your account and the plan opens with it." : "Create your account now. The plan opens by itself when the check is done."}{" "}
+        {here ? "Choose your address and your password for recovery. Then you sign in with your passkey." : "Create your account now. The plan opens by itself when the check is done."}{" "}
         <button
           type="button"
           className="mt-1 block min-h-8 text-left font-semibold text-cyan-accent underline-offset-2 hover:underline"

@@ -1,8 +1,8 @@
 {
  "law": "his 28 Dec 2026 12:11 word: the Lovable gold codes that reached the new system are marked converted, with their fixes",
  "count": {
-  "CONVERTED": 686,
-  "NOT A DOOR": 471,
+  "CONVERTED": 691,
+  "NOT A DOOR": 472,
   "OWN SIDE": 77,
   "PART": 5,
   "RETIRED": 4
@@ -2509,7 +2509,17 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/components/auth/FingerMark.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/components/auth/SignupReview.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/auth/StartPasskey.tsx",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
@@ -2587,6 +2597,11 @@
    "gold": "lovable-gold/awam/src/components/site/00-FOUNDER-TECH-RULE.md",
    "state": "NOT A DOOR",
    "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/components/site/Activated.tsx",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
    "gold": "lovable-gold/awam/src/components/site/AgreeBox.tsx",
@@ -4779,6 +4794,11 @@
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },
   {
+   "gold": "lovable-gold/awam/src/lib/password-rule.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
    "gold": "lovable-gold/awam/src/lib/payment-receipt.test.ts",
    "state": "NOT A DOOR",
    "why": "kept as the record"
@@ -5185,6 +5205,16 @@
   },
   {
    "gold": "lovable-gold/awam/src/lib/slash-blocks.ts",
+   "state": "CONVERTED",
+   "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/start-passkey.test.ts",
+   "state": "NOT A DOOR",
+   "why": "kept as the record"
+  },
+  {
+   "gold": "lovable-gold/awam/src/lib/start-passkey.ts",
    "state": "CONVERTED",
    "why": "the live file calls only the Rust engine (WebTransport primary, HTTP/3 fallback), answers checked by the kernel"
   },

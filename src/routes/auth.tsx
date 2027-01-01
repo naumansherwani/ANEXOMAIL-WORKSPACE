@@ -21,7 +21,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { rpc } from "@/lib/rpc";
 import { ApiError, sessionToken } from "@/lib/api";
-import { PASSKEY_ONLY_NOTE, RECOVERED_NOTE, recoverAccount, signIn } from "@/lib/signin";
+import { openRecoverLink, PASSKEY_ONLY_NOTE, RECOVERED_NOTE, recoverAccount, recoverToken, signIn, signOutServer, type LinkSent } from "@/lib/signin";
+import { FingerMark } from "@/components/auth/FingerMark";
+import { Activated } from "@/components/site/Activated";
+import { newPasswordOk, PASSWORD_PARTS, PASSWORD_RULE } from "@/lib/password-rule";
+import { nameStartPasskey } from "@/lib/start-passkey";
 import { useAuth, type Session } from "@/lib/auth";
 import { collectDeviceSignals } from "@/lib/chat-safety";
 import { deviceKeyProof } from "@/lib/device-key";
@@ -90,9 +94,9 @@ export const Route = createFileRoute("/auth")({
   beforeLoad: ({ search }) => {
     if (search.mode === "signup") throw redirect({ to: "/signup" });
   },
-  validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "reset" | "forgot"; recovery?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "reset" | "forgot" | "recover"; recovery?: string } => ({
     mode:
-      search.mode === "signup" || search.mode === "reset" || search.mode === "forgot"
+      search.mode === "signup" || search.mode === "reset" || search.mode === "forgot" || search.mode === "recover"
         ? search.mode
         : undefined,
     recovery: typeof search.recovery === "string" ? search.recovery : undefined,
@@ -118,7 +122,7 @@ export const Route = createFileRoute("/auth")({
   component: () => <AuthPage />,
 });
 
-type Mode = "login" | "signup" | "link" | "forgot" | "reset" | "recovery";
+type Mode = "login" | "signup" | "link" | "forgot" | "reset" | "recovery" | "recover";
 
 // LOCKED: social sign-in (Google / Apple / GitHub) ANEXOMAIL par nahi hai.
 // User khud account banata hai (email + password) → Supabase → dashboard.
@@ -134,7 +138,7 @@ type LoginResult =
 export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: boolean; startMode?: "signup" }) {
   const navigate = useNavigate();
   const { acceptSession, status: authStatus } = useAuth();
-  const search = useSearch({ strict: false }) as { mode?: "signup" | "reset" | "forgot"; recovery?: string };
+  const search = useSearch({ strict: false }) as { mode?: "signup" | "reset" | "forgot" | "recover"; recovery?: string };
   /** Login form se aaya = finish() ka apna redirect chalega; aur logged-in banda /auth khole to seedha /app. */
   const loginStarted = useRef(false);
 
@@ -148,7 +152,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
   }, [founderLogin]);
   const [mode, setMode] = useState<Mode>(() => {
     if (startMode === "signup" || search.mode === "signup") return "signup";
-    if (search.mode === "reset" || search.mode === "forgot") return search.mode;
+    if (search.mode === "reset" || search.mode === "forgot" || search.mode === "recover") return search.mode;
     return "login";
   });
   // Clean addresses (founder 2 Nov): creating an account lives at /signup, signing in at /auth. The address follows the mode, without a reload.
@@ -245,6 +249,11 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
       /* private window: bas retry-guard nahi */
     }
     sessionToken.set(token);
+    try {
+      window.sessionStorage.removeItem("anexo.activated"); // he is in
+    } catch {
+      /* nothing was kept */
+    }
     await flushContact(); // country + mobile typed at sign-up (no-op when nothing is waiting)
     const session = authenticated ?? (await rpc<Session>("auth.session", {})); // K11.3.C: the signed Rust session door, never the old road
     if (founderLogin && !session.user.is_founder) {
@@ -296,21 +305,47 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
   };
 
   // E269 (his 24 Dec 2026 Golden Rules): the password works on the normal form only until the first passkey; after that only through "Recover my account".
-  const [passkeyOnly, setPasskeyOnly] = useState(false);
-  const recover = async () => {
-    setError(null);
-    setBusy(true);
+  // His 1 Jan 2027 05:23 word: the password opens nothing alone. It is written under "Recover my account", a link goes to the recovery inbox, and the two together open it.
+  const [recoverSent, setRecoverSent] = useState<string | null>(null); // the hint of the inbox the link went to
+  const [linkToken, setLinkToken] = useState<string | null>(null); // he opened the link of the mail; nothing is used up before he presses
+  const [linkProof, setLinkProof] = useState(false); // another browser: the password once more
+  // kept for this tab: the way from /signup to /auth may draw the page anew
+  const [activated, setActivated] = useState<{ plan: string; name: string } | null>(() => {
     try {
-      const typed = companyNameAllowed ? signInName(email) : null;
-      const mailbox = typed?.kind === "company" ? typed.address : anexomailAddress(email);
-      const res = await recoverAccount<{ token: string } & Session>(mailbox, password);
-      setPasskeyOnly(false);
+      const a = JSON.parse(window.sessionStorage.getItem("anexo.activated") ?? "null") as { plan?: unknown; name?: unknown } | null;
+      return a && typeof a.plan === "string" && typeof a.name === "string" ? { plan: a.plan, name: a.name.slice(0, 40) } : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    const k = recoverToken(window.location.hash);
+    if (!k) return;
+    setLinkToken(k);
+    window.history.replaceState(window.history.state, "", "/auth?mode=recover"); // the secret does not stay in the address
+  }, []);
+  type Recovered = { token: string; recovery?: { pending?: boolean } } & Session;
+  const recovered = async (res: Recovered) => {
+    setPassword("");
+    setLinkToken(null);
+    if (res.recovery?.pending) {
       notify.done("Account recovered", RECOVERED_NOTE);
-      await finish(res.token, res);
+      sessionToken.set(res.token);
+      setEnrol(true); // his old passkeys are gone: he makes the new one at once
+      return;
+    }
+    await finish(res.token, res);
+  };
+  const openLink = async (mailbox: string) => {
+    try {
+      await recovered(await openRecoverLink<Recovered>(linkToken ?? "", linkProof ? { email: mailbox, password } : undefined));
     } catch (e) {
-      fail(e);
-    } finally {
-      setBusy(false);
+      if (e instanceof ApiError && e.code === "other_browser") setLinkProof(true);
+      if (e instanceof ApiError && e.code === "link_is_over") {
+        setLinkToken(null);
+        setLinkProof(false);
+      }
+      throw e;
     }
   };
 
@@ -340,17 +375,23 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
       setSigningIn(false);
       if (e.code === "code_needed") return setCodeNote(message);
     }
-    // E269: a passkey account does not open with the password on the normal form; the recovery button appears under the message
-    setPasskeyOnly(e instanceof ApiError && e.code === "passkey_only");
+    // an account without a passkey (a test account, or one from before the rule) writes its password under Recover my account
+    if (e instanceof ApiError && (e.code === "passkey_only" || (e.code === "no_passkey" && mode === "login" && !founderLogin))) setMode("recover");
+    if (e instanceof ApiError && e.code === "plan_first") setPlanFirst(true);
     setSigningIn(false);
     if (!redirectTo) setShowSplash(false);
     setError(message);
   };
 
-  const companyNameAllowed = (mode === "login" || mode === "link" || mode === "forgot") && !founderLogin && !founderHost;
+  const [planFirst, setPlanFirst] = useState(false);
+  const companyNameAllowed = (mode === "login" || mode === "recover" || mode === "link" || mode === "forgot") && !founderLogin && !founderHost;
+
+  /** The awam sign-in: the passkey stands where the password stood. The founder page keeps its own form. */
+  const keyForm = mode === "login" && !founderLogin && !founderHost;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (keyForm) return passkey(); // the A starts the passkey
     setError(null);
     setIdentityBlocked(false);
     // S5 TWO-ID: on sign-in, sign-in link and forgot password a whole company address may be typed instead of the printed @anexomail.com
@@ -364,9 +405,20 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     if (mode === "login" && !challengeId) setSigningIn(true);
     setBusy(true);
     try {
-      if (!mailbox && mode !== "reset") {
+      if (!mailbox && mode !== "reset" && !(mode === "recover" && linkToken && !linkProof)) {
         setError("Enter your name only — @anexomail.com is already set.");
         return;
+      }
+
+      if (mode === "recover") {
+        if (linkToken) return await openLink(mailbox);
+        const r = await recoverAccount<Recovered | LinkSent>(mailbox, password);
+        if ("link_sent" in r) {
+          setPassword("");
+          setRecoverSent(r.hint || "your recovery inbox");
+          return;
+        }
+        return await recovered(r);
       }
 
       if (mode === "recovery") {
@@ -400,11 +452,12 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
 
       if (mode === "reset") {
         if (password !== passwordConfirm) throw new Error("password_mismatch");
+        if (!newPasswordOk(password)) throw new Error(PASSWORD_RULE);
         const accessToken = new URLSearchParams(window.location.hash.replace(/^#/, "")).get(
           "access_token",
         );
         await resetPassword({ access_token: accessToken, recovery: search.recovery, password });
-        notify.done("Password updated", "You can now sign in with your new password.");
+        notify.done("Password updated", "Your new password is saved.");
         setPassword("");
         setPasswordConfirm("");
         setMode("login");
@@ -413,6 +466,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
 
       if (mode === "signup") {
         if (password !== passwordConfirm) throw new Error("password_mismatch");
+        if (!newPasswordOk(password)) throw new Error(PASSWORD_RULE);
         if (!contact.country_iso2) throw new Error("Choose your country.");
         if (!agreed) throw new Error(PLEASE_AGREE);
         const again = askNewCode.current || (codeAsked !== null && codeAsked !== recoveryEmail.trim().toLowerCase());
@@ -444,6 +498,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
             fingerprint: await collectFingerprint(),
             agree: await agreedNow(),
             invite: recalledInvite(),
+            start_key: startKey(),
             ...(codeAsked && !again ? { recovery_code: inboxCode.trim() } : { new_code: true }),
         });
         stashContact({ country_iso2: contact.country_iso2, e164: contactToE164(contact, navigator.language.slice(0, 2)) });
@@ -462,6 +517,21 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
         if (res.family || !res.needs_passkey) {
           await finish(res.token);
           return;
+        }
+        // the passkey he made before he paid becomes the key of this account; only when there is none he makes it now
+        const joined = await joinPaidStart();
+        if (joined.joined) fromSignup.current = false;
+        if (joined.joined && joined.passkey) {
+          const { codes } = await rpc<{ codes: string[] }>("auth.recovery.generate", {});
+          void nameStartPasskey(mailbox);
+          const on = { plan: joined.plan ?? "", name: paid?.label ?? "Your plan" };
+          setActivated(on);
+          try {
+            window.sessionStorage.setItem("anexo.activated", JSON.stringify(on));
+          } catch {
+            /* a private window: the sign-in page shows its usual words */
+          }
+          setEnrolCodes(codes);
         }
         setEnrol(true);
         return;
@@ -485,11 +555,13 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     }
   };
 
+  const waiting = useRef<AbortController | null>(null); // the quiet question under the email box; it ends before the button asks
   // Passkey autofill (conditional UI): on the sign-in form the browser lists the saved passkeys under the email box; choosing one signs in with no typing.
   useEffect(() => {
     if (mode !== "login" || founderLogin || founderHost || typeof window === "undefined") return;
     if (!window.PublicKeyCredential || typeof PublicKeyCredential.isConditionalMediationAvailable !== "function") return;
     const ctl = new AbortController();
+    waiting.current = ctl;
     let cancelled = false;
     (async () => {
       try {
@@ -521,6 +593,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
       setError("This device doesn't support passkeys.");
       return;
     }
+    waiting.current?.abort();
     setBusy(true);
     try {
       // No username typed = the browser offers the passkeys it holds for this site (the server finds the account from the passkey).
@@ -528,11 +601,11 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
       const credential = await navigator.credentials.get({
         publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options.publicKey),
       });
-      if (!credential) throw new Error("cancelled");
+      if (!credential) throw new Error("No passkey was used. Press Passkey once more.");
       const res = await passkeyLoginVerify((credential as PublicKeyCredential).toJSON());
       await finish(res.token);
     } catch (e) {
-      fail(e);
+      fail((e as { name?: string }).name === "NotAllowedError" ? new Error("No passkey was used. Press Passkey once more when you are ready.") : e);
     } finally {
       setBusy(false);
     }
@@ -577,6 +650,17 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
   const finishAfterCodes = async () => {
     setEnrolCodes(null);
     setEnrol(false);
+    if (activated) {
+      // his word: "BASIC IS ACTIVATED PLEASE SIGN IN WITH YOUR PASSKEY". The passkey is proven by the first sign-in, not by a promise.
+      await signOutServer((p) => rpc(p, {})).catch(() => undefined);
+      await flushContact().catch(() => undefined);
+      sessionToken.clear();
+      setPassword("");
+      setPasswordConfirm("");
+      setPaid(null);
+      setMode("login");
+      return;
+    }
     const token = sessionToken.get();
     if (!token) {
       setError("Your session expired. Sign in again.");
@@ -601,10 +685,10 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
           ) : (
             <>
               <ShieldCheck className="mx-auto mt-ax-4 size-6 text-cyan-accent" aria-hidden="true" />
-              <h1 className="ax-heading mt-ax-3 text-foreground">Add your passkey</h1>
+              <h1 className="ax-heading mt-ax-3 text-foreground">Make your passkey</h1>
               <p className="ax-caption mt-2">
-                A passkey is required, together with your password. Use Face ID, Touch ID, fingerprint or Windows Hello on
-                this device — or choose your phone and scan the QR code the browser shows.
+                You sign in with your finger, your face or the PIN of this device. You can also choose your phone and scan the
+                code the browser shows, or use a fingerprint key on a cable.
               </p>
               {enrolBlocked && (
                 <p role="alert" className="ax-caption mt-ax-3 text-destructive">
@@ -682,6 +766,17 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                       title="Create your account"
                       sub={paid ? "Your plan is waiting for you." : "Your workspace — then choose your plan."}
                     />
+                  ) : mode === "recover" ? (
+                    <Header
+                      title={linkToken ? "Open your account" : "Recover my account"}
+                      sub={
+                        linkToken
+                          ? linkProof
+                            ? "You opened the link in another browser. Write your address and your password once more."
+                            : "One press opens your account. Your old passkeys stop working and you make a new one."
+                          : "Write your password. We send a link to your recovery inbox; the two together open your account."
+                      }
+                    />
                   ) : mode === "recovery" ? (
                     <Header title="Use a recovery code" sub="Lost your phone and your passkeys? Enter one of the 10 codes you saved. Each works once." />
                   ) : mode === "link" ? (
@@ -692,7 +787,11 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                       sub="If you saved a recovery inbox, the link goes there — Gmail, iCloud or whatever you chose."
                     />
                   ) : mode === "reset" ? (
-                    <Header title="Choose a new password" sub="Use 6 to 15 characters." />
+                    <Header title="Choose a new password" sub={PASSWORD_RULE} />
+                  ) : activated && keyForm ? (
+                    <Activated plan={activated.plan} name={activated.name}>
+                      Please sign in with your passkey.
+                    </Activated>
                   ) : (
                     <Header title="Enter The Global Grid" sub="Your enterprise. Your network. Access Your Global Workspace." />
                   )}
@@ -711,6 +810,22 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                     className="mt-ax-3"
                     onClick={() => {
                       setPendingReview(false);
+                      setMode("login");
+                    }}
+                  >
+                    Back to sign in
+                  </Button>
+                </div>
+              ) : recoverSent ? (
+                <div className="mt-ax-4 rounded-xl border border-border bg-secondary/50 p-ax-4 text-center" role="status" data-testid="recover-sent">
+                  <Mail className="mx-auto size-5 text-cyan-accent" />
+                  <p className="ax-label mt-ax-2 text-foreground">A link is on its way to {recoverSent}</p>
+                  <p className="ax-caption mt-1">Open it within 15 minutes in this browser. Look in the spam folder too.</p>
+                  <Button
+                    variant="ghost"
+                    className="mt-ax-3"
+                    onClick={() => {
+                      setRecoverSent(null);
                       setMode("login");
                     }}
                   >
@@ -764,6 +879,15 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                         {mode === "signup" && (
                           <>
                             {paid && <PaidStartNote paid={paid} />}
+                            {planFirst && (
+                              <div role="status" className="rounded-xl border border-border p-4 text-left" data-testid="plan-first">
+                                <p className="text-sm font-semibold text-foreground">Choose your plan first</p>
+                                <p className="mt-1 text-[13px] text-muted-foreground">Your account is made after the payment.</p>
+                                <Link to="/plans" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-cyan-accent underline-offset-4 hover:underline">
+                                  See the plans
+                                </Link>
+                              </div>
+                            )}
                             <Field
                               id="signup-legal-name"
                               label="Full legal name"
@@ -815,7 +939,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                             ) : null}
                           </>
                         )}
-                        {mode !== "reset" && (
+                        {mode !== "reset" && !(mode === "recover" && linkToken && !linkProof) && (
                           <AnexoMailField
                             id="email"
                             label="Email"
@@ -841,22 +965,49 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                             placeholder="XXXX-XXXX-XXXX"
                           />
                         )}
-                        {mode !== "link" && mode !== "forgot" && mode !== "recovery" && (
+                        {keyForm && (
+                          <div className="space-y-1.5">
+                            <span id="passkey-label" className="text-[13px] font-semibold text-foreground">
+                              ANEXOMAIL Authentication
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void passkey()}
+                              disabled={busy}
+                              aria-describedby="passkey-only-note"
+                              data-testid="passkey-box"
+                              aria-labelledby="passkey-label passkey-word"
+                              className="ax-a-hover group flex min-h-14 w-full items-center gap-3 rounded-md border border-border bg-[#F9FAFB] px-3 text-left text-[15px] font-semibold text-[#0B1220] transition-colors hover:border-[#4A76C4] hover:bg-[#1B2F66] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
+                            >
+                              <FingerMark className="size-7 shrink-0 text-[#1F5FD0] group-hover:text-white" />
+                              <span className="min-w-0 leading-tight">
+                                <span id="passkey-word" className="block">Passkey</span>
+                                <span className="block text-[12px] font-normal text-[#4B5563] group-hover:text-[#D5DEF0]">Finger, face or PIN</span>
+                              </span>
+                              <span className="ml-auto flex shrink-0 items-center">
+                                <HoverA busy={busy} />
+                              </span>
+                            </button>
+                          </div>
+                        )}
+                        {!keyForm && mode !== "link" && mode !== "forgot" && mode !== "recovery" && !(mode === "recover" && linkToken && !linkProof) && (
                           <>
                             <PasswordField
                               id="password"
                               name="password"
-                              label="Password"
+                              label={mode === "signup" ? "Password for recovery" : "Password"}
                               value={password}
                               onChange={setPassword}
                               autoComplete={
-                                mode === "login"
+                                mode === "recover"
+                                  ? "current-password"
+                                  : mode === "login"
                                   ? savePassword
                                     ? "current-password"
                                     : "off"
                                   : "new-password"
                               }
-                              placeholder={mode === "signup" || mode === "reset" ? "6–15 characters" : undefined}
+                              placeholder={mode === "signup" || mode === "reset" ? "Letters, numbers and ! or $" : undefined}
                               enforceLength={mode === "signup" || mode === "reset"}
                             />
                             {mode === "login" && !founderHost && (
@@ -878,8 +1029,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                                 </span>
                               </label>
                             )}
-                            {/* Password strength bar — signup only */}
-                            {mode === "signup" && <PasswordStrength password={password} />}
+                            {(mode === "signup" || mode === "reset") && <PasswordParts password={password} />}
                           </>
                         )}
                         {(mode === "signup" || mode === "reset") && (
@@ -984,37 +1134,47 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                                 ? "Send me the link"
                                 : mode === "recovery"
                                   ? "Sign in with code"
-                                  : "Sign in"}
+                                  : mode === "recover"
+                                    ? linkToken
+                                      ? "Open my account"
+                                      : "Send the link"
+                                    : "Sign in"}
                     </Button>
-                    {mode === "login" && !founderHost && !founderLogin && passkeyOnly && (
-                      <Button type="button" variant="outline" className="ax-press w-full" onClick={recover} disabled={busy} data-testid="recover-account">
-                        <ShieldCheck className="size-4" />
-                        Recover my account with my password
-                      </Button>
-                    )}
-                    {mode === "login" && !founderHost && !founderLogin && (
-                      <p className="ax-caption text-center text-muted-foreground" data-testid="passkey-only-note">{PASSKEY_ONLY_NOTE}</p>
+                    {keyForm && (
+                      <p id="passkey-only-note" className="ax-caption text-center text-muted-foreground" data-testid="passkey-only-note">{PASSKEY_ONLY_NOTE}</p>
                     )}
                   </motion.form>
                 </AnimatePresence>
               )}
 
-              {!challengeId && !linkSent && !pendingReview && (
+              {!challengeId && !linkSent && !pendingReview && !recoverSent && (
                 <>
-                  {mode === "login" && !founderHost && (
+                  {keyForm && (
                     <Button
                       type="button"
                       variant="ghost"
-                      className="mt-ax-2 w-full"
+                      className="mt-ax-2 min-h-11 w-full"
+                      data-testid="recover-account"
                       onClick={() => {
                         setError(null);
-                        setMode("forgot");
+                        setMode("recover");
                       }}
                     >
-                      Forgot your password?
+                      <ShieldCheck className="size-4" />
+                      Recover my account
                     </Button>
                   )}
-                  {mode === "login" ? (
+                  {mode === "recover" && !linkToken && (
+                    <div className="mt-ax-2 flex flex-wrap justify-center gap-x-5">
+                      <button type="button" className="min-h-11 text-[13px] font-semibold text-foreground underline-offset-4 hover:underline" onClick={() => { setError(null); setMode("recovery"); }}>
+                        I have a recovery code
+                      </button>
+                      <button type="button" className="min-h-11 text-[13px] font-semibold text-foreground underline-offset-4 hover:underline" onClick={() => { setError(null); setMode("forgot"); }}>
+                        I forgot my password
+                      </button>
+                    </div>
+                  )}
+                  {mode === "login" && !keyForm ? (
                     <>
                   <div className="my-ax-4 flex items-center gap-3">
                     <div aria-hidden className="ax-hairline h-px flex-1" />
@@ -1063,8 +1223,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
 
                   {mode === "signup" && !paid ? (
                     <p className="ax-caption mt-ax-3 text-center">
-                      Next you choose a plan on{" "}
-                      <span className="font-semibold text-foreground">anexomail.com/plans</span>.
+                      Your account comes after the payment. Choose your plan on{" "}
+                      <Link to="/plans" className="font-semibold text-foreground underline underline-offset-4">anexomail.com/plans</Link>.
                     </p>
                   ) : null}
 
@@ -1072,20 +1232,13 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                   <p className="ax-caption mt-ax-4 text-center">
                     {mode === "signup"
                       ? "Already have a workspace?"
-                      : mode === "forgot" || mode === "reset" || mode === "recovery"
-                        ? "Remembered it?"
+                      : mode === "forgot" || mode === "reset" || mode === "recovery" || mode === "recover"
+                        ? "Have your passkey?"
                         : "New here?"}{" "}
                     {mode === "login" ? (
-                      <button
-                        type="button"
-                        className="ax-focus rounded font-semibold text-cyan-accent"
-                        onClick={() => {
-                          setError(null);
-                          setMode("signup");
-                        }}
-                      >
-                        Create your account for workspace
-                      </button>
+                      <Link to="/plans" className="ax-focus rounded font-semibold text-cyan-accent">
+                        Create your workspace
+                      </Link>
                     ) : mode === "signup" ? (
                       <>
                         <button
@@ -1293,45 +1446,19 @@ function PasswordField({
   );
 }
 
-/** Password strength bar — signup mode only. 4-bar visual indicator. */
-function PasswordStrength({ password }: { password: string }) {
-  if (!password) return null;
-  const score = getPasswordScore(password);
-  const labels = ["", "Weak", "Fair", "Good", "Strong"];
-  const colours = [
-    "",
-    "bg-destructive",
-    "bg-orange-400",
-    "bg-yellow-400",
-    "bg-green-500",
-  ];
+/** What a new password still needs, said in words (the engine holds the same rule). */
+function PasswordParts({ password }: { password: string }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -4 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-1.5"
-    >
-      <div className="flex gap-1" aria-hidden>
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className={`h-1 flex-1 rounded-full transition-all duration-300 ${i <= score ? colours[score] : "bg-border"}`}
-          />
-        ))}
-      </div>
-      <p className="ax-caption text-right">
-        {labels[score]}{" "}
-        {score < 3 && <span className="text-muted-foreground">— add numbers or symbols</span>}
-      </p>
-    </motion.div>
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]" aria-label="What the password needs">
+      {PASSWORD_PARTS.map((p) => {
+        const ok = p.ok(password);
+        return (
+          <li key={p.name} className={ok ? "font-semibold text-foreground" : "text-muted-foreground"}>
+            {ok ? "✓ " : ""}
+            {p.name}
+          </li>
+        );
+      })}
+    </ul>
   );
-}
-
-function getPasswordScore(pw: string): 1 | 2 | 3 | 4 {
-  let s = 0;
-  if (pw.length >= 8) s++;
-  if (/[A-Z]/.test(pw)) s++;
-  if (/[0-9]/.test(pw)) s++;
-  if (/[^A-Za-z0-9]/.test(pw)) s++;
-  return (Math.max(1, s) as 1 | 2 | 3 | 4);
 }

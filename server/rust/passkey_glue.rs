@@ -153,6 +153,12 @@ async fn gotrue_post(path: &str, body: Value) -> Result<(StatusCode, Value), Str
     Ok((status, payload))
 }
 
+/// The same session in the form the auth service gives it, for the common end of every sign-in (loginx_glue::finish_road).
+pub(crate) async fn minted(email: &str) -> Option<Value> {
+    let m = mint_session(email).await.ok()?;
+    Some(json!({ "access_token": m.access, "refresh_token": m.refresh, "expires_at": m.expires_at, "user": { "id": m.user_id, "email": email } }))
+}
+
 async fn mint_session(email: &str) -> Result<Minted, String> {
     let (s, link) = gotrue_post("admin/generate_link", json!({ "type": "magiclink", "email": email })).await?;
     if !s.is_success() {
@@ -383,7 +389,7 @@ async fn login_options(input: &Value, headers: &HeaderMap) -> Resp {
         return usernameless_options(&rp).await;
     }
     // Same answer whether the account exists or not (no user enumeration).
-    let no_passkey = || crate::err(StatusCode::BAD_REQUEST, "no_passkey", "No passkey on this account. Use your password.").into_response();
+    let no_passkey = || crate::err(StatusCode::BAD_REQUEST, "no_passkey", "We found no passkey for this name. Check the name, or use Recover my account.").into_response();
     let uid = match crate::sb_rpc("auth_user_id_by_email", json!({ "_email": email })).await {
         Ok(v) => v.as_str().unwrap_or("").to_string(),
         Err(_) => return fail(StatusCode::BAD_GATEWAY, "passkey_options_failed"),
@@ -690,6 +696,39 @@ async fn register_options(uid: &str, email: &str, headers: &HeaderMap) -> Resp {
         "attestation": "none"
     }}))
     .into_response()
+}
+
+// ── A KEY BEFORE THE ACCOUNT (his 1 Jan 2027 05:23 word; SQL E298): the visitor of Create your workspace makes his passkey before he pays ──
+pub(crate) struct NewKey { pub id: String, pub key: Value, pub count: u32, pub synced: bool }
+/// The question for his device: made by the engine, only its hash goes to the database. `handle` is the number of his visit, not a name.
+pub(crate) fn visitor_question(h: &HeaderMap, handle: &str, name: &str, shown: &str) -> Result<(Value, String), &'static str> { question_for(&rp_of(h)?, handle, name, shown) }
+fn question_for(rp: &pc::Rp, handle: &str, name: &str, shown: &str) -> Result<(Value, String), &'static str> {
+    let challenge = random_challenge().map_err(|_| "rng_failed")?;
+    let q = json!({ "publicKey": {
+        "challenge": challenge, "rp": { "name": "ANEXOMAIL", "id": rp.rp_id },
+        "user": { "id": pc::b64url_encode(handle.as_bytes()), "name": name, "displayName": shown },
+        "pubKeyCredParams": [ { "type": "public-key", "alg": -49 }, { "type": "public-key", "alg": -7 }, { "type": "public-key", "alg": -257 } ],
+        "excludeCredentials": [],
+        "authenticatorSelection": { "residentKey": "required", "requireResidentKey": true, "userVerification": "required" },
+        "timeout": 120000, "attestation": "none"
+    }});
+    Ok((q, challenge))
+}
+pub(crate) fn visitor_site(h: &HeaderMap) -> Result<(String, String), &'static str> { let r = rp_of(h)?; Ok((r.rp_id, r.origin)) }
+/// The challenge his device answered; what it says is believed only after the database has used the question up.
+pub(crate) fn answered_challenge(input: &Value) -> Result<String, &'static str> {
+    let (_, cd) = parse_client_data(&cred_of(input).client_data)?;
+    if pc::is_b64url_token(&cd.challenge, 128) { Ok(cd.challenge) } else { Err("passkey_challenge_expired") }
+}
+/// Everything of a fresh key is checked: kind, challenge, page, site, a finger or a face really checked (UV), the key itself.
+pub(crate) fn visitor_key(input: &Value, rp_id: &str, origin: &str, challenge: &str) -> Result<NewKey, &'static str> {
+    let cred = cred_of(input);
+    let (_, cd) = parse_client_data(&cred.client_data)?;
+    pc::check_client_data(&cd.typ, &cd.challenge, &cd.origin, "webauthn.create", challenge, origin)?;
+    let auth = pc::auth_data_from_attestation(&pc::b64url_decode(&cred.attestation).map_err(|_| "authData_missing")?)?;
+    let ad = pc::parse_auth_data(&auth, &sha256(rp_id.as_bytes()), true)?;
+    let (Some(cid), Some(cose)) = (ad.credential_id.as_ref(), ad.cose.as_ref()) else { return Err("attested_credential_missing") };
+    Ok(NewKey { id: pc::b64url_encode(cid), key: pubkey_json(&pc::cose_to_pubkey(cose)?), count: ad.sign_count, synced: ad.flags & 0x10 != 0 })
 }
 
 async fn register_verify(uid: &str, token: &str, input: &Value, headers: &HeaderMap) -> Resp {

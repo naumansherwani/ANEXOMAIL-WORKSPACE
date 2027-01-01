@@ -1205,9 +1205,9 @@ do $a$ begin
     'nothing is open at the end');
 end $a$;
 -- THE PRIVACY PAGE SAYS THE SAME IN ITS SENTENCE AND IN ITS TABLE (his 1 Jan 2027 06:20 word): the files of an appeal are deleted 90 days after the decision, E72 keeps
--- that day. A new text is a new version; the older one stays on record (E297). The WEB line that brings the page goes right after this file.
-select public.agree_publish297('privacy', '2027-01-01.1', $privacy$# Privacy & account integrity
-version 2027-01-01.1
+-- that day. 06:34: what belongs to the passkey is said as well (PF-27). A new text is a new version; the older one stays on record (E297). The WEB line that brings the page goes right after this file.
+select public.agree_publish297('privacy', '2027-01-01.2', $privacy$# Privacy & account integrity
+version 2027-01-01.2
 
 One person, one account. ANEXOMAIL is a business mail and calendar service, and it only works if a person who has been removed for abuse cannot simply return under a new name.
 
@@ -1215,6 +1215,7 @@ One person, one account. ANEXOMAIL is a business mail and calendar service, and 
 We compare each new sign-up with the accounts that already exist and with the records of people who have been blocked.
 - Account details: your sign-in address, your recovery address and, if you subscribe, your payment method reference.
 - Your recovery address is really yours: we send it a code, and the account opens only with that code.
+- Your passkey: you can make it before you pay. Your fingerprint, your face and your PIN stay on your device and never reach us. We keep the public half of the key, which can only check a sign-in and can open nothing.
 - A device key: a cryptographic key your browser creates for itself. Its private half never leaves your browser.
 - Technical characteristics of your browser and computer: for example platform, screen size, the capability limits of the graphics hardware, which system fonts are installed, how the browser renders text and audio, time zone and language. These are technical settings, not biometric data, and nothing is read from your body, camera, microphone or contacts.
 - Your country: the country you choose, the clock of your device and the ending of your address, because ANEXOMAIL is not offered in every country.
@@ -1226,6 +1227,7 @@ We compare each new sign-up with the accounts that already exist and with the re
 - Locked on our servers: every value is then protected with a secret key that exists only on our servers, so what we store cannot be turned back into the original information and cannot be matched by anyone without that key.
 - One purpose only: to stop abuse, spam and fraud at sign-up. It is not used for advertising, profiling or tracking you across other sites.
 - In your hands: you can see and revoke your own devices at any time, and revoking one ends its live sessions immediately.
+- Recovery needs two things: your password and a link that we send to your recovery address. The password alone opens nothing once you have a passkey, and we write to you after every recovery.
 
 ## How long we keep it
 | What | How long |
@@ -1233,6 +1235,8 @@ We compare each new sign-up with the accounts that already exist and with the re
 | Network records | 30 days |
 | Records tied to an address, recovery address or payment method | As long as the account. Deleted with it. |
 | The code sent to your recovery address | It works for 15 minutes and is erased within two days |
+| A passkey made before a payment that never came | Removed when you ask, or by itself within three days. Only a one-way mark of it stays, so that the same key is not used twice. |
+| The link of an account recovery | It works once, for 15 minutes, and is erased within three days |
 | Records of a blocked person | 2 years by default. Permanently only for severe abuse. |
 | Files you send with an appeal | 90 days after the decision |
 | Export of a blocked account | 72 hours. After that the data is permanently deleted. |

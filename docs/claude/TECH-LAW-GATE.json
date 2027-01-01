@@ -8318,7 +8318,7 @@
    "id": "BL-29CC1-D5C-72",
    "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-17 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
    "file": "founder-web/src/desk/desk_case_detail_pure.ts",
-   "must": "checked · mark ${c.proofDigest}",
+   "must": "checked \u00b7 mark ${c.proofDigest}",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -13996,16 +13996,16 @@
   {
    "id": "BL-AWAM-AUTH-21",
    "file": "server/rust/ansign_core.rs",
-   "must": "pub const SIGNED_EXACT: &[&str] = &[\"/rpc/auth.login\", \"/rpc/auth.refresh\", \"/rpc/auth.recovery.password\"];",
+   "must": "pub const SIGNED_EXACT: &[&str] = &[\"/rpc/auth.login\", \"/rpc/auth.refresh\", \"/rpc/auth.recovery.password\", \"/rpc/auth.recovery.link\"];",
    "status": "ok",
-   "why": "S1b: the sign-in doors are signed, exact paths (E269 24 Dec 2026: the recovery door joined the same exact list, his word)"
+   "why": "S1b: the sign-in doors are signed, exact paths (E269 24 Dec 2026: the recovery door joined the same exact list, his word); 1 Jan 2027: the door of the recovery link joined the same exact list, his 07:50 word \"JOD DO\""
   },
   {
    "id": "BL-AWAM-AUTH-22",
    "file": "src/lib/answer-verify.ts",
-   "must": "export const PUBLIC_VERIFIED: readonly string[] = [\"auth.login\", \"auth.refresh\", \"auth.recovery.password\"];",
+   "must": "export const PUBLIC_VERIFIED: readonly string[] = [\"auth.login\", \"auth.refresh\", \"auth.recovery.password\", \"auth.recovery.link\"];",
    "status": "ok",
-   "why": "S1b: browser list of signed sign-in doors (E269 24 Dec 2026: the recovery door joined the same exact list, his word)"
+   "why": "S1b: browser list of signed sign-in doors (E269 24 Dec 2026: the recovery door joined the same exact list, his word); 1 Jan 2027: the door of the recovery link joined the same exact list, his 07:50 word \"JOD DO\""
   },
   {
    "id": "BL-AWAM-AUTH-23",
@@ -15165,7 +15165,7 @@
   {
    "id": "BL-AWAM-AUTH-114",
    "file": "src/routes/app.domains.tsx",
-   "must": "{t(\"Back — fix the domain\")}",
+   "must": "{t(\"Back \u2014 fix the domain\")}",
    "status": "ok",
    "why": "Back button on step 2 keeps the typed domain"
   },
@@ -15333,7 +15333,7 @@
   {
    "id": "BL-AWAM-BPS-13",
    "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-APPROVED-PRESERVE-16DEC.html",
-   "must": "{k:\"C\",n:\"C · Graphite and indigo\"",
+   "must": "{k:\"C\",n:\"C \u00b7 Graphite and indigo\"",
    "status": "ok",
    "why": "His 16 Dec 2026 04:16 PKT word: from the colour demo Pro = option B (Hub navy, clean blue line) LOCKED, Basic = option C (graphite and indigo) LOCKED; write the demo codes real for those packages; preserve the demo."
   },
@@ -18357,14 +18357,14 @@
   {
    "id": "BL-AWAMMOVEIN-M3-39",
    "file": "src/components/app/movein/MoveInM3Panel.tsx",
-   "must": "{save.isPending ? \"Saving…\" : \"Save my details\"}",
+   "must": "{save.isPending ? \"Saving\u2026\" : \"Save my details\"}",
    "status": "ok",
    "why": "M3: The page: Your details form with labels on every field and a 44 px Save button."
   },
   {
    "id": "BL-AWAMMOVEIN-M3-40",
    "file": "src/components/app/movein/MoveInM3Panel.tsx",
-   "must": "{reply.isPending ? \"Saving…\" : \"Accept the plan\"}",
+   "must": "{reply.isPending ? \"Saving\u2026\" : \"Accept the plan\"}",
    "status": "ok",
    "why": "M3: The page: Accept the plan."
   },
@@ -20716,14 +20716,14 @@
   {
    "id": "BL-AWAM-AUTH-168",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)\" },",
+   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) \u00b7 Merkle logs (RFC 9162)\" },",
    "status": "ok",
    "why": "his order 22 Dec 08:14: the footer says RFC 9162, as the code does (since his 25 Dec 2026 07:37 word it stands in the Cryptographic proofs line)"
   },
   {
    "id": "BL-AWAM-AUTH-169",
    "file": "src/components/site/AuthCinema.tsx",
-   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) · Merkle logs (RFC 9162)\",",
+   "must": "Dual-signed responses (Ed25519 + ML-DSA-65) \u00b7 Merkle logs (RFC 9162)\",",
    "status": "ok",
    "why": "his order 22 Dec 08:14: the sign-in panel says RFC 9162 (since his 25 Dec 2026 07:37 word inside the Cryptographic proofs words)"
   },
@@ -21171,7 +21171,7 @@
   {
    "id": "BL-AWAM-AUTH-233",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "Managed Migration to Anexomail · Coming soon",
+   "must": "Managed Migration to Anexomail \u00b7 Coming soon",
    "status": "ok",
    "why": "His 22 Dec 20:49 word: the product is shown as Managed Migration to Anexomail (footer)"
   },
@@ -22116,7 +22116,7 @@
   {
    "id": "BL-AWAM-AUTH-368",
    "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-COLOURS-DEMO-23DEC.html",
-   "must": "C · Proposal: original colours, cinematic",
+   "must": "C \u00b7 Proposal: original colours, cinematic",
    "status": "ok",
    "why": "Max cinematic demo with original colours"
   },
@@ -23859,7 +23859,7 @@
   {
    "id": "BL-AWAMTR-P6-16",
    "file": "src/components/site/SiteFooter.tsx",
-   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine · WebTransport primary, HTTP/3 fallback\" },",
+   "must": "  { where: \"Backend Engine\", what: \"Rust + Tokio + Axum engine \u00b7 WebTransport primary, HTTP/3 fallback\" },",
    "status": "ok",
    "why": "P6-16 footer Backend Engine line (his 20:47 word)"
   },
@@ -28768,65 +28768,121 @@
   {
    "id": "BL-AWAM-PF-19",
    "file": "src/routes/auth.tsx",
-   "must": "PLANNED-PF-19",
-   "status": "planned",
-   "why": "The sign-in page: Passkey with the fingerprint sign in the place of the password; the A logo that moves under the cursor stays (his 1 Jan 2027 05:23 words)"
+   "must": "if (keyForm) return passkey();",
+   "status": "ok",
+   "why": "The sign-in page: Passkey with the fingerprint sign in the place of the password; the A logo that moves under the cursor stays (his 1 Jan 2027 05:23 and 06:34 words)"
   },
   {
    "id": "BL-AWAM-PF-20",
    "file": "src/routes/auth.tsx",
-   "must": "PLANNED-PF-20",
-   "status": "planned",
-   "why": "Recover my account: password, then the link, then his account and a new passkey (his 1 Jan 2027 05:23 words)"
+   "must": "await openRecoverLink<Recovered>(",
+   "status": "ok",
+   "why": "Recover my account: password, then the link, then his account and a new passkey (his 1 Jan 2027 05:23 and 06:34 words)"
   },
   {
    "id": "BL-AWAM-PF-21",
    "file": "src/routes/create-workspace.tsx",
-   "must": "PLANNED-PF-21",
-   "status": "planned",
-   "why": "Create your workspace asks for the passkey before the payment (his 1 Jan 2027 05:23 words)"
+   "must": "<StartPasskey ",
+   "status": "ok",
+   "why": "Create your workspace asks for the passkey before the payment (his 1 Jan 2027 05:23 and 06:34 words)"
   },
   {
    "id": "BL-AWAM-PF-22",
    "file": "server/rust/acctx_core.rs",
-   "must": "PLANNED-PF-22",
-   "status": "planned",
-   "why": "A new password needs letters, numbers and a special character (his 1 Jan 2027 05:23 words)"
+   "must": "pub const PASSWORD_RULE",
+   "status": "ok",
+   "why": "A new password needs letters, numbers and a special character (his 1 Jan 2027 05:23 and 06:34 words)"
   },
   {
    "id": "BL-AWAM-PF-23",
    "file": "src/routes/checkout.done.tsx",
-   "must": "PLANNED-PF-23",
-   "status": "planned",
-   "why": "Basic is activated. Please sign in with your passkey: the page after the payment with the logo of his package (his 1 Jan 2027 05:23 words)"
+   "must": "<Activated plan=",
+   "status": "ok",
+   "why": "Basic is activated. Please sign in with your passkey: the page after the payment with the logo of his package (his 1 Jan 2027 05:23 and 06:34 words)"
   },
   {
    "id": "BL-AWAM-PF-24",
    "file": "server/rust/startx_glue.rs",
-   "must": "PLANNED-PF-24",
-   "status": "planned",
-   "why": "The engine sends the mail of billing@ about a second after the payment (his 1 Jan 2027 05:23 words)"
+   "must": "static WAKE: tokio::sync::Notify",
+   "status": "ok",
+   "why": "The engine sends the mail of billing@ about a second after the payment (his 1 Jan 2027 05:23 and 06:34 words)"
   },
   {
    "id": "BL-AWAM-PF-25",
-   "file": "src/components/app/PasskeyGate.tsx",
-   "must": "PLANNED-PF-25",
-   "status": "planned",
-   "why": "No window stands over his work asking for a passkey he already made (his 1 Jan 2027 05:23 words)"
+   "file": "src/components/app/security/PasskeyGate.tsx",
+   "must": "nothing at all (his 1 Jan 2027 05:23 word",
+   "status": "ok",
+   "why": "No window stands over his work asking for a passkey he already made (his 1 Jan 2027 05:23 and 06:34 words)"
   },
   {
    "id": "BL-AWAM-PF-26",
    "file": "docs/cursor-work/server/passkey-attack/run.sh",
-   "must": "PLANNED-PF-26",
-   "status": "planned",
-   "why": "Attacks on the real engine with a sealed receipt (his 1 Jan 2027 05:23 words)"
+   "must": "PASSKEY-ATTACK-RECEIPT.txt",
+   "status": "ok",
+   "why": "Attacks on the real engine with a sealed receipt (his 1 Jan 2027 05:23 and 06:34 words)"
   },
   {
    "id": "BL-AWAM-PF-27",
    "file": "src/lib/policies/policy-text.json",
-   "must": "PLANNED-PF-27",
-   "status": "planned",
-   "why": "The privacy page says it: the public half of the key, the 48 hours, the dummy, the recovery link; a new version, recorded in the database with the same install (his 1 Jan 2027 05:52 words)"
+   "must": "\"lead\": \"Recovery needs two things:\"",
+   "status": "ok",
+   "why": "The privacy page says it: the public half of the key, the 48 hours, the dummy, the recovery link; a new version, recorded in the database with the same install (his 05:52 word: \"TUNE POLICY UPDATE NAHI KIYA HAI\") (his 1 Jan 2027 05:23 and 06:34 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-28",
+   "file": "src/components/auth/StartPasskey.tsx",
+   "must": "I will make it after the payment",
+   "status": "ok",
+   "why": "He may go on without a passkey and make it after the payment; the payment is never shut by it (his 1 Jan 2027 06:34 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-29",
+   "file": "src/routes/auth.tsx",
+   "must": "the secret does not stay in the address",
+   "status": "ok",
+   "why": "The link opens nothing by itself: a mail scanner that opens it uses nothing up, only his press does; the secret stands behind # and reaches no log (his 1 Jan 2027 06:34 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-30",
+   "file": "server/rust/loginx_glue.rs",
+   "must": "APP_URL",
+   "status": "ok",
+   "why": "The address in the mail comes from our own setting, never from the head of a request (his 1 Jan 2027 06:34 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-31",
+   "file": "server/rust/acctx_glue.rs",
+   "must": "fn no_link_alone",
+   "status": "ok",
+   "why": "The sign-in page offers no weaker way beside the passkey: no link alone, no social sign-in alone for a passkey account (his 1 Jan 2027 06:34 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-32",
+   "file": "server/rust/startx_glue.rs",
+   "must": "visitor_question(h, st(&f, \"flow\")",
+   "status": "ok",
+   "why": "The key carries the number of his visit, not his name or address (his 1 Jan 2027 06:34 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-33",
+   "file": "src/components/auth/StartPasskey.tsx",
+   "must": "Your fingerprint stays on your device. We never see it.",
+   "status": "ok",
+   "why": "Plain words beside the button: what a passkey is and where it is kept (his 1 Jan 2027 06:34 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-34",
+   "file": "src/lib/start-passkey.ts",
+   "must": "export async function nameStartPasskey",
+   "status": "ok",
+   "why": "A key that became a dummy leaves his device too, and the key of the account gets his new address as its name (Signal API) (his 1 Jan 2027 06:34 words)"
+  },
+  {
+   "id": "BL-AWAM-PF-35",
+   "file": "src/routes/auth.tsx",
+   "must": "ANEXOMAIL Authentication",
+   "status": "ok",
+   "why": "the name of the sign-in system and the A that moves beside it (his 1 Jan 2027 07:06 word)"
   }
  ]
 }

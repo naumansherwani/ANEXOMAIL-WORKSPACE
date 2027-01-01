@@ -2117,6 +2117,33 @@ if "overflow: hidden auto" not in open("src/components/site/sky/sky-clock.css", 
     fail("LANDING CLOCK AND TRAIN", "LC-31: the settings of the clock can be cut at the side again")
 if "yearOnEarth" not in open("src/components/site/world/AlpineWorld.tsx", encoding="utf-8").read():
     fail("LANDING CLOCK AND TRAIN", "LC-29: the new year no longer walks round the earth")
+# PASSKEY FIRST (his 1 Jan 2027 05:23 and 06:34 words: "EK EK WORD DO GATES KO NO FRAUD WITH GATES"): every line PF-1 to PF-35 stays in the list and in the code, the awam
+# sign-in shows no password box, and the attack receipt belongs to the code as it is now. docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md
+try:
+    _pl = open("docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md", encoding="utf-8").read(); _pg = {c.get("id"): c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    for _pi in range(1, 36):
+        _pc = _pg.get(f"BL-AWAM-PF-{_pi}") or {}
+        if f"| PF-{_pi} |" not in _pl or _pc.get("status") != "ok" or not os.path.exists(_pc.get("file", "")) or _pc["must"] not in open(_pc["file"], encoding="utf-8").read():
+            fail("PASSKEY FIRST", f"BL-AWAM-PF-{_pi} is gone from the list or from the code")
+    for _pw in ("WEB SEARCH KERO 20 WEBSITES", "PASSWORD KI JAGA PE LIKHO PASSKEY", "## The plan of the engine and the screens"):
+        if _pw not in _pl: fail("PASSKEY FIRST", f"his words or the plan left the list: {_pw}")
+    _pr = open("docs/claude/state/PASSKEY-ATTACK-RECEIPT.txt", encoding="utf-8").read(); _pn = re.search(r"ATTACKS (\d+) run, (\d+) fail", _pr)
+    if not _pn or int(_pn.group(1)) < 104 or _pn.group(2) != "0":
+        fail("PASSKEY FIRST", "an attack passed, or fewer than 104 were run")
+    for _px in _pr.splitlines():
+        if "  " in _px and hashlib.sha256(open(_px.split("  ", 1)[1], "rb").read()).hexdigest() != _px.split("  ", 1)[0]:
+            fail("PASSKEY FIRST", f"{_px.split('  ', 1)[1]} changed after its attack: run docs/cursor-work/server/passkey-attack again")
+    # his 1 Jan 2027 07:50 word: this line stands word for word, and the two are called cured only when SQL E299 is in the repo
+    _fb = open("docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md", encoding="utf-8").read()
+    if "BLOCK WALE DO LOOPHOLE IS COMMIT MEIN THEEK NAHI HUE, WOH SQL E299 MEIN HONGE" not in _fb or any(f"| FB-{_i} |" not in _fb for _i in range(1, 15)):
+        fail("PASSKEY FIRST", "the line on the two faults of the older block rules, or a line FB-1 to FB-14, left docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md")
+    if re.search(r"AW-FAIR-BLOCKS[^|\n]*= GREEN", open("CLAUDE.md", encoding="utf-8").read()) and not _glob.glob("docs/cursor-work/sql/E299_*.sql"):
+        fail("PASSKEY FIRST", "AW-FAIR-BLOCKS is called GREEN without SQL E299")
+    _pa = open("src/routes/auth.tsx", encoding="utf-8").read()
+    if '{!keyForm && mode !== "link"' not in _pa or "<HoverA" not in _pa:
+        fail("PASSKEY FIRST", "the password box is back beside the passkey, or the A that moves under the cursor left the sign-in button")
+except Exception as _e:
+    fail("PASSKEY FIRST", f"the check could not run: {_e}")
 # NO DISGUISE (his 1 Jan 2027 06:14 word: "GATES KE SAATH DHOKHA NAHI KERO IS KA HARDEST HAAL NIKALO AUR WOH KERO"): on 1 Jan 05:57 a refused line was written in two glued
 # pieces so that this gate did not see it. Every staged code file is now read with its pieces put together as well. docs/claude/NO-DISGUISE-LAW-01JAN.md
 try:
@@ -2143,7 +2170,7 @@ try:
             if _a >= 0 and _b < _a: fail("NO DISGUISE", f"{_f}: read with its pieces together, a public function is made after the last 'revoke all on function'")
 except Exception as _x:
     fail("NO DISGUISE", f"the check could not run: {_x}")
-_forever = ["NO DISGUISE", "TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["PASSKEY FIRST", "NO DISGUISE", "TOP SECURITY", "ONE ACCOUNT", "ENGINE TRY", "CLOSED COUNTRIES", "GATE LOCK", "PRICE REVIEW", "PRICE SIXTY WORDS", "DATABASE EDITOR SAFE", "CRM SCREEN 31DEC", "RULE BOOK", "CARD TOP FEATURES", "LANDING CLOCK AND TRAIN", "LANDING LIVE", "SHAPE OF THE A", "WORK RECEIPT", "TECH REMINDER", "CARD LIVE LAW", "CORE RULES", "LAST CODE POINT", "CARD CHANGES 30DEC", "HIS ANSWERS 30DEC", "BACKEND FIRST LAW", "PLAIN SQL LAW", "FULL SITE BUILD", "AWAM REMAINING 29DEC", "PACKAGE TRUTH", "PACKAGE DEMO DECISIONS", "BUSINESS DEMO MATCH", "MAX DEMO V4 AND CRM LIST", "CHAIRMAN DECISIONS", "K11.3.E COMPLETE", "MAX DEMO V3 APPROVED", "SQL SANDBOX TWICE", "LOVABLE GOLD CONVERTED", "REPO SERVER MATCH LINE", "SITE IMPORTS RESOLVE", "K11.3 OLD ROAD CENSUS", "K11.3.C COMPLETE", "WIMSE MESH LAW", "SERVER REPO MATCH", "HUB MAILBOX DEMO V5 APPROVED", "HUB MAILBOX DEMO V4", "HUB MAILBOX DEMO V3", "HUB MAILBOX DEMO V2", "HUB MAILBOX DEMO V1", "FOUNDER MAILBOX V7 APPROVED", "HUB MAILBOX GLASS", "ANEXOCHAT SKY CLOCK", "FOUNDER CLEAN MAILBOX", "ONE TECHNOLOGY THREE SIDES", "CADDY REAL VALIDATE", "HUB DASHBOARD NO NEW CARD", "LV13 DEMO V2 MATCH", "LV13 BITCOIN BENCHMARK", "MANAGED DATABASE SAFE", "ATTACHMENT ROAD", "SIGNED DOORS K11.2", "MTC WATCH", "FOOTER TRUTH", "PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "SEND AT ONCE", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

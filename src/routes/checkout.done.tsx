@@ -9,8 +9,9 @@ import { rpc } from "@/lib/rpc";
 import { isLate, LATE_MINUTES, LATE_BODY, LATE_HEADING, LATE_MAILTO, SUPPORT_ADDRESS, POLL_MS, pollStep, type SettleAnswer } from "@/lib/checkout-late"; // G11
 import { useAuth } from "@/lib/auth";
 import { sessionToken } from "@/lib/api";
-import { startKey, startState } from "@/lib/signup-flow";
+import { startKey, startState, type StartState } from "@/lib/signup-flow";
 import { useLocale } from "@/lib/i18n";
+import { Activated } from "@/components/site/Activated";
 import { PlanSetup } from "@/components/app/PlanSetup"; // G4
 import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
 import { LOADER_MS, OPENING_MS, polarPaid, setupSteps, setupView } from "@/lib/plan-setup";
@@ -34,11 +35,12 @@ export const Route = createFileRoute("/checkout/done")({
  * Is the plan on? An account asks its own payment (billing.settle). A visitor of Create your workspace has no account yet: for him the payment has to
  * have arrived and wait for his sign-up (before 1 Jan 2027 this page asked for an account he did not have, so it stood still after he had paid).
  */
-async function askSettled(checkoutId: string): Promise<SettleAnswer & { settled: boolean; visitor?: boolean }> {
+async function askSettled(checkoutId: string): Promise<SettleAnswer & { settled: boolean; visitor?: StartState }> {
   const visitor = sessionToken.get() ? null : startKey();
   if (!visitor) return rpc<SettleAnswer & { settled: boolean }>("billing.settle", { checkout_id: checkoutId });
-  const { step } = await startState(visitor);
-  return { settled: step === "paid" || step === "joined", visitor: true, ...(step === "payment_being_checked" ? { late: true, waiting_minutes: LATE_MINUTES } : {}) };
+  const mine = await startState(visitor);
+  const { step } = mine;
+  return { settled: step === "paid" || step === "joined", visitor: mine, ...(step === "payment_being_checked" ? { late: true, waiting_minutes: LATE_MINUTES } : {}) };
 }
 
 function CheckoutDonePage() {
@@ -77,6 +79,7 @@ function CheckoutDonePage() {
   const [settled, setSettled] = useState(true);
   // G11 (21 Dec 2026): the engine says the payment has waited 15 minutes or more for its switch-on -> show the contact line.
   const [late, setLate] = useState(false);
+  const [mine, setMine] = useState<StartState | null>(null); // a visitor: his package and his passkey
   // G4 (21 Dec 2026, his word OPTION C): Polar has taken the money -> "Setting up your plan" at once, for every package;
   // after the switch-on the third step shows, then the ORIGINAL ANEXOMAIL loader, then the workspace (the setup that exists today).
   const [paid, setPaid] = useState(false);
@@ -107,6 +110,7 @@ function CheckoutDonePage() {
               // when Rust is down or the checkout is still "open" (Polar pull is Bun).
               const r = await askSettled(checkoutId);
               ok = r.settled;
+              if (!cancelled && r.visitor) setMine(r.visitor);
               if (!cancelled) setLate(isLate(r));
             } catch (e: unknown) {
               // 404 = no intent for this checkout (older path) — nothing to settle.
@@ -146,7 +150,7 @@ function CheckoutDonePage() {
   }, [checkoutId]);
 
   useEffect(() => {
-    if (status !== "success" || !returnTo || !settled) return;
+    if (status !== "success" || !returnTo || !settled || visitor) return; // a visitor reads his page and goes on with a press
     try {
       window.sessionStorage.removeItem("anexo.pending.return_to");
     } catch {
@@ -159,10 +163,10 @@ function CheckoutDonePage() {
       clearTimeout(toLoader);
       clearTimeout(timer);
     };
-  }, [status, returnTo, settled]);
+  }, [status, returnTo, settled, visitor]);
   // the plan is on but the place to go is not known yet (sign-in still loading): the third step, then the loader, waits for it
   useEffect(() => {
-    if (status !== "success" || !settled || returnTo) return;
+    if (status !== "success" || !settled || returnTo || visitor) return;
     const toLoader = setTimeout(() => setHandoff(true), OPENING_MS);
     return () => clearTimeout(toLoader);
   }, [status, settled, returnTo]);
@@ -187,6 +191,7 @@ function CheckoutDonePage() {
       try {
         const r = await askSettled(checkoutId);
         if (stop) return;
+        if (r.visitor) setMine(r.visitor);
         if (r.settled) setSettled(true);
         setLate(isLate(r));
       } catch (e: unknown) {
@@ -200,6 +205,20 @@ function CheckoutDonePage() {
     };
   }, [status, settled, checkoutId]);
 
+  if (visitor && status === "success" && settled) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center px-6">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
+          <Activated plan={mine?.plan ?? ""} name={mine?.label ?? "Your plan"}>
+            {mine?.passkey?.ready ? "Your passkey is ready. Choose your ANEXOMAIL address, then sign in with your passkey." : "Choose your ANEXOMAIL address and make your passkey."}
+          </Activated>
+          <Button asChild className="mt-6 min-h-12 w-full">
+            <a href="/signup">Choose my address</a>
+          </Button>
+        </div>
+      </main>
+    );
+  }
   if (view === "loader") return <WorkspaceLoader />;
   if (view === "activating" || view === "opening") {
     return (

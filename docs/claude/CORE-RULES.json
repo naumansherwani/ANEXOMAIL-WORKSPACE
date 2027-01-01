@@ -242,6 +242,13 @@
    "gates": [
     "NO DISGUISE"
    ]
+  },
+  {
+   "id": "C32",
+   "rule": "The passkey stands first; the password alone opens nothing; no account without a paid plan or an invitation",
+   "gates": [
+    "PASSKEY FIRST"
+   ]
   }
  ],
  "his_words_31dec_0657": "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD KERO GATES KO HARD KERO"

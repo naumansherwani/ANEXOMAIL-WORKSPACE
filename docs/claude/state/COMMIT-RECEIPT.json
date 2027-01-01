@@ -1,32 +1,50 @@
 {
- "plan": "Take the deception out: the honest E298, a gate that reads glued pieces together, a sandbox that asks the database, a read-only match line for him, and the one sentence of the privacy page.",
+ "plan": "Passkey first, engine and screens in one go: password rule, recovery link, passkey before the payment, the mails of billing@, the sign-in page, the page after the payment, the privacy text, then attacks on the real engine and a walk through the pages.",
  "checklist": [
-  "docs/claude/NO-DISGUISE-LAW-01JAN.md",
-  "docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md"
+  "docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md",
+  "docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md"
  ],
  "web_search": {
   "pages": [
-   "https://developer.chrome.com/docs/identity/webauthn-signal-api",
-   "https://pages.nist.gov/800-63-4-Implementation-Resources/account-recovery/index.html",
-   "https://mojoauth.com/blog/passkey-recovery-methods-compared"
+   "https://developers.google.com/identity/passkeys/ux/user-journeys",
+   "https://www.passkeycentral.org/design-user-journeys/optional-patterns/new-account-creation-with-a-passkey",
+   "https://www.passkeycentral.org/design-user-journeys",
+   "https://mojoauth.com/blog/passkey-prompt-at-checkout-peak-season.md",
+   "https://securityboulevard.com/2026/12/passkey-only-apps-account-recovery-is-the-new-attack-surface/",
+   "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63Bsup1.pdf",
+   "https://yubico.com/blog/new-nist-guidance-on-passkeys-key-takeaways-for-enterprises",
+   "https://fidoalliance.org/wp-content/uploads/2026/10/Passkey-Index-October-2026.pdf",
+   "https://fidoalliance.org/fido-alliance-launches-passkey-index-revealing-significant-passkey-uptake-and-business-benefits/",
+   "https://securityboulevard.com/2026/07/passwordless-passkeys-in-2026-what-the-adoption-data-shows/",
+   "https://www.descope.com/blog/post/2026-fido-report",
+   "https://www.dashlane.com/blog/passkey-report-2025",
+   "https://fidoalliance.org/https-fidoalliance-org-amazon-shares-data-on-their-customer-passkey-adoption/",
+   "https://developer.chrome.com/docs/modern-web-guidance/guides/security/passkey-authentication",
+   "https://www.w3.org/TR/2026/WD-webauthn-4-20260915/",
+   "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+   "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+   "https://www.idmanagement.gov/playbooks/altauthn/",
+   "https://pentesterlab.com/blog/password-reset-code-review-pentest-checklist",
+   "https://securityboulevard.com/2026/08/webauthn-level-3-whats-new-in-the-passkey-standard/",
+   "https://cisa.gov/news-events/news/phishing-resistant-mfa-key-peace-mind"
   ],
-  "applied": "no new reading in this step; the three pages of E298 stand for the same file"
+  "applied": "each page with its use stands in the checklist; PF-28 to PF-34 came from this reading"
  },
  "technology": [
   {
-   "name": "Reader of glued pieces",
-   "file": "docs/cursor-work/server/no_disguise.py",
-   "code": "def joined"
+   "name": "WebAuthn passkey before an account exists",
+   "file": "server/rust/startx_glue.rs",
+   "code": "async fn key_question"
   },
   {
-   "name": "Database asked for open doors",
-   "file": "docs/cursor-work/server/sql-sandbox-twice.sh",
-   "code": "a browser may use what this file made"
+   "name": "WebAuthn Signal API",
+   "file": "src/lib/passkey-signal.ts",
+   "code": "signalPasskeyNamed"
   },
   {
-   "name": "SHA-256 match of every function",
-   "file": "docs/cursor-work/server/sql-match-look.sh",
-   "code": "sha256(convert_to"
+   "name": "Tokio Notify for the mail of a second",
+   "file": "server/rust/startx_glue.rs",
+   "code": "WAKE.notify_one()"
   }
  ],
  "demo": {
@@ -34,26 +52,57 @@
  },
  "attacks": [
   {
-   "tried": "the very file of 05:57 with the word in two pieces given to the new check",
-   "result": "named and refused"
+   "tried": "a thief with the recovery link alone, and the link of one account with the password of another",
+   "result": "refused, no session came back"
   },
   {
-   "tried": "a function without its rights line added to E298 and run in the sandbox",
-   "result": "the sandbox named it and wrote no receipt"
+   "tried": "a payment that arrives while the mail loop sleeps",
+   "result": "found late, cured; the mail is there after 1.1 seconds"
   },
   {
-   "tried": "one function changed in an installed copy, then the match line",
-   "result": "the match line named exactly that function"
+   "tried": "keys without a finger, from another website, with a question we never asked",
+   "result": "all refused, the vault stayed as it was"
+  },
+  {
+   "tried": "eight presses of one recovery link in the same moment",
+   "result": "the account came up exactly once"
   }
  ],
  "files": {
-  "docs/cursor-work/server/no_disguise.py": "0cff8b11cb60544a3bdec301ea701fcf53ee05e54ddc403a76e94836c84a9d17",
-  "docs/cursor-work/server/one-attack/run.sh": "a37aa990cde320909344a2649745245c0c7341f10a7e55c2ff16eb9785ef028f",
-  "docs/cursor-work/server/rules-gate.py": "fa2771435159437b864e32bf663d231cd5585a70ddceec4cee32111a7b3a6d6c",
-  "docs/cursor-work/server/sql-match-look.sh": "6bccf4e29037ef38e4eec30f3d93ef9f7839537fd90358a59f30da85dd83f511",
-  "docs/cursor-work/server/sql-sandbox-twice.sh": "440928691dcd11211ad8ba2f5525a3757e50ee3d5ab779405d85ca5c35389028",
-  "docs/cursor-work/sql/CHECK_E298.sql": "3655422d3d61743d3b5d5f62366c4620137c2a3bc7f7635f1ee1f27317bd7d32",
-  "docs/cursor-work/sql/E298_passkey_first.sql": "923a60e7f1c9563afc9df2ad47271e5dc92ad992b4b51ca0d89d66d71bfd73ef",
-  "src/lib/policy-text.test.ts": "120bfc32086a3bccbe14fe32bc4d9e8da69f25672bf01c64eddca7c917cd3414"
+  "docs/cursor-work/server/one-attack/run.sh": "807fcaad797610049171ac33ae6f81cfb84ef84a3933cc0425a8812543a6fb88",
+  "docs/cursor-work/server/passkey-attack/front.py": "708025b9d805887b88512fa8288fffcc2fed4b68dba49ea632d7753088f26d11",
+  "docs/cursor-work/server/passkey-attack/hack.py": "d922f3d0207fcca4762bb11a09d3d2c1affd2391eb6be0d428a4c294ffee146c",
+  "docs/cursor-work/server/passkey-attack/run.sh": "acac7bfa541a3a0f7c748c4ad84ff5aa278675bd2c5641ce7f45aa465bff6be1",
+  "docs/cursor-work/server/rules-gate.py": "898c9899c1958ac206a5b60df2465ebfc25edd10eade4558ff1b50fd5ad4071c",
+  "docs/cursor-work/server/rust-engine-install.sh": "6693de87ef2b17eebc84bb23fecd871aaff4b90d40c968934f38e67c52716e81",
+  "docs/cursor-work/sql/CHECK_E298.sql": "2fe29e305814660031ada3378e5830c4f80ac6301522490b773340b8e118765f",
+  "docs/cursor-work/sql/E298_passkey_first.sql": "40bd2a3d62c4c37fb4f085b449cd34c0c2375b888901fb320376d25b684e5e2b",
+  "server/rust/acctx_core.rs": "353d340791c1c6a2ff6a397c90f8f735423254b5d28a900be0bad7f8e8c4a3eb",
+  "server/rust/acctx_glue.rs": "cb69e59d9f5d194ef587ab4f052c53bb394f09495e3226b27394723de0572202",
+  "server/rust/ansign_core.rs": "9b7dd1363a278a9d3c6dc53e440ac94bcd8f18240f15d4a00bfe23e376130623",
+  "server/rust/loginx_core.rs": "8087fdd255901f42d48294b75aa79134d19ebdcf12c7d060404fd6c2cd988330",
+  "server/rust/loginx_glue.rs": "e340eea2483475eebe962fa4e9647c4e2d89445ad86456120f5d6a645f7ca194",
+  "server/rust/passkey_glue.rs": "ebacfa67f15d2261a2f684027bac90b36b1c891b8c7807c8a58d6d37f2f7e1cd",
+  "server/rust/startx_core.rs": "8158ac1fc514ca28efdd2c1f936bfcc84ca0310a70fc739822639c1b99eabc1e",
+  "server/rust/startx_glue.rs": "6f8bc6b3194c323454701d4ad8f5309354dc19b757a370ff958c18de8ff12981",
+  "src/components/app/security/PasskeyGate.tsx": "0caf430682ede06edc79cac401d5469ce96d01b09e566a0e19bb772f913cbff9",
+  "src/components/auth/FingerMark.tsx": "0412c2fa4e15b81a84f0af51ff74229b7e88ccc4e3faea15ca93b4fe0a8fe7b6",
+  "src/components/auth/StartPasskey.tsx": "5cb3431925c906cb2ba7dd1fabbc1fd4df988c97bd30bc755ab88740e7e66f39",
+  "src/components/site/Activated.tsx": "a9495e1449c7ac8f56bed4e72d562fb66d4e3d3355c2c89924afcab9651f1bef",
+  "src/components/site/PaidStartNote.tsx": "a9087063ad7d0582418a6c83bfde3ea0a82e493d85a725c5a11bffea8241f423",
+  "src/lib/answer-verify.ts": "8c2bae9887920f8183b532228a7816315d4f4f360cd4ad3aa64763e3fa719c9d",
+  "src/lib/k3-verified.test.ts": "366c6fbee366a5af989297e68887b38e4c3987aa1105ee4d2e36d0576d7ea901",
+  "src/lib/passkey-only-e269.test.ts": "1c748c06a2d4b32341e9557fe5d3284026f043713ce60ead2344bd42a0ca2dfa",
+  "src/lib/passkey-signal.ts": "e6c9dae4367d2e773e4d2ecf08170b10640b153f3a2db39f0b674969b2e4ed56",
+  "src/lib/password-rule.ts": "2e2c3b7bdc1f063499a29a4cc8f5290e27497b5db6d125d854f86427341db641",
+  "src/lib/policy-text.test.ts": "7e7aea00b6eb8bc3431135a34c5e3dead0d3a6c9811e318e9a5a1beef4b2e3d3",
+  "src/lib/signin.ts": "5651d815bbb704b5d9af898bea6bbc9c5b9755fedbd56fc9a0beae6f11a58b07",
+  "src/lib/signup-flow.ts": "86c67607c56cc7aa4e3c45afb6c23304cb934ca9cca7418386a312b568d7a464",
+  "src/lib/start-passkey.test.ts": "49459139802c30c094242519ee9091de5c51c5aa8f636df5775f0af6d89eeeac",
+  "src/lib/start-passkey.ts": "d34da696a09935b896aabbfb304626945b93dbc0b2ffb293c5d16f40d5781567",
+  "src/routes/app.account.tsx": "e3d363c1f11c54c85af232b53279ed060d5e8f826f21b753921e5ba67eed38e3",
+  "src/routes/auth.tsx": "65caaff8d88870b7577f8b92a45276b11e29273bca4131a28ce6c10d1129a3d5",
+  "src/routes/checkout.done.tsx": "eb0481531c45ad0871615e0c4b8f74d7c92c9d1319c40da8d0140e3e2813fe50",
+  "src/routes/create-workspace.tsx": "69f276bf1b66c73616839495f1ffd6974602299eade804e8ae0565abd4e3eddf"
  }
 }

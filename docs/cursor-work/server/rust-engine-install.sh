@@ -520,7 +520,7 @@ CFG={
  # dbsc.start and dbsc.refresh. OFF by default: without AWAM_DBSC=observe both answer unknown_proc and no sign-in answer carries the header.
  "dbscx": {"public": True, "label": "dbscx", "procs": ['"dbsc.start"','"dbsc.refresh"'],
            "public_call": "public(&proc, &input, &headers)"},
- "loginx": {"public": True, "label": "loginx", "procs": ['"auth.login"','"auth.refresh"','"auth.recovery.password"'],
+ "loginx": {"public": True, "label": "loginx", "procs": ['"auth.login"','"auth.refresh"','"auth.recovery.password"','"auth.recovery.link"'],
             "public_call": "public(&proc, &input, &headers)"},
  # acctx (P7-AUTH AW-SIGNIN S2 + S3, 13 Dec 2026, SQL E233): the account doors. Before sign-in: sign-up, review request, forgot and reset password, sign-in link
  # (signed with Ed25519 AND ML-DSA-65, exact paths in ansign_core.rs). After sign-in: me.* (password change, profile, onboarding, recovery inbox, address claim; four proofs).

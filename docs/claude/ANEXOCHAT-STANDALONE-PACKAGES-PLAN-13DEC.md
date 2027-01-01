@@ -75,3 +75,64 @@ Phase P11. No price card and no price table row names ANEXOChat until it is read
 | 14 | not in this package | Email and chat in one thread | Email and chat in one thread | Email and chat in one thread |
 
 Price table rows taken off the same day: "ANEXOChat files up to" (500MB, 1.5GB, 4GB, 10GB), "ANEXOChat video calls" (8, 40, 40, 40 people), "ANEXOChat company chat".
+
+## ANEXOMAIL CRM AND ANEXOCHAT CRM (his 1 Jan 2027 07:50 word: "YEH EK EK LINE ANEXOCHAT KE BLUEPRINT MAIN ADD KERO"; phase P11, nothing built)
+
+His text, line by line:
+
+ANEXOMAIL CRM vs ANEXOCHAT CRM
+
+**ANEXOMAIL CRM: Sales & Business Management**
+
+- Sales pipeline and deals
+- Lead qualification
+- Revenue forecasting
+- Customer records
+- Audit trails and business reporting
+
+**ANEXOCHAT CRM: Conversation & Relationship Management**
+
+- Customer conversations
+- Shared team inbox
+- Live client activity
+- Conversation-linked tasks
+- Meeting follow-ups
+- Customer response tracking
+
+**ANEXOCHAT CRM ka ek interesting concept.** Customer ANEXOCHAT par message karta hai.
+
+1. CRM automatically customer record identify kare.
+2. Assigned employee ko conversation mil jaye.
+3. Team members internal notes add kar sakein.
+4. Conversation se task aur meeting create ho.
+5. Sales team deal status update kar sake.
+6. Customer ki complete interaction timeline available ho.
+
+Yaani conversation se business workflow tak sab kuch ek jagah.
+
+**Lekin ek important architecture decision.** Meri recommendation: One CRM data foundation, two product experiences.
+
+- ANEXOMAIL CRM: sales-first interface.
+- ANEXOCHAT CRM: conversation-first interface.
+- Shared customer identity, permissions aur records: customer ki subscription aur authorization ke mutabiq.
+
+ANEXOMAIL = Run your business.
+ANEXOCHAT = Connect your business.
+
+**ANEXOMAIL CRM.** Separate CRM category. Apna dedicated interface, apne workflows aur apni business identity.
+
+Optional integration · Same ANEXO identity
+
+**ANEXOCHAT CRM.** Independent CRM category. Apna dedicated page, apne customer workflows aur apni product identity.
+
+### What it means for the code (Claude, for P11; not his words)
+
+| Line | Stands on today | P11 adds |
+|---|---|---|
+| One data foundation | the customers, deals and timeline of SQL E291 and E294 | no second customer table: ANEXOChat asks the same doors |
+| Two experiences | the CRM pages of ANEXOMAIL | its own page, conversation first |
+| Subscription and permission | the package table of SQL E290 | ANEXOChat as its own right in that table; without it a door gives nothing |
+| Customer recognised by himself | one address, one customer, in E291 | only an address or number the customer has proved is joined; a likeness is offered to a person, never joined by itself |
+| ANEXOChat alone, without ANEXOMAIL | not there | a small customer record on the same foundation, so a later ANEXOMAIL plan finds the same customers |
+
+The rule stands: ANEXOChat is on no price card until P11 is live.

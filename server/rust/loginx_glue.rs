@@ -212,7 +212,82 @@ async fn recover(input: &Value, h: &HeaderMap) -> Resp {
             };
         }
     };
-    finish_road(&j, &email, h, Road::Check("password")).await
+    // E298: an account that lives with its passkey needs the link of its recovery inbox as well. The session of this password check ends at once.
+    let uid = j.get("user").and_then(|u| u.get("id")).and_then(|x| x.as_str()).filter(|u| sc::is_uuid(u)).unwrap_or("").to_string();
+    match crate::sb_rpc("first_way298", json!({ "p_user": uid })).await {
+        Ok(v) if v.get("way").and_then(|x| x.as_str()) == Some("direct") => finish_road(&j, &email, h, Road::Check("password")).await,
+        Ok(v) if v.get("way").and_then(|x| x.as_str()) == Some("link") => {
+            if let Some((token, _, _)) = token_fields(&j) { auth_logout(&token).await; }
+            send_link(&uid, &email, &v, input).await
+        }
+        Err(why) if why.contains("PGRST202") || why.contains("42883") => finish_road(&j, &email, h, Road::Check("password")).await,
+        other => {
+            if let Some((token, _, _)) = token_fields(&j) { auth_logout(&token).await; }
+            eprintln!("loginx: first_way298 failed: {}", if other.is_err() { "no answer" } else { "no way" });
+            busy()
+        }
+    }
+}
+fn busy() -> Resp { fail(StatusCode::SERVICE_UNAVAILABLE, "auth_temporarily_unavailable", "Sign-in is busy. Try again in a moment.") }
+
+/// The link of a recovery: only hashes of the link and of the asking browser's secret reach the database; the link itself stands only in the mail.
+async fn send_link(uid: &str, email: &str, way: &Value, input: &Value) -> Resp {
+    let inbox = way.get("inbox").and_then(|x| x.as_str()).unwrap_or("");
+    let (Some(token), Some(nobody)) = (crate::acctx_glue::random_hex32(), crate::acctx_glue::random_hex32()) else { return busy() };
+    let asker = input.get("asker").and_then(|x| x.as_str()).filter(|a| lc::hex64(a)).map(str::to_string).unwrap_or(nobody); // without a secret the link asks for the password again
+    let kept = crate::sb_rpc("first_link_new298", json!({ "p_user": uid, "p_token256": crate::acctx_glue::sha256_hex(&token), "p_asker256": crate::acctx_glue::sha256_hex(&asker) })).await;
+    match kept {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {}
+        Ok(v) if v.get("error").and_then(|x| x.as_str()) == Some("too_many_links") => return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_links", lc::TOO_MANY_LINKS_MESSAGE),
+        _ => return busy(),
+    }
+    let app = crate::env_var("APP_URL");
+    let app = if app.is_empty() { "https://anexomail.com".to_string() } else { app.trim_end_matches('/').to_string() };
+    // the link stands behind #: that part of an address is never sent to a server and stands in no log
+    if !crate::acctx_glue::system_mail(inbox, lc::RECOVER_SUBJECT, &lc::recover_mail(&format!("{app}/auth?mode=recover#link={token}"), email)).await { return busy(); }
+    crate::ok(json!({ "link_sent": true, "hint": way.get("hint").cloned().unwrap_or(Value::Null), "minutes": 15 })).into_response()
+}
+
+/// auth.recovery.link { token, asker, email?, password? }: the second half. The browser that asked needs nothing more; another one proves the password again.
+async fn recovery_link(input: &Value, h: &HeaderMap) -> Resp {
+    let of = |k: &str| input.get(k).and_then(|x| x.as_str()).unwrap_or("");
+    let ip = lc::client_ip(hdr(h, "x-forwarded-for"), hdr(h, "x-real-ip")).unwrap_or_else(|| "local".into());
+    if !crate::acctx_glue::allow("recovery-link", &ip, 15, 600) {
+        return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_attempts", "Too many attempts. Try again in a few minutes.");
+    }
+    let over = || fail(StatusCode::GONE, "link_is_over", lc::LINK_OVER_MESSAGE);
+    if !lc::hex64(of("token")) { return over(); }
+    let mut proved = Value::Null;
+    if !of("password").is_empty() {
+        let email = match sign_in_identity(of("email")).await {
+            lc::Identity::Email(e) if lc::password_ok(of("password")) => e,
+            _ => return fail(StatusCode::UNAUTHORIZED, "invalid_credentials", lc::CREDENTIALS_MESSAGE),
+        };
+        if is_founder_address(&email).await { return fail(StatusCode::FORBIDDEN, "founder_portal_only", lc::FOUNDER_MESSAGE); }
+        match token_grant("password", json!({ "email": email, "password": of("password") })).await {
+            Ok(j) => {
+                proved = j.get("user").and_then(|u| u.get("id")).cloned().unwrap_or(Value::Null);
+                if let Some((token, _, _)) = token_fields(&j) { auth_logout(&token).await; }
+            }
+            Err((st, code, msg)) => return match lc::classify(st, &code, &msg) {
+                lc::AuthFail::Credentials => fail(StatusCode::UNAUTHORIZED, "invalid_credentials", lc::CREDENTIALS_MESSAGE),
+                lc::AuthFail::Pending => fail(StatusCode::FORBIDDEN, "account_pending", lc::PENDING_MESSAGE),
+                lc::AuthFail::Unavailable => busy(),
+            },
+        }
+    }
+    let v = match crate::sb_rpc("first_link_take298", json!({ "p_token256": crate::acctx_glue::sha256_hex(of("token")), "p_asker256": crate::acctx_glue::sha256_hex(of("asker")), "p_proved": proved })).await {
+        Ok(v) => v,
+        Err(_) => return busy(),
+    };
+    if v.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        return if v.get("error").and_then(|x| x.as_str()) == Some("other_browser") { fail(StatusCode::CONFLICT, "other_browser", lc::OTHER_BROWSER_MESSAGE) } else { over() };
+    }
+    let email = v.get("email").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    match crate::passkey_glue::minted(&email).await {
+        Some(j) => finish_road(&j, &email, h, Road::Check("link")).await,
+        None => busy(),
+    }
 }
 
 /// How a sign-in reached `finish`: Checked = the normal password form already applied the passkey-only rule; Check(road) = a recovery road (the recovery
@@ -425,6 +500,7 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
         "auth.login" => login(input, headers).await,
         "auth.refresh" => refresh(input, headers).await,
         "auth.recovery.password" => recover(input, headers).await,
+        "auth.recovery.link" => recovery_link(input, headers).await,
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", "unknown proc"),
     }
 }

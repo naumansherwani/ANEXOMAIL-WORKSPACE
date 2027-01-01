@@ -68,5 +68,12 @@
   "what": "SQL E298 passkey first, file and server line sent in the chat (this file still had the test line that was disguised from the gate; told to him, the honest file follows)",
   "line": "sql-run.sh, or the file in the database editor",
   "installed": "yes, his 06:14 paste: CHECK_E298 13 of 13 OK, drift 0"
+ },
+ {
+  "commit": "b4ae1e90e",
+  "at": "2027-01-01 06:3x PKT",
+  "what": "honest E298 (file and line), the read-only match line, privacy sentence, sent in the chat with the plain answer on what ran on his server",
+  "line": "sql-match-look.sh E298, sql-run.sh, pull.sh",
+  "installed": "not yet"
  }
 ]

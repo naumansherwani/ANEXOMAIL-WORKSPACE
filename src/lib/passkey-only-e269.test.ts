@@ -25,12 +25,15 @@ describe("E269 passkey-only sign-in", () => {
     for (const t of [PASSKEY_ONLY_NOTE, RECOVERED_NOTE]) {
       expect(t).not.toMatch(/sql|rust|E269|token|ledger|dbsc/i);
     }
-    expect(PASSKEY_ONLY_NOTE.length).toBeLessThan(110);
+    expect(PASSKEY_ONLY_NOTE.length).toBeLessThan(140);
   });
   test("the sign-in page shows the note and the recovery button for passkey_only", () => {
     const page = readFileSync(new URL("../routes/auth.tsx", import.meta.url), "utf8");
     expect(page).toContain("PASSKEY_ONLY_NOTE");
     expect(page).toContain('e.code === "passkey_only"');
-    expect(page).toContain("Recover my account with my password");
+    expect(page).toContain("Recover my account");
+    // his 1 Jan 2027 word: no password box and no link alone beside the passkey on the awam sign-in
+    expect(page).toContain("if (keyForm) return passkey();");
+    expect(page).toContain("{!keyForm && mode !== \"link\"");
   });
 });

@@ -122,6 +122,7 @@ docs/claude/AUTOFIX-LAW-21NOV.md
 docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md
 docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md
+docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md
 docs/claude/AW-FIRST-RUN-HIS-WORDS-29DEC-1222.md
 docs/claude/AW-HARD-TEST-HIS-WORDS-29DEC-1339.md
 docs/claude/AW-HTTPSIG-FEATURE-CHECKLIST-22DEC.md
@@ -1472,6 +1473,7 @@ docs/claude/state/ONE-ATTACK-RECEIPT.txt
 docs/claude/state/PACKAGE-DEMO-MANIFEST.json
 docs/claude/state/PACKAGE-WORD-MAP.json
 docs/claude/state/PACKAGE-WORD-MATCH.json
+docs/claude/state/PASSKEY-ATTACK-RECEIPT.txt
 docs/claude/state/PHASE-START.txt
 docs/claude/state/PHASES.json
 docs/claude/state/PKG-ATTACK-RECEIPT.txt

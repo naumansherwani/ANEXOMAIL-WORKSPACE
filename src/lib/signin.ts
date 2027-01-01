@@ -55,15 +55,17 @@ export function signIn<T>(email: string, password: string, founder: boolean): Pr
 export const SIGN_IN_NOT_READY = "Sign-in is starting up. Please try again in a minute.";
 
 /** E269: the line shown under the sign-in button (his 24 Dec 2026 word: one professional line on the sign-in page). */
-export const PASSKEY_ONLY_NOTE = "After your first sign-in, you sign in with your passkey. Your password is kept only to recover your account.";
+export const PASSKEY_ONLY_NOTE = "You sign in with your passkey: your finger, your face or the PIN of your device. Your password is only for recovering your account.";
 /** The message after a recovery (plain words, no backend word). */
 export const RECOVERED_NOTE = "Account recovered. Other devices were signed out and your old passkeys removed. Add a new passkey now. Company settings and keys are paused for 24 hours.";
 export const RECOVERY_NOT_READY = "Account recovery is not available right now. Please try again in a minute.";
 
 /** E269 "Lost device / Account recovery": the password opens the account ONLY through this door. Rust road only (never the old road). */
+export type LinkSent = { link_sent: true; hint?: string | null };
 export async function recoverWith<T>(r: SignInRoads, email: string, password: string): Promise<T> {
   try {
-    const a = (await r.rust("auth.recovery.password", { email, password })) as SignInAnswer;
+    const a = (await r.rust("auth.recovery.password", { email, password, asker: recoverSecret(true) })) as SignInAnswer;
+    if (a && a.link_sent === true) return a as unknown as T; // the password was right; the other half went to his recovery inbox
     if (a && typeof a.token === "string" && a.token) {
       r.keep(a.refresh_token, a.expires_at);
       return a as unknown as T;
@@ -76,6 +78,43 @@ export async function recoverWith<T>(r: SignInRoads, email: string, password: st
 
 export function recoverAccount<T>(email: string, password: string): Promise<T> {
   return recoverWith<T>(roads, email, password);
+}
+
+const ASKER = "anexo.recover.key";
+/** A secret of this browser, made for one recovery: the link works without the password only where it was asked for. */
+export function recoverSecret(make: boolean): string {
+  try {
+    const old = window.localStorage.getItem(ASKER) ?? "";
+    if (!make) return old;
+    const k = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+    window.localStorage.setItem(ASKER, k);
+    return k;
+  } catch {
+    return ""; // a private window: the link asks for the password once more
+  }
+}
+export const forgetRecoverSecret = (): void => {
+  try {
+    window.localStorage.removeItem(ASKER);
+  } catch {
+    /* nothing was kept */
+  }
+};
+/** The link of a mail: the secret stands behind #, which no browser sends to a server. */
+export const recoverToken = (hash: string): string | null => /^#link=([0-9a-f]{64})$/.exec(hash)?.[1] ?? null;
+/** The second half of a recovery: only his press calls this, a mail scanner that opens the address uses nothing up. */
+export async function openRecoverLink<T>(token: string, proof?: { email: string; password: string }): Promise<T> {
+  try {
+    const a = (await roads.rust("auth.recovery.link", { token, asker: recoverSecret(false), ...proof })) as SignInAnswer;
+    if (a && typeof a.token === "string" && a.token) {
+      roads.keep(a.refresh_token, a.expires_at);
+      forgetRecoverSecret();
+      return a as unknown as T;
+    }
+  } catch (e) {
+    if (!(e instanceof SignInRoadNotReady)) throw e;
+  }
+  throw new Error(RECOVERY_NOT_READY);
 }
 
 /** The Rust refresh. "not_ready" = the caller uses the old refresh; otherwise the new token pair, or "invalid" (refresh token refused), or "later" (busy). */

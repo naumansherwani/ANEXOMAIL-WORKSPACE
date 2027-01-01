@@ -25,7 +25,7 @@ function dismissedToday(): boolean {
  * G35 — passkey lazmi.
  *  - 0 passkey + hard (naya account / grace khatam): poori screen, bypass nahi (sirf Sign out)
  *  - 0 passkey + grace baqi: upar patti ("X tak lazmi")
- *  - 1 passkey: patti "backup passkey (phone/laptop) add karein" ("Later" 30 din ke liye band, is device par)
+ *  - 1 passkey: nothing at all (his 1 Jan 2027 05:23 word: "POPUP HOTA THA DISTURB HOTA THA"); a second one is made on the Account page
  *  - recovery codes baqi nahi: patti "codes save karein" (Account → Security)
  * Server par E43 SQL na chala ho to status `unknown` aata hai aur kuch nahi lagta (jhoota gate nahi).
  */
@@ -83,8 +83,8 @@ export function PasskeyGate() {
             Add a passkey to continue
           </h1>
           <p className="ax-caption mt-2">
-            Your password keeps working. A passkey (Face ID, Touch ID, fingerprint or Windows Hello — or your phone via QR
-            code) protects this workspace if the password is ever stolen.
+            You make it once, then you sign in with your finger, your face or the PIN of your device. Your password is only for
+            recovering your account.
           </p>
           {!passkeySupported() && (
             <p role="alert" className="ax-caption mt-ax-3 text-destructive">
@@ -112,8 +112,6 @@ export function PasskeyGate() {
   if (data.required) {
     const until = data.grace_until ? new Date(data.grace_until).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : null;
     message = `Add a passkey${until ? ` — required from ${until}` : ""}.`;
-  } else if (data.count < data.target) {
-    message = "Add a backup passkey on your phone or laptop, so losing one device never locks you out.";
   } else if (data.codes_remaining === 0) {
     message = "You have no recovery codes left. Create new ones in Account.";
   }
@@ -127,10 +125,10 @@ export function PasskeyGate() {
     >
       <KeyRound className="size-3.5 text-cyan-accent" aria-hidden="true" />
       <span className="ax-caption text-foreground">{message}</span>
-      {data.count < data.target || data.required ? (
+      {data.required ? (
         <Button size="sm" variant="outline" className="h-7" onClick={add} disabled={busy}>
           {busy && <BrandSpinner className="size-3.5" />}
-          {data.required ? "Create passkey" : "Add backup passkey"}
+          Create passkey
         </Button>
       ) : null}
       {err && <span className="ax-caption text-destructive">{err}</span>}

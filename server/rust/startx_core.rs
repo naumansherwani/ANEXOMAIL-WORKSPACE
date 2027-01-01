@@ -1,12 +1,13 @@
 // startx_core: AW-SIGNUP-FLOW (his 31 Dec 2026 06:57 words: a price card goes to Create your workspace, then the checkout, then the sign up page, then a
 // welcome mail from hello@anexomail.com). The pure rules, std only. The database half is SQL E295; the money half is E250 and the payment engine, untouched.
 
-pub const PUBLIC: [&str; 4] = ["signup.plans", "signup.open", "signup.state", "signup.checkout"];
+pub const PUBLIC: [&str; 7] = ["signup.plans", "signup.open", "signup.state", "signup.checkout", "signup.passkey.options", "signup.passkey.verify", "signup.forget"];
 pub const JOIN: &str = "signup.join";
 /// Ten minutes: how often one network may do each step. Opening a checkout has the same small number as the older visitor door.
 pub const WINDOW_MS: u64 = 600_000;
 pub const OPEN_NET: usize = 20;
 pub const READ_NET: usize = 240;
+pub const KEY_NET: usize = 24;
 pub const CHECKOUT_NET: usize = 5;
 pub const CHECKOUT_ALL: usize = 300;
 /// The checkout of a visitor lives two hours in the database; it is given again only while it has time left.
@@ -42,6 +43,13 @@ pub fn words(code: &str) -> (u16, &'static str) {
         "this_checkout_belongs_to_another_account" => (409, "This payment already belongs to another account."),
         "this_account_has_a_plan_already" => (409, "This account already has a plan, so the new payment was not added to it. Your payment is safe. Please write to resolved@anexomail.com."),
         "not_found" | "bad_key" => (410, "This visit is no longer known. Please choose your plan again."),
+        "this_device_has_an_account" => (409, "This device already has an ANEXOMAIL account. Sign in with your passkey. Nothing was charged."),
+        "finger_not_checked" | "user_not_verified" => (422, "Your device did not check your finger, your face or your PIN. Please try again."),
+        "this_key_is_known" => (409, "This passkey already belongs to an ANEXOMAIL account. Please sign in with it."),
+        "too_many_keys" => (429, "You made several passkeys already. Please go on to the payment."),
+        "the_question_is_over" | "passkey_challenge_expired" => (409, "That took too long. Please press the button once more."),
+        "a_payment_stands_here" => (409, "A payment already stands here, so nothing was removed."),
+        "passkey_refused" => (422, "The passkey could not be checked. Please try again."),
         "sign_in_first" => (401, "Please sign in first."),
         _ => (500, "This part is not available right now. Please try again in a few minutes."),
     }
@@ -58,6 +66,20 @@ pub fn welcome(person: &str, company: &str, label: &str) -> (String, String) {
         "Welcome to ANEXOMAIL".to_string(),
         format!("{hello}\r\n\r\n{place}{plan}\r\n\r\nSign in here: https://anexomail.com/auth\r\n\r\nA good first hour:\r\n1. Connect your company domain, so mail comes from your own name.\r\n2. Invite your colleagues.\r\n3. Bring in your clients.\r\n\r\nIf something does not work, write to resolved@anexomail.com and a person will answer.\r\n\r\nANEXOMAIL\r\n"),
     )
+}
+
+/// The two mails of billing@ (his 1 Jan 2027 word: within a second after the payment): "paid" goes to the address he wrote, "active" to his recovery inbox and his new address.
+pub fn billing_mail(kind: &str, person: &str, company: &str, plan: &str, mail: &str) -> (String, String) {
+    let line = |s: &str, n: usize| s.chars().filter(|c| !c.is_control()).take(n).collect::<String>().trim().to_string();
+    let (p, c, l, m) = (line(person, 80), line(company, 80), line(plan, 40), line(mail, 120));
+    let hello = if p.is_empty() { "Hello,".to_string() } else { format!("Hello {p},") };
+    let of = if c.is_empty() { String::new() } else { format!(" for {c}") };
+    let end = "If something is wrong, write to resolved@anexomail.com and a person will answer.\r\n\r\nANEXOMAIL\r\n";
+    if kind == "active" {
+        (format!("Your {l} account is active"), format!("{hello}\r\n\r\nYour account is active: {l}{of}.\r\nYour address: {m}\r\n\r\nSign in with your passkey: https://anexomail.com/auth\r\n\r\n{end}"))
+    } else {
+        (format!("Your payment has arrived: {l} is activated"), format!("{hello}\r\n\r\nYour payment has arrived. {l} is activated{of}.\r\n\r\nOne step is left: choose your ANEXOMAIL address, in the same browser: https://anexomail.com/signup\r\n\r\nYour receipt comes in a mail of its own. {end}"))
+    }
 }
 
 #[cfg(test)]
@@ -83,6 +105,13 @@ mod tests {
             assert!(s >= 400 && !w.contains('_') && w.ends_with('.'));
         }
         assert!(![404u16, 501, 502, 503].contains(&words("x").0), "never a status that sends the page to another road");
+    }
+    #[test]
+    fn the_two_mails_of_billing() {
+        let (s, t) = billing_mail("paid", "Al\r\nBcc: x@y.zz", "Roof Ltd", "Basic\r\nX: y", "");
+        assert!(s == "Your payment has arrived: BasicX: y is activated" && t.contains("for Roof Ltd") && !t.contains("\nBcc") && !s.contains('\n'));
+        let (s, t) = billing_mail("active", "", "", "Basic", "sara@anexomail.com");
+        assert!(s == "Your Basic account is active" && t.contains("sara@anexomail.com") && t.contains("/auth") && t.starts_with("Hello,"));
     }
     #[test]
     fn nobody_writes_a_head_line_through_his_name() {

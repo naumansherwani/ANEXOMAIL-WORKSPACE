@@ -28,7 +28,7 @@ describe("the texts a person agrees to (his 1 Jan 2027 03:15 word)", () => {
       expect(s).toContain("const [agreed, setAgreed] = useState(false)");
       expect(s).not.toContain("setAgreed(true)");
     }
-    expect(read("src/lib/signup-flow.ts").match(/rpc\("signup\.open", \{ key, \.\.\.f, agree \}\)/g)?.length).toBe(2);
+    expect(read("src/lib/signup-flow.ts").match(/rpc\("signup\.open", \{ key, \.\.\.f, agree, device_proof \}\)/g)?.length).toBe(2);
   });
   it("no word a visitor can not understand, and nothing that is not true", () => {
     const all = policyPlain(POLICIES.terms) + policyPlain(POLICIES.privacy);

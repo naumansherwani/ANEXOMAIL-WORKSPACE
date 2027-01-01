@@ -58,10 +58,11 @@ pub fn signin_name_id_ok(id: &str) -> bool {
 
 /// The length rule of a NEW password (the same 6 to 15 characters as the old code; changing it is his product decision, finding A8).
 pub fn new_password_ok(p: &str) -> bool {
+    // his 1 Jan 2027 05:23 word: letters, numbers and a special character, all three
     let n = p.chars().count();
-    (6..=15).contains(&n)
+    (6..=15).contains(&n) && p.chars().any(|c| c.is_alphabetic()) && p.chars().any(|c| c.is_ascii_digit()) && p.chars().any(|c| !c.is_alphanumeric() && !c.is_whitespace() && !c.is_control())
 }
-pub const PASSWORD_RULE: &str = "Password must be 6 to 15 characters.";
+pub const PASSWORD_RULE: &str = "Use 6 to 15 characters with letters, numbers and a special character like ! or $.";
 
 /// A full e-mail address as the old code accepted it: something@something.something, no spaces, one line, at most 254 characters.
 pub fn email_ok(e: &str) -> bool {
@@ -384,8 +385,9 @@ mod tests {
 
     #[test]
     fn password_rule_counts_characters() {
-        assert!(!new_password_ok("12345") && new_password_ok("123456") && new_password_ok("123456789012345") && !new_password_ok("1234567890123456"));
-        assert!(new_password_ok("پاسورڈ1"), "characters, not bytes");
+        assert!(!new_password_ok("ab1!x") && new_password_ok("abc12!") && new_password_ok("abcdefghij1234!") && !new_password_ok("abcdefghij12345!"));
+        for p in ["123456", "abcdef", "abc123", "abc!!!", "123!!!", "abc 123", "abc12\n"] { assert!(!new_password_ok(p), "{p:?} lacks one of the three"); }
+        assert!(new_password_ok("پاسورڈ1!"), "characters, not bytes");
         assert!(!new_password_ok(""));
     }
 

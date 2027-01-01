@@ -100,7 +100,31 @@ async fn checkout(k: &str, net: &str) -> Result<Resp, Resp> {
     let v = crate::billx_glue::engine_checkout(&intent, Some("/signup"), Some(&email)).await.map_err(|(s, code, msg)| {
         shelf().lock().unwrap_or_else(|p| p.into_inner()).remove(k); // a checkout the payment engine will not give is not offered again
         fail(bx::never_fallback(s), code, msg) })?;
+    WAKE.notify_one();
     Ok(crate::ok(json!({ "url": st(&v, "url"), "checkout_id": st(&v, "checkout_id"), "token": token })).into_response())
+}
+
+fn refused(code: &str) -> Resp { let (s, w) = c::words(code); if s == 500 { let (s, w) = c::words("passkey_refused"); fail(s, "passkey_refused", w) } else { fail(s, code, w) } }
+fn hex256(t: &str) -> String { Sha256::digest(t.as_bytes()).iter().map(|b| format!("{b:02x}")).collect() }
+/// The passkey before the payment, question and answer (SQL E298). Only the hash of the question is kept; it is used up before the answer is looked at.
+async fn key_question(k: &str, h: &HeaderMap) -> Result<Resp, Resp> {
+    let (rp, origin) = crate::passkey_glue::visitor_site(h).map_err(refused)?;
+    let f = ask("first_visit298", json!({ "k256": k })).await?;
+    let (who, mail) = (st(&f, "person"), st(&f, "email"));
+    let (q, challenge) = crate::passkey_glue::visitor_question(h, st(&f, "flow"), mail, if who.is_empty() { mail } else { who }).map_err(refused)?;
+    ask("first_ask298", json!({ "k256": k, "p_challenge256": hex256(&challenge), "p_rp": rp, "p_origin": origin })).await?;
+    Ok(crate::ok(q).into_response())
+}
+async fn key_answer(k: &str, input: &Value) -> Result<Resp, Resp> {
+    let challenge = crate::passkey_glue::answered_challenge(input).map_err(refused)?;
+    let a = ask("first_take298", json!({ "k256": k, "p_challenge256": hex256(&challenge) })).await?;
+    let n = crate::passkey_glue::visitor_key(input, st(&a, "rp_id"), st(&a, "origin"), &challenge).map_err(refused)?;
+    let way: Vec<&str> = input["response"]["transports"].as_array().map(|t| t.iter().filter_map(|x| x.as_str()).filter(|x| x.len() <= 20).take(8).collect()).unwrap_or_default();
+    let at = Some(st(input, "authenticatorAttachment")).filter(|x| matches!(*x, "platform" | "cross-platform"));
+    let name = crate::passkey_core::clean_label(st(input, "label"));
+    let v = ask("first_keep298", json!({ "k256": k, "p_cred": n.id, "p_key": n.key, "p_count": n.count, "p_device": name,
+        "p_facts": { "checked": true, "attachment": at, "transports": way, "synced": n.synced } })).await?; // visitor_key refuses a key without a checked finger, so "checked" is a fact here
+    Ok(crate::ok(json!({ "kept": true, "reader": v["reader"] })).into_response())
 }
 
 pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
@@ -129,6 +153,11 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
             if let Some(b) = sc::closed_visitor(of("country"), of("zone"), of("email")) { crate::signx_glue::closed_note("open", b); let (s, w) = c::words("not_available_in_this_country"); return fail(s, "not_available_in_this_country", w); }
             let agree = input.get("agree").filter(|x| x.is_object() && x.to_string().len() <= 1000).cloned().unwrap_or_else(|| json!({}));
             if agree == json!({}) { let (s, w) = c::words("please_agree"); return fail(s, "please_agree", w); }
+            // he learns it before he pays and not after it: this device already carries an account
+            if input.get("device_proof").map(|d| d.is_object() && d.to_string().len() <= 2000).unwrap_or(false)
+                && crate::acctx_glue::device_has_account(&input["device_proof"], of("email").trim().to_lowercase().as_str()).await {
+                let (s, w) = c::words("this_device_has_an_account"); return fail(s, "this_device_has_an_account", w);
+            }
             match ask("signup_open295", json!({ "k256": k, "k512": k5, "p": p })).await {
                 // the stamp of his yes stands on this visit; without it the checkout stays shut
                 Ok(v) => match ask("agree_visit297", json!({ "k256": k, "p_docs": agree })).await {
@@ -139,9 +168,18 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
             }
         }
         "signup.state" => match ask("signup_state295", json!({ "k256": k })).await {
-            Ok(mut v) => { if let Some(o) = v.as_object_mut() { o.remove("ok"); o.remove("product_key"); } crate::ok(v).into_response() }
+            Ok(mut v) => { if let Some(o) = v.as_object_mut() { o.remove("ok"); o.remove("product_key"); }
+                // the sign of his package, and whether his passkey stands ready (E298; without it the page says nothing about a key)
+                if let Ok(b) = crate::sb_rpc("first_badge298", json!({ "k256": k })).await { if b["ok"] == true { v["passkey"] = json!({ "ready": b["has_key"], "reader": b["reader"] }); v["activated"] = b["activated"].clone(); } }
+                crate::ok(v).into_response() }
             Err(r) => r,
         },
+        "signup.passkey.options" | "signup.passkey.verify" => {
+            if braked(&format!("key:{net}"), c::KEY_NET) { return slow(); }
+            if proc == "signup.passkey.options" { key_question(&k, headers).await } else { key_answer(&k, input).await }.unwrap_or_else(|r| r)
+        }
+        // he changed his mind before he paid: what he made here becomes a dummy at once
+        "signup.forget" => match ask("first_forget298", json!({ "k256": k })).await { Ok(v) => crate::ok(json!({ "forgotten": true, "keys": v["keys"] })).into_response(), Err(r) => r },
         "signup.checkout" => checkout(&k, &net).await.unwrap_or_else(|r| r),
         _ => fail(404, "unknown_proc", "unknown proc"),
     }
@@ -152,8 +190,52 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let Some((uid, _)) = crate::auth_user(token).await else { return fail(401, "unauthorized", "unauthorized"); };
     let Some((k, _)) = hashes(input) else { let (s, w) = c::words("bad_key"); return fail(s, "bad_key", w); };
     match ask("signup_join295", json!({ "p_user": uid, "k256": k })).await {
-        Ok(mut v) => { if let Some(o) = v.as_object_mut() { o.remove("ok"); } crate::ok(v).into_response() }
+        Ok(mut v) => {
+            if let Some(o) = v.as_object_mut() { o.remove("ok"); }
+            // the plan stands on his account, now the passkey he made before the payment becomes the key of the account
+            let key = crate::sb_rpc("first_move298", json!({ "p_user": uid, "k256": k })).await.unwrap_or(Value::Null);
+            v["passkey_ready"] = json!(key["ok"] == true && key["ready"] == true);
+            crate::ok(v).into_response()
+        }
         Err(r) => r,
+    }
+}
+
+/// One waiting mail of billing@ as bytes; None = a wrong address, it never leaves.
+pub(crate) fn billing_bytes(from: &str, x: &Value, unix: i64) -> Option<(String, String)> {
+    let (to, id) = (st(x, "to"), st(x, "id"));
+    let clean = |a: &str| crate::mail_core::valid_addr(a) && !a.chars().any(|z| z.is_control() || z.is_whitespace() || matches!(z, '<' | '>' | ',' | ';' | '"'));
+    if !clean(from) || !clean(to) || !crate::billx_glue::is_uuid(id) { return None; }
+    let (subject, text) = c::billing_mail(st(x, "kind"), st(x, "person"), st(x, "company"), st(x, "plan"), st(x, "mail"));
+    let (rc, date) = (vec![to.to_string()], crate::mail_core::rfc_date(unix));
+    let mid = format!("billing-{}@anexomail.com", id.replace('-', "")); // the same on every try: sent twice is seen as one
+    let m = crate::mail_core::Msg { from, from_name: Some("ANEXOMAIL Billing"), to: &rc, cc: &[], reply_to: None, subject: &subject, text: &text, html: None, message_id: &mid, date: &date, boundary: "ax_billing" };
+    Some((to.to_string(), crate::mail_core::build_message(&m)))
+}
+/// The mails of billing@ (SQL E298). While a payment page is used the database is asked every second, otherwise every fifteen; each mail stands there once and is never sent for a second reason.
+/// The loop of the mails sleeps while nobody pays; the moment a payment page opens it wakes, so the mail is there about a second after the payment.
+static WAKE: tokio::sync::Notify = tokio::sync::Notify::const_new();
+
+async fn billing_loop(host: String, port: u16) {
+    let mut told = false;
+    loop {
+        let v = match crate::sb_rpc("first_mail_due298", json!({ "p_limit": 10 })).await {
+            Ok(v) => { told = false; v }
+            Err(e) => { if !told { eprintln!("[startx] the mails of billing@ rest: {}", e.chars().take(100).collect::<String>()); told = true; } tokio::time::sleep(Duration::from_secs(60)).await; continue; }
+        };
+        let from = st(&v, "from").to_string();
+        for x in v["due"].as_array().cloned().unwrap_or_default() {
+            let r = match billing_bytes(&from, &x, (now_ms() / 1000) as i64) {
+                None => Err("the address has a wrong form".to_string()),
+                Some((to, data)) => {
+                    let (h, f) = (host.clone(), from.clone());
+                    match tokio::task::spawn_blocking(move || crate::mail_core::smtp_send(&h, port, &f, &[to], &data)).await { Ok(Ok(_)) => Ok(()), Ok(Err(e)) => Err(e.chars().take(200).collect::<String>()), Err(_) => Err("the send stopped".into()) }
+                }
+            };
+            let b = json!({ "p_id": st(&x, "id"), "p_ok": r.is_ok(), "p_note": r.err() });
+            for w in [0u64, 2, 10] { tokio::time::sleep(Duration::from_secs(w)).await; if crate::sb_rpc("first_mail_mark298", b.clone()).await.is_ok() { break; } }
+        }
+        let _ = tokio::time::timeout(Duration::from_secs(if v["busy"] == true { 1 } else { 15 }), WAKE.notified()).await;
     }
 }
 
@@ -173,6 +255,7 @@ pub async fn clock_loop() {
     if crate::env_var("SIGNUP_LOOP") == "off" { eprintln!("[startx] the loop is OFF by SIGNUP_LOOP"); return; }
     let host = std::env::var("MAIL_SMTP_HOST").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "127.0.0.1".into());
     let port = std::env::var("MAIL_SMTP_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(25);
+    tokio::spawn(billing_loop(host.clone(), port));
     let (mut told, mut round) = (false, 0u32);
     loop {
         tokio::time::sleep(Duration::from_secs(if round == 0 { 60 } else { 300 })).await;
@@ -182,6 +265,8 @@ pub async fn clock_loop() {
             if let Err(e) = crate::sb_rpc("closed_day296", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] closed_day296: {}", e.chars().take(120).collect::<String>()); } }
         }
         if round % 288 == 1 { // once a day: the heads of the agreement record and the refusals of "one person, one account" become a line (SQL E297)
+            // keys of visitors who never paid become dummies, old questions and links are forgotten (SQL E298)
+            if let Err(e) = crate::sb_rpc("first_day298", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] first_day298: {}", e.chars().take(120).collect::<String>()); } }
             if let Err(e) = crate::sb_rpc("one_day297", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] one_day297: {}", e.chars().take(120).collect::<String>()); } }
         }
         round = round.wrapping_add(1);

@@ -350,6 +350,10 @@ docs/cursor-work/server/package-demo-manifest.py
 docs/cursor-work/server/package-table.py
 docs/cursor-work/server/package-truth-seed.ts
 docs/cursor-work/server/package-word-match.py
+docs/cursor-work/server/passkey-attack/00-FOUNDER-TECH-RULE.md
+docs/cursor-work/server/passkey-attack/front.py
+docs/cursor-work/server/passkey-attack/hack.py
+docs/cursor-work/server/passkey-attack/run.sh
 docs/cursor-work/server/passkey-proof.py
 docs/cursor-work/server/passkey_patch.py
 docs/cursor-work/server/people-check.sh
@@ -1762,7 +1766,9 @@ src/components/auth/AvailabilityHint.tsx
 src/components/auth/ContactFields.tsx
 src/components/auth/CountryPicker.test.ts
 src/components/auth/CountryPicker.tsx
+src/components/auth/FingerMark.tsx
 src/components/auth/SignupReview.tsx
+src/components/auth/StartPasskey.tsx
 src/components/book/00-FOUNDER-TECH-RULE.md
 src/components/book/SlotPicker.tsx
 src/components/fx/00-FOUNDER-TECH-RULE.md
@@ -1777,6 +1783,7 @@ src/components/fx/Stage.tsx
 src/components/i18n/00-FOUNDER-TECH-RULE.md
 src/components/i18n/T.tsx
 src/components/site/00-FOUNDER-TECH-RULE.md
+src/components/site/Activated.tsx
 src/components/site/AgreeBox.tsx
 src/components/site/AiCreditMeter.tsx
 src/components/site/AiTopUpDialog.tsx
@@ -2206,6 +2213,7 @@ src/lib/passkey-only-e269.test.ts
 src/lib/passkey-signal.test.ts
 src/lib/passkey-signal.ts
 src/lib/passkey.ts
+src/lib/password-rule.ts
 src/lib/payment-receipt.test.ts
 src/lib/payment-receipt.ts
 src/lib/perf.ts
@@ -2288,6 +2296,8 @@ src/lib/site-i18n-rest.ts
 src/lib/site-lock.ts
 src/lib/site-nav-fit.test.ts
 src/lib/slash-blocks.ts
+src/lib/start-passkey.test.ts
+src/lib/start-passkey.ts
 src/lib/storage-client.ts
 src/lib/sun.test.ts
 src/lib/sun.ts

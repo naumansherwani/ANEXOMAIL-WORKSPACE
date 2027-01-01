@@ -523,6 +523,7 @@
   "SEVENTY-SECOND": "The one account reading of 1 Jan 2027 (AWAM, SQL E297). No new name on the site: SHA-256 and SHA-512 chains and dual signatures are already named by the footer.",
   "297": "E297_one_account.sql (AWAM, every package, AW-ONE-ACCOUNT 3c.3d-2). No new technology on the site: walls, keyed hashes, chained records in SHA-256 AND SHA-512, all named by the footer.",
   "SEVENTY-THIRD": "The passkey first reading of 1 Jan 2027 (AWAM, SQL E298). No new name on the site: passkeys, SHA-256 and SHA-512 chains and dual signatures are already named by the footer.",
-  "298": "The passkey first reading of 1 Jan 2027 (AWAM, SQL E298). No new name on the site: passkeys, SHA-256 and SHA-512 chains and dual signatures are already named by the footer."
+  "298": "The passkey first reading of 1 Jan 2027 (AWAM, SQL E298). No new name on the site: passkeys, SHA-256 and SHA-512 chains and dual signatures are already named by the footer.",
+  "SEVENTY-FOURTH": "The 21 pages read on 1 Jan 2027 for passkey first (AWAM, engine and screens). No new name on the site: passkeys, ML-DSA-65 and device-bound sessions are already named by the footer; the Signal API is a part of passkeys."
  }
 }

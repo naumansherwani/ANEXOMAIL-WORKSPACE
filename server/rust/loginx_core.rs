@@ -11,7 +11,7 @@
 pub const ANEXOMAIL_DOMAIN: &str = "anexomail.com";
 
 pub fn public_name(proc: &str) -> bool {
-    matches!(proc, "auth.login" | "auth.refresh" | "auth.recovery.password")
+    matches!(proc, "auth.login" | "auth.refresh" | "auth.recovery.password" | "auth.recovery.link")
 }
 
 /// The awam sign-in name: whatever was typed, the part before @ (lower case, a-z 0-9 . _ -) at anexomail.com. Empty when nothing is left.
@@ -134,6 +134,19 @@ pub const PASSKEY_ONLY_MESSAGE: &str = "This account signs in with its passkey. 
 pub const TOO_MANY_RECOVERIES_MESSAGE: &str = "This account was recovered too often today. Try again tomorrow, or write to resolved@anexomail.com.";
 pub const RECOVERY_ALERT_SUBJECT: &str = "Security alert: your Anexomail account was recovered";
 
+// E298 (his 1 Jan 2027 05:23 word): the password alone recovers nothing; a link goes to his recovery inbox and the two together open the account.
+pub const LINK_OVER_MESSAGE: &str = "This link does not work any more. Write your password again and we send a new one.";
+pub const OTHER_BROWSER_MESSAGE: &str = "You opened the link in another browser. Write your email and your password here as well.";
+pub const TOO_MANY_LINKS_MESSAGE: &str = "We have sent several links already. Use the newest one, or try again in an hour.";
+pub const RECOVER_SUBJECT: &str = "Recover your ANEXOMAIL account";
+/// 32 random bytes in small hex letters: the form of a link and of the secret of the browser that asked.
+pub fn hex64(t: &str) -> bool {
+    t.len() == 64 && t.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+pub fn recover_mail(link: &str, account: &str) -> String {
+    format!("Hello,\r\n\r\nYour password was written correctly and somebody asked to recover {account}.\r\n\r\nIf this was you, open this link within 15 minutes, in the same browser:\r\n{link}\r\n\r\nYour account opens, your old passkeys stop working and you make a new one.\r\n\r\nIf this was not you, do not open the link. Your account stays closed. Sign in with your passkey and change your password, or write to resolved@anexomail.com.\r\n\r\nANEXOMAIL\r\n")
+}
+
 /// The sign-in mode answered by SQL E269 signin_mode269. Only the exact word passkey_only locks the password; anything else (unknown, missing) keeps the old way.
 pub fn passkey_only(mode: Option<&str>) -> bool {
     mode == Some("passkey_only")
@@ -178,6 +191,9 @@ mod tests {
 
     #[test]
     fn e269_rules() {
+        assert!(public_name("auth.recovery.link") && hex64(&"0a".repeat(32)) && !hex64(&"0A".repeat(32)) && !hex64("0a") && !hex64(&"0g".repeat(32)));
+        let m = recover_mail("https://x/auth?mode=recover#link=1", "a@anexomail.com");
+        assert!(m.contains("#link=1") && m.contains("15 minutes") && !m.contains('_'));
         assert!(public_name("auth.recovery.password") && !public_name("auth.recovery.passwordx"));
         assert!(passkey_only(Some("passkey_only")) && !passkey_only(Some("password_ok")) && !passkey_only(Some("exempt")) && !passkey_only(None));
         for r in ["password", "link", "oauth", "reset", "code"] { assert!(recovery_road_ok(r)); }

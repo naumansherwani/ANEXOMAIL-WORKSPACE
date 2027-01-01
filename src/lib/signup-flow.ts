@@ -5,6 +5,7 @@
  */
 import { ApiError, sessionToken } from "@/lib/api";
 import { LOCAL_BLOCKED } from "@/lib/countries";
+import { deviceKeyProof } from "@/lib/device-key";
 import { agreedNow } from "@/lib/policy-text";
 import { rpc } from "@/lib/rpc";
 
@@ -14,7 +15,7 @@ const DETAILS = "anexo.start.details";
 
 export const START_PATH = "/create-workspace";
 export type StartStep = "details" | "checkout" | "paid" | "payment_being_checked" | "joined" | "over";
-export type StartState = { step: StartStep; plan: string; label?: string; cycle: string; person?: string; company?: string; email?: string; country?: string; zone?: string };
+export type StartState = { step: StartStep; plan: string; label?: string; cycle: string; person?: string; company?: string; email?: string; country?: string; zone?: string; activated?: boolean; passkey?: { ready?: boolean; reader?: string | null } };
 export type StartDetails = { person?: string; company?: string; country?: string };
 export type StartPlan = { plan: string; label: string; cycles: { cycle: string; pence: number; currency: string }[] };
 
@@ -114,20 +115,25 @@ export function closedFrom(v: unknown): string[] {
 }
 export const startState = (key: string) => rpc<StartState>("signup.state", { key });
 
-/** Create your workspace, then the checkout. The page moves to the payment company's own page and nowhere else. */
-export async function openStart(f: { plan: string; cycle: string; person: string; company: string; email: string; country: string; zone: string }): Promise<void> {
+/** Create your workspace: what he wrote and his yes are kept. Gives the key of the visit; the passkey and the payment come after it. */
+export async function openStart(f: { plan: string; cycle: string; person: string; company: string; email: string; country: string; zone: string }): Promise<string> {
   let key = startKey() ?? newKey();
+  const device_proof = await deviceKeyProof(f.email.toLowerCase()).catch(() => null); // a device that already has an account says so before he pays
   const agree = await agreedNow(); // the version and the hash of the very text he was shown (SQL E297 stamps it)
   try {
-    await rpc("signup.open", { key, ...f, agree });
+    await rpc("signup.open", { key, ...f, agree, device_proof });
   } catch (e) {
     // an older visit that is over: a fresh key, once. A payment that has arrived is never pushed aside.
     const over = e instanceof ApiError && e.code === "this_step_is_over" && ["joined", "over"].includes((await startState(key)).step);
     if (!over && !(e instanceof ApiError && e.code === "bad_key")) throw e;
     key = newKey();
-    await rpc("signup.open", { key, ...f, agree });
+    await rpc("signup.open", { key, ...f, agree, device_proof });
   }
   keepKey(key);
+  return key;
+}
+/** The checkout. The page moves to the payment company's own page and nowhere else. */
+export async function payStart(key: string): Promise<void> {
   const r = await rpc<{ url: string; token: string }>("signup.checkout", { key });
   if (!/^https:\/\/([a-z0-9-]+\.)*polar\.sh\//.test(r.url)) throw new Error("The payment page could not be opened. Nothing was charged.");
   keepCheckout(r.token);
@@ -139,17 +145,17 @@ export async function openStart(f: { plan: string; cycle: string; person: string
   window.location.assign(r.url);
 }
 
-export type Joined = { joined: boolean; plan?: string; problem?: string };
+export type Joined = { joined: boolean; plan?: string; problem?: string; passkey?: boolean };
 let running: Promise<Joined> | null = null;
 async function joinNow(): Promise<Joined> {
   const key = startKey();
   let out: Joined = { joined: false };
   if (key) {
     try {
-      const r = await rpc<{ plan: string; person?: string; company?: string; country?: string }>("signup.join", { key });
+      const r = await rpc<{ plan: string; person?: string; company?: string; country?: string; passkey_ready?: boolean }>("signup.join", { key });
       write(DETAILS, JSON.stringify({ person: r.person, company: r.company, country: r.country }));
       dropKey();
-      out = { joined: true, plan: r.plan };
+      out = { joined: true, plan: r.plan, passkey: r.passkey_ready === true };
     } catch (e) {
       const code = e instanceof ApiError ? e.code : "";
       if (code === "not_found" || code === "bad_key" || code === "this_checkout_belongs_to_another_account") dropKey();
