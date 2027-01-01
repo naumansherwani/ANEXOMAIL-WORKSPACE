@@ -82,5 +82,12 @@
   "what": "passkey first, engine and screens",
   "line": "sql-run.sh then pull.sh",
   "installed": "not yet"
+ },
+ {
+  "commit": "8faf032a8",
+  "at": "2027-01-01 08:14 PKT",
+  "what": "sign-in card in the live size, CRM lines",
+  "line": "sql-run.sh then pull.sh",
+  "installed": "not yet"
  }
 ]

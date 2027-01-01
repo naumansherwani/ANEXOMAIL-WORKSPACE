@@ -249,6 +249,13 @@
    "gates": [
     "PASSKEY FIRST"
    ]
+  },
+  {
+   "id": "C33",
+   "rule": "Every block and every hold can be appealed and a person decides; permanent only with written evidence; an appeal stops the deletion (docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md)",
+   "gates": [
+    "PASSKEY FIRST"
+   ]
   }
  ],
  "his_words_31dec_0657": "YEH RULE BOOK KI LIST GATES KO DO EK EK LINE GATES KO DO REPO MAIN YEH RULE BOOK SAB JAGA PE ADD KERO GATES KO HARD KERO"

@@ -251,6 +251,34 @@ pub(crate) fn welcome_bytes(from: &str, x: &Value, unix: i64) -> Option<(String,
     Some((to.to_string(), crate::mail_core::build_message(&m)))
 }
 
+/// One waiting mail about a hold as bytes (SQL E299); None = a wrong address, it never leaves.
+pub(crate) fn hold_bytes(x: &Value, unix: i64) -> Option<(String, String, String)> {
+    let (to, id) = (st(x, "to"), st(x, "id"));
+    if !crate::mail_core::valid_addr(to) || to.chars().any(|z| z.is_control() || z.is_whitespace() || matches!(z, '<' | '>' | ',' | ';' | '"')) || !crate::billx_glue::is_uuid(id) { return None; }
+    let n = |k: &str| x[k].as_i64().unwrap_or(0);
+    let (from, subject, text) = c::hold_mail(st(x, "kind"), n("step"), n("left"), n("waiting"), st(x, "reason"));
+    let (rc, date) = (vec![to.to_string()], crate::mail_core::rfc_date(unix));
+    let mid = format!("hold-{}@anexomail.com", id.replace('-', "")); // the same on every try: sent twice is seen as one
+    let m = crate::mail_core::Msg { from, from_name: Some("ANEXOMAIL"), to: &rc, cc: &[], reply_to: None, subject: &subject, text: &text, html: None, message_id: &mid, date: &date, boundary: "ax_hold" };
+    Some((from.to_string(), to.to_string(), crate::mail_core::build_message(&m)))
+}
+async fn hold_round(host: &str, port: u16) {
+    let v = match crate::sb_rpc("fair_mail_due299", json!({ "p_limit": 10 })).await {
+        Ok(v) => v,
+        Err(e) => { if !e.contains("PGRST202") { eprintln!("[startx] the mails about a hold rest: {}", e.chars().take(120).collect::<String>()); } return; }
+    };
+    for x in v["due"].as_array().cloned().unwrap_or_default() {
+        let sent = match hold_bytes(&x, (now_ms() / 1000) as i64) {
+            None => false,
+            Some((from, to, data)) => {
+                let h = host.to_string();
+                matches!(tokio::task::spawn_blocking(move || crate::mail_core::smtp_send(&h, port, &from, &[to], &data)).await, Ok(Ok(_)))
+            }
+        };
+        if let Err(e) = crate::sb_rpc("fair_mail_mark299", json!({ "p_id": st(&x, "id"), "p_ok": sent })).await { eprintln!("[startx] fair_mail_mark299: {}", e.chars().take(120).collect::<String>()); }
+    }
+}
+
 pub async fn clock_loop() {
     if crate::env_var("SIGNUP_LOOP") == "off" { eprintln!("[startx] the loop is OFF by SIGNUP_LOOP"); return; }
     let host = std::env::var("MAIL_SMTP_HOST").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "127.0.0.1".into());
@@ -269,6 +297,7 @@ pub async fn clock_loop() {
             if let Err(e) = crate::sb_rpc("first_day298", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] first_day298: {}", e.chars().take(120).collect::<String>()); } }
             if let Err(e) = crate::sb_rpc("one_day297", json!({})).await { if !e.contains("PGRST202") { eprintln!("[startx] one_day297: {}", e.chars().take(120).collect::<String>()); } }
         }
+        hold_round(&host, port).await; // nobody is forgotten in a hold (SQL E299)
         round = round.wrapping_add(1);
         let Ok(v) = crate::sb_rpc("signup_welcome_due295", json!({ "p_limit": 20 })).await else { continue };
         let from = st(&v, "from").to_string();

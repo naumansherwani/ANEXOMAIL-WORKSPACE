@@ -7,7 +7,7 @@ const read = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url),
 
 describe("the texts a person agrees to (his 1 Jan 2027 03:15 word)", () => {
   it("the page and the database hold the same letters", async () => {
-    const sql = read("docs/cursor-work/sql/E297_one_account.sql") + read("docs/cursor-work/sql/E298_passkey_first.sql");
+    const sql = read("docs/cursor-work/sql/E297_one_account.sql") + read("docs/cursor-work/sql/E298_passkey_first.sql") + read("docs/cursor-work/sql/E299_fair_blocks.sql");
     for (const id of ["terms", "privacy"] as PolicyId[]) {
       const plain = policyPlain(POLICIES[id]);
       expect(sql.includes(plain)).toBe(true);

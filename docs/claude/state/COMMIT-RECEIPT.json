@@ -1,40 +1,25 @@
 {
- "plan": "Measure the live sign-in card, give the new one the same size, change only the words, and hold it in the gate.",
+ "plan": "Hold his list of 06:54 against the code, cure every fault in SQL E299 and the engine, and only then write the sentence on the privacy page.",
  "checklist": [
-  "docs/claude/AW-PASSKEY-FIRST-FEATURE-CHECKLIST-01JAN.md",
-  "docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md"
+  "docs/claude/AW-FAIR-BLOCKS-FEATURE-CHECKLIST-01JAN.md"
  ],
  "web_search": {
   "pages": [
-   "https://developers.google.com/identity/passkeys/ux/user-journeys",
-   "https://www.passkeycentral.org/design-user-journeys/optional-patterns/new-account-creation-with-a-passkey",
-   "https://www.passkeycentral.org/design-user-journeys",
-   "https://mojoauth.com/blog/passkey-prompt-at-checkout-peak-season.md",
-   "https://securityboulevard.com/2026/12/passkey-only-apps-account-recovery-is-the-new-attack-surface/",
-   "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63Bsup1.pdf",
-   "https://yubico.com/blog/new-nist-guidance-on-passkeys-key-takeaways-for-enterprises",
-   "https://fidoalliance.org/wp-content/uploads/2026/10/Passkey-Index-October-2026.pdf",
-   "https://fidoalliance.org/fido-alliance-launches-passkey-index-revealing-significant-passkey-uptake-and-business-benefits/",
-   "https://securityboulevard.com/2026/07/passwordless-passkeys-in-2026-what-the-adoption-data-shows/",
-   "https://www.descope.com/blog/post/2026-fido-report",
-   "https://www.dashlane.com/blog/passkey-report-2025",
-   "https://fidoalliance.org/https-fidoalliance-org-amazon-shares-data-on-their-customer-passkey-adoption/",
-   "https://developer.chrome.com/docs/modern-web-guidance/guides/security/passkey-authentication",
-   "https://www.w3.org/TR/2026/WD-webauthn-4-20260915/",
-   "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
-   "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
-   "https://www.idmanagement.gov/playbooks/altauthn/",
-   "https://pentesterlab.com/blog/password-reset-code-review-pentest-checklist",
-   "https://securityboulevard.com/2026/08/webauthn-level-3-whats-new-in-the-passkey-standard/",
-   "https://cisa.gov/news-events/news/phishing-resistant-mfa-key-peace-mind"
+   "https://gdpr-info.eu/art-22-gdpr/",
+   "https://streamlex.eu/articles/dsa-en-art-20/"
   ],
-  "applied": "no new reading in this step; the pages of passkey first stand for the same card"
+  "applied": "a person decides and can be asked again (FB-1, FB-2, FB-16); a wrong block is undone at once and the decision is told with its reason (FB-15, FB-18)"
  },
  "technology": [
   {
-   "name": "WebAuthn passkey line in the card",
-   "file": "src/routes/auth.tsx",
-   "code": "ANEXOMAIL Authentication"
+   "name": "Tokio, the mails of a hold",
+   "file": "server/rust/startx_glue.rs",
+   "code": "async fn hold_round("
+  },
+  {
+   "name": "SHA-256 and SHA-512 over the evidence",
+   "file": "docs/cursor-work/sql/E299_fair_blocks.sql",
+   "code": "encode(sha512(convert_to(t, 'UTF8')), 'hex')"
   }
  ],
  "demo": {
@@ -42,20 +27,33 @@
  },
  "attacks": [
   {
-   "tried": "the card at 1440, 820 and 390 with the longest header, Basic is activated",
-   "result": "nothing cut, no sideways scroll"
+   "tried": "a stranger asks for a review of somebody else's hold, and a stranger with a wrong key or password tries to learn of it",
+   "result": "the same answer as for an address nobody has"
   },
   {
-   "tried": "the cursor on the passkey line, where the A was too pale on white",
-   "result": "line turns navy, the A is clear and moves"
+   "tried": "the engine role writes a block without an end and without an appeal",
+   "result": "the wall corrects the row"
   },
   {
-   "tried": "the whole way from the plan to a recovery walked again on the built site",
-   "result": "every step answered as before"
+   "tried": "the deletion runs while an appeal waits",
+   "result": "nothing is deleted"
   }
  ],
  "files": {
-  "docs/cursor-work/server/rules-gate.py": "08c7b5f683d977a54cc7663d2c2ae8b97f19672fb005fde2b54a7fe7dd224374",
-  "src/routes/auth.tsx": "a0588f9e1690799e083ca0f6000c4465c00ddf3135c18d58089871c6cb33afe1"
+  "docs/cursor-work/server/fair-attack/front.py": "77090b8d606b5cf160d7db6f1f61327e5dd4f3f2fc4e36979144704e09defa44",
+  "docs/cursor-work/server/fair-attack/hack.py": "8c3f3f90a73390b05822c0b62b0ce9d02a3a9cc82f755d73beae60f518e7d3e0",
+  "docs/cursor-work/server/fair-attack/run.sh": "fc439c7810bedd700a8d1a021011512f712c79f5533dd1d8fa81b78b1d824cc8",
+  "docs/cursor-work/server/one-attack/run.sh": "0c9771da71838bb9af4cca37c85042afd7f53965c9300fb30d65ea9723eed731",
+  "docs/cursor-work/server/passkey-attack/run.sh": "fa64d87fa81014229bc9016ddff67a249688d6aa2f8d80f0a806e6e5a288e212",
+  "docs/cursor-work/server/rules-gate.py": "8ec9fe812e4c0f1818261a02a888f5b2bca0d03c1b24472cfad1f534d1c59fad",
+  "docs/cursor-work/sql/CHECK_E299.sql": "f89cc3bb6e049824b1f8d4077865e52d4e5096b248807097c3c16040009f5718",
+  "docs/cursor-work/sql/E299_fair_blocks.sql": "5e11ec149054b274aeef6eef81fdd7a51df777273b559a5cf7ec35f83365af62",
+  "server/rust/acctx_glue.rs": "592cac4feb7cc22e1d542c49a2722cf1cd91f643dddc7472011f4724be98cfe5",
+  "server/rust/passkey_glue.rs": "2bf26cdb3aca531c0b922a3b245bf60107c235ef2e81475bfbfe11757b1f9ed4",
+  "server/rust/startx_core.rs": "b00486fea7a2ff82676fb597a32f0944cd0dd93c8e76bb5f1e9c3056e83df4d7",
+  "server/rust/startx_glue.rs": "fff4ad580a1c40b9bb976b4da06808a6b7a08524a0111774160f0f5353dfafbf",
+  "src/components/auth/SignupReview.tsx": "cd253370dfe847ddeec6bb0200c372541f2eab42f607fba1e87b5dfbd484f363",
+  "src/lib/policy-text.test.ts": "967a49a5b3fe5b43d66a413f2801f53e95c42af05c08648fd6ab4689824c10af",
+  "src/routes/auth.tsx": "94985b191266fd2afd7536ca981f5d2d722eb256cb38e6d97d16f9461e707192"
  }
 }

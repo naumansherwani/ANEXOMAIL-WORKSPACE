@@ -167,3 +167,5 @@ Root `sql/` mein naya file **nahi**. Blueprint `docs/anexomail-blueprint.md` no-
 - E297_one_account.sql (+ CHECK_E297.sql, 11 rows and one info row): AWAM, every package, AW-ONE-ACCOUNT order row 3c.3d-2 (1 Jan 2027, his 03:15, 03:25 and 04:17 words): one person, one account; the recovery inbox proved with a code; the texts and the stamp of I agree, chained and never changed. Joined to E42, E66, E70, E224, E225, E233, E269, E295, E296.
 
 - E298_passkey_first.sql (+ CHECK_E298.sql, 13 rows and one info row): AWAM, every package, AW-PASSKEY-FIRST order row 3c.3d-3 (1 Jan 2027, his 05:23 word): the passkey before the payment, no account without a paid plan or an invitation, recovery with password and link, two mails of billing@, the sign of the package. Joined to E43, E66, E224, E225, E250, E269, E290, E295, E296, E297.
+
+E299 | E299_fair_blocks.sql + CHECK_E299 (14 rows) | AWAM, every package: every block can be appealed, permanent only with evidence and a person, an appeal stops the deletion, warnings before a hold ends, privacy page 2027-01-01.3 | written 1 Jan 2027, not installed

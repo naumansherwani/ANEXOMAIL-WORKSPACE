@@ -192,6 +192,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
   const [error, setError] = useState<string | null>(null);
   /** Sign-up refused because this identity was blocked earlier — offer a human review. */
   const [identityBlocked, setIdentityBlocked] = useState(false);
+  const [onHold, setOnHold] = useState(false);
 
   const [showSplash, setShowSplash] = useState(false);
   /** Credentials sent, answer not back yet: the loading screen is already up (no dead click). */
@@ -366,8 +367,13 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
           ? "Passwords do not match."
           : /invalid login|invalid_credentials/i.test(raw)
             ? "That email and password did not match. Use your @anexomail.com address."
-            : raw || "Something went wrong.";
+            : e instanceof ApiError && e.code === "account_pending"
+              ? "This account is waiting for a review. You can sign in once a person has approved it."
+              : /^[a-z]+(_[a-z]+)+$/.test(raw)
+                ? "That did not work. Please try again, or choose Recover my account." // a bare code of the engine is no sentence for a person
+                : raw || "Something went wrong.";
     setIdentityBlocked(e instanceof ApiError && e.code === "identity_blocked");
+    setOnHold(e instanceof ApiError && e.code === "account_pending" && !founderLogin);
     if (e instanceof ApiError && mode === "signup" && ["code_needed", "wrong_code", "code_is_over", "too_many_codes"].includes(e.code ?? "")) {
       // the next step of the sign-up, not a fault: the box for the code opens under the recovery inbox
       setCodeAsked(recoveryEmail.trim().toLowerCase());
@@ -1115,6 +1121,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                         {error}
                       </motion.p>
                     )}
+                    {onHold && mode !== "signup" && <SignupReview held mailbox={anexomailAddress(email)} recoveryEmail="" />}
                     {identityBlocked && mode === "signup" && (
                       <SignupReview mailbox={anexomailAddress(email)} recoveryEmail={recoveryEmail} />
                     )}

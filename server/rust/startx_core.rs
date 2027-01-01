@@ -82,8 +82,43 @@ pub fn billing_mail(kind: &str, person: &str, company: &str, plan: &str, mail: &
     }
 }
 
+/// The two mails of a hold (SQL E299): to us while a new account waits for a person, and to the person when his hold ended and nobody had looked.
+/// No name and no address of anybody stands in the mail to us; the list stands in the review page.
+pub fn hold_mail(kind: &str, step: i64, left: i64, waiting: i64, reason: &str) -> (&'static str, String, String) {
+    if kind == "review_yes" {
+        return ("resolved@anexomail.com", "Your review was accepted".to_string(), "Hello,\r\n\r\nA person has read your request, and the block is lifted. You can create your account now: https://anexomail.com/plans\r\n\r\nANEXOMAIL\r\n".to_string());
+    }
+    if kind == "review_no" {
+        let why: String = reason.chars().map(|c| if c.is_control() { ' ' } else { c }).take(1000).collect();
+        return ("resolved@anexomail.com", "Your review: the decision".to_string(), format!("Hello,\r\n\r\nA person has read your request. The decision stays as it was.\r\n\r\nThe reason: {}\r\n\r\nIf you have something new to tell us, ask once more or answer this mail.\r\n\r\nANEXOMAIL\r\n", why.trim()));
+    }
+    if kind == "hold_waits" {
+        let days = if left == 1 { "1 day is".to_string() } else { format!("{left} days are") };
+        return (
+            "security@anexomail.com",
+            format!("A new account waits for a review since {step} days"),
+            format!("An account on hold has waited {step} days for a person. {days} left before it closes by itself.\r\n\r\nAccounts waiting now: {waiting}\r\n\r\nANEXOMAIL\r\n"),
+        );
+    }
+    (
+        "resolved@anexomail.com",
+        "Your ANEXOMAIL account was not opened".to_string(),
+        "Hello,\r\n\r\nYour new ANEXOMAIL account was waiting for a review, and 30 days have passed without a decision. That was not your fault. The account stays locked until a person has looked at it.\r\n\r\nYou can ask for a review now:\r\n1. Open https://anexomail.com/auth and choose Recover my account.\r\n2. Write your ANEXOMAIL address and your password.\r\n3. Choose Ask for a review and write this address as your recovery address.\r\n\r\nOr answer this mail; a person reads it.\r\n\r\nANEXOMAIL\r\n".to_string(),
+    )
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_mails_of_a_hold_name_nobody_and_tell_the_way() {
+        let (f, s, t) = super::hold_mail("hold_waits", 25, 5, 3, "");
+        assert!(f == "security@anexomail.com" && s.contains("25 days") && t.contains("5 days are left") && t.contains("waiting now: 3") && !t.contains('@'));
+        assert!(super::hold_mail("hold_waits", 29, 1, 1, "").2.contains("1 day is left"));
+        let (f, _, t) = super::hold_mail("hold_closed", 1, 0, 0, "");
+        assert!(super::hold_mail("review_no", 1, 0, 0, "twice\r\nBcc: x@y.example").2.contains("The reason: twice  Bcc: x@y.example\r\n"));
+        assert!(f == "resolved@anexomail.com" && t.contains("Ask for a review") && t.contains("not your fault"));
+    }
+
     use super::*;
     #[test]
     fn a_key_is_random_and_whole() {

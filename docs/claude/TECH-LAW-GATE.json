@@ -28890,6 +28890,118 @@
    "must": "min-h-[668px]",
    "status": "ok",
    "why": "the sign-in card keeps the size of the live page (his 1 Jan 2027 08:02 word)"
+  },
+  {
+   "id": "BL-AWAM-FB-1",
+   "file": "docs/cursor-work/sql/E299_fair_blocks.sql",
+   "must": "  new.appealable := true;",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-1"
+  },
+  {
+   "id": "BL-AWAM-FB-2",
+   "file": "docs/cursor-work/sql/E299_fair_blocks.sql",
+   "must": "create or replace function public.fair_permanent299(",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-2"
+  },
+  {
+   "id": "BL-AWAM-FB-3",
+   "file": "server/rust/startx_glue.rs",
+   "must": "fair_mail_due299",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-3"
+  },
+  {
+   "id": "BL-AWAM-FB-4",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "shared computers, shared networks, organisation-managed devices",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-4"
+  },
+  {
+   "id": "BL-AWAM-FB-5",
+   "file": "docs/cursor-work/sql/E299_fair_blocks.sql",
+   "must": "taking back an own device blocks nobody",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-5"
+  },
+  {
+   "id": "BL-AWAM-FB-6",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "or immediately when your payment is confirmed.",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-6"
+  },
+  {
+   "id": "BL-AWAM-FB-7",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "This is looked at when you sign up, not each time you sign in.",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-7"
+  },
+  {
+   "id": "BL-AWAM-FB-8",
+   "file": "docs/cursor-work/sql/E299_fair_blocks.sql",
+   "must": "interval ''25 hours'') -- fair299",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-8"
+  },
+  {
+   "id": "BL-AWAM-FB-9",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "pseudonymised security identifier",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-9"
+  },
+  {
+   "id": "BL-AWAM-FB-10",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "none of these checks reads the content of your mail",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-10"
+  },
+  {
+   "id": "BL-AWAM-FB-11",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "neither of them proves where you are",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-11"
+  },
+  {
+   "id": "BL-AWAM-FB-12",
+   "file": "src/lib/policies/policy-text.json",
+   "must": "The reason, the person who decided and the end date are written down first.",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-12"
+  },
+  {
+   "id": "BL-AWAM-FB-15",
+   "file": "docs/cursor-work/sql/E299_fair_blocks.sql",
+   "must": "create or replace function public.fair_settle299(",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-15"
+  },
+  {
+   "id": "BL-AWAM-FB-16",
+   "file": "src/components/auth/SignupReview.tsx",
+   "must": "held = false",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-16"
+  },
+  {
+   "id": "BL-AWAM-FB-17",
+   "file": "server/rust/passkey_glue.rs",
+   "must": "return Err(\"account_pending\".into());",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-17"
+  },
+  {
+   "id": "BL-AWAM-FB-18",
+   "file": "server/rust/startx_core.rs",
+   "must": "if kind == \"review_no\"",
+   "status": "ok",
+   "why": "a block that is fair, AW-FAIR-BLOCKS line FB-18"
   }
  ]
 }

@@ -184,6 +184,12 @@ async fn mint_session(email: &str) -> Result<Minted, String> {
                 user_id: sess.get("user").and_then(|u| u.get("id")).and_then(|x| x.as_str()).unwrap_or("").to_string(),
             });
         }
+        // an account on hold: the key was right, the door is shut. Said plainly, so the page can offer the review (SQL E299)
+        let why = |k: &str| sess.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+        let msg = [why("msg"), why("message"), why("error_description")].concat();
+        if matches!(crate::loginx_core::classify(vs.as_u16(), &why("error_code"), &msg), crate::loginx_core::AuthFail::Pending) {
+            return Err("account_pending".into());
+        }
         // a magic-link hash is single-use: if the first type consumed it and failed, generate a fresh one for the retry
         if typ == "magiclink" {
             let (s2, l2) = gotrue_post("admin/generate_link", json!({ "type": "magiclink", "email": email })).await?;

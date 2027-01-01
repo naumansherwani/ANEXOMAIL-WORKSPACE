@@ -122,6 +122,7 @@ docs/claude/AUTOFIX-LAW-21NOV.md
 docs/claude/AW-CLOSED-COUNTRIES-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-CRM-ENGINE-SCREENS-PLAN-01JAN.md
 docs/claude/AW-CRM-SCREEN-FEATURE-CHECKLIST-31DEC.md
+docs/claude/AW-FAIR-BLOCKS-FEATURE-CHECKLIST-01JAN.md
 docs/claude/AW-FAIR-BLOCKS-PLAN-01JAN.md
 docs/claude/AW-FIRST-RUN-HIS-WORDS-29DEC-1222.md
 docs/claude/AW-HARD-TEST-HIS-WORDS-29DEC-1339.md
@@ -1450,6 +1451,7 @@ docs/claude/state/CRM-HIS-CODE-LIST.json
 docs/claude/state/DEAL-ATTACK-RECEIPT.txt
 docs/claude/state/E-SQL-SANDBOX-RECEIPT.txt
 docs/claude/state/ENGINE-TRY-RECEIPT.txt
+docs/claude/state/FAIR-ATTACK-RECEIPT.txt
 docs/claude/state/FULL-SITE-BUILD-RECEIPT.txt
 docs/claude/state/HEARTBEAT.json
 docs/claude/state/HUB-DASHBOARD-CARDS.json

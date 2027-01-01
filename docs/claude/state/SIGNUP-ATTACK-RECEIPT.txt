@@ -1,6 +1,6 @@
-run_utc 2027-01-01T01:50:16Z
+run_utc 2027-01-01T03:54:01Z
 ATTACKS 66 run, 0 fail
-8158ac1fc514ca28efdd2c1f936bfcc84ca0310a70fc739822639c1b99eabc1e  server/rust/startx_core.rs
-6f8bc6b3194c323454701d4ad8f5309354dc19b757a370ff958c18de8ff12981  server/rust/startx_glue.rs
+b00486fea7a2ff82676fb597a32f0944cd0dd93c8e76bb5f1e9c3056e83df4d7  server/rust/startx_core.rs
+fff4ad580a1c40b9bb976b4da06808a6b7a08524a0111774160f0f5353dfafbf  server/rust/startx_glue.rs
 1353c7a90e7085c8777bdc0fccec954803e49f0a6524c0e0010f2c2e323e2bf4  docs/cursor-work/sql/E295_signup_flow.sql
 4f5fddae26b109b6bf36574262b1afc2bf540c23fb868f2b5edaa4bb6cca36f8  docs/cursor-work/server/signup-attack/hack.py

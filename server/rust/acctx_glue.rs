@@ -797,7 +797,7 @@ async fn signup_appeal(input: &Value, h: &HeaderMap) -> Resp {
             let msg = match code.as_str() {
                 "appeal_already_open" => "Your review request is already with us.",
                 "not_appealable" => "This decision cannot be reviewed.",
-                "nothing_to_appeal" => "Nothing blocks this identity, so there is nothing to review. Try signing up again.",
+                "nothing_to_appeal" => "We found nothing to review with these details. For an account on hold, write the recovery address of that account.",
                 _ => "We could not open the request.",
             };
             fail(StatusCode::CONFLICT, if code.is_empty() { "appeal_refused" } else { &code }, msg)

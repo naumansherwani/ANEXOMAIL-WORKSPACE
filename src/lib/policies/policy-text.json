@@ -180,7 +180,7 @@
  },
  "privacy": {
   "title": "Privacy & account integrity",
-  "version": "2027-01-01.2",
+  "version": "2027-01-01.3",
   "intro": "One person, one account. ANEXOMAIL is a business mail and calendar service, and it only works if a person who has been removed for abuse cannot simply return under a new name.",
   "sections": [
    {
@@ -188,6 +188,10 @@
     "h": "What we check",
     "intro": "We compare each new sign-up with the accounts that already exist and with the records of people who have been blocked.",
     "blocks": [
+     {
+      "lead": "Never your mail:",
+      "text": "none of these checks reads the content of your mail, your files or your calendar."
+     },
      {
       "lead": "Account details:",
       "text": "your sign-in address, your recovery address and, if you subscribe, your payment method reference."
@@ -206,11 +210,11 @@
      },
      {
       "lead": "Technical characteristics of your browser and computer:",
-      "text": "for example platform, screen size, the capability limits of the graphics hardware, which system fonts are installed, how the browser renders text and audio, time zone and language. These are technical settings, not biometric data, and nothing is read from your body, camera, microphone or contacts."
+      "text": "for example platform, screen size, the capability limits of the graphics hardware, which system fonts are installed, how the browser renders text and audio, time zone and language. These are technical settings, not biometric data. Together they can recognise a browser that comes back, so we treat them as personal data and protect them. Nothing is read from your body, camera, microphone or contacts."
      },
      {
       "lead": "Your country:",
-      "text": "the country you choose, the clock of your device and the ending of your address, because ANEXOMAIL is not offered in every country."
+      "text": "the country you choose, the clock of your device and the ending of your address, because ANEXOMAIL is not offered in every country. The clock and the address ending only support what you chose; neither of them proves where you are."
      },
      {
       "lead": "The network a sign-up comes from:",
@@ -232,7 +236,7 @@
      },
      {
       "lead": "Locked on our servers:",
-      "text": "every value is then protected with a secret key that exists only on our servers, so what we store cannot be turned back into the original information and cannot be matched by anyone without that key."
+      "text": "every value is then protected with a secret key that exists only on our servers, so what we store cannot be turned back into the original information and cannot be matched by anyone without that key. What remains is a pseudonymised security identifier, not your data in readable form."
      },
      {
       "lead": "One purpose only:",
@@ -240,7 +244,7 @@
      },
      {
       "lead": "In your hands:",
-      "text": "you can see and revoke your own devices at any time, and revoking one ends its live sessions immediately."
+      "text": "you can see and revoke your own devices at any time, and revoking one ends its live sessions immediately. Taking back your own device never blocks you."
      },
      {
       "lead": "Recovery needs two things:",
@@ -282,7 +286,7 @@
      ],
      [
       "Records of a blocked person",
-      "2 years by default. Permanently only for severe abuse."
+      "2 years. Without an end only for severe abuse, with written evidence and the decision of a person."
      ],
      [
       "Files you send with an appeal",
@@ -290,11 +294,15 @@
      ],
      [
       "Export of a blocked account",
-      "72 hours. After that the data is permanently deleted."
+      "72 hours, then the data is permanently deleted. An appeal stops this clock until a person has decided; if it is refused, you get 72 new hours."
      ],
      [
       "The record that you agreed to our terms",
       "Kept as proof. It holds no name and no address."
+     ],
+     [
+      "Anything longer than this table",
+      "Only if a law or a court requires it. The reason, the person who decided and the end date are written down first."
      ]
     ]
    },
@@ -312,19 +320,53 @@
      },
      {
       "lead": "Only the browser looks alike:",
-      "text": "browser and hardware characteristics alone never block anyone, because many people own identical devices. A sign-up that closely resembles a blocked person's browser is created but kept on hold until a member of our team reviews it. A held account cannot be used and cannot sign in. If a review is not completed within 30 days, the hold is closed and the account stays locked."
+      "text": "browser and hardware characteristics alone never block anyone, because many people own identical devices. A sign-up that closely resembles a blocked person's browser is created but kept on hold until a member of our team reviews it. Our team is reminded after 7, 14 and 25 days. A held account cannot be used and cannot sign in. If a review is not completed within 30 days, the account stays locked, we write to your recovery address, and you can ask for a review."
      },
      {
       "lead": "Privacy-focused browsers:",
-      "text": "some deliberately hide these characteristics. A sign-up from such a browser may also be placed in review. If your account is approved, we email you at your recovery address."
+      "text": "some deliberately hide these characteristics. A sign-up from such a browser may also be placed in review. This is looked at when you sign up, not each time you sign in. If your account is approved, we email you at your recovery address."
      },
      {
       "lead": "The first 7 days:",
-      "text": "a new account has limits: messages to up to 20 people at a time, up to 50 messages a day, and no invitations, public links or bulk imports. The limits end after 7 days, or immediately when you subscribe to a plan."
+      "text": "a new account has limits: messages to up to 20 people at a time, up to 50 messages a day, and no invitations, public links or bulk imports. The limits end after 7 days, or immediately when your payment is confirmed. A payment method of a blocked person does not end them; it can place a new account in review."
      },
      {
       "lead": "Your right to appeal:",
-      "text": "every block can be appealed in writing, up to 20,000 characters, with up to five evidence files (screenshots, PDF, text, email or Office documents). Files are scanned and visible only to the reviewers who decide your appeal. Every reviewer download is logged, and the files are deleted 90 days after the decision."
+      "text": "every block and every hold can be appealed in writing, also a block without an end. An appeal can have up to 20,000 characters. If you can still sign in, you can add up to five evidence files (screenshots, PDF, text, email or Office documents). While your appeal waits, nothing of a blocked account is deleted. Files are scanned and visible only to the reviewers who decide your appeal. Every reviewer download is logged, and the files are deleted 90 days after the decision."
+     }
+    ]
+   },
+   {
+    "id": "additional-safeguards",
+    "h": "Additional account integrity safeguards",
+    "blocks": [
+     {
+      "lead": "Independent review and false-match protection:",
+      "text": "ANEXOMAIL does not treat a device fingerprint, browser similarity, IP address or geographic location as conclusive proof of a person's identity."
+     },
+     {
+      "lead": "Technical matches alone:",
+      "text": "a match involving technical characteristics alone may trigger additional verification, but cannot independently establish abuse or justify a permanent personal ban."
+     },
+     {
+      "lead": "Accounts on hold:",
+      "text": "where an account is placed on hold, only an authorised human reviewer can release it."
+     },
+     {
+      "lead": "Incorrect matches:",
+      "text": "you may request a review of an incorrect match, including cases involving shared computers, shared networks, organisation-managed devices or privacy-focused browsers."
+     },
+     {
+      "lead": "Permanent restrictions:",
+      "text": "permanent account-integrity restrictions require documented evidence of severe abuse and an authorised decision."
+     },
+     {
+      "lead": "Retention exceptions:",
+      "text": "retention periods are subject to applicable legal obligations, valid preservation requests and documented security requirements. Where information must be retained beyond its ordinary deletion period, access is restricted and the reason for extended retention is recorded."
+     },
+     {
+      "lead": "Regular cleaning:",
+      "text": "expired security records are removed regularly, so that information is not kept longer than necessary."
      }
     ]
    },
@@ -346,7 +388,7 @@
      },
      {
       "lead": "Your export:",
-      "text": "a blocked account keeps full export access for 72 hours. After that window the data is permanently deleted, as committed."
+      "text": "a blocked account keeps full export access for 72 hours. After that window the data is permanently deleted, as committed. We remind you one day before, and an appeal stops the clock until it is decided."
      },
      {
       "lead": "Nobody else reads it:",
